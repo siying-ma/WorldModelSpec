@@ -596,12 +596,19 @@ run's snapshot, and the run refuses to start only when it cannot be.
 `python -m scripts.subset_laws <run> <source run> <corpus laws.jsonl> <law id>…`, which writes
 `results/<run>/laws/laws.jsonl` (the source's corpus with each listed law's current row),
 `definitions.jsonl` and `replan.json` (the listed laws; with `--concepts <id>…`, also the source's accepted
-concepts an audit found defective, which are planned again rather than copied), and is launched in its generation stage with
-`--copy_from <source run>` (the launcher's `new` with `COPY_FROM`). Before anything is written the
+concepts an audit found defective, which are planned again rather than copied; with `--drop <law id>…`,
+the source laws the named corpus no longer holds, which the run leaves out), and is launched in its generation stage with
+`--copy_from <source run>` (the launcher's `new` with `COPY_FROM`). The source's corpus is the one its
+active stage was built on: the corpus file as it stands while it digests as the stage recorded, else as
+the stage's code baseline commit holds it (a commit missing from the repository must be fetched first), so
+a source whose corpus was revised since can be copied from. Before anything is written the
 launch refuses a source that is not a staged run at a checkpoint, a source law with no complete plan
-that is not listed, a source node that composes a listed law's node, a kept node or concept that reaches a listed concept, a
-listed concept the source has not accepted, a source law whose words changed,
-and a library file that is not the source's committed version, printing the command that passes. At
+that is not listed, a source node that composes a listed or dropped law's node, a kept node or concept that reaches a listed concept, a
+listed concept the source has not accepted, a source law whose words changed, a source law the run's
+corpus lacks that is not dropped, a dropped law the run's corpus still holds,
+and a library file that is not the source's committed version, printing the command that passes. Nothing
+of a dropped law is copied (its ledger entry, plan, nodes, fences and their rulings), nor a concept only
+dropped laws use; `copy.json` records both. At
 its first launch the run copies, into its own state and library, every law not listed (an accepted one
 as `planned`), with its records and their files, the fences, the concept rulings, the aggregate
 admissions whose inputs are unchanged, and the declarations and reading entries they read, and records

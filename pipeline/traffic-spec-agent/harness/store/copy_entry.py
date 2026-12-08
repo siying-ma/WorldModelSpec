@@ -1,7 +1,8 @@
 """A subset run's entry: what a run launched with `copy_from` takes from its source run, once.
 
 A subset run re-plans only the laws its subset lists (`results/<run>/laws/replan.json`, written with
-the run's whole corpus by `scripts/subset_laws`). Every other law of its corpus is copied from the
+the run's whole corpus by `scripts/subset_laws`) and leaves out the source laws it drops (laws the
+corpus no longer holds, listed there as `dropped`). Every other law of its corpus is copied from the
 source run at the run's first launch, before its first snapshot:
 - the law's ledger entry: its plan's nodes, gaps, waits and reasons, an accepted law as `planned`, a
   blocked or failed law in its state, every counter at zero, and `inherited` naming the source and the
@@ -9,7 +10,8 @@ source run at the run's first launch, before its first snapshot:
   (`result_holds`) is a review or label result: it enters `planned`, without its decision tokens and
   reasons, `inherited` naming that stage (`hold_stage`);
 - the source's effective accepted nodes of those laws and every effective accepted concept the subset
-  does not list (a concept an audit found defective is listed, so that it is planned again), each
+  does not list (a concept an audit found defective is listed, so that it is planned again) and that
+  is not used only by dropped laws (`used_only_by`), each
   marked `copied_from` (a field that is not part of what the record means), with their rule and
   witness files as the source's freeze recorded them: a file the library lacks is written from the
   source's frozen snapshot, a present one must already be that version;
@@ -18,7 +20,13 @@ source run at the run's first launch, before its first snapshot:
   admission entries of the copied records, and the declared ids and parameters the copied records read
   that the run's readings lack (entered `proposed`, a reviewed value of the operator's reading
   standing).
-Nothing of the source's review or label results is copied, and nothing of its run bookkeeping.
+Nothing of the source's review or label results is copied, nothing of its run bookkeeping, and
+nothing of a dropped law: its ledger entry, plan, nodes and fences, and the rulings on them.
+
+The source's laws are its rows in the corpus its active stage was built on (`built_corpus`): the
+corpus file as it stands when it still digests as the stage recorded, else as the stage's code
+baseline commit holds it, so a source whose corpus was revised since (laws removed, words edited) is
+still copied from.
 
 Before anything is written the source is held to the entry refusals (`refusals`). The source's
 identity, the model it names for each role as its records name it (`session.source_identities`, from
@@ -30,6 +38,7 @@ from __future__ import annotations
 import hashlib
 import json
 import shutil
+import subprocess
 from pathlib import Path
 
 from . import jsonl, paths
@@ -115,19 +124,20 @@ def replan_file(laws: Path) -> Path:
     return Path(laws).with_name(REPLAN_FILE)
 
 
-def _replan(laws: Path) -> tuple[list[str], list[str]] | None:
-    """The sorted law ids and concept ids `replan.json` beside the corpus `laws` lists: a list of law ids,
-    or `{"laws": [...], "concepts": [...]}`; None when there is none or it is neither."""
+def _replan(laws: Path) -> tuple[list[str], list[str], list[str]] | None:
+    """The sorted law ids, concept ids and dropped law ids `replan.json` beside the corpus `laws` lists: a
+    list of law ids, or `{"laws": [...], "concepts": [...]}` with `"dropped": [...]` when the subset
+    drops laws; None when there is none or it is neither."""
     try:
         d = json.loads(replan_file(laws).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
-    if isinstance(d, dict) and set(d) == {"laws", "concepts"}:
-        ls, cs = d["laws"], d["concepts"]
+    if isinstance(d, dict) and set(d) in ({"laws", "concepts"}, {"laws", "concepts", "dropped"}):
+        ls, cs, ds = d["laws"], d["concepts"], d.get("dropped", [])
     else:
-        ls, cs = d, []
-    ok = all(isinstance(x, list) and all(isinstance(i, str) for i in x) for x in (ls, cs))
-    return (sorted(ls), sorted(cs)) if ok else None
+        ls, cs, ds = d, [], []
+    ok = all(isinstance(x, list) and all(isinstance(i, str) for i in x) for x in (ls, cs, ds))
+    return (sorted(ls), sorted(cs), sorted(ds)) if ok else None
 
 
 def listed_of(laws: Path) -> list[str] | None:
@@ -144,25 +154,45 @@ def listed_concepts_of(laws: Path) -> list[str]:
     return r[1] if r else []
 
 
-def corpus_digest(laws: Path) -> str:
-    """The digest of a corpus as a run's semantic input `corpus` computes it: its laws file, the
-    `definitions.jsonl` and the `replan.json` beside it (each present one, its path relative to the
-    repository and its bytes, in path order); 24 hex digits."""
+def dropped_of(laws: Path) -> list[str]:
+    """The sorted ids of the source laws `replan.json` beside the corpus `laws` drops; none where it
+    drops none."""
+    r = _replan(laws)
+    return r[2] if r else []
+
+
+def corpus_files(laws: Path) -> list[Path]:
+    """The files a corpus' digest covers, in path order: its laws file, and the `definitions.jsonl` and
+    `replan.json` beside it."""
     laws = Path(laws)
+    return sorted([laws, laws.with_name("definitions.jsonl"), laws.with_name(REPLAN_FILE)])
+
+
+def _files_digest(files: dict[Path, bytes]) -> str:
     h = hashlib.sha256()
-    for p in sorted([laws, laws.with_name("definitions.jsonl"), laws.with_name(REPLAN_FILE)]):
-        if p.is_file():
-            h.update(str(p.relative_to(paths.REPO) if p.is_relative_to(paths.REPO) else p).encode()); h.update(p.read_bytes())
+    for p in sorted(files):
+        h.update(str(p.relative_to(paths.REPO) if p.is_relative_to(paths.REPO) else p).encode()); h.update(files[p])
     return h.hexdigest()[:24]
 
 
-def corpus_rows(laws: Path) -> dict[str, str]:
-    """Each law of a corpus file by id, as its line stands (no trailing newline), in file order."""
+def corpus_digest(laws: Path) -> str:
+    """The digest of a corpus as a run's semantic input `corpus` computes it: each present file of
+    `corpus_files`, its path relative to the repository and its bytes, in path order; 24 hex digits."""
+    return _files_digest({p: p.read_bytes() for p in corpus_files(laws) if p.is_file()})
+
+
+def rows_of(text: str) -> dict[str, str]:
+    """Each law of a corpus file's text by id, as its line stands (no trailing newline), in file order."""
     out = {}
-    for line in Path(laws).read_text(encoding="utf-8").splitlines():
+    for line in text.splitlines():
         if line.strip():
             out[json.loads(line)["id"]] = line
     return out
+
+
+def corpus_rows(laws: Path) -> dict[str, str]:
+    """Each law of a corpus file by id (`rows_of`)."""
+    return rows_of(Path(laws).read_text(encoding="utf-8"))
 
 
 def source_options(source: str) -> dict:
@@ -178,6 +208,61 @@ def source_options(source: str) -> dict:
 def source_corpus(source: str) -> Path:
     """The corpus file the source run was built on, in this repository."""
     return paths.local(source_options(source)["laws"])
+
+
+def stage_commit(source: str, stage: dict) -> str | None:
+    """The commit of the code baseline of `source`'s stage `stage`: the one the stage records; for a stage
+    that records none (a run started without `--source_commit`), the one the run's handoff manifest
+    records for that stage on the same code, as its first export was given it; else None."""
+    base = stage.get("code_baseline") or {}
+    if base.get("source_commit"):
+        return base["source_commit"]
+    try:
+        m = jsonl.read_json(paths.run_dir(source) / "handoff" / "manifest.json", None)
+    except jsonl.DataIntegrityError:
+        return None
+    mb = (m or {}).get("baseline") if isinstance(m, dict) else None
+    if isinstance(mb, dict) and m.get("stage_id") == stage.get("stage_id") and \
+            (mb.get("code") or {}).get("digest") == (base.get("code") or {}).get("digest"):
+        return mb.get("source_commit") or None
+    return None
+
+
+def _git_show(commit: str, p: Path) -> bytes | None:
+    r = subprocess.run(["git", "-C", str(paths.REPO), "show", f"{commit}:./{p.relative_to(paths.REPO).as_posix()}"],
+                       capture_output=True)
+    return r.stdout if r.returncode == 0 else None
+
+
+def built_corpus(source: str, stage: dict) -> tuple[Path, dict[Path, bytes]]:
+    """The corpus `source`'s active stage `stage` was built on: (its laws file's path in this checkout,
+    the bytes of each file of `corpus_files` it held). They are the files as they stand when they digest
+    as the stage recorded (its semantic `corpus`), else as the stage's code baseline commit
+    (`stage_commit`) holds them, at their paths relative to the repository. Raises ValueError when the
+    stage records no corpus digest, when the commit is unknown or not in this repository, or when its
+    files do not digest as recorded either: the source's rows cannot be told."""
+    laws = source_corpus(source)
+    want = (stage.get("semantic") or {}).get("corpus")
+    sid = stage.get("stage_id")
+    if not want:
+        raise ValueError(f"run `{source}`'s active stage `{sid}` records no corpus digest: its rows cannot be told")
+    files = {p: p.read_bytes() for p in corpus_files(laws) if p.is_file()}
+    if _files_digest(files) == want:
+        return laws, files
+    commit = stage_commit(source, stage)
+    head = f"{laws} is no longer the corpus run `{source}`'s active stage `{sid}` was built on"
+    if not commit:
+        raise ValueError(f"{head}, and the stage records no code baseline commit to read that corpus from: its rows cannot be told")
+    if subprocess.run(["git", "-C", str(paths.REPO), "cat-file", "-e", f"{commit}^{{commit}}"], capture_output=True).returncode != 0:
+        raise ValueError(f"{head}, and its code baseline commit {commit} is not in this repository: fetch it "
+                         f"(git fetch <remote> {commit}) so its corpus can be read")
+    if not all(p.is_relative_to(paths.REPO) for p in corpus_files(laws)):
+        raise ValueError(f"{head}, and it lies outside this repository, so the commit {commit[:12]} cannot hold it")
+    then = {p: b for p in corpus_files(laws) if (b := _git_show(commit, p)) is not None}
+    if laws not in then or _files_digest(then) != want:
+        raise ValueError(f"{head}, and the commit {commit[:12]} its stage records holds no corpus at {laws.name} that digests as the "
+                         f"stage recorded ({want}): its rows cannot be told")
+    return laws, then
 
 
 def record_file(run_dir: Path) -> Path:
@@ -207,12 +292,13 @@ def file_digest(run_dir: Path) -> str:
     return digest_of(d) if isinstance(d, dict) else "unreadable"
 
 
-def subset_command(run_id: str, source: str, corpus: Path | str, laws, concepts=()) -> str:
+def subset_command(run_id: str, source: str, corpus: Path | str, laws, concepts=(), dropped=()) -> str:
     """The commands that write a subset run's files and launch its generation stage, re-planning `laws`
-    and the concepts `concepts`."""
+    and the concepts `concepts`, and leaving out the source laws `dropped`."""
     sub = paths.run_dir(run_id) / "laws" / "laws.jsonl"
     cs = f" --concepts {' '.join(sorted(concepts))}" if concepts else ""
-    return (f"python -m scripts.subset_laws {run_id} {source} {corpus} {' '.join(sorted(laws))}{cs} && python -m harness loop "
+    ds = f" --drop {' '.join(sorted(dropped))}" if dropped else ""
+    return (f"python -m scripts.subset_laws {run_id} {source} {corpus} {' '.join(sorted(laws))}{cs}{ds} && python -m harness loop "
             f"--run_id {run_id} --laws {sub} --label_repair --label_deferred --copy_from {source} ...")
 
 
@@ -229,6 +315,29 @@ def _library_files(kind: str, ident: str) -> tuple[str, str]:
 def _param_names(rec: dict) -> list[str]:
     return [p if isinstance(p, str) else p.get("name") for p in rec.get("params") or []
             if isinstance(p, str) or (isinstance(p, dict) and isinstance(p.get("name"), str))]
+
+
+def used_only_by(nodes: dict[str, dict], concepts: dict[str, dict], laws: set[str]) -> set[str]:
+    """The concepts of `concepts` that only the laws `laws` use: every user of each (a node of `nodes`
+    claiming it, a concept calling it) is a node of one of `laws` or another such concept. A concept no
+    record uses is not among them, and none a node of another law reaches, directly or through the
+    concepts it calls."""
+    from ..model.blueprint import ConceptRecord, Node
+    users: dict[str, set[tuple[str, str]]] = {c: set() for c in concepts}
+    for k, d in nodes.items():
+        for c in Node(d).claimed_concepts():
+            if c in users:
+                users[c].add(("node", k))
+    for c, r in concepts.items():
+        for x in ConceptRecord(r).refs():
+            if x in users:
+                users[x].add(("concept", c))
+    out = {c for c, u in users.items() if u}
+    while True:
+        used = {c for c in out if not all(Node(nodes[i]).law in laws if kind == "node" else i in out for kind, i in users[c])}
+        if not used:
+            return out
+        out -= used
 
 
 def _reaches(c: str, refs: dict[str, set[str]], targets: set[str]) -> bool:
@@ -259,13 +368,15 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
       planned with every node of its plan published and none held (a law a review or labels stage held,
       `result_holds`, as a planned one); an open or returned law, or a planned one with a node
       unpublished or held, must be listed;
-    - have no kept node composing a node of a listed law;
+    - have no kept node composing a node of a listed law or of a dropped law (a concept a kept record
+      calls is never one only dropped laws use, so it is copied);
     - have every concept the subset lists among its accepted concepts, and no kept node or kept concept
       reaching a listed concept (directly or through the concepts it calls): their laws, or they, are
       listed too;
-    - have built on the corpus file it names as it is now, and hold every law the run does not list
-      with the same row in the run's corpus, the run's corpus holding every law of the source's and
-      no new law that is not listed;
+    - have its corpus as its active stage was built on readable (`built_corpus`), and hold every law
+      the run neither lists nor drops with the same row in the run's corpus, the run's corpus holding
+      every law of the source's it does not drop, no dropped law, and no new law that is not listed;
+      a dropped law is a law of the source's corpus;
     - record every copied record's two files in its freeze, with its frozen snapshot holding that
       version; a file the library holds must already be that version. A file the library lacks (a fresh
       clone holds none of the source's records) is no checkpoint failure: entry writes it from the
@@ -337,16 +448,14 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
     bad += [f"`{source}` is not at a checkpoint: {x}" for x in behaviour_review.transition_refusals(snap, sd)]
     # the corpus: the source's as it was built on, and the run's whole over it
     try:
-        scorpus = source_corpus(source)
-        srows = corpus_rows(scorpus)
+        scorpus, sfiles = built_corpus(source, stage)
+        srows = rows_of(sfiles[scorpus].decode("utf-8"))
     except (OSError, ValueError, KeyError) as e:
         return bad + [f"`{source}`'s corpus cannot be read ({e})"], None
-    if corpus_digest(scorpus) != (stage.get("semantic") or {}).get("corpus"):
-        bad.append(f"`{source}`'s corpus file {scorpus} is not the one its active stage `{stage.get('stage_id')}` was built on: its "
-                   "laws' rows cannot be told")
     listed = listed_of(laws)
     if listed is None:
         return bad + [f"{replan_file(laws)} is missing or not a list of law ids: write the subset with scripts.subset_laws"], None
+    dropped = set(dropped_of(laws))
     try:
         rows = corpus_rows(laws)
     except (OSError, ValueError, KeyError) as e:
@@ -354,9 +463,13 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
     unknown = sorted(set(listed) - set(rows))
     if unknown:
         bad.append(f"the laws {unknown} are listed but not in the run's corpus")
-    gone = sorted(set(srows) - set(rows))
+    for why, ids in ((f"not in `{source}`'s corpus", dropped - set(srows)), ("in the run's corpus", dropped & set(rows))):
+        if ids:
+            bad.append(f"the dropped laws {sorted(ids)} are {why}: a dropped law is a source law the run's corpus no longer holds")
+    gone = sorted(set(srows) - set(rows) - dropped)
     if gone:
-        bad.append(f"the run's corpus lacks the source's laws {gone}: a subset run's corpus is the source's whole corpus")
+        bad.append(f"the run's corpus lacks the source's laws {gone}: a subset run's corpus is the source's whole corpus, but for the "
+                   "laws it drops")
     new_laws = sorted(set(rows) - set(srows) - set(listed))
     if new_laws:
         bad.append(f"the laws {new_laws} are not in `{source}`'s corpus and not listed: a new law enters only as a listed law")
@@ -377,7 +490,7 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
     copied_laws: dict[str, dict] = {}
     incomplete = []
     for law, e in sorted(ledger.items()):
-        if law in listed:
+        if law in listed or law in dropped:
             continue
         st = e.get("state")
         nodes = list(e.get("nodes") or [])
@@ -389,13 +502,16 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
     if incomplete:
         bad.append("laws of the source with no complete plan must be listed: " + ", ".join(incomplete[:12]))
     nodes = {k: d for k, d in view["nodes"].items() if Node(d).law in copied_laws}
-    dropped = {k for k in view["nodes"] if k not in nodes}
-    composes = sorted((k, c.get("rule")) for k, d in nodes.items() for c in Node(d).dependencies() if c.get("rule") in dropped)
-    if composes:
-        bad.append("a kept node composes a node of a law re-planned here: " + ", ".join(f"`{k}` → `{r}`" for k, r in composes[:8])
-                   + " — list their laws too")
-        must |= {Node(nodes[k]).law for k, _ in composes}
+    not_kept = {k: Node(d).law for k, d in view["nodes"].items() if k not in nodes}
+    composes = sorted((k, c.get("rule")) for k, d in nodes.items() for c in Node(d).dependencies() if c.get("rule") in not_kept)
+    for which, pairs in (("re-planned", [x for x in composes if not_kept[x[1]] not in dropped]),
+                         ("dropped", [x for x in composes if not_kept[x[1]] in dropped])):
+        if pairs:
+            bad.append(f"a kept node composes a node of a law {which} here: " + ", ".join(f"`{k}` → `{r}`" for k, r in pairs[:8])
+                       + " — list their laws too")
+            must |= {Node(nodes[k]).law for k, _ in pairs}
     concepts = dict(view["concepts"])
+    dropped_concepts = used_only_by(view["nodes"], concepts, dropped) if dropped else set()
     # the concepts listed to plan again: not copied, and nothing kept may reach them
     listed_concepts = listed_concepts_of(laws)
     must_concepts: set[str] = set()
@@ -416,6 +532,7 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
                        + " — list their laws too")
             must |= {Node(nodes[k]).law for k, _ in callers}
         concepts = {c: r for c, r in concepts.items() if c not in gone}
+    concepts = {c: r for c, r in concepts.items() if c not in dropped_concepts}
     # the library files: the source's committed version, or none
     files: dict[str, dict] = {}
     for kind, recs in (("node", nodes), ("concept", concepts)):
@@ -463,7 +580,8 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
         bad.append(f"`{source}` is already the source of {others} in this tree: one subset run per source in a tree")
     if bad:
         pass_concepts = (set(listed_concepts) - set(unknown_c)) | must_concepts
-        return bad + [f"a subset that would pass: {subset_command(run_id, source, scorpus, set(listed) | must, pass_concepts)}"], None
+        pass_dropped = (dropped | set(gone)) & (set(srows) - set(rows))
+        return bad + [f"a subset that would pass: {subset_command(run_id, source, scorpus, set(listed) | must, pass_concepts, pass_dropped)}"], None
     # the plan
     ids = set(nodes) | set(concepts)
     fenced = {k: f for k, f in view["fenced"].items() if k in ids}
@@ -497,9 +615,9 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
                          "sha256": {"stages.jsonl": _sha(sd / stages.STAGES_FILE), "state.json": _sha(sd / "state.json"),
                                     "frozen/manifest.json": _sha(man_f), "reading.json": _sha(sd / "reading.json"),
                                     "rulings.jsonl": _sha(sd / "rulings.jsonl"),
-                                    **{f"corpus/{p.name}": _sha(p) for p in (scorpus, scorpus.with_name("definitions.jsonl"),
-                                                                             scorpus.with_name(REPLAN_FILE)) if p.is_file()}}},
+                                    **{f"corpus/{p.name}": hashlib.sha256(b).hexdigest() for p, b in sfiles.items()}}},
               "listed": sorted(listed),
+              **({"dropped": sorted(dropped), "dropped_concepts": sorted(dropped_concepts)} if dropped else {}),
               **({"listed_concepts": sorted(listed_concepts)} if listed_concepts else {}),
               "laws": {law: {"source_state": e["state"], "entry_sha256": _obj_sha(e), "nodes": list(e.get("nodes") or []),
                              **({"hold_stage": released[law]} if law in released else {})}
@@ -513,7 +631,7 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
               "parameters_not_in_source_reading": lacking,
               "parameters_reviewed_otherwise": reviewed_differ}
     record["digest"] = digest_of(record)
-    return [], {"source": source, "listed": sorted(listed), "entries": entries,
+    return [], {"source": source, "listed": sorted(listed), "dropped": sorted(dropped), "entries": entries,
                 "nodes": {k: {**d, "copied_from": source} for k, d in nodes.items()},
                 "concepts": {k: {**d, "copied_from": source} for k, d in concepts.items()},
                 "fenced": fenced, "history": history, "rulings": rulings, "files": files, "params": params,
@@ -617,7 +735,7 @@ def enter(run, opts, plan: dict, laws: list, defs: list[dict], onto) -> list[str
                  NodeLedger(run.node_ledger_file, opts.node_attempts))
     notes.append(f"copied from `{source}`: {len(plan['entries'])} law(s), {len(plan['nodes'])} node(s), {len(plan['concepts'])} "
                  f"concept(s), {len(plan['files'])} library file(s), {len(plan['rulings'])} ruling row(s); re-planned here: "
-                 f"{', '.join(plan['listed']) or 'none'}")
+                 f"{', '.join(plan['listed']) or 'none'}" + (f"; dropped: {', '.join(plan['dropped'])}" if plan.get("dropped") else ""))
     if plan["record"].get("parameters_reviewed_otherwise"):
         notes.append(f"parameters the copied records read whose reviewed value in the base reading differs from `{source}`'s, the "
                      f"reviewed value standing: {plan['record']['parameters_reviewed_otherwise']}")
