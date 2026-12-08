@@ -23,24 +23,20 @@ Before you start: the server needs git, curl and Python 3.11 or newer as `python
 to the Claude account to bill (`claude`, then `/login`; set `CLAUDE_CONFIG_DIR` first if that account uses another
 config directory, and keep it set for every later command).
 
-OpenAI is called **directly, with an OpenAI API key, not through the gateway**. Put exactly one line in
+OpenAI is reached only through the inference hub (no direct OpenAI API calls from this machine). Put both lines in
 `~/.config/traffic-spec/openai.env`, mode 600 (`chmod 600 ~/.config/traffic-spec/openai.env`):
 
 ```
-OPENAI_API_KEY=<a direct OpenAI API key>
+OPENAI_API_KEY=<the hub key>
+OPENAI_BASE_URL=<the hub's base url, ending in /v1>
 ```
 
-- Do **not** put `OPENAI_BASE_URL` in that file, and do not set it in the shell (`unset OPENAI_BASE_URL`): requests
-  must go to OpenAI itself. The preflight refuses to start while it is set.
-- The model is `gpt-6.1-sol` for the concept reviewer, the aggregate verifier and the rule reviewer S. It is fixed in
-  `launch/demo45B/launch.sh`; do not override `REVIEWER_MODEL` or `VERIFIER_MODEL`. Why: the run takes over the
-  aggregate admissions of `demo43d-1206-1005`, which were made under the name `gpt-6.1-sol`, and an admission's
-  inputs include the model names. Under any other name (the gateway's `openai:openai/openai/gpt-6.1-sol` included)
-  the admissions are not taken over and 20 of the 22 laws would be planned again, which this run must not do.
-- The key's account must be allowed to call `gpt-6.1-sol` with the Responses API. A quick check before launching,
-  which spends a fraction of a cent:
-  `source ~/.config/traffic-spec/openai.env && curl -s https://api.openai.com/v1/responses -H "Authorization: Bearer $OPENAI_API_KEY" -H "Content-Type: application/json" -d '{"model":"gpt-6.1-sol","input":"Reply ok."}' | head -c 300`
-  (an answer containing `"status": "completed"` is fine; an error naming the model or the key is not).
+The model is named `openai:openai/openai/gpt-6.1-sol` (the `openai:` prefix routes it to the OpenAI runner; its
+price is the row `openai/openai/gpt-6.1-sol` of `config/model_prices.json`). The concept reviewer, the aggregate
+verifier and the rule reviewer S all call it. That row declares it the same model as `gpt-6.1-sol`, under which the
+source run made its aggregate admissions and reviews, so the run takes them over. Do not name another model: under a
+model not declared the same, the copied admissions would not hold and most laws would be planned again. The preflight
+refuses to start without `OPENAI_BASE_URL`.
 
 `launch.sh` first runs `launch/demo45B/preflight.sh` (clone at the branch tip and clean, accounts and keys, tools,
 disk, the 22 laws, the source run and the dataset present, TMPDIR outside the clone, the Lean build, the doctor). If
@@ -70,7 +66,7 @@ do not clone with `--single-branch`.
 | Review coverage | `bounded`, fixed when the run starts |
 | Workers | 16 Claude sessions at once |
 | Claude model | `claude-opus-5-5[1m]` (planning and coding effort high, judging medium) |
-| OpenAI model | `gpt-6.1-sol`, called directly with an OpenAI key (no gateway), for S, the concept reviewer and the aggregate verifier |
+| OpenAI model | `openai:openai/openai/gpt-6.1-sol` through the gateway, for S, the concept reviewer and the aggregate verifier |
 | Budget limits, whole run | Claude $200, OpenAI $45 (of which S $40, aggregate verifier $20), total $245 |
 | Per-session limits | $8 per plan or coding session, $8 per repair, $2 per judge answer |
 | Repairs | 2 per law, 44 over the run |
