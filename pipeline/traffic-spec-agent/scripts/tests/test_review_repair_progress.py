@@ -82,6 +82,8 @@ class OnePass(Base):
         and counts of the uninterrupted pass."""
         ref_out, ref_said, ref_gaps, ref_snap, ref_calls = self.reference()
         commit = next(i for i, x in enumerate(ref_said) if x.startswith(f"`{L[5]}`: repair kept"))
+        if ref_said[commit + 1:commit + 2] and ref_said[commit + 1].startswith(f"`{L[5]}`: commit "):
+            commit += 1                                                  # its place in the commit order, said with it
         calls = []
         with two_repairs(calls) as (run, ledger, training, by_id, prog, persist):
             real, seen = cand._apply, {"n": 0}
