@@ -7,10 +7,12 @@ session's as its CLI reports it, an OpenAI call's from the operator's price tabl
 service tier; reasoning tokens are billed as output). The table is keyed by the model name the run
 requests (the run's options), and that name alone prices a call, at its reservation and at its
 settlement; the dated model id the API reports is never looked up. A requested name without a price
-launches no call. A model may have a long-context tier (`long_context`: `threshold_input_tokens` and
-its three prices): an answer whose reported `input_tokens`, cached tokens included, exceed the
-threshold is priced whole in that tier (input, cached input and output); one at the threshold or
-below is priced whole in the short tier, the entry's own prices.
+launches no call. A row may also declare its name the same model as another name (`same_model_as`,
+read by `session.model_identity`), which changes no price. A model may have a long-context tier
+(`long_context`: `threshold_input_tokens` and its three prices): an answer whose reported
+`input_tokens`, cached tokens included, exceed the threshold is priced whole in that tier (input,
+cached input and output); one at the threshold or below is priced whole in the short tier, the
+entry's own prices.
 
 Every request is reserved before it is sent, under one lock shared by every worker of the run, and
 written to `usage.jsonl` as a `pending` row naming its vendor and its reservation:
@@ -93,6 +95,8 @@ ROLE_AGGREGATE = "/aggregates/verify_"
 #: The label part that names the behaviour reviewer's requests.
 ROLE_BEHAVIOUR_REVIEW = "/review/s_"
 VENDORS = ("openai", "anthropic")
+#: The operator's price table a run reads when its options name none (`model_prices`).
+DEFAULT_PRICES = paths.REPO / "config" / "model_prices.json"
 #: Why a run's sends are stopped until the operator acknowledges it.
 STOP_REASONS = ("wrong_model", "wrong_channel", "bound_violated", "response_missing", "api_rejected", "unpriced")
 #: Where a settled cost comes from: the answer's usage at the table's prices, a charge read from the
@@ -622,6 +626,13 @@ def spend_summary(rows: list[dict]) -> dict:
             "unresolved_requests": len(unresolved)}
 
 
+def price_table(path=None) -> dict:
+    """The operator's price table at `path` (a run's `model_prices`; None: `DEFAULT_PRICES`): its rows by
+    model name, the notes (keys beginning `_`) left out; empty when the file does not exist."""
+    f = Path(path or DEFAULT_PRICES)
+    return {k: v for k, v in json.loads(f.read_text(encoding="utf-8")).items() if not k.startswith("_")} if f.exists() else {}
+
+
 _BUDGETS: dict[str, Budget] = {}
 _REGISTRY_LOCK = threading.Lock()
 
@@ -631,9 +642,7 @@ def for_run(opts, run_dir: Path) -> Budget:
     with _REGISTRY_LOCK:
         b = _BUDGETS.get(opts.run_id)
         if b is None:
-            prices_path = Path(opts.model_prices or Path(__file__).resolve().parents[2] / "config" / "model_prices.json")
-            prices = {k: v for k, v in json.loads(prices_path.read_text(encoding="utf-8")).items() if not k.startswith("_")} \
-                if prices_path.exists() else {}
+            prices = price_table(opts.model_prices)
             peers = tuple(paths.run_dir(r) / "usage.jsonl" for r in (opts.budget_peers or []) if r != opts.run_id)
             group = sorted(set(opts.budget_peers or []) | {opts.run_id}) if opts.budget_peers else None
             lock = paths.RESULTS / f".budget-{hashlib.sha256(json.dumps(group).encode()).hexdigest()[:16]}.lock" if group else None

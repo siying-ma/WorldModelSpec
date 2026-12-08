@@ -156,9 +156,11 @@ CONTEXT_REVIEW_SETTINGS = ("reviewer_model", "review_effort", "judge_effort")
 
 def context_base(opts: Options, semantic: dict) -> dict:
     """What every record's dependency context is computed against besides its own inputs: Core, the
-    ontology and the settings of the concept review (`CONTEXT_REVIEW_SETTINGS`)."""
+    ontology and the settings of the concept review (`CONTEXT_REVIEW_SETTINGS`), the reviewer model as
+    the model it is (`session.model_identity` on the run's price table), not the route it is reached by."""
     return {"core": semantic["core"], "ontology": semantic["ontology"],
-            "review": [getattr(opts, k) for k in CONTEXT_REVIEW_SETTINGS]}
+            "review": [session.model_identity(getattr(opts, k), opts.model_prices) if k == "reviewer_model" else getattr(opts, k)
+                       for k in CONTEXT_REVIEW_SETTINGS]}
 
 
 #: The whole-number options of a launch, each with its least legal value: a value below it is refused,

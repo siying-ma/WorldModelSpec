@@ -170,18 +170,22 @@ class Registry(unittest.TestCase):
 
 
 class RunModel(unittest.TestCase):
-    """S is built on the run's reviewer model: the digest a run fixes is of that model, so a later entry,
-    launch or check on another model is refused; the default model's digest is the one S fixed before
+    """S is built on the run's reviewer model: the digest a run fixes is of the model it is, so a later
+    entry, launch or check on another model is refused, and one on a name the operator's price table
+    declares the same model (the hub's `GW`) is not; the default model's digest is the one S fixed before
     the model came from the run."""
 
     GW = "openai:openai/openai/gpt-6.1-sol"
+    OTHER = "openai:openai/openai/gpt-7"
 
-    def test_the_digest_is_of_the_name_requested_and_its_allow_list(self):
+    def test_the_digest_is_of_the_model_and_its_allow_list(self):
         from harness.phases import s_review
         self.assertEqual(s_review.served_models(self.GW), ("gpt-6.1-sol", "openai/openai/gpt-6.1-sol"))
-        self.assertEqual(s_review.served_models(M), ("gpt-6.1-sol",))
+        self.assertEqual(s_review.served_models(M), ("gpt-6.1-sol", "openai/openai/gpt-6.1-sol"))
+        self.assertEqual(s_review.served_models(self.OTHER), ("gpt-6.1-sol", "openai/openai/gpt-7"))
         self.assertEqual(s_review.digest("openai:gpt-6.1-sol"), s_review.digest(M))         # the prefix only names the vendor
-        self.assertNotEqual(s_review.digest(self.GW), s_review.digest(M))
+        self.assertEqual(s_review.digest(self.GW), s_review.digest(M))                      # declared the same model
+        self.assertNotEqual(s_review.digest(self.OTHER), s_review.digest(M))
         self.assertEqual(s_review.S(self.GW).model, "openai/openai/gpt-6.1-sol")
         old = hashlib.sha256(json.dumps({"name": "s", "model": "gpt-6.1-sol", "effort": s_review.EFFORT,          # as S fixed it before
                                          "max_output_tokens": s_review.MAX_OUTPUT_TOKENS, "answer_bytes": s_review.ANSWER_BYTES,
@@ -204,11 +208,12 @@ class RunModel(unittest.TestCase):
         self.assertEqual(fixed["implementation"], {"s": s_review.digest(self.GW)})
         self.assertIsNone(br.reviewer_refusal_of(fixed, model=self.GW))
         self.assertIsNone(br.entry_refusal(fixed, "s", model=self.GW))
-        for other in (M, "openai:openai/openai/gpt-7"):
+        self.assertIsNone(br.reviewer_refusal_of(fixed, model=M))                     # the same model by the operator's table
+        for other in ("gpt-5-2025-08-07", self.OTHER):
             with self.subTest(other=other):
                 self.assertIn("another implementation than the run fixed", br.reviewer_refusal_of(fixed, model=other))
                 self.assertIn("another implementation than the run fixed", br.entry_refusal(fixed, None, model=other))
-        run = SimpleNamespace(opts=SimpleNamespace(reviewer_model=M, ontology=None))
+        run = SimpleNamespace(opts=SimpleNamespace(reviewer_model=self.OTHER, ontology=None))
         with mock.patch.object(br, "config", lambda r: fixed):
             self.assertIn("another implementation", br.reviewer_refusal(run))
             with self.assertRaises(br.ReviewerUnavailable):
@@ -225,16 +230,16 @@ class RunModel(unittest.TestCase):
                        review_coverage="bounded", reviewer_model=self.GW)
         row = {"stage_id": "R1", "launch_kinds": ["review"], "acceptance_policy": pol}
         self.assertIsNone(loop.stage_launch_refusal(row, opts))
-        self.assertRegex(loop.stage_launch_refusal(row, replace(opts, reviewer_model=M)) or "",
+        self.assertRegex(loop.stage_launch_refusal(row, replace(opts, reviewer_model=self.OTHER)) or "",
                          "`review` launch needs the run's reviewer.*another implementation")
         labels = replace(opts, review_stage=False, label_stage=True, label_dataset="d", behaviour_review_budget_usd=1.0,
                          total_budget_usd=9.0)
         self.assertIsNone(loop.stage_launch_refusal({**row, "launch_kinds": ["labels"]}, labels))
-        self.assertRegex(loop.stage_launch_refusal({**row, "launch_kinds": ["labels"]}, replace(labels, reviewer_model=M)) or "",
+        self.assertRegex(loop.stage_launch_refusal({**row, "launch_kinds": ["labels"]}, replace(labels, reviewer_model=self.OTHER)) or "",
                          "`labels` launch needs the run's reviewer.*another implementation")
         generation = replace(opts, review_stage=False, label_deferred=True)          # a generation stage after a review stage
         self.assertIsNone(loop.stage_launch_refusal({**row, "launch_kinds": ["generation"]}, generation))
-        self.assertRegex(loop.stage_launch_refusal({**row, "launch_kinds": ["generation"]}, replace(generation, reviewer_model=M)) or "",
+        self.assertRegex(loop.stage_launch_refusal({**row, "launch_kinds": ["generation"]}, replace(generation, reviewer_model=self.OTHER)) or "",
                          "another implementation")
 
 
