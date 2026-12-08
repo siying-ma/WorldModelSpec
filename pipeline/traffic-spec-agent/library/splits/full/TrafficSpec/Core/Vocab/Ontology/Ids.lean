@@ -122,6 +122,7 @@ def atomIds : List String := [
   "dev.governs_parking_space",
   "dev.governs_crossing",
   "dev.position",
+  "dev.mounting",
   "dev.inoperative",
   "sig.turn_indicator",
   "sig.brake_lamp",

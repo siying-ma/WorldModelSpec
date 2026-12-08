@@ -189,6 +189,105 @@ def vendor_of(model: Optional[str]) -> str:
     return "openai" if m.startswith(("openai:", "gpt-", "o1", "o3", "o4")) else "anthropic"
 
 
+#: The field of a row of the operator's price table that declares the row's name the same model as
+#: another name (`model_aliases`, `same_models`).
+SAME_MODEL_AS = "same_model_as"
+#: The options a run names a model in, one per role: the planner, the reviewer and the aggregate
+#: verifier (`model_names`).
+MODEL_ROLES = ("model", "reviewer_model", "aggregate_verifier_model")
+
+
+def _opt(opts, k: str):
+    return opts.get(k) if isinstance(opts, dict) else getattr(opts, k, None)
+
+
+def _bare(name: str) -> str:
+    return name.split(":", 1)[1] if name.startswith("openai:") else name
+
+
+def model_names(opts) -> dict[str, Optional[str]]:
+    """The model a run's options (`Options`, or its saved options read raw) name for each role
+    (`MODEL_ROLES`), as given; the aggregate verifier's is the reviewer's when none is named
+    (`aggregate.verifier_of`)."""
+    return {"model": _opt(opts, "model"), "reviewer_model": _opt(opts, "reviewer_model"),
+            "aggregate_verifier_model": _opt(opts, "aggregate_verifier_model") or _opt(opts, "reviewer_model")}
+
+
+def declared_same(a: str, b: str, table: dict) -> bool:
+    """Whether the operator's price table `table` declares the model names `a` and `b` the same model
+    (`SAME_MODEL_AS` on the row of either, the names compared without an `openai:` prefix)."""
+    ra, rb = _bare(a), _bare(b)
+    return any(isinstance(table.get(x), dict) and table[x].get(SAME_MODEL_AS) == y for x, y in ((ra, rb), (rb, ra)))
+
+
+def source_identities(source: str, *, strict: bool = True) -> dict[str, Optional[str]]:
+    """The model each role (`MODEL_ROLES`) of the run `source` names in its own records: its saved
+    options' names under its own aliases (`model_identities`; a source of it whose names cannot be read
+    leaves its names as given). A source whose options cannot be read raises ValueError when `strict`,
+    else names nothing."""
+    sopts = jsonl.read_json(paths.run_dir(source) / "options.json", None)
+    if not isinstance(sopts, dict):
+        if strict:
+            raise ValueError(f"the copy run's source `{source}` has no readable options.json under {paths.RESULTS}, and the run's "
+                             "copy.json records none of its model names: the run's model identities cannot be derived")
+        return {}
+    paths.register_roots(sopts.get("repo_roots"))
+    return model_identities(sopts, strict=False)
+
+
+def model_aliases(opts, *, strict: bool = True) -> dict[str, str]:
+    """The aliases of a run's model names (`opts`: its `Options`, or its saved options read raw): none
+    for a run that copied nothing; for a copy run (`copy_from`), each role's name (`model_names`) mapped
+    to the name its source's records give the same role (`copy.json`'s `source.models` when entry
+    recorded them, else `source_identities`), where the two are spelled differently and the run's
+    price table declares them the same model (`declared_same`). So a run named on a gateway's route
+    keeps the records it copied from a source named on the direct name, and every other run's
+    identities are its names as given."""
+    source = _opt(opts, "copy_from")
+    if not source:
+        return {}
+    from ..store import copy_entry
+    run_id = _opt(opts, "run_id")
+    record = copy_entry.read_record(paths.run_dir(run_id)) if run_id else None
+    theirs = ((record or {}).get("source") or {}).get("models") if isinstance(record, dict) else None
+    if not isinstance(theirs, dict):
+        theirs = source_identities(source, strict=strict)
+    prices = _opt(opts, "model_prices")
+    table = budget.price_table(paths.local(prices) if prices else None)
+    out: dict[str, str] = {}
+    for role, name in model_names(opts).items():
+        target = theirs.get(role)
+        if name and isinstance(target, str) and target and name != target and declared_same(name, target, table):
+            out.setdefault(name, target)
+    return out
+
+
+def model_identities(opts, *, strict: bool = True) -> dict[str, Optional[str]]:
+    """The model each role (`MODEL_ROLES`) of a run is named by in its records: its name under the
+    run's aliases (`model_aliases`)."""
+    aliases = model_aliases(opts, strict=strict)
+    return {role: aliases.get(n, n) if n else n for role, n in model_names(opts).items()}
+
+
+def model_identity(name: Optional[str], run_or_aliases=None) -> Optional[str]:
+    """The name a model name `name` is recorded as wherever it serves as an identity (a digest, a key,
+    a recorded setting compared later), as against the route a request names, which keeps the name as
+    given: `name` under the run's aliases (`run_or_aliases`: a run, its `Options`, or the aliases
+    themselves as a dict; `model_aliases`), else `name` as given, prefix and all. None and the empty
+    name are returned as given."""
+    if not name or not run_or_aliases:
+        return name
+    aliases = run_or_aliases if isinstance(run_or_aliases, dict) else model_aliases(getattr(run_or_aliases, "opts", run_or_aliases))
+    return aliases.get(name, name)
+
+
+def same_models(identity: Optional[str], prices=None) -> list[str]:
+    """The names the operator's price table (`prices`: a table's path, None: the default table,
+    `budget.price_table`) declares the same model as `identity` (`SAME_MODEL_AS`), sorted; none for None."""
+    return sorted(k for k, r in budget.price_table(prices).items()
+                  if identity and isinstance(r, dict) and r.get(SAME_MODEL_AS) == identity)
+
+
 def _place(out_dir: Path, opts: Options, label: str) -> str:
     """Where a session ran, as its usage row names it: its directory under the run (the iteration,
     the phase and the subject: `iter-003/code/NRS_484B_600_1a`) and its label."""

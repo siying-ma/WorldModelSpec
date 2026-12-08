@@ -173,7 +173,9 @@ feature is not better for being there, and one whose use cannot be stated is rem
   them with the labels. It trusts Lean's verdict on the trace and never second-guesses it. It
   sends every mismatch to the planner as evidence: the recording's label, the rule's verdict and
   the instants and unknown reasons that decided it, and the parameters the law's rules read with
-  their values (a value is one possible cause of a mismatch), never the trace, the video or a mapping. A label
+  their values (a value is one possible cause of a mismatch), and, so that a repair keeps them, the
+  recordings that match with their labels, verdicts and deciding instants and what their source
+  report finds they lack; never the trace, the video or a mapping. A label
   judges the ego (the trace's subject), so only the groundings that bind a rule's subject binder to
   the ego are joined. A label covers the whole recording (label contract v1, the only one); a
   dataset or label stating any other contract is refused. A rule whose look-back does not fit a
@@ -223,7 +225,9 @@ feature is not better for being there, and one whose use cannot be stated is rem
   against the candidate's rules. It judges only two things:
   - each listed finding: resolved when the re-check no longer finds it;
   - each rule part the candidate changed: a deviation or hole found there that is not a listed
-    finding is a regression.
+    finding is a regression when a second sample of the re-check also finds it at the same place;
+    one only the first sample finds is a note, and so is a hole the conditional credential may
+    carry (a located cannot_rate or ungrounded hole, under the bounded policy).
 
   Anything else the re-check reports is a note. A candidate may be kept when neither check
   regresses and at least one improves. The law is accepted only when both are clean: every listed
@@ -242,14 +246,17 @@ feature is not better for being there, and one whose use cannot be stated is rem
   aligned. Its review coverage status remains explicit.
 
   Every candidate must preserve the established review and label results of every affected
-  law before commit. A review is preserved when its re-check finds no deviation or hole on a rule
-  part the candidate changed.
+  law before commit. A review is preserved when its re-check finds no regression on a rule part
+  the candidate changed; a hole the conditional credential may carry (a located cannot_rate or
+  ungrounded hole, under the bounded policy) is a note there, not a regression.
 
   Review inputs that have not changed reuse their valid evidence; changed inputs are reviewed
   within the candidate. A dispute goes to the operator, with no added judge. Review implementation,
   model, prompts, schemas, sampling and bounds are fixed at the first R entry. A review in the
   review stage takes two samples, the second anchored on the first's decomposition. A re-check
-  after a repair takes one sample, anchored on the decomposition of the law's review. Status
+  after a repair takes one sample, anchored on the decomposition of the law's review; when that
+  sample reports a regression, it takes a second sample of the same request, and a regression
+  stands only when both samples hold it at the same place, as a review's finding does. Status
   documentation must name the actual registered implementation and available commands: a
   prototype, a planned interface or a pending review is never described as production acceptance.
   **Status:** the harness registers the rule reviewer S as `s` (with the test stand-in `s-test`,

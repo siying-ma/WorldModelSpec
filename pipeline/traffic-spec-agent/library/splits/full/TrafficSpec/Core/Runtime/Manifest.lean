@@ -236,6 +236,7 @@ def device (id : String) (d : Device) : Option Device :=
   | "dev.governs_parking_space" => some { d with governsParkingSpace := none }
   | "dev.governs_crossing" => some { d with governsCrossing := none }
   | "dev.position" => some { d with position := none }
+  | "dev.mounting" => some { d with mounting := none }
   | "dev.inoperative" => some { d with inoperative := none }
   | _ =>
     -- a kind atom: the source cannot tell this kind, so no device is known to be or not be one; a

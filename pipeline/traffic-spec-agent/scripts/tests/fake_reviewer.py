@@ -161,5 +161,5 @@ def install(impl: str = "fake-v1") -> Fake:
     """A fresh scripted reviewer registered under `fake`."""
     global FAKE
     FAKE = Fake(impl)
-    br.register(NAME, lambda model=None: FAKE)
+    br.register(NAME, lambda model=None, aliases=None: FAKE)
     return FAKE

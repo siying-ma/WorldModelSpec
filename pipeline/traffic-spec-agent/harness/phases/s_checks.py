@@ -298,7 +298,10 @@ its ids and rated in its dimension, uncovered when the item was dropped, withdra
 finding on that item in that dimension is the old finding reviewed, not fixed, whatever its kind or
 distinction; an old added condition is reviewed when a new added-condition finding carries its id, and
 resolved otherwise; nothing is pending. The ids decide only which item is which; whether the ratings
-answer the old problem is the reviewer's assessment, as in any review.
+answer the old problem is the reviewer's assessment, as in any review. The same ids name the items an
+anchored answer shares with the old row (`item_of`: an added condition by its id, a combination by its
+obligation, any other assessment or term by its condition), and `rated_items` the shared items the old row
+already rated a deviation or a hole, in any of its findings, holes, notes and other unapproved differences.
 
 Two samples (`combine_samples`). A review in the review stage takes two answers on the same rules: the
 first a plain review, the second a re-review anchored on the first (its context's `earlier` taken from
@@ -1586,6 +1589,41 @@ def anchored_on(old_row, ctx) -> bool:
     `answer_sha`."""
     e = _earlier(ctx)
     return e is not None and bool(e.get("answer_sha")) and (old_row or {}).get("answer_sha") == e.get("answer_sha")
+
+
+def item_of(entry):
+    """The item of the law's decomposition a finding, a hole or a note stands on, by its ids: ("extra", id) for
+    an added condition, ("obligation", id) for an obligation's combination, ("condition", obligation id,
+    condition id) for a condition, its occasion, its order or one of its terms; None when it names no such
+    item (an added condition's hole carries no id)."""
+    if not isinstance(entry, dict):
+        return None
+    item, o, c = entry.get("item"), entry.get("obligation"), entry.get("condition")
+    if item == "extra":
+        return ("extra", entry["extra"]) if entry.get("extra") else None
+    if item == "combination":
+        return ("obligation", o) if o is not None else None
+    if item in ("condition", "occasion", "order", "term"):
+        return ("condition", o, c) if o is not None and c is not None else None
+    return None
+
+
+def rated_items(old_row, ctx) -> set:
+    """The earlier items an answer judged on `ctx`, anchored on `old_row` (`anchored_on`), is shown again
+    (`item_of` ids) that `old_row` already rated a deviation or a hole: those its findings, its holes, its
+    notes (a sample's own or one sample's only, a re-check's included) and its other unapproved differences
+    (reading-dependent rows, parameter disputes, corpus questions) stand on. An item not shown again, or new
+    in the answer, is in none; so is every item when the answer is not anchored on the row."""
+    if not anchored_on(old_row, ctx):
+        return set()
+    e = _earlier(ctx)
+    shown = {("extra", x) for x in earlier_extra_ids(ctx)}
+    for ob in e.get("obligations") or []:
+        shown.add(("obligation", ob.get("id")))
+        shown |= {("condition", ob.get("id"), c.get("id")) for c in ob.get("conditions") or []}
+    rows = [x for k in ("findings", "holes", "notes", "reading_dependent", "parameter_disputes", "corpus_questions")
+            for x in old_row.get(k) or []]
+    return {i for i in map(item_of, rows) if i in shown}
 
 
 def _place_of(f):

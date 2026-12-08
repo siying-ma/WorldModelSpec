@@ -487,6 +487,32 @@ class Evidence(Base):
                 self.assertEqual(out.rejected, status == 400)
                 self.assertEqual([x["type"] for x in self.lines()], ["request", "http", "body", "error"])
 
+    def test_an_overloaded_server_did_not_execute_the_call(self):
+        """A 503 whose error code says the API is overloaded is a call not executed: settled at zero, its
+        reservation released, never rejected; a 503 without that code, or one whose body was cut off before
+        its code could be read, stays unknown."""
+        overloaded = json.dumps({"error": {"code": openai_runner.OVERLOADED, "message": "Our servers are currently overloaded.",
+                                           "param": None, "type": "service_unavailable_error"}}).encode()
+        for name, reply, state in (("overloaded", http_error(503, overloaded), "not_executed"),
+                                   ("other", http_error(503, b'{"error": {"code": "upstream_error", "message": "no"}}'), "unknown"),
+                                   ("cut", http_error(503, overloaded, cut=20), "unknown"),
+                                   ("not-503", http_error(500, overloaded), "unknown")):
+            with self.subTest(name):
+                self.restart()
+                (self.d / "t" / "usage.jsonl").unlink(missing_ok=True)
+                self.opener(reply)
+                d = self.d / "t" / f"op-{name}"
+                self.stream = d / "stream.jsonl"
+                out = self.send(call_dir=d)
+                self.assertEqual((out.state, out.rejected), (state, False))
+                self.assertIn("HTTP 50", out.detail)
+                if state == "not_executed":
+                    self.assertEqual((out.cost_usd, self.states()), (0.0, ["pending", "settled"]))
+                    self.assertAlmostEqual(self.spent(), 0.0)
+                else:
+                    self.assertEqual(self.states(), ["pending", "unknown"])
+                    self.assertAlmostEqual(self.spent(), self.bound())
+
     def test_an_exhausted_quota_pauses_with_its_evidence(self):
         self.opener(http_error(429, b'{"error": {"code": "insufficient_quota"}}'))
         with self.assertRaises(budget.BudgetPaused):

@@ -47,7 +47,7 @@ PAIRS = {
  'LVMC-11-42-020': (['NRS-484B-220-1'], "NRS keys the one-way duty to a highway 'designated and signposted'; LVMC keys it to Schedules 26-I/II held by the City Clerk."),
  'LVMC-11-52-040-B': (['NRS-484B-457-1'], 'NRS specifies right-hand wheels parallel to and within 18 inches of the right-hand curb where curbs exist; LVMC says wheels within 18 inches of the curb or edge.'),
  'LVMC-11-52-050': (['NRS-484B-477-1b'], 'NRS confines the 10-foot clearance rule to alleys; LVMC extends it to streets.'),
- 'LVMC-11-52-110': (['NRS-484B-533'], 'NRS confines the unattended-vehicle duty to a perceptible grade and to observable acts (brake, wheels turned); LVMC applies everywhere and adds ignition and key.'),
+ 'LVMC-11-52-110': (['NRS-484B-533'], 'NRS confines the unattended-vehicle duty to a perceptible grade and to observable acts (brake, wheels turned); LVMC applies everywhere in the City and turns the wheels only on a grade; its locking the ignition and removing the key leave its text by a scope edit.'),
  'LVMC-11-52-130-A1': (['NRS-484B-450-1o'], "NRS prohibits stopping where devices prohibit it; LVMC A(1) also covers restrictions 'for a period longer or purpose other than permitted', which the time-limit and loading-zone lines carry separately."),
  'LVMC-11-52-130-A3': (['NRS-484B-450-1o'], "NRS 484B.450(1)(o) contains it (posted signs are official devices); LVMC A(3)'s extra condition, a determination that the activity is dangerous, is administrative and not observable."),
  'LVMC-11-52-130-A6': (['NRS-484B-450-1a'], "NRS prohibits stopping on a sidewalk and carries the bicycle exception; LVMC adds 'or blocking', a judgement."),

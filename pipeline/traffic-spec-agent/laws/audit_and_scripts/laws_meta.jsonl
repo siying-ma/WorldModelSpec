@@ -190,7 +190,6 @@
 {"id": "NRS-484D-205-4", "subject": "driver", "theme": "lamps_and_warnings", "tier": "C"}
 {"id": "NRS-484D-215-1", "subject": "driver", "theme": "lamps_and_warnings", "tier": "C", "refs": ["NRS-484D-100-1", "DEF-NRS-484D-210-1-2"]}
 {"id": "NRS-484D-215-2", "subject": "driver", "theme": "lamps_and_warnings", "tier": "C", "refs": ["NRS-484D-100-1", "DEF-NRS-484D-210-1-2"]}
-{"id": "NRS-484D-400-5", "subject": "emergency_vehicle_driver", "theme": "lamps_and_warnings", "tier": "C", "overlaps": ["LVMC-11-28-060"]}
 {"id": "NRS-486-341", "subject": "driver", "theme": "motorcycles", "tier": "C"}
 {"id": "NRS-486-351-1", "subject": "motorcyclist", "theme": "motorcycles", "tier": "C", "overlaps": ["LVMC-11-38-050"]}
 {"id": "NRS-486-351-2", "subject": "motorcyclist", "theme": "motorcycles", "tier": "C"}
@@ -203,11 +202,10 @@
 {"id": "LVMC-11-12-080-A", "subject": "driver", "theme": "following", "tier": "Q", "overlaps": ["NRS-484B-127-1"], "scope_edit": {"removed": "The provisions of this Section shall not apply to funeral processions.", "reason": "a funeral procession is outside the ODD; the following duty stays"}}
 {"id": "LVMC-11-12-080-B", "subject": "truck_driver", "theme": "following", "tier": "Q", "overlaps": ["NRS-484B-127-2"], "scope_edit": {"removed": "The provisions of this Section shall not apply to funeral processions.", "reason": "a funeral procession is outside the ODD; the duty to leave space for an overtaking vehicle stays"}}
 {"id": "LVMC-11-12-100-C", "subject": "driver", "theme": "lanes", "tier": "C", "overlaps": ["NRS-484B-223-3a"]}
-{"id": "LVMC-11-16-020", "subject": "driver", "theme": "speed", "tier": "C", "overlaps": ["NRS-484B-363-1"]}
+{"id": "LVMC-11-16-020", "subject": "driver", "theme": "speed", "tier": "C", "overlaps": ["NRS-484B-363-1"], "scope_edit": {"removed": "Such prima facie limit also shall apply when in any school zone which is adjacent to the grounds of any school that are not separated from the street or highway by a fence, gate or any other physical barrier, while such grounds are in use by children.", "reason": "the school zone beside school grounds that no fence, gate or barrier separates from the street, while children use them, would need the grounds as a region with their barriers and their use, which the operator chose not to add (decided 2026-12-08); the fifteen-mile-per-hour limit in a school zone during school hours and on the grounds or parking lots at all times stays"}}
 {"id": "LVMC-11-16-030", "subject": "driver", "theme": "speed", "tier": "Q"}
 {"id": "LVMC-11-16-040", "subject": "driver", "theme": "speed", "tier": "Q"}
 {"id": "LVMC-11-16-060", "subject": "driver", "theme": "speed", "tier": "C"}
-{"id": "LVMC-11-16-090-A", "subject": "driver", "theme": "conduct_standard", "tier": "C"}
 {"id": "LVMC-11-18-020", "subject": "driver", "theme": "school", "tier": "C"}
 {"id": "LVMC-11-18-030-B", "subject": "driver", "theme": "lanes", "tier": "C", "overlaps": ["NRS-484B-223-1a"]}
 {"id": "LVMC-11-20-040", "subject": "driver", "theme": "intersections_and_right_of_way", "tier": "C", "overlaps": ["NRS-484A-450-2"]}
@@ -220,9 +218,7 @@
 {"id": "LVMC-11-22-070", "subject": "driver", "theme": "vulnerable_road_users", "tier": "Q", "overlaps": ["NRS-484B-110"]}
 {"id": "LVMC-11-22-090", "subject": "occupant", "theme": "doors_and_boarding", "tier": "Q", "overlaps": ["NRS-484B-153-2", "NRS-484B-153-3"]}
 {"id": "LVMC-11-22-100", "subject": "driver", "theme": "devices_and_signals", "tier": "C", "overlaps": ["NRS-484B-327-2"], "scope_edit": {"removed": "horse or", "reason": "a ridden horse is outside the ODD; the duty to drive no vehicle over newly laid pavement stays"}}
-{"id": "LVMC-11-22-120-B", "subject": "rider", "theme": "cycles_and_devices", "tier": "C", "scope_edit": {"removed": ", horse-drawn vehicles", "reason": "a horse-drawn vehicle is outside the ODD; the duty to obey the posted restriction on motor-driven cycles, bicycles and other nonmotorized traffic stays"}}
 {"id": "LVMC-11-27-010-A", "subject": "driver", "theme": "roadway_position", "tier": "C"}
-{"id": "LVMC-11-28-060", "subject": "emergency_vehicle_driver", "theme": "lamps_and_warnings", "tier": "Q", "overlaps": ["NRS-484D-400-5"]}
 {"id": "LVMC-11-30-020", "subject": "driver", "theme": "vulnerable_road_users", "tier": "Q", "overlaps": ["NRS-484B-283-1a", "NRS-484B-283-1b"], "refs": ["LVMC-11-30-060-A", "LVMC-11-30-060-B"]}
 {"id": "LVMC-11-30-030", "subject": "driver", "theme": "vulnerable_road_users", "tier": "C", "overlaps": ["NRS-484B-283-1c"]}
 {"id": "LVMC-11-30-040", "subject": "pedestrian", "theme": "pedestrian_duties", "tier": "Q", "overlaps": ["NRS-484B-293"]}
@@ -233,7 +229,7 @@
 {"id": "LVMC-11-30-070-B", "subject": "pedestrian", "theme": "pedestrian_duties", "tier": "C"}
 {"id": "LVMC-11-30-090", "subject": "pedestrian", "theme": "pedestrian_duties", "tier": "C", "overlaps": ["NRS-484B-297-1"]}
 {"id": "LVMC-11-30-100", "subject": "pedestrian", "theme": "pedestrian_duties", "tier": "Q", "overlaps": ["NRS-484B-297-2"]}
-{"id": "LVMC-11-30-130", "subject": "driver", "theme": "vulnerable_road_users", "tier": "Q", "overlaps": ["NRS-484B-280-1a", "NRS-484B-280-1b", "NRS-484B-280-1c"]}
+{"id": "LVMC-11-30-130", "subject": "driver", "theme": "vulnerable_road_users", "tier": "Q", "overlaps": ["NRS-484B-280-1a", "NRS-484B-280-1b", "NRS-484B-280-1c"], "scope_edit": {"removed": "or any confused or incapacitated person", "reason": "a confused or incapacitated person would need a road-user class for a pedestrian's mental or physical state, which the operator chose not to add (decided 2026-12-08); due care to avoid colliding with any pedestrian, the warning by horn and proper precaution upon observing a child on the roadway stay"}}
 {"id": "LVMC-11-30-140-B", "subject": "driver", "theme": "vulnerable_road_users", "tier": "Q", "overlaps": ["NRS-484B-290"]}
 {"id": "LVMC-11-32-040", "subject": "driver", "theme": "devices_and_signals", "tier": "C", "overlaps": ["NRS-484B-307-12a", "NRS-484B-307-12b"]}
 {"id": "LVMC-11-38-030", "subject": "motorcyclist", "theme": "motorcycles", "tier": "C"}
@@ -264,7 +260,7 @@
 {"id": "LVMC-11-52-050", "subject": "driver", "theme": "stopping_standing_parking", "tier": "C", "overlaps": ["NRS-484B-477-1b"]}
 {"id": "LVMC-11-52-060", "subject": "driver", "theme": "stopping_standing_parking", "tier": "C"}
 {"id": "LVMC-11-52-070", "subject": "driver", "theme": "stopping_standing_parking", "tier": "C", "overlaps": ["NRS-484B-460"]}
-{"id": "LVMC-11-52-110", "subject": "driver", "theme": "stopping_standing_parking", "tier": "C", "overlaps": ["NRS-484B-533"]}
+{"id": "LVMC-11-52-110", "subject": "driver", "theme": "stopping_standing_parking", "tier": "C", "overlaps": ["NRS-484B-533"], "scope_edit": {"removed": ", locking the ignition, removing the key", "reason": "a locked ignition and a removed key would need an atom for the ignition lock, which the operator chose not to add (decided 2026-12-08); stopping the engine, effectively setting the brake and, on a grade, turning the front wheels to the curb or side of the highway stay"}}
 {"id": "LVMC-11-52-130-A1", "subject": "driver", "theme": "stopping_standing_parking", "tier": "Q", "overlaps": ["NRS-484B-450-1o"], "refs": ["LVMC-11-52-130-A3"]}
 {"id": "LVMC-11-52-130-A2", "subject": "driver", "theme": "stopping_standing_parking", "tier": "Q"}
 {"id": "LVMC-11-52-130-A3", "subject": "driver", "theme": "stopping_standing_parking", "tier": "Q", "overlaps": ["NRS-484B-450-1o"]}
@@ -282,7 +278,6 @@
 {"id": "LVMC-11-52-130-A15", "subject": "driver", "theme": "stopping_standing_parking", "tier": "Q", "overlaps": ["NRS-484B-450-1k"]}
 {"id": "LVMC-11-52-130-A16", "subject": "driver", "theme": "stopping_standing_parking", "tier": "Q", "overlaps": ["NRS-484B-450-1m"]}
 {"id": "LVMC-11-52-136", "subject": "driver", "theme": "stopping_standing_parking", "tier": "C"}
-{"id": "LVMC-11-52-180-C", "subject": "driver", "theme": "stopping_standing_parking", "tier": "C"}
 {"id": "LVMC-11-52-300", "subject": "any_person", "theme": "stopping_standing_parking", "tier": "C"}
 {"id": "LVMC-11-52-305-A", "subject": "commercial_or_rv_operator", "theme": "stopping_standing_parking", "tier": "Q"}
 {"id": "LVMC-11-52-340", "subject": "driver", "theme": "stopping_standing_parking", "tier": "C"}
@@ -329,6 +324,8 @@
 {"id": "NRS-486-231-2", "subject": "motorcyclist", "theme": "motorcycles", "tier": "C", "excluded_reason": "helmet and eye protection: judges what a person wears, not how a road user moves; no planned source observes it", "view": "excluded"}
 {"id": "NRS-486-351-4", "subject": "moped_rider", "theme": "motorcycles", "tier": "Q", "excluded_reason": "ego scope: binds a moped rider", "view": "excluded"}
 {"id": "LVMC-11-12-090", "subject": "driver", "theme": "vulnerable_road_users", "tier": "S", "excluded_reason": "outside the ODD: triggered by a horse ridden or drawing a vehicle", "view": "excluded"}
+{"id": "LVMC-11-16-090-A", "subject": "driver", "theme": "conduct_standard", "tier": "C", "excluded_reason": "aiding or abetting a speed contest or exhibition is conduct of any person, not of a road user driving; the operator drops the whole line, its duty to engage in no speed contest with it", "view": "excluded"}
+{"id": "LVMC-11-22-120-B", "subject": "rider", "theme": "cycles_and_devices", "tier": "C", "excluded_reason": "its only duty obeys a sign restricting motor-driven cycles, bicycles and other nonmotorized traffic: the motor-driven-cycle restriction has no sign code (the operator rejected that gap as niche), and the rest restricts only road users who are not drivers, so it never applies to the vehicle driver; the operator drops the whole line as niche", "scope_edit": {"removed": ", horse-drawn vehicles", "reason": "a horse-drawn vehicle is outside the ODD; the duty to obey the posted restriction on motor-driven cycles, bicycles and other nonmotorized traffic stays"}, "view": "excluded"}
 {"id": "LVMC-11-22-130-A", "subject": "rider", "theme": "cycles_and_devices", "tier": "C", "excluded_reason": "ego scope: binds a rider of a coaster, skates, scooter or skateboard", "view": "excluded"}
 {"id": "LVMC-11-22-130-B", "subject": "rider", "theme": "cycles_and_devices", "tier": "C", "excluded_reason": "ego scope: binds a rider of a coaster, skates, scooter or skateboard", "view": "excluded"}
 {"id": "LVMC-11-22-130-C", "subject": "rider", "theme": "cycles_and_devices", "tier": "C", "excluded_reason": "ego scope: binds a rider of a coaster, skates, scooter or skateboard", "view": "excluded"}
@@ -347,12 +344,15 @@
 {"id": "LVMC-11-40-185-B", "subject": "rider", "theme": "cycles_and_devices", "tier": "S", "excluded_reason": "stunts, wheelies and riding on handlebars: the rider's own posture", "view": "excluded"}
 {"id": "LVMC-11-40-185-C", "subject": "rider", "theme": "cycles_and_devices", "tier": "C", "excluded_reason": "helmets on minors: apparel, and needs age estimation", "view": "excluded"}
 {"id": "LVMC-11-40-190", "subject": "rider", "theme": "cycles_and_devices", "tier": "C", "overlaps": ["NRS-484B-783-1"], "excluded_reason": "bicycle, electric bicycle and electric scooter lamps and reflectors at night: equipment fitted", "view": "excluded"}
+{"id": "LVMC-11-52-180-C", "subject": "driver", "theme": "stopping_standing_parking", "tier": "C", "excluded_reason": "its only duty limits a vehicle parked in an alley to thirty minutes in any one-hour period, a sliding cumulative parking time in an alley; the operator drops the whole line as niche", "view": "excluded"}
 {"id": "NRS-484B-270-5b", "subject": "driver", "theme": "vulnerable_road_users", "tier": "S", "unobservable_reason": "the whole duty is an audible warning with the horn; no planned source carries sound", "view": "unobservable"}
 {"id": "NRS-484B-280-1b", "subject": "driver", "theme": "vulnerable_road_users", "tier": "S", "overlaps": ["LVMC-11-30-130"], "unobservable_reason": "the whole duty is an audible warning with the horn; no planned source carries sound", "view": "unobservable"}
 {"id": "NRS-484D-285-1", "subject": "driver", "theme": "lamps_and_warnings", "tier": "Q", "overlaps": ["LVMC-11-22-055"], "unobservable_reason": "the conduct judged is use of a compression brake, whose statutory test is that it is audible", "view": "unobservable"}
 {"id": "NRS-484D-400-2", "subject": "driver", "theme": "lamps_and_warnings", "tier": "S", "overlaps": ["LVMC-11-28-050"], "unobservable_reason": "both limbs are the horn -- sounding it when necessary and not otherwise; no planned source carries sound", "view": "unobservable"}
+{"id": "NRS-484D-400-5", "subject": "emergency_vehicle_driver", "theme": "lamps_and_warnings", "tier": "C", "overlaps": ["LVMC-11-28-060"], "unobservable_reason": "every duty is a siren, whistle or bell fitted to an authorized emergency vehicle (equipment, not conduct) or the siren sounded, which is audible, and its warning lamps are a permission; no planned source carries sound. It leaves with its partner LVMC-11-28-060, which states the same obligation (decided 2026-12-08)", "view": "unobservable"}
 {"id": "LVMC-11-22-055", "subject": "driver", "theme": "lamps_and_warnings", "tier": "C", "overlaps": ["NRS-484D-285-1"], "unobservable_reason": "the conduct judged is use of an engine compression brake, a noise; its exception is a muffler meeting noise emission standards", "view": "unobservable"}
 {"id": "LVMC-11-28-050", "subject": "driver", "theme": "lamps_and_warnings", "tier": "Q", "overlaps": ["NRS-484D-400-2"], "unobservable_reason": "both duties are the horn -- sounding it when necessary and not otherwise, and carrying one audible at two hundred feet; no planned source carries sound", "view": "unobservable"}
+{"id": "LVMC-11-28-060", "subject": "emergency_vehicle_driver", "theme": "lamps_and_warnings", "tier": "Q", "overlaps": ["NRS-484D-400-5"], "unobservable_reason": "every duty is a siren, whistle or bell fitted to a vehicle (equipment, not conduct) or sounded, which is audible; no planned source carries sound (decided 2026-12-08)", "view": "unobservable"}
 {"id": "NRS-484B-307-11", "subject": "driver", "theme": "devices_and_signals", "tier": "C", "refs": ["NRS-484B-307-2a", "NRS-484B-307-2b", "NRS-484B-307-3a", "NRS-484B-307-4a", "NRS-484B-307-4b", "NRS-484B-307-5a", "NRS-484B-307-6a", "NRS-484B-307-7a", "NRS-484B-307-8a", "NRS-484B-307-8b", "NRS-484B-307-8c", "NRS-484B-307-8d", "NRS-484B-307-8e", "NRS-484B-307-9a", "NRS-484B-307-9b", "NRS-484B-307-9c", "NRS-484B-307-11", "NRS-484B-307-12a", "NRS-484B-307-12b"], "unresolved": [{"phrase": "except as to those provisions which by their nature can have no application", "kind": "no_criterion", "note": "no rule of decision is given for which provisions apply at a mid-block signal; residue"}], "blocking": "no criterion for which signal provisions apply at a mid-block signal", "view": "unresolvable"}
 {"id": "NRS-484B-323-1", "subject": "driver", "theme": "lanes", "tier": "C", "refs": ["DEF-NRS-484A-460-2"], "unresolved": [{"phrase": "or established by regulation", "kind": "regulation", "note": "conditions not on the sign are not observable"}], "blocking": "carries an unresolved reference: regulation", "view": "unresolvable"}
 {"id": "NRS-484B-327-2", "subject": "driver", "theme": "devices_and_signals", "tier": "C", "overlaps": ["LVMC-11-22-100"], "unresolved": [{"phrase": "any additional penalty set forth in NRS 484B.130 or 484B.135", "kind": "penalty", "note": "penalty clause; no conduct"}], "blocking": "carries an unresolved reference: penalty", "view": "unresolvable"}

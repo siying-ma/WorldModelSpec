@@ -255,11 +255,33 @@ def other (id : String) (φ : Formula) : Rule := caller id (.existsUser "z" φ)
 #guard Rule.check lib (other "test/k3" (.rule "test/r0" [("x", "z")])) =
   ["test/k3: `test/r0` reads a declared intention of its subject, which the composition maps to `z`, not the subject `x`"]
 #guard Rule.check (noIntentRule :: lib) (other "test/k4" (.ruleApplies "test/plain" [("x", "z")])) = []
-def setErr (id : String) : String := s!"{id}: a rule-set operator over a library a rule of which reads a declared intention names `z`, not the subject `x`"
+def setErr (id : String) : String := s!"{id}: a rule-set operator a rule of whose set reads a declared intention names `z`, not the subject `x`"
 #guard Rule.check lib (other "test/k5" (.lawful .every "z")) = [setErr "test/k5"]
-#guard Rule.check lib (other "test/k6" (.requiredBy .halt "z")) = [setErr "test/k6"]
 #guard Rule.check lib (other "test/k7" (.lawful .every "x")) = []
-#guard Rule.check lib (other "test/k8" (.requiredBy .halt "x")) = []
 #guard Rule.check [noIntentRule] (other "test/k9" (.lawful .every "z")) = []
+
+-- A rule-set operator reads the rules it ranges over and those their verdicts read, never the
+-- rest of the library: an operator scoped by purpose over a library whose only intention reader is
+-- outside the scope reads none; a member that reads one, or composes one that does, makes it read one.
+def obeys : Rule := { noIntentRule with id := "test/obeys", purposes := [.deviceInstruction] }
+def obeysIntent : Rule := { intentRule with id := "test/obeys_intent", purposes := [.deviceInstruction] }
+def obeysComposed : Rule := { caller "test/obeys_r0" (.ruleApplies "test/intent" [("x", "x")]) with purposes := [.deviceInstruction] }
+def devices : Formula := .lawful (.purpose .deviceInstruction) "z"
+#guard Rule.check (obeys :: lib) (other "test/p1" devices) = []
+#guard Rule.check (obeysIntent :: obeys :: lib) (other "test/p2" devices) = [setErr "test/p2"]
+#guard Rule.check (obeysComposed :: obeys :: lib) (other "test/p3" devices) = [setErr "test/p3"]
+#guard Rule.check (obeys :: lib) (other "test/p4" (.lawful .every "z")) = [setErr "test/p4"]
+#guard (Rule.check (obeys :: lib) (caller "test/p5" (win (.lawful (.purpose .deviceInstruction) "x")))) = []
+#guard (Rule.check (obeysIntent :: lib) (caller "test/p6" (win (.lawful (.purpose .deviceInstruction) "x")))).length = 1
+-- a member that reads `lawful` over a scope with an intention reader reads one through it
+def obeysAll : Rule := { caller "test/obeys_all" (.lawful .every "x") with purposes := [.deviceInstruction] }
+#guard Rule.check (obeysAll :: obeys :: lib) (other "test/p7" devices) = [setErr "test/p7"]
+-- `requiredBy` reads the rules declaring a case requiring its conduct
+def haltCase : List RuleCase := [{ name := "wait", kind := .requires .halt, shown := .tt }]
+def haltPlain : Rule := { noIntentRule with id := "test/halt_plain", cases := haltCase }
+def haltIntent : Rule := { intentRule with id := "test/halt_intent", cases := haltCase }
+#guard Rule.check (haltPlain :: lib) (other "test/k6" (.requiredBy .halt "z")) = []
+#guard Rule.check (haltIntent :: lib) (other "test/k6" (.requiredBy .halt "z")) = [setErr "test/k6"]
+#guard Rule.check (haltIntent :: lib) (other "test/k8" (.requiredBy .halt "x")) = []
 
 end TrafficSpec.Tests.Intentions

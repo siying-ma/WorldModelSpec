@@ -3,7 +3,7 @@
     PKG=<built package copy> CASES=<recorded cases dir> python3 -m unittest -v tests/test_explain.py
 
 `run_tests.sh` builds a copy of the delivered package and passes it as PKG; the delivered package
-(`DELIVERED`, default ../../verifier/demo39) is only read.
+(`DELIVERED`, default ../../verifier/demo43d) is only read.
 
 Each test names the behaviour it checks. A case directory holds `trace.json` and `manifest.json`;
 CASES is a directory of them, by case name or, as in a delivery's `work/<set>/` folder, as
@@ -25,7 +25,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TOOLS = HERE.parent
-DELIVERED = Path(os.environ.get("DELIVERED", TOOLS.parent / "verifier" / "demo39")).resolve()
+DELIVERED = Path(os.environ.get("DELIVERED", TOOLS.parent / "verifier" / "demo43d")).resolve()
 PKG = Path(os.environ.get("PKG", DELIVERED)).resolve()
 BIN = PKG / "lean" / ".lake" / "build" / "bin"
 EXPLAIN, MONITOR = BIN / "explain", BIN / "monitor"

@@ -84,10 +84,16 @@ EXCLUDED = {
  'LVMC-11-22-130-B': "ego scope: binds a rider of a coaster, skates, scooter or skateboard",
  'LVMC-11-22-130-C': "ego scope: binds a rider of a coaster, skates, scooter or skateboard",
  'NRS-486-351-4': "ego scope: binds a moped rider",
+ # conduct of any person outside the driving task; the line leaves whole rather than by a scope edit (decided 2026-12-08)
+ 'LVMC-11-16-090-A': "aiding or abetting a speed contest or exhibition is conduct of any person, not of a road user driving; the operator drops the whole line, its duty to engage in no speed contest with it",
+ # a niche restriction that never binds the vehicle driver this corpus judges (decided 2026-12-08)
+ 'LVMC-11-22-120-B': "its only duty obeys a sign restricting motor-driven cycles, bicycles and other nonmotorized traffic: the motor-driven-cycle restriction has no sign code (the operator rejected that gap as niche), and the rest restricts only road users who are not drivers, so it never applies to the vehicle driver; the operator drops the whole line as niche",
+ 'LVMC-11-52-180-C': "its only duty limits a vehicle parked in an alley to thirty minutes in any one-hour period, a sliding cumulative parking time in an alley; the operator drops the whole line as niche",
 }
 
 # Words removed from a corpus line because they name an item outside the operational design domain,
-# or, by a separate operator decision for one line, a penalty sentence, that the rest of the line does not need; the line stays. Each edit is (the words removed, the reason),
+# or, by a separate operator decision for one line, a penalty sentence or a distinction the operator
+# leaves out rather than add an atom for it, that the rest of the line does not need; the line stays. Each edit is (the words removed, the reason),
 # applied by make_laws.py and recorded on the line as `scope_edit` in laws_meta.jsonl; the corpus
 # README lists them. The unedited text stays in sources/ and in git (commit 300f115) (decided 2026-10-13).
 SCOPE_EDITS = {
@@ -97,6 +103,9 @@ SCOPE_EDITS = {
  'LVMC-11-12-080-B': (" The provisions of this Section shall not apply to funeral processions.", "a funeral procession is outside the ODD; the duty to leave space for an overtaking vehicle stays"),
  'LVMC-11-22-120-B': (", horse-drawn vehicles", "a horse-drawn vehicle is outside the ODD; the duty to obey the posted restriction on motor-driven cycles, bicycles and other nonmotorized traffic stays"),
  'NRS-484B-290': (" A person who violates this section is guilty of a civil infraction punishable pursuant to NRS 484A.703 to 484A.705, inclusive.", "a separate operator decision for this line, not a general rule of removing penalty sentences: NRS 484B.283(1) and 484B.287(1) cite NRS 484B.290, so its driving duty must stay in the corpus, and the sentence's citation of the penalties of NRS 484A.703 to 484A.705 (no corpus line) would be an unresolved penalty reference that sends the line to unresolvable.jsonl; the section is one undivided paragraph, so this sentence alone is removed and the duty stays whole. Lines with such a penalty reference otherwise stay unresolvable (NRS-484B-327-2, NRS-484B-550-1) (decided 2026-11-18)"),
+ 'LVMC-11-16-020': (" Such prima facie limit also shall apply when in any school zone which is adjacent to the grounds of any school that are not separated from the street or highway by a fence, gate or any other physical barrier, while such grounds are in use by children.", "the school zone beside school grounds that no fence, gate or barrier separates from the street, while children use them, would need the grounds as a region with their barriers and their use, which the operator chose not to add (decided 2026-12-08); the fifteen-mile-per-hour limit in a school zone during school hours and on the grounds or parking lots at all times stays"),
+ 'LVMC-11-30-130': (" or any confused or incapacitated person", "a confused or incapacitated person would need a road-user class for a pedestrian's mental or physical state, which the operator chose not to add (decided 2026-12-08); due care to avoid colliding with any pedestrian, the warning by horn and proper precaution upon observing a child on the roadway stay"),
+ 'LVMC-11-52-110': (", locking the ignition, removing the key", "a locked ignition and a removed key would need an atom for the ignition lock, which the operator chose not to add (decided 2026-12-08); stopping the engine, effectively setting the brake and, on a grade, turning the front wheels to the curb or side of the highway stay"),
 }
 
 # Lines whose EVERY duty rests on a signal no planned source observes, so no verdict about them can
@@ -111,6 +120,8 @@ UNOBSERVABLE = {
  'NRS-484D-285-1': "the conduct judged is use of a compression brake, whose statutory test is that it is audible",
  'LVMC-11-22-055': "the conduct judged is use of an engine compression brake, a noise; its exception is a muffler meeting noise emission standards",
  'LVMC-11-28-050': "both duties are the horn -- sounding it when necessary and not otherwise, and carrying one audible at two hundred feet; no planned source carries sound",
+ 'LVMC-11-28-060': "every duty is a siren, whistle or bell fitted to a vehicle (equipment, not conduct) or sounded, which is audible; no planned source carries sound (decided 2026-12-08)",
+ 'NRS-484D-400-5': "every duty is a siren, whistle or bell fitted to an authorized emergency vehicle (equipment, not conduct) or the siren sounded, which is audible, and its warning lamps are a permission; no planned source carries sound. It leaves with its partner LVMC-11-28-060, which states the same obligation (decided 2026-12-08)",
 }
 
 # unresolved marks that block the trigger or the obligation itself (not a peripheral exception or a penalty)

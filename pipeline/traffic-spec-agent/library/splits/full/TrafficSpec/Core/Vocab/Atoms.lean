@@ -485,7 +485,6 @@ def dev_traffic_signal_indications (s : Scene) (d : DeviceId) : Option (List Sig
 def dev_traffic_signal_shows (s : Scene) (d : DeviceId) (i : SignalIndication) : Option Bool :=
   (dev_traffic_signal_indications s d).map (·.contains i)
 def dev_traffic_signal_uncovered (s : Scene) (d : DeviceId) : Option Bool := (s.device d).bind (·.uncovered)
-def dev_traffic_signal_mounting (s : Scene) (d : DeviceId) : Option SignalMounting := (s.device d).bind (·.mounting)
 def dev_pedestrian_signal (s : Scene) (d : DeviceId) : Option Bool := devKind s d .pedestrianSignal
 def dev_pedestrian_signal_state (s : Scene) (d : DeviceId) : Option PedSignalState := (s.device d).bind (·.pedState)
 def dev_pedestrian_signal_countdown (s : Scene) (d : DeviceId) : Option Bool := (s.device d).bind (·.countdown)
@@ -538,6 +537,8 @@ def dev_governs_parking_space (s : Scene) (d : DeviceId) (r : RegionId) : Option
 def dev_governs_crossing (s : Scene) (d : DeviceId) (r : RegionId) : Option Bool :=
   (s.device d).bind fun dv => dv.governsCrossing.map (·.contains r)
 def dev_position (s : Scene) (d : DeviceId) : Option Vec := (s.device d).bind (·.position)
+/-- Where a device of any kind is mounted relative to the roadway it serves: unknown where not recorded. -/
+def dev_mounting (s : Scene) (d : DeviceId) : Option DeviceMounting := (s.device d).bind (·.mounting)
 def dev_inoperative (s : Scene) (d : DeviceId) : Option Bool := (s.device d).bind (·.inoperative)
 /-- The devices of a kind present in the scene. -/
 def devicesOfKind (s : Scene) (k : DeviceKind) : List DeviceId :=

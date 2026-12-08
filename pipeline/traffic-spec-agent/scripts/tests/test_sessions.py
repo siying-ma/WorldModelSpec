@@ -154,7 +154,7 @@ class Launches(unittest.TestCase):
 
     def test_a_routed_model_name_is_priced_under_its_name_without_the_prefix(self):
         table = json.loads((Path(__file__).resolve().parents[2] / "config" / "model_prices.json").read_text())
-        self.assertEqual(table["openai/openai/gpt-6.1-sol"], table["gpt-6.1-sol"])
+        self.assertEqual(table["openai/openai/gpt-6.1-sol"], {**table["gpt-6.1-sol"], "same_model_as": "gpt-6.1-sol"})
         self.assertEqual(session.vendor_of("openai:openai/openai/gpt-6.1-sol"), "openai")
         self.assertEqual(session.vendor_of("openai/openai/gpt-6.1-sol"), "anthropic")      # without the prefix it is not the second vendor
         self.opts = dataclasses.replace(self.opts, model_prices=Path(__file__).resolve().parents[2] / "config" / "model_prices.json")
@@ -174,7 +174,7 @@ class Launches(unittest.TestCase):
     def test_the_operators_table_prices_the_reviewers_model_in_two_tiers(self):
         table = json.loads((Path(__file__).resolve().parents[2] / "config" / "model_prices.json").read_text())
         for name in ("gpt-6.1-sol", "openai/openai/gpt-6.1-sol"):
-            self.assertEqual(table[name], {"input_usd_per_million": 2.0, "cached_input_usd_per_million": 0.1, "output_usd_per_million": 10.0,
+            self.assertEqual({k: v for k, v in table[name].items() if k != "same_model_as"}, {"input_usd_per_million": 2.0, "cached_input_usd_per_million": 0.1, "output_usd_per_million": 10.0,
                                            "long_context": {"threshold_input_tokens": 272000, "input_usd_per_million": 4.0,
                                                             "cached_input_usd_per_million": 0.2, "output_usd_per_million": 15.0}})
         b = budget.Budget(self.d / "u.jsonl", None, {k: v for k, v in table.items() if not k.startswith("_")})

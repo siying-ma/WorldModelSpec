@@ -233,7 +233,7 @@ structure Device where
   onTrack : Option TrackId := none                  -- a device carried by a road user (school bus)
   indications : Option (List SignalIndication) := none
   uncovered : Option Bool := none
-  mounting : Option SignalMounting := none
+  mounting : Option DeviceMounting := none
   inoperative : Option Bool := none
   pedState : Option PedSignalState := none
   countdown : Option Bool := none

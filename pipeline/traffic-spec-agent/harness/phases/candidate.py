@@ -41,6 +41,10 @@ Its life:
    journal a stopped process left, so a reader sees the whole old or the whole new version.
    `rollback` publishes nothing and keeps the candidate's records, results and rulings as
    diagnostics; spend is recorded by the sessions themselves and is never rolled back.
+6. With several candidates of a run open at once, one whose production moved since it opened
+   (`moved`) is published only through `reopen`: the same change set on production as it is now,
+   verified again there (results on unchanged inputs reused), unless it rewrote something production
+   rewrote since (`conflicts`).
 """
 from __future__ import annotations
 
@@ -98,18 +102,19 @@ class CommitRefused(RuntimeError):
 class Scheduling:
     """Whether the loop may start a task that may write the production tree (a coding, repair or
     review session and its gate). The loop runs each such task inside `task()`; `pause()` stops new
-    ones and waits for the running ones to end. A transaction is opened and committed only while
+    ones and waits for the running ones to end, and pauses may overlap (the repairs of several laws
+    at once): scheduling resumes when the last ends. A transaction is opened and committed only while
     `drained()` is empty: paused, no task running, and no child process group of the library's owner
-    alive."""
+    alive but those started for an open candidate (`owner.working_in`)."""
 
     def __init__(self):
         self._cv = threading.Condition()
-        self._paused = False
+        self._paused = 0
         self._running = 0
 
     @property
     def paused(self) -> bool:
-        return self._paused
+        return self._paused > 0
 
     @contextmanager
     def task(self):
@@ -127,17 +132,17 @@ class Scheduling:
     @contextmanager
     def pause(self, timeout: float | None = None):
         """Stop new tasks, wait until the running ones have ended (`NotDrained` after `timeout`
-        seconds), and resume scheduling on leaving."""
+        seconds), and resume scheduling on leaving the last pause."""
         with self._cv:
-            self._paused = True
+            self._paused += 1
             if not self._cv.wait_for(lambda: self._running == 0, timeout=timeout):
-                self._paused = False
+                self._paused -= 1
                 raise NotDrained(f"{self._running} task(s) still running after {timeout}s")
         try:
             yield self
         finally:
             with self._cv:
-                self._paused = False
+                self._paused -= 1
 
     def drained(self) -> list[str]:
         """Why the production tree may still be written: empty when it may not."""
@@ -147,15 +152,43 @@ class Scheduling:
                 out.append("scheduling is not paused")
             if self._running:
                 out.append(f"{self._running} task(s) running")
-        live = owner.children()
+        live = owner.children(ignore=_OPEN.candidates())
         if live:
             out.append(f"the owner's child process groups {live} are alive")
         return out
 
 
+class _Opened:
+    """The candidates open in this process, per run: `run_id in _OPEN` while the run has one."""
+
+    def __init__(self):
+        self.ids: dict[str, set[str]] = {}
+
+    def __contains__(self, run_id) -> bool:
+        return bool(self.ids.get(run_id))
+
+    def add(self, run_id: str, ident: str) -> None:
+        self.ids.setdefault(run_id, set()).add(ident)
+
+    def count(self, run_id: str) -> int:
+        return len(self.ids.get(run_id, ()))
+
+    def discard(self, run_id: str, ident: str | None = None) -> None:
+        if ident is None:
+            self.ids.pop(run_id, None)
+        else:
+            self.ids.get(run_id, set()).discard(ident)
+
+    def candidates(self) -> frozenset[str]:
+        return frozenset(i for ids in self.ids.values() for i in ids)
+
+    def clear(self) -> None:
+        self.ids.clear()
+
+
 SCHEDULING = Scheduling()
 _OPEN_LOCK = threading.Lock()
-_OPEN: set[str] = set()
+_OPEN = _Opened()
 
 
 # ---------------------------------------------------------------------------------------------
@@ -302,11 +335,48 @@ PRODUCTION_DIGEST = "production_digest.json"
 def production_baseline(run: Run, tree: dict | None = None) -> dict:
     """What a commit requires unchanged since the transaction opened: every file of the pipeline tree
     a session could write (the gate's repository digest of the tree that holds the library, `tree`
-    when already computed) and the run's own files the commit replaces or appends to."""
-    files = {name: _file_sha(run.dir / name) for name in ("state.json", "reading.json", "mapping.json", "admission.json", "rulings.jsonl",
+    when already computed), what the run's snapshot means (`state_digest`) and the run's other files
+    the commit replaces or appends to."""
+    files = {name: _file_sha(run.dir / name) for name in ("reading.json", "mapping.json", "admission.json", "rulings.jsonl",
                                                           "review_evidence.jsonl")}
+    files["state.json"] = state_digest(run.dir / "state.json")
     files["base_reading"] = _file_sha(Path(run.opts.reading))
     return {"tree": _sha(gate.repo_digest(paths.LIBRARY.parent) if tree is None else tree), **files}
+
+
+#: The label-state fields only a law's own repair writes while candidates are open (its counts and
+#: attempt rows, its unfinished repair, its reports on a concept, how its last repair ended, the
+#: requests its commit has yet to file): no check, route or commit of another law reads them.
+ATTEMPT_FIELDS = ("repairs", "sessions", "attempts", "grants", "active", "last_repair", "last_outcome", "last_failed", "reports",
+                  "report_history", "unfiled_requests")
+
+
+def state_digest(f: Path) -> str | None:
+    """What a run's snapshot means to a candidate: its records and fences (`OWNED`), each ledger
+    entry's semantic fields, each law's label state without its repair's own bookkeeping
+    (`ATTEMPT_FIELDS`), and the review pointers; the iteration's progress and every count left out, so
+    a repair saving its own attempt moves no other candidate's baseline."""
+    snap = jsonl.read_json(f, None) if f.is_file() else None
+    if not isinstance(snap, dict):
+        return _file_sha(f)
+    return _sha({**{k: snap.get(k) for k in OWNED},
+                 "ledger": [{k: e.get(k) for k in ("law",) + LEDGER_SEMANTIC} for e in snap.get("ledger") or [] if isinstance(e, dict)],
+                 "label_states": {law: {k: v for k, v in st.items() if k not in ATTEMPT_FIELDS}
+                                  for law, st in (snap.get("label_states") or {}).items() if isinstance(st, dict)},
+                 "review_states": snap.get("review_states")})
+
+
+def reading_entries(f: Path) -> dict[str, object]:
+    """A reading file by entry: each parameter, declaration and aggregate under its name or id, and
+    every other part of it whole."""
+    data = jsonl.read_json(f, None) if f.is_file() else None
+    out: dict[str, object] = {}
+    for k, v in (data or {}).items():
+        if isinstance(v, list) and all(isinstance(x, dict) and (x.get("name") or x.get("id")) for x in v):
+            out.update({f"{k}:{x.get('name') or x.get('id')}": x for x in v})
+        else:
+            out[k] = v
+    return out
 
 
 class _View(Run):
@@ -530,37 +600,45 @@ class Candidate:
         self.scope_baseline: dict = {}
         self.view: _View
         self.base_reading: Path
+        self.base_records: dict[str, str] = {}     # id → record digest of every record of the run it opened on
+        self.base_readings: dict[str, dict] = {}   # the run's reading and base reading it opened on, by entry (`reading_entries`)
+        self._before = None                        # the closure's scan of what it opened on (`_scan_base`)
+        self.gate_memo: dict[str, dict] = {}       # admission key → the passing verdict a gate gave on it here
+        self.reuse: "Candidate | None" = None      # the candidate this one re-verifies (`reopen`): its results reused by key
 
     # -- opening ---------------------------------------------------------------------------------
     @classmethod
     def open(cls, run: Run, *, base: dict | None = None, validator: Validator | None = None,
-             hooks=DEFAULT_HOOKS, scheduling: Scheduling = SCHEDULING, tunable: bool = False) -> "Candidate":
+             hooks=DEFAULT_HOOKS, scheduling: Scheduling = SCHEDULING, tunable: bool = False, slots: int = 1) -> "Candidate":
         """Copy the run's library (without its owner's lock and record) and state into a new
         candidate. `base` is what every dependency
         context is computed against besides the record (Core and the ontology; by default the run's
         current semantic inputs); `validator` the validator the affected records go through
         (`validate_records` by default); `hooks` the checks run after the gates and witnesses;
-        `tunable` for a label repair, whose proposals may change parameter values (`tunes`)."""
+        `tunable` for a label repair, whose proposals may change parameter values (`tunes`); `slots`
+        how many candidates of the run may be open at once (the repairs of several laws, each with
+        one candidate, and one re-opened at its commit)."""
         why = scheduling.drained()
         if why:
             raise NotDrained("a candidate opens only while the loop's scheduling is paused and drained: " + "; ".join(why))
+        area = run.iter / "candidate" / f"{time.strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:6]}"
         with _OPEN_LOCK:
-            if run.opts.run_id in _OPEN:
-                raise NotDrained(f"run `{run.opts.run_id}` already has an open candidate")
-            _OPEN.add(run.opts.run_id)
+            if _OPEN.count(run.opts.run_id) >= max(1, slots):
+                raise NotDrained(f"run `{run.opts.run_id}` already has an open candidate" if slots <= 1
+                                 else f"run `{run.opts.run_id}` already has {slots} open candidates")
+            _OPEN.add(run.opts.run_id, area.name)
         try:
             if base is None:
                 from ..loop import semantic_inputs
                 sem = semantic_inputs(run.opts)
                 base = {"core": sem["core"], "ontology": sem["ontology"]}
-            area = run.iter / "candidate" / f"{time.strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:6]}"
             txn = cls(run, area, base, validator or validate_records, hooks, scheduling)
             txn.tunable = tunable
             txn._copy()
             return txn
         except BaseException:
             with _OPEN_LOCK:
-                _OPEN.discard(run.opts.run_id)
+                _OPEN.discard(run.opts.run_id, area.name)
             raise
 
     def _copy(self) -> None:
@@ -589,6 +667,9 @@ class Candidate:
             if src.exists():
                 shutil.copy2(src, self.area / name)
         self.view = _view(run, self.area, self.base_reading, self.base)
+        from ..store.state import record_digest
+        self.base_records = {i: record_digest(r) for i, r in {**run.all_nodes(), **run.all_concepts()}.items()}
+        self.base_readings = {"reading": reading_entries(self.area / "reading.json"), "base_reading": reading_entries(self.base_reading)}
         self.ledger = transaction_ledger(run)
         self.view.law_entries = self.ledger.entries          # every check inside it reads its own plans, never production's
         self.label_states = copy.deepcopy(run.label_states)
@@ -615,9 +696,9 @@ class Candidate:
 
     @contextmanager
     def inside(self):
-        """The candidate's library in force for the duration: every library location of the harness
-        points at the copy. The locations are the whole process's, so this holds only while
-        scheduling is drained (`NotDrained` otherwise)."""
+        """The candidate's library in force for the duration, in the calling thread's context: every
+        library location of the harness points at the copy there (`paths.at_library`). It holds only
+        while scheduling is drained (`NotDrained` otherwise)."""
         why = self.scheduling.drained()
         if why:
             raise NotDrained("the candidate's library is put in force only while scheduling is paused and drained: " + "; ".join(why))
@@ -784,6 +865,7 @@ class Candidate:
         why = self.refusals(changes, declarations, params, origin)
         if why:
             raise ChangeRefused("; ".join(why))
+        self._scan_base()
         view = self.view
         with self.inside():
             for ch in changes:
@@ -916,26 +998,10 @@ class Candidate:
         after it (in the candidate), and every record whose dependency context
         (`integrate.context_version`: its record, files, what it calls and composes with their own
         contexts, the reading values and aggregates it reads) differs between the two."""
-        from .integrate import admission_selection, context_version
-        run, view, changed = self.run, self.view, dict(self.changed)
-
-        def scan(r: Run, reading: Reading) -> tuple[dict[str, str], dict[str, set[str]], dict[str, str | None]]:
-            kinds = {**{k: "node" for k in r.all_nodes()}, **{k: "concept" for k in r.all_concepts()}}
-            reach, ctx = {}, {}
-            for ident, kind in kinds.items():
-                sel = admission_selection(r, kind, ident)
-                reach[ident] = (set(sel["nodes"]) | set(sel["concepts"])) - {ident}
-                if kind == "node" and r.all_nodes()[ident].get("rule_sets"):   # a rule-set operator reads the whole library
-                    reach[ident] |= set(r.all_nodes()) - {ident}
-                try:
-                    ctx[ident] = context_version(r, kind, ident, reading, self.base)
-                except (ValueError, KeyError):
-                    ctx[ident] = None
-            return kinds, reach, ctx
-
-        before_k, before_r, before_c = scan(run, Reading(run.reading_file))
+        view, changed = self.view, dict(self.changed)
+        before_k, before_r, before_c, before_laws = self._scan_base()
         with self.inside():
-            after_k, after_r, after_c = scan(view, self.reading)
+            after_k, after_r, after_c, _laws = self._scan(view, self.reading)
         closure, why = {}, {}
         for ident, kind in after_k.items():
             hits = sorted((before_r.get(ident, set()) | after_r[ident]) & set(changed))
@@ -947,8 +1013,34 @@ class Candidate:
         closure = {**{i: closure[i] for i in closure if i in changed}, **{i: k for i, k in closure.items() if i not in changed}}
         removed = {i for i in changed if i not in after_k}
         laws = {Node(view.all_nodes()[i]).law for i, k in closure.items() if k == "node"}
-        laws |= {Node(run.all_nodes()[i]).law for i in removed if changed[i] == "node" and i in run.all_nodes()}
+        laws |= {before_laws[i] for i in removed if changed[i] == "node" and i in before_laws}
         return Affected(changed, removed, closure, why, sorted(laws))
+
+    def _scan(self, r: Run, reading: Reading) -> tuple[dict[str, str], dict[str, set[str]], dict[str, str | None], dict[str, str]]:
+        """Each record of `r` by kind, the records it reaches, its dependency context, and each node's law."""
+        from .integrate import admission_selection, context_version
+        kinds = {**{k: "node" for k in r.all_nodes()}, **{k: "concept" for k in r.all_concepts()}}
+        reach, ctx = {}, {}
+        for ident, kind in kinds.items():
+            sel = admission_selection(r, kind, ident)
+            reach[ident] = (set(sel["nodes"]) | set(sel["concepts"])) - {ident}
+            if kind == "node" and r.all_nodes()[ident].get("rule_sets"):   # a rule-set operator reads the whole library
+                reach[ident] |= set(r.all_nodes()) - {ident}
+            try:
+                ctx[ident] = context_version(r, kind, ident, reading, self.base)
+            except (ValueError, KeyError):
+                ctx[ident] = None
+        return kinds, reach, ctx, {i: Node(x).law for i, x in r.all_nodes().items()}
+
+    def _scan_base(self):
+        """The closure's "before" side: the records, reading and library the candidate opened on,
+        scanned in the candidate before its first change (production may have moved since)."""
+        if self._before is None:
+            if self.changed:
+                raise RuntimeError(f"candidate {self.id} changed before what it opened on was scanned")
+            with self.inside():
+                self._before = self._scan(self.view, self.reading)
+        return self._before
 
     # -- checks ----------------------------------------------------------------------------------
     def validate_draft(self, records: list) -> list[CheckResult]:
@@ -996,7 +1088,7 @@ class Candidate:
         selection; the whole candidate registry built with every witness run; then the hooks. Every
         result is bound to the versions it ran on, and kept in `checks.jsonl`."""
         from ..loop import concept_order, topological
-        from .integrate import admission_selection, verify_library
+        from .integrate import admission_key, admission_selection, verify_library
         self._require_open()
         aff = self.affected()
         c0 = self._content()
@@ -1028,12 +1120,23 @@ class Candidate:
                 work = self.area / "gates" / (r.id.replace(".", "_"))
                 work.mkdir(parents=True, exist_ok=True)
                 (work / "registry.json").write_text(json.dumps(sel), encoding="utf-8")
-                if kind == "concept":
+                try:
+                    key = admission_key(view, kind, r.id, reading, self.base, gate_value=c0["gate"])
+                except (ValueError, KeyError):
+                    key = None
+                kept = (self.reuse.gate_memo if self.reuse is not None and key is not None else {}).get(key)
+                if kept is not None:                          # the verdict the candidate re-verified got on the same inputs
+                    v = gate.Verdict(kept["verdict"], list(kept["details"]) + [f"reused from candidate {self.reuse.id}: admission key unchanged"],
+                                     dict(kept.get("extras") or {}))
+                elif kind == "concept":
                     v = gate.run_concept_gate(r, reading, self.scope_baseline, work, 0, 1, mode=view.opts.mode,
                                               accepted={k: x for k, x in view.all_concepts().items() if k != r.id})
                 else:
                     v = gate.run_gate(r, reading, self.scope_baseline, work, 0, 1, accepted_concepts=view.all_concepts(),
                                       acquisition=view.opts.acquisition_profile)
+                if v.verdict == "OK" and key is not None:
+                    self.gate_memo[key] = {"verdict": v.verdict, "details": [d for d in v.details if not str(d).startswith("reused from")],
+                                           "extras": v.extras}
                 (work / "verdict.json").write_text(json.dumps(v.to_dict(), ensure_ascii=False, indent=1, default=str), encoding="utf-8")
                 status = "pass" if v.verdict == "OK" else "unavailable" if v.verdict in UNJUDGED else "fail"
                 results.append(CheckResult("gate", r.id, status, [v.verdict] + v.details[:8]))
@@ -1043,6 +1146,14 @@ class Candidate:
                         self.extras[r.id] = v.extras
                 else:
                     failed.add(r.id)
+            # the gates read only: what they found goes onto the changed records here, as the commit publishes them, so
+            # every key the witnesses and the hooks compute is the one the published records give
+            if self._versions_of(self._content()) != v0:
+                moved = self._changed_parts(c0, self._content())
+                raise RuntimeError(f"candidate {self.id} changed while it was gated: " + (", ".join(moved[:12]) or "unnamed part"))
+            self._stamp()
+            c0 = self._content()
+            v0 = self._versions_of(c0)
             if not failed:
                 st, problems, _owners = verify_library(self.area / "verify", reading, only_nodes=sorted(view.all_nodes()),
                                                        only_concepts=sorted(view.all_concepts()))
@@ -1064,6 +1175,27 @@ class Candidate:
             for r in results:
                 f.write(json.dumps(asdict(r), ensure_ascii=False, default=str) + "\n")
         return results
+
+    def _stamp(self) -> None:
+        """What a passing gate found, onto the changed record it judged, as the commit publishes it: a
+        concept's reads, refs, canonical body and body, its review notes, and the candidate it is
+        accepted in; the narrowings a coder added to a node or a concept."""
+        run, view = self.run, self.view
+        for ident, ex in self.extras.items():
+            records = view.accepted_concepts if self.changed.get(ident) == "concept" else view.accepted_nodes
+            rec = records.get(ident)
+            if rec is None:
+                continue
+            if self.changed[ident] == "concept":
+                rec.update({"reads": ex.get("reads", []), "refs": ex.get("refs", sorted(ConceptRecord(rec).refs())),
+                            "canonical_body": ex.get("canonical_body"), "body_json": ex.get("body_json")})
+                if ex.get("review_notes"):                    # what its review said, with its provenance; it replaces
+                    rec["review_notes"] = ex["review_notes"]  # the notes of an earlier review, in either form
+                    rec.pop("approximations", None)
+                rec["accepted_in"] = f"{run.opts.run_id}/iter-{run.iteration:03d}/candidate-{self.id}"
+            added = [n for n in ex.get("narrowings_added", []) if n not in rec.get("narrowings", [])]
+            if added:
+                rec["narrowings"] = list(rec.get("narrowings", [])) + added
 
     # -- the route a commit carries -------------------------------------------------------------
     def route(self, target: str | None, nodes: list[str]):
@@ -1160,31 +1292,11 @@ class Candidate:
             if law in published:
                 published[law].__dict__.update({k: copy.deepcopy(getattr(e, k)) for k in LEDGER_SEMANTIC})
         states = copy.deepcopy(run.label_states)
-        for law, upd in {**derived.label_changes, **(label_updates or {})}.items():
-            st = dict(states.get(law, {}))
-            for k, v in upd.items():
-                if v is None:
-                    st.pop(k, None)
-                else:
-                    st[k] = v
-            states[law] = st
+        merged = {**derived.label_changes, **(label_updates or {})}
+        for law, upd in merged.items():
+            states[law] = _merged(dict(states.get(law, {})), upd)
         self.published = {"ledger": live, "said": derived.said}      # `live` holds the published fields once committed
-        # what the gates found, onto the changed records; their admission keys as published
-        for ident, ex in self.extras.items():
-            records = view.accepted_concepts if self.changed.get(ident) == "concept" else view.accepted_nodes
-            rec = records.get(ident)
-            if rec is None:
-                continue
-            if self.changed[ident] == "concept":
-                rec.update({"reads": ex.get("reads", []), "refs": ex.get("refs", sorted(ConceptRecord(rec).refs())),
-                            "canonical_body": ex.get("canonical_body"), "body_json": ex.get("body_json")})
-                if ex.get("review_notes"):                    # what its review said, with its provenance; it replaces
-                    rec["review_notes"] = ex["review_notes"]  # the notes of an earlier review, in either form
-                    rec.pop("approximations", None)
-                rec["accepted_in"] = f"{run.opts.run_id}/iter-{run.iteration:03d}/candidate-{self.id}"
-            added = [n for n in ex.get("narrowings_added", []) if n not in rec.get("narrowings", [])]
-            if added:
-                rec["narrowings"] = list(rec.get("narrowings", [])) + added
+        # the changed records carry what the gates found since `verify` (`_stamp`); their admission keys as published
         cache = jsonl.read_json(self.area / "admission.json", {}) or {}
         with self.inside():
             for ident in self.changed:
@@ -1247,14 +1359,64 @@ class Candidate:
                 live[law].__dict__.update({k: copy.deepcopy(getattr(e, k)) for k in LEDGER_SEMANTIC})
         for k in OWNED:
             setattr(run, k, copy.copy(snap[k]))
-        if states:
-            run.label_states = states
+        for law, upd in merged.items():                # in place: a repair running beside holds its own law's state
+            _merged(run.label_states.setdefault(law, {}), copy.deepcopy(upd))
         if reviews:
             run.review_states = reviews
         _apply(journal, run.dir / JOURNAL, run)
         self.status = "committed"
         self._close()
         return {"candidate": self.id, "changed": dict(self.changed), "files": len(ops), "affected": [r.subject for r in self.results if r.check == "gate"]}
+
+    # -- a newer production -------------------------------------------------------------------
+    def moved(self) -> list[str]:
+        """What of the production baseline moved since the candidate opened (another candidate's commit)."""
+        return sorted(k for k, v in production_baseline(self.run).items() if self.baseline.get(k) != v)
+
+    def conflicts(self) -> list[str]:
+        """What the candidate rewrites that production rewrote since it opened: a changed record that
+        production now holds otherwise (one the candidate created among them), a file of its write set
+        whose production text changed, a reading entry it changed that production changed too. Its
+        change set is never published over such a rewrite: only a new session that sees both may merge them."""
+        from ..store.state import record_digest
+        run = self.run
+        now = {i: record_digest(r) for i, r in {**run.all_nodes(), **run.all_concepts()}.items()}
+        out = [f"record `{i}`" for i in sorted(self.changed) if now.get(i) != self.base_records.get(i)]
+        was, prod = jsonl.read_json(self.area / PRODUCTION_DIGEST, {}) or {}, gate.repo_digest(paths.production_library().parent)
+        reading = gate.lib_rel(self.base_reading.relative_to(self.library).as_posix()) if self.base_reading.is_relative_to(self.library) else None
+        out += [f"file {k}" for k in sorted(self.write_set - {reading}) if prod.get(k) != was.get(k)]
+        for name, mine, theirs in (("reading", self.view.reading_file, run.reading_file), ("base_reading", self.base_reading, Path(run.opts.reading))):
+            base, mine, theirs = self.base_readings[name], reading_entries(mine), reading_entries(theirs)
+            out += [f"{name} entry `{k}`" for k in sorted(set(base) | set(mine)) if mine.get(k) != base.get(k) and theirs.get(k) != base.get(k)]
+        return out
+
+    def reopen(self, hooks, slots: int) -> "Candidate":
+        """A new candidate on production as it is now, with this one's final change set: each record it
+        changed as its change set proposed it (`changes.jsonl`, the last change of each), with its files'
+        final text in this one's tree, applied whole (`ChangeRefused` when production no longer admits
+        it); this one's concept reviews beside it, adopted where their inputs are unchanged. Its `verify`
+        reuses this one's results on unchanged inputs (`reuse`: gate verdicts by admission key, label
+        checks by their key), while this one stays open."""
+        logged: dict[str, dict] = {}
+        for line in (self.area / "changes.jsonl").read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                ch = json.loads(line)
+                logged.pop(ch["ident"], None)
+                logged[ch["ident"]] = ch
+        changes = [Change(ch["kind"], i, ch["record"], {} if ch["record"] is None else
+                          {rel: (self.library / rel).read_text(encoding="utf-8") for rel in own_files(ch["kind"], i) if (self.library / rel).is_file()})
+                   for i, ch in logged.items()]
+        new = Candidate.open(self.run, base=self.base, validator=self.validator, hooks=hooks, scheduling=self.scheduling,
+                             tunable=self.tunable, slots=slots)
+        try:
+            new.reuse = self
+            if (self.area / "review").is_dir():
+                shutil.copytree(self.area / "review", new.area / "review")
+            new.apply(changes)
+        except BaseException as e:
+            (new.rollback if new.changed else new.close)(f"re-opening candidate {self.id} failed: {str(e)[:300]}")
+            raise
+        return new
 
     def close(self, reason: str) -> None:
         """End a candidate that changed nothing (a measurement on the library as it is): nothing is
@@ -1276,7 +1438,7 @@ class Candidate:
         shutil.rmtree(self.library / ".lake", ignore_errors=True)    # the copy's build outputs: large, and rebuilt from the sources
         self._status({"closed": time.strftime("%Y-%m-%dT%H:%M:%S"), **(extra or {})})
         with _OPEN_LOCK:
-            _OPEN.discard(self.run.opts.run_id)
+            _OPEN.discard(self.run.opts.run_id, self.id)
 
     def __enter__(self) -> "Candidate":
         return self
@@ -1285,6 +1447,16 @@ class Candidate:
         if self.status == "open":
             self.rollback("left open" if exc[0] is None else f"stopped by {exc[0].__name__}: {exc[1]}")
         return False
+
+
+def _merged(st: dict, upd: dict) -> dict:
+    """A label state with `upd`'s fields set (`None` removing one)."""
+    for k, v in upd.items():
+        if v is None:
+            st.pop(k, None)
+        else:
+            st[k] = v
+    return st
 
 
 def _replace(src: Path, dst: Path) -> None:

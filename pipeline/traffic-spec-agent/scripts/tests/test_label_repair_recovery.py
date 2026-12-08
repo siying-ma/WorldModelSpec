@@ -124,7 +124,7 @@ class Interrupted(Base):
         rec = json.loads(REC5)
         rec["elements"] = [{"span": "o1", "atoms": ["kin.speed", "rel.occupies"], "derived": []}]
 
-        def stop(txn, records, law=None, earlier=None):
+        def stop(txn, records, law=None, earlier=None, replanned=frozenset()):
             raise Stop()
         with repairing(outputs={"record.jsonl": json.dumps(rec)}) as (run, ledger, training, by_id), \
                 mock.patch.object(lr, "code_in_candidate", stop):

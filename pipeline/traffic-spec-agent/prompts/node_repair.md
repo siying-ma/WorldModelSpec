@@ -110,11 +110,19 @@ You are a one-shot session. Nothing waits for a reply.
    inside both rules and concepts with the original argument and parameter meanings. A
    provider that is unavailable never authorizes an inline copy: retain an existing dependency's
    wait and obey the candidate's availability checks when adding a new one.
-2. **Spans are referred to by the ids shown with the law.** What changes is what each span maps
-   to and how the prose states the duty; a record that needs a different cut of the text is a
-   plan defect, and you withdraw it as one (`kind: "plan"`: the law goes back to the planner, no gap;
+2. **Spans are referred to by the ids shown with the law, and a repair changes only what its
+   evidence requires.** You change only the parts of the records and of the Lean (a span's mapping,
+   a condition, a reading, a concept, a parameter) that a listed review finding, a label mismatch
+   or the gate's verdict requires; every other span, mapping, condition and line of Lean stays as it
+   is, word for word, because every part you change is reviewed again, and a deviation found there
+   rolls the repair back or becomes a finding of the law. What changes is what each span maps to and
+   how the prose states the duty; a record that needs a different cut of the text is a plan defect,
+   and you withdraw it as one (`kind: "plan"`: the law goes back to the planner, no gap;
    during a law-level label repair the planner writes the new cut and the law's records in the same repair
-   transaction).
+   transaction). A node whose evidence can be answered by changing the parts it names is not
+   restructured, re-planned or withdrawn: withdraw it with kind `plan` only when the evidence shows
+   the node's structure itself is wrong (its cut, an occasion, an obligation span) or a span needs
+   a concept no catalogue holds, and say in `missing` which finding, mismatch or verdict shows it.
 3. **An exception, a condition or a trigger is carried or assumed, never dropped or narrowed:** a
    span of those roles the vocabulary cannot carry is never left out, and each way of carrying it
    has its own rule: an assumption carries only a legal region class or a calendar or clock condition
@@ -436,15 +444,17 @@ on what is trusted and on fixing the cause where it lies hold as well.
 The repair goals of Label feedback do not apply: a review-only repair has the goal below.
 
 - **The repair goal.** On the candidate library one re-check of the law's decomposition must no
-  longer find any listed finding, and must find no deviation or hole on a rule part the candidate
-  changed. What the re-check reports elsewhere is a note: it is neither this repair's goal nor a
-  reason to refuse it. A listed finding whose condition the re-check cannot assess (withdrawn,
-  no longer shown, or rated cannot_rate) is not resolved. A candidate that resolves at least one
-  listed finding, leaves every remaining listed finding assessed, and has nothing found on a
-  changed rule part may be kept as progress. The law is accepted only when every listed finding is
-  resolved. Every affected law must preserve its established review and label results before
-  the candidate can commit; a review is preserved when its re-check finds no deviation or hole on
-  a rule part the candidate changed.
+  longer find any listed finding, and must find on a rule part the candidate changed no deviation
+  and no hole the coverage policy does not let a review leave open (under the bounded policy, a
+  located and explained hole of kind cannot_rate or ungrounded may be left open). What the re-check
+  reports elsewhere is a note: it is neither this repair's goal nor a reason to refuse it. A listed
+  finding whose condition the re-check cannot assess (withdrawn, no longer shown, or rated
+  cannot_rate) is not resolved. A candidate that resolves at least one listed finding, leaves every
+  remaining listed finding assessed, and has no such deviation or hole on a changed rule part may
+  be kept as progress. The law is accepted only when every listed finding is resolved. Every
+  affected law must preserve its established review and label results before the candidate can
+  commit; a review is preserved when its re-check finds no such deviation or hole on a rule part
+  the candidate changed.
   Improving labels is not this repair's goal.
 
 <!-- /section:review_repair_goal -->
@@ -462,9 +472,11 @@ subject to rule 5 and all required non-regression checks. A review finding alone
 authorizes a parameter-value change.
 
 A candidate may be kept before both checks are clean, but only when neither check regresses
-and at least one improves. On the review side a regression is a deviation or hole the re-check
-finds on a rule part the candidate changed, and a listed finding whose condition the re-check
-cannot assess is not resolved. Previously matched plain labels must
+and at least one improves. On the review side a regression is a deviation, or a hole the
+coverage policy does not let a review leave open (under the bounded policy, a located and
+explained hole of kind cannot_rate or ungrounded may be left open), that the re-check finds on a
+rule part the candidate changed, and a listed finding whose condition the re-check cannot assess
+is not resolved. Previously matched plain labels must
 remain decided matches.
 
 The law is accepted only when every listed finding is resolved and its review satisfies the run's

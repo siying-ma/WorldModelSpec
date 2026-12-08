@@ -562,17 +562,21 @@ class Gate(unittest.TestCase):
                             for x in gate.real_set_notes(CALLER, [found["permit"], found["idle"], found["branch_1"]])))
 
     def test_the_check_that_reads_the_library_runs_again_without_the_judged_phases(self):
-        """The static check reads every registered rule for an operator read ahead of the judged
-        observation: a library rule that reads a declared intention fails it, with no witness run."""
+        """The static check reads the registered rules for an operator read ahead of the judged
+        observation: a rule of its set that reads a declared intention fails it, with no witness run;
+        a library rule outside its set that reads one does not."""
         ahead = rule_source(CALLER, IN_JUNCTION, '.or (.not halted) (.eventually (.requiredBy .halt "v"))')
-        intent = rule_source(MEMBER, ".tt", '.intent "int.turn_left" vV vV')
+        intent = rule_source(MEMBER, ".tt", '.intent "int.turn_left" vV vV', CASE)
         seen: dict = {}
         v = run_gate(CALLER, ahead, CALLER_WITNESS, CALLER_RECORD, {MEMBER: intent}, seen=seen, judged=False)
         self.assertEqual((v.verdict, seen["phases"]), ("CHECK_FAIL", ["library"]), v.details)
-        self.assertIn("a rule-set operator, over a library a rule of which reads a declared intention, is read ahead of the judged observation",
+        self.assertIn("a rule-set operator, a rule of whose set reads a declared intention, is read ahead of the judged observation",
                       v.details[0])
         v = run_gate(CALLER, ahead, CALLER_WITNESS, CALLER_RECORD, {MEMBER: MEMBER_RULE}, seen=seen, judged=False)
         self.assertEqual(v.verdict, "OK", v.details)                              # the same rule over a library reading no intention
+        outside = rule_source(MEMBER, ".tt", '.intent "int.turn_left" vV vV')     # declares no case requiring the halt
+        v = run_gate(CALLER, ahead, CALLER_WITNESS, CALLER_RECORD, {MEMBER: outside}, seen=seen, judged=False)
+        self.assertNotEqual(v.verdict, "CHECK_FAIL", v.details)
 
     def test_witness_members_that_compose_a_library_rule_run_the_full_gate(self):
         composer = ('{ id := "fixture/composer", laws := [], binders := [ { name := "v", cls := .atom "ru_motor_vehicle" [vV] [] } ], '

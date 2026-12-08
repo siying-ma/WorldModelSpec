@@ -84,8 +84,6 @@ class Handover(unittest.TestCase):
         cases = {
             "label repair(s) active": lambda w: self.state(w, label_states={"A": {"active": {"attempt": 1}}}),
             "concept review(s) deferred": lambda w: self.state(w, deferred_concepts=[{"concept_id": "c"}]),
-            "have no settlement": lambda w: (w.rd / "usage.jsonl").write_text(json.dumps(
-                {"state": "pending", "request": "q1", "vendor": "anthropic", "reserved_usd": 2.0}) + "\n"),
             "differs from the active stage's baseline": lambda w: w.change("harness/loop.py"),
             "last export is not of its active stage": lambda w: (w.rd / stages.STAGES_FILE).write_text(
                 (w.rd / stages.STAGES_FILE).read_text() + "\n"),
@@ -117,6 +115,26 @@ class Handover(unittest.TestCase):
                 self.assertEqual(verdict, "operator", reasons)
                 self.assertTrue(any(f"({kind}) is active" in r for r in reasons), reasons)
                 self.assertEqual(stage.main(["handover", "r", "--to", "review"]), 4)
+
+    def test_a_request_with_no_settlement_is_the_operators_until_reconciled(self):
+        """A session's request recorded unknown (its process killed after sending) is an
+        `unknown_execution` stop naming `review_decide <run> - reconcile`; once that settles it at the
+        operator's cost, the run is entered."""
+        with a2.world() as w:
+            self.setup(w)
+            (w.rd / "summary.json").write_text(json.dumps({"status": "awaiting_review", "stop_reason": ""}))
+            label = "iter-001/code/X/session:L1"
+            (w.rd / "usage.jsonl").write_text(json.dumps(
+                {"state": "pending", "request": "q1", "label": label, "vendor": "anthropic", "reserved_usd": 20.0}) + "\n" + json.dumps(
+                {"state": "unknown", "request": "q1", "label": label, "vendor": "anthropic", "reserved_usd": 20.0, "cost_usd": None}) + "\n")
+            verdict, reasons = stage.handover("r", "review")
+            self.assertEqual(verdict, "operator", reasons)
+            self.assertEqual([r for r in reasons if "q1" in r and "review_decide r - reconcile" in r and "(unknown_execution)" in r],
+                             reasons[:1])
+            br.reconcile_request(w.rd, "q1", {"executed": True, "cost_usd": 2.11})
+            self.assertEqual(stage.handover("r", "review"), ("enter", []))
+            spent, unresolved, _s, _v = budget.fold(jsonl.read_strict(w.rd / "usage.jsonl"))
+            self.assertEqual((round(spent["anthropic"], 6), unresolved), (2.11, {}))
 
     def test_a_paused_defect_alone_keeps_every_handover_from_entering(self):
         """A run at `awaiting_review` with an unanswered `paused_defect` and no other blocker is never
@@ -257,7 +275,7 @@ class ReviewerFixedAtReview(unittest.TestCase):
             self.assertEqual((g0["reviewer"], g0["implementation"], g0["test_only"]), (None, None, False))
             l1 = self.step(w, "labels", r1, "t2")["to"]
             self.assertEqual(self.config(w, l1), fixed)
-            br.register("other", lambda model=None: fake_reviewer.Fake("other-v1"))
+            br.register("other", lambda model=None, aliases=None: fake_reviewer.Fake("other-v1"))
             self.refused(w, "keeps its reviewer once its review stage fixed it", "review", l1, "t3", reviewer="other")
             r2 = self.step(w, "review", l1, "t3", reviewer="fake")["to"]                # the same one named
             self.assertEqual(self.config(w, r2), fixed)
@@ -294,7 +312,7 @@ class ReviewerFixedAtReview(unittest.TestCase):
             Handover.setup(self, w, pol=required_policy())
             self.assertEqual(stage.handover("r", "review"), ("enter", []))
             self.assertEqual(stage.handover("r", "review", reviewer="fake"), ("enter", []))
-            br.register("other", lambda model=None: fake_reviewer.Fake("other-v1"))
+            br.register("other", lambda model=None, aliases=None: fake_reviewer.Fake("other-v1"))
             verdict, reasons = stage.handover("r", "review", reviewer="other")
             self.assertEqual(verdict, "wait")
             self.assertTrue(any("keeps its reviewer" in r for r in reasons), reasons)

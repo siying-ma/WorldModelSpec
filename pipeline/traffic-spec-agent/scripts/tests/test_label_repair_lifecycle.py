@@ -116,7 +116,7 @@ class Sessions(Base):
         rec = json.loads(REC5)
         rec["elements"] = [{"span": "o1", "atoms": ["kin.speed", "rel.occupies"], "derived": []}]
         with repairing(outputs={"record.jsonl": json.dumps(rec)}) as (run, ledger, training, by_id), \
-                mock.patch.object(lr, "code_in_candidate", lambda txn, recs, law=None, earlier=None: {i: {"verdict": code_phase.SESSION_FAILED} for _k, i in recs}):
+                mock.patch.object(lr, "code_in_candidate", lambda txn, recs, law=None, earlier=None, replanned=frozenset(): {i: {"verdict": code_phase.SESSION_FAILED} for _k, i in recs}):
             self.assertEqual(repair(run, ledger, training, by_id), "unavailable")
             self.assertEqual(run.label_states[L[5]].get("repairs", 0), 0)
 
@@ -427,6 +427,34 @@ class CandidateValidator(Base):
                 self.assertNotIn(N[1], view.all_nodes())
                 self.assertIn(N[1], run.all_nodes())
                 self.assertEqual(view.reading_file, txn.area / "reading.json")
+
+    def test_the_validate_command_judges_a_record_planned_again_in_a_candidate_as_planned(self):
+        """A plan session inside a candidate re-plans a node the run accepted: the `validate` command it runs
+        counts no record of its blueprint as that record's accepted version, as the candidate's own validation
+        does; outside a candidate every accepted record counts."""
+        from harness.__main__ import Cli
+        from harness.phases import validate as validate_phase
+        with repairing() as (run, ledger, training, by_id):
+            import dataclasses
+            (run.dir / "options.json").write_text(json.dumps({**dataclasses.asdict(run.opts), "semantic": {"run_version": RUN_VERSION}},
+                                                             default=str))
+            seen = []
+
+            def capture(*a, **k):
+                seen.append(set(k.get("revalidated") or ()))
+                return [], [], [], []
+            with cand.SCHEDULING.pause(), cand.Candidate.open(run, hooks=()) as txn:
+                txn.write_scope()
+                plan_dir = txn.area / "iter-candidate" / "plan" / f"label-{L[1]}"
+                plan_dir.mkdir(parents=True)
+                (plan_dir / "blueprint.jsonl").write_text(json.dumps(node_rec(N[1])) + "\n")
+                keep = {k: getattr(paths, k) for k in paths.library_layout(paths.LIBRARY)}
+                with mock.patch.object(validate_phase, "validate_a_for_run", capture), mock.patch.multiple(paths, **keep):
+                    with mock.patch.dict(os.environ, {cand.CANDIDATE_ENV: str(txn.area)}):
+                        Cli().validate(blueprint_file=str(plan_dir / "blueprint.jsonl"), run_id=run.opts.run_id)
+                    os.environ.pop(cand.CANDIDATE_ENV, None)
+                    Cli().validate(blueprint_file=str(plan_dir / "blueprint.jsonl"), run_id=run.opts.run_id)
+            self.assertEqual(seen, [{N[1]}, set()])
 
 
 if __name__ == "__main__":

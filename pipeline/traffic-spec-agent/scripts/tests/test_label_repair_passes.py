@@ -143,10 +143,12 @@ class Passes(unittest.TestCase):
         self.assertEqual(w.ledger.entries[A].state, "planned")
 
     def test_the_run_budget_spent_mid_pass_leaves_the_rest_waiting(self):
+        """The laws the spent run-wide count no longer funds wait; a law whose own attempts are spent is
+        still held for the operator at its turn, so nothing is left as label work the stage cannot do."""
         w = World([A, B, C], limit=2, budget=4)
         w.repairs()
         self.assertEqual(w.calls, [(A, 1), (B, 1), (C, 1), (A, 2)])
-        self.assertEqual({l: e.state for l, e in w.ledger.entries.items()}, {A: "planned", B: "planned", C: "planned"})
+        self.assertEqual({l: e.state for l, e in w.ledger.entries.items()}, {A: "blocked", B: "planned", C: "planned"})
 
 
 class Resume(unittest.TestCase):

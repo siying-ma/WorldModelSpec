@@ -156,9 +156,11 @@ CONTEXT_REVIEW_SETTINGS = ("reviewer_model", "review_effort", "judge_effort")
 
 def context_base(opts: Options, semantic: dict) -> dict:
     """What every record's dependency context is computed against besides its own inputs: Core, the
-    ontology and the settings of the concept review (`CONTEXT_REVIEW_SETTINGS`)."""
+    ontology and the settings of the concept review (`CONTEXT_REVIEW_SETTINGS`), the reviewer model as
+    the run records it (`session.model_identity` under the run's aliases), not the route it is reached by."""
     return {"core": semantic["core"], "ontology": semantic["ontology"],
-            "review": [getattr(opts, k) for k in CONTEXT_REVIEW_SETTINGS]}
+            "review": [session.model_identity(getattr(opts, k), opts) if k == "reviewer_model" else getattr(opts, k)
+                       for k in CONTEXT_REVIEW_SETTINGS]}
 
 
 #: The whole-number options of a launch, each with its least legal value: a value below it is refused,
@@ -327,10 +329,11 @@ def admission_preflight(run: Run, opts: Options, reading, base: dict, context_ba
     nodes' laws; when a check could not be made (a gate or program that did not run, a law in no
     corpus); a fenced concept alone stops nothing, since its successor comes through the planner of
     the laws that need it. A split run (`label_deferred`, `review_stage`, `label_stage`, or a handoff manifest) has no
-    supported way to replace a kept node under its id, and is not stopped for one: with `ledger`,
-    each law whose kept node a gate or context check rejected is held on `decision:<law>`, each law
-    whose kept node is fenced through it on that root's token (`split_fence_routes`), uncharged, an
-    accepted one losing its acceptance first; the other laws go on."""
+    supported way to replace a kept node under its id in its review and labels stages, and is not
+    stopped for one: with `ledger`, each law whose kept node a gate or context check rejected goes back
+    to its planner in a generation launch, or else is held on `decision:<law>`, and each law whose kept
+    node is fenced through it waits on that root (`split_fence_routes`), an accepted one losing its
+    acceptance first; the other laws go on."""
     refresh_inactive(run)
     unjudged: list[str] = []
     lifted: list[str] = []
@@ -381,14 +384,16 @@ def awaits_returned(run: Run, ident: str) -> bool:
 
 def split_fence_routes(run: Run, ledger: Ledger, kept: list[str], generation: bool = False) -> list[str]:
     """In a split run, each law with a kept node a check rejected on its own (its gate, its context, or
-    another reason of its own, never only for composing a fenced node) is handed to the operator on
-    `decision:<law>`, uncharged, an accepted one losing its acceptance first (`revoke_law`). In a
-    generation launch (`generation`), a law a subset run copied from its source (`inherited`) with such
-    a node joins the subset instead (`join_subset`), and so does one whose node is fenced only through a
-    concept fenced for a cause of its own (its planner writes that concept's successor). The other laws
-    whose nodes are fenced only through a fenced record are routed after, from their codes, which name it
-    (`revalidate_acceptance`). Returns the operator's notices."""
-    nodes, out, joins = run.all_nodes(), [], {}
+    another reason of its own, never only for composing a fenced node) is routed by the stage. In a
+    generation launch (`generation`) its planner answers it: a law a subset run copied from its source
+    (`inherited`) joins the subset (`join_subset`), uncharged, and so does one whose node is fenced only
+    through a concept fenced for a cause of its own (its planner writes that concept's successor); a law
+    this run plans goes back to its planner with the rejection, one attempt counted (`return_rejected`).
+    In a review or labels launch, which plans nothing, the law is handed to the operator on
+    `decision:<law>`, uncharged, an accepted one losing its acceptance first (`revoke_law`). The other
+    laws whose nodes are fenced only through a fenced record are routed after, from their codes, which
+    name it (`revalidate_acceptance`). Returns the operator's notices."""
+    nodes, out, joins, own = run.all_nodes(), [], {}, {}
     for i in kept:
         f = run.fenced[i]
         law = Node(nodes[i]).law
@@ -403,6 +408,9 @@ def split_fence_routes(run: Run, ledger: Ledger, kept: list[str], generation: bo
             continue
         if law not in ledger.entries or ledger.entries[law].state in ("blocked", "failed"):
             continue
+        if generation:
+            own.setdefault(law, []).append(i)
+            continue
         why = (f"`{i}` is fenced ({f.get('reason')}: {str(f.get('evidence', ''))[:240]}); a split run has no supported recovery "
                "of a kept node under its id: decide it, wait for a recovery path, or start a new run id; no attempt counted")
         if ledger.entries[law].state == "accepted":
@@ -411,6 +419,8 @@ def split_fence_routes(run: Run, ledger: Ledger, kept: list[str], generation: bo
         out.append(f"`{law}` held for you: {why} (python -m harness reopen {run.opts.run_id} --laws {law})")
     for law, ids in sorted(joins.items()):
         out += join_subset(run, ledger, law, ids)
+    for law, ids in sorted(own.items()):
+        out += return_rejected(run, ledger, law, ids)
     return out
 
 
@@ -424,24 +434,14 @@ def fence_root(run: Run, ident: str) -> str:
     return ident
 
 
-def join_subset(run: Run, ledger: Ledger, law: str, ids: list[str]) -> list[str]:
-    """A law the subset run copied, with nodes `ids` fenced for a cause of their own record (they fail
-    today's gates, their context or their obligations), joins the subset in a generation stage: it is
-    returned to its planner, uncharged, an accepted one losing its acceptance first, and leaves its copy
-    (`Ledger` moves `inherited` to `inherited_history`); each of those nodes is withdrawn from the
-    published view as a candidate withdraws one (its record, its two files, its place in the callers of
-    the concepts it calls), its law's plan still listing it, so it is planned and coded again under its
-    id, and its fence goes to the fence history: the version coded again is judged by its own gate and
-    the admission rechecks after it, never by the fence of the version withdrawn, whose record it may
-    repeat. A record composing one of them is fenced for it and waits (`awaits_returned`). The source's
-    record and files are never touched. Returns the operator's notices."""
+def withdraw_for_replan(run: Run, ids: list[str], why: str) -> None:
+    """Nodes `ids`, fenced for a cause of their own record, leave the published view as a candidate
+    withdraws one (their record, their two files, their place in the callers of the concepts they
+    call), their law's plan still listing them, so they are planned and coded again under their ids;
+    each fence goes to the fence history: the version coded again is judged by its own gate and the
+    admission rechecks after it, never by the fence of the version withdrawn, whose record it may
+    repeat. A record composing one of them is fenced for it and waits (`awaits_returned`)."""
     from .phases.candidate import own_files, update_callers
-    src = (ledger.entries[law].inherited or {}).get("from")
-    why = ("fails today's gates: joins the subset — " + "; ".join(
-        f"`{i}` fenced ({run.fenced[i].get('reason')}: {str(run.fenced[i].get('evidence', ''))[:200]})" for i in ids) + "; no attempt counted")
-    if ledger.entries[law].state == "accepted":
-        revoke_law(run, ledger, law, why, [[i, i, FENCED] for i in ids])
-    ledger.return_uncharged(law, [why])
     for nid in ids:
         old = run.accepted_nodes.pop(nid, None)
         if old is None:
@@ -449,9 +449,46 @@ def join_subset(run: Run, ledger: Ledger, law: str, ids: list[str]) -> list[str]
         for rel in own_files("node", nid):
             (paths.LIBRARY / rel).unlink(missing_ok=True)
         update_callers(run.accepted_concepts, nid, old, None)
-        integrate_phase.lift_fence(run, nid, f"withdrawn in iteration {run.iteration}: its law joins the subset and plans it again")
+        integrate_phase.lift_fence(run, nid, f"withdrawn in iteration {run.iteration}: {why}")
     refresh_inactive(run)
+
+
+def join_subset(run: Run, ledger: Ledger, law: str, ids: list[str]) -> list[str]:
+    """A law the subset run copied, with nodes `ids` fenced for a cause of their own record (they fail
+    today's gates, their context or their obligations), joins the subset in a generation stage: it is
+    returned to its planner, uncharged, an accepted one losing its acceptance first, and leaves its copy
+    (`Ledger` moves `inherited` to `inherited_history`); those nodes are withdrawn
+    (`withdraw_for_replan`). The source's record and files are never touched. Returns the operator's
+    notices."""
+    src = (ledger.entries[law].inherited or {}).get("from")
+    why = ("fails today's gates: joins the subset — " + "; ".join(
+        f"`{i}` fenced ({run.fenced[i].get('reason')}: {str(run.fenced[i].get('evidence', ''))[:200]})" for i in ids) + "; no attempt counted")
+    if ledger.entries[law].state == "accepted":
+        revoke_law(run, ledger, law, why, [[i, i, FENCED] for i in ids])
+    ledger.return_uncharged(law, [why])
+    withdraw_for_replan(run, ids, "its law joins the subset and plans it again")
     return [f"`{law}` (copied from `{src}`) is planned again in this run: {why}"]
+
+
+def return_rejected(run: Run, ledger: Ledger, law: str, ids: list[str]) -> list[str]:
+    """A law this run plans, with published nodes `ids` that a check of the admission recheck rejected
+    for a cause of their own record (today's gates on the run's library, their context or their
+    obligations), goes back to its planner in a generation launch with the rejection as its reasons,
+    an accepted one losing its acceptance first. The return counts one attempt (`Ledger.return_law`),
+    so a law whose plans keep being rejected closes as failed when its attempts are spent. A law
+    returned has those nodes withdrawn (`withdraw_for_replan`); a law closed as failed keeps them
+    fenced. Returns the operator's notices."""
+    why = ("rejected by the admission recheck — " + "; ".join(
+        f"`{i}` fenced ({run.fenced[i].get('reason')}: {str(run.fenced[i].get('evidence', ''))[:400]})" for i in ids)
+        + "; one attempt counted")
+    if ledger.entries[law].state == "accepted":
+        revoke_law(run, ledger, law, why, [[i, i, FENCED] for i in ids])
+    ledger.return_law(law, [why], run.iteration)
+    e = ledger.entries[law]
+    if e.state == "failed":
+        return [f"`{law}` closed as failed: " + "; ".join(e.reasons[:3])[:400] + f" (python -m harness reopen {run.opts.run_id} --laws {law})"]
+    withdraw_for_replan(run, ids, "its law's planner plans it again")
+    return [f"`{law}` is planned again: {why}"]
 
 
 def admission_closure(run: Run, law: str, ledger: Ledger) -> tuple[list[tuple[str, str]], list[str]]:
@@ -1733,6 +1770,15 @@ def semantic_inputs(opts: Options) -> dict:
     return out
 
 
+def _freeze(run_id: str) -> None:
+    """Freeze the library the run leaves (`label_check.freeze`) with its generated registries of the whole
+    library: a gate writes them for its own records, and the last gate of a launch is not always followed
+    by a write of the whole registry (an iteration that codes nothing, as a run that copied every law)."""
+    from .phases import label_check
+    index_sync.write_index()
+    label_check.freeze(paths.run_dir(run_id))
+
+
 def run_loop(opts: Options) -> dict:
     """The loop, with its run-level stops: a damaged audit file (`data_integrity_failure`: the
     file is named and left as it is), an exhausted budget (`paused_budget`: resumed under the same
@@ -1751,7 +1797,7 @@ def run_loop(opts: Options) -> dict:
         with (label_check.deferred("--label_deferred" if opts.label_deferred else "--review_stage")
               if opts.label_deferred or opts.review_stage else contextlib.nullcontext()):
             result = _run_loop(opts)
-        label_check.freeze(paths.run_dir(opts.run_id))       # the library the run leaves, scored by `label_check`
+        _freeze(opts.run_id)                                  # the library the run leaves, scored by `label_check`
         return result
     except (jsonl.DataIntegrityError, RunPaused, DefectPaused, validate_a.ValidatorFault) as e:
         status = ("data_integrity_failure" if isinstance(e, jsonl.DataIntegrityError) else "paused_budget" if isinstance(e, BudgetPaused)
@@ -1765,7 +1811,7 @@ def run_loop(opts: Options) -> dict:
         run.iteration = int(snap["iteration"]) if snap else max([int(p.name.split("-")[1]) for p in run.dir.glob("iter-*") if p.is_dir()] or [0])
         summary = feedback_phase.write_status(run, ledger, status, str(e))
         if isinstance(e, (RunPaused, DefectPaused)):
-            label_check.freeze(run.dir)
+            _freeze(opts.run_id)
         print(f"[loop] status: {status} — {e}")
         return {"status": status, "stop_reason": str(e), "stops": summary.get("stops", []), "iterations": run.iteration,
                 "laws": ledger.counts()}
@@ -1937,7 +1983,7 @@ def stage_launch_refusal(stage: dict, opts: Options) -> str | None:
     cfg = pol.get("review_config") or {}
     if repairs or cfg.get("reviewer") is not None:
         from .phases import behaviour_review
-        r = behaviour_review.reviewer_refusal_of(cfg, model=opts.reviewer_model)
+        r = behaviour_review.reviewer_refusal_of(cfg, model=opts.reviewer_model, aliases=session.model_aliases(opts))
         if r:
             return f"in the active stage `{stage.get('stage_id')}`, a `{kind}` launch needs the run's reviewer: {r}"
     return None
@@ -2212,7 +2258,9 @@ def _run_loop(opts: Options) -> dict:
         else:
             work = runnable_work(run, opts, ledger, concept_ledger, node_ledger, by_id)
             split_stage = opts.label_deferred or opts.label_stage or opts.review_stage
-            # the bound counts iterations, not launches; a split stage with no work left says what it waits on instead
+            # the bound counts iterations, not launches; a split stage with no work left says what it waits on instead,
+            # after its first iteration: a run that copied every law and plans none (an empty subset) still commits one
+            # iteration, so its stage ends at a checkpoint the next stage is entered from
             if run.iteration >= opts.max_iterations and (any(work.values()) or not split_stage):
                 if any(work.values()):
                     stop = "iteration_limit"
@@ -2220,7 +2268,11 @@ def _run_loop(opts: Options) -> dict:
                         print(f"[loop] the iteration bound ({opts.max_iterations}) is reached with {len(work['labels'])} law(s) awaiting their "
                               f"label check or repair; launch again with --max_iterations {run.iteration + 1} or more")
                 break
-            if not any(work.values()):
+            if work.get("unjudged") and not any(v for k, v in work.items() if k != "unjudged") and (run.iteration or not split_stage):
+                status, stop_reason = "incomplete", unjudged_stop(work["unjudged"]) + waits_clause(run, ledger)
+                print(f"[loop] {stop_reason}")
+                break
+            if not any(work.values()) and (run.iteration or not split_stage):
                 if split_stage:
                     status, stop_reason = pause_reason(run, opts, ledger, concept_ledger, node_ledger, by_id)
                     print(f"[loop] {stop_reason}")
@@ -2240,6 +2292,9 @@ def _run_loop(opts: Options) -> dict:
         reopened = []
         if status == "complete" and (opts.label_deferred or opts.label_stage or opts.review_stage) and (dependency_holds(ledger) or not feedback_phase.generation_report(run, ledger).get("complete")):
             status, stop_reason = pause_reason(run, opts, ledger, concept_ledger, node_ledger, by_id)   # never `complete`
+        elif status == "incomplete" and (opts.label_deferred or opts.label_stage or opts.review_stage) \
+                and not any(runnable_work(run, opts, ledger, concept_ledger, node_ledger, by_id).values()):
+            status, stop_reason = pause_reason(run, opts, ledger, concept_ledger, node_ledger, by_id)   # what the split stage waits on
         if status:
             break
     if not status:
@@ -3735,8 +3790,10 @@ def label_ready(run: Run, ledger: Ledger, execute: bool = False) -> dict[str, li
     """The planned laws ready for their label check, each with its nodes: its own generation complete
     (`own_generated`), and so is that of every law its nodes reach (`reached_laws`), each checked
     alone, never by asking whether that law is ready in turn. A law already awaiting a label repair on
-    the same nodes is not checked again (its repair checks it), unless its check is not evidence for its
-    current inputs (`stale_labels`, a run with a stage record). A law out of the active stage's scope
+    the same nodes is not checked again (its repair checks it), nor is a law whose check routed it to
+    wait for its review on the same nodes while its review still does not let it be accepted (a check
+    again could only route it there again), unless its check is not evidence for its current inputs
+    (`stale_labels`, a run with a stage record). A law out of the active stage's scope
     (`label_scope`) is never ready: the stage does not check it. A law that reads a rule-set operator
     waits, besides, until the library has settled (`library_settled`). Under `review: required`, once
     the run's training-data table is written, a law is ready only when the table gives it training
@@ -3762,8 +3819,9 @@ def label_ready(run: Run, ledger: Ledger, execute: bool = False) -> dict[str, li
                 and (not reads_rule_sets(run, e.law, ledger) or library_settled(run, ledger, e.law, av)) \
                 and not permission_only(run, e.law, ledger) \
                 and (review_repair.label_checkable(run, ledger, e.law) if tabled else behaviour_review.ready(run, ledger, e.law)) \
-                and not (st.get("state") == "awaiting_label_repair" and st.get("nodes") == list(e.nodes) and e.law not in stale
-                         and not st.get("check_invalid")):
+                and not (st.get("state") in ("awaiting_label_repair", "awaiting_review") and st.get("nodes") == list(e.nodes)
+                         and e.law not in stale and not st.get("check_invalid")
+                         and (st["state"] == "awaiting_label_repair" or not behaviour_review.ready(run, ledger, e.law))):
             out[e.law] = list(e.nodes)
     return out
 
@@ -3901,23 +3959,56 @@ def label_work(run: Run, opts: Options, ledger: Ledger) -> list[str]:
     return sorted(out)
 
 
+def unjudged_own(run: Run, ledger: Ledger, av: Availability) -> dict[str, list[str]]:
+    """The published nodes of each planned or accepted law that have no admission evidence under
+    their current key themselves (their own code `unjudged`, not a dependency's): the admission
+    recheck at a launch's start, or after an iteration's integration, judges them."""
+    from .store.state import UNJUDGED
+    published = set(run.all_nodes())
+    out: dict[str, list[str]] = {}
+    for e in ledger.entries.values():
+        if e.state in ("planned", "accepted"):
+            ids = [i for i in e.nodes if i in published and av.code(i, e.law) == UNJUDGED]
+            if ids:
+                out[e.law] = ids
+    return out
+
+
+def unjudged_stop(ids: list[str]) -> str:
+    """Why a launch stops when its only work is published nodes without admission evidence under their
+    current key: a launch judges them only in its admission recheck, which the next launch runs first."""
+    return (f"{len(ids)} published node(s) have no admission evidence under their current key and nothing else is runnable: "
+            f"{ids}; the admission recheck at the next launch judges them before any session — launch again")
+
+
 def generation_waits(run: Run, ledger: Ledger) -> dict[str, list[str]]:
     """What each planned law whose generation is not complete waits on once no work is left: each
     node of its plan not published, held with the dependencies not usable for building it (a record
     whose admission recheck is paused after its timeouts names the operator's command that times it
-    again), or neither published nor held."""
+    again), or neither published nor held; and each node of its plan published without admission
+    evidence under its current key (`unjudged_own`), judged by the admission recheck at the next
+    launch, or, when that recheck is paused after its timeouts, with the command that times it again."""
     from .store.state import UNJUDGED
     published = set(run.all_nodes())
-    open_laws = [e for e in ledger.entries.values() if e.state == "planned" and e.nodes and not all(i in published for i in e.nodes)]
-    if not open_laws:
+    planned = [e for e in ledger.entries.values() if e.state == "planned" and e.nodes]
+    if not planned:
         return {}
     av = Availability(run, entries=ledger.entries)
+    own = {law: ids for law, ids in unjudged_own(run, ledger, av).items() if ledger.entries[law].state == "planned"}
+    open_laws = [e for e in planned if not all(i in published for i in e.nodes) or e.law in own]
+    if not open_laws:
+        return {}
     held = {str(d.get("node_id")): Node(d) for d in run.deferred_nodes}
     out: dict[str, list[str]] = {}
     for e in open_laws:
         lines = []
+        paused_own = admission_paused_records(run, [("node", i) for i in own.get(e.law, [])]) if e.law in own else {}
         for i in e.nodes:
             if i in published:
+                if i in own.get(e.law, []):
+                    lines.append(f"`{i}` is published without admission evidence under its current key: "
+                                 + (f"its admission recheck is paused after its timeouts (python -m harness reopen {run.opts.run_id} "
+                                    f"--laws {e.law} --admission)" if i in paused_own else "the admission recheck at the next launch judges it"))
                 continue
             n = held.get(i)
             if n is None:
@@ -4075,7 +4166,9 @@ def runnable_work(run: Run, opts: Options, ledger: Ledger, concept_ledger: Conce
     - under `label_deferred` the plannable laws are those that wait on no law (`plan_batches`).
     A held node whose dependency waits for a publication, a re-plan of its law, an admission check not
     yet made (`unjudged`) or the operator is no work: it costs nothing, and only that wait's end
-    releases it."""
+    releases it. A published node of a planned or accepted law without admission evidence under its
+    current key (`unjudged_own`) whose admission recheck is not paused is work (`unjudged`) for the
+    next launch, whose admission recheck judges it before any session (`unjudged_stop`)."""
     from .phases import behaviour_review
     if opts.review_stage:                                # a review stage: the review's own work only
         w = behaviour_review.work(run, ledger)
@@ -4089,6 +4182,8 @@ def runnable_work(run: Run, opts: Options, ledger: Ledger, concept_ledger: Conce
     work["held_concepts"] = sorted(str(d.get("concept_id")) for d in run.deferred_concepts)
     av = Availability(run, entries=ledger.entries)
     work["held"] = sorted(n.id for n in held if held_runnable(n, ledger, av))
+    own = sorted(i for ids in unjudged_own(run, ledger, av).values() for i in ids)
+    work["unjudged"] = sorted(set(own) - set(admission_paused_records(run, [("node", i) for i in own]))) if own else []
     plannable = ledger.plannable()
     if not opts.label_deferred:
         work["plannable"] = sorted(e.law for e in plannable)
@@ -4229,7 +4324,7 @@ def stale_labels(run: Run, ledger: Ledger, states: tuple[str, ...]) -> dict[str,
         if e.state not in states or not e.nodes:
             continue
         st = run.label_states.get(e.law) or {}
-        if e.state == "planned" and st.get("state") != "awaiting_label_repair":
+        if e.state == "planned" and st.get("state") not in ("awaiting_label_repair", "awaiting_review"):
             continue
         base = base or context_base(run.opts, semantic_inputs(run.opts))
         now = label_key(run, e.law, list(e.nodes), base)

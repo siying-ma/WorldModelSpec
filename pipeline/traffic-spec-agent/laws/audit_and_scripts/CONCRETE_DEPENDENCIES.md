@@ -50,7 +50,6 @@ road user's rules without an explicit id; they are listed separately.
 | `NRS-484D-215-2` | `NRS-484D-100-1` → concrete<br>`DEF-NRS-484D-210-1-2` → definition | — |
 | `LVMC-11-18-030-B` | — | lawful turning, lawfully passing |
 | `LVMC-11-38-120-B` | `DEF-LVMC-11-38-120-A` → definition | — |
-| `LVMC-11-52-180-C` | — | lawfully parked |
 | `LVMC-11-60-030-A1` | `DEF-LVMC-11-60-010` → definition | — |
 | `LVMC-11-60-030-A5` | `DEF-LVMC-11-60-010` → definition | — |
 

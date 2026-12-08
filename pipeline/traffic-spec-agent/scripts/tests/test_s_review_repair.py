@@ -172,7 +172,7 @@ class FakeS:
     def prior(self, run, ledger) -> dict:
         return {law: self.own_status(run, ledger, law) for law in run.review_states}
 
-    def review_hook(self, run, ledger, prior, plans, target=None, goal=None, initiator=None):
+    def review_hook(self, run, ledger, prior, plans, target=None, goal=None, initiator=None, adopt=()):
         self.calls.append({"target": target, "goal": goal, "initiator": initiator})
 
         def hook(txn, aff):

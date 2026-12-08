@@ -10,9 +10,11 @@ whole-library build and the validator are stood in for. The candidate, the hooks
 ledger and the readers are the real ones."""
 import json
 import re
+import tempfile
 import unittest
 from contextlib import contextmanager
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 from harness import loop
@@ -27,7 +29,7 @@ from harness.store.gaps import GapLedger
 from scripts.tests.test_candidate import (CA, CB, CD, NN, Base, Gates, Txn, concept_rec, files, node_rec, passing, standard,
                                           world)
 from scripts.tests.test_label_check import make_dataset
-from scripts.tests.test_label_repair import L, N, RECS, setting
+from scripts.tests.test_label_repair import L, N, RECS, setting, spec
 
 RULE5 = nodeid.rule_path(N[5])
 DIFF5 = f"--- {RULE5}\n+++ {RULE5}\n@@ -3 +3 @@\n--- v1\n+-- v2\n"
@@ -173,11 +175,12 @@ class Repair(Base):
         rec["elements"] = [{"span": "o1", "atoms": ["kin.speed", "rel.occupies"], "derived": []}]
         coded = []
         with repairing(outputs={"record.jsonl": json.dumps(rec), "lean.diff": DIFF5}) as (run, ledger, training, by_id), \
-                mock.patch.object(label_repair, "code_in_candidate", lambda txn, recs, law=None, earlier=None: coded.append((recs, (txn.library / RULE5).read_text())) or {}):
+                mock.patch.object(label_repair, "code_in_candidate", lambda txn, recs, law=None, earlier=None, replanned=frozenset(): coded.append((recs, (txn.library / RULE5).read_text(), replanned)) or {}):
             set_verdict(training, "r5a", N[5], "compliant")
             self.assertEqual(repair(run, ledger, training, by_id), "committed")
             self.assertEqual(coded[0][0], [("node", N[5])])
             self.assertNotIn("-- v2", coded[0][1])                          # the repair's Lean was not applied
+            self.assertEqual(coded[0][2], frozenset())                      # a revised accepted record: coded from its accepted Lean
 
     def refusing_validator(self, seen: list):
         """The candidate's validator as a stand-in: it fails a node record marked `"probe": "bad"`, and
@@ -253,7 +256,10 @@ class Repair(Base):
             (d / "blueprint.jsonl").write_text("".join(json.dumps(node_rec(i) | {"law_refs": [L[5]]}) + "\n" for i in new))
             return d
 
-        def coder(txn, recs, law=None, earlier=None):
+        planned_again = []
+
+        def coder(txn, recs, law=None, earlier=None, replanned=frozenset()):
+            planned_again.append(replanned)
             with txn.inside():
                 for kind, ident in recs:
                     for rel, text in files(kind, ident).items():
@@ -274,6 +280,7 @@ class Repair(Base):
             self.assertEqual(ledger.entries[L[5]].state, "accepted")
             self.assertNotIn(N[5], run.accepted_nodes)
             self.assertEqual(sorted(i for i in run.accepted_nodes if i.startswith(N[5])), new)
+            self.assertEqual(planned_again, [frozenset(new)])               # every record of the new plan is coded from the skeletons
 
     def test_a_concept_report_waits_and_a_gap_blocks(self):
         report = {"node_id": N[5], "withdraw": {"kind": "concept", "missing": "the concept computes what its contract excludes"}}
@@ -328,8 +335,9 @@ class CandidateScope(Base):
             (Path(cwd) / f"{label}_result.json").write_text(json.dumps({"cost_usd": 0.5}))
         with repairing(outputs=outputs) as (run, ledger, training, by_id), mock.patch.object(session, "run", repair_session):
             prod = label_repair.paths.LIBRARY
+            run.opts.workers = 1                                      # one repair at a time: a production file its session changed is its own
 
-            def coding(view, n, reading, registry=None, saved=None):
+            def coding(view, n, reading, registry=None, saved=None, prior=None):
                 task = code_phase.node_dir(view, n.id)
                 task.mkdir(parents=True, exist_ok=True)
                 (task / "dependency_defect.json").write_text("{}")
@@ -516,7 +524,7 @@ class CandidateSessionsWatched(Base):
                     (prod / self.REL).parent.mkdir(parents=True, exist_ok=True)
                     (prod / self.REL).write_text("-- written into production\n")
 
-            def coder(txn, recs, law=None, earlier=None):
+            def coder(txn, recs, law=None, earlier=None, replanned=frozenset()):
                 self.coded.append(recs)
                 return coder_out(len(self.coded), recs) if coder_out else {}
             with mock.patch.object(session, "run", any_session), mock.patch.object(label_repair, "code_in_candidate", coder):
@@ -830,7 +838,7 @@ class SourceDiagnostics(Base):
     def test_the_repair_prompt_shows_the_cases_apart(self):
         with self.routed(SOURCES) as (run, ledger, training, by_id):
             prompt = self.repair_prompt(run, by_id)
-            block = prompt[prompt.index("## Source diagnostics"):prompt.index("## What the coder narrowed")]
+            block = prompt[prompt.index("## Source diagnostics"):prompt.index("## Recordings that match now")]
             self.assertLess(prompt.index("## Label mismatches"), prompt.index("## Source diagnostics"))
             for words in ("does not show that the adapter is wrong", "no obligation on any rule to change",
                           "infer `st.on_way` from geometry"):
@@ -878,6 +886,95 @@ class SourceDiagnostics(Base):
         self.assertIn("intersection_not_entered", with_[5])
         self.assertNotIn("intersection_not_entered", without[5])
         self.assertIn("- case iii: none", without[5])
+
+
+#: Stored source reports of L5's recordings: the match r5c lacks an atom on some entity and its source
+#: declares one absent; the mismatches r5a and r5b have findings of their own, never listed as matches.
+MATCH_SOURCES = {**SOURCES, "r5c": {"findings": [_finding("iii", "st.obstruction", "listed_unobserved_but_declared_observed", "structure"),
+                                                 _finding("ii", "kin.gear", "declared_absent", "")], "facts": {}}}
+
+
+class MatchingRecordings(Base):
+    """A repair session is shown the law's recordings that match now, with the goal of keeping them
+    matching and decided: per recording its label, the law's verdict, each rule's verdict and the
+    instants that decided it, and what the run's stored source report finds the recordings lack. A
+    law with no match is shown no such section, and the section's fixed text is law-free."""
+
+    @contextmanager
+    def routed(self, recs=UNKNOWN_R5A, sources=MATCH_SOURCES):
+        with mock.patch.object(label_check.source_check, "ensure", lambda *a, **k: sources), repairing(recs=recs) as world_:
+            run = world_[0]
+            (run.dir / label_repair.SOURCE_REPORTS).write_text(json.dumps({"version": "test", "recordings": sources}))
+            yield world_
+
+    def parts(self, run, by_id, line="label"):
+        with cand.SCHEDULING.pause():
+            txn = cand.Candidate.open(run, hooks=())
+            try:
+                return label_repair.prompt_parts(run, txn, by_id[L[5]], [], label_repair.ontology.load(run.opts.ontology), 0, line=line)
+            finally:
+                txn.close("test")
+
+    def test_the_matching_recordings_and_what_they_lack_are_shown(self):
+        with self.routed() as (run, ledger, training, by_id):
+            prompt = render.render("node_repair.md", self.parts(run, by_id))
+            self.assertLess(prompt.index("## Label mismatches"), prompt.index("## Recordings that match now"))
+            block = prompt[prompt.index("## Recordings that match now"):prompt.index("## What the coder narrowed")]
+            self.assertIn(label_repair.MATCHING_GOAL, block)
+            self.assertIn("1 of the law's 3 plain-labelled recording(s) match now.", block)
+            self.assertIn(f"- `r5c`: label compliant, the law's verdict compliant — {N[5]} compliant (x=1: compliant at 0–9000 ms)",
+                          block)
+            self.assertNotIn("`r5a`", block)                              # a mismatch is the mismatch evidence's
+            self.assertNotIn("`r5b`", block)
+            self.assertIn(label_repair.MATCHING_LACKS, block)
+            self.assertIn("- declared absent by the source (every read unknown): `kin.gear` — all 1 recording(s)", block)
+            self.assertIn("- declared observed, yet missing on some entity: `st.obstruction` (structure: "
+                          "listed_unobserved_but_declared_observed) — all 1 recording(s)", block)
+            self.assertNotIn("st.lane_enters", block)                     # r5a's finding: not a match's
+            self.assertNotIn("st.highway", block)
+
+    def test_a_match_without_a_source_report_is_said_so(self):
+        sources = {k: v for k, v in MATCH_SOURCES.items() if k != "r5c"}
+        with self.routed(sources=sources) as (run, ledger, training, by_id):
+            block = label_repair.matching_block(run, run.label_states[L[5]])
+            self.assertIn("- no source report (nothing is known of their source): all 1 recording(s)", block)
+            self.assertNotIn("declared absent", block)
+
+    def test_the_review_line_shows_it_too(self):
+        with self.routed() as (run, ledger, training, by_id):
+            self.assertIn("## Recordings that match now", self.parts(run, by_id, line="review")["evidence"])
+
+    def test_a_law_with_no_match_has_no_such_section(self):
+        recs = [(rid, law, lab, jc, spec(N[5], "violated") if rid == "r5c" else sp) for rid, law, lab, jc, sp in UNKNOWN_R5A]
+        with self.routed(recs=recs) as (run, ledger, training, by_id):
+            self.assertEqual(run.label_states[L[5]]["coverage"]["matched"], 0)
+            self.assertEqual(label_repair.matching_block(run, run.label_states[L[5]]), "")
+            self.assertNotIn("## Recordings that match now", self.parts(run, by_id)["evidence"])
+
+    def test_many_matches_are_bounded(self):
+        many = [{"recording_id": f"m{k:02d}", "label": "compliant" if k % 2 else "not_applicable", "status": "match",
+                 "verdict": "compliant" if k % 2 else "not_applicable",
+                 "rules": {"R": {"verdict": "compliant" if k % 2 else "not_applicable", "judged": [
+                     {"binding": {"x": 1}, "segments": [{"from": t, "to": t, "verdict": "compliant"} for t in range(5)]}]}}}
+                for k in range(label_repair.MATCHES_SHOWN + 5)]
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            (d / "check.json").write_text(json.dumps({"scored": many}))
+            block = label_repair.matching_block(SimpleNamespace(dir=d), {"check": "check.json"})
+        self.assertEqual(block.count("\n- `m"), label_repair.MATCHES_SHOWN)
+        self.assertIn("- and 5 more, each a match: label compliant 2, label not_applicable 3", block)
+        self.assertIn("R compliant (x=1: compliant at 0 ms; compliant at 1 ms; compliant at 2 ms, +2 more)", block)
+        self.assertIn("R not_applicable (never engaged the subject)", block)
+        self.assertIn("- no source report (nothing is known of their source): all 17 recording(s)", block)
+
+    def test_the_fixed_text_is_law_free(self):
+        from scripts.diagnostics.doctor import CAPTURE_FIGURE_PATTERNS, LAW_FREE_PATTERNS
+        with self.routed() as (run, ledger, training, by_id):
+            block = label_repair.matching_block(run, run.label_states[L[5]])
+        fixed = [label_repair.MATCHING_GOAL, label_repair.MATCHING_HOW, label_repair.MATCHING_LACKS, block]
+        for label, pat in {**LAW_FREE_PATTERNS, **CAPTURE_FIGURE_PATTERNS}.items():
+            for text in fixed:
+                self.assertIsNone(re.search(pat, text), f"{label}: {text[:120]}")
 
 
 def tree(root: Path) -> dict[str, bytes]:

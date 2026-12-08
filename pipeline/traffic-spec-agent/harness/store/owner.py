@@ -27,6 +27,8 @@ import os
 import signal
 import threading
 import uuid
+from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 from . import paths
 
@@ -45,6 +47,10 @@ PENDING_FILE = ".candidate_pending.json"
 _FD = None
 _RECORD: dict = {}
 _LOCK = threading.Lock()
+#: The candidate the calling thread's work belongs to (`working_in`), recorded with each process
+#: group it starts (`_TAGS`), so a candidate's own children are told apart from the run's others.
+ATTEMPT: ContextVar[str | None] = ContextVar("candidate_attempt", default=None)
+_TAGS: dict[int, str] = {}
 
 
 def lock_path() -> Path:
@@ -141,8 +147,10 @@ def kill_group(pgid: int) -> None:
 
 
 def _write() -> None:
+    """The record goes to the library this owner took, never to the module's current library: a
+    candidate transaction points that at its copy while its sessions start and end."""
     from . import jsonl
-    jsonl.write_atomic(record_path(), json.dumps(_RECORD))
+    jsonl.write_atomic(Path(_RECORD["library"]) / ".run.owner.json", json.dumps(_RECORD))
 
 
 def _read(text: str | None) -> dict | None:
@@ -261,14 +269,27 @@ def acquire_for_transition(run_id: str, transition: str) -> None:
 
 def register(pgid: int) -> None:
     with _LOCK:
+        if ATTEMPT.get() is not None:
+            _TAGS[pgid] = ATTEMPT.get()
         if _FD is not None and pgid not in _RECORD["pgids"]:
             _RECORD["pgids"].append(pgid); _write()
 
 
 def unregister(pgid: int) -> None:
     with _LOCK:
+        _TAGS.pop(pgid, None)
         if _FD is not None and pgid in _RECORD["pgids"]:
             _RECORD["pgids"].remove(pgid); _write()
+
+
+@contextmanager
+def working_in(candidate: str | None):
+    """The process groups the calling thread starts for the duration belong to `candidate`."""
+    token = ATTEMPT.set(candidate)
+    try:
+        yield
+    finally:
+        ATTEMPT.reset(token)
 
 
 def holds() -> bool:
@@ -276,10 +297,11 @@ def holds() -> bool:
     return _FD is not None
 
 
-def children() -> list[int]:
-    """The process groups this owner has started and not yet seen end (sessions and toolchain runs)."""
+def children(ignore=frozenset()) -> list[int]:
+    """The process groups this owner has started and not yet seen end (sessions and toolchain runs),
+    but those started for a candidate of `ignore`."""
     with _LOCK:
-        return list(_RECORD.get("pgids", [])) if _FD is not None else []
+        return [g for g in _RECORD.get("pgids", []) if _TAGS.get(g) not in ignore] if _FD is not None else []
 
 
 def check_delegated() -> None:

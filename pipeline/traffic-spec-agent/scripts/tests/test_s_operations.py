@@ -446,3 +446,91 @@ class Judge(Base):
         got = br.judge_answer(R(), self.outcome(status="incomplete", invalid="the response status is 'incomplete'"), None, "strict")
         self.assertEqual(got["disposition"], "s_failed")
         self.assertIn("'incomplete'", got["problems"][0])
+
+
+class Overloaded(Base):
+    """A review call the API answers with a 503 saying it is overloaded did not run: through the real
+    once-sent transport it ends `not_executed`, settled at zero, counted in the law's infrastructure
+    count, never held for the operator's reconcile; the law's next review sends from a new slot. A 503
+    that does not name the overload stays of unknown outcome and waits for the reconcile."""
+
+    def send_through_transport(self, run, fake, reply):
+        """The first call of the scripted reviewer goes through `session.call_once` and an HTTP opener
+        answering `reply`; the later ones are the scripted reviewer's."""
+        import dataclasses
+        import os
+        import tempfile
+        import urllib.error
+        from email.message import Message
+        from harness.agents import openai_runner, session
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        prices = Path(tmp.name) / "prices.json"
+        prices.write_text(json.dumps({"gpt-x": {"input_usd_per_million": 2.0, "cached_input_usd_per_million": 0.1,
+                                                "output_usd_per_million": 10.0}}))
+        opts = dataclasses.replace(run.opts, model_prices=prices, openai_budget_usd=5.0)
+        saved = (openai_runner._urlopen, dict(budget._BUDGETS))
+        budget._BUDGETS.clear()
+
+        def restore():
+            openai_runner._urlopen = saved[0]
+            budget._BUDGETS.clear(); budget._BUDGETS.update(saved[1])
+        self.addCleanup(restore)
+        env = mock.patch.dict(os.environ, {"OPENAI_API_KEY": "test"})
+        env.start()
+        self.addCleanup(env.stop)
+        status, body = reply
+
+        class Body:
+            def __init__(self):
+                self.code, self.headers = status, Message()
+
+            def read(self):
+                return body
+
+            def close(self):
+                pass
+
+        def opener(req, timeout):
+            r = Body()
+            raise urllib.error.HTTPError(req.full_url, status, "error", r.headers, r)
+        openai_runner._urlopen = opener
+        scripted, sent = fake.send, []
+
+        def send(run_, rendered, call_dir, label, stop_fields=None):
+            if sent:
+                return scripted(run_, rendered, call_dir, label, stop_fields)
+            sent.append(call_dir)
+            return session.call_once(rendered.prompt, Path(call_dir), opts, model="gpt-x", effort="high", max_output_tokens=100,
+                                     label=label, served_models=("gpt-x",), stop_fields=stop_fields)
+        return mock.patch.object(fake, "send", send)
+
+    OVERLOADED = json.dumps({"error": {"code": "server_is_overloaded", "message": "Our servers are currently overloaded.",
+                                       "param": None, "type": "service_unavailable_error"}}).encode()
+
+    def test_an_overloaded_answer_is_not_executed_and_the_next_review_takes_a_new_slot(self):
+        with rworld(kind="review") as (run, ledger, fake, persist):
+            script(fake, L[1], CLEAR)
+            with self.send_through_transport(run, fake, (503, self.OVERLOADED)):
+                self.assertEqual(review(run, ledger, L[1], persist), "unavailable")
+                first = run.review_states[L[1]]["s_op"]
+                o = br.read_ops(run)[first]
+                self.assertEqual(o["state"], "not_executed")
+                self.assertIn("server_is_overloaded", o["detail"])
+                self.assertEqual((br.infra_failures(run, L[1]), run.review_states[L[1]].get("property_failures", 0)), (1, 0))
+                self.assertNotIn("no known outcome", br.hold_reason(run, L[1], br.own_status(run, ledger, L[1])) or "")
+                self.assertEqual(br.run_stops(run), [])
+                rows = [r for r in jsonl.read_strict(br.usage_file(run)) if r.get("request") == o["usage_request"]]
+                self.assertEqual([(r["state"], r.get("cost_usd")) for r in rows], [("pending", None), ("settled", 0.0)])
+                self.assertEqual(review(run, ledger, L[1], persist), "s_clear")
+            second = run.review_states[L[1]]["s_op"]
+            self.assertNotEqual(second, first)
+            self.assertEqual(br.read_ops(run)[first]["state"], "not_executed")
+
+    def test_a_503_that_does_not_name_the_overload_waits_for_the_reconcile(self):
+        with rworld(kind="review") as (run, ledger, fake, persist):
+            with self.send_through_transport(run, fake, (503, b'{"error": {"message": "unavailable"}}')):
+                self.assertEqual(review(run, ledger, L[1], persist), "unavailable")
+            op = run.review_states[L[1]]["s_op"]
+            self.assertEqual(br.read_ops(run)[op]["state"], "unknown")
+            self.assertIn("no known outcome", br.hold_reason(run, L[1], br.own_status(run, ledger, L[1])))

@@ -7,6 +7,7 @@ import os
 import re
 import time
 from contextlib import ExitStack, contextmanager, nullcontext
+from contextvars import ContextVar
 from typing import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -79,12 +80,13 @@ DIGEST_SKIP_DIRS = {".git", ".lake", "__pycache__", ".venv", "node_modules", ".m
 DIGEST_SKIP_RESULTS_DIRS = {"_verify", "_discarded"}
 #: Files the harness itself writes while sessions run, and operator logs: a run's ledgers and
 #: records (saved after every transition, so a session coding beside another would otherwise see
-#: them change), and any log or pid file. The jail denies a session these paths already.
+#: them change), the review's append-only infrastructure log (written when a review call inside a
+#: candidate could not run), and any log or pid file. The jail denies a session these paths already.
 DIGEST_SKIP_RUN_FILES = {"ledger.jsonl", "concept_ledger.jsonl", "node_ledger.jsonl", "accepted_nodes.jsonl", "accepted_concepts.jsonl",
                          "state.json", "mapping.json", "summary.json", "AUTO_NOTES.md",
                          "rulings.jsonl", "recheck_answers.jsonl", "usage.jsonl", "reading.json", "definition_resolution.json",
                          "aggregate_selection.jsonl", "aggregate_certificates.jsonl", "aggregate_input_manifest.json", "TO_USER.md", "AGGREGATE_DOWNGRADES.md", "OBSERVABLE_READINGS.md",
-                         "gaps_measured.jsonl", "candidate_journal.json", "coder_doubts.jsonl"}
+                         "gaps_measured.jsonl", "candidate_journal.json", "coder_doubts.jsonl", "review_infra.jsonl"}
 DIGEST_SKIP_SUFFIXES = (".log", ".pid", ".lock")
 
 
@@ -107,7 +109,8 @@ def repo_digest(root: Path | None = None) -> dict[str, str]:
     by name: the owner rewrites them while sessions run, and no session may write them. The scope
     check compares two of these. Inside a candidate scope the root is the candidate's tree."""
     from ..store import owner
-    root = (root or (_CANDIDATE.root if _CANDIDATE is not None else paths.REPO)).resolve()
+    scope = _CANDIDATE.get()
+    root = (root or (scope.root if scope is not None else paths.REPO)).resolve()
     harness_own = {f"library/{n}" for n in owner.HARNESS_FILES}
     harness_tmp = tuple(f"library/.{n}.tmp-" for n in owner.HARNESS_FILES)
     out: dict[str, str] = {}
@@ -167,20 +170,21 @@ class CandidateScope:
     write_set: frozenset
 
 
-_CANDIDATE: CandidateScope | None = None
+#: The candidate scope in force in this thread's context (`candidate_scope`).
+_CANDIDATE: ContextVar[CandidateScope | None] = ContextVar("candidate_scope", default=None)
 
 
 @contextmanager
 def candidate_scope(scope: CandidateScope):
     """Gate inside a candidate for the duration: the scope check digests the candidate's tree and
     tolerates its declared write set, and nothing else. Set by the harness's own process only (a
-    session cannot), while no other gate runs in it."""
-    global _CANDIDATE
-    saved, _CANDIDATE = _CANDIDATE, scope
+    session cannot), in the calling thread's context: a gate of another candidate in another thread
+    keeps its own."""
+    token = _CANDIDATE.set(scope)
     try:
         yield
     finally:
-        _CANDIDATE = saved
+        _CANDIDATE.reset(token)
 
 
 #: The temporary file a coding session's Edit or Write tool writes beside its target and renames over
@@ -205,14 +209,15 @@ def scope_stray(baseline: dict[str, str], own: set[str], work: Path) -> list[str
     beside this task may be writing that file at the moment of the digest. A tolerated entry ending
     in `/` is a task directory another task writes beside this one: every file under it is
     tolerated. It tolerates no other file, and nothing is removed."""
-    if _CANDIDATE is None:
+    scope = _CANDIDATE.get()
+    if scope is None:
         now = repo_digest()
         tolerated = own | task_concurrent(work)
     else:
-        if paths.LIBRARY.resolve() != (_CANDIDATE.root / "library").resolve():
-            return [f"the gate runs in the candidate scope of {_CANDIDATE.root}, but its library is {paths.LIBRARY}"]
-        now = repo_digest(_CANDIDATE.root)
-        tolerated = set(_CANDIDATE.write_set)
+        if paths.LIBRARY.resolve() != (scope.root / "library").resolve():
+            return [f"the gate runs in the candidate scope of {scope.root}, but its library is {paths.LIBRARY}"]
+        now = repo_digest(scope.root)
+        tolerated = set(scope.write_set)
     changed = {p for p in (set(now) | set(baseline)) - GENERATED if now.get(p) != baseline.get(p)}
     dirs = tuple(t for t in tolerated if t.endswith("/"))
     return sorted(p for p in changed - tolerated if _atomic_write_target(p) not in tolerated and not p.startswith(dirs))
@@ -1060,9 +1065,10 @@ def library_recheck(work: Path, toolchain: Callable, register: Callable[[], None
     but the run's library, which changed since: the witness and adequacy phases evaluate the witnesses
     with their own set members, so only what reads the library runs, after a build of the registry as
     it is now: the library phase, then the real-library phase. The library phase holds the rule to
-    the static check whose clauses read every registered rule (a rule-set operator read ahead of the
-    judged observation where a rule of the library reads a declared intention, or inside a search
-    into the past where one reads the distance travelled since the trace began): a row is
+    the static check whose clauses read the registered rules (a rule-set operator read ahead of the
+    judged observation where a rule of its set, one it ranges over or one whose verdicts those read,
+    reads a declared intention, or inside a search into the past where one reads the distance
+    travelled since the trace began): a row is
     `CHECK_FAIL`. Where a witness's own set members compose a rule outside them and the rule's
     closure, the judged phases read the library too: None, and the caller runs the full gate. Else
     the verdict is `OK`, with what the real-library phase reports (`extras[REAL_SET]`) and `judged`

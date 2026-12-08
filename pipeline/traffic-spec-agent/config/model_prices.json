@@ -1,5 +1,5 @@
 {
- "_note": "The operator's price table: USD per million input, cached-input and output tokens, keyed by the model name the run requests (`--reviewer_model`, `--model`), never by the dated id the API reports. A requested name without an entry launches no call. Reasoning tokens are billed as output. The prices are those of the standard service tier (`default`) only. A `long_context` entry prices the whole request, input, cached input and output alike, when its reported input tokens, cached tokens included, exceed `threshold_input_tokens`; at the threshold or below the entry's own prices apply.",
+ "_note": "The operator's price table: USD per million input, cached-input and output tokens, keyed by the model name the run requests (`--reviewer_model`, `--model`), never by the dated id the API reports. A requested name without an entry launches no call. Reasoning tokens are billed as output. The prices are those of the standard service tier (`default`) only. A `long_context` entry prices the whole request, input, cached input and output alike, when its reported input tokens, cached tokens included, exceed `threshold_input_tokens`; at the threshold or below the entry's own prices apply. A `same_model_as` field declares the entry's name the same model as the name it gives (a gateway's route to a direct model): requests and prices keep the entry's own name, and a copy run named on one of the two names records each digest, key and setting under the name its source recorded, so it keeps the records its source made under the other.",
  "gpt-5-2025-08-07": {
   "input_usd_per_million": 1.25,
   "cached_input_usd_per_million": 0.125,
@@ -17,6 +17,7 @@
   }
  },
  "openai/openai/gpt-6.1-sol": {
+  "same_model_as": "gpt-6.1-sol",
   "input_usd_per_million": 2.0,
   "cached_input_usd_per_million": 0.1,
   "output_usd_per_million": 10.0,

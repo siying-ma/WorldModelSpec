@@ -439,15 +439,16 @@ class StrictFiles(unittest.TestCase):
 
 
 class ScopeDigest(unittest.TestCase):
-    """The files the harness writes while a coding session runs (usage, rulings, aggregates, and the
-    temporary files of crash-safe writes) are outside the scope check's digest; a file of the run that
+    """The files the harness writes while a coding session runs (usage, rulings, aggregates, the review's
+    infrastructure log, and the temporary files of crash-safe writes) are outside the scope check's digest; a file of the run that
     is not the harness's stays in it."""
     def test_harness_files_are_skipped(self):
         from harness.checks import gate
         with tempfile.TemporaryDirectory() as d:
             run = Path(d) / "results" / "r"
             run.mkdir(parents=True)
-            for name in ("usage.jsonl", "rulings.jsonl", "aggregate_certificates.jsonl", ".usage.jsonl.tmp-1-2", "stray.json"):
+            for name in ("usage.jsonl", "rulings.jsonl", "aggregate_certificates.jsonl", "review_infra.jsonl", ".usage.jsonl.tmp-1-2",
+                         "stray.json"):
                 (run / name).write_text("x")
             got = sorted(k for k in gate.repo_digest(Path(d)) if k.startswith("results/"))
             self.assertEqual(got, ["results/r/stray.json"])

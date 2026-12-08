@@ -170,6 +170,7 @@ python -m harness verify --run_id <run>                    # today's gates on ev
 python -m harness label_check <run> --dataset <dataset>[,<dataset>...]   # once the loop has stopped: the frozen library scored on the labelled training recordings of one or several datasets, each built from one delivery (over several, each law's outcome is also given per dataset); writes results/<run>/label_check/
 python -m harness review_decide <run> - acknowledge --stop <stop-id> --record <record.json>
 python -m harness review_decide <run> <law> reconcile --record <record.json>
+python -m harness review_decide <run> - reconcile --record <record.json>
 python -m harness review_decide <run> <law> rereview --record <record.json>
 ```
 
@@ -186,7 +187,14 @@ its request's reservation (a `cost_usd` given must be that amount), which keeps 
 and is reported apart from verified spend; a call with no unresolved request has no reservation, and
 `cost_source: reservation` is refused for it. Any other value is refused,
 and the record goes to the budget's settlement as it is (a reconciled cost above the reservation
-stops the run's sends, `bound_violated`). No stop is cleared by `reconcile`. `rereview` (a record with `run_id`, `law`, `decision: rereview`, `by`
+stops the run's sends, `bound_violated`). No stop is cleared by `reconcile`. With `-` for the law,
+`reconcile` settles one request of the usage file whose outcome is not known, of any role (a planning,
+coding or repair session, a verifier, a review request no operation slot holds): its record names
+`run_id`, `decision: reconcile`, `request`, `executed`, `reason` (what the cost rests on) and with
+`executed` its `cost_usd` (or the same `cost_source`, `basis`, `actual_charge` fields); the settled row
+is appended through the budget's reconciled settlement under the request's own label, vendor and model,
+and a request already settled, not in the usage file, or held by a review call of unknown outcome (its
+slot is reconciled instead) is refused with nothing written. `rereview` (a record with `run_id`, `law`, `decision: rereview`, `by`
 and `reason`) makes the law's next review send a fresh call instead of carrying its earlier answer;
 it is not a stop. `finding`, `redraft` and `limits` are not implemented and are refused.
 
@@ -213,8 +221,8 @@ python -m harness split --use train                        # before the next tra
 
 The harness has no feedback mode: a gated node is accepted on its gate, and with `--label_repair` its
 law is accepted once the label check routes it there; `--feedback` is refused as an unknown option.
-Pass the other run options explicitly rather than relying on the defaults: `--workers` is 1 (one concept
-or node coded at a time; set it to the parallelism wanted), `--max_iterations` is 3, and
+Pass the other run options explicitly rather than relying on the defaults: `--workers` is 4 (up to four concepts
+or nodes coded, and up to four laws reviewed, at a time; set it to the parallelism wanted), `--max_iterations` is 3, and
 `--plan_batch` is 8 (`--plan_batch 1` plans each law in its own session, root laws first, so a law
 that names another is shown the other's planned nodes and composes them by id). `--model <id>` pins
 the Claude model of every planning, coding and judge session (unset, the CLI's default, which may
@@ -269,6 +277,23 @@ generated one, which another gate may be rewriting, so one slow evaluation holds
 They share an evaluation lock that only the isolated rerun of a resource failure takes alone.
 Integration holds the library-wide lock throughout. `--plan_turns` caps a plan or
 repair session.
+
+**Parallel repairs.** In the labels stage `--workers N` also runs up to N label or review repairs at
+once, each of a different law, in its own candidate; `--workers 1` keeps them one at a time. The
+passes stay: each law has one turn per pass, a pass begins only once every turn of the one before
+has ended, and the repairs in flight count against `--label_repair_budget`. Every production write
+(opening a candidate, a commit, the filings and routing that end a repair) holds one commit token,
+first come first served, and the order the repairs committed in is said in `TO_USER.md`. A kept
+candidate whose production another commit moved since it opened is re-opened on production as it
+is now with the same change set and checked again there, against the label and review results
+established now; gate verdicts, label checks, review answers and concept reviews whose inputs did
+not change are reused. One that rewrote a record, a file or a reading entry another commit rewrote
+since is superseded: rolled back, not counted, its law asked again in the same pass. A change to the
+production tree that no repair's commit or filing accounts for halts every repair in flight: each
+is rolled back unpublished, no law is charged, and the run pauses on the files as on a coding
+session's scope violation. Each candidate copies the library with its build outputs, so N repairs
+need the disk of N+1 copies. The evaluation lock and the label check's monitor processes are shared
+by every candidate.
 
 **Labels and unknowns.** A label judges the ego (the trace's subject) over the whole recording
 (label contract v1, the only one: a dataset or a label that states another contract is refused).
@@ -515,6 +540,10 @@ at start are kept in the snapshot until `TO_USER.md` receives them.
   `dependency`).
 - **A kept node that is fenced or calls a fenced record** (one whose law the subset does not list)
   stops the run before any spend, with the exact `scripts/subset_laws` command that adds its law.
+  A split run does not stop for one fenced for a cause of its own: in a generation launch a copied
+  law joins the subset, uncharged, and a law the run plans goes back to its planner with the
+  rejection, one attempt counted (it closes as failed once its attempts are spent); in a review or
+  labels launch, which plans nothing, the law is held on `decision:<law>`.
 - **A successor of a fenced version** keeps its contract and needs no counterexample: the fence
   stands for it. The gate's duplicate check leaves fenced versions out.
 - **A pending candidate that uses a fenced record** is not coded, or is held at integration. Its law
@@ -567,12 +596,19 @@ run's snapshot, and the run refuses to start only when it cannot be.
 `python -m scripts.subset_laws <run> <source run> <corpus laws.jsonl> <law id>…`, which writes
 `results/<run>/laws/laws.jsonl` (the source's corpus with each listed law's current row),
 `definitions.jsonl` and `replan.json` (the listed laws; with `--concepts <id>…`, also the source's accepted
-concepts an audit found defective, which are planned again rather than copied), and is launched in its generation stage with
-`--copy_from <source run>` (the launcher's `new` with `COPY_FROM`). Before anything is written the
+concepts an audit found defective, which are planned again rather than copied; with `--drop <law id>…`,
+the source laws the named corpus no longer holds, which the run leaves out), and is launched in its generation stage with
+`--copy_from <source run>` (the launcher's `new` with `COPY_FROM`). The source's corpus is the one its
+active stage was built on: the corpus file as it stands while it digests as the stage recorded, else as
+the stage's code baseline commit holds it (a commit missing from the repository must be fetched first), so
+a source whose corpus was revised since can be copied from. Before anything is written the
 launch refuses a source that is not a staged run at a checkpoint, a source law with no complete plan
-that is not listed, a source node that composes a listed law's node, a kept node or concept that reaches a listed concept, a
-listed concept the source has not accepted, a source law whose words changed,
-and a library file that is not the source's committed version, printing the command that passes. At
+that is not listed, a source node that composes a listed or dropped law's node, a kept node or concept that reaches a listed concept, a
+listed concept the source has not accepted, a source law whose words changed, a source law the run's
+corpus lacks that is not dropped, a dropped law the run's corpus still holds,
+and a library file that is not the source's committed version, printing the command that passes. Nothing
+of a dropped law is copied (its ledger entry, plan, nodes, fences and their rulings), nor a concept only
+dropped laws use; `copy.json` records both. At
 its first launch the run copies, into its own state and library, every law not listed (an accepted one
 as `planned`), with its records and their files, the fences, the concept rulings, the aggregate
 admissions whose inputs are unchanged, and the declarations and reading entries they read, and records
@@ -619,7 +655,8 @@ to evaluate is `GATE_TIMEOUT`), and the run goes on. A plan session cut off befo
 that law once uncharged. A request the API rejects as such (400, 404, 422) is a harness defect,
 reported and never sent again until the effective request (its input, model, tools, effort and
 output cap) changes. `--plan_batch` (8) is the most laws one plan
-session is given; `--workers` (1) the coding sessions run at once;
+session is given; `--workers` (4) the coding sessions run at once, the laws the review stage reviews at once, and
+the label or review repairs the labels stage makes at once;
 `--plan_turns` (80) the turn cap of a plan or repair session; `--restart` discards an interrupted
 iteration; `--gate_budget` (6) the gate runs a coding session gets; `--concept_attempts` (3) the
 coding attempts a concept gets, its first and its repairs, separate from the laws' `--plan_attempts`
@@ -713,7 +750,7 @@ stays under the model's 922,000 input tokens).
 
 **The review stage.** `RUN_ID=<run id> STAGE=review scripts/run-generation.sh resume` runs it. For each
 law, its two samples remain sequential. Different laws overlap their model calls, up to
-`min(4, --workers)` at once (`--workers 1` keeps serial execution). Rendering, judging, operation
+`--workers` at once (`--workers 1` keeps serial execution). Rendering, judging, operation
 records and progress writes remain serialized on one read-only candidate; the transport shares the
 existing reservation and stop gates, so in-flight requests count against the same unchanged budgets.
 An interrupted launch keeps completed reviews and stored answers for recovery, without resending them.
@@ -823,19 +860,33 @@ other stop. A request the API confirmed it rejected (400, 404 or 422) writes one
 `api_rejected`, which pauses every send of the run; it is cleared by `review_decide acknowledge`,
 after which the next review sends from a new slot, and the law is never changed for it. The review's
 attempts and the retries of calls not executed are counted in the run's state; a failure of the
-export program or the renderer is counted in the run's append-only `review_infra.jsonl`, never as a
-repair attempt; both counts survive restarts and stage switches. The operator's `review_decide
+export program or the renderer, and a candidate's re-check answer that fails validation, are counted in
+the run's append-only `review_infra.jsonl`, never as a repair attempt; both counts survive restarts and stage switches. The operator's `review_decide
 rereview` makes a law's next review a fresh call instead of a carried judgment. Every
 repair candidate of the local stage re-checks, on the candidate, every law it reaches that holds a
-credential, an exemption or a finding: one call anchored on the decomposition of the law's review. The
-re-check judges only the law's listed findings (resolved when it no longer flags their item; kept on
-the list otherwise) and the rule parts the candidate changed (`s_render.changed_parts`: the indexed
+credential, an exemption or a finding: one call anchored on the decomposition of the law's review, and,
+when that call reports a regression, a second call of the same request under its own operation, budget
+reservation and stored answer (none when the first reports no regression). The re-check judges
+only the law's listed findings (resolved when its first call no longer flags their item; kept on the
+list otherwise) and the rule parts the candidate changed (`s_render.changed_parts`: the indexed
 paths whose rendered subtree differs from the law's committed rendering or that are new, every path of
 a rule whose head changed or that reads a concept whose body changed, and the paths that name a
 parameter or declaration whose shown value changed or refer to a changed rule): a finding or hole
-there that the law did not hold is a regression and rolls the candidate back; anything else it reports
-is a note, and the repair list never grows from a re-check. An exemption must stay, and a failed,
-unknown or unsent review rolls the candidate back. A
+there that the law did not hold, on an item of the review's decomposition that the review did not
+already rate a deviation or a hole, and that the second call also holds at the same place (the agreement
+rule of a review's two samples), is a regression and rolls the candidate back. The items are read by
+their ids, which the anchored re-check keeps (an obligation's or condition's id, an added condition's
+id): a finding or hole on an item the review rated a deviation or a hole, whether as a finding, a hole
+or a note (one sample's only included), is pre-existing, a note wherever it lies
+(`s_checks.rated_items`); one on an item new in the re-check is judged by its place alone. One only the
+first call holds, a hole there that the run's coverage policy lets an `s_conditional` credential carry (under
+`bounded`, a located and explained cannot_rate or ungrounded hole: `s_checks.bounded_hole`), and
+anything else it reports, is a note, and the repair list never grows from a re-check. An
+exemption must stay, and a failed, unknown or unsent review, the second call's included, rolls the
+candidate back. An answer of either call that fails validation is no re-check and judges nothing of
+the candidate: the same request is asked again from a new slot, within the law's infrastructure
+retries; once they are spent the repair ends as one that did not run (nothing charged) and the law is
+held for the operator. A
 review launch needs `REVIEW_BUDGET` and `TOTAL_BUDGET`, and so does a repairing labels launch of a
 run under `review: required`, whose candidates review again.
 
@@ -858,9 +909,10 @@ only the estimate of the work left falls back without it. `summary.json` names t
 - a law without training data is never label-checked: its findings go to the repair alone (the
   `review_findings` and `review_repair_goal` sections), counted against `REVIEW_REPAIR_ATTEMPTS`; a
   candidate whose checks all pass is kept when its re-check resolves at least one listed finding,
-  every remaining listed finding is still assessed (neither pending nor uncovered), it finds no new
-  finding or hole on a rule part the candidate changed, and no law it reaches loses an established review or
-  label result. Keeping such partial progress does not accept the law: the kept review still stands
+  every remaining listed finding is still assessed (neither pending nor uncovered), it finds no
+  regression (a new finding or hole on a rule part the candidate changed, on an item the review did
+  not already rate a deviation or a hole, held by both re-check calls, a hole the conditional credential
+  may carry excepted), and no law it reaches loses an established review or label result. Keeping such partial progress does not accept the law: the kept review still stands
   on its remaining findings and is the one the next attempt is measured against. Only once its
   review allows it (the complete review goal met) is the law accepted as
   `accepted_without_training_data`, counted apart from `unverified` and never as aligned. A law with
@@ -1161,7 +1213,12 @@ first launch (`results/<run>/handoff/imported.json` records that, locally).
    atoms its claimed primitives and concepts read (the contracts its reviewer judges by), the
    reading's values for the node's parameters and the most recently accepted node as the worked
    example. A concept's session gets the same contracts for what its elements map to. Writes the formulas and the scenes, runs the gate,
-   stops on `OK` or when the budget is spent. The harness re-runs the gate itself. Core is readable
+   stops on `OK` or when the budget is spent. The harness re-runs the gate itself. A repair's
+   candidate that codes again a node or a concept the run accepted Lean for (one the candidate did
+   not plan again) starts its session from that Lean instead of the skeletons: the session is shown
+   the change from the accepted record (and the repair's own Lean change the gate refused, where
+   there is one), the skeletons only as the declarations the gate compares, and changes only what
+   the record's change requires (`code.prior_block`). Core is readable
    in a session and never writable; the harness is neither. **Review**: a concept's review and its
    adjudicator (see above); a node is decided by its gate.
 4. **Integrate**: registries, whole-library build, every witness, composition DAG; reverts this
@@ -1310,8 +1367,9 @@ with its `id`, `kind` (`paused_defect`, `budget`, `wrong_model`, `wrong_channel`
 condition), read from its own record; `TO_USER.md` opens with the same list. Each kind is cleared by
 its own condition only: a resume answers a `paused_defect` (recorded as an `answered` row in
 `shared_failure_pauses.jsonl`), raising the named limit a `budget`, `review_decide acknowledge` one
-stop row, `reconcile` a review call of unknown outcome (a reviewer request of unknown outcome only
-its settlement in `usage.jsonl`), restoring the file an `integrity` stop; none clears another. A
+stop row, `reconcile` a review call of unknown outcome, `review_decide <run> - reconcile` any other
+request of the usage file with no settlement (every such request, of any role, is an
+`unknown_execution` stop), restoring the file an `integrity` stop; none clears another. A
 reserved request reads the send gate again when its transport is about to start: a stop written
 meanwhile refuses it, settled at zero as never started; a request already started is settled by what
 is known of it.

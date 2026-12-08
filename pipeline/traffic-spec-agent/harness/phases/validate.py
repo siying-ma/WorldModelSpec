@@ -192,9 +192,11 @@ def run_validate(run: Run, plan_dir: Path, laws: dict[str, corpus.Law], reading:
 # ---------------------------------------------------------------------------------------------
 def answer_digest(run: Run, prompt: str, model: str | None = None, effort: str | None = None) -> str:
     """The identity of a tool-less session's answer: the digest of its full prompt, its model and its
-    effort, as the session is launched with them."""
+    effort, as the session is launched with them, the model as the run records it
+    (`session.model_identity` under the run's aliases), not the route it is reached by."""
     import hashlib
-    return hashlib.sha256(json.dumps({"prompt": prompt, "model": model or run.opts.model, "effort": effort or run.opts.judge_effort},
+    ident = session.model_identity(model or run.opts.model, run.opts)
+    return hashlib.sha256(json.dumps({"prompt": prompt, "model": ident, "effort": effort or run.opts.judge_effort},
                                      sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 

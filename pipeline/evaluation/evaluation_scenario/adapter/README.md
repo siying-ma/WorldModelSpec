@@ -546,11 +546,11 @@ CARLA mapping:
 | `governs_parking_space` | [region ids] | on a `regulatory_sign` whose `code` is `angle_parking` only: the `parking_space` regions the sign governs, as the source records them (`dev.governs_parking_space`); written and refused as `governs_sidewalk` is, with `parking_space` for `sidewalk` |
 | `governs_crossing` | [region ids] | on a `pedestrian_signal` or `traffic_signal` only: the crosswalk ids (`crosswalk` regions, `st.crosswalk`) whose pedestrian crossing this head directs, as the source records it (`dev.governs_crossing`); on a `traffic_signal` head only where the source's record states that its indications direct pedestrians on that crosswalk. Write `[]` only where the source records that the head directs no crosswalk; omit the key where the source does not know (the relation is then unknown). Never inferred from the head's position, facing, distance, `governs`, the absence of a pedestrian head, or marking. |
 | `legend_angle` | number (degrees) or `"none"` | on an `angle_parking` sign: the angle of parking its legend states, or `"none"` where the source confirms that the legend states no angle (`dev.regulatory_sign` **legend_angle**). Omit the key where the source does not read the legend's angle: that is unknown, never `"none"` |
-| `mounting` | `roadside` / `overhead` | on a `traffic_signal`: where the head is mounted relative to the roadway it serves, on a post or structure at the side of the roadway (`roadside`) or over the roadway (`overhead`), as the source records it (`dev.traffic_signal` **mounting**). It is not state: the trace check rejects a head whose `mounting` differs from its first appearance. Omit it where the source does not record it: unknown, never a default |
+| `mounting` | `roadside` / `overhead` | on a device of any kind (a signal head, a beacon, a sign, a crossing or railway device): where it is mounted relative to the roadway it serves, on a post or structure at the side of the roadway (`roadside`) or over the roadway (`overhead`), as the source records it (`dev.mounting`). A device mounted neither way (a person directing traffic, a cone or barricade standing on the roadway) carries no `mounting`. It is not state: the trace check rejects a device whose `mounting` differs from its first appearance. Omit it where the source does not record it: unknown, never a default. A source that never records it declares `dev.mounting` absent in the manifest |
 | `indications` | [indication] | what a signal shows now. CARLA `TrafficLightState`: Red → `circular_red`, Yellow → `circular_yellow`, Green → `circular_green`, Off → `dark`, Unknown → `unknown`. |
 | `speed_value`, `speed_kind` | m/s, `maximum`/`minimum`/`structure_maximum`/`zone` | speed-limit landmarks: the value converted from the landmark unit to m/s |
 | `inoperative`, `flashing`, `active`, `uncovered`, `ped_state`, `countdown`, `lane_control`, `zone_kind`, `is_end`, `rail_lights`, `gate`, `bell`, `human_role`, `human_indication` | | see `Decode.lean`; omit what CARLA lacks. A source that supplies `dev.pedestrian_signal` supplies `governs_crossing` too, and declares it in the manifest as its own capability (`dev.governs_crossing`). `human_role` includes `fire_official`, the fire department official in command at a fire; never write another role for that person |
-| `code` | SignCode | a `regulatory_sign`'s catalogue code (`dev.regulatory_sign`). Two codes need a reading of the legend: `lamps_on` for a sign directing vehicles' lamps to be lit, `parking_permitted` for a sign permitting parking (write its hours, duration or class in `conditions`); both need `governs` naming the regions the sign applies to. `bicycle_ebike_escooter_prohibited` is a sign prohibiting riding a bicycle, an electric bicycle or an electric scooter, exactly these three; `bicycles_prohibited` concerns bicycles alone, and neither is written for the other. Absent: the code is unknown, never read as a different code |
+| `code` | SignCode | a `regulatory_sign`'s catalogue code (`dev.regulatory_sign`). Two codes need a reading of the legend: `lamps_on` for a sign directing vehicles' lamps to be lit, `parking_permitted` for a sign permitting parking (write its hours, duration or class in `conditions`); both need `governs` naming the regions the sign applies to. `bicycle_ebike_escooter_prohibited` is a sign prohibiting riding a bicycle, an electric bicycle or an electric scooter, exactly these three; `bicycles_prohibited` concerns bicycles alone, and neither is written for the other. `nonmotorized_prohibited` is a sign restricting the road users that move without a motor, which the pipeline reads as the classes `bicycle` and `pedestrian` (with `child` and `pedestrian_with_white_cane_or_guide_animal`) and no other; write it for such a sign whatever classes its legend lists, never `pedestrians_prohibited` or `bicycles_prohibited` in its place. Absent: the code is unknown, never read as a different code |
 | `conditions` | {windows, min_occupancy, …} | a sign's legend as read: `{}` for a sign known to state no restriction (the regulation holds at every time and for every road user); omitted only when the legend is not read, which leaves every condition on the sign unknown. Never omit it for a sign known to be unconditional. |
 | `on_track`, `red_flashing`, `amber_flashing`, `stop_arm` | | full split only (school-bus signal) |
 
@@ -617,7 +617,7 @@ authority. The ones CARLA needs:
   that kind under the definition the contract cites (the pipeline trusts that and checks no evidence
   of it): `bicycle` (NRS 484A.025), `moped` (NRS 484A.125 or NRS 486.038), `motorcycle`
   (NRS 484A.135 and NRS 486.041), `trimobile` (NRS 486.057), `bus` (NRS 484A.030), `school_bus` (NRS 484A.230),
-  `taxicab` (NRS 484A.270), `tour_or_shuttle_bus` (LVMC 11.02.150), `limousine` (LVMC 11.02.090), `transit_bus` (LVMC 11.02.120),
+  `taxicab` (NRS 484A.270 and LVMC 11.02.140), `tour_or_shuttle_bus` (LVMC 11.02.150), `limousine` (LVMC 11.02.090), `transit_bus` (LVMC 11.02.120),
   `commercial_motor_vehicle` (LVMC 11.02.070),
   `truck` (NRS 484A.305), `electric_bicycle` (NRS 484B.017 and LVMC 11.02.082), `electric_scooter`
   (NRS 484B.018, NRS 484A.082 or NRS 482.0295, and LVMC 11.02.083), `pedestrian` (NRS 484A.165) and
@@ -628,8 +628,8 @@ authority. The ones CARLA needs:
   member. No class implies another: `school_bus`, `transit_bus` and `tour_or_shuttle_bus` list `bus`
   as well only where the source confirms a bus under NRS 484A.030, and `trimobile` lists
   `motorcycle` as well only where the source confirms a motorcycle under both NRS 484A.135 and NRS 486.041. The definitions listed for `moped`, and the three NRS definitions listed for `electric_scooter`, state the same conditions,
-  so confirmation under one of them is confirmation under each. `electric_bicycle` and `motorcycle` need confirmation under both of
-  their definitions, and `electric_scooter` under the NRS definitions and LVMC 11.02.083 alike; each is listed in
+  so confirmation under one of them is confirmation under each. `electric_bicycle`, `motorcycle` and `taxicab` need confirmation under both of
+  their definitions (for `taxicab`, the state definition's design capacity and carriage for a fee, and the city's licence to provide taxicab service), and `electric_scooter` under the NRS definitions and LVMC 11.02.083 alike; each is listed in
   `unobserved_classes` where they disagree on the road user. `motorcycle` is written only where the source
   confirms the seat or saddle as well. `official_vehicle` is written only for a road user the source classifies as a motor vehicle;
   `emergency_vehicle` and `tow_car` carry no condition of propulsion, designation, equipment or use
@@ -658,6 +658,11 @@ authority. The ones CARLA needs:
   `flashing_yellow`, `dark`, `unknown`, `green_arrow(<dir>)`, `yellow_arrow(<dir>)`,
   `red_arrow(<dir>)`, `flashing_yellow_arrow(<dir>)`, where `<dir>` is `left`, `right`,
   `straight` or `u_turn`
+- **CurbZoneKind** (`curb_kind`): `passenger_loading`, `freight_loading`, `tour_bus_loading`,
+  `restricted_parking`, `bus_stop`, `bus_stand`, `taxicab_stand`, `fire_lane`, `no_stopping`, `no_parking`;
+  `bus_stand` is a curb the source records as designated a bus stand (NRS 484A.035: buses lay over,
+  wait on their schedules, or take on and let off passengers), `bus_stop` one it records as designated
+  a bus stop; write the designation the curb carries, never one for the other
 - **MarkingType** `none`, `broken`, `solid`, `double_solid`, `solid_broken`, `dotted`, `curb`;
   **MarkingColour** `white`, `yellow`, `other`
 - **TurnSide** `left`, `right`; **HeadlampState** `off`, `low_beam`, `high_beam`

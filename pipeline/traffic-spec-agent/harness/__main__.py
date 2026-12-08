@@ -15,8 +15,8 @@
   status        the run's ledger counts
   reopen        put a run's failed or decision-blocked laws back to open
   gap           list the gaps, or record the operator's decision on one
-  review_decide the operator's decisions on a run's behaviour review (acknowledge a stop of its sends, reconcile a call,
-                ask a law's review again with a fresh call)
+  review_decide the operator's decisions on a run's behaviour review (acknowledge a stop of its sends, reconcile a call
+                or any request of unknown outcome, ask a law's review again with a fresh call)
   split         activate the train or full variant of Core
   doctor        the artifact cross-checks
   score-split   score a test run against the split's test-only atoms
@@ -261,14 +261,20 @@ class Cli:
         """Validator A over a blueprint file, no sessions. With `--run_id` it is the check the loop
         runs: the run's accepted nodes and concepts, mapping index and reading with its admitted
         aggregates (a claim of a definition-scoped aggregate the selection has not admitted is left
-        to the loop, which asks the selection role). Without a run it is context-free: no accepted
-        node, concept, aggregate or mapping is known."""
+        to the loop, which asks the selection role). Inside a candidate it validates against the
+        candidate's view as the candidate does (`candidate.validate_records`): no record of the
+        blueprint counts as its own accepted version, so a record planned again there is judged as
+        planned, not as a changed re-emission. Without a run it is context-free: no accepted node,
+        concept, aggregate or mapping is known."""
         from .phases import validate as validate_phase
         from .store.state import Run
+        revalidated: set[str] = set()
         if run_id:
-            run = Run.load(run_id)
-            run = _candidate_view(run)                 # a plan session run inside a candidate validates against the candidate
+            loaded = Run.load(run_id)
+            run = _candidate_view(loaded)              # a plan session run inside a candidate validates against the candidate
             bp = _p(blueprint_file) if blueprint_file else _latest_blueprint(run)
+            if run is not loaded:
+                revalidated = {n.id for n in blueprint.load(bp)} | {c.id for c in blueprint.load_concepts(bp)}
             plan_dir = bp.parent
             law_list = corpus.load_laws(run.opts.laws)
             defs = corpus.load_definitions(run.opts.laws)
@@ -324,7 +330,7 @@ class Cli:
         extra = repaired + [c for c in sib_concepts if c.id not in {r.id for r in repaired}]
         _nodes, _concepts, outcomes, c_outcomes = validate_phase.validate_a_for_run(run, plan_dir, by_id, reading_obj, defs, onto=onto, blueprint_file=bp,
                                                                                     extra_concepts=extra or None, known_nodes=sib_nodes or None,
-                                                                                    prior_nodes=prior_nodes or None)
+                                                                                    prior_nodes=prior_nodes or None, revalidated=revalidated)
         for o in c_outcomes:
             print(f"{o.kind:7s} concept {o.concept.id}")
             for r in o.reasons: print("        ", r)
@@ -671,6 +677,15 @@ class Cli:
         without one ends the slot failed; an executed call is never sent again. It settles that slot
         only: no stop is cleared. It takes the library, so never beside a live run.
 
+        `review_decide <run> - reconcile --record <file>` settles one request of the run's usage file
+        whose outcome is not known, of any role (`behaviour_review.reconcile_request`): the record
+        (`run_id`, `decision: reconcile`, `request`: the request's id, `executed`: true or false,
+        `reason`: what the cost rests on, and with `executed` its `cost_usd`, with the same optional
+        `cost_source`, `basis` and `actual_charge` as above) is appended to the request's settled row
+        through the budget's reconciled settlement; a request already settled, not in the usage file,
+        or held by a review call of unknown outcome (reconciled by its slot, above) is refused, with
+        nothing written, and no row is changed. It takes the library, so never beside a live run.
+
         `review_decide <run> <law> rereview --record <file>` asks that the law's next review, in the
         review stage or in a candidate's check, send a fresh call instead of carrying its last judgment
         (`behaviour_review.rereview`): the record (`run_id`, `law`, `decision: rereview`, `by`: who asks,
@@ -681,6 +696,8 @@ class Cli:
         from .store.budget import AcknowledgeRefused
         from .store.state import Run
         from .phases import behaviour_review
+        if decision == "reconcile" and law in ("-", "", None):
+            return self._request_reconcile(run_id, record)
         if decision == "reconcile":
             return self._review_reconcile(run_id, law, record)
         if decision == "rereview":
@@ -743,6 +760,38 @@ class Cli:
         commit_state(run, ledger, ConceptLedger(run.concept_ledger_file, run.opts.concept_attempts),
                      NodeLedger(run.node_ledger_file, run.opts.node_attempts))
         print(f"`{law}`: its call `{rec['op']}` reconciled: {out}")
+        return 0
+
+    def _request_reconcile(self, run_id: str, record: str) -> int:
+        from .store import owner
+        from .phases import behaviour_review
+        if not record:
+            print("review_decide reconcile of a request names a record: review_decide <run> - reconcile --record <file>"); return 1
+        try:
+            rec = json.loads(_p(record).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            print(f"review_decide reconcile refused, nothing written: the record cannot be read ({e})"); return 1
+        if not isinstance(rec, dict):
+            print("review_decide reconcile refused, nothing written: the record is not a JSON object"); return 1
+        _refuse_stored_run(run_id, "reconciled")
+        owner.acquire_for_command("review_decide reconcile")
+        wrong = [f"`{k}` is {rec.get(k)!r}, not {v!r}" for k, v in (("run_id", run_id), ("decision", "reconcile")) if rec.get(k) != v]
+        if not isinstance(rec.get("request"), str) or not rec["request"].strip():
+            wrong.append("`request` names no request of the usage file")
+        if not isinstance(rec.get("executed"), bool):
+            wrong.append("`executed` is not true or false")
+        if not str(rec.get("reason") or "").strip():
+            wrong.append("`reason` is empty: the record says what the cost rests on")
+        if rec.get("cost_usd") is not None and rec.get("executed") is not True:
+            wrong.append("a `cost_usd` is given for a request not recorded as executed")
+        wrong += behaviour_review.reconcile_field_defects(rec)
+        if wrong:
+            print("review_decide reconcile refused, nothing written: " + "; ".join(wrong)); return 1
+        try:
+            row = behaviour_review.reconcile_request(paths.run_dir(run_id), rec["request"], rec)
+        except (OSError, ValueError) as e:                    # `budget.ReconcileRefused` is a ValueError
+            print(f"review_decide reconcile refused, nothing written: {e}"); return 1
+        print(f"request {rec['request']} ({row.get('label')}) reconciled: settled at ${float(row.get('cost_usd') or 0):.6f}")
         return 0
 
     def _review_rereview(self, run_id: str, law: str, record: str) -> int:
@@ -825,7 +874,10 @@ def main() -> None:
     if sys.argv[1:2] == ["stage"]:
         from .tools import stage
         sys.exit(stage.main(sys.argv[2:]))
-    code = fire.Fire(Cli)
+    argv = sys.argv[1:]
+    if argv[:1] == ["review_decide"] and argv[2:3] == ["-"]:
+        argv[2] = "--law=-"                          # the run-wide `-` of `review_decide <run> - <decision>`, which fire reads as its separator
+    code = fire.Fire(Cli, command=argv)
     if isinstance(code, int) and not isinstance(code, bool):
         sys.exit(code)
 

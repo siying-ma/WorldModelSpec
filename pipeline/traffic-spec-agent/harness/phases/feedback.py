@@ -238,8 +238,11 @@ def active_stops(run: Run, status: str = "", reason: str = "") -> list[dict]:
       give, settled at its reservation): a stop row of the run's usage file without its
       acknowledgement; every real send of the run is refused until the operator acknowledges that
       stop, and that acknowledgement clears it alone;
-    - `unknown_execution`: a review call whose execution is not known; `reconcile` of its operation
-      slot settles it, a settlement row settles a request; never an acknowledgement;
+    - `unknown_execution`: a review call whose execution is not known, or any request of the usage file
+      with no settlement (pending with no later row, or unknown), of any role, apart from one in flight
+      in this process; `reconcile` of its operation slot settles a review call and the request it
+      holds, `review_decide <run> - reconcile` naming the request settles any other; never an
+      acknowledgement;
     - `integrity`: this launch's damaged audit file (`status` `data_integrity_failure`), or the review's
       kept evidence lost or changed; only restoring it clears it.
     A record that cannot be read is itself listed as an `integrity` stop, never read as no stop."""
@@ -286,12 +289,24 @@ def active_stops(run: Run, status: str = "", reason: str = "") -> list[dict]:
     except (OSError, jsonl.DataIntegrityError) as e:
         ops = {}
         unreadable(f"iter-*/{behaviour_review.OPERATIONS_FILE}", e)
-    for c in behaviour_review.unknown_calls(states, rows, ops=ops):
+    calls = behaviour_review.unknown_calls(states, rows, ops=ops)
+    listed = {c["request"] for c in calls if "request" in c}
+    flight = budget.in_flight(rid)
+    _spent, unresolved, _settled, _v = budget.fold(rows)
+    labels = {r.get("request"): r.get("label") or "" for r in rows if r.get("request")}
+    calls += [{"request": q, "label": labels.get(q), "text": f"request {q} ({labels.get(q)}) has no settlement: it counts at its "
+               f"reservation ${unresolved[q]:.2f}"} for q in sorted(unresolved) if q not in listed and q not in flight]
+    held = {o.get("label"): (op, o.get("law")) for op, o in ops.items() if o.get("state") in behaviour_review.UNRESOLVED and o.get("label")}
+
+    def clears(c: dict) -> str:
+        if "law" in c or c.get("label") in held:
+            op, law = (c.get("op"), c["law"]) if "law" in c else held[c["label"]]
+            return f"python -m harness review_decide {rid} {law} reconcile --record <record.json>" + (f" (naming `op` {op})" if op else "")
+        return (f"python -m harness review_decide {rid} - reconcile --record <record.json> (naming `request` {c['request']}, "
+                "`executed`, `cost_usd` and `reason`); it is never sent again")
+    for c in calls:
         out.append({"id": (f"unknown-{c['op'] or c['law']}" if "law" in c else f"unknown-{c['request']}"), "kind": "unknown_execution",
-                    "cause": c["text"],
-                    "clears": (f"python -m harness review_decide {rid} {c['law']} reconcile --record <record.json> (naming `op` {c['op']})"
-                               if c.get("op") else f"python -m harness review_decide {rid} {c['law']} reconcile --record <record.json>")
-                    if "law" in c else f"a settlement of request {c['request']} in usage.jsonl; it is never sent again"})
+                    "cause": c["text"], "clears": clears(c)})
     if status == "data_integrity_failure":
         out.append({"id": "integrity", "kind": "integrity", "cause": reason,
                     "clears": "restore the named file from the run's checkpoint (it is left as it is), then resume"})
@@ -374,7 +389,8 @@ def generation_report(run: Run, ledger: Ledger, status: str = "", stop: str = ""
     every law is generated (its own nodes and those of every law it reaches usable for building,
     `loop.label_ready`'s conditions), false otherwise, and null, with `reason_if_null`, when it cannot
     be computed (a record or file that cannot be read). The laws are listed by what holds each one:
-    a provider it waits on ([node, provider, code]), the planner, the operator (with its tokens),
+    a provider it waits on ([node, provider, code]; a node of its own published without admission
+    evidence under its current key is listed as [node, node, `unjudged`]), the planner, the operator (with its tokens),
     a failure, a revoked acceptance; a blocked law some of whose nodes are accepted is also listed as
     `partial`, with those nodes (partially generated, not complete); with the composition cycles a validator found, the providers
     whose laws wait for the operator, the gaps, and the launch's stop; and `scope`, "all" or `{laws: n,
@@ -383,7 +399,7 @@ def generation_report(run: Run, ledger: Ledger, status: str = "", stop: str = ""
         return {"complete": None, "reason_if_null": f"the run stopped on `{status}`: its state cannot be read as it stands"}
     try:
         from ..loop import own_generated, reached_laws, unready
-        from ..store.state import Availability
+        from ..store.state import Availability, UNJUDGED
         av = Availability(run, entries=ledger.entries)
         laws = {"generated": [], "generating": [], "waiting_provider": {}, "to_plan": {}, "blocked": {}, "partial": {}, "failed": [], "revoked": {}}
         provider_failures, gaps = {}, {}
@@ -409,7 +425,8 @@ def generation_report(run: Run, ledger: Ledger, status: str = "", stop: str = ""
             elif e.state == "failed":
                 laws["failed"].append(e.law)
             else:
-                waits = [w for w in unready(run, ledger, e.law, av) if w[0] not in e.nodes or w[1] != w[0]]   # another record holds it
+                # another record holds it, or its own node is published without admission evidence under its current key
+                waits = [w for w in unready(run, ledger, e.law, av) if w[0] not in e.nodes or w[1] != w[0] or w[2] == UNJUDGED]
                 if waits:
                     laws["waiting_provider"][e.law] = waits
                 else:

@@ -436,13 +436,16 @@ class RealProducer(Base):
         p = review_repair.s_progress(old, post)
         self.assertEqual((p.regressed, p.clean), ([], True), p.why)
         self.assertEqual(br.non_regression({"class": "s_finding", "row": old}, post)[0], True)
-        # a hole a repair is measured on still counts: a new cannot_rate hole on a changed part regresses and misses the goal
+        # a new located and explained cannot_rate hole on a changed part is one the conditional credential may carry
+        # under bounded: a note, no regression, and the goal is met
         self.assertEqual(other["disposition"], "s_conditional")
         post = self.post(old, other, self.C.answer([self.C.cond("c1", r=self.C.rating("cannot_rate", loc=self.C.L("bind[0]"))),
                                                     self.C.conduct()]))
-        self.assertFalse(br.repair_goal({"row": old}, post)[0])
+        self.assertEqual(post["recheck"]["regressions"], [])
+        self.assertIn(("hole", br.RECHECK_NOTE), [(n["entry"], n["why"]) for n in post["notes"] if n.get("kind") == "cannot_rate"])
+        self.assertTrue(br.repair_goal({"row": old}, post)[0])
         p = review_repair.s_progress(old, post)
-        self.assertTrue(any(x.startswith("new findings or holes") for x in p.regressed), p.why)
+        self.assertEqual(p.regressed, [], p.why)
 
     def post(self, old, fresh, answer):
         """The candidate's row of a law re-checked by `fresh` against its row `old`, every rule part counted changed
@@ -538,14 +541,14 @@ class SameHole(unittest.TestCase):
         old = self.row("s_conditional", self.h("k1"))
         changed = {"N-1": ["obl"]}
         for kind in (s_checks.CONDITIONAL_HOLE, s_checks.INCONSISTENT_HOLE):
-            rc, notes = br.recheck(old, self.row("s_conditional", self.h("k2", kind=kind, at=("L-1", 90, 95))), {}, {}, changed)
+            rc, notes = br.recheck(old, self.row("s_conditional", self.h("k2", kind=kind, at=("L-1", 90, 95))), {}, {}, changed, "bounded")
             self.assertEqual((rc["regressions"], [n["key"] for n in notes]), ([], ["k2"]), kind)
         drifted = self.row("s_conditional", self.h("k2", at=("L-1", 41, 85)))
         moved = self.row("s_conditional", self.h("k3", at=("L-1", 90, 95)))
         elsewhere = self.row("s_conditional", self.h("k4", at=("L-1", 90, 95), loc=("N-2", "obl")))
-        self.assertEqual(br.recheck(old, drifted, {}, {}, changed)[0]["regressions"], [])
-        self.assertEqual([x["key"] for x in br.recheck(old, moved, {}, {}, changed)[0]["regressions"]], ["k3"])
-        rc, notes = br.recheck(old, elsewhere, {}, {}, changed)
+        self.assertEqual(br.recheck(old, drifted, {}, {}, changed, "bounded")[0]["regressions"], [])
+        self.assertEqual([x["key"] for x in br.recheck(old, moved, {}, {}, changed, "bounded")[0]["regressions"]], ["k3"])
+        rc, notes = br.recheck(old, elsewhere, {}, {}, changed, "bounded")
         self.assertEqual((rc["regressions"], [(n["key"], n["why"]) for n in notes]), ([], [("k4", br.RECHECK_NOTE)]))
 
     def test_the_review_side_and_the_non_regression_use_it(self):

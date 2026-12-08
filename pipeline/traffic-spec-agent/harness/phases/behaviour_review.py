@@ -76,14 +76,29 @@ slot asked again on another input is failed and counted, never resent under its 
 The candidate's review check (`review_hook`). For every law a change reaches that holds a
 credential, an exemption or a finding result: an unchanged `check_key` passes; otherwise the law is
 rendered on the candidate, an unchanged input carried, a changed input re-checked inside the candidate
-by one call, and the law's review must be preserved. Where the reviewer offers it (`anchoring`), the
-re-check is anchored on the law's committed row: the reviewer is shown the items of that row's answer
+by one call, and by a second call of the same request when the first reports a regression and the
+reviewer takes two samples (`recheck_second`), and the law's review must be preserved. Where the
+reviewer offers it (`anchoring`), the re-check is anchored on the law's committed row: the reviewer is shown the items of that row's answer
 (`earlier_for`: the first answer of the law's review) and assesses them again under their ids; whether the
 input changed is decided on the request without those items (`plain_input_key`), which an anchored row
 records beside its own key (`plain_input_key`, read by `input_key_of`). The first sample of a review in
 the review stage is never anchored. The re-check judges only the row's findings (the law's repair list) and the rule
 parts the candidate changed (`recheck`, `changed_since`): a finding or a hole it reports on a changed part
-that the law did not hold is a regression (`non_regression`), anything else it reports a note. The
+that the law did not hold is a regression (`non_regression`), unless it stands on an item the law's row
+already rated a deviation or a hole, as a finding, a hole or a note of any sample (by the item's ids in the
+anchored re-check, `s_checks.rated_items`: pre-existing), or it is a hole the run's coverage policy lets an
+`s_conditional` credential carry (under `bounded`, `s_checks.bounded_hole`); anything else it reports is a
+note. A regression
+must be confirmed as a review's finding is: the second sample, asked on the same request anchored on the same
+row, must hold a finding or a hole at its place (`s_checks.combine_samples`, `confirm_regressions`); one the
+first sample alone holds is a note. The listed findings are resolved by the first sample alone, and no second
+sample is asked when the first reports no regression. The second sample's operation is the slot beside the
+first's (`second_op`), its answer stored and adopted like any call's, and the row's re-check records both
+samples (`recheck.samples`) and the regressions of the first sample only (`single_sample_regressions`); a
+second call that did not run is handled as the first's (`recheck_second`). An answer of either sample that
+fails validation is no re-check and judges nothing of the candidate (`invalid_recheck`): its slot is
+recorded failed, the failure counted in the law's infrastructure count, and the same request asked again
+from a new slot within that limit. The
 candidate's row of the law (`after_recheck`) keeps the listed findings the re-check did not resolve and
 the law's holes, and appends the re-check's notes: the repair list never grows from a re-check. An
 exemption stays. A failed, unknown or unsent review keeps the candidate from committing. A law
@@ -93,8 +108,9 @@ stage's work.
 Limits (persistent): `property_failures` (answers judged `s_failed`, or an answered operation failed
 on a changed input: `property_attempts`), in `review_states`; the infrastructure count (a call not
 executed or of unknown outcome, a stored answer lost, a request the export or the renderer's
-infrastructure could not build, a second sample that could not be asked or whose answer failed
-validation: `infra_attempts` beyond the first), `review_states`' `infra_failures`
+infrastructure could not build, a second sample of a review that could not be asked or whose answer
+failed validation, a candidate's re-check answer that failed validation: `infra_attempts` beyond the
+first), `review_states`' `infra_failures`
 plus the law's rows of the run's append-only infrastructure log (`review_infra.jsonl`), which no
 resume, candidate or rollback resets (`infra_failures`). A render defect or an input beyond the bound
 is no infrastructure failure: it is the row `s_incomplete`. An answer from another model, and a
@@ -173,7 +189,8 @@ CONFIG_FIELDS = {"reviewer": lambda v: v is None or (isinstance(v, str) and bool
                  "infra_attempts": lambda v: isinstance(v, int) and not isinstance(v, bool) and v >= 1}
 
 #: The reviewer implementations this harness knows, by name: a factory of the run's reviewer model
-#: (`--reviewer_model`, None when the run names none) giving an object with `test_only`, `model`, `effort`, `max_output_tokens`, `input_bytes`, `digest() -> str`, `refusal() ->
+#: (`--reviewer_model`, None when the run names none) and the run's model aliases (`session.model_aliases`)
+#: giving an object with `test_only`, `model`, `effort`, `max_output_tokens`, `input_bytes`, `digest() -> str`, `refusal() ->
 #: str | None`, `prepare(view, reading, ledger, law, base) -> rendered` (`prompt`, `context`,
 #: `request_sha`, `bytes`, `defects`; or `RenderRefused`), `send(run, rendered, call_dir, label, stop_fields) ->
 #: outcome` (`state` answered|not_executed|unknown|wrong_model, `text`, `served_model`, `cost_usd`,
@@ -181,7 +198,7 @@ CONFIG_FIELDS = {"reviewer": lambda v: v is None or (isinstance(v, str) and bool
 #: outcome | None` and
 #: `judge(text, rendered, policy, status) -> {problems, findings, holes, disposition}` and, optionally, the
 #: lists of `JUDGED_LISTS`. S registers `s` and its stand-in `s-test` (`s_review.register`).
-IMPLEMENTATIONS: dict[str, Callable[[str | None], object]] = {}
+IMPLEMENTATIONS: dict[str, Callable[[str | None, dict], object]] = {}
 
 #: The lists a judgment may give beside its findings and holes, each kept in the review row as given and
 #: none of them read by a disposition, a credential, an acceptance, a repair or the correspondence of old
@@ -239,7 +256,7 @@ def _refused_types() -> tuple:
     return (RenderRefused, theirs)
 
 
-def register(name: str, factory: Callable[[str | None], object]) -> None:
+def register(name: str, factory: Callable[[str | None, dict], object]) -> None:
     IMPLEMENTATIONS[name] = factory
 
 
@@ -253,18 +270,19 @@ def _now() -> str:
 
 # -- the run's policy --------------------------------------------------------------------------------
 
-def implementation_digest(name: str | None, *, model: str | None) -> dict | None:
-    """The registered implementation's digest on the run's reviewer model `model`, as a stage's policy
-    fixes it (`{"s": digest}`), or None when `name` is not registered."""
+def implementation_digest(name: str | None, *, model: str | None, aliases: dict | None = None) -> dict | None:
+    """The registered implementation's digest on the run's reviewer model `model` under the run's model
+    aliases `aliases`, as a stage's policy fixes it (`{"s": digest}`), or None when `name` is not
+    registered."""
     if not name or name not in IMPLEMENTATIONS:
         return None
-    return {"s": str(IMPLEMENTATIONS[name](model).digest())}
+    return {"s": str(IMPLEMENTATIONS[name](model, aliases or {}).digest())}
 
 
-def own_refusal(name: str, ontology=None, *, model: str | None) -> str | None:
+def own_refusal(name: str, ontology=None, *, model: str | None, aliases: dict | None = None) -> str | None:
     """Why the registered implementation `name` on the run's reviewer model `model` says it may not be
     used (its `refusal`, given the run's `ontology` when known), or None."""
-    why = getattr(IMPLEMENTATIONS[name](model), "refusal", None)
+    why = getattr(IMPLEMENTATIONS[name](model, aliases or {}), "refusal", None)
     return (why(ontology) if ontology is not None else why()) if callable(why) else None
 
 
@@ -276,14 +294,15 @@ def config_of(opts) -> dict:
             **{k: get(f"review_{k}", v) for k, v in DEFAULT_LIMITS.items()}}
 
 
-def fix_reviewer(cfg: dict, name: str, *, model: str | None) -> dict:
+def fix_reviewer(cfg: dict, name: str, *, model: str | None, aliases: dict | None = None) -> dict:
     """The review configuration `cfg` with the reviewer `name` fixed: its name, the registered
-    implementation's digest now on the run's reviewer model `model` and whether it is a test stand-in;
-    the coverage and limits kept."""
-    return {**cfg, "reviewer": name, "implementation": implementation_digest(name, model=model), "test_only": is_test_only(name)}
+    implementation's digest now on the run's reviewer model `model` under the run's model aliases
+    `aliases` and whether it is a test stand-in; the coverage and limits kept."""
+    return {**cfg, "reviewer": name, "implementation": implementation_digest(name, model=model, aliases=aliases),
+            "test_only": is_test_only(name)}
 
 
-def entry_refusal(cfg: dict, name: str | None, ontology=None, *, model: str | None) -> str | None:
+def entry_refusal(cfg: dict, name: str | None, ontology=None, *, model: str | None, aliases: dict | None = None) -> str | None:
     """Why a review stage may not be entered, naming the reviewer `name` (None: none named), under the
     review configuration `cfg` of the stage it leaves, on the run's reviewer model `model`, or None.
     While the run's reviewer is not fixed, the entry fixes it and must name a registered implementation
@@ -296,16 +315,16 @@ def entry_refusal(cfg: dict, name: str | None, ontology=None, *, model: str | No
                     "--behaviour_reviewer <a registered implementation>")
         if name not in IMPLEMENTATIONS:
             return f"the reviewer `{name}` is not registered in this harness"
-        return own_refusal(name, ontology, model=model)
+        return own_refusal(name, ontology, model=model, aliases=aliases)
     if name and name != fixed:
         return f"a run keeps its reviewer once its review stage fixed it (`{fixed}`, named `{name}`); start a new run id"
-    return reviewer_refusal_of(cfg, ontology, model=model)
+    return reviewer_refusal_of(cfg, ontology, model=model, aliases=aliases)
 
 
 def is_test_only(name: str | None) -> bool:
     """Whether a registered implementation is a test stand-in (`test_only`): its rows carry the test
     credential, which no production run accepts, and a run that names it accepts nothing else."""
-    return bool(name and name in IMPLEMENTATIONS and getattr(IMPLEMENTATIONS[name](None), "test_only", False))
+    return bool(name and name in IMPLEMENTATIONS and getattr(IMPLEMENTATIONS[name](None, {}), "test_only", False))
 
 
 def credential(cfg: dict) -> str:
@@ -414,21 +433,22 @@ def config(run) -> dict:
     return cfg
 
 
-def reviewer_refusal_of(cfg: dict, ontology=None, *, model: str | None) -> str | None:
+def reviewer_refusal_of(cfg: dict, ontology=None, *, model: str | None, aliases: dict | None = None) -> str | None:
     """Why the reviewer a review configuration fixed cannot be used now on the run's reviewer model
-    `model`: none named, not registered, or another implementation than the one fixed (its digest on
-    `model` is not the one fixed: a changed source, constant or model)."""
+    `model` under the run's model aliases `aliases`: none named, not registered, or another
+    implementation than the one fixed (its digest on `model` is not the one fixed: a changed source,
+    constant or model)."""
     name = cfg.get("reviewer")
     if not name:
         return "the run's reviewer is not fixed yet: it is fixed when the run first enters its review stage"
     if name not in IMPLEMENTATIONS:
         return f"the run's reviewer `{name}` is not registered in this harness"
-    if implementation_digest(name, model=model) != cfg.get("implementation"):
+    if implementation_digest(name, model=model, aliases=aliases) != cfg.get("implementation"):
         return (f"the registered reviewer `{name}` on the reviewer model {model!r} is another implementation than the run fixed: a run "
                 "keeps its reviewer, and its model, for its life")
     if is_test_only(name) != bool(cfg.get("test_only")):
         return f"the reviewer `{name}` is {'a test stand-in' if is_test_only(name) else 'a production reviewer'}, and the run fixed the other"
-    return own_refusal(name, ontology, model=model)
+    return own_refusal(name, ontology, model=model, aliases=aliases)
 
 
 def run_model(run) -> str | None:
@@ -436,15 +456,23 @@ def run_model(run) -> str | None:
     return getattr(getattr(run, "opts", None), "reviewer_model", None)
 
 
+def run_aliases(run) -> dict:
+    """The run's model aliases (`session.model_aliases`), under which the reviewer names its model."""
+    from ..agents.session import model_aliases
+    o = getattr(run, "opts", None)
+    return model_aliases(o) if o is not None else {}
+
+
 def reviewer_refusal(run) -> str | None:
-    return reviewer_refusal_of(config(run), getattr(getattr(run, "opts", None), "ontology", None), model=run_model(run))
+    return reviewer_refusal_of(config(run), getattr(getattr(run, "opts", None), "ontology", None), model=run_model(run),
+                               aliases=run_aliases(run))
 
 
 def reviewer_for(run):
     why = reviewer_refusal(run)
     if why:
         raise ReviewerUnavailable(why, executed=False)
-    return IMPLEMENTATIONS[config(run)["reviewer"]](run_model(run))
+    return IMPLEMENTATIONS[config(run)["reviewer"]](run_model(run), run_aliases(run))
 
 
 def usage_file(run_or_dir) -> Path:
@@ -476,7 +504,8 @@ def infra_events(run_or_dir, law: str) -> list[dict]:
 
 def note_infra(run, law: str, cause: str, detail: str, where: dict) -> int:
     """Record one infrastructure failure of the law's review that no call records (`cause`: the
-    renderer's code, or the state of a candidate's call that did not run), in the run's append-only
+    renderer's code, the state of a candidate's call that did not run, or `invalid_answer` for a
+    candidate's re-check answer that failed validation), in the run's append-only
     log, written at once and never rolled back; returns the law's count now (`infra_failures`)."""
     f = infra_file(run)
     f.parent.mkdir(parents=True, exist_ok=True)
@@ -630,7 +659,7 @@ def own_status(run, ledger, law: str, base: dict | None = None, reading=None, ro
     why = reviewer_refusal(run)
     if why:
         return out("unavailable", why, row=row)
-    impl = implementation_digest(config(run).get("reviewer"), model=run_model(run))
+    impl = implementation_digest(config(run).get("reviewer"), model=run_model(run), aliases=run_aliases(run))
     if row.get("impl") != impl:
         return out("stale", "the reviewer's implementation is not the one the row was made with", row=row)
     base = base or context_base(run.opts, semantic_inputs(run.opts))
@@ -937,9 +966,12 @@ def call_files(run, op: str) -> dict:
 
 def s_input_key(rendered, reviewer, impl: str, base: dict) -> str:
     """What one call is asked on: the digest of the request's whole text (the rendered prompt sent as
-    it is), the model, the effort, the output bound, the implementation digest (`s_review.digest`: the
-    prompt, the schema, the renderer, the checks and the reviewer's constants), Core and the ontology."""
-    return _sha({"request": rendered.request_sha, "model": getattr(reviewer, "model", None), "effort": getattr(reviewer, "effort", None),
+    it is), the model (the name the run records the reviewer's model as, its `identity`, else the name
+    its requests name, its `model`), the effort, the output bound, the implementation digest
+    (`s_review.digest`: the prompt, the schema, the renderer, the checks and the reviewer's constants),
+    Core and the ontology."""
+    model = getattr(reviewer, "identity", None) or getattr(reviewer, "model", None)
+    return _sha({"request": rendered.request_sha, "model": model, "effort": getattr(reviewer, "effort", None),
                  "max_output_tokens": getattr(reviewer, "max_output_tokens", None), "impl": impl, "core": base.get("core"),
                  "ontology": base.get("ontology")})[:32]
 
@@ -1330,6 +1362,10 @@ def second_op(op: str) -> str:
 #: The ended states of a second sample's slot that hold no answer to adopt: never resent under its id, the next
 #: attempt asks its first numbered successor (`fresh_slot`).
 SAMPLE_ENDED = UNSENT + ("failed", "wrong_model")
+#: The ended states of a candidate's re-check slot (`review_hook`) that hold no answer to adopt: never resent under
+#: its id, the next call asks its first numbered successor (`fresh_slot`); a slot whose answer failed validation is
+#: recorded `failed` (`invalid_recheck`).
+RECHECK_ENDED = UNSENT + ("failed",)
 
 
 def sample_record(k: int, row: dict) -> dict:
@@ -1536,6 +1572,44 @@ def reconcile(run, op: str, executed: bool, cost_usd: float | None = None, revie
     st.setdefault("failed_ops", {})[op] = "failed"
     st["property_failures"] = int(st.get("property_failures", 0)) + 1
     return "failed"
+
+
+def reconcile_request(run_or_dir, request: str, record: dict) -> dict:
+    """The operator's settlement of one request of the run's usage file whose outcome is not known
+    (`review_decide <run> - reconcile` with a record naming `request`), of any role: a planning,
+    coding or repair session, a concept review, a verifier or a review call. `record` (`executed`,
+    with `cost_usd`, and the optional `RECONCILE_FIELDS`, which must be legal) goes to the budget's
+    reconciled settlement as it is (`budget.Budget.settle`, `reconciled`), which refuses, with nothing
+    written, a request already settled or not in the usage file, a negative cost, a cost on a request
+    not executed, and a request a stop names as not executed; a cost above the reservation writes a
+    `bound_violated` stop. The settled row is appended under the request's own label, vendor, model and
+    billing; no row is changed. A request an operation slot of unknown outcome holds is refused: that
+    slot is reconciled (`reconcile`), which also settles its request. Returns the settled row."""
+    from ..store import budget
+    if not isinstance(record, dict) or not isinstance(record.get("executed"), bool):
+        raise ValueError("the record says whether the request was `executed` (true or false)")
+    bad = reconcile_field_defects(record)
+    if bad:
+        raise ValueError(f"request {request}: " + "; ".join(bad))
+    f = usage_file(run_or_dir)
+    rows = jsonl.read_strict(f)
+    own = [r for r in rows if r.get("request") == request and r.get("state") not in budget.GATE_STATES]
+    if not own:
+        raise budget.ReconcileRefused(f"request {request} is not in the run's usage file")
+    label = next((r.get("label") for r in own if r.get("label")), "") or ""
+    held = sorted(op for op, o in read_ops(run_or_dir).items() if o.get("state") in UNRESOLVED and o.get("label") == label)
+    if held:
+        raise ValueError(f"request {request} ({label}) belongs to review call {', '.join(held)} of unknown outcome: reconcile that "
+                         f"slot (review_decide <run> {read_ops(run_or_dir)[held[0]].get('law')} reconcile), which settles its request")
+    cost = record.get("cost_usd")
+    if not record["executed"] and cost is None:
+        cost = 0.0
+    row = budget.usage_row(label, own[0].get("vendor") or "openai", own[0].get("model"), None, {}, cost)
+    billing = next((r["billing"] for r in own if r.get("billing")), None)
+    if billing:
+        row["billing"] = billing
+    budget.Budget(f, None, {}).settle(request, row, reconciled=dict(record))
+    return next(r for r in jsonl.read_strict(f) if r.get("request") == request and r.get("state") == "settled")
 
 
 def kept_files(d: Path) -> dict[str, str]:
@@ -1754,13 +1828,13 @@ class _ParallelReviewer:
 
 
 def _review_laws(run, ledger, laws, reviewer, persist, to_user, txn) -> list[str]:
-    """Overlap transport waits for at most four laws, using the coding worker limit. Each law
+    """Overlap transport waits for up to `--workers` laws at once (the coding worker limit). Each law
     keeps its sequential samples and persistent operation identities. On an exception, queued laws
     are left untouched, already running calls finish and record their outcomes, a law's later call is
     refused as a pause (its slot not executed, no attempt charged), and the first exception escapes."""
     from concurrent.futures import ThreadPoolExecutor
     import threading
-    workers = min(4, max(1, run.opts.workers))
+    workers = max(1, run.opts.workers)
     if workers == 1:
         return [f"{law}:{review_law(run, ledger, law, reviewer, persist, to_user, txn)}" for law in laws]
     lock, halted, failures = threading.Lock(), threading.Event(), []
@@ -1855,8 +1929,11 @@ def non_regression(was: dict, row: dict) -> tuple[bool, str]:
     """Whether a candidate's row of a law keeps what the law had (its review is preserved): an exemption
     stays; a law with a credential or standing on findings keeps a disposition that may be carried, and its
     re-check (`recheck`, kept in the row) finds no finding and no hole on a rule part the candidate changed
-    that the law did not hold (`regressions`); what the re-check reports elsewhere is a note. A row carried
-    on an unchanged input made no re-check: the rules it was shown did not change, so nothing regressed. A
+    that the law did not hold, on an item its review did not already rate a deviation or a hole
+    (`regressions`), confirmed by its second sample when the reviewer takes two
+    (`confirm_regressions`); what the re-check reports elsewhere, its first sample alone, or a hole there that
+    the run's coverage policy lets an `s_conditional` credential carry, is a note. A row
+    carried on an unchanged input made no re-check: the rules it was shown did not change, so nothing regressed. A
     row that is neither carried nor re-checked (a request not sent: `s_incomplete`) preserves nothing. No
     other uncredentialed law has a prior result to keep here."""
     now = row["disposition"]
@@ -1874,9 +1951,12 @@ def non_regression(was: dict, row: dict) -> tuple[bool, str]:
 
 def regressed(row: dict) -> str:
     """What a candidate's row's re-check found on rule parts the candidate changed that the law did not hold
-    (`recheck`'s `regressions`), as one line; empty when nothing."""
-    reg = list((row.get("recheck") or {}).get("regressions") or [])
-    return (f"its re-check finds {len(reg)} new findings or holes on rule parts the candidate changed: "
+    (`recheck`'s `regressions`: with a second sample, those both samples hold, `confirm_regressions`), as one
+    line; empty when nothing."""
+    rc = row.get("recheck") or {}
+    reg = list(rc.get("regressions") or [])
+    both = ", held by both re-check samples" if rc.get("samples") else ""
+    return (f"its re-check finds {len(reg)} new findings or holes on rule parts the candidate changed{both}: "
             + "; ".join(f"{x.get('entry')} {x.get('kind')} at {_where_in_rules(x.get('location'))}" for x in reg[:4])) if reg else ""
 
 
@@ -1906,6 +1986,9 @@ def repair_goal(was: dict, row: dict) -> tuple[bool, str]:
 #: Why a finding or a hole a re-check reports is a note: it is no listed finding, and it lies on no rule part the
 #: candidate changed.
 RECHECK_NOTE = "recheck_unchanged_part"
+#: Why a finding or a hole a re-check reports is a note: it stands on an item the law's review, on which the
+#: re-check is anchored, already rated a deviation or a hole (`s_checks.rated_items`).
+RECHECK_RATED = "recheck_rated_before"
 
 
 def on_changed(entry: dict, changed: dict) -> bool:
@@ -1941,7 +2024,7 @@ def changed_since(run, row: dict, rendered) -> dict:
                                   getattr(rendered, "context", None))
 
 
-def recheck(listed: dict, fresh: dict, answer, ctx, changed: dict) -> tuple[dict, list]:
+def recheck(listed: dict, fresh: dict, answer, ctx, changed: dict, policy: str) -> tuple[dict, list]:
     """(judgment, notes) of a re-check `fresh` (its answer `answer`, judged on `ctx`) against the law's row
     `listed`, whose findings are the law's repair list, on the rule parts the candidate changed (`changed`).
     Each listed finding is read through `s_checks.finding_changes` (by id when the re-check is anchored on the
@@ -1949,20 +2032,30 @@ def recheck(listed: dict, fresh: dict, answer, ctx, changed: dict) -> tuple[dict
     condition's id), `reviewed` (not fixed) when it still does, `uncovered` when its item is withdrawn,
     dropped, unrated or cannot_rate, `pending` when a correspondence by span cannot choose (a re-check not
     anchored). A finding of the re-check that is no listed finding, and a hole the row does not hold
-    (`s_checks.same_hole`), is a regression when it lies on a changed part (`on_changed`), a conditional
-    difference's and an inconsistent open premise's holes excepted; everything else the re-check reports (its
-    other findings and holes, and its own notes) is a note, never a finding."""
+    (`s_checks.same_hole`), is a regression when it lies on a changed part (`on_changed`) and on an item the
+    row did not already rate a deviation or a hole, read by the item's ids in a re-check anchored on the row
+    (`s_checks.rated_items`: the items of the row's findings, holes, notes and other unapproved differences,
+    whatever sample gave them). An entry on such an item is pre-existing, a note (`RECHECK_RATED`), wherever
+    it lies; one on an item new in the re-check, or of a re-check not anchored, is judged by its place alone. A conditional
+    difference's and an inconsistent open premise's holes are excepted, and so, under the coverage `policy`
+    `bounded`, is a hole an `s_conditional` credential may carry (`s_checks.bounded_hole`: a located and
+    explained cannot_rate or ungrounded hole). Everything else the re-check reports (its other findings and
+    holes, and its own notes) is a note, never a finding."""
     from . import s_checks
     ch = s_checks.finding_changes(listed, fresh, answer, ctx)
     by_item = s_checks.anchored_on(listed, ctx)
+    rated = s_checks.rated_items(listed, ctx)
     new, held, op = set(ch.new), set(ch.held), fresh.get("operation")
     regressions, notes = [], []
 
+    def before(x):
+        return s_checks.item_of(x) in rated
+
     def note(x, entry):
-        return {**x, "why": RECHECK_NOTE, "entry": entry, "recheck": op}
+        return {**x, "why": RECHECK_RATED if before(x) else RECHECK_NOTE, "entry": entry, "recheck": op}
     for f in fresh.get("findings") or []:
         k = str(f.get("key"))
-        if k in new and on_changed(f, changed):
+        if k in new and on_changed(f, changed) and not before(f):
             regressions.append({"entry": "finding", **f})
         elif k in new or k in held:
             notes.append(note(f, "finding"))
@@ -1971,7 +2064,8 @@ def recheck(listed: dict, fresh: dict, answer, ctx, changed: dict) -> tuple[dict
     for h in fresh.get("holes") or []:
         if any(s_checks.same_hole(g, h, by_item) for g in have):
             continue
-        if h.get("kind") not in (CONDITIONAL_HOLE, INCONSISTENT_HOLE) and on_changed(h, changed):
+        carried = policy == "bounded" and s_checks.bounded_hole(h)
+        if h.get("kind") not in (CONDITIONAL_HOLE, INCONSISTENT_HOLE) and not carried and on_changed(h, changed) and not before(h):
             regressions.append({"entry": "hole", **h})
         else:
             notes.append(note(h, "hole"))
@@ -2004,7 +2098,7 @@ def after_recheck(run, listed: dict, fresh: dict, answer, rendered, policy: str)
     check key and place, and the rendering it was asked on (`current_rules`, `current_context`), against which
     the next change is measured."""
     from . import s_checks
-    rc, notes = recheck(listed, fresh, answer, rendered.context, changed_since(run, listed, rendered))
+    rc, notes = recheck(listed, fresh, answer, rendered.context, changed_since(run, listed, rendered), policy)
     resolved = set(rc["resolved"])
     findings = [f for f in listed.get("findings") or [] if str(f.get("key")) not in resolved]
     holes = list(listed.get("holes") or [])
@@ -2021,6 +2115,103 @@ def after_recheck(run, listed: dict, fresh: dict, answer, rendered, policy: str)
             "disposition": disp, "current_rules": fresh.get("rendered_rules"), "current_context": fresh.get("s_context"), "recheck": rc,
             "why": (f"re-check: {len(resolved)} of {len(listed.get('findings') or [])} listed finding(s) resolved, "
                     f"{len(rc['regressions'])} regression(s) on changed rule parts, {len(notes)} note(s)")}
+
+
+def confirm_regressions(row: dict, first: dict, second: dict, second_answer, ctx) -> dict:
+    """The candidate's row `row` of a re-checked law (`after_recheck`, from the re-check's first sample, judged
+    into the row `first`) once its regressions are read against the re-check's second sample (`second`, its
+    judgment, from the answer `second_answer`), asked on the same request, whose context is `ctx`. A regression
+    stands only when the second sample holds a finding or a hole at its place, by the rule of a review's two
+    samples (`s_checks.combine_samples`). Both samples are anchored on the same earlier answer, the one named by
+    `ctx`'s earlier items, so they share the ids of its items: the regressions are read as the findings and holes
+    of an answer with those ids, and an added condition is matched by its id only when that id is one of the
+    earlier added conditions' (an id an answer gives a condition of its own names nothing in the other sample);
+    otherwise by its node, distinction and effect. A finding on an item neither sample was shown agrees with
+    nothing, and a re-check not anchored (no earlier items) confirms no finding. Each regression the second
+    sample does not hold is a note of the first sample only (`s_checks.single_note`). Resolution of the listed
+    findings is the first sample's and is not read again. The row's re-check (`recheck`) keeps the confirmed
+    regressions (`regressions`), the others (`single_sample_regressions`) and both samples (`samples`); the
+    row's notes gain the unconfirmed ones."""
+    from . import s_checks
+    rc = dict(row["recheck"])
+    reg = list(rc.get("regressions") or [])
+    shared = set(s_checks.earlier_extra_ids(ctx))
+    views = [(x, {**x, "extra": None} if x.get("entry") == "finding" and x.get("extra") and x["extra"] not in shared else x)
+             for x in reg]
+    anchor = ((ctx or {}).get("earlier") or {}).get("answer_sha") if isinstance(ctx, dict) else None
+    one = {"answer_sha": anchor, "assessed": 0, "findings": [v for x, v in views if x.get("entry") == "finding"],
+           "holes": [v for x, v in views if x.get("entry") == "hole"]}
+    comb = s_checks.combine_samples(one, second, second_answer, ctx, row.get("policy") or DEFAULT_COVERAGE)
+    held = comb["findings"] + comb["holes"]
+    confirmed = [x for x, v in views if any(v is k for k in held)]
+    alone = [x for x, v in views if not any(v is k for k in held)]
+    notes = [{**s_checks.single_note(x, 0, x.get("entry")), "recheck": rc.get("operation")} for x in alone]
+    rc.update(regressions=confirmed, single_sample_regressions=alone, samples=[sample_record(0, first), sample_record(1, second)])
+    return {**row, "recheck": rc, "notes": list(row.get("notes") or []) + notes,
+            "why": f"{row.get('why')}; a second sample holds {len(confirmed)} of the {len(reg)} regression(s), "
+                   f"{len(alone)} of the first sample only kept as notes"}
+
+
+def invalid_recheck(run, law: str, slot: str, judged: dict, cfg: dict, where: dict, what: str) -> str:
+    """A candidate's re-check answer under `slot` that fails validation (`judged` is `s_failed`): the re-check
+    did not take place, so the answer judges nothing of the candidate, which is neither kept nor rolled back
+    for it. The slot is recorded failed, never adopted, and the failure counted in the law's infrastructure
+    count (`note_infra`), never as a repair attempt; its cost stays charged. Returns "" while the count is
+    within the limit (`infra_attempts` beyond the first), the caller then asking the same request from a new
+    slot (`fresh_slot`), else why the review did not run: the law's retries are spent and the review stage
+    holds it for the operator (`hold_reason`)."""
+    problems = "; ".join(str(x) for x in judged.get("problems") or [])[:200]
+    _op_event(run, slot, "outcome", state="failed", why="its answer failed validation: never adopted; a new slot is asked")
+    n = note_infra(run, law, "invalid_answer", f"{what} {slot} failed validation ({problems})", where)
+    if n <= cfg.get("infra_attempts", 1):
+        return ""
+    return (f"its review's infrastructure retries are spent ({n} failure(s), limit {cfg.get('infra_attempts')} beyond the first; "
+            f"held for the operator, never a repair attempt): {what} {slot} failed validation ({problems})")
+
+
+def recheck_second(run, reviewer, law: str, rendered, key: str, op: str, cfg: dict, where: dict) -> tuple[str, tuple | None, str]:
+    """The second sample of a re-check whose first, asked on `rendered` (input key `key`) under the slot `op`,
+    reports a regression: the same request, anchored on the same earlier answer, sent once as an independent
+    call under the slot beside the first's (`second_op`, a new slot after one that ended with no answer to
+    adopt: `SAMPLE_ENDED`), or its stored answer adopted (a resumed re-check never pays for it twice), then
+    judged. Returns ("answered", (slot, outcome, judgment), "") for a valid answer, or (status, None, why) when
+    no answer can be judged, handled as the first sample's call is: nothing of the candidate is judged on its
+    first sample alone, so the candidate is not kept. An answer that fails validation is no sample: it is
+    asked again from a new slot, as the first sample's is (`invalid_recheck`), and once the law's
+    infrastructure retries are spent the re-check is `unavailable`. A call not sent counts in the law's
+    infrastructure count (`note_infra`) and is `unavailable`; a slot bound to another input is failed, never
+    resent, and its successor asked once; a call of unknown outcome, or whose stored answer is lost, is
+    `unavailable` (the operator reconciles an unknown one); an answer from another model and a request the
+    API rejected stop every send of the run."""
+    slot = fresh_slot(run, second_op(op), SAMPLE_ENDED)
+    state, got = call(run, reviewer, law, rendered, key, slot)
+    if state == "failed":                       # a stored answer of another input: never resent; its successor is asked
+        slot = fresh_slot(run, second_op(op), SAMPLE_ENDED)
+        state, got = call(run, reviewer, law, rendered, key, slot)
+    while state == "answered":
+        judged = judge_answer(reviewer, got, rendered, cfg["coverage"])
+        if judged["disposition"] != "s_failed":
+            return "answered", (slot, got, judged), ""
+        exhausted = invalid_recheck(run, law, slot, judged, cfg, where, "its re-check's second sample")
+        if exhausted:
+            return "unavailable", None, exhausted
+        slot = fresh_slot(run, second_op(op), SAMPLE_ENDED)
+        state, got = call(run, reviewer, law, rendered, key, slot)
+    if state == "wrong_model":
+        stop = stop_for(run, law, slot, got)
+        return "unavailable", None, f"its re-check's second sample {slot} was answered by another model: stop `{stop['stop']}`"
+    if state == "rejected":
+        stop = rejection_stop(run, law, slot, got)
+        return "unavailable", None, (f"the API rejected its re-check's second sample {slot} as such: every send of the run is "
+                                     f"stopped (stop `{stop['stop']}`) until the operator acknowledges it")
+    if state == "failed":
+        return "fail", None, f"its re-check's second sample {slot} was bound to another input: failed, never resent"
+    if state == "not_executed":
+        n = note_infra(run, law, "not_executed", f"its re-check's second sample {slot} was not sent", where)
+        return "unavailable", None, (f"its re-check's second sample {slot} was not sent: nothing judged (an infrastructure "
+                                     f"failure, {n} of {cfg.get('infra_attempts')} retries beyond the first)")
+    return "unavailable", None, (f"its re-check's second sample {slot} {state}: nothing judged"
+                                 + (", reconcile it, it is never sent again" if state in ("held", "unknown") else ""))
 
 
 def fresh_slot(run, op: str, ended: tuple = UNSENT) -> str:
@@ -2041,23 +2232,33 @@ def _initiator(txn) -> str:
 
 
 def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, list[str]], target: str | None = None,
-                goal: str | None = None, initiator: str | None = None):
+                goal: str | None = None, initiator: str | None = None, adopt: tuple[str, ...] = ()):
     """The review check of a candidate (`review_non_regression`, a `candidate.Hook`), run with the
     candidate's library in force: for every law the change reaches (and `target`) that holds a
     credential, an exemption or an s_finding result, an unchanged `check_key` passes; otherwise the law
     is rendered on the candidate, an unchanged input carried, a changed one reviewed again under the operation
     `initiator` (its stored answer adopted on a resume, a changed input failed, never resent), and the
     row staged in the candidate's copies, published only with the commit. A changed input is re-checked
-    against the law's committed row (`after_recheck`), and the law's review must be preserved: no regression
-    on a rule part the candidate changed (`non_regression`). With `goal` `finding` the target is re-checked
+    against the law's committed row (`after_recheck`); when that sample reports a regression and the reviewer
+    takes two samples (`samples_of`), a second sample of the same request is asked (`recheck_second`, under
+    the slot beside the first's) and a regression stands only when both hold it (`confirm_regressions`); a
+    second sample that did not run is handled as the first's call is. An answer of either sample that fails
+    validation is no re-check (`invalid_recheck`): the same request is asked again from a new slot
+    (`RECHECK_ENDED`, `SAMPLE_ENDED`) within the law's infrastructure count, and the candidate is judged on
+    the valid answer only; once the count is spent the review is `unavailable`. The law's review
+    must be preserved: no regression on a rule part the candidate changed (`non_regression`). With `goal`
+    `finding` the target is re-checked
     whole and must meet `repair_goal`. Other laws without a prior result are not reviewed: they become stale with the commit. A
     review that did not run (not sent, unknown, another model, rejected by the API) is `unavailable`, a
-    failed one `fail`: neither commits. A request the export could not build, and a call not sent, count
-    in the law's persistent infrastructure count (`note_infra`), never as a repair attempt; once its
+    failed one `fail`: neither commits. A request the export could not build, a call not sent, and an answer
+    that fails validation count in the law's persistent infrastructure count (`note_infra`), never as a repair
+    attempt; once its
     retries are spent the law's review is not attempted again here and the review stage holds it
     (`hold_reason`). A request the API rejected stops every send of the run (`rejection_stop`); the
     next attempt after the operator's acknowledgement sends from a new slot (`fresh_slot`). An
-    operator's `rereview` is answered here when the law is reviewed: no carried row."""
+    operator's `rereview` is answered here when the law is reviewed: no carried row. A candidate
+    re-verified on a newer production names the initiators of its earlier verifications (`adopt`):
+    a slot of theirs answered on the very request asked now is adopted, never asked again."""
     from .candidate import CheckResult
     from ..loop import context_base, permission_only, plan_closure, semantic_inputs
 
@@ -2124,8 +2325,23 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
                             and not rereview_pending(view.review_states, law):
                         row = _carried_row(*common, plain, prev, row_sha(prev))
                     else:
-                        op = fresh_slot(run, op_id(init, law))
-                        state, got = call(run, reviewer, law, rendered, key, op)
+                        ops = read_ops(run) if adopt else {}
+                        op = next((o for o in (fresh_slot(run, op_id(a, law), RECHECK_ENDED) for a in adopt)
+                                   if (ops.get(o) or {}).get("state") == "answered" and ops[o].get("request_sha") == rendered.request_sha
+                                   and ops[o].get("s_input_key") == key), None) or fresh_slot(run, op_id(init, law), RECHECK_ENDED)
+                        exhausted = ""
+                        while True:                   # an answer that fails validation is no re-check: asked again from a new slot
+                            state, got = call(run, reviewer, law, rendered, key, op)
+                            judged = judge_answer(reviewer, got, rendered, cfg["coverage"]) if state == "answered" else None
+                            if judged is None or judged["disposition"] != "s_failed":
+                                break
+                            exhausted = invalid_recheck(run, law, op, judged, cfg, where, "its re-check")
+                            if exhausted:
+                                break
+                            op = fresh_slot(run, op_id(init, law), RECHECK_ENDED)
+                        if exhausted:
+                            res(law, "unavailable", exhausted)
+                            continue
                         if state == "wrong_model":
                             stop = stop_for(run, law, op, got)
                             res(law, "unavailable", f"answered by another model: stop `{stop['stop']}`")
@@ -2146,12 +2362,20 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
                         if state != "answered":
                             res(law, "unavailable", f"its review call {op} {state}: nothing judged")
                             continue
-                        row = _judged_row(*common, rendered, key, op, got, judge_answer(reviewer, got, rendered, cfg["coverage"]),
-                                          call_files(run, op))
+                        row = _judged_row(*common, rendered, key, op, got, judged, call_files(run, op))
                         if plain != key:
                             row["plain_input_key"] = plain
-                        if row["disposition"] != "s_failed" and was.get("row"):
-                            row = after_recheck(run, was["row"], row, json.loads(got.text), rendered, cfg["coverage"])
+                        if was.get("row"):
+                            first = row
+                            row = after_recheck(run, was["row"], first, json.loads(got.text), rendered, cfg["coverage"])
+                            if row["recheck"]["regressions"] and samples_of(reviewer) > 1:
+                                state, two, why = recheck_second(run, reviewer, law, rendered, key, op, cfg, where)
+                                if two is None:
+                                    res(law, state, why)
+                                    continue
+                                slot, got1, judged1 = two
+                                second = _judged_row(*common, rendered, key, slot, got1, judged1, call_files(run, slot))
+                                row = confirm_regressions(row, first, second, json.loads(got1.text), rendered.context)
             emit(view.review_evidence_file, view.review_states, law, row)
             if row["kind"] != "carried":
                 consume_rereview(view.review_states, law, row)

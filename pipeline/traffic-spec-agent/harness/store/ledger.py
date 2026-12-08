@@ -78,7 +78,7 @@ class Entry:
     waits_on: list[str] = field(default_factory=list)             # blocked only because it composes these laws' nodes while they wait for the operator
     scope_violations: dict[str, int] = field(default_factory=dict)  # node ↦ its coding sessions that ended SCOPE_VIOLATION; never counted as attempts
     own_gaps: list[str] = field(default_factory=list)  # the tokens of `gaps` the law was blocked on itself, never one it inherited from a law it waits on
-    inherited: dict | None = None   # a law a subset run copied from its source: {"from": <source run>, "source_state": <its state there>}; None once re-planned here
+    inherited: dict | None = None   # a law a subset run copied from its source: {"from": <source run>, "source_state": <its state there>, and "hold_stage" when a review or labels stage held it there}; None once re-planned here
     inherited_history: list[dict] = field(default_factory=list)   # each copy the law left to be re-planned in this run, with when and why
 
 

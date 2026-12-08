@@ -5,6 +5,8 @@
 # record); the exit status is the number of FAILs, capped at 1 (0: all passed).
 # Run from pipeline/traffic-spec-agent of the clone the run will use:
 #   RUN_ID=<run id> bash launch/full221/preflight.sh          (launch.sh runs it first, with the run's id)
+# A copy run (launch/full221copy/launch.sh) also sets SOURCE_RUN and SOURCE_COMMIT: its source run's directory must then
+# stand under results/ as that commit of the branch runs/<source run> holds it, where the source's generation stage left it.
 # Optional: MIN_FREE_GB (20, on the checkout's disk), MIN_CONFIG_FREE_GB (5, on the Claude config directory's disk),
 # OPENAI_KEY_FILE (~/.config/traffic-spec/openai.env), PYTHON (python3), REMOTE (origin).
 set -uo pipefail
@@ -15,7 +17,8 @@ ACCOUNT_FILE=${CLAUDE_CONFIG_DIR:+$CLAUDE_CONFIG_DIR/.claude.json}; ACCOUNT_FILE
 MIN_FREE_GB=${MIN_FREE_GB:-20}; MIN_CONFIG_FREE_GB=${MIN_CONFIG_FREE_GB:-5}
 OPENAI_KEY_FILE=${OPENAI_KEY_FILE:-$HOME/.config/traffic-spec/openai.env}
 PYTHON=${PYTHON:-python3}; REMOTE=${REMOTE:-origin}
-BASELINE_BRANCH=remote/full-train-generation; LAWS=laws/example/train/laws.jsonl; N_LAWS=265
+BASELINE_BRANCH=remote/full-train-generation; LAWS=laws/example/train/laws.jsonl; N_LAWS=260
+SOURCE_RUN=${SOURCE_RUN:-}; SOURCE_COMMIT=${SOURCE_COMMIT:-}
 FAILS=0
 pass() { echo "PASS  $*"; }
 fail() { echo "FAIL  $*"; FAILS=$((FAILS + 1)); }
@@ -123,6 +126,36 @@ print(len(ids) if len(ids) == len(set(ids)) else f"{len(ids)} lines with duplica
 PY
 )
 [ "$COUNT" = "$N_LAWS" ] && pass "$LAWS has $N_LAWS laws" || fail "$LAWS: $COUNT, not $N_LAWS laws"
+
+# ---------------------------------------------------------------- the source run (a copy run only)
+# The copy itself is checked by scripts.subset_laws (after the preflight) and by the loop's entry refusals at the first
+# launch; neither can run here without writing the run's directory, so the preflight checks that their inputs are present.
+if [ -n "$SOURCE_RUN" ]; then
+  SRC=results/$SOURCE_RUN
+  MISSING=$(for f in options.json state.json stages.jsonl summary.json reading.json rulings.jsonl frozen/manifest.json \
+                     handoff/manifest.json; do [ -f "$SRC/$f" ] || echo "$f"; done)
+  [ -d "$SRC/frozen/snapshot" ] || MISSING="$MISSING frozen/snapshot/"
+  [ -z "$MISSING" ] && pass "the source run $SRC is present (options, state, stage record, frozen library, handoff)" \
+    || fail "the source run $SRC lacks: $(echo $MISSING)"
+  if git cat-file -e "$SOURCE_COMMIT^{commit}" 2>/dev/null \
+     && [ "$(git ls-tree -r "$SOURCE_COMMIT" -- "$SRC" | awk -F'\t' '{ split($1, m, " "); print $2 " " m[3] }' | LC_ALL=C sort)" \
+        = "$(find "$SRC" -type f | LC_ALL=C sort | while IFS= read -r f; do echo "$f $(git hash-object --no-filters -- "$f")"; done)" ]; then
+    pass "the source run is runs/$SOURCE_RUN at ${SOURCE_COMMIT:0:12}, file for file"
+  else
+    fail "the source run $SRC is not runs/$SOURCE_RUN at $SOURCE_COMMIT, file for file: remove $SRC and launch again"
+  fi
+  STATUS=$("$PYTHON" - "$SRC" <<'EOF' 2>&1
+import json, sys
+d = sys.argv[1]
+s = json.load(open(f"{d}/summary.json"))
+stage = [json.loads(l) for l in open(f"{d}/stages.jsonl") if l.strip()][-1]
+print(f"status {s.get('status')}, stage {stage.get('stage_id')}")
+sys.exit(0 if s.get("status") == "awaiting_review" and stage.get("stage_id") == "G0" else 1)
+EOF
+)
+  [ $? -eq 0 ] && pass "the source run stands where its generation stage G0 left it: $STATUS" \
+    || fail "the source run is not as its generation stage G0 left it: $STATUS"
+fi
 
 # ---------------------------------------------------------------- build and doctor (slow)
 T0=$(date +%s)

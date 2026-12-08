@@ -6,7 +6,7 @@
 #   BASE_TIP=<the baseline branch's current tip> OUT=<new directory> bash tools/make_baseline.sh
 #
 # Inputs (every commit a full 40-character id, never a branch name):
-#   MAIN_SHA       the main commit that carries the accepted pipeline (MAIN_REPO, default the WorldModelSpec checkout)
+#   MAIN_SHA       the commit that carries the accepted pipeline, on main or not (the commit message says which) (MAIN_REPO, default the WorldModelSpec checkout)
 #   CANDIDATE_SHA  the accepted candidate, whose root is the pipeline directory (CANDIDATE_REPO, default the scratch repo)
 #   LAYER_SHA      the commit that holds the remote layer as reviewed (LAYER_REPO, default this repository)
 #   BASE_TIP       the tip of remote/full-train-generation the new commit follows (fetched from BASE_REPO, the
@@ -76,9 +76,11 @@ done
 TREE=$(git write-tree)
 unset GIT_INDEX_FILE
 rm -f "$OUT/.git/baseline-index"
-MSG="Code baseline: main ${MAIN_SHA:0:12} (accepted candidate ${CANDIDATE_SHA:0:12}) with the remote layer ${LAYER_SHA:0:12}
+ON=main
+git -C "$MAIN_REPO" merge-base --is-ancestor "$MAIN_SHA" refs/heads/main 2>/dev/null || ON="commit"   # a commit not (yet) on main says so
+MSG="Code baseline: $ON ${MAIN_SHA:0:12} (accepted candidate ${CANDIDATE_SHA:0:12}) with the remote layer ${LAYER_SHA:0:12}
 
-The tree is main $MAIN_SHA,
+The tree is $ON $MAIN_SHA,
 whose pipeline directory is the accepted candidate $CANDIDATE_SHA,
 with the layer files of $LAYER_SHA:
 ${LAYER_PATHS[*]}.
@@ -107,7 +109,7 @@ CODE=$(python -c "from harness.tools.handoff import code_digest; print(code_dige
 # 5. the record and the push command
 cat > "$RECORD" <<EOF
 built      $(date -u +%FT%TZ) in $OUT
-main       $MAIN_SHA
+main       $MAIN_SHA ($([ "$ON" = main ] && echo "on main" || echo "not on main"))
 candidate  $CANDIDATE_SHA (pipeline tree $CAND_TREE)
 layer      $LAYER_SHA
 base tip   $BASE_TIP (fetched from $BASE_REPO)

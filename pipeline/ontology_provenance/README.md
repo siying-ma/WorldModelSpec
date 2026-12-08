@@ -16,7 +16,7 @@ Current (2026-09-18, Nevada Revised Statutes target):
   `nrs_tools/lvmc_tree.py` — the same for Las Vegas Municipal Code sections from Municode.
 - `nrs_tools/make_laws.py` — the selection list and generator that produced
   `traffic-spec-agent/laws/full_list/laws.jsonl` (285 obligations as of 2026-09-20, verbatim: NRS 484A/484B/484D,
-  NRS 486, LVMC Title 11; 296 as of 2026-11-23, both texts of every overlapping pair kept). The `SPEC` list in this script is the record of which subsections were
+  NRS 486, LVMC Title 11; 296 as of 2026-11-23, both texts of every overlapping pair kept; 291 as of 2026-12-08). The `SPEC` list in this script is the record of which subsections were
   included, which paragraphs were appended to which, which subject/theme each line was given, and
   which lines were flagged as overlapping.
 - `nrs_tools/overlaps.py` — every overlapping pair of a municipal and a statutory line (the

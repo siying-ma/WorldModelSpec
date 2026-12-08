@@ -20,8 +20,18 @@ L-23 (`scripts.subset_laws N S <corpus> L-23`) and is launched in its generation
 - A concept the subset lists (`--concepts`) is not copied, with its files, fences and rulings, and is
   planned again by the listed laws that use it; entry refuses a listed concept that a kept node or a
   kept concept still reaches, or that is no accepted concept of the source, naming the subset that passes.
+- A subset that lists no law copies every law and plans none.
 - A copied node that fails today's gates in the generation stage (the gate changed, so no admission
-  verdict is reused) makes its law join re-planning in that launch, uncharged, never held for the operator, its `inherited` moved to `inherited_history`."""
+  verdict is reused) makes its law join re-planning in that launch, uncharged, never held for the operator, its `inherited` moved to `inherited_history`.
+- A source law dropped from the named corpus (`--drop`) is left out: none of its ledger entry, nodes
+  or files is copied, nor a concept only dropped laws use; `replan.json` and `copy.json` record the
+  drops. A dropped law the named corpus still holds, a source law it lacks that is not dropped, and a
+  dropped id that is no source law stop `subset_laws`; a kept node composing a dropped law's node
+  refuses the entry, naming the subset that passes.
+- A source whose corpus file was revised since its stage was built is read at the stage's code
+  baseline commit (the stage's own, else its handoff manifest's for the same stage and code); a
+  commit the repository lacks, or none at all, stops `subset_laws`."""
+import subprocess
 import hashlib
 import json
 import shutil
@@ -91,9 +101,26 @@ def with_review_and_labels(st: dict) -> dict:
     return st
 
 
-def copy_laws(f: Fixture, *listed: str, concepts=()):
-    """`python -m scripts.subset_laws N S <corpus> <law>... [--concepts <id>...]`: the copy run's subset files."""
-    return subset_laws.subset_from("N", "S", f.root / "corpus" / "laws.jsonl", list(listed), list(concepts))
+def copy_laws(f: Fixture, *listed: str, concepts=(), dropped=(), corpus=None):
+    """`python -m scripts.subset_laws N S <corpus> <law>... [--concepts <id>...] [--drop <id>...]`: the copy
+    run's subset files, from the fixture's corpus or `corpus`."""
+    return subset_laws.subset_from("N", "S", corpus or f.root / "corpus" / "laws.jsonl", list(listed), list(concepts), list(dropped))
+
+
+def revised(f: Fixture, *without: str, words: dict | None = None, name: str = "corpus2"):
+    """A revision of the fixture's corpus under `name`: the laws `without` removed, the laws of `words`
+    with those words; the definitions copied."""
+    d = f.root / name
+    d.mkdir(exist_ok=True)
+    rows = [json.loads(l) for l in (f.root / "corpus" / "laws.jsonl").read_text().splitlines() if l.strip()]
+    (d / "laws.jsonl").write_text("".join(json.dumps({**r, "text": (words or {}).get(r["id"], r["text"])}) + "\n"
+                                          for r in rows if r["id"] not in without))
+    (d / "definitions.jsonl").write_text((f.root / "corpus" / "definitions.jsonl").read_text())
+    return d / "laws.jsonl"
+
+
+def ids_of(laws) -> list[str]:
+    return [json.loads(l)["id"] for l in laws.read_text().splitlines() if l.strip()]
 
 
 def launch_copy(f: Fixture, laws, **over) -> list[str]:
@@ -136,6 +163,9 @@ class ByteIdenticalCopy(unittest.TestCase):
                         committed = paths.run_dir("S") / "frozen" / "snapshot" / rel
                         self.assertEqual((paths.LIBRARY / rel).read_bytes(), committed.read_bytes(), rel)
         self.assertTrue((paths.run_dir("N") / "copy.json").exists())
+        from harness.agents import session
+        src_opts = json.loads((paths.run_dir("S") / "options.json").read_text())   # the source's names, recorded once at entry
+        self.assertEqual(json.loads((paths.run_dir("N") / "copy.json").read_text())["source"]["models"], session.model_names(src_opts))
 
     def test_records_and_files_are_the_sources_committed_versions_and_the_source_is_untouched(self):
         w = world()
@@ -208,6 +238,40 @@ class NoReviewOrLabelState(unittest.TestCase):
             self.assertFalse(ledger[D].get("inherited"))                             # a listed law is no copy
             summary = json.loads((rd / "summary.json").read_text())
             self.assertNotIn(C, json.dumps(summary.get("accepted", [])))
+
+
+class EmptySubset(unittest.TestCase):
+
+    def test_a_subset_listing_no_law_copies_every_law_and_plans_nothing(self):
+        w = world()
+        with Fixture(w, staged=True, **OPT) as f:
+            src = source(f)
+            laws = copy_laws(f)
+            w.calls.clear()
+            self.assertEqual(launch_copy(f, laws), ["awaiting_review"])
+            self.assertEqual([k for k in w.calls if k[0] == "plan"], [])               # no plan session
+            ledger = {e["law"]: e for e in copy_state()["ledger"]}
+            src_ledger = {e["law"]: e for e in src["ledger"]}
+            self.assertEqual(sorted(ledger), [A, B, C, D])
+            for law in (A, B, C, D):
+                with self.subTest(law=law):
+                    self.assertEqual((ledger[law]["state"], ledger[law]["nodes"]), ("planned", src_ledger[law]["nodes"]))
+                    self.assertEqual(ledger[law]["inherited"]["from"], "S")
+            from harness.tools import handoff
+            self.assertEqual(copy_state()["prog"]["stage"], "done")                    # one iteration, committed
+            self.assertEqual(handoff.checkpoint_problems("N", for_transition=True), [])     # the freeze included
+
+    def test_the_freeze_writes_the_whole_registry_first(self):
+        """A gate writes the generated registries for its own records; the freeze a launch ends with records
+        them for the whole library (an empty subset's iteration codes nothing that would write them again)."""
+        from harness import loop
+        from harness.lean import index_sync
+        from harness.phases import label_check
+        calls = []
+        with mock.patch.object(index_sync, "write_index", lambda **k: calls.append(("index", k))), \
+                mock.patch.object(label_check, "freeze", lambda d: calls.append(("freeze", d.name))):
+            loop._freeze("N")
+        self.assertEqual(calls, [("index", {}), ("freeze", "N")])
 
 
 class EntryRefusals(unittest.TestCase):
@@ -288,6 +352,132 @@ class ListedConcepts(unittest.TestCase):
             source(f)
             copy_laws(f, D)
             self.assertEqual(json.loads((paths.run_dir("N") / "laws" / "replan.json").read_text()), [D])
+
+
+class DroppedLaws(unittest.TestCase):
+
+    def test_a_dropped_law_is_left_out(self):
+        w = world()
+        with Fixture(w, staged=True, **OPT) as f:
+            source(f)
+            laws = copy_laws(f, dropped=[D], corpus=revised(f, D))
+            self.assertEqual(json.loads((paths.run_dir("N") / "laws" / "replan.json").read_text()),
+                             {"laws": [], "concepts": [], "dropped": [D]})
+            self.assertEqual(ids_of(laws), [A, B, C])
+            before = tree(paths.run_dir("S"))
+            w.calls.clear()
+            self.assertEqual(launch_copy(f, laws), ["awaiting_review"])
+            self.assertEqual([k for k in w.calls if k[0] == "plan"], [])
+            self.assertEqual(tree(paths.run_dir("S")), before)
+            st = copy_state()
+            self.assertEqual(sorted(e["law"] for e in st["ledger"]), [A, B, C])
+            self.assertNotIn("L_23", st["accepted_nodes"])
+            self.assertEqual(sorted(st["accepted_nodes"]), COPIED_NODES)
+            self.assertEqual(sorted(st["accepted_concepts"]), COPIED_CONCEPTS)     # still used by kept laws
+            record = json.loads((paths.run_dir("N") / "copy.json").read_text())
+            self.assertEqual((record["dropped"], record["dropped_concepts"]), ([D], []))
+            self.assertEqual(sorted(record["records"]), COPIED_NODES + COPIED_CONCEPTS)
+            self.assertNotIn(D, record["laws"])
+
+    def test_a_concept_only_dropped_laws_use_is_not_copied(self):
+        w = world()
+        with Fixture(w, staged=True, **OPT) as f:
+            source(f)
+            laws = copy_laws(f, dropped=[A, B, C], corpus=revised(f, A, B, C))
+            self.assertEqual(launch_copy(f, laws), ["awaiting_review"])
+            st = copy_state()
+            self.assertEqual([e["law"] for e in st["ledger"]], [D])
+            self.assertEqual(sorted(st["accepted_nodes"]), ["L_23"])
+            self.assertEqual(st["accepted_concepts"], {})
+            record = json.loads((paths.run_dir("N") / "copy.json").read_text())
+            self.assertEqual((record["dropped"], record["dropped_concepts"]), ([A, B, C], COPIED_CONCEPTS))
+            self.assertEqual(sorted(record["records"]), ["L_23"])
+
+    def test_a_kept_node_composing_a_dropped_laws_node_is_refused(self):
+        w = world()
+        with Fixture(w, staged=True, **OPT) as f:
+            source(f)
+            corpus = revised(f, A)
+            laws = copy_laws(f, dropped=[A], corpus=corpus)
+            EntryRefusals.refused(self, f, w, laws, "`L_21` → `L_20_o1`", "a law dropped here", f" {B} ", "--drop L-20")
+
+    def test_subset_laws_refuses_a_drop_that_does_not_hold(self):
+        w = world()
+        with Fixture(w, staged=True, **OPT) as f:
+            source(f)
+            corpus = revised(f, D)
+            for dropped, words in (([C], ("dropped laws", C, "still in")), ([], (D, "--drop")), (["L-99"], ("L-99", "no law of")),
+                                   ([D, C], (C, "still in"))):
+                with self.subTest(dropped=dropped), self.assertRaises(SystemExit) as e:
+                    copy_laws(f, dropped=dropped, corpus=corpus)
+                for x in words:
+                    self.assertIn(x, str(e.exception))
+            self.assertFalse((paths.run_dir("N") / "laws").exists())
+
+
+def git(root, *args) -> str:
+    return subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", *args], capture_output=True, text=True,
+                          check=True).stdout.strip()
+
+
+class RevisedSourceCorpus(unittest.TestCase):
+
+    def committed(self, f: Fixture) -> str:
+        git(f.root, "init", "-q")
+        git(f.root, "add", "corpus")
+        git(f.root, "commit", "-q", "-m", "corpus")
+        return git(f.root, "rev-parse", "HEAD")
+
+    def revise_in_place(self, f: Fixture) -> None:
+        """The source's own corpus file revised since: L-23 removed, L-21's words edited."""
+        new = revised(f, D, words={B: "shall wait longer."})
+        shutil.copyfile(new, f.root / "corpus" / "laws.jsonl")
+
+    def test_the_sources_rows_are_read_at_its_stage_commit(self):
+        w = world()
+        with Fixture(w, staged=True, **OPT) as f:
+            commit = self.committed(f)
+            source(f, source_commit=commit)
+            old = (f.root / "corpus" / "laws.jsonl").read_text().splitlines()
+            self.revise_in_place(f)
+            with self.assertRaises(SystemExit) as e:            # the edited law must be listed, the removed one dropped
+                copy_laws(f, B)
+            self.assertIn(D, str(e.exception))
+            laws = copy_laws(f, B, dropped=[D])
+            now = (f.root / "corpus" / "laws.jsonl").read_text().splitlines()
+            self.assertEqual(laws.read_text().splitlines(), [old[0], now[1], old[2]])   # L-21's current row, the others the source's
+            w.calls.clear()
+            self.assertEqual(launch_copy(f, laws), ["awaiting_review"])
+            self.assertEqual(sorted({k for (kind, k, _it) in w.calls if kind == "plan"}), [B])
+            record = json.loads((paths.run_dir("N") / "copy.json").read_text())
+            self.assertEqual(record["source"]["sha256"]["corpus/laws.jsonl"],
+                             hashlib.sha256(("\n".join(old) + "\n").encode()).hexdigest())
+            self.assertEqual(record["dropped"], [D])
+
+    def test_a_commit_the_repository_lacks_or_none_stops(self):
+        for commit, word in (("f" * 40, "fetch"), (None, "records no code baseline commit")):
+            w = world()
+            with self.subTest(commit=commit), Fixture(w, staged=True, **OPT) as f:
+                self.committed(f)
+                source(f, source_commit=commit)
+                self.revise_in_place(f)
+                with self.assertRaises(SystemExit) as e:
+                    copy_laws(f, B, dropped=[D])
+                self.assertIn(word, str(e.exception))
+
+    def test_a_stage_without_a_commit_takes_its_handoff_manifests(self):
+        from harness.store import copy_entry, stages
+        w = world()
+        with Fixture(w, staged=True, **OPT) as f:
+            source(f)
+            stage = stages.active_stage(paths.run_dir("S"))
+            self.assertIsNone(stage["code_baseline"]["source_commit"])
+            hd = paths.run_dir("S") / "handoff"
+            hd.mkdir(exist_ok=True)
+            for sid, digest, want in (("G0", stage["code_baseline"]["code"]["digest"], "abc"), ("G0", "other code", None),
+                                      ("G1", stage["code_baseline"]["code"]["digest"], None)):
+                (hd / "manifest.json").write_text(json.dumps({"stage_id": sid, "baseline": {"source_commit": "abc", "code": {"digest": digest}}}))
+                self.assertEqual(copy_entry.stage_commit("S", stage), want)
 
 
 class FailingCopiedRecordJoins(unittest.TestCase):

@@ -893,7 +893,7 @@ class Persistence(unittest.TestCase):
         with Fixture(w) as f:
             given = dict(laws=str(f.root / "corpus" / "laws.jsonl"), ontology_file=str(f.root / "ontology.md"), reading=str(f.root / "reading.json"),
                          definition_precedence=str(f.root / "precedence.json"), model="claude-test", reviewer_model="gpt-test",
-                         max_iterations=3, workers=4, plan_batch=2, aggregate_verifier_model="gpt-test")
+                         max_iterations=3, workers=2, plan_batch=2, aggregate_verifier_model="gpt-test")
             seen = []
             real = loop.run_loop
 
@@ -907,12 +907,12 @@ class Persistence(unittest.TestCase):
             with mock.patch.object(loop, "run_loop", capture):
                 Cli().loop("r", **given)                          # the first launch, stopped part-way
                 Cli().loop("r")                                   # a resume naming no option
-                Cli().loop("r", workers=4, plan_batch=2)          # a resume naming the saved values
-                Cli().loop("r", workers=1)                        # a resume naming the default explicitly
+                Cli().loop("r", workers=2, plan_batch=2)          # a resume naming the saved values
+                Cli().loop("r", workers=4)                        # a resume naming the default explicitly
         first, omitted, same, explicit = seen
         self.assertEqual(omitted, first)
         self.assertEqual(same, first)
-        self.assertEqual((explicit.workers, explicit.plan_batch), (1, 2))
+        self.assertEqual((explicit.workers, explicit.plan_batch), (4, 2))
 
     def test_a_changed_semantic_input_stops_before_any_write(self):
         w = life_cycle()

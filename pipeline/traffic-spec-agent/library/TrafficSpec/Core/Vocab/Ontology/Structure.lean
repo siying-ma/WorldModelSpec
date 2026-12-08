@@ -366,6 +366,7 @@ inductive CurbZoneKind
   | tourBusLoading
   | restrictedParking
   | busStop
+  | busStand
   | taxicabStand
   | fireLane
   | noStopping
@@ -380,6 +381,7 @@ def ofString (s : String) : Option CurbZoneKind :=
   | "tour_bus_loading" => some .tourBusLoading
   | "restricted_parking" => some .restrictedParking
   | "bus_stop" => some .busStop
+  | "bus_stand" => some .busStand
   | "taxicab_stand" => some .taxicabStand
   | "fire_lane" => some .fireLane
   | "no_stopping" => some .noStopping
@@ -391,6 +393,7 @@ def toString : CurbZoneKind → String
   | .tourBusLoading => "tour_bus_loading"
   | .restrictedParking => "restricted_parking"
   | .busStop => "bus_stop"
+  | .busStand => "bus_stand"
   | .taxicabStand => "taxicab_stand"
   | .fireLane => "fire_lane"
   | .noStopping => "no_stopping"
