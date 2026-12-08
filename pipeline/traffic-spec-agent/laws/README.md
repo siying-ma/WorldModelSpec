@@ -1,6 +1,6 @@
-# Active split: demo-overlap-v7
+# Active split: demo-overlap-v8
 
-The corpus is 293 laws: 262 training and 31 held-out, named in `example/law-split.json` and
+The corpus is 292 laws: 261 training and 31 held-out, named in `example/law-split.json` and
 written by `python -m nrs_tools.split`; training cites no held-out law, and each split's
 `definitions.jsonl` holds the definitions its laws resolve to. See `audit_and_scripts/SPLIT.md`.
 Corpus partition (training/held-out) is distinct from scenario role (training/testing).
@@ -15,8 +15,10 @@ lines, LVMC 11.06.030, LVMC 11.12.050 and NRS 484B.223(1)(a), whose partners NRS
 484B.403(1) and LVMC 11.18.030(B) are held out; the demo lines are unchanged and the held-out
 vocabulary is the same. demo-overlap-v7 (2026-12-08) is the v6 roster without the three training
 lines that left the corpus (LVMC 11.16.090(A), LVMC 11.28.060 and its partner NRS 484D.400(5);
-*Scope* below); the held-out lines and the held-out vocabulary are unchanged. Historical scope notes
-follow.
+*Scope* below); the held-out lines and the held-out vocabulary are unchanged. demo-overlap-v8
+(2026-12-08) is the v7 roster without the training line LVMC 11.22.120(B), which left the corpus
+(*Scope* below); the held-out lines and the held-out vocabulary are unchanged. Historical scope
+notes follow.
 
 # The law corpus — the traffic law in force in Las Vegas
 
@@ -24,10 +26,10 @@ follow.
 
 | path | what it holds |
 |---|---|
-| `full_list/` | the whole corpus as **posted law**: `laws.jsonl` (293 obligations) and `definitions.jsonl` (136), each record `id`, `title`, `text`, `source` and nothing else — what a government website shows and what a person adds a new law with |
-| `example/train/`, `example/test/` | the training / test split of `full_list/laws.jsonl` (262 / 31), each with the `definitions.jsonl` that goes with it (`audit_and_scripts/SPLIT.md`) |
+| `full_list/` | the whole corpus as **posted law**: `laws.jsonl` (292 obligations) and `definitions.jsonl` (136), each record `id`, `title`, `text`, `source` and nothing else — what a government website shows and what a person adds a new law with |
+| `example/train/`, `example/test/` | the training / test split of `full_list/laws.jsonl` (261 / 31), each with the `definitions.jsonl` that goes with it (`audit_and_scripts/SPLIT.md`) |
 | `example/demo/`, `example/carla_smoke/` | reference-closed subsets of the training set for a first run (22 demo laws) and for a CARLA smoke test (2 lines whose duties carry standards of judgement, one of them a surrogate); each has a README saying what its lines exercise (`python -m nrs_tools.subset <name> <law id> … [--split train\|test\|full]` from `pipeline/ontology_provenance/`: the named laws, every law their texts name, all in the named split, and the posted definitions whose terms occur in a line that the definition's own applicability clause reaches) |
-| `audit_and_scripts/` | the **analysis**, never the law: the sidecars `laws_meta.jsonl` (subject, theme, tier, overlap pairs, reference resolution per line) and `definitions_meta.jsonl`; the lines kept out (`excluded.jsonl` 54, `unobservable.jsonl` 8, `unresolvable.jsonl` 34) and `laws_full.jsonl` (corpus + excluded, 347); the record of how the corpus was decided: `OVERLAPS.md`, `CORPUS_AUDIT_2026-09-19.md`, `CONCRETE_DEPENDENCIES.md`, `SPLIT.md`, `SPLIT_AUDIT.md`, `split_atoms.json` |
+| `audit_and_scripts/` | the **analysis**, never the law: the sidecars `laws_meta.jsonl` (subject, theme, tier, overlap pairs, reference resolution per line) and `definitions_meta.jsonl`; the lines kept out (`excluded.jsonl` 55, `unobservable.jsonl` 8, `unresolvable.jsonl` 34) and `laws_full.jsonl` (corpus + excluded, 347); the record of how the corpus was decided: `OVERLAPS.md`, `CORPUS_AUDIT_2026-09-19.md`, `CONCRETE_DEPENDENCIES.md`, `SPLIT.md`, `SPLIT_AUDIT.md`, `split_atoms.json` |
 
 The parsers, the selection list and the generators that produce all of it live outside the agent's
 reach in `pipeline/ontology_provenance/nrs_tools/`.
@@ -69,7 +71,12 @@ applied to LVMC 11.28.050. Its partner NRS 484D.400(5), which states the same si
 with it (*Overlapping obligations* below). Three distinctions are left out by scope edits rather than
 carried by a new atom: the school zone beside unfenced school grounds in use by children (LVMC
 11.16.020), a confused or incapacitated person (LVMC 11.30.130), and locking the ignition and removing
-the key (LVMC 11.52.110) (*Laws changed for the scope* below).
+the key (LVMC 11.52.110) (*Laws changed for the scope* below). LVMC 11.22.120(B) leaves whole for
+`excluded.jsonl`: its only duty obeys a sign restricting motor-driven cycles, bicycles and other
+nonmotorized traffic; the motor-driven-cycle restriction has no sign code (the operator rejected that
+gap as niche), and the rest restricts only road users who are not drivers, so it never applies to
+the vehicle driver; the operator drops the line as niche. Its scope edit of 2026-11-17 still applies
+to the excluded line's text.
 
 ### Laws changed for the scope
 
@@ -86,7 +93,7 @@ the history of `laws/example/`.
 |---|---|---|---|---|
 | `LVMC-11-22-100` | **text edited** (`scope_edit`) | "No person shall ride or drive any **horse or** vehicle over or across any pavement newly laid …" | "No person shall ride or drive any vehicle over or across any pavement newly laid …" | a ridden horse is outside the scope; the duty to drive no vehicle over newly laid pavement stays, and `ru.ridden_or_herded_animal` leaves the ontology with it |
 | `NRS-484B-117-1` | **text edited** (`scope_edit`; subsection 2 no longer appended) | "Except as otherwise provided in subsection 2 [(2) appended below], the driver of a vehicle shall not drive upon or within any sidewalk area … The provisions of subsection 1 do not apply to a vehicle that is powered solely by electricity and designed to travel on three wheels when such a vehicle is operated: (a) As an authorized emergency vehicle; (b) By an officer … of a law enforcement agency …; or (c) By a security guard …" | "the driver of a vehicle shall not drive upon or within any sidewalk area except at a permanent or temporary driveway or alley entrance. A person who violates this subsection is guilty of a misdemeanor." | the three-wheeled electric vehicles of the exception are a rare actor outside the scope; the sidewalk prohibition stays. The words "Except as otherwise provided in subsection 2," are removed by the scope edit, and subsection 2 is no longer appended (`references.py`), so no reference is left without its target |
-| `LVMC-11-22-120-B` | **text edited** (`scope_edit`) | "… the use of the roadway by motor-driven cycles, bicycles**, horse-drawn vehicles** or other nonmotorized traffic …" | "… the use of the roadway by motor-driven cycles, bicycles or other nonmotorized traffic …" | a horse-drawn vehicle is outside the scope; the duty to obey the signs restricting the roadway for the other classes stays |
+| `LVMC-11-22-120-B` | **text edited** (`scope_edit`); the line is excluded since 2026-12-08 (*Scope* above) | "… the use of the roadway by motor-driven cycles, bicycles**, horse-drawn vehicles** or other nonmotorized traffic …" | "… the use of the roadway by motor-driven cycles, bicycles or other nonmotorized traffic …" | a horse-drawn vehicle is outside the scope; the duty to obey the signs restricting the roadway for the other classes stays |
 | `LVMC-11-38-120-B` | **line recut** ((A) no longer prepended; `LVMC-11-38-120-A` excluded and cited as the provision `DEF-LVMC-11-38-120-A`) | "All vehicles covered under this Section … shall carry at least one lighted headlamp … and one tail lamp … to the rear. The lights required by this Section shall be burning whenever …" | "The lights required by this Section [DEF-LVMC-11-38-120-A] shall be burning whenever such vehicles are in motion during the period from one-half hour after sunset … at least five hundred feet ahead." | the equipment duty of (A) is no conduct; the duty of (B) and its times and visibility condition are kept verbatim |
 | `NRS-484D-165-3` | **line recut** ((1) no longer appended; `NRS-484D-165-1` excluded and cited as the provision `DEF-NRS-484D-165-1`) | "… such vehicle shall display lighted lamps meeting the requirements of subsection 1 [(1) appended below]. Every vehicle shall be equipped with one or more lamps which, when lighted, shall display a white or amber light … The location of such lamps shall be such that …" | "… such vehicle shall display lighted lamps meeting the requirements of subsection 1 [DEF-NRS-484D-165-1]." | the equipment duty of (1) is no conduct; the duty of (3), its occasion and its light condition are kept verbatim, and the lamps it requires are named by the provision |
 | `NRS-484B-290` | **text edited** (`scope_edit`) | "… take precautions before proceeding to avoid a crash or injury to the person. **A person who violates this section is guilty of a civil infraction punishable pursuant to NRS 484A.703 to 484A.705, inclusive.**" | "… take precautions before proceeding to avoid a crash or injury to the person." | removed, exactly: "A person who violates this section is guilty of a civil infraction punishable pursuant to NRS 484A.703 to 484A.705, inclusive." A separate operator decision for this line, not a general rule of removing penalty sentences: NRS 484B.283(1) and 484B.287(1) cite NRS 484B.290, so its duty must stay in the corpus, and the sentence's citation of the penalties of NRS 484A.703 to 484A.705, which are no corpus line, would send the line to `unresolvable.jsonl`; the section is one undivided paragraph, so this sentence alone is removed and the operative text stays whole (operator, 2026-11-18; note below) |
@@ -110,11 +117,11 @@ No other line's text differs from the posted law.
 
 ## The corpus
 
-`full_list/laws.jsonl` is the **pipeline corpus: 293 obligations** taken verbatim from the three bodies of
+`full_list/laws.jsonl` is the **pipeline corpus: 292 obligations** taken verbatim from the three bodies of
 law that govern driving on Las Vegas streets. 389 lines were cut, overlapping obligations of the
-city and the state included (*Overlapping obligations* below); 96 are kept
+city and the state included (*Overlapping obligations* below); 97 are kept
 out of the pipeline corpus because they do not judge a driving situation or lie outside the scope below
-(`audit_and_scripts/excluded.jsonl`, 54), carry a reference no source can resolve (`audit_and_scripts/unresolvable.jsonl`, 34), or impose no duty
+(`audit_and_scripts/excluded.jsonl`, 55), carry a reference no source can resolve (`audit_and_scripts/unresolvable.jsonl`, 34), or impose no duty
 any planned source can observe (`audit_and_scripts/unobservable.jsonl`, 8).
 `audit_and_scripts/laws_full.jsonl`
 (347) is the corpus plus the excluded lines. Every line has a `tier` in `audit_and_scripts/laws_meta.jsonl`
@@ -171,7 +178,7 @@ The pipeline renders exactly `id`, `title` and `text` (`format_laws`) and reads 
 (`plan_validate.load_law_ids`). Nothing else about a line exists on the agent's side.
 
 **What is analysis, and where it lives.** Whose conduct a line judges (`subject`: `driver` on 224
-of the 293 corpus lines, `rider`, `pedestrian`, `motorcyclist`, `delivery_device_operator`, …), its coarse grouping
+of the 292 corpus lines, `rider`, `pedestrian`, `motorcyclist`, `delivery_device_operator`, …), its coarse grouping
 (`theme`, 26 of them), whether it carries a judgement standard (`tier` C / Q / S, see the ontology
 §8), which lines of the other code state an overlapping obligation (`overlaps`), which ids its
 references resolve to (`refs`), and which references no source can resolve (`unresolved`, as
@@ -216,8 +223,8 @@ and partition as follows (`laws_full.jsonl` = `laws.jsonl` + `excluded.jsonl`, 3
 
 | file | lines | what it holds |
 |---|---|---|
-| `laws.jsonl` | 293 | **the pipeline corpus**: tiers C (158), Q (109) and S (26) together. The planner decides, per line, how a judgement element is operationalized (`ATOMS.md` §8); a tier-S rule is a surrogate and is evaluated separately |
-| `excluded.jsonl` | 54 | 23 lines outside the scope (below) and 31 lines that do not judge a driving situation: rider apparel (3), equipment legality while driving (10, among them the motorcycle headlamp and tail lamp of LVMC 11.38.120(A), the vehicle lamps of NRS 484D.165(1) and the cycle lamps of NRS 484B.783(1) and LVMC 11.40.190), where a parked bicycle or scooter stands (LVMC 11.40.170), a choice of route that one recording cannot show (NRS 484B.627(1)(c)), NRS 484B.700(1), a permission rather than an obligation, and **a rider's own body configuration on their own machine (14)** — the seat, hand, passenger, attaching and stunt duties of NRS 484B.770(1)–(2), 484B.773, 484B.780, 486.181(1), 486.191(1), 486.211 and LVMC 11.38.010, 11.38.020, 11.38.040, 11.40.090, 11.40.150, 11.40.160, 11.40.185(B), whose whole obligation is how the rider sits or holds the machine and is therefore neither conduct a driving plan performs nor a fact one turns on, and LVMC 11.16.090(A), whose duty to aid or abet a speed contest is conduct of any person outside the driving task (the operator dropped the whole line, 2026-12-08). Each carries `excluded_reason` |
+| `laws.jsonl` | 292 | **the pipeline corpus**: tiers C (157), Q (109) and S (26) together. The planner decides, per line, how a judgement element is operationalized (`ATOMS.md` §8); a tier-S rule is a surrogate and is evaluated separately |
+| `excluded.jsonl` | 55 | 23 lines outside the scope (below) and 32 lines that do not judge a driving situation: rider apparel (3), equipment legality while driving (10, among them the motorcycle headlamp and tail lamp of LVMC 11.38.120(A), the vehicle lamps of NRS 484D.165(1) and the cycle lamps of NRS 484B.783(1) and LVMC 11.40.190), where a parked bicycle or scooter stands (LVMC 11.40.170), a choice of route that one recording cannot show (NRS 484B.627(1)(c)), NRS 484B.700(1), a permission rather than an obligation, and **a rider's own body configuration on their own machine (14)** — the seat, hand, passenger, attaching and stunt duties of NRS 484B.770(1)–(2), 484B.773, 484B.780, 486.181(1), 486.191(1), 486.211 and LVMC 11.38.010, 11.38.020, 11.38.040, 11.40.090, 11.40.150, 11.40.160, 11.40.185(B), whose whole obligation is how the rider sits or holds the machine and is therefore neither conduct a driving plan performs nor a fact one turns on, and LVMC 11.16.090(A), whose duty to aid or abet a speed contest is conduct of any person outside the driving task (the operator dropped the whole line, 2026-12-08), and LVMC 11.22.120(B), a sign restriction that binds only road users who are not drivers apart from a motor-driven-cycle restriction no sign code carries (dropped as niche, 2026-12-08). Each carries `excluded_reason` |
 | `unobservable.jsonl` | 8 | lines whose **every** duty rests on a signal no planned source observes, so no verdict about them can be founded: four horn duties (NRS 484B.270(5)(b), 484B.280(1)(b), 484D.400(2), LVMC 11.28.050), the compression brake (NRS 484D.285(1), LVMC 11.22.055), and the siren, whistle or bell fitted or sounded (LVMC 11.28.060, NRS 484D.400(5)). Neither planned source carries sound. Each carries `unobservable_reason`. Kept apart from `excluded.jsonl` because the reason is the source, not the law, and it reverses the moment a source supplies the signal; see `OBSERVABILITY_2026-09-29.md`. A line that merely *contains* such a duty beside an observable one stays in the corpus and carries a residue |
 | `unresolvable.jsonl` | 34 | **every line that carries an `unresolved` reference** (decided 2026-09-20), with `blocking` stating why. For 8 the unresolved element is the trigger or obligation itself (the two "by their nature can have no application" clauses, a trip's purpose, a park-by-park administrative determination, the golf-cart street schedule, the Pedestrian Mall map, the handicapped permit behind a blue curb). For the other 26 the mark is a peripheral reference — a City Clerk schedule (16 lines), an equipment standard or permit class in a chapter not in the corpus (7), a federal vehicle-class definition (2), a penalty clause (2), an HOV condition "established by regulation" (1) — and the line was removed on the rule that no corpus line may carry an unresolved reference. Lines that are both excluded and marked (NRS 484A.480(5)–(7), 484D.185(1)) stay in `excluded.jsonl`. An unresolvable line's overlapping partner stays in the corpus (*Overlapping obligations* below) |
 
