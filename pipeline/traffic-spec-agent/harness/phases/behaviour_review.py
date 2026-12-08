@@ -1552,6 +1552,44 @@ def reconcile(run, op: str, executed: bool, cost_usd: float | None = None, revie
     return "failed"
 
 
+def reconcile_request(run_or_dir, request: str, record: dict) -> dict:
+    """The operator's settlement of one request of the run's usage file whose outcome is not known
+    (`review_decide <run> - reconcile` with a record naming `request`), of any role: a planning,
+    coding or repair session, a concept review, a verifier or a review call. `record` (`executed`,
+    with `cost_usd`, and the optional `RECONCILE_FIELDS`, which must be legal) goes to the budget's
+    reconciled settlement as it is (`budget.Budget.settle`, `reconciled`), which refuses, with nothing
+    written, a request already settled or not in the usage file, a negative cost, a cost on a request
+    not executed, and a request a stop names as not executed; a cost above the reservation writes a
+    `bound_violated` stop. The settled row is appended under the request's own label, vendor, model and
+    billing; no row is changed. A request an operation slot of unknown outcome holds is refused: that
+    slot is reconciled (`reconcile`), which also settles its request. Returns the settled row."""
+    from ..store import budget
+    if not isinstance(record, dict) or not isinstance(record.get("executed"), bool):
+        raise ValueError("the record says whether the request was `executed` (true or false)")
+    bad = reconcile_field_defects(record)
+    if bad:
+        raise ValueError(f"request {request}: " + "; ".join(bad))
+    f = usage_file(run_or_dir)
+    rows = jsonl.read_strict(f)
+    own = [r for r in rows if r.get("request") == request and r.get("state") not in budget.GATE_STATES]
+    if not own:
+        raise budget.ReconcileRefused(f"request {request} is not in the run's usage file")
+    label = next((r.get("label") for r in own if r.get("label")), "") or ""
+    held = sorted(op for op, o in read_ops(run_or_dir).items() if o.get("state") in UNRESOLVED and o.get("label") == label)
+    if held:
+        raise ValueError(f"request {request} ({label}) belongs to review call {', '.join(held)} of unknown outcome: reconcile that "
+                         f"slot (review_decide <run> {read_ops(run_or_dir)[held[0]].get('law')} reconcile), which settles its request")
+    cost = record.get("cost_usd")
+    if not record["executed"] and cost is None:
+        cost = 0.0
+    row = budget.usage_row(label, own[0].get("vendor") or "openai", own[0].get("model"), None, {}, cost)
+    billing = next((r["billing"] for r in own if r.get("billing")), None)
+    if billing:
+        row["billing"] = billing
+    budget.Budget(f, None, {}).settle(request, row, reconciled=dict(record))
+    return next(r for r in jsonl.read_strict(f) if r.get("request") == request and r.get("state") == "settled")
+
+
 def kept_files(d: Path) -> dict[str, str]:
     """The files a call left in its directory, by name, with their digests."""
     return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(Path(d).glob("*")) if p.is_file()} \

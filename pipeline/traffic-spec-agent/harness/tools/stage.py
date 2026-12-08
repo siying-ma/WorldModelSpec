@@ -842,13 +842,13 @@ def handover(run_id: str, to_kind: str, dataset: str | None = None, reviewer: st
     cleared only by the operator's own condition, so it is never entered past). The conditions: the transition is one of `AUTO_TRANSITIONS`; no transition is
     unfinished; the last iteration is exported in the active stage; no label or review repair is
     active and no concept review deferred; no review call has an unknown outcome and no stop of the
-    run's sends is unacknowledged; every request of the run's usage file is settled; the scope is
+    run's sends is unacknowledged; every request of the run's usage file is settled (a request with no
+    settlement is an `unknown_execution` stop, the operator's); the scope is
     fixed (a review entered from generation over all laws needs generation complete: a part of them
     is the operator's choice); the code here is the active stage's baseline; this machine can run the
     new stage (`_ready`, with `reviewer`, the reviewer the launcher will name on a review entry). It
     never chooses a scope, raises a limit, chooses a reviewer or acknowledges a stop."""
     from ..phases import behaviour_review
-    from ..store import budget
     rd = paths.run_dir(run_id)
     try:
         rows = stages.read_stages(rd)
@@ -873,12 +873,6 @@ def handover(run_id: str, to_kind: str, dataset: str | None = None, reviewer: st
     if snap.get("deferred_concepts"):
         out.append(f"{len(snap['deferred_concepts'])} concept review(s) deferred")
     out += behaviour_review.transition_refusals(snap, rd)
-    try:
-        unsettled = budget.fold(jsonl.read_strict(rd / "usage.jsonl"))[1]
-        if unsettled:
-            out.append(f"{len(unsettled)} request(s) of the run's usage file have no settlement (pending or unknown cost)")
-    except jsonl.DataIntegrityError as e:
-        out.append(f"the run's usage file cannot be read ({e})")
     if active["stage_kind"] == "generation" and active.get("scope") in (None, "all"):
         try:
             report = _generation(run_id)
