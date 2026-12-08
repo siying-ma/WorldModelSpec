@@ -836,6 +836,11 @@ APPROVED_TITLES_BY_ONTOLOGY = {
                                                                                             "Adjacent intersections along a way",
                                                                                             "Why a device shows what it shows",
                                                                                             "The sign a speed limit beacon belongs to"),
+    "ed1e6d490df174328f22618046971b60d239c2d6468c2196202f0a62a6b83157": _APPROVED_SMOKE34 + ("A distance read along a carrier",
+                                                                                            "Marks of a blind pedestrian",
+                                                                                            "Adjacent intersections along a way",
+                                                                                            "Why a device shows what it shows",
+                                                                                            "The sign a speed limit beacon belongs to"),
 }
 
 

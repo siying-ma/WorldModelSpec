@@ -490,7 +490,6 @@ def dev_traffic_signal_indications (s : Scene) (d : DeviceId) : Option (List Sig
 def dev_traffic_signal_shows (s : Scene) (d : DeviceId) (i : SignalIndication) : Option Bool :=
   (dev_traffic_signal_indications s d).map (·.contains i)
 def dev_traffic_signal_uncovered (s : Scene) (d : DeviceId) : Option Bool := (s.device d).bind (·.uncovered)
-def dev_traffic_signal_mounting (s : Scene) (d : DeviceId) : Option DeviceMounting := (s.device d).bind (·.mounting)
 def dev_pedestrian_signal (s : Scene) (d : DeviceId) : Option Bool := devKind s d .pedestrianSignal
 def dev_pedestrian_signal_state (s : Scene) (d : DeviceId) : Option PedSignalState := (s.device d).bind (·.pedState)
 def dev_pedestrian_signal_countdown (s : Scene) (d : DeviceId) : Option Bool := (s.device d).bind (·.countdown)

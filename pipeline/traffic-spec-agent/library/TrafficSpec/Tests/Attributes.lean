@@ -133,26 +133,25 @@ def plainLine : Structure := { id := 57, kind := .stopLine }
 def postHead : Device := { id := 43, kind := .trafficSignal, mounting := some .roadside, governs := [7] }
 def mastHead : Device := { id := 44, kind := .trafficSignal, mounting := some .overhead, governs := [7] }
 def unmountedHead : Device := { id := 45, kind := .trafficSignal, governs := [7] }
-#guard dev_traffic_signal_mounting (scene [] [] [postHead]) 43 = some .roadside
-#guard dev_traffic_signal_mounting (scene [] [] [mastHead]) 44 = some .overhead
-#guard dev_traffic_signal_mounting (scene [] [] [unmountedHead]) 45 = none
-#guard atomV (scene [] [] [mastHead]) "dev_traffic_signal_mounting" [.v 44, .s "overhead"] = some (some true)
-#guard atomV (scene [] [] [postHead]) "dev_traffic_signal_mounting" [.v 43, .s "overhead"] = some (some false)
-#guard atomV (scene [] [] [unmountedHead]) "dev_traffic_signal_mounting" [.v 45, .s "roadside"] = some none
-#guard atomV (scene [] [] [mastHead]) "dev_traffic_signal_mounting" [.v 44, .s "mast_arm"] = none
-#guard dev_traffic_signal_mounting (decodeScene "{\"t\": 0, \"devices\": [{\"id\": 44, \"kind\": \"traffic_signal\", \"mounting\": \"overhead\", \"governs\": []}]}") 44 = some .overhead
-#guard dev_traffic_signal_mounting (decodeScene "{\"t\": 0, \"devices\": [{\"id\": 45, \"kind\": \"traffic_signal\", \"governs\": []}]}") 45 = none
+#guard dev_mounting (scene [] [] [postHead]) 43 = some .roadside
+#guard dev_mounting (scene [] [] [mastHead]) 44 = some .overhead
+#guard dev_mounting (scene [] [] [unmountedHead]) 45 = none
+#guard atomV (scene [] [] [mastHead]) "dev_mounting" [.v 44, .s "overhead"] = some (some true)
+#guard atomV (scene [] [] [postHead]) "dev_mounting" [.v 43, .s "overhead"] = some (some false)
+#guard atomV (scene [] [] [unmountedHead]) "dev_mounting" [.v 45, .s "roadside"] = some none
+#guard atomV (scene [] [] [mastHead]) "dev_mounting" [.v 44, .s "mast_arm"] = none
+#guard dev_mounting (decodeScene "{\"t\": 0, \"devices\": [{\"id\": 44, \"kind\": \"traffic_signal\", \"mounting\": \"overhead\", \"governs\": []}]}") 44 = some .overhead
+#guard dev_mounting (decodeScene "{\"t\": 0, \"devices\": [{\"id\": 45, \"kind\": \"traffic_signal\", \"governs\": []}]}") 45 = none
 #guard !Device.stateFields.contains "mounting"
 #guard reprStr mastHead.staticPart != reprStr { mastHead with mounting := some .roadside }.staticPart
 
--- every device kind carries a mounting; the signal head's name reads the same record
+-- every device kind carries a mounting
 def postSign : Device := { id := 46, kind := .regulatorySign, code := some .noParking, mounting := some .roadside, governs := [7] }
 def mastBeacon : Device := { id := 47, kind := .speedLimitBeacon, flashing := some true, mounting := some .overhead, governs := [7] }
 def bareSign : Device := { id := 48, kind := .stopSign, governs := [7] }
 #guard dev_mounting (scene [] [] [postSign]) 46 = some .roadside
 #guard dev_mounting (scene [] [] [mastBeacon]) 47 = some .overhead
 #guard dev_mounting (scene [] [] [bareSign]) 48 = none
-#guard [postHead, mastHead, unmountedHead].all fun h => dev_mounting (scene [] [] [h]) h.id == dev_traffic_signal_mounting (scene [] [] [h]) h.id
 #guard atomV (scene [] [] [postSign]) "dev_mounting" [.v 46, .s "roadside"] = some (some true)
 #guard atomV (scene [] [] [mastBeacon]) "dev_mounting" [.v 47, .s "roadside"] = some (some false)
 #guard atomV (scene [] [] [bareSign]) "dev_mounting" [.v 48, .s "overhead"] = some none
