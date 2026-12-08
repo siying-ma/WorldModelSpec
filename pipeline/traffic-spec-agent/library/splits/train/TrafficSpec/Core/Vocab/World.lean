@@ -235,7 +235,7 @@ structure Device where
   governsCrossing : Option (List RegionId) := none
   indications : Option (List SignalIndication) := none
   uncovered : Option Bool := none
-  mounting : Option SignalMounting := none
+  mounting : Option DeviceMounting := none
   inoperative : Option Bool := none
   pedState : Option PedSignalState := none
   countdown : Option Bool := none

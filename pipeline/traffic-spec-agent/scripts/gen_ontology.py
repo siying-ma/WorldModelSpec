@@ -45,7 +45,7 @@ TYPE_NAMES = {
     ("st.stop_line", "marked_by"): "StopLineMarking",
     ("dev.traffic_signal", "state"): "SignalIndication",
     ("dev.traffic_signal", "dir"): "ArrowDir",
-    ("dev.traffic_signal", "mounting"): "SignalMounting",
+    ("dev.mounting", "mounting"): "DeviceMounting",
     ("dev.pedestrian_signal", "state"): "PedSignalState",
     ("dev.lane_control_signal", "state"): "LaneControlState",
     ("dev.speed_limit_sign", "kind"): "SpeedSignKind",
