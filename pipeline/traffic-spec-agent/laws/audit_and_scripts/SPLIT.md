@@ -1,6 +1,6 @@
-# Corpus split — demo-overlap-v6
+# Corpus split — demo-overlap-v7
 
-`../example/law-split.json` is the roster: 265 training lines and 31 held-out lines, every corpus
+`../example/law-split.json` is the roster: 262 training lines and 31 held-out lines, every corpus
 line named once. `python -m nrs_tools.split` (from `pipeline/ontology_provenance/`) writes
 `../example/{train,test}/laws.jsonl` from it and `../full_list/laws.jsonl` (records unchanged,
 corpus order), writes beside each the posted definitions the pipeline's definition resolver reaches
@@ -28,6 +28,14 @@ unchanged, and the held-out vocabulary is the same (test-only atoms `dev.school_
 `sig.reverse_lamp`; values `dev.regulatory_sign=lane_use_arrow`, `=turn_course_marker`). The
 held-out definitions gain `DEF-NRS-484B-010`, which a new held-out line uses; the training
 definitions gain the provision `DEF-LVMC-11-60-050`.
+
+Version 7 (2026-12-08) is version 6 without three training lines the operator moved out of the
+corpus: LVMC 11.16.090(A) (excluded) and LVMC 11.28.060 with its partner NRS 484D.400(5)
+(unobservable). No line changed side, the demo lines are unchanged, the training definitions are
+unchanged, and the held-out vocabulary is the same (`split_atoms.json` differs only in its version).
+The held-out lines are unchanged. The held-out definitions gain 17 definitions that the road-user
+class contracts of the ontology cite (the definitions of NRS 484A, 486 and 482 and LVMC 11.02 that
+classify a road user); every one of them is already a training definition.
 
 ## Why this roster
 

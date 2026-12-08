@@ -33,7 +33,7 @@ A pair with a side outside the pipeline corpus cannot be checked.
 | `LVMC-11-22-090` | `NRS-484B-153-2`, `NRS-484B-153-3` | pipeline / pipeline, pipeline | NRS states the door duty as interference with moving traffic (observable) rather than LVMC's 'reasonably safe' (judgement), and splits the two duties. |
 | `LVMC-11-22-100` | `NRS-484B-327-2` | pipeline / unresolvable | NRS is confined to a highway marked, signed or barricaded as closed; LVMC adds new pavement with a warning person or sign. |
 | `LVMC-11-28-050` | `NRS-484D-400-2` | unobservable / unobservable | Same horn duty; LVMC adds an equipment sentence. |
-| `LVMC-11-28-060` | `NRS-484D-400-5` | pipeline / pipeline | Same siren-use limits; LVMC merges equipment and use. |
+| `LVMC-11-28-060` | `NRS-484D-400-5` | unobservable / unobservable | Same siren-use limits; LVMC merges equipment and use. |
 | `LVMC-11-30-020` | `NRS-484B-283-1a`, `NRS-484B-283-1b` | pipeline / pipeline, pipeline | NRS limits the yield to a pedestrian within a crosswalk on the driver's half of the highway and defines 'half of the highway'; LVMC extends it to any pedestrian crossing the roadway. |
 | `LVMC-11-30-040` | `NRS-484B-293` | pipeline / pipeline | Identical words. |
 | `LVMC-11-30-070-A` | `NRS-484B-287-1c` | pipeline / pipeline | NRS requires a marked crosswalk between signalised intersections; LVMC allows any crosswalk. |
@@ -52,7 +52,7 @@ A pair with a side outside the pipeline corpus cannot be checked.
 | `LVMC-11-42-020` | `NRS-484B-220-1` | unresolvable / pipeline | NRS keys the one-way duty to a highway 'designated and signposted'; LVMC keys it to Schedules 26-I/II held by the City Clerk. |
 | `LVMC-11-52-040-B` | `NRS-484B-457-1` | pipeline / pipeline | NRS specifies right-hand wheels parallel to and within 18 inches of the right-hand curb where curbs exist; LVMC says wheels within 18 inches of the curb or edge. |
 | `LVMC-11-52-050` | `NRS-484B-477-1b` | pipeline / pipeline | NRS confines the 10-foot clearance rule to alleys; LVMC extends it to streets. |
-| `LVMC-11-52-110` | `NRS-484B-533` | pipeline / pipeline | NRS confines the unattended-vehicle duty to a perceptible grade and to observable acts (brake, wheels turned); LVMC applies everywhere and adds ignition and key. |
+| `LVMC-11-52-110` | `NRS-484B-533` | pipeline / pipeline | NRS confines the unattended-vehicle duty to a perceptible grade and to observable acts (brake, wheels turned); LVMC applies everywhere in the City and turns the wheels only on a grade; its locking the ignition and removing the key leave its text by a scope edit. |
 | `LVMC-11-52-130-A1` | `NRS-484B-450-1o` | pipeline / pipeline | NRS prohibits stopping where devices prohibit it; LVMC A(1) also covers restrictions 'for a period longer or purpose other than permitted', which the time-limit and loading-zone lines carry separately. |
 | `LVMC-11-52-130-A3` | `NRS-484B-450-1o` | pipeline / pipeline | NRS 484B.450(1)(o) contains it (posted signs are official devices); LVMC A(3)'s extra condition, a determination that the activity is dangerous, is administrative and not observable. |
 | `LVMC-11-52-130-A6` | `NRS-484B-450-1a` | pipeline / pipeline | NRS prohibits stopping on a sidewalk and carries the bicycle exception; LVMC adds 'or blocking', a judgement. |
@@ -91,7 +91,7 @@ A pair with a side outside the pipeline corpus cannot be checked.
 
 ## Tally
 
-- pair edges with both sides in the pipeline corpus (checkable): 61
-- pair edges with both sides out: 10
+- pair edges with both sides in the pipeline corpus (checkable): 60
+- pair edges with both sides out: 11
 - pair edges with one side out: 10
 - lines generated, every view: 389
