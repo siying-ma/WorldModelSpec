@@ -874,8 +874,25 @@ def _repo_key(path: Path, directory: bool = False) -> str | None:
     return p.relative_to(root).as_posix() + ("/" if directory else "") if p.is_relative_to(root) else None
 
 
+def awaited_aggregates(run: Run, kind: str, ident: str, awaiting) -> list[str]:
+    """Of the aggregates `awaiting` (those the run's aggregate phase has still to admit), the ones
+    the record's admission gate would read: claimed (`ru.aggregate=<id>`) by a record its gate
+    registers (`admission_selection`: itself, what it composes and calls and, for a rule-set reader,
+    the library its operators range over)."""
+    if not awaiting:
+        return []
+    from ..model.blueprint import ConceptRecord
+    nodes, concepts = run.all_nodes(), run.all_concepts()
+    sel = admission_selection(run, kind, ident)
+    claims = {a for i in sel["nodes"] if i in nodes for a in Node(nodes[i]).claimed_atoms()}
+    claims |= {a for c in sel["concepts"] if c in concepts for a in ConceptRecord(concepts[c]).claimed_atoms()}
+    if kind == "concept" and ident in concepts:
+        claims |= ConceptRecord(concepts[ident]).claimed_atoms()
+    return sorted({a.split("=", 1)[1] for a in claims if a.startswith("ru.aggregate=")} & set(awaiting))
+
+
 def admission_recheck(run: Run, reading: Reading, base: dict, unjudged: list[str] | None = None,
-                      notes: list[str] | None = None, workers: int | None = None) -> dict[str, dict]:
+                      notes: list[str] | None = None, workers: int | None = None, awaiting=frozenset()) -> dict[str, dict]:
     """Rerun today's gates on every accepted record of the effective view, the concepts a record calls
     before it, each gate registering only that record and what it uses (`admission_selection`). Each
     record's entry in `admission.json` is read by its kind (`entry_kind`) before it is used:
@@ -904,6 +921,13 @@ def admission_recheck(run: Run, reading: Reading, base: dict, unjudged: list[str
     current key. Every other fence (`context`, a concept's `dependency_defect`, a fence without a key)
     stays. Returns {id: verdict} of the records fenced here. What a gate that ran reports on a node
     reading a rule-set operator against the run's library (`gate.real_set_notes`) is added to `notes`.
+
+    A record whose gate would read an aggregate of `awaiting` (`awaited_aggregates`: one the run's
+    aggregate phase has still to select and admit, so today's reading does not declare it yet) is not
+    held to its gate now: a gate on a reading without it rejects it for that alone, and stops before
+    its witnesses. It gets no verdict and no fence (a `gate` fence it holds stands), so it has no
+    admission evidence (`unjudged`, a waiting code) and is held to its gate under its new key by the
+    recheck after the aggregate phase. A line in `notes` names it with those aggregates.
 
     With `unjudged`, a gate that exceeded its deadline is no judgement: the record gets no evidence
     and is not fenced, its timeout entry counts it (`timeouts` + 1, `timeout_seconds` summed) under its
@@ -947,6 +971,7 @@ def admission_recheck(run: Run, reading: Reading, base: dict, unjudged: list[str
     reach = recheck_reach(order, run.all_nodes(), run.all_concepts())
     said: dict[str, list[tuple[list, str]]] = {ident: [] for _k, ident, _r in order}
     unsettled: set[str] = set()                               # gates of this recheck that ended without a verdict
+    waited: dict[str, list[str]] = {}                         # records waiting for an aggregate's admission, with its ids
 
     def say(ident: str, target: list | None, line: str) -> None:
         if target is not None:
@@ -966,6 +991,17 @@ def admission_recheck(run: Run, reading: Reading, base: dict, unjudged: list[str
             lift_fence(run, ident, why)
             index_sync.set_inactive(set(run.fenced), run.opts.run_id)
 
+    def waits(kind: str, ident: str) -> bool:
+        """Whether the record waits for the admission of an aggregate its gate would read."""
+        ids = awaited_aggregates(run, kind, ident, awaiting)
+        if not ids:
+            return False
+        waited[ident] = ids
+        say(ident, notes, f"`{ident}`: not held to today's gates yet — its gate reads aggregate(s) {', '.join(f'`{a}`' for a in ids)}, "
+                          "which this run's aggregate phase has still to admit; it has no admission evidence until then, and is held "
+                          "to today's gates once they are admitted")
+        return True
+
     def prepare(kind: str, ident: str, rec) -> dict | None:
         """The record's recheck up to its gate: None when it is decided without one."""
         if fence_closure(run) or out:
@@ -977,6 +1013,8 @@ def admission_recheck(run: Run, reading: Reading, base: dict, unjudged: list[str
                 key = admission_key(run, kind, ident, reading, base, gate_value=gd)
                 if key == f["key"]:
                     return None                               # rejected under the key it has now
+                if waits(kind, ident):
+                    return None                               # the fence stands until its gate runs under the new key
                 # a rejection holds only for its own key: retired once the new key's gate returns, whatever it says (a pass, a
                 # rejection fenced under the new key, or a timeout or panic, which leave the record unjudged)
                 lift = "its admission key changed; the earlier rejection held only for its own key"
@@ -994,6 +1032,8 @@ def admission_recheck(run: Run, reading: Reading, base: dict, unjudged: list[str
                 index_sync.set_inactive(set(run.fenced), run.opts.run_id)
             else:
                 return None
+        if (f is None or f.get("reason") == "dependency") and waits(kind, ident):
+            return None
         key = key or admission_key(run, kind, ident, reading, base, gate_value=gd)
         tkey = timeout_key(run, kind, ident, reading, base, gate_value=gd)
         hit = cache.get(ident)
@@ -1122,11 +1162,12 @@ def admission_recheck(run: Run, reading: Reading, base: dict, unjudged: list[str
 
     def stale_readers() -> list[tuple]:
         """The rule-set readers whose entry names another key than their current one: a pass (`OK`) or
-        a `gate` fence; a reader whose gate ended in this recheck without a verdict is not one."""
+        a `gate` fence; a reader whose gate ended in this recheck without a verdict, or that waits for
+        an aggregate's admission, is not one."""
         rows = []
         for item in order:
             kind, ident, rec = item
-            if kind != "node" or not rec.get("rule_sets") or ident in unsettled:
+            if kind != "node" or not rec.get("rule_sets") or ident in unsettled or ident in waited:
                 continue
             f, hit = run.fenced.get(ident), cache.get(ident)
             if f is not None:
