@@ -946,9 +946,12 @@ def call_files(run, op: str) -> dict:
 
 def s_input_key(rendered, reviewer, impl: str, base: dict) -> str:
     """What one call is asked on: the digest of the request's whole text (the rendered prompt sent as
-    it is), the model, the effort, the output bound, the implementation digest (`s_review.digest`: the
-    prompt, the schema, the renderer, the checks and the reviewer's constants), Core and the ontology."""
-    return _sha({"request": rendered.request_sha, "model": getattr(reviewer, "model", None), "effort": getattr(reviewer, "effort", None),
+    it is), the model (the model the reviewer's requested name is, `session.model_identity` on the
+    default price table as S reads it, not the route), the effort, the output bound, the implementation
+    digest (`s_review.digest`: the prompt, the schema, the renderer, the checks and the reviewer's
+    constants), Core and the ontology."""
+    from ..agents.session import model_identity
+    return _sha({"request": rendered.request_sha, "model": model_identity(getattr(reviewer, "model", None)), "effort": getattr(reviewer, "effort", None),
                  "max_output_tokens": getattr(reviewer, "max_output_tokens", None), "impl": impl, "core": base.get("core"),
                  "ontology": base.get("ontology")})[:32]
 

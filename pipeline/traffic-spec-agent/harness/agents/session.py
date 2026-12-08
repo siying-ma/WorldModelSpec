@@ -189,6 +189,32 @@ def vendor_of(model: Optional[str]) -> str:
     return "openai" if m.startswith(("openai:", "gpt-", "o1", "o3", "o4")) else "anthropic"
 
 
+#: The field of a row of the operator's price table that declares the row's name the same model as
+#: another name (`model_identity`).
+SAME_MODEL_AS = "same_model_as"
+
+
+def model_identity(name: Optional[str], prices=None) -> Optional[str]:
+    """The model a model name stands for wherever the name serves as an identity (a digest, a key, a
+    recorded setting compared later), as against the route a request names, which keeps the name as
+    given: `name` less an `openai:` prefix, mapped to the name its row of the operator's price table
+    declares it the same model as (`SAME_MODEL_AS`; `prices`: the run's `model_prices`, None: the
+    default table, `budget.price_table`), else that name itself. An undeclared name without the prefix
+    is its own identity; None and the empty name are returned as given."""
+    if not name:
+        return name
+    bare = name.split(":", 1)[1] if name.startswith("openai:") else name
+    same = (budget.price_table(prices).get(bare) or {}).get(SAME_MODEL_AS)
+    return same if isinstance(same, str) and same else bare
+
+
+def same_models(identity: Optional[str], prices=None) -> list[str]:
+    """The names the operator's price table (`prices`, as `model_identity` reads it) declares the same
+    model as `identity` (`SAME_MODEL_AS`), sorted; none for None."""
+    return sorted(k for k, r in budget.price_table(prices).items()
+                  if identity and isinstance(r, dict) and r.get(SAME_MODEL_AS) == identity)
+
+
 def _place(out_dir: Path, opts: Options, label: str) -> str:
     """Where a session ran, as its usage row names it: its directory under the run (the iteration,
     the phase and the subject: `iter-003/code/NRS_484B_600_1a`) and its label."""

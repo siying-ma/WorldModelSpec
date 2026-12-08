@@ -6,9 +6,11 @@ its ratings into findings and holes by fixed rules (`s_checks`); the model autho
 The model is the run's reviewer model (`--reviewer_model`, the one the concept reviewer calls; a
 gateway's model is written `openai:<name>`, and `<name>` is what the request names). What this module
 fixes, and what its implementation digest (`digest`, of the run's reviewer model) covers, so that a
-run keeps one reviewer, and one model, for its life: the model the request names and its effort, the
-output bound, the answer's byte bound, the input's byte bound, the samples of a review (`SAMPLES`),
-the served model names an answer may report (`served_models`), the prompt (`prompts/s_review.md`), the
+run keeps one reviewer, and one model, for its life: the model (`identity`: a gateway's name the
+operator's price table declares the same model as a direct name is that model, so a run fixed on the
+one continues on the other) and its effort, the output bound, the answer's byte bound, the input's
+byte bound, the samples of a review (`SAMPLES`), the served model names the operator approved
+(`SERVED_MODELS`), the prompt (`prompts/s_review.md`), the
 output schema (`review_schemas/s_review.schema.json`), and the sources of the renderer (`s_render`:
 the export program's template and the approved titles by ontology are in it) and of the checks
 (`s_checks`).
@@ -66,9 +68,9 @@ SAMPLES = 2
 #: of the budget, the request stays under the model's 922,000 input tokens.
 INPUT_BYTES: int | None = 850_000
 #: The model names the operator approved for an answer to report, compared exactly (no date suffix
-#: inferred); a call's allow-list is this list and the name the call requests (`served_models`), and
-#: any other reported name, or none, stops the run's sends (`wrong_model`). A run refuses to enter its
-#: review stage while this list is empty.
+#: inferred); a call's allow-list is this list, the model the call's model is and every name declared the
+#: same model as it (`served_models`), and any other reported name, or none, stops the run's sends
+#: (`wrong_model`). A run refuses to enter its review stage while this list is empty.
 SERVED_MODELS: tuple[str, ...] = ("gpt-6.1-sol",)
 #: The part of every usage label that names this reviewer's requests: the budget's reviewer role.
 LABEL_ROLE = budget.ROLE_BEHAVIOUR_REVIEW
@@ -90,21 +92,37 @@ def requested_name(model: str | None) -> str | None:
     return model.split(":", 1)[1] if model and model.startswith("openai:") else model or None
 
 
+def identity(model: str | None) -> str | None:
+    """The model the run's reviewer model `model` is (`session.model_identity` on the operator's default
+    price table: S is built from the model's name alone), None when the run names none."""
+    from ..agents import session
+    return session.model_identity(model) or None
+
+
+def _approved(ident: str | None) -> set[str]:
+    return set(SERVED_MODELS) | ({ident} if ident else set())
+
+
 def served_models(model: str | None) -> tuple[str, ...]:
     """The exact allow-list of the model names an answer to a request of `model` may report: the
-    operator's list (`SERVED_MODELS`) and the name the request names (`requested_name`)."""
-    name = requested_name(model)
-    return tuple(sorted(set(SERVED_MODELS) | ({name} if name else set())))
+    operator's list (`SERVED_MODELS`), the model `model` is (`identity`) and every name the operator's
+    default price table declares the same model as it (`session.same_models`). A direct name and a
+    gateway's name declared the same model have one allow-list."""
+    from ..agents import session
+    ident = identity(model)
+    return tuple(sorted(_approved(ident) | set(session.same_models(ident))))
 
 
 def digest(model: str | None) -> str:
-    """The implementation digest of S on the run's reviewer model `model`: the name a request of it
-    names (`requested_name`) and the call's allow-list of served names (`served_models`), the other
-    constants and the bytes of every file in `SOURCES` (a missing file named as missing). A run fixes
-    it at its first review entry, so a later model is another implementation."""
-    return hashlib.sha256(json.dumps({"name": NAME, "model": requested_name(model), "effort": EFFORT, "max_output_tokens": MAX_OUTPUT_TOKENS,
+    """The implementation digest of S on the run's reviewer model `model`: the model it is (`identity`)
+    and the served names the operator approved for it (`SERVED_MODELS` and that model; the names declared
+    the same model as it are that model and not hashed), the other constants and the bytes of every file
+    in `SOURCES` (a missing file named as missing). A run fixes it at its first review entry, so a later
+    model is another implementation, and a name declared the same model as it is the same one."""
+    ident = identity(model)
+    return hashlib.sha256(json.dumps({"name": NAME, "model": ident, "effort": EFFORT, "max_output_tokens": MAX_OUTPUT_TOKENS,
                                       "answer_bytes": ANSWER_BYTES, "samples": SAMPLES, "input_bytes": INPUT_BYTES,
-                                      "served_models": list(served_models(model)), "label_role": LABEL_ROLE,
+                                      "served_models": sorted(_approved(ident)), "label_role": LABEL_ROLE,
                                       "files": {rel: _file_sha(rel) for rel in SOURCES}}, sort_keys=True).encode()).hexdigest()[:32]
 
 

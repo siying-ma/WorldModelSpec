@@ -67,7 +67,7 @@ import re
 from pathlib import Path
 
 from ..agents import render
-from ..agents.session import SessionUnavailable
+from ..agents.session import SessionUnavailable, model_identity
 from ..checks import aggregates as checks
 from ..model import corpus, definitions as definitions_mod
 from ..model.ontology import Ontology
@@ -112,8 +112,9 @@ def _prompt_digest(name: str) -> str:
 
 def inputs_of(run: Run, rec_or_entry: dict, table: dict, defs_by_id: dict, onto: Ontology, laws: dict | None,
               selection: dict[tuple[str, str], dict] | None = None) -> dict:
-    """The digests of everything an admission depends on; `selection` is the run's selection unless
-    another is given (a base run's, for an admission taken from it)."""
+    """The digests of everything an admission depends on, each model as the model it is (`_identity`);
+    `selection` is the run's selection unless another is given (a base run's, for an admission taken
+    from it)."""
     aid = rec_or_entry.get("aggregate_id") or rec_or_entry.get("id")
     definition = rec_or_entry.get("definition") or ""
     if checks.law_local(aid):
@@ -126,8 +127,8 @@ def inputs_of(run: Run, rec_or_entry: dict, table: dict, defs_by_id: dict, onto:
     return {"definitions": evidence_digest(sources, table, onto, defs_by_id), "resolution": checks.digest(checks.resolution_of(table, definition)),
             "precedence": definitions_mod.precedence_hash(run), "ontology": checks.ontology_digest(onto), "selection": checks.digest(row),
             "prompts": checks.digest({"plan_aggregates": _prompt_digest("plan_aggregates.md"), "verify_aggregate": _prompt_digest("verify_aggregate.md")}),
-            "models": checks.digest({"planner": run.opts.model, "plan_effort": run.opts.plan_effort,
-                                     "verifier": verifier_of(run.opts)[0], "review_effort": verifier_of(run.opts)[1]})}
+            "models": checks.digest({"planner": _identity(run, run.opts.model), "plan_effort": run.opts.plan_effort,
+                                     "verifier": _identity(run, verifier_of(run.opts)[0]), "review_effort": verifier_of(run.opts)[1]})}
 
 
 def _load_manifest(run: Run) -> dict:
@@ -654,9 +655,16 @@ def _verify_defects(a: dict, aid: str, classes: list[str]) -> list[str]:
 
 
 def verifier_of(opts) -> tuple[str | None, str | None]:
-    """The aggregate verifier's model and effort: its own when given, else the reviewer's."""
+    """The aggregate verifier's model, as a request names it, and its effort: its own when given, else
+    the reviewer's."""
     return (opts.aggregate_verifier_model or opts.reviewer_model,
             opts.aggregate_verifier_effort or (opts.review_effort if not opts.aggregate_verifier_model else None))
+
+
+def _identity(run: Run, model: str | None) -> str | None:
+    """`model` as the model it is (`session.model_identity` on the run's price table), the form every
+    admission input and certificate records, never the route a request names."""
+    return model_identity(model, getattr(run.opts, "model_prices", None))
 
 
 def verify(run: Run, rec: dict, sources: dict[str, str], onto: Ontology, out_dir: Path, label: str,
@@ -672,7 +680,7 @@ def verify(run: Run, rec: dict, sources: dict[str, str], onto: Ontology, out_dir
     model, effort = verifier_of(run.opts)
     answer, errs = validate_phase._session(run, out_dir, label, prompt, check=lambda a: _verify_defects(a, rec["aggregate_id"], classes),
                                            model=model, effort=effort)
-    exchange = {"request_digest": checks.digest({"prompt": prompt, "model": model, "effort": effort}),
+    exchange = {"request_digest": checks.digest({"prompt": prompt, "model": _identity(run, model), "effort": effort}),
                 "prompt_hash": checks.digest(prompt), "response": answer, "defects": errs}
     if answer is None or errs:
         return None, exchange
@@ -690,7 +698,7 @@ def gate(run: Run, rec: dict, sources: dict[str, str], onto: Ontology, out_dir: 
     names, for the verifier, which word of which cited definition each meaning in `sources` explains."""
     aid = rec["aggregate_id"]
     cert = {"aggregate_id": aid, "proposal": rec, "retry": None, "exchanges": [], "downgrades": [],
-            "model": verifier_of(run.opts)[0], "effort": verifier_of(run.opts)[1], **digests}
+            "model": _identity(run, verifier_of(run.opts)[0]), "effort": verifier_of(run.opts)[1], **digests}
     verdicts, ex = verify(run, rec, sources, onto, out_dir, f"verify_{checks.slug(aid)}", uses)
     cert["exchanges"].append(ex)
     current = rec
@@ -701,7 +709,7 @@ def gate(run: Run, rec: dict, sources: dict[str, str], onto: Ontology, out_dir: 
         feedback = "\n".join(f"- `{aid}` class `{c}`: proposed {_statuses(rec)[c]}; the gate found the posted words support "
                              f"another decided status: {_ws(verdicts[c]['reason'])}" for c in contradicted)
         new = retry(rec, feedback)
-        cert["retry"] = {"feedback": feedback, "record": new, "model": run.opts.model, "effort": run.opts.plan_effort}
+        cert["retry"] = {"feedback": feedback, "record": new, "model": _identity(run, run.opts.model), "effort": run.opts.plan_effort}
         if new is not None:
             current = new
             verdicts, ex = verify(run, new, sources, onto, out_dir, f"verify_{checks.slug(aid)}_retry", uses)
