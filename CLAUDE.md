@@ -173,7 +173,9 @@ feature is not better for being there, and one whose use cannot be stated is rem
   them with the labels. It trusts Lean's verdict on the trace and never second-guesses it. It
   sends every mismatch to the planner as evidence: the recording's label, the rule's verdict and
   the instants and unknown reasons that decided it, and the parameters the law's rules read with
-  their values (a value is one possible cause of a mismatch), never the trace, the video or a mapping. A label
+  their values (a value is one possible cause of a mismatch), and, so that a repair keeps them, the
+  recordings that match with their labels, verdicts and deciding instants and what their source
+  report finds they lack; never the trace, the video or a mapping. A label
   judges the ego (the trace's subject), so only the groundings that bind a rule's subject binder to
   the ego are joined. A label covers the whole recording (label contract v1, the only one); a
   dataset or label stating any other contract is refused. A rule whose look-back does not fit a

@@ -505,13 +505,13 @@ def prompt_parts(run, txn, law: corpus.Law, defs: list[dict], onto, repairs: int
     law's own parts; its state (the label check's sentence where it was label-checked, the repair goal
     only where its labels disagree, the review's sentence with `row`, a review row standing on
     findings); and its evidence (the label evidence where it was label-checked, then `findings`, the
-    review findings block)."""
+    review findings block, then the recordings that match now, `matching_block`, on every line)."""
     st = run.label_states[law.id]
     reports = reports_block(st.get("reports", []))
     label = ((run.dir / st["evidence"]).read_text(encoding="utf-8") + reports + source_block(run, st)) if line != "review" else reports
     return {**law_parts(run, txn, law, defs, onto),
             "verdict": law_state(run, law.id, repairs, line, row),
-            "evidence": label + findings}
+            "evidence": label + findings + matching_block(run, st)}
 
 
 def law_state(run, law: str, repairs: int, line: str = "label", row: dict | None = None) -> str:
@@ -1018,6 +1018,120 @@ def source_block(run, st: dict) -> str:
         if not r.get("iii"):
             out.append("- case iii: none")
         out.append(f"- case i: {r.get('i', 0)} finding(s); case ii: {r.get('ii', 0)} finding(s)")
+    return "\n".join(out) + "\n"
+
+
+#: The run's stored source reports, one per recording of its fixed comparison set, written when the run
+#: fixed that set (`label_check.training_context`).
+SOURCE_REPORTS = "source_check.json"
+#: How much of the recordings that match a repair session is shown: recordings listed one by one (the
+#: others counted by label), instants per grounding, groundings per rule, atoms per kind of lack, and
+#: recordings named per atom.
+MATCHES_SHOWN, INSTANTS_SHOWN, GROUNDINGS_SHOWN, LACKS_SHOWN, NAMED_SHOWN = 12, 3, 2, 12, 4
+#: What the section on the recordings that match asks of a repair, and how to read it.
+MATCHING_GOAL = ("The repaired rules must keep every recording that matches now matching and decided, and must not come "
+                 "to depend on an atom these recordings lack.")
+MATCHING_HOW = ("Each line gives a recording's plain label, the law's verdict, and per rule its verdict with the instants "
+                "(milliseconds on the trace's clock) at which a grounding that judges the subject held that verdict; a rule "
+                "that never engaged the subject shows none, and an instant marked unknown is one where the rule gives no "
+                "verdict already. No trace, video or mapping is shown.")
+MATCHING_LACKS = ("What the source report finds these recordings lack (a report computed when the run fixed its comparison "
+                  "set: it shows no adapter defect and obliges no rule change). Where a rule comes to read an atom a "
+                  "recording lacks, that recording's verdict there is unknown:")
+
+
+def _instants(segments: list, verdict: str) -> list[str]:
+    """The stretches of a grounding's segments that held `verdict`, and those unknown with their reasons."""
+    out = []
+    for g in segments or []:
+        a, z, v = g.get("from"), g.get("to"), g.get("verdict")
+        at = f"{a} ms" if a == z else f"{a}–{z} ms"
+        if v == "unknown":
+            out.append(f"unknown at {at} ({', '.join(g.get('reasons') or []) or 'no reason'})")
+        elif v == verdict and v != "not_applicable":
+            out.append(f"{v} at {at}")
+    return out
+
+
+def _rule_line(rule: str, x: dict) -> str:
+    """One rule's verdict on a matching recording, with the instants its groundings held it."""
+    verdict = x.get("verdict")
+    parts, judged = [], x.get("judged") or []
+    for g in judged[:GROUNDINGS_SHOWN]:
+        segs = g.get("segments") if g.get("segments") is not None else g.get("timeline")
+        got = _instants(segs, verdict)
+        if got:
+            bind = ", ".join(f"{k}={v}" for k, v in (g.get("binding") or {}).items())
+            more = f", +{len(got) - INSTANTS_SHOWN} more" if len(got) > INSTANTS_SHOWN else ""
+            parts.append(f"{bind}: {'; '.join(got[:INSTANTS_SHOWN])}{more}")
+    if len(judged) > GROUNDINGS_SHOWN:
+        parts.append(f"+{len(judged) - GROUNDINGS_SHOWN} more grounding(s)")
+    shown = f" ({'; '.join(parts)})" if parts else (" (never engaged the subject)" if verdict == "not_applicable" else "")
+    absent = f", reads absent {', '.join(f'`{a}`' for a in x['absent'])}" if x.get("absent") else ""
+    return f"{rule} {verdict}{shown}{absent}"
+
+
+def _named(rids: list[str], of: int) -> str:
+    """The recordings `rids` among `of`, by their short ids (at most `NAMED_SHOWN`), or `all` of them."""
+    if len(rids) == of:
+        return f"all {of} recording(s)"
+    names = ", ".join(label_check.short_id(r) for r in rids[:NAMED_SHOWN])
+    return names + (f", +{len(rids) - NAMED_SHOWN} more" if len(rids) > NAMED_SHOWN else "") + f" ({len(rids)} of {of})"
+
+
+def matching_block(run, st: dict) -> str:
+    """The plain-labelled recordings the law's committed check matches, for a repair session to keep:
+    the goal (`MATCHING_GOAL`); per recording (at most `MATCHES_SHOWN`, the rest counted by label) its
+    label, the law's verdict and each rule's verdict with the instants that decided it; and, from the
+    run's stored source reports (`SOURCE_REPORTS`, nothing computed again), the atoms these recordings'
+    source declares absent (case ii) and those it declares observed yet lacks on some entity (case iii),
+    atoms lacking on the same recordings on one line (at most `LACKS_SHOWN` lines of each case). Empty
+    when the law has no committed check or no match. A derived summary: no trace, video or mapping."""
+    chk = jsonl.read_json(run.dir / st["check"], None) if st.get("check") else None
+    eligible = [s for s in (chk or {}).get("scored", []) if s.get("label") is not None]
+    matches = [s for s in eligible if s.get("status") == "match"]
+    if not matches:
+        return ""
+    out = ["", "## Recordings that match now", "", MATCHING_GOAL, "",
+           f"{len(matches)} of the law's {len(eligible)} plain-labelled recording(s) match now. {MATCHING_HOW}"]
+    for s in matches[:MATCHES_SHOWN]:
+        rules = "; ".join(_rule_line(r, x) for r, x in sorted((s.get("rules") or {}).items()))
+        out.append(f"- `{label_check.short_id(s['recording_id'])}`: label {s['label']}, the law's verdict {s['verdict']} — {rules}")
+    rest = matches[MATCHES_SHOWN:]
+    if rest:
+        by: dict[str, int] = {}
+        for s in rest:
+            by[s["label"]] = by.get(s["label"], 0) + 1
+        out.append(f"- and {len(rest)} more, each a match: " + ", ".join(f"label {k} {v}" for k, v in sorted(by.items())))
+    reports = (jsonl.read_json(run.dir / SOURCE_REPORTS, None) or {}).get("recordings") or {}
+    absent: dict[str, set] = {}
+    missing: dict[str, set] = {}
+    none = []
+    for s in matches:
+        rid = s["recording_id"]
+        rep = reports.get(rid)
+        if not rep or rep.get("error"):
+            none.append(rid)
+            continue
+        for f in rep.get("findings", []):
+            if f.get("case") == "ii":
+                absent.setdefault(f"`{f['atom']}`", set()).add(rid)
+            elif f.get("case") == "iii":
+                missing.setdefault(f"`{f['atom']}` ({f.get('entity') or 'scene'}: {f.get('check')})", set()).add(rid)
+    if absent or missing or none:
+        out += ["", MATCHING_LACKS]
+        for head, found in (("declared absent by the source (every read unknown)", absent),
+                            ("declared observed, yet missing on some entity", missing)):
+            groups: dict[tuple, list[str]] = {}
+            for what, rids in found.items():
+                groups.setdefault(tuple(sorted(rids)), []).append(what)
+            ordered = sorted(groups.items(), key=lambda g: (-len(g[0]), sorted(g[1])))
+            for rids, whats in ordered[:LACKS_SHOWN]:
+                out.append(f"- {head}: {', '.join(sorted(whats))} — {_named(list(rids), len(matches))}")
+            if len(ordered) > LACKS_SHOWN:
+                out.append(f"- {head}: {sum(len(w) for _r, w in ordered[LACKS_SHOWN:])} more atom(s), each on fewer recordings")
+        if none:
+            out.append(f"- no source report (nothing is known of their source): {_named(sorted(none), len(matches))}")
     return "\n".join(out) + "\n"
 
 
