@@ -2233,6 +2233,10 @@ def _run_loop(opts: Options) -> dict:
                         print(f"[loop] the iteration bound ({opts.max_iterations}) is reached with {len(work['labels'])} law(s) awaiting their "
                               f"label check or repair; launch again with --max_iterations {run.iteration + 1} or more")
                 break
+            if work.get("unjudged") and not any(v for k, v in work.items() if k != "unjudged") and (run.iteration or not split_stage):
+                status, stop_reason = "incomplete", unjudged_stop(work["unjudged"]) + waits_clause(run, ledger)
+                print(f"[loop] {stop_reason}")
+                break
             if not any(work.values()) and (run.iteration or not split_stage):
                 if split_stage:
                     status, stop_reason = pause_reason(run, opts, ledger, concept_ledger, node_ledger, by_id)
@@ -3920,23 +3924,56 @@ def label_work(run: Run, opts: Options, ledger: Ledger) -> list[str]:
     return sorted(out)
 
 
+def unjudged_own(run: Run, ledger: Ledger, av: Availability) -> dict[str, list[str]]:
+    """The published nodes of each planned or accepted law that have no admission evidence under
+    their current key themselves (their own code `unjudged`, not a dependency's): the admission
+    recheck at a launch's start, or after an iteration's integration, judges them."""
+    from .store.state import UNJUDGED
+    published = set(run.all_nodes())
+    out: dict[str, list[str]] = {}
+    for e in ledger.entries.values():
+        if e.state in ("planned", "accepted"):
+            ids = [i for i in e.nodes if i in published and av.code(i, e.law) == UNJUDGED]
+            if ids:
+                out[e.law] = ids
+    return out
+
+
+def unjudged_stop(ids: list[str]) -> str:
+    """Why a launch stops when its only work is published nodes without admission evidence under their
+    current key: a launch judges them only in its admission recheck, which the next launch runs first."""
+    return (f"{len(ids)} published node(s) have no admission evidence under their current key and nothing else is runnable: "
+            f"{ids}; the admission recheck at the next launch judges them before any session — launch again")
+
+
 def generation_waits(run: Run, ledger: Ledger) -> dict[str, list[str]]:
     """What each planned law whose generation is not complete waits on once no work is left: each
     node of its plan not published, held with the dependencies not usable for building it (a record
     whose admission recheck is paused after its timeouts names the operator's command that times it
-    again), or neither published nor held."""
+    again), or neither published nor held; and each node of its plan published without admission
+    evidence under its current key (`unjudged_own`), judged by the admission recheck at the next
+    launch, or, when that recheck is paused after its timeouts, with the command that times it again."""
     from .store.state import UNJUDGED
     published = set(run.all_nodes())
-    open_laws = [e for e in ledger.entries.values() if e.state == "planned" and e.nodes and not all(i in published for i in e.nodes)]
-    if not open_laws:
+    planned = [e for e in ledger.entries.values() if e.state == "planned" and e.nodes]
+    if not planned:
         return {}
     av = Availability(run, entries=ledger.entries)
+    own = {law: ids for law, ids in unjudged_own(run, ledger, av).items() if ledger.entries[law].state == "planned"}
+    open_laws = [e for e in planned if not all(i in published for i in e.nodes) or e.law in own]
+    if not open_laws:
+        return {}
     held = {str(d.get("node_id")): Node(d) for d in run.deferred_nodes}
     out: dict[str, list[str]] = {}
     for e in open_laws:
         lines = []
+        paused_own = admission_paused_records(run, [("node", i) for i in own.get(e.law, [])]) if e.law in own else {}
         for i in e.nodes:
             if i in published:
+                if i in own.get(e.law, []):
+                    lines.append(f"`{i}` is published without admission evidence under its current key: "
+                                 + (f"its admission recheck is paused after its timeouts (python -m harness reopen {run.opts.run_id} "
+                                    f"--laws {e.law} --admission)" if i in paused_own else "the admission recheck at the next launch judges it"))
                 continue
             n = held.get(i)
             if n is None:
@@ -4094,7 +4131,9 @@ def runnable_work(run: Run, opts: Options, ledger: Ledger, concept_ledger: Conce
     - under `label_deferred` the plannable laws are those that wait on no law (`plan_batches`).
     A held node whose dependency waits for a publication, a re-plan of its law, an admission check not
     yet made (`unjudged`) or the operator is no work: it costs nothing, and only that wait's end
-    releases it."""
+    releases it. A published node of a planned or accepted law without admission evidence under its
+    current key (`unjudged_own`) whose admission recheck is not paused is work (`unjudged`) for the
+    next launch, whose admission recheck judges it before any session (`unjudged_stop`)."""
     from .phases import behaviour_review
     if opts.review_stage:                                # a review stage: the review's own work only
         w = behaviour_review.work(run, ledger)
@@ -4108,6 +4147,8 @@ def runnable_work(run: Run, opts: Options, ledger: Ledger, concept_ledger: Conce
     work["held_concepts"] = sorted(str(d.get("concept_id")) for d in run.deferred_concepts)
     av = Availability(run, entries=ledger.entries)
     work["held"] = sorted(n.id for n in held if held_runnable(n, ledger, av))
+    own = sorted(i for ids in unjudged_own(run, ledger, av).values() for i in ids)
+    work["unjudged"] = sorted(set(own) - set(admission_paused_records(run, [("node", i) for i in own]))) if own else []
     plannable = ledger.plannable()
     if not opts.label_deferred:
         work["plannable"] = sorted(e.law for e in plannable)

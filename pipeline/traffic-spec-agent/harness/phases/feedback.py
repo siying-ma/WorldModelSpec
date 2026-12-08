@@ -374,7 +374,8 @@ def generation_report(run: Run, ledger: Ledger, status: str = "", stop: str = ""
     every law is generated (its own nodes and those of every law it reaches usable for building,
     `loop.label_ready`'s conditions), false otherwise, and null, with `reason_if_null`, when it cannot
     be computed (a record or file that cannot be read). The laws are listed by what holds each one:
-    a provider it waits on ([node, provider, code]), the planner, the operator (with its tokens),
+    a provider it waits on ([node, provider, code]; a node of its own published without admission
+    evidence under its current key is listed as [node, node, `unjudged`]), the planner, the operator (with its tokens),
     a failure, a revoked acceptance; a blocked law some of whose nodes are accepted is also listed as
     `partial`, with those nodes (partially generated, not complete); with the composition cycles a validator found, the providers
     whose laws wait for the operator, the gaps, and the launch's stop; and `scope`, "all" or `{laws: n,
@@ -383,7 +384,7 @@ def generation_report(run: Run, ledger: Ledger, status: str = "", stop: str = ""
         return {"complete": None, "reason_if_null": f"the run stopped on `{status}`: its state cannot be read as it stands"}
     try:
         from ..loop import own_generated, reached_laws, unready
-        from ..store.state import Availability
+        from ..store.state import Availability, UNJUDGED
         av = Availability(run, entries=ledger.entries)
         laws = {"generated": [], "generating": [], "waiting_provider": {}, "to_plan": {}, "blocked": {}, "partial": {}, "failed": [], "revoked": {}}
         provider_failures, gaps = {}, {}
@@ -409,7 +410,8 @@ def generation_report(run: Run, ledger: Ledger, status: str = "", stop: str = ""
             elif e.state == "failed":
                 laws["failed"].append(e.law)
             else:
-                waits = [w for w in unready(run, ledger, e.law, av) if w[0] not in e.nodes or w[1] != w[0]]   # another record holds it
+                # another record holds it, or its own node is published without admission evidence under its current key
+                waits = [w for w in unready(run, ledger, e.law, av) if w[0] not in e.nodes or w[1] != w[0] or w[2] == UNJUDGED]
                 if waits:
                     laws["waiting_provider"][e.law] = waits
                 else:
