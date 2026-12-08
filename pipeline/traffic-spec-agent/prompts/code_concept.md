@@ -39,6 +39,24 @@ You are a one-shot session with a budget of gate runs. Nothing waits for a reply
 
 Run mode: `{mode}`.
 
+<!-- section:repair -->
+## A repair of an accepted concept
+
+A repair revised this concept's record after the run had accepted a concept for it. The two files
+are not the skeletons: they hold the concept and witnesses accepted for the earlier record, and,
+where a Lean change of the repair is shown below, that change, which the gate refused (keep what it
+changes and fix what the gate refuses). The skeletons are shown only as the declarations the gate
+compares for the revised record.
+
+{prior}
+
+Start from the files. Change only what the record's change requires: the parts of the body it
+touches, each declaration that differs from the skeleton's, and the instance and scenes the gate
+then needs. Every other line stays as it is, word for word. A change the record's change does not
+ask for is a defect: every part of the concept you change is reviewed again. The procedure's steps
+2 and 3 apply only to what you change.
+
+<!-- /section:repair -->
 ## Access
 
 - You **edit** `{concept_path}` and `{witness_path}` with the Edit and Write tools, and write

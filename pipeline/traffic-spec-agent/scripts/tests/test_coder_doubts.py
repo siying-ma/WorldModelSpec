@@ -166,8 +166,8 @@ class Candidate(lrs.Base):
         with self.scoped(verdict="OK") as (run, ledger):
             coding, spans = code_phase.run_code, []
 
-            def with_report(view, n, reading, registry=None, saved=None):
-                v = coding(view, n, reading, registry)
+            def with_report(view, n, reading, registry=None, saved=None, prior=None):
+                v = coding(view, n, reading, registry, prior=prior)
                 spans.append(next(iter(n.spans()), "none"))
                 report(code_phase.node_dir(view, n.id), {"doubts": [doubt(spans[-1])]})
                 return v

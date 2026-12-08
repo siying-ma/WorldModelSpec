@@ -173,11 +173,12 @@ class Repair(Base):
         rec["elements"] = [{"span": "o1", "atoms": ["kin.speed", "rel.occupies"], "derived": []}]
         coded = []
         with repairing(outputs={"record.jsonl": json.dumps(rec), "lean.diff": DIFF5}) as (run, ledger, training, by_id), \
-                mock.patch.object(label_repair, "code_in_candidate", lambda txn, recs, law=None, earlier=None: coded.append((recs, (txn.library / RULE5).read_text())) or {}):
+                mock.patch.object(label_repair, "code_in_candidate", lambda txn, recs, law=None, earlier=None, replanned=frozenset(): coded.append((recs, (txn.library / RULE5).read_text(), replanned)) or {}):
             set_verdict(training, "r5a", N[5], "compliant")
             self.assertEqual(repair(run, ledger, training, by_id), "committed")
             self.assertEqual(coded[0][0], [("node", N[5])])
             self.assertNotIn("-- v2", coded[0][1])                          # the repair's Lean was not applied
+            self.assertEqual(coded[0][2], frozenset())                      # a revised accepted record: coded from its accepted Lean
 
     def refusing_validator(self, seen: list):
         """The candidate's validator as a stand-in: it fails a node record marked `"probe": "bad"`, and
@@ -253,7 +254,10 @@ class Repair(Base):
             (d / "blueprint.jsonl").write_text("".join(json.dumps(node_rec(i) | {"law_refs": [L[5]]}) + "\n" for i in new))
             return d
 
-        def coder(txn, recs, law=None, earlier=None):
+        planned_again = []
+
+        def coder(txn, recs, law=None, earlier=None, replanned=frozenset()):
+            planned_again.append(replanned)
             with txn.inside():
                 for kind, ident in recs:
                     for rel, text in files(kind, ident).items():
@@ -274,6 +278,7 @@ class Repair(Base):
             self.assertEqual(ledger.entries[L[5]].state, "accepted")
             self.assertNotIn(N[5], run.accepted_nodes)
             self.assertEqual(sorted(i for i in run.accepted_nodes if i.startswith(N[5])), new)
+            self.assertEqual(planned_again, [frozenset(new)])               # every record of the new plan is coded from the skeletons
 
     def test_a_concept_report_waits_and_a_gap_blocks(self):
         report = {"node_id": N[5], "withdraw": {"kind": "concept", "missing": "the concept computes what its contract excludes"}}
@@ -329,7 +334,7 @@ class CandidateScope(Base):
         with repairing(outputs=outputs) as (run, ledger, training, by_id), mock.patch.object(session, "run", repair_session):
             prod = label_repair.paths.LIBRARY
 
-            def coding(view, n, reading, registry=None, saved=None):
+            def coding(view, n, reading, registry=None, saved=None, prior=None):
                 task = code_phase.node_dir(view, n.id)
                 task.mkdir(parents=True, exist_ok=True)
                 (task / "dependency_defect.json").write_text("{}")
@@ -516,7 +521,7 @@ class CandidateSessionsWatched(Base):
                     (prod / self.REL).parent.mkdir(parents=True, exist_ok=True)
                     (prod / self.REL).write_text("-- written into production\n")
 
-            def coder(txn, recs, law=None, earlier=None):
+            def coder(txn, recs, law=None, earlier=None, replanned=frozenset()):
                 self.coded.append(recs)
                 return coder_out(len(self.coded), recs) if coder_out else {}
             with mock.patch.object(session, "run", any_session), mock.patch.object(label_repair, "code_in_candidate", coder):

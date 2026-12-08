@@ -1167,7 +1167,12 @@ first launch (`results/<run>/handoff/imported.json` records that, locally).
    atoms its claimed primitives and concepts read (the contracts its reviewer judges by), the
    reading's values for the node's parameters and the most recently accepted node as the worked
    example. A concept's session gets the same contracts for what its elements map to. Writes the formulas and the scenes, runs the gate,
-   stops on `OK` or when the budget is spent. The harness re-runs the gate itself. Core is readable
+   stops on `OK` or when the budget is spent. The harness re-runs the gate itself. A repair's
+   candidate that codes again a node or a concept the run accepted Lean for (one the candidate did
+   not plan again) starts its session from that Lean instead of the skeletons: the session is shown
+   the change from the accepted record (and the repair's own Lean change the gate refused, where
+   there is one), the skeletons only as the declarations the gate compares, and changes only what
+   the record's change requires (`code.prior_block`). Core is readable
    in a session and never writable; the harness is neither. **Review**: a concept's review and its
    adjudicator (see above); a node is decided by its gate.
 4. **Integrate**: registries, whole-library build, every witness, composition DAG; reverts this
