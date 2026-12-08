@@ -58,6 +58,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import tempfile
@@ -390,15 +391,17 @@ def diff_files(text: str) -> list[str]:
 
 def apply_diff(text: str, library: Path, allowed: set[str]) -> dict[str, str]:
     """The new text of each file a unified diff writes, computed on a copy (nothing in `library`
-    changes): refused (`DiffRefused`) when it writes a file not shown to the session, creates or
-    deletes one, or does not apply to the text shown."""
+    changes): refused (`DiffRefused`) when it writes a file outside `allowed` (the files shown to the
+    session and the dependents' witnesses, `editable_files`), creates or deletes one, or does not
+    apply to the text shown."""
     files = diff_files(text)
     if not files:
         raise DiffRefused("lean.diff writes no file")
     outside = [f for f in files if f not in allowed]
     if outside or any(l.startswith("+++ /dev/null") or (l.startswith("--- /dev/null") and i + 1 < len(text.splitlines()))
                       for i, l in enumerate(text.splitlines())):
-        raise DiffRefused(f"lean.diff writes {outside or 'a new or a deleted file'}, not among the files shown")
+        raise DiffRefused(f"lean.diff writes {outside or 'a new or a deleted file'}, not among the files shown "
+                          "or the dependents' witnesses listed")
     lines = text.splitlines()
     head = {i for i, l in enumerate(lines) if l.startswith("--- ") and i + 1 < len(lines) and lines[i + 1].startswith("+++ ")}
     head |= {i + 1 for i in head}                     # a file's two header lines; a removed line `-- …` reads `--- …` too
@@ -435,6 +438,120 @@ def shown_files(view, law: str) -> list[str]:
     return [p for p in out if (paths.LIBRARY / p).exists()]
 
 
+@dataclass
+class Dependents:
+    """The records of other laws that rest on what a law-level repair may change (`dependents_of`):
+    `params`, each parameter the law's rules read (`label_check.law_parameters`) with `readers`, every
+    node of the run that reads it; `composers`, each node of another law that composes (or marks
+    `no_effect`) a node of the law or of another dependent, with the nodes it rests on; `callers`,
+    each concept the law's rules call with the records of other laws calling it (nodes, and concepts
+    outside the law's call closure), directly or through other concepts; `kinds` and `laws`, each
+    dependent's kind and (a node) its law; `witnesses`, the witness file of each dependent the run
+    owns (an inherited one is read-only), which a repair may update; `inherited`, those it may not."""
+    params: list[dict] = field(default_factory=list)
+    composers: dict[str, list[str]] = field(default_factory=dict)
+    callers: dict[str, list[str]] = field(default_factory=dict)
+    kinds: dict[str, str] = field(default_factory=dict)
+    laws: dict[str, str] = field(default_factory=dict)
+    witnesses: dict[str, str] = field(default_factory=dict)
+    inherited: list[str] = field(default_factory=list)
+
+
+def dependents_of(view, law: str, reading: Path) -> Dependents:
+    """What other laws' records rest on the law's rules, the parameters they read (`reading`, the
+    candidate's) and the concepts they call, from the run's records alone (no trace is read). Read
+    inside the candidate, so the witness files are the candidate's."""
+    from ..loop import concept_closure, concept_deps
+    nodes, concepts = view.all_nodes(), view.all_concepts()
+    own = law_nodes(view, law)
+    refs = {c: set(ConceptRecord(r).refs()) for c, r in concepts.items()}
+    called = set()
+    for r in own.values():
+        called |= concept_closure(concept_deps(Node(r)), refs)
+    called &= set(concepts)
+    out = Dependents()
+    for p in label_check.law_parameters(nodes, sorted(own), reading)["params"]:
+        readers = sorted(i for i, r in nodes.items() if p["name"] in Node(r).params())
+        out.params.append({**p, "readers": readers})
+        out.kinds.update({i: "node" for i in readers if i not in own})
+    for c in sorted(called):
+        who = sorted(i for i, r in nodes.items() if i not in own and c in concept_closure(concept_deps(Node(r)), refs))
+        who += sorted(k for k in concepts if k not in called and c in concept_closure(refs.get(k, set()), refs))
+        if who:
+            out.callers[c] = who
+            out.kinds.update({i: "node" if i in nodes else "concept" for i in who})
+    rests_on = {i: {str(d.get("rule")) for d in Node(r).dependencies() if d.get("rule")} for i, r in nodes.items() if i not in own}
+    frontier = set(own) | {i for i, k in out.kinds.items() if k == "node"}
+    seen = set(frontier)
+    while frontier:
+        reached = set()
+        for i, deps in rests_on.items():
+            hit = deps & frontier
+            if hit:
+                out.composers.setdefault(i, [])
+                out.composers[i] = sorted(set(out.composers[i]) | hit)
+                reached.add(i)
+        frontier = reached - seen
+        seen |= reached
+    out.kinds.update({i: "node" for i in out.composers})
+    out.laws = {i: Node(nodes[i]).law for i, k in out.kinds.items() if k == "node"}
+    for i, kind in sorted(out.kinds.items()):
+        mine = view.accepted_concepts if kind == "concept" else view.accepted_nodes
+        wit = candidate_phase.own_files(kind, i)[1]
+        if i not in mine:
+            out.inherited.append(i)
+        elif (paths.LIBRARY / wit).exists():
+            out.witnesses[wit] = i
+    return out
+
+
+def editable_files(view, law: str, reading: Path) -> list[str]:
+    """The files a repair's `lean.diff` may write: the files it is shown (`shown_files`) and the
+    witness files of the records of other laws that rest on them (`dependents_of`), never those
+    records' rules."""
+    shown = shown_files(view, law)
+    return shown + sorted(w for w in dependents_of(view, law, reading).witnesses if w not in shown)
+
+
+#: What the section on a law's dependents tells a repair session.
+DEPENDENTS_HEAD = ("Records of other laws rest on what this repair may change: the parameters the law's rules read, the law's "
+                   "rules themselves and the concepts they call. Every one of them is checked again in the candidate with your "
+                   "change: its gate and witnesses run again, its labels are checked again where its law has training "
+                   "recordings, and its review is re-checked where its law holds one; a change that breaks one of them is not "
+                   "kept. A dependent's witness that your change leaves stale (a scenario built for a value you change, or one "
+                   "lacking an atom that a rule or concept you change now reads) may be updated in this same repair, in "
+                   "`lean.diff`, headed by its path as listed below, so that it states the new meaning. A dependent's rule is "
+                   "not written in `lean.diff`: a change to it is a revision of its record, which the coder writes.")
+
+
+def dependents_block(dep: Dependents, law: str) -> str:
+    """The section of a repair's prompt on what other laws' records rest on the law (`dependents_of`)."""
+    def who(i: str) -> str:
+        if dep.kinds.get(i) == "concept":
+            return f"concept `{i}`"
+        return f"`{i}` ({'this law' if i not in dep.kinds else dep.laws.get(i, nodeid.law_of(i)[0])})"
+    out = ["", "## What depends on this law's rules", "", DEPENDENTS_HEAD]
+    if dep.params:
+        out += ["", "### Parameters the law's rules read, and every rule of the run that reads them", ""]
+        for p in dep.params:
+            val = (f"{p.get('value')} {p.get('unit') or ''}".strip() + f", {p.get('state')}") if p.get("state") != "absent" else "absent from the reading"
+            out.append(f"- `{p['name']}` ({val}): read by " + ", ".join(who(i) for i in p["readers"]))
+    if dep.composers:
+        out += ["", "### Rules of other laws that compose a rule above", ""]
+        out += [f"- {who(i)} composes " + ", ".join(f"`{d}`" for d in ds) for i, ds in sorted(dep.composers.items())]
+    if dep.callers:
+        out += ["", "### Records of other laws that call a concept the law's rules call", ""]
+        out += [f"- `{c}`: called by " + ", ".join(who(i) for i in ws) for c, ws in sorted(dep.callers.items())]
+    if not dep.kinds:
+        out += ["", "No record of another law reads these parameters, composes the law's rules or calls their concepts."]
+        return "\n".join(out) + "\n"
+    out += ["", "### The dependents' witnesses this repair may update", ""]
+    out += [f"- `{w}` (of {who(i)})" for w, i in sorted(dep.witnesses.items())] or ["- none"]
+    if dep.inherited:
+        out.append("- read-only, inherited by the run: " + ", ".join(f"`{i}`" for i in dep.inherited))
+    return "\n".join(out) + "\n"
+
+
 def write_records(txn, law_of: dict) -> Path:
     """Every record of the run the repair may change, one file each under the candidate's
     `records/`: the record with its law's text (a node) or its callers (a concept)."""
@@ -451,11 +568,12 @@ def write_records(txn, law_of: dict) -> Path:
     return d
 
 
-def allow(d: Path, txn) -> list[str]:
+def allow(d: Path, txn, also: list[Path] = ()) -> list[str]:
     """What a label repair session may do: read and write its own directory, and read the candidate's
-    rules, concepts and witnesses and the run's records it may change (`records/`)."""
+    rules, concepts and witnesses, the run's records it may change (`records/`) and the directories
+    `also` names (the files the previous repair's failed coders left, `coder_reads`)."""
     lib = txn.library
-    reads = [lib / "TrafficSpec" / "Rules", lib / "TrafficSpec" / "Concepts", lib / "TrafficSpecWitness", txn.area / "records"]
+    reads = [lib / "TrafficSpec" / "Rules", lib / "TrafficSpec" / "Concepts", lib / "TrafficSpecWitness", txn.area / "records", *also]
     return [f"{t}({session._abs(d)}/**)" for t in ("Read",) + session.WRITE_TOOLS] + [f"Read({session._abs(p)}/**)" for p in reads]
 
 
@@ -471,10 +589,12 @@ INPUTS = ("law", "node", "verdict", "final_files")
 
 def input_digest(run, parts: dict, st: dict, findings: str = "") -> str:
     """What a repair session was asked on: the law's own parts of its prompt, its label evidence (none
-    on the review line) and the review findings it was shown (`findings`). The reports on a concept are
-    left out: a report judged again is the same repair's, not a new input."""
+    on the review line), the review findings it was shown (`findings`) and, where records of other laws
+    rest on the law, their section (`dependents_block`). The reports on a concept are left out: a report
+    judged again is the same repair's, not a new input."""
     label = (run.dir / st["evidence"]).read_text(encoding="utf-8") if st.get("evidence") else ""
-    return candidate_phase._sha([parts[k] for k in INPUTS] + [label] + ([findings] if findings else []))
+    return candidate_phase._sha([parts[k] for k in INPUTS] + [label] + ([findings] if findings else [])
+                                + ([parts["dependents"]] if parts.get("dependents") else []))
 
 
 def previous_block(st: dict) -> str:
@@ -488,7 +608,11 @@ def previous_block(st: dict) -> str:
            f"nothing: {last.get('outcome')}."]
     if last.get("failed"):
         out.append("What its candidate did not pass (the diagnostics of that rolled-back candidate, not rulings on the accepted library):")
-        out += [f"- {r['check']} `{r['subject']}`: {r['status']}" + "".join(f"; {x}" for x in r.get("details", [])) for r in last["failed"]]
+        out += [f"- the coder of `{r['subject']}`: its own gate verdict {r['status']}" + "".join(f"; {x}" for x in r.get("details", []))
+                + f"; its diagnosis: {r.get('diagnosis', '')} (its files were put back as they were before it started, so the "
+                "candidate's gate judged the revised record against that earlier Lean; its note is under The coder's note)"
+                if r.get("check") == "coder" else
+                f"- {r['check']} `{r['subject']}`: {r['status']}" + "".join(f"; {x}" for x in r.get("details", [])) for r in last["failed"]]
     cov = last.get("coverage")
     if cov:
         out.append("Old finding targets its candidate's review could not confirm as still assessed, by the harness's "
@@ -509,9 +633,13 @@ def prompt_parts(run, txn, law: corpus.Law, defs: list[dict], onto, repairs: int
     st = run.label_states[law.id]
     reports = reports_block(st.get("reports", []))
     label = ((run.dir / st["evidence"]).read_text(encoding="utf-8") + reports + source_block(run, st)) if line != "review" else reports
+    with txn.inside():
+        dep = dependents_of(txn.view, law.id, txn.reading.path)
+    deps = dependents_block(dep, law.id)
     return {**law_parts(run, txn, law, defs, onto),
             "verdict": law_state(run, law.id, repairs, line, row),
-            "evidence": label + findings + matching_block(run, st)}
+            "evidence": label + findings + matching_block(run, st) + deps,
+            "dependents": deps if dep.kinds else ""}
 
 
 def law_state(run, law: str, repairs: int, line: str = "label", row: dict | None = None) -> str:
@@ -581,7 +709,7 @@ def law_parts(run, txn, law: corpus.Law, defs: list[dict], onto) -> dict[str, st
             f"`{i}`:\n```json\n{json.dumps({k: v for k, v in r.items() if k not in FIXED_NODE_KEYS or k == 'node_id'}, ensure_ascii=False, indent=1)}\n```"
             for i, r in sorted(nodes.items())) + "\n",
         "coder_narrowings": "## What the coder narrowed\n\n(each record carries its narrowings)\n",
-        "task_result": "(no coding session ran for this repair)",
+        "task_result": coder_notes(run, run.label_states.get(law.id) or {}),
         "final_files": "\n".join(files) or "(no file)", "ontology": onto.text, "formula_language": surface.formula_language(),
         "concept_language": surface.concept_language(), "concepts": surface.concepts_table(view.all_concepts(), surface.current_callers(view)),
         "parameters": "## Parameters\n\n" + parameter_catalogue(reading) + acquisition.standard_note(getattr(run.opts, "acquisition_profile", None))
@@ -591,7 +719,8 @@ def law_parts(run, txn, law: corpus.Law, defs: list[dict], onto) -> dict[str, st
 
 def where_to_write(d: Path, txn, review_findings: bool = False) -> str:
     return (f"\n\n## Where to write\n\nWorking directory: `{d.resolve()}`. Write there, with the Write tool, what the Output asks "
-            "during a law-level label repair: `record.jsonl`, `lean.diff` (its paths as the files are headed above), `change_request.json`, "
+            "during a law-level label repair: `record.jsonl`, `lean.diff` (its paths as the files are headed above, or as a dependent's "
+            "witness is listed under What depends on this law's rules), `change_request.json`, "
             "and `dependency_defect.json` with a `concept` withdrawal"
             + ("; and, during a repair shown review findings, `review_dispute.json`, written alone" if review_findings else "")
             + ". You may read, and not write, the candidate's rules, concepts "
@@ -686,7 +815,7 @@ def run_session(run, txn, law: corpus.Law, defs: list[dict], onto, repairs: int,
     for attempt in attempts:
         if not session.finished(d, "session" + attempt):
             session.run(ask, cwd=d, out_dir=d, opts=run.opts, max_turns=run.opts.plan_turns, effort=run.opts.plan_effort, role="repair",
-                        label="session" + attempt, allow=allow(d, txn), deny=session.deny_rules("plan", run.opts.run_id),
+                        label="session" + attempt, allow=allow(d, txn, coder_reads(run, st)), deny=session.deny_rules("plan", run.opts.run_id),
                         tools=session.REPAIR_TOOLS, env=session.harness_env(),
                         relaunch=lambda: [(d / n).unlink(missing_ok=True) for n in OUTPUT_FILES])
         out = read_output(d, txn.view.all_nodes(), onto, set(txn.view.all_concepts()),
@@ -715,7 +844,7 @@ def changes_of(txn, out: Output, law: str) -> tuple[list, list[tuple[str, str]],
     new_text: dict[str, str] = {}
     if out.diff.strip():
         with txn.inside():
-            allowed = set(shown_files(view, law))
+            allowed = set(editable_files(view, law, txn.reading.path))
             new_text = apply_diff(out.diff, txn.library, allowed)
     owner_of = {p: (k, i) for i, (k, _r) in {**current, **revised}.items() for p in candidate_phase.own_files(k, i)}
     touched: dict[str, dict[str, str]] = {}
@@ -784,7 +913,8 @@ def code_in_candidate(txn, records: list[tuple[str, str]], law: str | None = Non
     is coded in a candidate it may have changed outside its files (`_code` then refuses the candidate).
     `earlier`: the candidate where the same repair coded before (`take_up`). The doubts a node's coder
     left on a passing gate are recorded in the run's record (`code.coder_doubts`), their lines kept as `doubts`.
-    Returns id → {verdict, report, line, doubts}."""
+    Returns id → {verdict, details, task, report, line, doubts}: the coder's own gate verdict and its
+    details, and its task directory."""
     from . import code as code_phase
     from ..loop import concept_deps, reached_concepts, report_of
     view, out = txn.view, {}
@@ -816,10 +946,86 @@ def code_in_candidate(txn, records: list[tuple[str, str]], law: str | None = Non
                 keep_sources(txn, kind, ident, task)
             doubts = code_phase.coder_doubts(txn.run, rec, task) if kind == "node" and v.verdict == "OK" else []
             rep = report_of(view, task, reached_concepts(view, deps))
-            out[ident] = {"verdict": v.verdict, "report": rep.status, "line": rep.line, "concept": rep.concept, "doubts": doubts}
+            out[ident] = {"verdict": v.verdict, "details": [str(x) for x in v.details[:8]], "task": str(task), "report": rep.status,
+                          "line": rep.line, "concept": rep.concept, "doubts": doubts}
             if rep.status != "none":
                 record_report(txn, law, rep, task)
     return out
+
+
+#: A coding task's result note, and the directory where its files are kept as it left them when its
+#: gate refused them (`code._restore`); how much of the note's opening a failure line quotes.
+NOTE, FINAL, DIAGNOSIS_SHOWN = "task_result.md", "final", 400
+
+
+def diagnosis(task: Path) -> str:
+    """A coder's own account of why it stopped, as a failure line quotes it: the first paragraph of
+    its result note that is not a heading, whitespace collapsed, at most `DIAGNOSIS_SHOWN` characters."""
+    try:
+        text = (task / NOTE).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return "(the coding session left no result note)"
+    for para in re.split(r"\n\s*\n", text):
+        flat = " ".join(" ".join(l for l in para.splitlines() if not l.lstrip().startswith("#")).split())
+        if flat:
+            return flat[:DIAGNOSIS_SHOWN] + ("…" if len(flat) > DIAGNOSIS_SHOWN else "")
+    return "(the coding session's result note is empty)"
+
+
+def coder_failures(run, reports: dict[str, dict]) -> list[dict]:
+    """The coding sessions of a candidate whose own gate refused what they wrote (`code_in_candidate`'s
+    reports with a verdict other than `OK`; a session that did not run or went out of scope stopped the
+    candidate before), each a row of what the candidate did not pass, of check `coder`: the coder's
+    verdict and details, its `diagnosis`, and where its task directory (relative to the run) and the
+    files it left there under `final/` are kept."""
+    out = []
+    for ident, x in sorted(reports.items()):
+        if x.get("verdict") in (None, "OK"):
+            continue
+        task = Path(x["task"]) if x.get("task") else None
+        try:
+            where = str(task.relative_to(run.dir)) if task is not None else None
+        except ValueError:
+            where = paths.stored(task)
+        final = task / FINAL if task is not None else None
+        out.append({"check": "coder", "subject": ident, "status": x["verdict"], "details": [str(d)[:400] for d in (x.get("details") or [])[:3]],
+                    "diagnosis": diagnosis(task) if task is not None else "(no task directory recorded)", "task": where,
+                    "final": sorted(f.relative_to(final).as_posix() for f in final.rglob("*") if f.is_file()) if final is not None and final.is_dir() else []})
+    return out
+
+
+def _previous_coders(st: dict) -> list[dict]:
+    """The coder rows (`coder_failures`) of the law's previous repair that published nothing."""
+    return [r for r in (st.get("last_repair") or {}).get("failed", []) if isinstance(r, dict) and r.get("check") == "coder" and r.get("task")]
+
+
+def coder_reads(run, st: dict) -> list[Path]:
+    """The directories of the files the previous repair's failed coders left (`final/`), which the
+    law's next repair session may read."""
+    return [run.dir / r["task"] / FINAL for r in _previous_coders(st) if (run.dir / r["task"] / FINAL).is_dir()]
+
+
+def coder_notes(run, st: dict) -> str:
+    """The `task_result` part of a law-level repair's prompt: for each coder of the law's previous
+    repair whose own gate refused what it wrote, its verdict and details, the files it left (readable
+    by path) and its whole result note; else that no coding session ran for this repair."""
+    rows = _previous_coders(st)
+    if not rows:
+        return "(no coding session ran for this repair)"
+    out = ["The coding sessions of the previous repair's candidate whose own gate refused what they wrote. When each stopped, "
+           "its record's files were put back as they were before it started, so that candidate's gate judged the revised "
+           "record against that earlier Lean; what each coder found is this:"]
+    for r in rows:
+        task = run.dir / r["task"]
+        out += ["", f"### `{r['subject']}`: {r['status']}", ""] + [f"- {d}" for d in r.get("details", [])]
+        if r.get("final"):
+            out.append("- the files it left, which you may read: " + ", ".join(f"`{(task / FINAL / f).resolve()}`" for f in r["final"]))
+        try:
+            note = (task / NOTE).read_text(encoding="utf-8").strip()
+        except (OSError, UnicodeDecodeError):
+            note = "(the coding session left no result note)"
+        out += ["", "Its note:", "", note]
+    return "\n".join(out)
 
 
 #: The files a coding task's passing gate judged, kept in its task directory (`keep_sources`).
@@ -1714,27 +1920,43 @@ def _publish(run, ledger, training, law, line: str, box: dict, checks_for, out: 
         return _commit(run, ledger, txn, law, box["checks"].plans, out, notes, to_user, shared, prog, line, par, reopened)
 
 
-def _judge(run, txn, law: str, results: list, keeps, notes: list, to_user: list[str]) -> str | None:
+def failure_line(row: dict) -> str:
+    """One thing a candidate did not pass, as the operator and the law's state are told it: a check's
+    result, or a coder's own verdict with its diagnosis (`coder_failures`)."""
+    first = (row.get("details") or [""])[0]
+    if row.get("check") == "coder":
+        return f"coder {row['subject']}: {row['status']} ({first}); its diagnosis: {row.get('diagnosis', '')}"
+    return f"{row['check']} {row['subject']}: {row['status']} ({first})"
+
+
+def _judge(run, txn, law: str, results: list, keeps, notes: list, to_user: list[str], coders: list[dict] = ()) -> str | None:
     """`rolled_back` (the candidate rolled back, what it did not pass kept for the law's next repair)
     unless every check passed and, on the joint and review lines, the keep rule (`keeps`) keeps it;
-    None when it is kept."""
+    None when it is kept. A coder whose own gate refused what it wrote (`coders`, `coder_failures`)
+    had its record's files put back as they were before it started (`code._restore`), so the
+    candidate's gate on that record judged the revised record against that earlier Lean: the coder's
+    verdict and diagnosis are reported in that result's place, first."""
     st = run.label_states[law]
+    restored = {c["subject"] for c in coders}
     if not all(r.status == "pass" for r in results):
-        bad = [f"{r.check} {r.subject}: {r.status} ({(r.details or [''])[0]})" for r in results if r.status != "pass"]
+        rows = list(coders) + [{"check": r.check, "subject": r.subject, "status": r.status, "details": [str(x)[:400] for x in r.details[:3]]}
+                               for r in results if r.status != "pass" and not (r.check == "gate" and r.subject in restored)]
+        bad = [failure_line(x) for x in rows]
         txn.rollback("; ".join(bad[:4]))
         with RUN_STATE:
             st["last_outcome"] = "rolled back: " + "; ".join(bad[:3])
-            st["last_failed"] = [{"check": r.check, "subject": r.subject, "status": r.status, "details": [str(x)[:400] for x in r.details[:3]]}
-                                 for r in results if r.status != "pass"][:12]
+            st["last_failed"] = rows[:12]
         to_user.append(f"`{law}`: label repair rolled back ({'; '.join(bad[:2])}); the law awaits its next repair")
         return "rolled_back"
+    if coders:                                       # the earlier Lean passed with the revised record: what the coder found is said
+        notes += [f"{failure_line(c)}; the Lean put back for its record passed the gate" for c in coders]
     if keeps is not None:                            # joint and review lines: kept only when one side improved
         ok, why = keeps(txn)
         if not ok:
             txn.rollback(why[:400])
             with RUN_STATE:
                 st["last_outcome"] = f"rolled back: {why[:300]}"
-                st["last_failed"] = [{"check": "repair_progress", "subject": law, "status": "fail", "details": [why[:400]]}]
+                st["last_failed"] = list(coders) + [{"check": "repair_progress", "subject": law, "status": "fail", "details": [why[:400]]}]
             to_user.append(f"`{law}`: repair rolled back ({why[:240]}); the law awaits its next repair")
             return "rolled_back"
         notes.append(f"kept: {why[:300]}")
@@ -1862,17 +2084,17 @@ def _repair(run, ledger, txn, law, defs, onto, repairs, plans, out: Output, gaps
         if any(terminal.values()):                    # a composition it kept, made unusable by another commit since its answer
             raise Stale("; ".join(f"`{i}` → " + ", ".join(f"`{d}` ({c})" for d, c in ds.items()) for i, ds in terminal.items() if ds))
         raise Waiting(unusable)
-    _code(txn, coder, law.id, to_user, save=save, replanned=replanned)
+    coded = dict(_code(txn, coder, law.id, to_user, save=save, replanned=replanned) or {})
     results = txn.verify()
     failed = [r.subject for r in results if r.check == "gate" and r.status == "fail" and r.subject in txn.changed
               and (txn.changed[r.subject], r.subject) not in coder]
     if failed:                                       # Lean the repair wrote that the gate refused: the coder's, in the same candidate
-        _code(txn, [(txn.changed[i], i) for i in failed], law.id, to_user, save=save)
+        coded.update(_code(txn, [(txn.changed[i], i) for i in failed], law.id, to_user, save=save) or {})
         notes.append(f"coded in the candidate after the gate refused the repair's Lean: {failed}")
         results = txn.verify()
     if any(r.status == "unavailable" for r in results):
         raise Unavailable("; ".join(f"{r.check} {r.subject}: {(r.details or [''])[0]}" for r in results if r.status == "unavailable")[:400])
-    return _judge(run, txn, law.id, results, keeps, notes, to_user) or "kept"
+    return _judge(run, txn, law.id, results, keeps, notes, to_user, coders=coder_failures(run, coded)) or "kept"
 
 
 def _commit(run, ledger, txn, law, plans: dict, out: Output, notes: list, to_user: list[str], shared: list[str], prog: dict | None,
@@ -1940,16 +2162,18 @@ def _commit(run, ledger, txn, law, plans: dict, out: Output, notes: list, to_use
 
 
 def _code(txn, records: list[tuple[str, str]], law: str, to_user: list[str] | None = None, save=None,
-          replanned: frozenset[str] = frozenset()) -> None:
+          replanned: frozenset[str] = frozenset()) -> dict[str, dict]:
     """The coder for these records in the candidate (`replanned`: those the candidate planned again,
     coded from the skeletons), taking up what the same repair coded in an
     earlier candidate (`take_up`); a coder that did not run, or whose report on a concept no one
     decided, is no failed repair. A coding session that ended `SCOPE_VIOLATION` stops the candidate
-    (`OutOfScope`): it is rolled back, never committed, and nothing of it is published."""
+    (`OutOfScope`): it is rolled back, never committed, and nothing of it is published. Returns each
+    coder's report (`code_in_candidate`), so a coder whose own gate refused what it wrote is the
+    candidate's reported cause (`coder_failures`)."""
     from . import code as code_phase
     from ..checks import gate as gate_mod
     if not records:
-        return
+        return {}
     act = txn.run.label_states[law].get("active") or {}
     earlier = txn.run.dir / act["candidate"] if act.get("candidate") and txn.run.dir / act["candidate"] != txn.area else None
     with RUN_STATE:
@@ -1974,6 +2198,7 @@ def _code(txn, records: list[tuple[str, str]], law: str, to_user: list[str] | No
     upheld = [x for x in reports.values() if x.get("report") == "upheld"]
     if upheld:                                       # a coder showed a concept it calls wrong: the callers wait for its repair
         raise ValueError(f"a coder's dependency-defect report was upheld: {upheld[0].get('line', '')[:200]}")
+    return reports
 
 
 def file_requests(run, law: str, requests: list[dict], to_user: list[str], iteration: int | None = None) -> None:
