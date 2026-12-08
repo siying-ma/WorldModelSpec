@@ -80,6 +80,8 @@ CANDIDATE_ENV = "TRAFFIC_SPEC_CANDIDATE"
 UNJUDGED = (gate.INFRA, gate.GATE_TIMEOUT, "BUDGET_EXHAUSTED")
 #: The run's state a transaction holds in its view, commits into the snapshot and leaves in the run's memory.
 OWNED = ("accepted_nodes", "accepted_concepts", "fenced", "fence_history", "rechecked")
+#: A concept record's fields an accepting review's notes replace (`Candidate.stamp`).
+REVIEW_FIELDS = ("review_notes", "approximations")
 #: The versions a label check binds besides the candidate's own (the label check's data and contract).
 LABEL_VERSIONS = ("data", "label_contract", "scoring", "limits")
 
@@ -475,8 +477,10 @@ def concept_review(txn: "Candidate", aff: Affected) -> list[CheckResult]:
     for cid, kind in aff.changed.items():
         if kind != "concept" or cid in aff.removed:
             continue
-        rec = ConceptRecord(view.accepted_concepts[cid])
-        extras = {**view.accepted_concepts[cid], **txn.extras.get(cid, {})}
+        raw, before = view.accepted_concepts[cid], txn.unreviewed.get(cid)
+        # judged as it stood before its own notes reached it, so a review verified again is taken back
+        rec = ConceptRecord(raw if before is None else {**{k: v for k, v in raw.items() if k not in REVIEW_FIELDS}, **before})
+        extras = {**rec.raw, **txn.extras.get(cid, {})}
         try:
             o = review_phase.review_concept(view, rec, extras, txn.area / "review" / cid.replace(".", "_"))
         except session.SessionUnavailable as e:
@@ -589,6 +593,7 @@ class Candidate:
         self.results: list[CheckResult] = []
         self.gated: dict[str, str] = {}            # id → kind of every record whose gate passed in the last `verify`
         self.extras: dict[str, dict] = {}          # what a passing gate returned, for each changed record
+        self.unreviewed: dict[str, dict] = {}      # id → the review fields its notes replaced (`stamp`): what its review judges
         self.bound: dict = {k: None for k in LABEL_VERSIONS}
         self.label_checks: dict = {}               # law → the label check a hook made on the candidate, for the caller to publish
         self.ledger = None                         # the transaction's own copy of the law ledger, bound to its view
@@ -891,6 +896,7 @@ class Candidate:
                     self._plan(ch, old, plans)
                 self.write_set |= {gate.lib_rel(r) for r in files}
                 self.changed[ch.ident] = ch.kind
+                self.unreviewed.pop(ch.ident, None)
             if params or declarations:
                 for target in (view.reading_file, view.opts.reading):
                     Reading.add_proposals(target, list(params or []), origin or f"{view.opts.run_id}/candidate-{self.id}", self.tunes)
@@ -1158,6 +1164,8 @@ class Candidate:
             if all(r.status == "pass" for r in results):
                 for hook in self.hooks:                       # in order; a hook that did not pass ends the checks
                     results += hook(self, aff)
+                    # what it found (a concept review's notes) onto the records, before a later hook keys on them
+                    c0, v0 = self._stamped(c0, v0, during="checked")
                     if any(r.status != "pass" for r in results):
                         break
         c1 = self._content()
@@ -1173,12 +1181,12 @@ class Candidate:
                 f.write(json.dumps(asdict(r), ensure_ascii=False, default=str) + "\n")
         return results
 
-    def _stamped(self, c0: dict, v0: dict, only: dict[str, dict] | None = None) -> tuple[dict, dict]:
-        """`stamp` (`only`), once the gates are found to have changed nothing since `v0` (`c0`'s
-        versions); the candidate's content and versions after it."""
+    def _stamped(self, c0: dict, v0: dict, only: dict[str, dict] | None = None, during: str = "gated") -> tuple[dict, dict]:
+        """`stamp` (`only`), once the checks (`during`: gated or checked) are found to have changed
+        nothing since `v0` (`c0`'s versions); the candidate's content and versions after it."""
         if self._versions_of(self._content()) != v0:
             moved = self._changed_parts(c0, self._content())
-            raise RuntimeError(f"candidate {self.id} changed while it was gated: " + (", ".join(moved[:12]) or "unnamed part"))
+            raise RuntimeError(f"candidate {self.id} changed while it was {during}: " + (", ".join(moved[:12]) or "unnamed part"))
         self.stamp(only)
         c = self._content()
         return c, self._versions_of(c)
@@ -1202,6 +1210,7 @@ class Candidate:
                             "canonical_body": ex.get("canonical_body"), "body_json": ex.get("body_json")})
                 if only is None:
                     if ex.get("review_notes"):                    # what its review said, with its provenance; it replaces
+                        self.unreviewed.setdefault(ident, {k: rec[k] for k in REVIEW_FIELDS if k in rec})
                         rec["review_notes"] = ex["review_notes"]  # the notes of an earlier review, in either form
                         rec.pop("approximations", None)
                     rec["accepted_in"] = f"{run.opts.run_id}/iter-{run.iteration:03d}/candidate-{self.id}"
