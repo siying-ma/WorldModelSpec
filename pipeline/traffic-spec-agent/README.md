@@ -540,6 +540,10 @@ at start are kept in the snapshot until `TO_USER.md` receives them.
   `dependency`).
 - **A kept node that is fenced or calls a fenced record** (one whose law the subset does not list)
   stops the run before any spend, with the exact `scripts/subset_laws` command that adds its law.
+  A split run does not stop for one fenced for a cause of its own: in a generation launch a copied
+  law joins the subset, uncharged, and a law the run plans goes back to its planner with the
+  rejection, one attempt counted (it closes as failed once its attempts are spent); in a review or
+  labels launch, which plans nothing, the law is held on `decision:<law>`.
 - **A successor of a fenced version** keeps its contract and needs no counterexample: the fence
   stands for it. The gate's duplicate check leaves fenced versions out.
 - **A pending candidate that uses a fenced record** is not coded, or is held at integration. Its law

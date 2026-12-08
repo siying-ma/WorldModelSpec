@@ -61,6 +61,16 @@ def plain : Rule := rule "t/plain" slow
 def outer2 : Rule := rule "t/outer2" (.since (.not (.rule "t/plain" [("v", "v")])) slow)
 #guard !flagged [plain, outer2] outer2
 
+-- through a rule-set operator: only where a rule it ranges over, or one their verdicts read, reads it
+def device (id : String) (obl : Formula) : Rule := { rule id obl with purposes := [.deviceInstruction] }
+def setSearch : Rule := rule "t/set" (.since (.not (.lawful (.purpose .deviceInstruction) "v")) slow)
+#guard !flagged [plain, inner, device "t/d1" slow, setSearch] setSearch
+#guard flagged [plain, device "t/d2" unmoved, setSearch] setSearch
+#guard flagged [plain, inner, device "t/d3" (.rule "t/inner" [("v", "v")]), setSearch] setSearch
+def everySearch : Rule := rule "t/every" (.since (.not (.lawful .every "v")) slow)
+#guard flagged [plain, inner, everySearch] everySearch
+#guard !flagged [plain, everySearch] everySearch
+
 -- concepts are held to it on their own bodies
 def searchConcept : Concept :=
   { id := "drv.motion.since_moved", contract := "c", args := [("x", .track)], params := []
