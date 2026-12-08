@@ -27,7 +27,7 @@ from harness.checks import gate
 from harness.model import nodeid
 from harness.model.blueprint import Node
 from harness.model.reading import Reading
-from harness.phases import integrate
+from harness.phases import integrate, plan as plan_phase
 from harness.store import paths
 from harness.store.ledger import ConceptLedger, Entry, NodeLedger
 from harness.store.state import UNJUDGED, commit_state
@@ -92,6 +92,60 @@ class LibraryChange(unittest.TestCase):
             self.assertIn("accepted node(s) this run keeps are fenced", st["status"][1])
             self.assertNotIn("TST_53", st["accepted_nodes"])
 
+    def split_rejected(self, plan_attempts: int, once: bool = True):
+        """The same rejection in a split run's generation stage: today's gates reject the reader at the
+        recheck of iteration 1 (once, or every time)."""
+        class Once(dict):
+            def get(self, k, default=None):
+                return self.pop(k, default)
+        w = library_change_world()
+        w.admission = (Once if once else dict)({"TST_50": "CHECK_FAIL"})
+        w.feedback = {}                                    # iteration -> the feedback its plan session is shown
+        with Fixture(w, staged=True, label_repair=True) as f:
+            scripted = plan_phase.run_plan
+
+            def run_plan(run, *a, **k):
+                w.feedback[run.iteration] = run.read_notes()
+                return scripted(run, *a, **k)
+            with mock.patch.object(plan_phase, "run_plan", run_plan):
+                statuses = f.drive(launches=1, label_deferred=True, max_iterations=5, plan_attempts=plan_attempts)
+            return w, f.state(), statuses
+
+    def test_split_generation_returns_a_rejected_own_node_to_its_planner_charged(self):
+        w, st, statuses = self.split_rejected(plan_attempts=2)
+        e = {x["law"]: x for x in st["ledger"]}[R]
+        self.assertEqual(statuses, ["awaiting_review"], st["status"])
+        self.assertFalse(any(str(g).startswith("decision:") for g in e["gaps"]), e)       # never held for the operator
+        self.assertEqual((e["state"], e["attempts"]), ("planned", 1))                     # one attempt counted
+        self.assertIn(("plan", R, 2), w.calls)                                           # planned again in the same launch
+        self.assertIn(("code", "TST_50", 2), w.calls)                                    # and coded again under its id
+        self.assertIn("TST_50", st["accepted_nodes"])
+        self.assertNotIn("TST_50", st["fenced"] or {})
+        self.assertIn("TST_53", st["accepted_nodes"])
+        self.assertIn(f"`{R}` (attempt 1): rejected by the admission recheck — `TST_50` fenced (gate: CHECK_FAIL: scripted CHECK_FAIL); "
+                      "one attempt counted", w.feedback[2])                              # the planner is shown the rejection
+
+    def test_split_generation_closes_a_law_whose_attempts_are_spent(self):
+        w, st, statuses = self.split_rejected(plan_attempts=1, once=False)
+        e = {x["law"]: x for x in st["ledger"]}[R]
+        self.assertEqual((e["state"], e["attempts"], e["gaps"]), ("failed", 1, []))
+        self.assertIn("attempt budget (1) spent", e["reasons"][0])
+        self.assertIn("rejected by the admission recheck", e["reasons"][1])
+        self.assertEqual(st["fenced"]["TST_50"]["reason"], "gate")                        # a failed law keeps its node fenced
+        self.assertIn("TST_50", st["accepted_nodes"])
+        self.assertFalse(any(k == "plan" and R in i.split(",") and it > 1 for (k, i, it) in w.calls))
+
+    def test_a_review_or_labels_launch_still_holds_the_law_for_the_operator(self):
+        """A review or labels launch plans nothing: the rejected law is held on its own token, uncharged."""
+        from harness.store.ledger import Ledger
+        ledger = Ledger(Path("/nonexistent/ledger.jsonl"), [R], 2)
+        ledger.mark_planned(R, ["TST_50"], 1)
+        run = NS(fenced={"TST_50": {"reason": "gate", "evidence": "CHECK_FAIL: scripted"}}, opts=NS(run_id="r"),
+                 all_nodes=lambda: {"TST_50": reader("TST_50", R)}, all_concepts=lambda: {})
+        out = loop.split_fence_routes(run, ledger, ["TST_50"], generation=False)
+        e = ledger.entries[R]
+        self.assertEqual((e.state, e.attempts, e.gaps), ("blocked", 0, [f"decision:{R}"]))
+        self.assertIn("held for you", out[0])
 
     def test_what_the_library_leaves_undecided_is_reported_and_fences_nothing(self):
         finding = {"witness": "forbid", "expected": "violated", "sets": ["#lawful:every"], "cause": "unobserved",

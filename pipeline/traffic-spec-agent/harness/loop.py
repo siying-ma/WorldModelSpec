@@ -329,10 +329,11 @@ def admission_preflight(run: Run, opts: Options, reading, base: dict, context_ba
     nodes' laws; when a check could not be made (a gate or program that did not run, a law in no
     corpus); a fenced concept alone stops nothing, since its successor comes through the planner of
     the laws that need it. A split run (`label_deferred`, `review_stage`, `label_stage`, or a handoff manifest) has no
-    supported way to replace a kept node under its id, and is not stopped for one: with `ledger`,
-    each law whose kept node a gate or context check rejected is held on `decision:<law>`, each law
-    whose kept node is fenced through it on that root's token (`split_fence_routes`), uncharged, an
-    accepted one losing its acceptance first; the other laws go on."""
+    supported way to replace a kept node under its id in its review and labels stages, and is not
+    stopped for one: with `ledger`, each law whose kept node a gate or context check rejected goes back
+    to its planner in a generation launch, or else is held on `decision:<law>`, and each law whose kept
+    node is fenced through it waits on that root (`split_fence_routes`), an accepted one losing its
+    acceptance first; the other laws go on."""
     refresh_inactive(run)
     unjudged: list[str] = []
     lifted: list[str] = []
@@ -383,14 +384,16 @@ def awaits_returned(run: Run, ident: str) -> bool:
 
 def split_fence_routes(run: Run, ledger: Ledger, kept: list[str], generation: bool = False) -> list[str]:
     """In a split run, each law with a kept node a check rejected on its own (its gate, its context, or
-    another reason of its own, never only for composing a fenced node) is handed to the operator on
-    `decision:<law>`, uncharged, an accepted one losing its acceptance first (`revoke_law`). In a
-    generation launch (`generation`), a law a subset run copied from its source (`inherited`) with such
-    a node joins the subset instead (`join_subset`), and so does one whose node is fenced only through a
-    concept fenced for a cause of its own (its planner writes that concept's successor). The other laws
-    whose nodes are fenced only through a fenced record are routed after, from their codes, which name it
-    (`revalidate_acceptance`). Returns the operator's notices."""
-    nodes, out, joins = run.all_nodes(), [], {}
+    another reason of its own, never only for composing a fenced node) is routed by the stage. In a
+    generation launch (`generation`) its planner answers it: a law a subset run copied from its source
+    (`inherited`) joins the subset (`join_subset`), uncharged, and so does one whose node is fenced only
+    through a concept fenced for a cause of its own (its planner writes that concept's successor); a law
+    this run plans goes back to its planner with the rejection, one attempt counted (`return_rejected`).
+    In a review or labels launch, which plans nothing, the law is handed to the operator on
+    `decision:<law>`, uncharged, an accepted one losing its acceptance first (`revoke_law`). The other
+    laws whose nodes are fenced only through a fenced record are routed after, from their codes, which
+    name it (`revalidate_acceptance`). Returns the operator's notices."""
+    nodes, out, joins, own = run.all_nodes(), [], {}, {}
     for i in kept:
         f = run.fenced[i]
         law = Node(nodes[i]).law
@@ -405,6 +408,9 @@ def split_fence_routes(run: Run, ledger: Ledger, kept: list[str], generation: bo
             continue
         if law not in ledger.entries or ledger.entries[law].state in ("blocked", "failed"):
             continue
+        if generation:
+            own.setdefault(law, []).append(i)
+            continue
         why = (f"`{i}` is fenced ({f.get('reason')}: {str(f.get('evidence', ''))[:240]}); a split run has no supported recovery "
                "of a kept node under its id: decide it, wait for a recovery path, or start a new run id; no attempt counted")
         if ledger.entries[law].state == "accepted":
@@ -413,6 +419,8 @@ def split_fence_routes(run: Run, ledger: Ledger, kept: list[str], generation: bo
         out.append(f"`{law}` held for you: {why} (python -m harness reopen {run.opts.run_id} --laws {law})")
     for law, ids in sorted(joins.items()):
         out += join_subset(run, ledger, law, ids)
+    for law, ids in sorted(own.items()):
+        out += return_rejected(run, ledger, law, ids)
     return out
 
 
@@ -426,24 +434,14 @@ def fence_root(run: Run, ident: str) -> str:
     return ident
 
 
-def join_subset(run: Run, ledger: Ledger, law: str, ids: list[str]) -> list[str]:
-    """A law the subset run copied, with nodes `ids` fenced for a cause of their own record (they fail
-    today's gates, their context or their obligations), joins the subset in a generation stage: it is
-    returned to its planner, uncharged, an accepted one losing its acceptance first, and leaves its copy
-    (`Ledger` moves `inherited` to `inherited_history`); each of those nodes is withdrawn from the
-    published view as a candidate withdraws one (its record, its two files, its place in the callers of
-    the concepts it calls), its law's plan still listing it, so it is planned and coded again under its
-    id, and its fence goes to the fence history: the version coded again is judged by its own gate and
-    the admission rechecks after it, never by the fence of the version withdrawn, whose record it may
-    repeat. A record composing one of them is fenced for it and waits (`awaits_returned`). The source's
-    record and files are never touched. Returns the operator's notices."""
+def withdraw_for_replan(run: Run, ids: list[str], why: str) -> None:
+    """Nodes `ids`, fenced for a cause of their own record, leave the published view as a candidate
+    withdraws one (their record, their two files, their place in the callers of the concepts they
+    call), their law's plan still listing them, so they are planned and coded again under their ids;
+    each fence goes to the fence history: the version coded again is judged by its own gate and the
+    admission rechecks after it, never by the fence of the version withdrawn, whose record it may
+    repeat. A record composing one of them is fenced for it and waits (`awaits_returned`)."""
     from .phases.candidate import own_files, update_callers
-    src = (ledger.entries[law].inherited or {}).get("from")
-    why = ("fails today's gates: joins the subset — " + "; ".join(
-        f"`{i}` fenced ({run.fenced[i].get('reason')}: {str(run.fenced[i].get('evidence', ''))[:200]})" for i in ids) + "; no attempt counted")
-    if ledger.entries[law].state == "accepted":
-        revoke_law(run, ledger, law, why, [[i, i, FENCED] for i in ids])
-    ledger.return_uncharged(law, [why])
     for nid in ids:
         old = run.accepted_nodes.pop(nid, None)
         if old is None:
@@ -451,9 +449,46 @@ def join_subset(run: Run, ledger: Ledger, law: str, ids: list[str]) -> list[str]
         for rel in own_files("node", nid):
             (paths.LIBRARY / rel).unlink(missing_ok=True)
         update_callers(run.accepted_concepts, nid, old, None)
-        integrate_phase.lift_fence(run, nid, f"withdrawn in iteration {run.iteration}: its law joins the subset and plans it again")
+        integrate_phase.lift_fence(run, nid, f"withdrawn in iteration {run.iteration}: {why}")
     refresh_inactive(run)
+
+
+def join_subset(run: Run, ledger: Ledger, law: str, ids: list[str]) -> list[str]:
+    """A law the subset run copied, with nodes `ids` fenced for a cause of their own record (they fail
+    today's gates, their context or their obligations), joins the subset in a generation stage: it is
+    returned to its planner, uncharged, an accepted one losing its acceptance first, and leaves its copy
+    (`Ledger` moves `inherited` to `inherited_history`); those nodes are withdrawn
+    (`withdraw_for_replan`). The source's record and files are never touched. Returns the operator's
+    notices."""
+    src = (ledger.entries[law].inherited or {}).get("from")
+    why = ("fails today's gates: joins the subset — " + "; ".join(
+        f"`{i}` fenced ({run.fenced[i].get('reason')}: {str(run.fenced[i].get('evidence', ''))[:200]})" for i in ids) + "; no attempt counted")
+    if ledger.entries[law].state == "accepted":
+        revoke_law(run, ledger, law, why, [[i, i, FENCED] for i in ids])
+    ledger.return_uncharged(law, [why])
+    withdraw_for_replan(run, ids, "its law joins the subset and plans it again")
     return [f"`{law}` (copied from `{src}`) is planned again in this run: {why}"]
+
+
+def return_rejected(run: Run, ledger: Ledger, law: str, ids: list[str]) -> list[str]:
+    """A law this run plans, with published nodes `ids` that a check of the admission recheck rejected
+    for a cause of their own record (today's gates on the run's library, their context or their
+    obligations), goes back to its planner in a generation launch with the rejection as its reasons,
+    an accepted one losing its acceptance first. The return counts one attempt (`Ledger.return_law`),
+    so a law whose plans keep being rejected closes as failed when its attempts are spent. A law
+    returned has those nodes withdrawn (`withdraw_for_replan`); a law closed as failed keeps them
+    fenced. Returns the operator's notices."""
+    why = ("rejected by the admission recheck — " + "; ".join(
+        f"`{i}` fenced ({run.fenced[i].get('reason')}: {str(run.fenced[i].get('evidence', ''))[:400]})" for i in ids)
+        + "; one attempt counted")
+    if ledger.entries[law].state == "accepted":
+        revoke_law(run, ledger, law, why, [[i, i, FENCED] for i in ids])
+    ledger.return_law(law, [why], run.iteration)
+    e = ledger.entries[law]
+    if e.state == "failed":
+        return [f"`{law}` closed as failed: " + "; ".join(e.reasons[:3])[:400] + f" (python -m harness reopen {run.opts.run_id} --laws {law})"]
+    withdraw_for_replan(run, ids, "its law's planner plans it again")
+    return [f"`{law}` is planned again: {why}"]
 
 
 def admission_closure(run: Run, law: str, ledger: Ledger) -> tuple[list[tuple[str, str]], list[str]]:
