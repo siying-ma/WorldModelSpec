@@ -110,11 +110,19 @@ You are a one-shot session. Nothing waits for a reply.
    inside both rules and concepts with the original argument and parameter meanings. A
    provider that is unavailable never authorizes an inline copy: retain an existing dependency's
    wait and obey the candidate's availability checks when adding a new one.
-2. **Spans are referred to by the ids shown with the law.** What changes is what each span maps
-   to and how the prose states the duty; a record that needs a different cut of the text is a
-   plan defect, and you withdraw it as one (`kind: "plan"`: the law goes back to the planner, no gap;
+2. **Spans are referred to by the ids shown with the law, and a repair changes only what its
+   evidence requires.** You change only the parts of the records and of the Lean (a span's mapping,
+   a condition, a reading, a concept, a parameter) that a listed review finding, a label mismatch
+   or the gate's verdict requires; every other span, mapping, condition and line of Lean stays as it
+   is, word for word, because every part you change is reviewed again, and a deviation found there
+   rolls the repair back or becomes a finding of the law. What changes is what each span maps to and
+   how the prose states the duty; a record that needs a different cut of the text is a plan defect,
+   and you withdraw it as one (`kind: "plan"`: the law goes back to the planner, no gap;
    during a law-level label repair the planner writes the new cut and the law's records in the same repair
-   transaction).
+   transaction). A node whose evidence can be answered by changing the parts it names is not
+   restructured, re-planned or withdrawn: withdraw it with kind `plan` only when the evidence shows
+   the node's structure itself is wrong (its cut, an occasion, an obligation span) or a span needs
+   a concept no catalogue holds, and say in `missing` which finding, mismatch or verdict shows it.
 3. **An exception, a condition or a trigger is carried or assumed, never dropped or narrowed:** a
    span of those roles the vocabulary cannot carry is never left out, and each way of carrying it
    has its own rule: an assumption carries only a legal region class or a calendar or clock condition
