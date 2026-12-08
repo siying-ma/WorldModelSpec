@@ -7,6 +7,7 @@ import os
 import re
 import time
 from contextlib import ExitStack, contextmanager, nullcontext
+from contextvars import ContextVar
 from typing import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -108,7 +109,8 @@ def repo_digest(root: Path | None = None) -> dict[str, str]:
     by name: the owner rewrites them while sessions run, and no session may write them. The scope
     check compares two of these. Inside a candidate scope the root is the candidate's tree."""
     from ..store import owner
-    root = (root or (_CANDIDATE.root if _CANDIDATE is not None else paths.REPO)).resolve()
+    scope = _CANDIDATE.get()
+    root = (root or (scope.root if scope is not None else paths.REPO)).resolve()
     harness_own = {f"library/{n}" for n in owner.HARNESS_FILES}
     harness_tmp = tuple(f"library/.{n}.tmp-" for n in owner.HARNESS_FILES)
     out: dict[str, str] = {}
@@ -168,20 +170,21 @@ class CandidateScope:
     write_set: frozenset
 
 
-_CANDIDATE: CandidateScope | None = None
+#: The candidate scope in force in this thread's context (`candidate_scope`).
+_CANDIDATE: ContextVar[CandidateScope | None] = ContextVar("candidate_scope", default=None)
 
 
 @contextmanager
 def candidate_scope(scope: CandidateScope):
     """Gate inside a candidate for the duration: the scope check digests the candidate's tree and
     tolerates its declared write set, and nothing else. Set by the harness's own process only (a
-    session cannot), while no other gate runs in it."""
-    global _CANDIDATE
-    saved, _CANDIDATE = _CANDIDATE, scope
+    session cannot), in the calling thread's context: a gate of another candidate in another thread
+    keeps its own."""
+    token = _CANDIDATE.set(scope)
     try:
         yield
     finally:
-        _CANDIDATE = saved
+        _CANDIDATE.reset(token)
 
 
 #: The temporary file a coding session's Edit or Write tool writes beside its target and renames over
@@ -206,14 +209,15 @@ def scope_stray(baseline: dict[str, str], own: set[str], work: Path) -> list[str
     beside this task may be writing that file at the moment of the digest. A tolerated entry ending
     in `/` is a task directory another task writes beside this one: every file under it is
     tolerated. It tolerates no other file, and nothing is removed."""
-    if _CANDIDATE is None:
+    scope = _CANDIDATE.get()
+    if scope is None:
         now = repo_digest()
         tolerated = own | task_concurrent(work)
     else:
-        if paths.LIBRARY.resolve() != (_CANDIDATE.root / "library").resolve():
-            return [f"the gate runs in the candidate scope of {_CANDIDATE.root}, but its library is {paths.LIBRARY}"]
-        now = repo_digest(_CANDIDATE.root)
-        tolerated = set(_CANDIDATE.write_set)
+        if paths.LIBRARY.resolve() != (scope.root / "library").resolve():
+            return [f"the gate runs in the candidate scope of {scope.root}, but its library is {paths.LIBRARY}"]
+        now = repo_digest(scope.root)
+        tolerated = set(scope.write_set)
     changed = {p for p in (set(now) | set(baseline)) - GENERATED if now.get(p) != baseline.get(p)}
     dirs = tuple(t for t in tolerated if t.endswith("/"))
     return sorted(p for p in changed - tolerated if _atomic_write_target(p) not in tolerated and not p.startswith(dirs))

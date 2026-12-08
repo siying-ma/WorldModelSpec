@@ -38,8 +38,13 @@ class evaluation_lock:
     side by side; the isolated rerun of a gate's resource failure holds it exclusive, so it runs
     alone: it waits for the running evaluations to end and lets no new one start. Every holder
     passes a turnstile first, which an exclusive request keeps while it waits, since `flock` would
-    otherwise let new shared holders in ahead of it."""
+    otherwise let new shared holders in ahead of it. The library in force (a candidate's copy
+    included) locks the production library's files, so the evaluations of every candidate and of
+    production exclude one another as one run's."""
     def __init__(self, library: Path, exclusive: bool = False):
+        from ..store import paths
+        if Path(library).resolve() == paths.LIBRARY.resolve():
+            library = paths.production_library()
         self.turnstile = library / ".harness.turnstile.lock"
         self.path = library / ".harness.evaluation.lock"
         self.exclusive = exclusive

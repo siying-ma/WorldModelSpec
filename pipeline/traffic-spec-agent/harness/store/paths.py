@@ -2,7 +2,9 @@
 from __future__ import annotations
 import sys
 from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
+from types import ModuleType
 
 REPO = Path(__file__).resolve().parents[2]          # traffic-spec-agent/
 LIBRARY = REPO / "library"
@@ -41,20 +43,45 @@ def library_layout(library: Path) -> dict[str, Path]:
             "WITNESS_ROOT_FILE": library / "TrafficSpecWitness.lean", "READINGS": ts / "Readings", "GAPS_DIR": ts / "Gaps"}
 
 
+#: The library in force in this thread's context (`at_library`), or None for the module's own locations.
+_IN_FORCE: ContextVar[dict | None] = ContextVar("library_in_force", default=None)
+
+
+class _Module(ModuleType):
+    """This module, whose library locations (`library_layout`'s names) are read from the library in
+    force in the reading thread's context, else from the module's own value; setting one sets the
+    module's own value."""
+
+
+def _location(name: str) -> property:
+    def get(me):
+        layout = _IN_FORCE.get()
+        return layout[name] if layout is not None else me.__dict__[name]
+
+    def set_(me, value):
+        me.__dict__[name] = value
+    return property(get, set_)
+
+
+for _name in library_layout(LIBRARY):
+    setattr(_Module, _name, _location(_name))
+sys.modules[__name__].__class__ = _Module
+
+
+def production_library() -> Path:
+    """The library of the module's own locations: production's, whatever library is in force here."""
+    return sys.modules[__name__].__dict__["LIBRARY"]
+
+
 @contextmanager
 def at_library(library: Path):
     """Point every library location of this module at another library (a candidate's copy) for the
-    duration, and back after. The locations are module-wide: the caller holds the process alone
-    (no other thread reads them meanwhile)."""
-    me = sys.modules[__name__]
-    saved = {k: getattr(me, k) for k in library_layout(library)}
-    for k, v in library_layout(library).items():
-        setattr(me, k, v)
+    duration, and back after, in the calling thread's context only: another thread reads its own."""
+    token = _IN_FORCE.set(library_layout(library))
     try:
         yield
     finally:
-        for k, v in saved.items():
-            setattr(me, k, v)
+        _IN_FORCE.reset(token)
 
 
 def run_dir(run_id: str) -> Path:
