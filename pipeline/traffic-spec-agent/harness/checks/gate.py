@@ -1065,9 +1065,10 @@ def library_recheck(work: Path, toolchain: Callable, register: Callable[[], None
     but the run's library, which changed since: the witness and adequacy phases evaluate the witnesses
     with their own set members, so only what reads the library runs, after a build of the registry as
     it is now: the library phase, then the real-library phase. The library phase holds the rule to
-    the static check whose clauses read every registered rule (a rule-set operator read ahead of the
-    judged observation where a rule of the library reads a declared intention, or inside a search
-    into the past where one reads the distance travelled since the trace began): a row is
+    the static check whose clauses read the registered rules (a rule-set operator read ahead of the
+    judged observation where a rule of its set, one it ranges over or one whose verdicts those read,
+    reads a declared intention, or inside a search into the past where one reads the distance
+    travelled since the trace began): a row is
     `CHECK_FAIL`. Where a witness's own set members compose a rule outside them and the rule's
     closure, the judged phases read the library too: None, and the caller runs the full gate. Else
     the verdict is `OK`, with what the real-library phase reports (`extras[REAL_SET]`) and `judged`
