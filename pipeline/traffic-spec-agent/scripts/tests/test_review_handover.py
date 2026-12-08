@@ -257,7 +257,7 @@ class ReviewerFixedAtReview(unittest.TestCase):
             self.assertEqual((g0["reviewer"], g0["implementation"], g0["test_only"]), (None, None, False))
             l1 = self.step(w, "labels", r1, "t2")["to"]
             self.assertEqual(self.config(w, l1), fixed)
-            br.register("other", lambda model=None: fake_reviewer.Fake("other-v1"))
+            br.register("other", lambda model=None, aliases=None: fake_reviewer.Fake("other-v1"))
             self.refused(w, "keeps its reviewer once its review stage fixed it", "review", l1, "t3", reviewer="other")
             r2 = self.step(w, "review", l1, "t3", reviewer="fake")["to"]                # the same one named
             self.assertEqual(self.config(w, r2), fixed)
@@ -294,7 +294,7 @@ class ReviewerFixedAtReview(unittest.TestCase):
             Handover.setup(self, w, pol=required_policy())
             self.assertEqual(stage.handover("r", "review"), ("enter", []))
             self.assertEqual(stage.handover("r", "review", reviewer="fake"), ("enter", []))
-            br.register("other", lambda model=None: fake_reviewer.Fake("other-v1"))
+            br.register("other", lambda model=None, aliases=None: fake_reviewer.Fake("other-v1"))
             verdict, reasons = stage.handover("r", "review", reviewer="other")
             self.assertEqual(verdict, "wait")
             self.assertTrue(any("keeps its reviewer" in r for r in reasons), reasons)

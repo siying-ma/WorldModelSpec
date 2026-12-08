@@ -924,11 +924,12 @@ MODEL_SETTINGS = ("model", "reviewer_model")
 def review_settings(run: Run, prompts: tuple[str, ...], settings: tuple[str, ...]) -> dict:
     """What a review's outcome depends on besides its record and the rulings: the iteration its
     rulings are recorded under, the prompt files it renders, and the options it uses (`settings`:
-    its sessions' models, efforts and limits), each model (`MODEL_SETTINGS`) as the model it is
-    (`session.model_identity` on the run's price table), not the route it is reached by."""
+    its sessions' models, efforts and limits), each model (`MODEL_SETTINGS`) as the run records it
+    (`session.model_identity` under the run's aliases), not the route it is reached by."""
     o = run.opts
+    aliases = session.model_aliases(o) if any(k in MODEL_SETTINGS for k in settings) else {}
     return {"iteration": run.iteration, "prompts": {t: _digest((paths.PROMPTS / t).read_text(encoding="utf-8")) for t in prompts},
-            "opts": {k: session.model_identity(getattr(o, k, None), getattr(o, "model_prices", None)) if k in MODEL_SETTINGS
+            "opts": {k: session.model_identity(getattr(o, k, None), aliases) if k in MODEL_SETTINGS
                      else getattr(o, k, None) for k in settings}}
 
 
