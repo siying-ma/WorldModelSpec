@@ -1144,8 +1144,8 @@ class Candidate:
                     self.gated[r.id] = kind
                     if r.id in aff.changed:
                         self.extras[r.id] = v.extras
-                        if kind == "concept":                 # its callers, gated after it, read what it reads now
-                            c0, v0 = self._stamped(c0, v0, {r.id: v.extras})
+                    if kind == "concept" and r.id not in view.fenced:   # its callers, gated after it, read what it reads now
+                        c0, v0 = self._stamped(c0, v0, {r.id: v.extras})
                 else:
                     failed.add(r.id)
             # the gates read only: what they found goes onto the changed records here, as the commit publishes them, so
@@ -1187,16 +1187,17 @@ class Candidate:
         """What a passing gate found, onto the changed record it judged, as the commit publishes it: a
         concept's reads, refs, canonical body and body, its review notes, and the candidate it is
         accepted in; the narrowings a coder added to a node or a concept. With `only` (id ↦ what the
-        gate on it returned), onto those records what the gate found, not yet what accepts them (the
-        candidate, the review notes): a concept coded or gated in the candidate carries what it reads
-        now before its callers are, and no key computed meanwhile names this candidate."""
+        gate on it returned), onto those records, changed or gated again, what the gate found, not yet
+        what accepts them (the candidate, the review notes): a concept coded or gated in the candidate
+        carries what it reads now before its callers are, and no key computed meanwhile names this candidate."""
         run, view = self.run, self.view
         for ident, ex in (self.extras if only is None else only).items():
-            records = view.accepted_concepts if self.changed.get(ident) == "concept" else view.accepted_nodes
+            kind = self.changed.get(ident) or self.gated.get(ident)
+            records = view.accepted_concepts if kind == "concept" else view.accepted_nodes
             rec = records.get(ident)
             if rec is None:
                 continue
-            if self.changed[ident] == "concept":
+            if kind == "concept":
                 rec.update({"reads": ex.get("reads", []), "refs": ex.get("refs", sorted(ConceptRecord(rec).refs())),
                             "canonical_body": ex.get("canonical_body"), "body_json": ex.get("body_json")})
                 if only is None:
