@@ -48,7 +48,9 @@ candidate's rules, and, when that call reports a regression, a second call of th
 - each rule part the candidate changed (`s_render.changed_parts`, from the law's committed rendering
   and the candidate's): a finding or a hole the re-check reports there that is no listed finding and no
   hole of the row is a regression when the second sample holds a finding or a hole at the same place
-  (`behaviour_review.confirm_regressions`); one the first sample alone holds is a note.
+  (`behaviour_review.confirm_regressions`); one the first sample alone holds is a note, and so is a hole
+  the run's coverage policy lets an `s_conditional` credential carry (under `bounded`, a located and
+  explained cannot_rate or ungrounded hole).
 Everything else the re-check reports is a note. Every reached law's review must be preserved: no
 regression (`behaviour_review.non_regression`). The target's staged row (`behaviour_review.after_recheck`:
 the listed findings not resolved, the row's holes, the re-check's notes appended) is judged here against

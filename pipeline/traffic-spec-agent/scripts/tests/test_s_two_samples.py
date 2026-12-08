@@ -11,8 +11,9 @@
   infrastructure failure) and is asked again from a new slot, the first answer adopted; both calls carry
   the reviewer's budget role, and the run's budget reserves and counts each.
 - The re-check (`behaviour_review.recheck`, `after_recheck`): each listed finding resolved, reviewed or not
-  assessed; a finding or hole on a changed rule part that is no listed finding a regression; everything
-  else a note; the repair list never grows.
+  assessed; a finding or hole on a changed rule part that is no listed finding a regression, but under the
+  bounded policy a hole an `s_conditional` credential may carry (a located and explained cannot_rate or
+  ungrounded hole) a note; everything else a note; the repair list never grows.
 - Changed rule parts (`s_render.changed_parts`): a rule edit, a new path, an unchanged rule, a changed head,
   a concept body, a parameter value, a reference to a changed rule.
 - The re-check in a repair: a finding a reader's or the target's re-check reports off the changed part is a
@@ -21,7 +22,9 @@
   samples, a re-check whose first sample reports a regression asks a second sample of the same request under
   the slot `|s1`; a regression both hold rolls the candidate back, one only the first holds is a note and the
   candidate is kept; no regression, no second call; a resumed repair adopts the stored second answer; a
-  second answer that fails validation fails the re-check and rolls the candidate back.
+  second answer that fails validation fails the re-check and rolls the candidate back; a located cannot_rate
+  or ungrounded hole on the changed part is a note and keeps the candidate, while a gap hole or a deviation
+  both samples hold there rolls it back.
 No model, no Lean: the reviewer is the scripted stand-in (`fake_reviewer`), offering an anchored re-review
 where a test needs one."""
 import json
@@ -247,7 +250,7 @@ class Recheck(unittest.TestCase):
     def test_listed_findings_resolved_reviewed_or_not_assessed(self):
         old = self.listed([f("a", "C1"), f("b", "C2", at=A2), f("c", "C3", at=A3)])
         a2 = answer2({"C2": "major_deviation", "C3": "cannot_rate"})
-        rc, notes = br.recheck(old, self.fresh([f("b2", "C2", at=A2)]), a2, ctx(), {"R": ["obl"]})
+        rc, notes = br.recheck(old, self.fresh([f("b2", "C2", at=A2)]), a2, ctx(), {"R": ["obl"]}, "bounded")
         self.assertEqual((rc["resolved"], rc["reviewed"], rc["uncovered"], rc["pending"]), (["a"], ["b"], ["c"], []))
         self.assertEqual((rc["regressions"], notes), ([], []))
         self.assertTrue(rc["anchored"])
@@ -256,10 +259,10 @@ class Recheck(unittest.TestCase):
         old = self.listed([f("a", "C1")], [h("h1", "C2", A2)])
         a2 = answer2({"C3": "major_deviation"})
         fresh = self.fresh([f("z", "C3", at=A3, rule="R", path="obl"), f("y", "C3", at=A3, rule="Q", path="obl")],
-                           [h("k1", "C2", [LAW, 90, 95]), h("k2", "C3", A3, rule="Q"), h("k3", "C3", A3, rule="R")],
+                           [h("k1", "C2", [LAW, 90, 95]), h("k2", "C3", A3, rule="Q"), h("k3", "C3", A3, kind="gap", rule="R")],
                            [{"why": "verdicts_equal", "key": "n9"}])
         changed = {"R": ["obl"]}
-        rc, notes = br.recheck(old, fresh, a2, ctx(), changed)
+        rc, notes = br.recheck(old, fresh, a2, ctx(), changed, "bounded")
         self.assertEqual(sorted((r["entry"], r["key"]) for r in rc["regressions"]), [("finding", "z"), ("hole", "k3")])
         self.assertEqual(sorted((n["key"], n["why"]) for n in notes), [("k2", br.RECHECK_NOTE), ("n9", "verdicts_equal"), ("y", br.RECHECK_NOTE)])
         self.assertTrue(all(n["recheck"] == fresh["operation"] for n in notes))
@@ -270,6 +273,17 @@ class Recheck(unittest.TestCase):
         self.assertTrue(br.on_changed({"location": "missing", "related_locations": [{"rule": "R", "path": "obl"}]}, changed))
         self.assertFalse(br.on_changed({"location": "missing", "related_locations": [{"rule": "Q", "path": "obl"}]}, changed))
         self.assertTrue(br.on_changed({"location": "missing"}, {"*": ["*"]}))
+
+    def test_a_hole_the_conditional_credential_may_carry_is_a_note_under_bounded(self):
+        old = self.listed([f("a", "C1")])
+        changed = {"R": ["obl"]}
+        carried = [h("k1", "C3", A3), h("k2", "C3", A3, kind="ungrounded")]
+        not_carried = [h("k3", "C3", A3, kind="gap"), h("k4", "C3", None), {**h("k5", "C3", A3), "reason": " "}]
+        rc, notes = br.recheck(old, self.fresh(holes=carried + not_carried), answer2(), ctx(), changed, "bounded")
+        self.assertEqual(sorted(r["key"] for r in rc["regressions"]), ["k3", "k4", "k5"])     # a gap, unlocated, unexplained
+        self.assertEqual(sorted((n["key"], n["why"]) for n in notes), [("k1", br.RECHECK_NOTE), ("k2", br.RECHECK_NOTE)])
+        rc, notes = br.recheck(old, self.fresh(holes=carried), answer2(), ctx(), changed, "strict")
+        self.assertEqual(sorted(r["key"] for r in rc["regressions"]), ["k1", "k2"])             # strict carries no hole
 
     def test_the_row_after_keeps_the_list_minus_the_resolved_and_never_grows(self):
         old = {**self.listed([f("a", "C1"), f("b", "C2", at=A2)], [h("h1", "C3", A3)]), "operation": "stage:R0:L:1|L|s0",
@@ -519,6 +533,47 @@ class RegressionConfirmed(Base):
         self.assertEqual(br.infra_failures(run, L[2]), 0)
         last = run.label_states[L[2]]["last_repair"]
         self.assertIn("second sample", last["outcome"])
+        self.assertEqual(br.own_status(run, ledger, L[2])["row"]["findings"][0]["key"], "f1")  # nothing published
+
+    @staticmethod
+    def with_holes(answer_, *holes):
+        return {**answer_, "holes": list(holes)}
+
+    @staticmethod
+    def c2_hole(key, kind):
+        """A hole on C2, located at the law's quoted words and explained; the stand-in places it on the changed rule part."""
+        from scripts.tests.test_review_only_closure import at
+        return {"key": key, "kind": kind, "item": "condition", "obligation": "O1", "condition": "C2", "at": at(L[2]),
+                "reason": "the words leave it open"}
+
+    def test_a_located_hole_the_conditional_credential_may_carry_is_a_note_and_the_candidate_is_kept(self):
+        for kind in ("cannot_rate", "ungrounded"):
+            with self.subTest(kind=kind):
+                run, ledger, fake, out, sends, _ = self.run_world(self.with_holes(two_conditions(L[2]), self.c2_hole("k1", kind)), None)
+                self.assertEqual(out, {L[2]: ["committed"]})
+                self.assertEqual(len(sends), 1)                                                    # no regression: no second sample
+                row = br.own_status(run, ledger, L[2])["row"]
+                self.assertEqual((row["recheck"]["resolved"], row["recheck"]["regressions"]), (["f1"], []))
+                self.assertIn(("k1", br.RECHECK_NOTE), [(n["key"], n["why"]) for n in row["notes"]])
+
+    def test_a_gap_hole_on_a_changed_part_both_samples_hold_rolls_the_candidate_back(self):
+        gap = self.c2_hole("k1", "gap")
+        run, ledger, fake, out, sends, _ = self.run_world(self.with_holes(two_conditions(L[2]), gap),
+                                                          self.with_holes(two_conditions(L[2]), gap))
+        self.assertEqual(out, {L[2]: ["rolled_back"]})
+        self.assertEqual(len(sends), 2)
+        self.assertIn("held by both re-check samples", run.label_states[L[2]]["last_repair"]["outcome"])
+        self.assertEqual(br.own_status(run, ledger, L[2])["row"]["findings"][0]["key"], "f1")  # nothing published
+
+    def test_a_deviation_both_samples_hold_rolls_back_beside_a_carried_hole(self):
+        from scripts.tests.test_review_only_closure import s_finding
+        run, ledger, fake, out, sends, _ = self.run_world(self.with_holes(self.regress(), self.c2_hole("k1", "cannot_rate")),
+                                                          two_conditions(L[2], s_finding(L[2], "g1", condition="C2")))
+        self.assertEqual(out, {L[2]: ["rolled_back"]})
+        self.assertEqual(len(sends), 2)
+        outcome = run.label_states[L[2]]["last_repair"]["outcome"]
+        self.assertIn("finding deviation", outcome)
+        self.assertNotIn("hole cannot_rate", outcome)
         self.assertEqual(br.own_status(run, ledger, L[2])["row"]["findings"][0]["key"], "f1")  # nothing published
 
 if __name__ == "__main__":

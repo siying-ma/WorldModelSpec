@@ -224,7 +224,8 @@ feature is not better for being there, and one whose use cannot be stated is rem
   - each listed finding: resolved when the re-check no longer finds it;
   - each rule part the candidate changed: a deviation or hole found there that is not a listed
     finding is a regression when a second sample of the re-check also finds it at the same place;
-    one only the first sample finds is a note.
+    one only the first sample finds is a note, and so is a hole the conditional credential may
+    carry (a located cannot_rate or ungrounded hole, under the bounded policy).
 
   Anything else the re-check reports is a note. A candidate may be kept when neither check
   regresses and at least one improves. The law is accepted only when both are clean: every listed
@@ -244,7 +245,8 @@ feature is not better for being there, and one whose use cannot be stated is rem
 
   Every candidate must preserve the established review and label results of every affected
   law before commit. A review is preserved when its re-check finds no regression on a rule part
-  the candidate changed.
+  the candidate changed; a hole the conditional credential may carry (a located cannot_rate or
+  ungrounded hole, under the bounded policy) is a note there, not a regression.
 
   Review inputs that have not changed reuse their valid evidence; changed inputs are reviewed
   within the candidate. A dispute goes to the operator, with no added judge. Review implementation,

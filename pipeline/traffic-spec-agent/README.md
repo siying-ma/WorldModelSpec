@@ -837,7 +837,9 @@ a rule whose head changed or that reads a concept whose body changed, and the pa
 parameter or declaration whose shown value changed or refer to a changed rule): a finding or hole
 there that the law did not hold, and that the second call also holds at the same place (the agreement
 rule of a review's two samples), is a regression and rolls the candidate back; one only the first call
-holds, and anything else it reports, is a note, and the repair list never grows from a re-check. An
+holds, a hole there that the run's coverage policy lets an `s_conditional` credential carry (under
+`bounded`, a located and explained cannot_rate or ungrounded hole: `s_checks.bounded_hole`), and
+anything else it reports, is a note, and the repair list never grows from a re-check. An
 exemption must stay, and a failed, unknown or unsent review, the second call's included, rolls the
 candidate back. A
 review launch needs `REVIEW_BUDGET` and `TOTAL_BUDGET`, and so does a repairing labels launch of a
@@ -864,7 +866,7 @@ only the estimate of the work left falls back without it. `summary.json` names t
   candidate whose checks all pass is kept when its re-check resolves at least one listed finding,
   every remaining listed finding is still assessed (neither pending nor uncovered), it finds no
   regression (a new finding or hole on a rule part the candidate changed, held by both re-check
-  calls), and no law it reaches loses an established review or label result. Keeping such partial progress does not accept the law: the kept review still stands
+  calls, a hole the conditional credential may carry excepted), and no law it reaches loses an established review or label result. Keeping such partial progress does not accept the law: the kept review still stands
   on its remaining findings and is the one the next attempt is measured against. Only once its
   review allows it (the complete review goal met) is the law accepted as
   `accepted_without_training_data`, counted apart from `unverified` and never as aligned. A law with
