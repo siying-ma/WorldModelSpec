@@ -1,11 +1,12 @@
 {
  "run": "full221-1206-2226",
- "iteration": 4,
+ "iteration": 5,
  "status": "incomplete",
- "stop_reason": "the iteration bound (4) was reached",
+ "stop_reason": "the iteration bound (5) was reached",
  "laws": {
-  "planned": 242,
-  "blocked": 23
+  "planned": 238,
+  "blocked": 23,
+  "returned": 4
  },
  "accepted_nodes": 293,
  "accepted_concepts": 25,
@@ -205,10 +206,6 @@
    "NRS-484B-413-2",
    "NRS-484B-413-3",
    "NRS-484B-440-1",
-   "NRS-484B-450-1h",
-   "NRS-484B-450-1l",
-   "NRS-484B-450-1n",
-   "NRS-484B-450-1o",
    "NRS-484B-457-1",
    "NRS-484B-460",
    "NRS-484B-477-1a",
@@ -277,13 +274,13 @@
  "pending": {
   "awaiting_labels": [],
   "awaiting_label_repair": [],
-  "generating": [
+  "generating": [],
+  "to_plan": [
    "NRS-484B-307-2b",
    "NRS-484B-307-4b",
    "NRS-484B-307-8b",
    "NRS-484B-307-9c"
   ],
-  "to_plan": [],
   "blocked": [
    "LVMC-11-16-020",
    "LVMC-11-16-090-A",
@@ -656,10 +653,6 @@
     "NRS-484B-413-2",
     "NRS-484B-413-3",
     "NRS-484B-440-1",
-    "NRS-484B-450-1h",
-    "NRS-484B-450-1l",
-    "NRS-484B-450-1o",
-    "NRS-484B-450-1n",
     "NRS-484B-457-1",
     "NRS-484B-460",
     "NRS-484B-477-1a",
@@ -784,12 +777,7 @@
     "LVMC-11-60-080",
     "LVMC-11-60-090"
    ],
-   "generating": [
-    "NRS-484B-307-2b",
-    "NRS-484B-307-4b",
-    "NRS-484B-307-8b",
-    "NRS-484B-307-9c"
-   ],
+   "generating": [],
    "waiting_provider": {
     "NRS-484B-450-1b": [
      [
@@ -833,6 +821,13 @@
       "reads a rule-set operator: waits until every other law has settled"
      ]
     ],
+    "NRS-484B-450-1h": [
+     [
+      "NRS-484B-450-1h",
+      "library",
+      "reads a rule-set operator: waits until every other law has settled"
+     ]
+    ],
     "NRS-484B-450-1i": [
      [
       "NRS-484B-450-1i",
@@ -854,6 +849,13 @@
       "reads a rule-set operator: waits until every other law has settled"
      ]
     ],
+    "NRS-484B-450-1l": [
+     [
+      "NRS-484B-450-1l",
+      "library",
+      "reads a rule-set operator: waits until every other law has settled"
+     ]
+    ],
     "NRS-484B-450-1m": [
      [
       "NRS-484B-450-1m",
@@ -861,9 +863,23 @@
       "reads a rule-set operator: waits until every other law has settled"
      ]
     ],
+    "NRS-484B-450-1o": [
+     [
+      "NRS-484B-450-1o",
+      "library",
+      "reads a rule-set operator: waits until every other law has settled"
+     ]
+    ],
     "NRS-484B-450-1a": [
      [
       "NRS-484B-450-1a",
+      "library",
+      "reads a rule-set operator: waits until every other law has settled"
+     ]
+    ],
+    "NRS-484B-450-1n": [
+     [
+      "NRS-484B-450-1n",
       "library",
       "reads a rule-set operator: waits until every other law has settled"
      ]
@@ -876,7 +892,12 @@
      ]
     ]
    },
-   "to_plan": {},
+   "to_plan": {
+    "NRS-484B-307-2b": "`NRS_484B_307_2b` was planned on another version of `NRS_484B_283_1d2`: the record of `NRS_484B_283_1d2` it was planned on (version f36651566c87) was revised; its record now is version df4d4ccbce8a; plan the law again with the record as it is now; no attempt counted; `NRS_484B_307_2b` was planned on another version of `NRS_484B_283_1d3_o1`: the record of `NRS_484B_283_1d3_o1` it was planned on (version da731ea5b1cf) was revised; its record now is version 7bc30ea716af; plan the law again with the record as it is now; no attempt counted",
+    "NRS-484B-307-4b": "`NRS_484B_307_4b` was planned on another version of `NRS_484B_283_1d2`: the record of `NRS_484B_283_1d2` it was planned on (version f36651566c87) was revised; its record now is version df4d4ccbce8a; plan the law again with the record as it is now; no attempt counted; `NRS_484B_307_4b` was planned on another version of `NRS_484B_283_1d3_o1`: the record of `NRS_484B_283_1d3_o1` it was planned on (version da731ea5b1cf) was revised; its record now is version 7bc30ea716af; plan the law again with the record as it is now; no attempt counted",
+    "NRS-484B-307-8b": "`NRS_484B_307_8b` was planned on another version of `NRS_484B_283_1d2`: the record of `NRS_484B_283_1d2` it was planned on (version f36651566c87) was revised; its record now is version df4d4ccbce8a; plan the law again with the record as it is now; no attempt counted; `NRS_484B_307_8b` was planned on another version of `NRS_484B_283_1d3_o1`: the record of `NRS_484B_283_1d3_o1` it was planned on (version da731ea5b1cf) was revised; its record now is version 7bc30ea716af; plan the law again with the record as it is now; no attempt counted",
+    "NRS-484B-307-9c": "`NRS_484B_307_9c` was planned on another version of `NRS_484B_283_1d2`: the record of `NRS_484B_283_1d2` it was planned on (version f36651566c87) was revised; its record now is version df4d4ccbce8a; plan the law again with the record as it is now; no attempt counted; `NRS_484B_307_9c` was planned on another version of `NRS_484B_283_1d3_o1`: the record of `NRS_484B_283_1d3_o1` it was planned on (version da731ea5b1cf) was revised; its record now is version 7bc30ea716af; plan the law again with the record as it is now; no attempt counted"
+   },
    "blocked": {
     "NRS-484B-267-2e": [
      "G34"

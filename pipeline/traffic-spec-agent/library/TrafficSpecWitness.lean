@@ -196,6 +196,7 @@ import TrafficSpecWitness.NRS_484B.NRS_484B_307_4a_o1
 import TrafficSpecWitness.NRS_484B.NRS_484B_307_5a_o1
 import TrafficSpecWitness.NRS_484B.NRS_484B_307_6a
 import TrafficSpecWitness.NRS_484B.NRS_484B_307_7a_o1
+import TrafficSpecWitness.NRS_484B.NRS_484B_307_7a_o3
 import TrafficSpecWitness.NRS_484B.NRS_484B_307_8a_o1
 import TrafficSpecWitness.NRS_484B.NRS_484B_307_8a_o2
 import TrafficSpecWitness.NRS_484B.NRS_484B_307_8c
@@ -513,6 +514,7 @@ def allScenarios : List Scenario := TrafficSpecWitness.LVMC_11_12_070_A_o1.scena
   TrafficSpecWitness.NRS_484B_307_5a_o1.scenarios ++
   TrafficSpecWitness.NRS_484B_307_6a.scenarios ++
   TrafficSpecWitness.NRS_484B_307_7a_o1.scenarios ++
+  TrafficSpecWitness.NRS_484B_307_7a_o3.scenarios ++
   TrafficSpecWitness.NRS_484B_307_8a_o1.scenarios ++
   TrafficSpecWitness.NRS_484B_307_8a_o2.scenarios ++
   TrafficSpecWitness.NRS_484B_307_8c.scenarios ++
@@ -853,6 +855,7 @@ def taggedScenarios : List (String × List Scenario) := [
   ("NRS_484B_307_5a_o1", TrafficSpecWitness.NRS_484B_307_5a_o1.scenarios),
   ("NRS_484B_307_6a", TrafficSpecWitness.NRS_484B_307_6a.scenarios),
   ("NRS_484B_307_7a_o1", TrafficSpecWitness.NRS_484B_307_7a_o1.scenarios),
+  ("NRS_484B_307_7a_o3", TrafficSpecWitness.NRS_484B_307_7a_o3.scenarios),
   ("NRS_484B_307_8a_o1", TrafficSpecWitness.NRS_484B_307_8a_o1.scenarios),
   ("NRS_484B_307_8a_o2", TrafficSpecWitness.NRS_484B_307_8a_o2.scenarios),
   ("NRS_484B_307_8c", TrafficSpecWitness.NRS_484B_307_8c.scenarios),
