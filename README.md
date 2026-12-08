@@ -38,6 +38,11 @@ source run made its aggregate admissions and reviews, so the run takes them over
 model not declared the same, the copied admissions would not hold and most laws would be planned again. The preflight
 refuses to start without `OPENAI_BASE_URL`.
 
+Keep the efforts as `launch/demo45B/launch.sh` writes them (`PLAN_EFFORT`, `CODE_EFFORT`, `REVIEW_EFFORT` and
+`VERIFIER_EFFORT` high, `JUDGE_EFFORT` medium) and do not change them in the script: an aggregate admission's inputs
+include the planning and verifier efforts, so with any other effort the copied admissions would not hold and the laws
+that claim an aggregate would be planned again.
+
 `launch.sh` first runs `launch/demo45B/preflight.sh` (clone at the branch tip and clean, accounts and keys, tools,
 disk, the 22 laws, the source run and the dataset present, TMPDIR outside the clone, the Lean build, the doctor). If
 any check fails, nothing starts: send `preflight-<run id>.txt`. It then writes the run's law files
