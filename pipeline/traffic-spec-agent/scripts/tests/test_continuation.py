@@ -639,7 +639,7 @@ class LateUnavailableCheck(unittest.TestCase):
         w.plans["L-1"] = [R.concept(CID, users=["L_1"]), R.node("L_1", "shall creep.", "L-1", derived=[CID])]
         seen = []
         with R.Fixture(w, max_iterations=1) as f:
-            def recheck(run, reading, base, laws):
+            def recheck(run, reading, base, laws, **kw):
                 if CID in run.all_concepts() and not any(r.get("case_id") == "kept" for r in review._all_rows(run)):
                     review.append_ruling(run, {"subject": CID, "key": f"concept:{CID}", "schema": review.CONCEPT_CASE_SCHEMA,
                         "case_id": "kept", "ruling": "upheld", "obligation": "satisfied", "iteration": 1, "kind": "fails_wrongly",
@@ -647,10 +647,10 @@ class LateUnavailableCheck(unittest.TestCase):
                         "at": 0, "trace": {"scenes": [{"t": 0, "users": [{"track": 1}]}]}})
                 if CID in run.all_concepts() and len([x for x in seen if x is not None]) < outage_launches:
                     with mock.patch.object(review, "execute_concept_divergences", side_effect=review.HarnessFailure("a toolchain outage")):
-                        out = real_recheck(run, reading, base, laws)
+                        out = real_recheck(run, reading, base, laws, **kw)
                 else:
                     with mock.patch.object(review, "execute_concept_divergences", return_value=([], [], [], [])):
-                        out = real_recheck(run, reading, base, laws)
+                        out = real_recheck(run, reading, base, laws, **kw)
                 seen.append(out if CID in run.all_concepts() else None)
                 return out
             with mock.patch.object(integrate, "recheck_contexts", side_effect=recheck):

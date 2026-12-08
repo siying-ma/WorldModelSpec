@@ -543,7 +543,8 @@ def admission_paused(run, ident: str, key: str) -> dict | None:
     return None
 
 
-def recheck_contexts(run: Run, reading: Reading, base: dict, laws: dict, only: set[str] | None = None) -> tuple[list[str], list[str], list[str]]:
+def recheck_contexts(run: Run, reading: Reading, base: dict, laws: dict, only: set[str] | None = None,
+                     waiting=frozenset()) -> tuple[list[str], list[str], list[str]]:
     """Every accepted record of the run's effective view (its base chain's and its own) whose
     dependency context changed since it was last checked, or that has no recorded context at all (a
     record accepted before contexts were recorded is checked, never assumed sound), mechanically:
@@ -559,7 +560,9 @@ def recheck_contexts(run: Run, reading: Reading, base: dict, laws: dict, only: s
     corpus, a concept program that did not run) decides nothing: the record is neither fenced nor
     given a context, and it is listed as unresolved. Returns (the ids rechecked
     and found sound; lines for the operator about those fenced; lines about those unresolved). With
-    `only`, the records checked are those it names."""
+    `only`, the records checked are those it names. A record of `waiting` (its admission waits for an
+    aggregate the run has still to admit) is not checked: an upheld challenge replayed on a reading
+    without that aggregate decides nothing about it; it is checked on its context once admitted."""
     from . import review as review_phase
     from ..model.blueprint import ConceptRecord
     ok, failing, unresolved = [], [], []
@@ -570,7 +573,7 @@ def recheck_contexts(run: Run, reading: Reading, base: dict, laws: dict, only: s
     for kind, records in (("concept", run.all_concepts()), ("node", run.all_nodes())):
         own = run.accepted_concepts if kind == "concept" else run.accepted_nodes
         for ident, rec in records.items():
-            if ident in run.fenced or (only is not None and ident not in only):
+            if ident in run.fenced or (only is not None and ident not in only) or ident in waiting:
                 continue
             try:
                 now = context_version(run, kind, ident, reading, base, semantic=True)
@@ -891,8 +894,55 @@ def awaited_aggregates(run: Run, kind: str, ident: str, awaiting) -> list[str]:
     return sorted({a.split("=", 1)[1] for a in claims if a.startswith("ru.aggregate=")} & set(awaiting))
 
 
+def build_waiting(run: Run, records: list[tuple[str, str]]) -> dict[str, list[str]]:
+    """Build, under the library lock, the two modules of each record (`(kind, id)`, in dependency
+    order) that waits for an aggregate's admission: no gate, no verdict, so that every program that
+    imports the run's view (a concept's replay registers every record) finds it compiled. One build
+    for all; when it fails, one per record to attribute it. Returns {id: the located errors in its own
+    files} for each record whose files do not build (a cause of its own, whatever the reading); a
+    record whose build fails only in the files of one of those is left to the fence of its provider.
+    Raises `AdmissionUnavailable` when the toolchain did not run or a build failed elsewhere."""
+    lib = paths.LIBRARY
+
+    def parts(kind: str, ident: str) -> tuple[list[str], set[str], tuple[str, ...]]:
+        if kind == "concept":
+            return ([nodeid.concept_module(ident), nodeid.concept_witness_module(ident)],
+                    {nodeid.concept_path(ident), nodeid.concept_witness_path(ident)},
+                    (nodeid.concept_namespace(ident) + ".", nodeid.concept_witness_namespace(ident) + "."))
+        return ([nodeid.rule_module(ident), nodeid.witness_module(ident)], {nodeid.rule_path(ident), nodeid.witness_path(ident)},
+                (nodeid.rule_namespace(ident) + ".", nodeid.witness_namespace(ident) + "."))
+
+    def build(recs: list[tuple[str, str]]) -> tuple[int, str]:
+        with lean.library_lock(lib):
+            try:
+                return lean.lake_build(lib, [t for k, i in recs for t in parts(k, i)[0]])
+            except lean.LeanUnavailable as e:
+                raise AdmissionUnavailable(f"the build of the records waiting for an aggregate did not run: {e}")
+    if not records or build(records)[0] == 0:
+        return {}
+    nodes, concepts = run.all_nodes(), run.all_concepts()
+    generated = {g: lib / g for g in gate.GENERATED_LIB}
+    bad: dict[str, list[str]] = {}
+    for kind, ident in records:
+        code, out = build([(kind, ident)])
+        if code == 0:
+            continue
+        _targets, own, namespaces = parts(kind, ident)
+        mine, iface, other = gate._located(out, own, namespaces, generated)
+        if mine or iface:
+            bad[ident] = (mine + iface)[:8]
+            continue
+        used_nodes, used_concepts, _missing = record_closure(nodes, concepts, kind, ident)
+        if (used_nodes | used_concepts) & set(bad):
+            continue
+        raise AdmissionUnavailable(f"`{ident}`: the build of a record waiting for an aggregate failed outside its files: "
+                                   + "; ".join((other or out.splitlines()[-3:])[:4]))
+    return bad
+
+
 def admission_recheck(run: Run, reading: Reading, base: dict, unjudged: list[str] | None = None,
-                      notes: list[str] | None = None, workers: int | None = None, awaiting=frozenset()) -> dict[str, dict]:
+                      notes: list[str] | None = None, workers: int | None = None, awaiting=frozenset(),
+                      waiting: dict[str, list[str]] | None = None) -> dict[str, dict]:
     """Rerun today's gates on every accepted record of the effective view, the concepts a record calls
     before it, each gate registering only that record and what it uses (`admission_selection`). Each
     record's entry in `admission.json` is read by its kind (`entry_kind`) before it is used:
@@ -927,7 +977,10 @@ def admission_recheck(run: Run, reading: Reading, base: dict, unjudged: list[str
     held to its gate now: a gate on a reading without it rejects it for that alone, and stops before
     its witnesses. It gets no verdict and no fence (a `gate` fence it holds stands), so it has no
     admission evidence (`unjudged`, a waiting code) and is held to its gate under its new key by the
-    recheck after the aggregate phase. A line in `notes` names it with those aggregates.
+    recheck after the aggregate phase. A line in `notes` names it with those aggregates, and `waiting`
+    (when given) receives it with them. Its two modules are built all the same (`build_waiting`), so
+    every program importing the view finds them; a record whose own files do not build is fenced
+    (`BUILD_FAIL`, a cause of its own) with everything that calls it.
 
     With `unjudged`, a gate that exceeded its deadline is no judgement: the record gets no evidence
     and is not fenced, its timeout entry counts it (`timeouts` + 1, `timeout_seconds` summed) under its
@@ -971,7 +1024,7 @@ def admission_recheck(run: Run, reading: Reading, base: dict, unjudged: list[str
     reach = recheck_reach(order, run.all_nodes(), run.all_concepts())
     said: dict[str, list[tuple[list, str]]] = {ident: [] for _k, ident, _r in order}
     unsettled: set[str] = set()                               # gates of this recheck that ended without a verdict
-    waited: dict[str, list[str]] = {}                         # records waiting for an aggregate's admission, with its ids
+    waited: dict[str, list[str]] = waiting if waiting is not None else {}   # records waiting for an aggregate's admission
 
     def say(ident: str, target: list | None, line: str) -> None:
         if target is not None:
@@ -1200,6 +1253,19 @@ def admission_recheck(run: Run, reading: Reading, base: dict, unjudged: list[str
                 break
             rounds += 1
             run_pass(stale, recheck_reach(stale, run.all_nodes(), run.all_concepts()))
+        if waited and not failure:
+            kinds = {ident: kind for kind, ident, _r in order}
+            try:
+                broken = build_waiting(run, [(kinds[i], i) for _k, i, _r in order if i in waited and i not in run.fenced])
+            except AdmissionUnavailable as e:
+                failure.append(e)
+                broken = {}
+            for ident, errs in broken.items():
+                decided(kinds[ident], ident, admission_key(run, kinds[ident], ident, reading, base, gate_value=gd), "BUILD_FAIL", errs)
+                say(ident, notes, f"`{ident}`: waits for an aggregate's admission, but its own files do not build")
+            if broken:
+                fence_closure(run)
+                index_sync.set_inactive(set(run.fenced), run.opts.run_id)
     finally:
         for _k, ident, _r in order:
             for target, line in said[ident]:

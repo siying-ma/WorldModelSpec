@@ -15,7 +15,13 @@ the recheck right after the aggregate phase, before any repair or plan session o
 - a record composing one that waits waits too, and stays copied with it;
 - a record that waits and fails for another reason too is judged only once the aggregate is
   admitted (its gate on a reading without the aggregate stops before its witnesses), and joins then,
-  in the same iteration, before any plan session.
+  in the same iteration, before any plan session;
+- a waiting record's modules are built at the launch all the same (no gate, no verdict), so a
+  program importing the whole view (a concept's replay) finds them; one whose own files do not build
+  is fenced at the launch and its law joins the subset then;
+- the launch's context check leaves a waiting record out (an upheld challenge replayed on a reading
+  without the aggregate decides nothing about it), and the recheck after the aggregate phase checks
+  it on its context with the aggregate.
 A record that reads no awaited aggregate is held to today's gates at the launch, as before. The
 fixtures are those of `test_copy_runs` (the scripted world of `test_recovery`)."""
 import json
@@ -23,9 +29,10 @@ import unittest
 from unittest import mock
 
 from harness import loop
-from harness.model import definitions as definitions_mod
+from harness.lean import lean
+from harness.model import definitions as definitions_mod, nodeid
 from harness.model.reading import Reading
-from harness.phases import aggregate as aggregate_phase, integrate
+from harness.phases import aggregate as aggregate_phase, integrate, review
 from harness.store import paths
 from scripts.tests.test_copy_runs import A, B, C, D, OPT, copy_laws, copy_state, launch_copy, source, world
 from scripts.tests.test_recovery import Fixture, node
@@ -87,14 +94,23 @@ def admitting(w, admit=True):
 
 class CopyWaitsForAggregate(unittest.TestCase):
 
-    def launch(self, w, f, gate, admit=True):
+    def launch(self, w, f, gate, admit=True, broken=()):
+        """The copy run's first launch; `broken`: records whose own files do not build."""
         laws = copy_laws(f, D)
         w.admission = gate
         w.calls.clear()
         self.mark = len(w.log)
+        self.built: list[list[str]] = []
+
+        def lake_build(lib, targets=None, timeout=0):
+            self.built.append(list(targets or []))
+            w.tick("build", *(targets or []))
+            bad = [i for i in broken if nodeid.rule_module(i) in (targets or [])]
+            return (1, "".join(f"error: {nodeid.rule_path(i)}:3:0: unknown identifier 'x'\n" for i in bad)) if bad else (0, "")
         with mock.patch.object(integrate, "gate_digest", lambda: "the gate changed since the source"), \
                 mock.patch.object(definitions_mod, "load_table", lambda *a, **k: TABLE), \
-                mock.patch.object(aggregate_phase, "prepare", admitting(w, admit)):
+                mock.patch.object(aggregate_phase, "prepare", admitting(w, admit)), \
+                mock.patch.object(lean, "lake_build", lake_build):
             return launch_copy(f, laws)
 
     @staticmethod
@@ -186,7 +202,7 @@ class CopyWaitsForAggregate(unittest.TestCase):
         w.plans[(C, 1)] = [{**claiming(w.plans[C][0]), "applicability": "a, re-planned"}]
         with Fixture(w, staged=True, **OPT) as f:
             source(f)
-            gate = Gate({"L_22"}, other={"L_22": "BUILD_FAIL"})
+            gate = Gate({"L_22"}, other={"L_22": "UNSOUND"})
             statuses = self.launch(w, f, gate)
             self.assertEqual(statuses[-1], "awaiting_review", statuses)
             self.assertEqual(gate.of("L_22")[:1], [("L_22", True)])     # judged first after the phase
@@ -204,6 +220,79 @@ class CopyWaitsForAggregate(unittest.TestCase):
             self.assertEqual(statuses[-1], "awaiting_review", statuses)
             first = [k for k, _d in gate.asked]
             self.assertIn("L_20_o1", first[:first.index("L_22")])        # the others ran at the launch, before L_22
+
+    def test_a_waiting_record_is_built_at_the_launch_before_the_aggregate_phase(self):
+        w = world()
+        w.plans[C] = [claiming(w.plans[C][0])]
+        with Fixture(w, staged=True, **OPT) as f:
+            source(f)
+            gate = Gate({"L_22"})
+            statuses = self.launch(w, f, gate)
+            self.assertEqual(statuses[-1], "awaiting_review", statuses)
+            log = w.log[self.mark:]
+            built = next(i for i, x in enumerate(log) if x[0] == "build" and nodeid.rule_module("L_22") in x)
+            phase = next(i for i, x in enumerate(log) if x[:2] == ("call", "aggregate_prepare"))
+            self.assertLess(built, phase)                               # compiled at the launch, before any session
+            self.assertIn(nodeid.witness_module("L_22"), log[built])
+            self.assertEqual(gate.asked.count(("L_22", False)), 0)      # and never gated there
+            self.kept(C)
+
+    def test_a_waiting_record_whose_files_do_not_build_joins_at_the_launch(self):
+        w = world()
+        w.plans[C] = [claiming(w.plans[C][0])]
+        w.plans[(C, 1)] = [{**claiming(w.plans[C][0]), "applicability": "a, re-planned"}]
+        with Fixture(w, staged=True, **OPT) as f:
+            source(f)
+            gate = Gate({"L_22"})
+            statuses = self.launch(w, f, gate, broken={"L_22"})
+            self.assertEqual(statuses[-1], "awaiting_review", statuses)
+            self.assertEqual(gate.of("L_22"), [])                       # no gate: its own build failed
+            self.assertEqual(self.planned(w), [C, D])
+            self.assertEqual(min(it for (kind, k, it) in w.calls if kind == "plan" and C in k.split(",")), 1)
+            self.joined(C)
+            e = {x["law"]: x for x in copy_state()["ledger"]}[C]
+            self.assertIn("BUILD_FAIL", json.dumps(e))
+
+    def test_the_context_check_waits_with_the_record_and_runs_after_the_phase(self):
+        """A copied concept that reads the aggregate, with an upheld challenge its replay would confirm
+        on a reading without the aggregate: the launch's context check leaves it out (no `context`
+        fence), and the recheck after the phase checks it on its context with the aggregate."""
+        real = integrate.recheck_contexts
+        w = world()
+        w.plans[A] = [{**w.plans[A][0], "elements": [{"atoms": ["kin.speed", CLAIM], "concepts": []}]}, *w.plans[A][1:]]
+        replays: list[bool] = []
+        calls: list[tuple[bool, list[str]]] = []
+
+        def divergences(*a, **k):                                       # a confirmed divergence only without the aggregate
+            replays.append(declared())
+            return ([{"case_id": "kept", "line": "the body decides it the other way"}] if not declared() else []), [], [], []
+
+        def recheck(run, reading, base, laws, only=None, waiting=frozenset()):
+            if run.opts.run_id == "N" and not any(r.get("case_id") == "kept" for r in review._all_rows(run)):
+                review.append_ruling(run, {"subject": "drv.motion.slow", "key": "concept:drv.motion.slow",
+                                           "schema": review.CONCEPT_CASE_SCHEMA, "case_id": "kept", "ruling": "upheld",
+                                           "obligation": "satisfied", "iteration": 1, "kind": "fails_wrongly",
+                                           "contract_words": "drv.motion.slow holds", "contract_verdict": "holds",
+                                           "grounding": {"v": 1}, "instance": {}, "at": 0,
+                                           "trace": {"scenes": [{"t": 0, "users": [{"track": 1}]}]}})
+            calls.append((declared() if run.opts.run_id == "N" else None, sorted(waiting)))
+            with mock.patch.object(review, "execute_concept_divergences", divergences):
+                return real(run, reading, base, laws, only, waiting)
+        with Fixture(w, staged=True, **OPT) as f:
+            source(f)
+            gate = Gate({"drv.motion.slow", "L_20_o2", "L_22"})
+            with mock.patch.object(integrate, "recheck_contexts", recheck):
+                statuses = self.launch(w, f, gate)
+            self.assertEqual(statuses[-1], "awaiting_review", statuses)
+            mine = [c for c in calls if c[0] is not None]
+            self.assertIn((False, ["L_20_o2", "L_22", "drv.motion.slow"]), mine)   # at the launch: the waiting records left out
+            self.assertIn((True, []), mine)                                        # after the phase: nothing waits
+            self.assertNotIn(False, replays)                            # never replayed on a reading without the aggregate
+            self.assertIn(True, replays)                                # replayed once it is admitted
+            self.assertEqual(copy_state()["fenced"], {})
+            self.assertEqual(self.planned(w), [D])
+            for law in (A, C):
+                self.kept(law)
 
 
 class PendingAggregates(unittest.TestCase):

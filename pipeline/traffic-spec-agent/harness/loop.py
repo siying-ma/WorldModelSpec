@@ -339,7 +339,8 @@ def admission_preflight(run: Run, opts: Options, reading, base: dict, context_ba
     accepted record of the effective view is held to today's gates (`integrate.admission_recheck`;
     a record whose admission key did not change keeps its verdict and runs no gate; a record whose gate
     would read an aggregate this launch's aggregate phase has still to admit (`pending_aggregates`)
-    waits for it, unjudged and not fenced, until the recheck after that phase), then, with
+    waits for it, unjudged and not fenced, until the recheck after that phase, its modules built and its
+    context left for that recheck), then, with
     `context_base`, its recorded obligations are checked on its dependency context as it is now
     (`integrate.recheck_contexts`, over `laws`), so a provider
     whose context fails is fenced before anything is coded on it. A record either check rejects is
@@ -359,15 +360,17 @@ def admission_preflight(run: Run, opts: Options, reading, base: dict, context_ba
     refresh_inactive(run)
     unjudged: list[str] = []
     lifted: list[str] = []
+    waiting: dict[str, list[str]] = {}
     try:
-        failed = integrate_phase.admission_recheck(run, reading, base, unjudged, lifted, awaiting=pending_aggregates(run, opts))
+        failed = integrate_phase.admission_recheck(run, reading, base, unjudged, lifted, awaiting=pending_aggregates(run, opts),
+                                                   waiting=waiting)
     except integrate_phase.AdmissionUnavailable as e:
         return [], f"{ADMISSION_NOT_RUN}: {e}; nothing was spent, rerun the loop"
     refresh_inactive(run)
     notes = [f"`{i}` fails today's gates ({v['verdict']}: {'; '.join(v['details'][:2])[:300]}): fenced" for i, v in failed.items()]
     notes += unjudged + lifted
     if context_base is not None:
-        _ok, failing, unresolved = integrate_phase.recheck_contexts(run, reading, context_base, laws or {})
+        _ok, failing, unresolved = integrate_phase.recheck_contexts(run, reading, context_base, laws or {}, waiting=set(waiting))
         closed = integrate_phase.fence_closure(run)
         refresh_inactive(run)
         notes += context_notices(failing, closed)
@@ -2406,7 +2409,7 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
     if prog.get("aggregate_waiters") and not prog.get("aggregate_waiters_rechecked"):
         sem = semantic_inputs(opts)
         w_notes, w_stop = admission_preflight(run, opts, Reading(run.reading_file), {"core": sem["core"], "ontology": sem["ontology"]},
-                                              ledger=ledger)
+                                              context_base(opts, sem), effective_laws(run, by_id), ledger)
         if not w_stop:
             coverage_returns(run, ledger, w_notes)
             revalidate_acceptance(run, ledger, w_notes)
