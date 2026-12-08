@@ -84,9 +84,11 @@ input changed is decided on the request without those items (`plain_input_key`),
 records beside its own key (`plain_input_key`, read by `input_key_of`). The first sample of a review in
 the review stage is never anchored. The re-check judges only the row's findings (the law's repair list) and the rule
 parts the candidate changed (`recheck`, `changed_since`): a finding or a hole it reports on a changed part
-that the law did not hold is a regression (`non_regression`), unless it is a hole the run's coverage policy
-lets an `s_conditional` credential carry (under `bounded`, `s_checks.bounded_hole`); anything else it reports
-is a note. A regression
+that the law did not hold is a regression (`non_regression`), unless it stands on an item the law's row
+already rated a deviation or a hole, as a finding, a hole or a note of any sample (by the item's ids in the
+anchored re-check, `s_checks.rated_items`: pre-existing), or it is a hole the run's coverage policy lets an
+`s_conditional` credential carry (under `bounded`, `s_checks.bounded_hole`); anything else it reports is a
+note. A regression
 must be confirmed as a review's finding is: the second sample, asked on the same request anchored on the same
 row, must hold a finding or a hole at its place (`s_checks.combine_samples`, `confirm_regressions`); one the
 first sample alone holds is a note. The listed findings are resolved by the first sample alone, and no second
@@ -1927,7 +1929,8 @@ def non_regression(was: dict, row: dict) -> tuple[bool, str]:
     """Whether a candidate's row of a law keeps what the law had (its review is preserved): an exemption
     stays; a law with a credential or standing on findings keeps a disposition that may be carried, and its
     re-check (`recheck`, kept in the row) finds no finding and no hole on a rule part the candidate changed
-    that the law did not hold (`regressions`), confirmed by its second sample when the reviewer takes two
+    that the law did not hold, on an item its review did not already rate a deviation or a hole
+    (`regressions`), confirmed by its second sample when the reviewer takes two
     (`confirm_regressions`); what the re-check reports elsewhere, its first sample alone, or a hole there that
     the run's coverage policy lets an `s_conditional` credential carry, is a note. A row
     carried on an unchanged input made no re-check: the rules it was shown did not change, so nothing regressed. A
@@ -1983,6 +1986,9 @@ def repair_goal(was: dict, row: dict) -> tuple[bool, str]:
 #: Why a finding or a hole a re-check reports is a note: it is no listed finding, and it lies on no rule part the
 #: candidate changed.
 RECHECK_NOTE = "recheck_unchanged_part"
+#: Why a finding or a hole a re-check reports is a note: it stands on an item the law's review, on which the
+#: re-check is anchored, already rated a deviation or a hole (`s_checks.rated_items`).
+RECHECK_RATED = "recheck_rated_before"
 
 
 def on_changed(entry: dict, changed: dict) -> bool:
@@ -2026,7 +2032,11 @@ def recheck(listed: dict, fresh: dict, answer, ctx, changed: dict, policy: str) 
     condition's id), `reviewed` (not fixed) when it still does, `uncovered` when its item is withdrawn,
     dropped, unrated or cannot_rate, `pending` when a correspondence by span cannot choose (a re-check not
     anchored). A finding of the re-check that is no listed finding, and a hole the row does not hold
-    (`s_checks.same_hole`), is a regression when it lies on a changed part (`on_changed`). A conditional
+    (`s_checks.same_hole`), is a regression when it lies on a changed part (`on_changed`) and on an item the
+    row did not already rate a deviation or a hole, read by the item's ids in a re-check anchored on the row
+    (`s_checks.rated_items`: the items of the row's findings, holes, notes and other unapproved differences,
+    whatever sample gave them). An entry on such an item is pre-existing, a note (`RECHECK_RATED`), wherever
+    it lies; one on an item new in the re-check, or of a re-check not anchored, is judged by its place alone. A conditional
     difference's and an inconsistent open premise's holes are excepted, and so, under the coverage `policy`
     `bounded`, is a hole an `s_conditional` credential may carry (`s_checks.bounded_hole`: a located and
     explained cannot_rate or ungrounded hole). Everything else the re-check reports (its other findings and
@@ -2034,14 +2044,18 @@ def recheck(listed: dict, fresh: dict, answer, ctx, changed: dict, policy: str) 
     from . import s_checks
     ch = s_checks.finding_changes(listed, fresh, answer, ctx)
     by_item = s_checks.anchored_on(listed, ctx)
+    rated = s_checks.rated_items(listed, ctx)
     new, held, op = set(ch.new), set(ch.held), fresh.get("operation")
     regressions, notes = [], []
 
+    def before(x):
+        return s_checks.item_of(x) in rated
+
     def note(x, entry):
-        return {**x, "why": RECHECK_NOTE, "entry": entry, "recheck": op}
+        return {**x, "why": RECHECK_RATED if before(x) else RECHECK_NOTE, "entry": entry, "recheck": op}
     for f in fresh.get("findings") or []:
         k = str(f.get("key"))
-        if k in new and on_changed(f, changed):
+        if k in new and on_changed(f, changed) and not before(f):
             regressions.append({"entry": "finding", **f})
         elif k in new or k in held:
             notes.append(note(f, "finding"))
@@ -2051,7 +2065,7 @@ def recheck(listed: dict, fresh: dict, answer, ctx, changed: dict, policy: str) 
         if any(s_checks.same_hole(g, h, by_item) for g in have):
             continue
         carried = policy == "bounded" and s_checks.bounded_hole(h)
-        if h.get("kind") not in (CONDITIONAL_HOLE, INCONSISTENT_HOLE) and not carried and on_changed(h, changed):
+        if h.get("kind") not in (CONDITIONAL_HOLE, INCONSISTENT_HOLE) and not carried and on_changed(h, changed) and not before(h):
             regressions.append({"entry": "hole", **h})
         else:
             notes.append(note(h, "hole"))

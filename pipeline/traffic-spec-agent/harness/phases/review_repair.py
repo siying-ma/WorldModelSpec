@@ -47,7 +47,9 @@ candidate's rules, and, when that call reports a regression, a second call of th
   when a re-check that is not anchored cannot be read by id and the correspondence by span cannot choose;
 - each rule part the candidate changed (`s_render.changed_parts`, from the law's committed rendering
   and the candidate's): a finding or a hole the re-check reports there that is no listed finding and no
-  hole of the row is a regression when the second sample holds a finding or a hole at the same place
+  hole of the row, on an item the row did not already rate a deviation or a hole (as a finding, a hole or
+  a note of any sample: `s_checks.rated_items`, by the item's ids; such an entry is pre-existing, a note),
+  is a regression when the second sample holds a finding or a hole at the same place
   (`behaviour_review.confirm_regressions`); one the first sample alone holds is a note, and so is a hole
   the run's coverage policy lets an `s_conditional` credential carry (under `bounded`, a located and
   explained cannot_rate or ungrounded hole).

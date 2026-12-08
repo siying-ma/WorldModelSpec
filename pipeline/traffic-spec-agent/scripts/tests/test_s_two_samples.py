@@ -13,7 +13,10 @@
 - The re-check (`behaviour_review.recheck`, `after_recheck`): each listed finding resolved, reviewed or not
   assessed; a finding or hole on a changed rule part that is no listed finding a regression, but under the
   bounded policy a hole an `s_conditional` credential may carry (a located and explained cannot_rate or
-  ungrounded hole) a note; everything else a note; the repair list never grows.
+  ungrounded hole) a note; everything else a note; the repair list never grows. A finding or hole on an item
+  the row already rated a deviation or a hole (a finding, a hole or a note of any sample, read by the ids the
+  anchored re-check shares with the row) is pre-existing, a note, even on a changed part; one on an item the
+  row rated no deviation, or new in the re-check, or of a re-check not anchored, is judged by its place.
 - Changed rule parts (`s_render.changed_parts`): a rule edit, a new path, an unchanged rule, a changed head,
   a concept body, a parameter value, a reference to a changed rule.
 - The re-check in a repair: a finding a reader's or the target's re-check reports off the changed part is a
@@ -27,6 +30,9 @@
   past the infrastructure limit the repair is unavailable, uncharged, and the law held; a located cannot_rate
   or ungrounded hole on the changed part is a note and keeps the candidate, while a gap hole or a deviation
   both samples hold there rolls it back.
+- A pre-existing deviation in an affected law's preservation re-check: a reader whose review kept a deviation
+  on an item as a one-sample note keeps the repair when its re-check finds it again on the changed part; the
+  same deviation on an item its review found clear, held by both samples, rolls the repair back.
 No model, no Lean: the reviewer is the scripted stand-in (`fake_reviewer`), offering an anchored re-review
 where a test needs one."""
 import json
@@ -287,10 +293,47 @@ class Recheck(unittest.TestCase):
         rc, notes = br.recheck(old, self.fresh(holes=carried), answer2(), ctx(), changed, "strict")
         self.assertEqual(sorted(r["key"] for r in rc["regressions"]), ["k1", "k2"])             # strict carries no hole
 
+    def test_an_item_the_review_rated_a_deviation_is_pre_existing_on_a_changed_part(self):
+        changed = {"R": ["obl"]}
+        one = lambda x, k: {**x, "why": s_checks.SINGLE_SAMPLE, "sample": k, "entry": "finding"}
+        old = {**self.listed([f("a", "C1")]),
+               "notes": [one(f("n2", "C2", at=A2), 0), {**x("n3", "x1"), "why": "no_behaviour_difference"},
+                         one(f("n9", "C9", at=[LAW, 60, 70]), 1)]}             # C9: an item of the second sample only, not shown
+        fresh = self.fresh([f("o1", "C1", item="occasion"),                   # the listed finding's item, another dimension
+                            f("d2", "C2", at=A2),                             # a one-sample note's item
+                            x("e1", "x1"),                                    # an added condition the review kept as a note
+                            f("d3", "C3", at=A3),                             # an item the review rated no deviation
+                            f("d9", "C9", at=[LAW, 60, 70])])                 # an item new in the re-check
+        rc, notes = br.recheck(old, fresh, answer2(), ctx(), changed, "bounded")
+        self.assertEqual(sorted(r["key"] for r in rc["regressions"]), ["d3", "d9"])
+        self.assertEqual(sorted((n["key"], n["why"]) for n in notes),
+                         [("d2", br.RECHECK_RATED), ("e1", br.RECHECK_RATED), ("o1", br.RECHECK_RATED)])
+        self.assertEqual(s_checks.rated_items(old, ctx()), {("condition", "O1", "C1"), ("condition", "O1", "C2"), ("extra", "x1")})
+        # a re-check not anchored on the row reads no item: its place alone decides, as before
+        rc, notes = br.recheck(old, fresh, answer2(), ctx(sha="B0"), changed, "bounded")
+        self.assertEqual(sorted(r["key"] for r in rc["regressions"]), ["d2", "d3", "d9", "e1", "o1"])
+        self.assertEqual(s_checks.rated_items(old, ctx(sha="B0")), set())
+
+    def test_a_hole_on_an_item_the_review_rated_is_pre_existing_and_elsewhere_a_regression(self):
+        changed = {"R": ["obl"]}
+        old = {**self.listed([], [h("h1", "C1", A1, kind="gap")]),
+               "notes": [{**h("n2", "C2", A2, kind="gap"), "why": s_checks.SINGLE_SAMPLE, "sample": 0, "entry": "hole"},
+                         {**f("n3", "C3", at=A3), "why": "no_behaviour_difference"}]}
+        fresh = self.fresh(holes=[h("k1", "C1", [LAW, 90, 95], kind="cannot_rate"),   # a review hole's item, another kind
+                                  h("k2", "C2", A2, kind="gap"),                      # a one-sample hole's item
+                                  h("k3", "C3", A3, kind="gap")])                     # an item the review rated a deviation
+        rc, notes = br.recheck(old, fresh, answer2(), ctx(), changed, "strict")
+        self.assertEqual(rc["regressions"], [])
+        self.assertEqual(sorted((n["key"], n["why"]) for n in notes), [("k1", br.RECHECK_RATED), ("k2", br.RECHECK_RATED),
+                                                                       ("k3", br.RECHECK_RATED)])
+        clean = {**self.listed(), "notes": []}                                       # the review rated none of them
+        rc, notes = br.recheck(clean, fresh, answer2(), ctx(), changed, "strict")
+        self.assertEqual(sorted(r["key"] for r in rc["regressions"]), ["k1", "k2", "k3"])
+
     def test_the_row_after_keeps_the_list_minus_the_resolved_and_never_grows(self):
         old = {**self.listed([f("a", "C1"), f("b", "C2", at=A2)], [h("h1", "C3", A3)]), "operation": "stage:R0:L:1|L|s0",
                "samples": [{"sample": 0}, {"sample": 1}], "rendered_rules": "x/rules.md", "s_context": "x/s_context.json"}
-        fresh = {**self.fresh([f("b2", "C2", at=A2), f("y", "C3", at=A3, rule="Q")]), "check_key": "ck2", "s_input_key": "k",
+        fresh = {**self.fresh([f("b2", "C2", at=A2), f("y", None, item="combination", rule="Q")]), "check_key": "ck2", "s_input_key": "k",
                  "plain_input_key": "p", "rendered_rules": "y/rules.md", "s_context": "y/s_context.json"}
         run = SimpleNamespace(dir=Path(tempfile.mkdtemp(prefix="s_rc_")))
         (run.dir / "x").mkdir()
@@ -641,6 +684,51 @@ class RegressionConfirmed(Base):
         self.assertIn("finding deviation", outcome)
         self.assertNotIn("hole cannot_rate", outcome)
         self.assertEqual(br.own_status(run, ledger, L[2])["row"]["findings"][0]["key"], "f1")  # nothing published
+
+class PreExisting(Base):
+    """The review line's repair of L-2 (no training data, listed finding f1 on C1) changes N-2, which L-1 composes;
+    L-1's re-check, anchored on its own review, reports r1 on its C2, which lies on the changed part."""
+
+    def run_world(self, l1_review: tuple, l1_recheck: tuple):
+        from scripts.tests.test_review_only_closure import closing, repairs, s_finding, without_data
+        cm = closing({L[2]: two_conditions(L[2], s_finding(L[2], "f1"))}, repair_attempts=1)
+        run, ledger, training, by_id, fake, seen, persist = cm.__enter__()
+        self.addCleanup(cm.__exit__, None, None, None)
+        without_data(run, ledger, L[2])
+        fake.samples = 2
+        run.accepted_nodes[N[1]]["compositions"] = [{"span": "o1", "rule": N[2], "map": {"v": "v"}, "as": "condition"}]
+        persist()
+        script(fake, L[1], *l1_review)
+        review(run, ledger, L[1], persist)
+        was = br.own_status(run, ledger, L[1])
+        self.assertEqual(was["class"], "s_clear")
+        script(fake, L[2], two_conditions(L[2]))
+        script(fake, L[1], *l1_recheck)
+        sent = len(fake.sends)
+        out = repairs(run, ledger, training, by_id, [])
+        return run, ledger, out, [x for x in fake.sends[sent:] if x[0] == L[1]], was["row"]
+
+    def test_a_readers_deviation_on_an_item_its_review_kept_as_a_note_is_no_regression(self):
+        from scripts.tests.test_review_only_closure import s_finding
+        r1 = two_conditions(L[1], s_finding(L[1], "r1", condition="C2"))
+        run, ledger, out, sends, was = self.run_world((r1, two_conditions(L[1])), (r1,))   # the review: C2 one sample's finding
+        self.assertIn(("C2", s_checks.SINGLE_SAMPLE), [(n.get("condition"), n["why"]) for n in was["notes"]])
+        self.assertEqual(out, {L[2]: ["committed"]})
+        self.assertEqual(len(sends), 1)                                                  # no regression: no second sample
+        row = br.own_status(run, ledger, L[1])["row"]
+        self.assertEqual((row["recheck"]["regressions"], row["recheck"]["changed"].keys() >= {N[2]}), ([], True))
+        self.assertIn(("r1", br.RECHECK_RATED), [(n["key"], n["why"]) for n in row["notes"]])
+        self.assertEqual(row["disposition"], "s_clear")
+
+    def test_a_readers_deviation_on_an_item_its_review_found_clear_rolls_the_repair_back(self):
+        from scripts.tests.test_review_only_closure import s_finding
+        r1 = two_conditions(L[1], s_finding(L[1], "r1", condition="C2"))
+        run, ledger, out, sends, was = self.run_world((two_conditions(L[1]), two_conditions(L[1])),
+                                                      (r1, two_conditions(L[1], s_finding(L[1], "g1", condition="C2"))))
+        self.assertEqual(out, {L[2]: ["rolled_back"]})
+        self.assertEqual(len(sends), 2)                                                  # held by both re-check samples
+        self.assertEqual(br.own_status(run, ledger, L[1])["row"], was)                   # nothing published
+
 
 if __name__ == "__main__":
     unittest.main()
