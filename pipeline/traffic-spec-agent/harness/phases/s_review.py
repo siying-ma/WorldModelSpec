@@ -6,9 +6,9 @@ its ratings into findings and holes by fixed rules (`s_checks`); the model autho
 The model is the run's reviewer model (`--reviewer_model`, the one the concept reviewer calls; a
 gateway's model is written `openai:<name>`, and `<name>` is what the request names). What this module
 fixes, and what its implementation digest (`digest`, of the run's reviewer model) covers, so that a
-run keeps one reviewer, and one model, for its life: the model (`identity`: a gateway's name the
-operator's price table declares the same model as a direct name is that model, so a run fixed on the
-one continues on the other) and its effort, the output bound, the answer's byte bound, the input's
+run keeps one reviewer, and one model, for its life: the model as the run records it (`identity`: the
+requested name, or for a copy run the name its source recorded for the same model, `session.model_aliases`)
+and its effort, the output bound, the answer's byte bound, the input's
 byte bound, the samples of a review (`SAMPLES`), the served model names the operator approved
 (`SERVED_MODELS`), the prompt (`prompts/s_review.md`), the
 output schema (`review_schemas/s_review.schema.json`), and the sources of the renderer (`s_render`:
@@ -68,8 +68,8 @@ SAMPLES = 2
 #: of the budget, the request stays under the model's 922,000 input tokens.
 INPUT_BYTES: int | None = 850_000
 #: The model names the operator approved for an answer to report, compared exactly (no date suffix
-#: inferred); a call's allow-list is this list, the model the call's model is and every name declared the
-#: same model as it (`served_models`), and any other reported name, or none, stops the run's sends
+#: inferred); a call's allow-list is this list, the name the call requests, the name the run records its
+#: model as and every name declared the same model as that (`served_models`), and any other reported name, or none, stops the run's sends
 #: (`wrong_model`). A run refuses to enter its review stage while this list is empty.
 SERVED_MODELS: tuple[str, ...] = ("gpt-6.1-sol",)
 #: The part of every usage label that names this reviewer's requests: the budget's reviewer role.
@@ -92,34 +92,35 @@ def requested_name(model: str | None) -> str | None:
     return model.split(":", 1)[1] if model and model.startswith("openai:") else model or None
 
 
-def identity(model: str | None) -> str | None:
-    """The model the run's reviewer model `model` is (`session.model_identity` on the operator's default
-    price table: S is built from the model's name alone), None when the run names none."""
+def identity(model: str | None, aliases: dict | None = None) -> str | None:
+    """The name the run records its reviewer model `model` as: the name its request names
+    (`requested_name`) of `model` under the run's aliases (`session.model_aliases`), None when the run
+    names none."""
     from ..agents import session
-    return session.model_identity(model) or None
+    return requested_name(session.model_identity(model, aliases))
 
 
 def _approved(ident: str | None) -> set[str]:
     return set(SERVED_MODELS) | ({ident} if ident else set())
 
 
-def served_models(model: str | None) -> tuple[str, ...]:
+def served_models(model: str | None, aliases: dict | None = None) -> tuple[str, ...]:
     """The exact allow-list of the model names an answer to a request of `model` may report: the
-    operator's list (`SERVED_MODELS`), the model `model` is (`identity`) and every name the operator's
-    default price table declares the same model as it (`session.same_models`). A direct name and a
-    gateway's name declared the same model have one allow-list."""
+    operator's list (`SERVED_MODELS`), the name the request names (`requested_name`), the name the run
+    records the model as (`identity`) and every name the operator's default price table declares the
+    same model as that (`session.same_models`)."""
     from ..agents import session
-    ident = identity(model)
-    return tuple(sorted(_approved(ident) | set(session.same_models(ident))))
+    ident, name = identity(model, aliases), requested_name(model)
+    return tuple(sorted(_approved(ident) | ({name} if name else set()) | set(session.same_models(ident))))
 
 
-def digest(model: str | None) -> str:
-    """The implementation digest of S on the run's reviewer model `model`: the model it is (`identity`)
-    and the served names the operator approved for it (`SERVED_MODELS` and that model; the names declared
-    the same model as it are that model and not hashed), the other constants and the bytes of every file
-    in `SOURCES` (a missing file named as missing). A run fixes it at its first review entry, so a later
-    model is another implementation, and a name declared the same model as it is the same one."""
-    ident = identity(model)
+def digest(model: str | None, aliases: dict | None = None) -> str:
+    """The implementation digest of S on the run's reviewer model `model` under the run's aliases: the
+    name the run records the model as (`identity`) and the served names the operator approved for it
+    (`SERVED_MODELS` and that name; the other names of the allow-list are not hashed), the other
+    constants and the bytes of every file in `SOURCES` (a missing file named as missing). A run fixes it
+    at its first review entry, so a later model is another implementation."""
+    ident = identity(model, aliases)
     return hashlib.sha256(json.dumps({"name": NAME, "model": ident, "effort": EFFORT, "max_output_tokens": MAX_OUTPUT_TOKENS,
                                       "answer_bytes": ANSWER_BYTES, "samples": SAMPLES, "input_bytes": INPUT_BYTES,
                                       "served_models": sorted(_approved(ident)), "label_role": LABEL_ROLE,
@@ -157,20 +158,22 @@ def size_of(rendered) -> int:
 
 class S:
     """The production reviewer on the run's reviewer model `requested` (`--reviewer_model`, None when
-    the run names none); `model` is the name its requests name (`requested_name`)."""
+    the run names none) under the run's aliases (`session.model_aliases`); `model` is the name its
+    requests name (`requested_name`), `identity` the name the run records it as (`identity`)."""
 
     test_only = False
     effort, max_output_tokens, samples, label_role = EFFORT, MAX_OUTPUT_TOKENS, SAMPLES, LABEL_ROLE
 
-    def __init__(self, model: str | None = None):
-        self.requested, self.model = model, requested_name(model)
+    def __init__(self, model: str | None = None, aliases: dict | None = None):
+        self.requested, self.model, self.aliases = model, requested_name(model), dict(aliases or {})
+        self.identity = identity(model, self.aliases)
 
     @property
     def input_bytes(self) -> int | None:
         return INPUT_BYTES
 
     def digest(self) -> str:
-        return digest(self.requested)
+        return digest(self.requested, self.aliases)
 
     def refusal(self, ontology=None) -> str | None:
         return refusal(self.requested, ontology)
@@ -187,7 +190,7 @@ class S:
     def send(self, run, rendered, call_dir: Path, label: str, stop_fields: dict | None = None):
         from ..agents import session
         return session.call_once(rendered.prompt, Path(call_dir), run.opts, model=self.requested, effort=EFFORT,
-                                 max_output_tokens=MAX_OUTPUT_TOKENS, label=label, served_models=served_models(self.requested),
+                                 max_output_tokens=MAX_OUTPUT_TOKENS, label=label, served_models=served_models(self.requested, self.aliases),
                                  stop_fields=stop_fields)
 
     def recover(self, call_dir: Path, opts=None):
@@ -227,7 +230,7 @@ class STest(S):
     ANSWER = json.dumps({"stand_in": NAME + "-test", "obligations": []})
 
     def digest(self) -> str:
-        return hashlib.sha256(json.dumps({"stand_in": "s-test/1", "s": digest(self.requested)}).encode()).hexdigest()[:32]
+        return hashlib.sha256(json.dumps({"stand_in": "s-test/1", "s": digest(self.requested, self.aliases)}).encode()).hexdigest()[:32]
 
     def refusal(self, ontology=None) -> str | None:
         return None

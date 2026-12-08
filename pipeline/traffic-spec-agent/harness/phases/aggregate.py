@@ -112,7 +112,7 @@ def _prompt_digest(name: str) -> str:
 
 def inputs_of(run: Run, rec_or_entry: dict, table: dict, defs_by_id: dict, onto: Ontology, laws: dict | None,
               selection: dict[tuple[str, str], dict] | None = None) -> dict:
-    """The digests of everything an admission depends on, each model as the model it is (`_identity`);
+    """The digests of everything an admission depends on, each model as the run records it (`_identity`);
     `selection` is the run's selection unless another is given (a base run's, for an admission taken
     from it)."""
     aid = rec_or_entry.get("aggregate_id") or rec_or_entry.get("id")
@@ -662,9 +662,9 @@ def verifier_of(opts) -> tuple[str | None, str | None]:
 
 
 def _identity(run: Run, model: str | None) -> str | None:
-    """`model` as the model it is (`session.model_identity` on the run's price table), the form every
+    """`model` as the run records it (`session.model_identity` under the run's aliases), the form every
     admission input and certificate records, never the route a request names."""
-    return model_identity(model, getattr(run.opts, "model_prices", None))
+    return model_identity(model, run.opts)
 
 
 def verify(run: Run, rec: dict, sources: dict[str, str], onto: Ontology, out_dir: Path, label: str,

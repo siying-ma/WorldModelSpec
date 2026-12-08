@@ -21,8 +21,9 @@ source run at the run's first launch, before its first snapshot:
 Nothing of the source's review or label results is copied, and nothing of its run bookkeeping.
 
 Before anything is written the source is held to the entry refusals (`refusals`). The source's
-identity, the digests of its files and of everything copied are recorded once in
-`results/<run>/copy.json`; its digest (`file_digest`) is the run's semantic input `copy`. After entry
+identity, the model it names for each role as its records name it (`session.source_identities`, from
+which the run's model aliases are derived), the digests of its files and of everything copied are
+recorded once in `results/<run>/copy.json`; its digest (`file_digest`) is the run's semantic input `copy`. After entry
 the run reads nothing of the source, and nothing ever writes the source's directory.
 """
 from __future__ import annotations
@@ -489,9 +490,10 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
             entries[law].update(state="planned", gaps=[], own_gaps=[], reasons=[])
             entries[law]["inherited"]["hold_stage"] = released[law]
     from .state import record_digest
+    from ..agents.session import model_identities
     record = {"schema": 1, "run_id": run_id,
               "source": {"run_id": source, "run_version": (sopts.get("semantic") or {}).get("run_version"),
-                         "stage_id": stage.get("stage_id"),
+                         "stage_id": stage.get("stage_id"), "models": model_identities(sopts, strict=False),
                          "sha256": {"stages.jsonl": _sha(sd / stages.STAGES_FILE), "state.json": _sha(sd / "state.json"),
                                     "frozen/manifest.json": _sha(man_f), "reading.json": _sha(sd / "reading.json"),
                                     "rulings.jsonl": _sha(sd / "rulings.jsonl"),

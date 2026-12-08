@@ -8,7 +8,7 @@ service tier; reasoning tokens are billed as output). The table is keyed by the 
 requests (the run's options), and that name alone prices a call, at its reservation and at its
 settlement; the dated model id the API reports is never looked up. A requested name without a price
 launches no call. A row may also declare its name the same model as another name (`same_model_as`,
-read by `session.model_identity`), which changes no price. A model may have a long-context tier
+read by `session.model_aliases`), which changes no price. A model may have a long-context tier
 (`long_context`: `threshold_input_tokens` and its three prices): an answer whose reported
 `input_tokens`, cached tokens included, exceed the threshold is priced whole in that tier (input,
 cached input and output); one at the threshold or below is priced whole in the short tier, the

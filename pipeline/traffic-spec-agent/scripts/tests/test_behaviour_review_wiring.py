@@ -170,10 +170,11 @@ class Registry(unittest.TestCase):
 
 
 class RunModel(unittest.TestCase):
-    """S is built on the run's reviewer model: the digest a run fixes is of the model it is, so a later
-    entry, launch or check on another model is refused, and one on a name the operator's price table
-    declares the same model (the hub's `GW`) is not; the default model's digest is the one S fixed before
-    the model came from the run."""
+    """S is built on the run's reviewer model: the digest a run fixes is of the name the run records it
+    as (the name requested, unless a copy run's aliases name its source's), so a later entry, launch or
+    check on another name is refused, the hub's `GW` and the direct name included, while the aliases of a
+    copy run of a direct-name source make `GW` that name; the default model's digest is the one S fixed
+    before the model came from the run."""
 
     GW = "openai:openai/openai/gpt-6.1-sol"
     OTHER = "openai:openai/openai/gpt-7"
@@ -184,7 +185,8 @@ class RunModel(unittest.TestCase):
         self.assertEqual(s_review.served_models(M), ("gpt-6.1-sol", "openai/openai/gpt-6.1-sol"))
         self.assertEqual(s_review.served_models(self.OTHER), ("gpt-6.1-sol", "openai/openai/gpt-7"))
         self.assertEqual(s_review.digest("openai:gpt-6.1-sol"), s_review.digest(M))         # the prefix only names the vendor
-        self.assertEqual(s_review.digest(self.GW), s_review.digest(M))                      # declared the same model
+        self.assertNotEqual(s_review.digest(self.GW), s_review.digest(M))                   # another name, no alias
+        self.assertEqual(s_review.digest(self.GW, {self.GW: M}), s_review.digest(M))         # a copy run's alias to its source's name
         self.assertNotEqual(s_review.digest(self.OTHER), s_review.digest(M))
         self.assertEqual(s_review.S(self.GW).model, "openai/openai/gpt-6.1-sol")
         old = hashlib.sha256(json.dumps({"name": "s", "model": "gpt-6.1-sol", "effort": s_review.EFFORT,          # as S fixed it before
@@ -208,8 +210,9 @@ class RunModel(unittest.TestCase):
         self.assertEqual(fixed["implementation"], {"s": s_review.digest(self.GW)})
         self.assertIsNone(br.reviewer_refusal_of(fixed, model=self.GW))
         self.assertIsNone(br.entry_refusal(fixed, "s", model=self.GW))
-        self.assertIsNone(br.reviewer_refusal_of(fixed, model=M))                     # the same model by the operator's table
-        for other in ("gpt-5-2025-08-07", self.OTHER):
+        on_direct = br.fix_reviewer(br.config_of({}), "s", model=M)
+        self.assertIsNone(br.reviewer_refusal_of(on_direct, model=self.GW, aliases={self.GW: M}))   # a copy run's alias
+        for other in (M, "gpt-5-2025-08-07", self.OTHER):
             with self.subTest(other=other):
                 self.assertIn("another implementation than the run fixed", br.reviewer_refusal_of(fixed, model=other))
                 self.assertIn("another implementation than the run fixed", br.entry_refusal(fixed, None, model=other))

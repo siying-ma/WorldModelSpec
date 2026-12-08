@@ -137,6 +137,9 @@ class ByteIdenticalCopy(unittest.TestCase):
                         committed = paths.run_dir("S") / "frozen" / "snapshot" / rel
                         self.assertEqual((paths.LIBRARY / rel).read_bytes(), committed.read_bytes(), rel)
         self.assertTrue((paths.run_dir("N") / "copy.json").exists())
+        from harness.agents import session
+        src_opts = json.loads((paths.run_dir("S") / "options.json").read_text())   # the source's names, recorded once at entry
+        self.assertEqual(json.loads((paths.run_dir("N") / "copy.json").read_text())["source"]["models"], session.model_names(src_opts))
 
     def test_records_and_files_are_the_sources_committed_versions_and_the_source_is_untouched(self):
         w = world()

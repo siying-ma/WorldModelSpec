@@ -184,7 +184,8 @@ CONFIG_FIELDS = {"reviewer": lambda v: v is None or (isinstance(v, str) and bool
                  "infra_attempts": lambda v: isinstance(v, int) and not isinstance(v, bool) and v >= 1}
 
 #: The reviewer implementations this harness knows, by name: a factory of the run's reviewer model
-#: (`--reviewer_model`, None when the run names none) giving an object with `test_only`, `model`, `effort`, `max_output_tokens`, `input_bytes`, `digest() -> str`, `refusal() ->
+#: (`--reviewer_model`, None when the run names none) and the run's model aliases (`session.model_aliases`)
+#: giving an object with `test_only`, `model`, `effort`, `max_output_tokens`, `input_bytes`, `digest() -> str`, `refusal() ->
 #: str | None`, `prepare(view, reading, ledger, law, base) -> rendered` (`prompt`, `context`,
 #: `request_sha`, `bytes`, `defects`; or `RenderRefused`), `send(run, rendered, call_dir, label, stop_fields) ->
 #: outcome` (`state` answered|not_executed|unknown|wrong_model, `text`, `served_model`, `cost_usd`,
@@ -192,7 +193,7 @@ CONFIG_FIELDS = {"reviewer": lambda v: v is None or (isinstance(v, str) and bool
 #: outcome | None` and
 #: `judge(text, rendered, policy, status) -> {problems, findings, holes, disposition}` and, optionally, the
 #: lists of `JUDGED_LISTS`. S registers `s` and its stand-in `s-test` (`s_review.register`).
-IMPLEMENTATIONS: dict[str, Callable[[str | None], object]] = {}
+IMPLEMENTATIONS: dict[str, Callable[[str | None, dict], object]] = {}
 
 #: The lists a judgment may give beside its findings and holes, each kept in the review row as given and
 #: none of them read by a disposition, a credential, an acceptance, a repair or the correspondence of old
@@ -250,7 +251,7 @@ def _refused_types() -> tuple:
     return (RenderRefused, theirs)
 
 
-def register(name: str, factory: Callable[[str | None], object]) -> None:
+def register(name: str, factory: Callable[[str | None, dict], object]) -> None:
     IMPLEMENTATIONS[name] = factory
 
 
@@ -264,18 +265,19 @@ def _now() -> str:
 
 # -- the run's policy --------------------------------------------------------------------------------
 
-def implementation_digest(name: str | None, *, model: str | None) -> dict | None:
-    """The registered implementation's digest on the run's reviewer model `model`, as a stage's policy
-    fixes it (`{"s": digest}`), or None when `name` is not registered."""
+def implementation_digest(name: str | None, *, model: str | None, aliases: dict | None = None) -> dict | None:
+    """The registered implementation's digest on the run's reviewer model `model` under the run's model
+    aliases `aliases`, as a stage's policy fixes it (`{"s": digest}`), or None when `name` is not
+    registered."""
     if not name or name not in IMPLEMENTATIONS:
         return None
-    return {"s": str(IMPLEMENTATIONS[name](model).digest())}
+    return {"s": str(IMPLEMENTATIONS[name](model, aliases or {}).digest())}
 
 
-def own_refusal(name: str, ontology=None, *, model: str | None) -> str | None:
+def own_refusal(name: str, ontology=None, *, model: str | None, aliases: dict | None = None) -> str | None:
     """Why the registered implementation `name` on the run's reviewer model `model` says it may not be
     used (its `refusal`, given the run's `ontology` when known), or None."""
-    why = getattr(IMPLEMENTATIONS[name](model), "refusal", None)
+    why = getattr(IMPLEMENTATIONS[name](model, aliases or {}), "refusal", None)
     return (why(ontology) if ontology is not None else why()) if callable(why) else None
 
 
@@ -287,14 +289,15 @@ def config_of(opts) -> dict:
             **{k: get(f"review_{k}", v) for k, v in DEFAULT_LIMITS.items()}}
 
 
-def fix_reviewer(cfg: dict, name: str, *, model: str | None) -> dict:
+def fix_reviewer(cfg: dict, name: str, *, model: str | None, aliases: dict | None = None) -> dict:
     """The review configuration `cfg` with the reviewer `name` fixed: its name, the registered
-    implementation's digest now on the run's reviewer model `model` and whether it is a test stand-in;
-    the coverage and limits kept."""
-    return {**cfg, "reviewer": name, "implementation": implementation_digest(name, model=model), "test_only": is_test_only(name)}
+    implementation's digest now on the run's reviewer model `model` under the run's model aliases
+    `aliases` and whether it is a test stand-in; the coverage and limits kept."""
+    return {**cfg, "reviewer": name, "implementation": implementation_digest(name, model=model, aliases=aliases),
+            "test_only": is_test_only(name)}
 
 
-def entry_refusal(cfg: dict, name: str | None, ontology=None, *, model: str | None) -> str | None:
+def entry_refusal(cfg: dict, name: str | None, ontology=None, *, model: str | None, aliases: dict | None = None) -> str | None:
     """Why a review stage may not be entered, naming the reviewer `name` (None: none named), under the
     review configuration `cfg` of the stage it leaves, on the run's reviewer model `model`, or None.
     While the run's reviewer is not fixed, the entry fixes it and must name a registered implementation
@@ -307,16 +310,16 @@ def entry_refusal(cfg: dict, name: str | None, ontology=None, *, model: str | No
                     "--behaviour_reviewer <a registered implementation>")
         if name not in IMPLEMENTATIONS:
             return f"the reviewer `{name}` is not registered in this harness"
-        return own_refusal(name, ontology, model=model)
+        return own_refusal(name, ontology, model=model, aliases=aliases)
     if name and name != fixed:
         return f"a run keeps its reviewer once its review stage fixed it (`{fixed}`, named `{name}`); start a new run id"
-    return reviewer_refusal_of(cfg, ontology, model=model)
+    return reviewer_refusal_of(cfg, ontology, model=model, aliases=aliases)
 
 
 def is_test_only(name: str | None) -> bool:
     """Whether a registered implementation is a test stand-in (`test_only`): its rows carry the test
     credential, which no production run accepts, and a run that names it accepts nothing else."""
-    return bool(name and name in IMPLEMENTATIONS and getattr(IMPLEMENTATIONS[name](None), "test_only", False))
+    return bool(name and name in IMPLEMENTATIONS and getattr(IMPLEMENTATIONS[name](None, {}), "test_only", False))
 
 
 def credential(cfg: dict) -> str:
@@ -425,21 +428,22 @@ def config(run) -> dict:
     return cfg
 
 
-def reviewer_refusal_of(cfg: dict, ontology=None, *, model: str | None) -> str | None:
+def reviewer_refusal_of(cfg: dict, ontology=None, *, model: str | None, aliases: dict | None = None) -> str | None:
     """Why the reviewer a review configuration fixed cannot be used now on the run's reviewer model
-    `model`: none named, not registered, or another implementation than the one fixed (its digest on
-    `model` is not the one fixed: a changed source, constant or model)."""
+    `model` under the run's model aliases `aliases`: none named, not registered, or another
+    implementation than the one fixed (its digest on `model` is not the one fixed: a changed source,
+    constant or model)."""
     name = cfg.get("reviewer")
     if not name:
         return "the run's reviewer is not fixed yet: it is fixed when the run first enters its review stage"
     if name not in IMPLEMENTATIONS:
         return f"the run's reviewer `{name}` is not registered in this harness"
-    if implementation_digest(name, model=model) != cfg.get("implementation"):
+    if implementation_digest(name, model=model, aliases=aliases) != cfg.get("implementation"):
         return (f"the registered reviewer `{name}` on the reviewer model {model!r} is another implementation than the run fixed: a run "
                 "keeps its reviewer, and its model, for its life")
     if is_test_only(name) != bool(cfg.get("test_only")):
         return f"the reviewer `{name}` is {'a test stand-in' if is_test_only(name) else 'a production reviewer'}, and the run fixed the other"
-    return own_refusal(name, ontology, model=model)
+    return own_refusal(name, ontology, model=model, aliases=aliases)
 
 
 def run_model(run) -> str | None:
@@ -447,15 +451,23 @@ def run_model(run) -> str | None:
     return getattr(getattr(run, "opts", None), "reviewer_model", None)
 
 
+def run_aliases(run) -> dict:
+    """The run's model aliases (`session.model_aliases`), under which the reviewer names its model."""
+    from ..agents.session import model_aliases
+    o = getattr(run, "opts", None)
+    return model_aliases(o) if o is not None else {}
+
+
 def reviewer_refusal(run) -> str | None:
-    return reviewer_refusal_of(config(run), getattr(getattr(run, "opts", None), "ontology", None), model=run_model(run))
+    return reviewer_refusal_of(config(run), getattr(getattr(run, "opts", None), "ontology", None), model=run_model(run),
+                               aliases=run_aliases(run))
 
 
 def reviewer_for(run):
     why = reviewer_refusal(run)
     if why:
         raise ReviewerUnavailable(why, executed=False)
-    return IMPLEMENTATIONS[config(run)["reviewer"]](run_model(run))
+    return IMPLEMENTATIONS[config(run)["reviewer"]](run_model(run), run_aliases(run))
 
 
 def usage_file(run_or_dir) -> Path:
@@ -641,7 +653,7 @@ def own_status(run, ledger, law: str, base: dict | None = None, reading=None, ro
     why = reviewer_refusal(run)
     if why:
         return out("unavailable", why, row=row)
-    impl = implementation_digest(config(run).get("reviewer"), model=run_model(run))
+    impl = implementation_digest(config(run).get("reviewer"), model=run_model(run), aliases=run_aliases(run))
     if row.get("impl") != impl:
         return out("stale", "the reviewer's implementation is not the one the row was made with", row=row)
     base = base or context_base(run.opts, semantic_inputs(run.opts))
@@ -948,12 +960,12 @@ def call_files(run, op: str) -> dict:
 
 def s_input_key(rendered, reviewer, impl: str, base: dict) -> str:
     """What one call is asked on: the digest of the request's whole text (the rendered prompt sent as
-    it is), the model (the model the reviewer's requested name is, `session.model_identity` on the
-    default price table as S reads it, not the route), the effort, the output bound, the implementation
-    digest (`s_review.digest`: the prompt, the schema, the renderer, the checks and the reviewer's
-    constants), Core and the ontology."""
-    from ..agents.session import model_identity
-    return _sha({"request": rendered.request_sha, "model": model_identity(getattr(reviewer, "model", None)), "effort": getattr(reviewer, "effort", None),
+    it is), the model (the name the run records the reviewer's model as, its `identity`, else the name
+    its requests name, its `model`), the effort, the output bound, the implementation digest
+    (`s_review.digest`: the prompt, the schema, the renderer, the checks and the reviewer's constants),
+    Core and the ontology."""
+    model = getattr(reviewer, "identity", None) or getattr(reviewer, "model", None)
+    return _sha({"request": rendered.request_sha, "model": model, "effort": getattr(reviewer, "effort", None),
                  "max_output_tokens": getattr(reviewer, "max_output_tokens", None), "impl": impl, "core": base.get("core"),
                  "ontology": base.get("ontology")})[:32]
 

@@ -157,9 +157,9 @@ CONTEXT_REVIEW_SETTINGS = ("reviewer_model", "review_effort", "judge_effort")
 def context_base(opts: Options, semantic: dict) -> dict:
     """What every record's dependency context is computed against besides its own inputs: Core, the
     ontology and the settings of the concept review (`CONTEXT_REVIEW_SETTINGS`), the reviewer model as
-    the model it is (`session.model_identity` on the run's price table), not the route it is reached by."""
+    the run records it (`session.model_identity` under the run's aliases), not the route it is reached by."""
     return {"core": semantic["core"], "ontology": semantic["ontology"],
-            "review": [session.model_identity(getattr(opts, k), opts.model_prices) if k == "reviewer_model" else getattr(opts, k)
+            "review": [session.model_identity(getattr(opts, k), opts) if k == "reviewer_model" else getattr(opts, k)
                        for k in CONTEXT_REVIEW_SETTINGS]}
 
 
@@ -1948,7 +1948,7 @@ def stage_launch_refusal(stage: dict, opts: Options) -> str | None:
     cfg = pol.get("review_config") or {}
     if repairs or cfg.get("reviewer") is not None:
         from .phases import behaviour_review
-        r = behaviour_review.reviewer_refusal_of(cfg, model=opts.reviewer_model)
+        r = behaviour_review.reviewer_refusal_of(cfg, model=opts.reviewer_model, aliases=session.model_aliases(opts))
         if r:
             return f"in the active stage `{stage.get('stage_id')}`, a `{kind}` launch needs the run's reviewer: {r}"
     return None
