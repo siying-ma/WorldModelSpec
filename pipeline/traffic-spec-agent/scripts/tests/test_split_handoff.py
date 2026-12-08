@@ -257,7 +257,7 @@ class CrossLawRepair(unittest.TestCase):
             with self.subTest(provider=variant):
                 coded = []
                 with self.split_repairing(rec) as (run, ledger, training, by_id), \
-                        mock.patch.object(lr, "code_in_candidate", lambda txn, recs, law=None, earlier=None: coded.append(recs) or {}):
+                        mock.patch.object(lr, "code_in_candidate", lambda txn, recs, law=None, earlier=None, replanned=frozenset(): coded.append(recs) or {}):
                     if variant == "failed":
                         ledger.fail(L[3], ["scripted: closed"])
                     elif variant == "fenced":

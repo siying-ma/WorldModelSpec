@@ -116,7 +116,7 @@ class Sessions(Base):
         rec = json.loads(REC5)
         rec["elements"] = [{"span": "o1", "atoms": ["kin.speed", "rel.occupies"], "derived": []}]
         with repairing(outputs={"record.jsonl": json.dumps(rec)}) as (run, ledger, training, by_id), \
-                mock.patch.object(lr, "code_in_candidate", lambda txn, recs, law=None, earlier=None: {i: {"verdict": code_phase.SESSION_FAILED} for _k, i in recs}):
+                mock.patch.object(lr, "code_in_candidate", lambda txn, recs, law=None, earlier=None, replanned=frozenset(): {i: {"verdict": code_phase.SESSION_FAILED} for _k, i in recs}):
             self.assertEqual(repair(run, ledger, training, by_id), "unavailable")
             self.assertEqual(run.label_states[L[5]].get("repairs", 0), 0)
 

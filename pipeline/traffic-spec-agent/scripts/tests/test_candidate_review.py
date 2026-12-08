@@ -187,7 +187,7 @@ class Reports(Base):
             (d / "seen.json").write_text(json.dumps({"reasons": reasons, "library": str(label_repair.paths.LIBRARY)}))
             return d
 
-        def coder(txn, recs, law=None, earlier=None):
+        def coder(txn, recs, law=None, earlier=None, replanned=frozenset()):
             with txn.inside():
                 for kind, ident in recs:
                     for rel, text in files(kind, ident, "repaired").items():

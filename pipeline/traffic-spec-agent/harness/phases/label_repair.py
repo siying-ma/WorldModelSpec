@@ -25,7 +25,7 @@ rest; the review line's candidate is not tunable, so a proposal there that chang
 reviewed or another law proposed is refused with its reason (`ChangeRefused`). A Lean change is applied where the change is local (the
 record keeps its segmentation, each span its atoms and concepts, its parameters, and a concept its
 interface); a record whose mapping changed, or whose Lean does not pass the gate, is coded by a coding
-session in the same candidate. A withdrawal of kind `plan` plans the law again inside the same
+session in the same candidate, starting from the Lean the run accepted for it (`accepted_lean`). A withdrawal of kind `plan` plans the law again inside the same
 candidate (a new cut and every node), the plan session shown what the repair was shown (its state and
 goal, its label evidence, its review findings) and why it withdrew (`replan_evidence`), then codes it;
 one of kind `atom` or `operator` files a gap and blocks the law; one of kind `concept` (a dependency-defect report) waits for the concept
@@ -617,9 +617,25 @@ def catalogued(txn, rec: dict) -> dict:
     return {**rec, **{k: [full(d) for d in rec[k]] for k in DECLARING_KEYS if isinstance(rec.get(k), list)}}
 
 
-def code_in_candidate(txn, records: list[tuple[str, str]], law: str | None = None, earlier: Path | None = None) -> dict[str, dict]:
+def accepted_lean(txn, kind: str, ident: str) -> dict | None:
+    """The record the run accepted under `ident` and the two files the run accepted for it, read from
+    the production library (`{"record", "files"}`, what `code.prior_block` shows a repair's coder);
+    None where the run publishes no such record or lacks one of its files. Read outside the candidate."""
+    rec = (txn.run.all_concepts() if kind == "concept" else txn.run.all_nodes()).get(ident)
+    files = {rel: paths.LIBRARY / rel for rel in candidate_phase.own_files(kind, ident)}
+    if rec is None or not all(f.is_file() for f in files.values()):
+        return None
+    return {"record": rec, "files": {rel: f.read_text(encoding="utf-8") for rel, f in files.items()}}
+
+
+def code_in_candidate(txn, records: list[tuple[str, str]], law: str | None = None, earlier: Path | None = None,
+                      replanned: frozenset[str] = frozenset()) -> dict[str, dict]:
     """A coding session for each record, in the candidate (its library, its scope, its task
-    directories, a gate run from the session gating there); concepts first. A node's registry holds
+    directories, a gate run from the session gating there); concepts first. A record the run accepted
+    Lean for (`accepted_lean`) starts from its files as the candidate holds them, shown the change from
+    its accepted version (`code.prior_block`), so the coder changes only what that change requires; a
+    record the candidate planned again (`replanned`) or that the run never accepted starts from the
+    skeletons. A node's registry holds
     only the nodes its own law may compose (`Run.usable_nodes`). A coder's report that a
     concept it calls computes what its contract excludes is judged in the candidate (`judge_report`).
     A `SCOPE_VIOLATION` stops the coding there: that session's report is not judged and no later record
@@ -632,6 +648,7 @@ def code_in_candidate(txn, records: list[tuple[str, str]], law: str | None = Non
     view, out = txn.view, {}
     order = sorted(records, key=lambda x: x[0] != "concept")
     production = paths.LIBRARY.parent                     # the tree that holds the production library, before the copy is in force
+    priors = {ident: accepted_lean(txn, kind, ident) for kind, ident in order if ident not in replanned}
     with txn.inside(), gate.candidate_scope(txn.scope):
         txn.write_scope()
         reading = txn.reading
@@ -641,12 +658,14 @@ def code_in_candidate(txn, records: list[tuple[str, str]], law: str | None = Non
                 rec = ConceptRecord(view.all_concepts()[ident])
                 task, deps = code_phase.concept_dir(view, ident), set(rec.refs())
                 take_up(txn, earlier, kind, rec, task, reading)
-                v = code_phase.run_code_concept(view, rec, reading, {"nodes": sorted(view.usable_nodes(None, gated=set(txn.changed))), "concepts": concepts})
+                v = code_phase.run_code_concept(view, rec, reading, {"nodes": sorted(view.usable_nodes(None, gated=set(txn.changed))), "concepts": concepts},
+                                                prior=priors.get(ident))
             else:
                 rec = Node(view.all_nodes()[ident])
                 task, deps = code_phase.node_dir(view, ident), concept_deps(rec)
                 take_up(txn, earlier, kind, rec, task, reading)
-                v = code_phase.run_code(view, rec, reading, {"nodes": sorted(view.usable_nodes(rec.law, gated=set(txn.changed))), "concepts": concepts})
+                v = code_phase.run_code(view, rec, reading, {"nodes": sorted(view.usable_nodes(rec.law, gated=set(txn.changed))), "concepts": concepts},
+                                        prior=priors.get(ident))
             # the candidate's gate checks the copy: a session that changed the production tree is found by the
             # tree hash the commit requires unchanged, before any report is judged or anything else is coded
             if v.verdict == "SCOPE_VIOLATION" or candidate_phase._sha(gate.repo_digest(production)) != txn.baseline.get("tree"):
@@ -1356,9 +1375,11 @@ def _repair(run, ledger, txn, law, defs, onto, repairs, plans, out: Output, gaps
     if kinds & {"atom", "operator"}:
         gaps += [w for w in out.withdrawals if w["withdraw"].get("kind") in ("atom", "operator")]
         return "gap"
+    replanned: frozenset[str] = frozenset()
     if "plan" in kinds:
         more, coder = replan(run, txn, law, defs, to_user, replan_evidence(
             run, law.id, repairs, line, row, [w for w in out.withdrawals if w["withdraw"].get("kind") == "plan"]), line)
+        replanned = frozenset(i for _k, i in coder)
         changes = changes + more
         plans[law.id] = sorted(c.ident for c in more if c.kind == "node" and c.record is not None)
         notes.append("the law was planned again in the candidate")
@@ -1381,7 +1402,7 @@ def _repair(run, ledger, txn, law, defs, onto, repairs, plans, out: Output, gaps
         if any(terminal.values()):                    # a composition it kept, made unusable by another commit since its answer
             raise Stale("; ".join(f"`{i}` → " + ", ".join(f"`{d}` ({c})" for d, c in ds.items()) for i, ds in terminal.items() if ds))
         raise Waiting(unusable)
-    _code(txn, coder, law.id, to_user, save=save)
+    _code(txn, coder, law.id, to_user, save=save, replanned=replanned)
     results = txn.verify()
     failed = [r.subject for r in results if r.check == "gate" and r.status == "fail" and r.subject in txn.changed
               and (txn.changed[r.subject], r.subject) not in coder]
@@ -1457,8 +1478,10 @@ def _repair(run, ledger, txn, law, defs, onto, repairs, plans, out: Output, gaps
     return "committed"
 
 
-def _code(txn, records: list[tuple[str, str]], law: str, to_user: list[str] | None = None, save=None) -> None:
-    """The coder for these records in the candidate, taking up what the same repair coded in an
+def _code(txn, records: list[tuple[str, str]], law: str, to_user: list[str] | None = None, save=None,
+          replanned: frozenset[str] = frozenset()) -> None:
+    """The coder for these records in the candidate (`replanned`: those the candidate planned again,
+    coded from the skeletons), taking up what the same repair coded in an
     earlier candidate (`take_up`); a coder that did not run, or whose report on a concept no one
     decided, is no failed repair. A coding session that ended `SCOPE_VIOLATION` stops the candidate
     (`OutOfScope`): it is rolled back, never committed, and nothing of it is published."""
@@ -1471,7 +1494,7 @@ def _code(txn, records: list[tuple[str, str]], law: str, to_user: list[str] | No
     act.update(stage="coding", candidate=str(txn.area.relative_to(txn.run.dir)))
     if save is not None:                             # a stop during the coding takes it up from this candidate
         save()
-    reports = code_in_candidate(txn, records, law, earlier)
+    reports = code_in_candidate(txn, records, law, earlier, replanned=replanned)
     for kind, ident in records:
         if kind == "concept":
             take_up_review(txn, earlier, ident)
