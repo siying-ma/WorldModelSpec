@@ -654,6 +654,13 @@ def for_run(opts, run_dir: Path) -> Budget:
         return b
 
 
+def in_flight(run_id: str) -> set[str]:
+    """The requests of run `run_id` reserved in this process and not yet settled or recorded unknown."""
+    with _REGISTRY_LOCK:
+        b = _BUDGETS.get(run_id)
+    return set(list(b.reserved)) if b is not None else set()
+
+
 def spent_limits(usage_file: Path, opts) -> list[str]:
     """The run's limits (`opts`: the vendors', the total, the aggregate verifier's and the behaviour
     reviewer's) its recorded spend has reached, unknown requests at their reservation: each admits no

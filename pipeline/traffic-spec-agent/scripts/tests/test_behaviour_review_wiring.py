@@ -1,5 +1,7 @@
 """The rule review's commands held to their contracts, without a model: `review_decide reconcile`
 names one operation slot of the law, binds its record, settles that slot only and commits it;
+`review_decide <run> - reconcile` settles one request of any role whose outcome is not known, at the
+record's cost, appended once through the budget, and every such request is listed among the run's stops;
 `review_decide rereview` records the operator's request for a fresh review with who and why and commits
 it; the decisions not implemented are refused; the summary counts the review's standing apart; a test
 stand-in `s-test` is registered beside the production reviewer and refuses nothing."""
@@ -147,6 +149,107 @@ class Reconcile(unittest.TestCase):
                 code, text = self.cli("r", "L-1", decision, record="f")
                 self.assertEqual(code, 1)
                 self.assertIn("unknown or unimplemented decision", text)
+
+
+class RequestReconcile(unittest.TestCase):
+    """`review_decide <run> - reconcile --record <file>` settles one request of the usage file whose
+    outcome is not known, of any role, through the budget's reconciled settlement, and every such
+    request is an `unknown_execution` stop naming that command."""
+
+    setUp = Reconcile.setUp
+    cli = Reconcile.cli
+
+    #: a coding session killed after it was sent: its reservation pending, then recorded unknown
+    LABEL = "iter-001/code/X/session:L1"
+
+    def lost_session(self, run, q="q9") -> None:
+        f = br.usage_file(run)
+        jsonl.append_atomic(f, {"request": q, "state": "pending", "label": self.LABEL, "vendor": "anthropic", "model": "claude-x",
+                                "reserved_usd": 20.0})
+        jsonl.append_atomic(f, {"label": self.LABEL, "vendor": "anthropic", "model": "claude-x", "cost_usd": None, "billing": "account",
+                                "state": "unknown", "request": q, "reserved_usd": 20.0})
+
+    def request_record(self, run, q, **over) -> str:
+        f = Path(self.tmp.name) / f"req-{len(list(Path(self.tmp.name).iterdir()))}.json"
+        f.write_text(json.dumps({"run_id": run.opts.run_id, "decision": "reconcile", "request": q, "executed": True,
+                                 "cost_usd": 2.11, "reason": "killed by the session timeout; its retry cost $2.11", **over}))
+        return str(f)
+
+    def stops(self, run) -> list[dict]:
+        from harness.phases import feedback
+        return [x for x in feedback.active_stops(run) if x["kind"] == "unknown_execution"]
+
+    def test_a_lost_session_is_listed_and_settled_once_at_the_stated_cost(self):
+        from harness.store import budget, paths
+        with stage.rworld(kind="review") as (run, ledger, fake, persist):
+            self.assertEqual(paths.run_dir(run.opts.run_id), run.dir)
+            self.lost_session(run)
+            rid, f = run.opts.run_id, br.usage_file(run)
+            self.assertEqual([(x["id"], f"review_decide {rid} - reconcile" in x["clears"], "q9" in x["clears"]) for x in self.stops(run)],
+                             [("unknown-q9", True, True)])
+            spent, unresolved, _s, _v = budget.fold(jsonl.read_strict(f))
+            self.assertEqual((spent["anthropic"], unresolved), (20.0, {"q9": 20.0}))
+            before = f.read_bytes()
+            for over, why in (({"request": "q0"}, "not in the run's usage file"), ({"run_id": "other"}, "`run_id`"),
+                              ({"reason": " "}, "`reason`"), ({"executed": None}, "`executed`"),
+                              ({"executed": False}, "not recorded as executed"), ({"cost_usd": -1}, "non-negative"),
+                              ({"basis": "a guess"}, "`basis`")):
+                with self.subTest(refused=why):
+                    code, text = self.cli(rid, "-", "reconcile", world=(run, ledger), record=self.request_record(run, "q9", **over))
+                    self.assertEqual(code, 1, text)
+                    self.assertIn(why, text)
+                    self.assertEqual(f.read_bytes(), before)                       # nothing written
+            rec = self.request_record(run, "q9")
+            code, text = self.cli(rid, "-", "reconcile", world=(run, ledger), record=rec)
+            self.assertEqual(code, 0, text)
+            after = f.read_bytes()
+            self.assertTrue(after.startswith(before))                              # appended: no row changed
+            rows = jsonl.read_strict(f)
+            row = rows[-1]
+            self.assertEqual((row["state"], row["request"], row["label"], row["vendor"], row["model"], row["billing"], row["cost_usd"]),
+                             ("settled", "q9", self.LABEL, "anthropic", "claude-x", "account", 2.11))
+            self.assertEqual(row["reconciled"], json.loads(Path(rec).read_text()))
+            spent, unresolved, settled, _v = budget.fold(rows)
+            self.assertEqual((round(spent["anthropic"], 6), unresolved, "q9" in settled), (2.11, {}, True))
+            self.assertEqual(self.stops(run), [])
+            code, text = self.cli(rid, "-", "reconcile", world=(run, ledger), record=self.request_record(run, "q9"))
+            self.assertEqual((code, "already settled" in text, f.read_bytes() == after), (1, True, True))
+
+    def test_the_run_wide_dash_reaches_the_command_line(self):
+        """`review_decide <run> - <decision>` passes `-` as the law, not as fire's separator."""
+        from harness import __main__ as cli_mod
+        seen = []
+        with mock.patch.object(cli_mod.Cli, "review_decide", lambda self, run_id, law="-", decision="", stop="", record="":
+                               seen.append((run_id, law, decision, record)) or 0), \
+                mock.patch("sys.argv", ["harness", "review_decide", "r", "-", "reconcile", "--record", "f.json"]), \
+                self.assertRaises(SystemExit) as e:
+            cli_mod.main()
+        self.assertEqual((e.exception.code, seen), (0, [("r", "-", "reconcile", "f.json")]))
+
+    def test_a_request_not_executed_is_settled_at_zero(self):
+        from harness.store import budget
+        with stage.rworld(kind="review") as (run, ledger, fake, persist):
+            self.lost_session(run)
+            code, text = self.cli(run.opts.run_id, "-", "reconcile", world=(run, ledger),
+                                  record=self.request_record(run, "q9", executed=False, cost_usd=None))
+            self.assertEqual(code, 0, text)
+            spent, unresolved, _s, _v = budget.fold(jsonl.read_strict(br.usage_file(run)))
+            self.assertEqual((spent["anthropic"], unresolved), (0.0, {}))
+
+    def test_a_request_of_a_review_call_of_unknown_outcome_is_reconciled_by_its_slot(self):
+        with stage.rworld(kind="review") as (run, ledger, fake, persist):
+            stage.script(fake, L[1], "unknown")
+            self.assertEqual(stage.review(run, ledger, L[1], persist), "unavailable")
+            op = run.review_states[L[1]]["s_op"]
+            o = br.read_ops(run)[op]
+            jsonl.append_atomic(br.usage_file(run), {"request": "q1", "state": "pending", "label": o["label"], "vendor": "openai",
+                                                     "model": M, "reserved_usd": 0.2})
+            rid = run.opts.run_id
+            self.assertTrue(all(f"review_decide {rid} {L[1]} reconcile" in x["clears"] for x in self.stops(run)), self.stops(run))
+            before = br.usage_file(run).read_bytes()
+            code, text = self.cli(rid, "-", "reconcile", world=(run, ledger), record=self.request_record(run, "q1", cost_usd=0.1))
+            self.assertEqual((code, "reconcile that slot" in text), (1, True), text)
+            self.assertEqual(br.usage_file(run).read_bytes(), before)
 
 
 class Registry(unittest.TestCase):

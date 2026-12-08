@@ -170,6 +170,7 @@ python -m harness verify --run_id <run>                    # today's gates on ev
 python -m harness label_check <run> --dataset <dataset>[,<dataset>...]   # once the loop has stopped: the frozen library scored on the labelled training recordings of one or several datasets, each built from one delivery (over several, each law's outcome is also given per dataset); writes results/<run>/label_check/
 python -m harness review_decide <run> - acknowledge --stop <stop-id> --record <record.json>
 python -m harness review_decide <run> <law> reconcile --record <record.json>
+python -m harness review_decide <run> - reconcile --record <record.json>
 python -m harness review_decide <run> <law> rereview --record <record.json>
 ```
 
@@ -186,7 +187,14 @@ its request's reservation (a `cost_usd` given must be that amount), which keeps 
 and is reported apart from verified spend; a call with no unresolved request has no reservation, and
 `cost_source: reservation` is refused for it. Any other value is refused,
 and the record goes to the budget's settlement as it is (a reconciled cost above the reservation
-stops the run's sends, `bound_violated`). No stop is cleared by `reconcile`. `rereview` (a record with `run_id`, `law`, `decision: rereview`, `by`
+stops the run's sends, `bound_violated`). No stop is cleared by `reconcile`. With `-` for the law,
+`reconcile` settles one request of the usage file whose outcome is not known, of any role (a planning,
+coding or repair session, a verifier, a review request no operation slot holds): its record names
+`run_id`, `decision: reconcile`, `request`, `executed`, `reason` (what the cost rests on) and with
+`executed` its `cost_usd` (or the same `cost_source`, `basis`, `actual_charge` fields); the settled row
+is appended through the budget's reconciled settlement under the request's own label, vendor and model,
+and a request already settled, not in the usage file, or held by a review call of unknown outcome (its
+slot is reconciled instead) is refused with nothing written. `rereview` (a record with `run_id`, `law`, `decision: rereview`, `by`
 and `reason`) makes the law's next review send a fresh call instead of carrying its earlier answer;
 it is not a stop. `finding`, `redraft` and `limits` are not implemented and are refused.
 
@@ -1342,8 +1350,9 @@ with its `id`, `kind` (`paused_defect`, `budget`, `wrong_model`, `wrong_channel`
 condition), read from its own record; `TO_USER.md` opens with the same list. Each kind is cleared by
 its own condition only: a resume answers a `paused_defect` (recorded as an `answered` row in
 `shared_failure_pauses.jsonl`), raising the named limit a `budget`, `review_decide acknowledge` one
-stop row, `reconcile` a review call of unknown outcome (a reviewer request of unknown outcome only
-its settlement in `usage.jsonl`), restoring the file an `integrity` stop; none clears another. A
+stop row, `reconcile` a review call of unknown outcome, `review_decide <run> - reconcile` any other
+request of the usage file with no settlement (every such request, of any role, is an
+`unknown_execution` stop), restoring the file an `integrity` stop; none clears another. A
 reserved request reads the send gate again when its transport is about to start: a stop written
 meanwhile refuses it, settled at zero as never started; a request already started is settled by what
 is known of it.
