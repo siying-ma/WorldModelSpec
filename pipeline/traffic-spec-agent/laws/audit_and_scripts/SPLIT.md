@@ -1,6 +1,6 @@
-# Corpus split — demo-overlap-v8
+# Corpus split — demo-overlap-v9
 
-`../example/law-split.json` is the roster: 261 training lines and 31 held-out lines, every corpus
+`../example/law-split.json` is the roster: 260 training lines and 31 held-out lines, every corpus
 line named once. `python -m nrs_tools.split` (from `pipeline/ontology_provenance/`) writes
 `../example/{train,test}/laws.jsonl` from it and `../full_list/laws.jsonl` (records unchanged,
 corpus order), writes beside each the posted definitions the pipeline's definition resolver reaches
@@ -38,6 +38,11 @@ class contracts of the ontology cite (the definitions of NRS 484A, 486 and 482 a
 classify a road user); every one of them is already a training definition.
 
 Version 8 (2026-12-08) is version 7 without the training line LVMC 11.22.120(B), which the operator
+moved out of the corpus (excluded). No line changed side, the demo lines, the training and held-out
+definitions and the held-out lines are unchanged, and the held-out vocabulary is the same
+(`split_atoms.json` differs only in its version).
+
+Version 9 (2026-12-08) is version 8 without the training line LVMC 11.52.180(C), which the operator
 moved out of the corpus (excluded). No line changed side, the demo lines, the training and held-out
 definitions and the held-out lines are unchanged, and the held-out vocabulary is the same
 (`split_atoms.json` differs only in its version).

@@ -88,6 +88,7 @@ EXCLUDED = {
  'LVMC-11-16-090-A': "aiding or abetting a speed contest or exhibition is conduct of any person, not of a road user driving; the operator drops the whole line, its duty to engage in no speed contest with it",
  # a niche restriction that never binds the vehicle driver this corpus judges (decided 2026-12-08)
  'LVMC-11-22-120-B': "its only duty obeys a sign restricting motor-driven cycles, bicycles and other nonmotorized traffic: the motor-driven-cycle restriction has no sign code (the operator rejected that gap as niche), and the rest restricts only road users who are not drivers, so it never applies to the vehicle driver; the operator drops the whole line as niche",
+ 'LVMC-11-52-180-C': "its only duty limits a vehicle parked in an alley to thirty minutes in any one-hour period, a sliding cumulative parking time in an alley; the operator drops the whole line as niche",
 }
 
 # Words removed from a corpus line because they name an item outside the operational design domain,
