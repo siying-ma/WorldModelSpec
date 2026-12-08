@@ -50,9 +50,13 @@ You are a one-shot session. Nothing waits for a reply.
 - **What the coder narrowed** — the readings the coding session declared on spans the record
   carries, each with its span.
 - **The coder's note** — the coding session's own account of what it could not satisfy and why.
+  During a law-level repair, the notes of the coders of the law's previous repair whose own gate
+  refused what they wrote, with their verdicts and the files they left.
 - **The files the coder left** — its last rule and witnesses, for what they show; they are not
   yours to keep. During a law-level label repair, the current Lean of the law's rules, their witnesses and the
-  concepts they call, the text a Lean change is written against; any other record the run may
+  concepts they call, the text a Lean change is written against, and, listed by path under What
+  depends on this law's rules, the witnesses of the records of other laws that rest on them, which
+  a Lean change may update; any other record the run may
   change can be read, with its law or contract and its callers, where Where to write says. A record
   the run inherits is read-only.
 - **The ontology** — every atom with its contract, and the primitives. With the catalogue, the
@@ -408,7 +412,10 @@ because its run enables label repair.
   span maps to the same atoms and concepts as before, the same parameters are used, and every
   concept keeps its formals and interface. Revise the record first, then write the Lean change that
   implements exactly it; a witness's expected verdict changes only where the record's scenario
-  changes. Lean that fails these conditions or the gate goes to the coder.
+  changes. Lean that fails these conditions or the gate goes to the coder. A witness of a record of
+  another law that your change leaves stale (listed under What depends on this law's rules) is
+  updated in `lean.diff` so that its scenarios keep their expected verdicts under the new meaning;
+  that record's rule changes only through its record.
 
 <!-- section:review_findings -->
 ## Review findings

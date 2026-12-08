@@ -157,8 +157,9 @@ feature is not better for being there, and one whose use cannot be stated is rem
   controlling definition words, and marks a class unresolved where those words do not decide it.
   Only a planning session proposes that mapping.
   In training mode the repair session answers label mismatches with the whole run library in reach:
-  it may revise the record of any node or concept, edit the Lean of any rule, concept or witness
-  of the run, and change the value of any parameter of the reading under its name, unit and
+  it may revise the record of any node or concept, edit the Lean of the law's rules and witnesses
+  and of the concepts they call and the witnesses of the records of other laws that rest on them (a
+  parameter they read, a rule they compose, a concept they call), and change the value of any parameter of the reading under its name, unit and
   convention, wherever the mismatch's cause lies. It may not change
   Core, the ontology, the prompts or the corpus: those stay frozen, and a cause that lies there is
   filed for the operator.
@@ -225,9 +226,13 @@ feature is not better for being there, and one whose use cannot be stated is rem
   against the candidate's rules. It judges only two things:
   - each listed finding: resolved when the re-check no longer finds it;
   - each rule part the candidate changed: a deviation or hole found there that is not a listed
-    finding is a regression when a second sample of the re-check also finds it at the same place;
-    one only the first sample finds is a note, and so is a hole the conditional credential may
-    carry (a located cannot_rate or ungrounded hole, under the bounded policy).
+    finding, on an item of the law's decomposition that the law's review did not already rate a
+    deviation or a hole, is a regression when a second sample of the re-check also finds it at the
+    same place. Items are compared by their ids, which the anchored re-check keeps; a deviation or
+    hole on an item the review rated so, whether as a finding or as a note (one sample's only
+    included), is pre-existing and a note. One only the first sample finds is a note, and so is a
+    hole the conditional credential may carry (a located cannot_rate or ungrounded hole, under the
+    bounded policy).
 
   Anything else the re-check reports is a note. A candidate may be kept when neither check
   regresses and at least one improves. The law is accepted only when both are clean: every listed
@@ -246,9 +251,11 @@ feature is not better for being there, and one whose use cannot be stated is rem
   aligned. Its review coverage status remains explicit.
 
   Every candidate must preserve the established review and label results of every affected
-  law before commit. A review is preserved when its re-check finds no regression on a rule part
-  the candidate changed; a hole the conditional credential may carry (a located cannot_rate or
-  ungrounded hole, under the bounded policy) is a note there, not a regression.
+  law before commit. A review is preserved when its re-check, anchored on that law's own review,
+  finds no regression on a rule part the candidate changed: a deviation or hole on an item that
+  review already rated a deviation or a hole is pre-existing, and a hole the conditional credential
+  may carry (a located cannot_rate or ungrounded hole, under the bounded policy) is a note there,
+  not a regression.
 
   Review inputs that have not changed reuse their valid evidence; changed inputs are reviewed
   within the candidate. A dispute goes to the operator, with no added judge. Review implementation,
