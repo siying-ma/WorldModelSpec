@@ -1,0 +1,59 @@
+'TrafficSpec.Concepts.motion.backing.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.motion.backing.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.motion.backing.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"args":[{"name":"x","sort":{"sort":"track"}}],"body":{"and":[{"cmp":"lt","lhs":{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_velocity"},{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_velocity"},{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"}]}]},"rhs":{"lit":{"den":1,"num":0},"unit":"metre_per_second"}},{"cmp":"gt","lhs":{"mul":[{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_velocity"},{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_velocity"},{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"}]}]},{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_velocity"},{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_velocity"},{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"}]}]}]},"rhs":{"mul":[{"mul":[{"param":"speed_tolerance"},{"param":"speed_tolerance"}]},{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"},{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"},{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"}]}]}]}}]},"contract":"Road user x moves backward at an observation: the component of its velocity (kin.velocity, m/s, world frame) along the direction its body points (kin.heading) is below the negative of the formal speed_tolerance. It is false where that component is at least the negative of the tolerance (x moving forward, at rest, or moving sideways within the tolerance), and unknown where the velocity or the heading is not observed. A state at one observation. Not denoted: the gear selected (a vehicle in reverse gear may stand or roll forward, one in a forward gear may roll back), a reversing lamp, or a turn.","definition":null,"id":"drv.motion.backing","kind":"formula","narrowings":[],"params":[{"name":"speed_tolerance","unit":"metre_per_second"}],"residues":[],"supersedes":null}
+ATOMS	kin_velocity,kin_heading
+READS	kin_velocity,kin_heading
+AGGREGATES	
+HARDAGG	
+BODY	{"and":[{"cmp":"lt","lhs":{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_velocity"},{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_velocity"},{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"}]}]},"rhs":{"lit":{"den":1,"num":0},"unit":"metre_per_second"}},{"cmp":"gt","lhs":{"mul":[{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_velocity"},{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_velocity"},{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"}]}]},{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_velocity"},{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_velocity"},{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"}]}]}]},"rhs":{"mul":[{"mul":[{"param":"speed_tolerance"},{"param":"speed_tolerance"}]},{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"},{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"},{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"}]}]}]}}]}
+RAWBODY	{"and":[{"cmp":"lt","lhs":{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_velocity"},{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_velocity"},{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"}]}]},"rhs":{"lit":{"den":1,"num":0},"unit":"metre_per_second"}},{"cmp":"gt","lhs":{"mul":[{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_velocity"},{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_velocity"},{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"}]}]},{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_velocity"},{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_velocity"},{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"}]}]}]},"rhs":{"mul":[{"mul":[{"param":"speed_tolerance"},{"param":"speed_tolerance"}]},{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"},{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"},{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"}]}]}]}}]}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+WITNESS	holds	drv.motion.backing@w
+WITNESS	fails	drv.motion.backing@w
+WITNESS	blind	drv.motion.backing@w
+OCC	x
+OCC	x
+OCC	x
+OCC	x
+OCC	x
+OCC	x
+OCC	x
+OCC	x
+OCC	x
+OCC	x
+OCC	x
+OCC	x
+OCC	x
+OCC	x
+OCC	x
+OCC	x
+INST	drv.motion.backing@w	ok
+TIME	checks	4
+TIME	lint	2
+SCEN	holds	drv.motion.backing@w	compliant	compliant	ok
+TIME	scenario:drv.motion.backing@w/holds	13
+SCEN	fails	drv.motion.backing@w	violated	violated	ok
+TIME	scenario:drv.motion.backing@w/fails	10
+SCEN	blind	drv.motion.backing@w	unknown	unknown	ok
+TIME	scenario:drv.motion.backing@w/blind	15
+TIME	witnesses	38
+DONE_WITNESSES
+'TrafficSpec.Concepts.motion.backing.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.motion.backing.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.motion.backing.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	drv.motion.backing@w	2	2
+TIME	adequacy_start	7
+TIME	adequacy	70
+DONE

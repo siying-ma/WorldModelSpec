@@ -1,0 +1,51 @@
+'TrafficSpec.Concepts.motion.speed_along_carrier.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.motion.speed_along_carrier.instances' does not depend on any axioms
+'TrafficSpecWitness.Concepts.motion.speed_along_carrier.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"args":[{"name":"x","sort":{"sort":"track"}},{"name":"r","sort":{"sort":"region"}}],"body":{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_velocity"},{"args":[{"var":"r"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_velocity"},{"args":[{"var":"r"},{"lit":"y"}],"measure":"st_lane_direction"}]}]},"contract":"The signed speed (m/s) of road user x along the designated direction of travel of region r: the component of x's velocity (kin.velocity, world frame) along r's direction (st.lane_direction, read normalised as its contract states), positive where x travels in the designated direction and negative where it travels against it. Unknown where the velocity or the direction is not observed, or r carries no direction. It does not establish that x occupies r, which the caller states. Not denoted: x's heading (a vehicle backing travels against its heading), or a lane change, which moves across the direction.","definition":null,"id":"drv.motion.speed_along_carrier","kind":"quantity","narrowings":[],"params":[],"residues":[],"supersedes":null}
+ATOMS	kin_velocity,st_lane_direction
+READS	kin_velocity,st_lane_direction
+AGGREGATES	
+HARDAGG	
+BODY	{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_velocity"},{"args":[{"var":"r"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_velocity"},{"args":[{"var":"r"},{"lit":"y"}],"measure":"st_lane_direction"}]}]}
+RAWBODY	{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_velocity"},{"args":[{"var":"r"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_velocity"},{"args":[{"var":"r"},{"lit":"y"}],"measure":"st_lane_direction"}]}]}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+WITNESS	holds	drv.motion.speed_along_carrier@w
+WITNESS	fails	drv.motion.speed_along_carrier@w
+WITNESS	blind	drv.motion.speed_along_carrier@w
+OCC	x
+OCC	r
+OCC	x
+OCC	r
+OCC	x
+OCC	r
+OCC	x
+OCC	r
+INST	drv.motion.speed_along_carrier@w	ok
+TIME	checks	3
+TIME	lint	9
+SCEN	holds	drv.motion.speed_along_carrier@w	compliant	compliant	ok
+TIME	scenario:drv.motion.speed_along_carrier@w/holds	11
+SCEN	fails	drv.motion.speed_along_carrier@w	violated	violated	ok
+TIME	scenario:drv.motion.speed_along_carrier@w/fails	9
+SCEN	blind	drv.motion.speed_along_carrier@w	unknown	unknown	ok
+TIME	scenario:drv.motion.speed_along_carrier@w/blind	15
+TIME	witnesses	35
+DONE_WITNESSES
+'TrafficSpec.Concepts.motion.speed_along_carrier.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.motion.speed_along_carrier.instances' does not depend on any axioms
+'TrafficSpecWitness.Concepts.motion.speed_along_carrier.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	drv.motion.speed_along_carrier@w	2	2
+TIME	adequacy_start	11
+TIME	adequacy	69
+DONE

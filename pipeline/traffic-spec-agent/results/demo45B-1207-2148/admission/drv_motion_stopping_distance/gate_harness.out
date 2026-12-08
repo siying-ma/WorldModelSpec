@@ -1,0 +1,51 @@
+'TrafficSpec.Concepts.motion.stopping_distance.concept' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.motion.stopping_distance.instances' does not depend on any axioms
+'TrafficSpecWitness.Concepts.motion.stopping_distance.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"args":[{"name":"x","sort":{"sort":"track"}}],"body":{"add":[{"mul":[{"args":[{"var":"x"}],"measure":"kin_speed"},{"param":"reaction_time"}]},{"div":[{"mul":[{"args":[{"var":"x"}],"measure":"kin_speed"},{"args":[{"var":"x"}],"measure":"kin_speed"}]},{"mul":[{"lit":{"den":1,"num":2},"unit":"ratio"},{"param":"deceleration"}]}]}]},"contract":"The distance (m) road user x would travel from this observation until at rest if it kept its present speed for the formal reaction_time and then decelerated uniformly at the formal deceleration: speed times reaction_time plus speed squared divided by twice the deceleration, with speed its measured speed (kin.speed, m/s). Unknown where the speed is not observed. A magnitude computed from the present speed under a model at one observation. Not denoted: an observed stop, the road user's actual braking capability, the distance to any obstacle, or the distance within which it can see (st.sight_distance).","definition":null,"id":"drv.motion.stopping_distance","kind":"quantity","narrowings":[],"params":[{"name":"reaction_time","unit":"second"},{"name":"deceleration","unit":"metre_per_second_sq"}],"residues":[],"supersedes":null}
+ATOMS	kin_speed
+READS	kin_speed
+AGGREGATES	
+HARDAGG	
+BODY	{"add":[{"mul":[{"args":[{"var":"x"}],"measure":"kin_speed"},{"param":"reaction_time"}]},{"div":[{"mul":[{"args":[{"var":"x"}],"measure":"kin_speed"},{"args":[{"var":"x"}],"measure":"kin_speed"}]},{"mul":[{"lit":{"den":1,"num":2},"unit":"ratio"},{"param":"deceleration"}]}]}]}
+RAWBODY	{"add":[{"mul":[{"args":[{"var":"x"}],"measure":"kin_speed"},{"param":"reaction_time"}]},{"div":[{"mul":[{"args":[{"var":"x"}],"measure":"kin_speed"},{"args":[{"var":"x"}],"measure":"kin_speed"}]},{"mul":[{"lit":{"den":1,"num":2},"unit":"ratio"},{"param":"deceleration"}]}]}]}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+WITNESS	holds	drv.motion.stopping_distance@w
+WITNESS	fails	drv.motion.stopping_distance@w
+WITNESS	blind	drv.motion.stopping_distance@w
+OCC	x
+OCC	x
+OCC	x
+OCC	x
+OCC	x
+OCC	x
+LITERAL	2/1	TrafficSpec.PUnit'.ratio
+LITERAL	2/1	TrafficSpec.PUnit'.ratio
+INST	drv.motion.stopping_distance@w	ok
+TIME	checks	3
+TIME	lint	2
+SCEN	holds	drv.motion.stopping_distance@w	compliant	compliant	ok
+TIME	scenario:drv.motion.stopping_distance@w/holds	11
+SCEN	fails	drv.motion.stopping_distance@w	violated	violated	ok
+TIME	scenario:drv.motion.stopping_distance@w/fails	10
+SCEN	blind	drv.motion.stopping_distance@w	unknown	unknown	ok
+TIME	scenario:drv.motion.stopping_distance@w/blind	13
+TIME	witnesses	34
+DONE_WITNESSES
+'TrafficSpec.Concepts.motion.stopping_distance.concept' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.motion.stopping_distance.instances' does not depend on any axioms
+'TrafficSpecWitness.Concepts.motion.stopping_distance.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	drv.motion.stopping_distance@w	2	2
+TIME	adequacy_start	5
+TIME	adequacy	68
+DONE
