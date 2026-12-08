@@ -313,11 +313,34 @@ def effective_laws(run: Run, by_id: dict) -> dict:
 ADMISSION_NOT_RUN = "the admission recheck of the accepted records did not run"
 
 
+def pending_aggregates(run: Run, opts: Options) -> set[str]:
+    """The definition-scoped aggregates this launch's aggregate phase has still to select and admit
+    (`aggregate_phase.prepare`), none declared by the run's reading: the target of every resolved
+    (definition, term) pair of the run's resolution table that its selection lacks, or selects as an
+    aggregate the reading does not declare (an admission an interruption cut, selected again). A
+    source admission a subset run did not take because its inputs changed is one. None in a review or
+    labels launch, which runs no aggregate phase."""
+    if opts.label_stage or opts.review_stage:
+        return set()
+    table = definitions_mod.load_table(run)
+    selected = aggregate_phase.load_selection(run)
+    reading = Reading(run.reading_file)
+    out = set()
+    for d, t in aggregates.pairs_of(table):
+        aid, row = aggregates.aggregate_id(d, t), selected.get((d, t))
+        if reading.aggregate(aid) is None and (row is None or (row.get("representation") == "aggregate" and row.get("target") == aid)):
+            out.add(aid)
+    return out
+
+
 def admission_preflight(run: Run, opts: Options, reading, base: dict, context_base: dict | None = None,
                         laws: dict | None = None, ledger: Ledger | None = None) -> tuple[list[str], str]:
     """Before any session, and again once an iteration's integration has changed the library: every
     accepted record of the effective view is held to today's gates (`integrate.admission_recheck`;
-    a record whose admission key did not change keeps its verdict and runs no gate), then, with
+    a record whose admission key did not change keeps its verdict and runs no gate; a record whose gate
+    would read an aggregate this launch's aggregate phase has still to admit (`pending_aggregates`)
+    waits for it, unjudged and not fenced, until the recheck after that phase, its modules built and its
+    context left for that recheck), then, with
     `context_base`, its recorded obligations are checked on its dependency context as it is now
     (`integrate.recheck_contexts`, over `laws`), so a provider
     whose context fails is fenced before anything is coded on it. A record either check rejects is
@@ -337,15 +360,17 @@ def admission_preflight(run: Run, opts: Options, reading, base: dict, context_ba
     refresh_inactive(run)
     unjudged: list[str] = []
     lifted: list[str] = []
+    waiting: dict[str, list[str]] = {}
     try:
-        failed = integrate_phase.admission_recheck(run, reading, base, unjudged, lifted)
+        failed = integrate_phase.admission_recheck(run, reading, base, unjudged, lifted, awaiting=pending_aggregates(run, opts),
+                                                   waiting=waiting)
     except integrate_phase.AdmissionUnavailable as e:
         return [], f"{ADMISSION_NOT_RUN}: {e}; nothing was spent, rerun the loop"
     refresh_inactive(run)
     notes = [f"`{i}` fails today's gates ({v['verdict']}: {'; '.join(v['details'][:2])[:300]}): fenced" for i, v in failed.items()]
     notes += unjudged + lifted
     if context_base is not None:
-        _ok, failing, unresolved = integrate_phase.recheck_contexts(run, reading, context_base, laws or {})
+        _ok, failing, unresolved = integrate_phase.recheck_contexts(run, reading, context_base, laws or {}, waiting=set(waiting))
         closed = integrate_phase.fence_closure(run)
         refresh_inactive(run)
         notes += context_notices(failing, closed)
@@ -688,6 +713,16 @@ def sibling_records(run: Run, law: str, exclude: str, ledger: Ledger, node_ledge
         if rec is not None:
             out.append(rec)
     return out
+
+
+def aggregate_waiters(run: Run, pending: set[str]) -> list[str]:
+    """The records of the effective view whose admission gate reads an aggregate of `pending`
+    (`integrate_phase.awaited_aggregates`): the admission recheck leaves them unjudged until the
+    aggregate phase has run."""
+    if not pending:
+        return []
+    rows = [("concept", c) for c in run.all_concepts()] + [("node", i) for i in run.all_nodes()]
+    return sorted(i for k, i in rows if integrate_phase.awaited_aggregates(run, k, i, pending))
 
 
 def aggregate_claimants(run: Run, node_ledger: NodeLedger, prog: dict) -> dict[str, list[str]]:
@@ -2353,6 +2388,9 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
         persist()
         return "stale_aggregate", "; ".join(stale)
     if not prog.get("aggregates_prepared"):
+        if "aggregate_waiters" not in prog:              # the records waiting for an aggregate this phase admits, before any of it
+            prog["aggregate_waiters"] = aggregate_waiters(run, pending_aggregates(run, opts))
+            persist()
         try:
             a_notes, a_user, a_hold, a_stop = aggregate_phase.prepare(run, laws, defs, onto, run.iter / "aggregates")
         except session.SessionUnavailable as ex:
@@ -2366,6 +2404,24 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
             to_user.append(f"the aggregate selection stayed defective twice: {a_stop}")
             feedback_phase.write_feedback(run, ledger, notes, to_user, [], concept_ledger)
             return "protocol_failure", a_stop
+    # the records that waited for an aggregate this phase admitted are held to today's gates now, as at a loop start,
+    # before any repair or plan: one that fails joins the subset (or goes back to its planner) in this iteration
+    if prog.get("aggregate_waiters") and not prog.get("aggregate_waiters_rechecked"):
+        sem = semantic_inputs(opts)
+        w_notes, w_stop = admission_preflight(run, opts, Reading(run.reading_file), {"core": sem["core"], "ontology": sem["ontology"]},
+                                              context_base(opts, sem), effective_laws(run, by_id), ledger)
+        if not w_stop:
+            coverage_returns(run, ledger, w_notes)
+            revalidate_acceptance(run, ledger, w_notes)
+        notes += w_notes
+        to_user += [x for x in w_notes if x not in to_user]
+        for x in w_notes:
+            print(f"[loop] {x}")
+        if w_stop:
+            feedback_phase.write_feedback(run, ledger, notes, to_user + [w_stop], [], concept_ledger)
+            persist()
+            return ("infrastructure_failure" if w_stop.startswith(ADMISSION_NOT_RUN) else "awaiting_operator"), w_stop
+        prog["aggregate_waiters_rechecked"] = True; persist()
 
     # --- repair: a concept the gate or the review returned is re-proposed from the coder's evidence,
     # before any law is planned; its users stay held and uncharged

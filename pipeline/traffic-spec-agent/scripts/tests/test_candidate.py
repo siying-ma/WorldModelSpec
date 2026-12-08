@@ -62,17 +62,18 @@ def passing(txn, nodes, concepts):
 
 
 class Gates:
-    """The gate's toolchain step as a stand-in: every call names the library it ran in and the record."""
+    """The gate's toolchain step as a stand-in: every call names the library it ran in and the record;
+    `found` (module ↦ extras) is what a passing gate on that module finds, as a real one returns it."""
 
-    def __init__(self, verdicts: dict[str, str] | None = None):
-        self.calls, self.verdicts = [], verdicts or {}
+    def __init__(self, verdicts: dict[str, str] | None = None, found: dict[str, dict] | None = None):
+        self.calls, self.verdicts, self.found = [], verdicts or {}, found or {}
 
     def __call__(self, work, targets, own, namespaces, harness, register=None, phase="witnesses", timeout=gate.GATE_DEADLINE):
         ident = next(t for t in targets if t != "TrafficSpec.Index")
         self.calls.append((str(paths.LIBRARY), ident))
         if register is not None:
             register()
-        return gate.Verdict(self.verdicts.get(ident, "OK"), ["stand-in toolchain"])
+        return gate.Verdict(self.verdicts.get(ident, "OK"), ["stand-in toolchain"], copy.deepcopy(self.found.get(ident, {})))
 
 
 def tree_bytes(*roots: Path) -> dict[str, bytes]:
@@ -187,8 +188,10 @@ class Commit(Base):
 
     def test_a_multi_record_change_is_committed_whole(self):
         concepts, nodes = standard()
+        found = {CA: {"reads": ["kin.speed"], "refs": [], "canonical_body": "speed(u)", "body_json": {"atom": "kin_speed"}},
+                 CB: {"reads": ["kin.speed"], "refs": [CA], "canonical_body": "speed(u)", "body_json": {"atom": "kin_speed"}}}
         with world(concepts, nodes) as (run, lib):
-            t = Txn(run)
+            t = Txn(run, gates=Gates(found={nodeid.concept_module(c): x for c, x in found.items()}))
             with t as txn:
                 new_a = files("concept", CA, "v2")
                 new_n = node_rec(NN, [CB], narrowings=[{"span": "o1", "why": "read as measured", "kind": "reading"}])
@@ -207,7 +210,8 @@ class Commit(Base):
             snap = jsonl.read_json(run.state_file, {})
             self.assertEqual(snap["accepted_nodes"][NN]["narrowings"], new_n["narrowings"])
             self.assertIn("accepted_in", snap["accepted_concepts"][CA])
-            self.assertEqual(record_digest(snap["accepted_concepts"][CB]), record_digest(concepts[CB]))   # reached, checked, not rewritten
+            self.assertEqual(record_digest(snap["accepted_concepts"][CB]), record_digest({**concepts[CB], **found[CB]}))   # reached, gated
+            self.assertNotIn("accepted_in", snap["accepted_concepts"][CB])     # again: rewritten only by what its gate found
             self.assertEqual(snap["accepted_concepts"][CB]["callers"], [NN])
             self.assertEqual(jsonl.read_json(run.dir / cand.JOURNAL, {})["status"], "applied")
             self.assertEqual([json.loads(l)["node_id"] for l in run.accepted_file.read_text().splitlines()], [NN, NM, NQ])
@@ -699,6 +703,150 @@ class Readings(Base):
                 with self.assertRaisesRegex(cand.ChangeRefused, "asm.cand_test"):
                     txn.apply([cand.Change("node", NN, node_rec(NN, [CB], assumptions=[{"id": "asm.cand_test", "meaning": "the scene is dark"}]))])
                 self.assertEqual(txn.reading.declarations()["asm.cand_test"]["meaning"], "the scene is lit")
+
+
+CX = "drv.motion.cand_x"
+
+
+def reading_concept(cid: str, atoms, reads=None) -> dict:
+    """A concept whose body reads `atoms`; `reads`, the reads its record carries from before."""
+    rec = {**concept_rec(cid), "elements": [{"span": "measured yaw", "atoms": list(atoms), "concepts": []}]}
+    return rec if reads is None else {**rec, "reads": list(reads)}
+
+
+def calling_node(nid: str, cid: str, atoms) -> dict:
+    """A rule whose span `o1` claims `atoms` and reads them only through the concept `cid`."""
+    return {**node_rec(nid, [cid]), "elements": [{"span": "o1", "atoms": list(atoms), "derived": [cid]}]}
+
+
+@contextmanager
+def reading_gates():
+    """The gates as stand-ins for what they compute here: a concept's gate passes and finds that it
+    reads the atoms its elements map to; a node's gate keeps only its claim check, a claimed atom of
+    its elements that no concept it calls reads (`gate.reads_of_used` on the concepts it is given) being
+    `UNUSED_CLAIM`. Yields node id ↦ the claims found unused at its last gate."""
+    from harness.loop import concept_deps
+    seen: dict[str, list[str]] = {}
+
+    def concept_gate(rec, *_a, accepted=None, **_k):              # its body expanded: what the concepts it calls read too
+        reads = set(rec.claimed_atoms()) | {a for r in rec.refs() for a in ((accepted or {}).get(r) or {}).get("reads", [])}
+        return gate.Verdict("OK", ["stand-in"], {"reads": sorted(reads), "refs": sorted(rec.refs())})
+
+    def node_gate(node, *_a, accepted_concepts=None, **_k):
+        via = gate.reads_of_used({c.replace(".", "_") for c in concept_deps(node)}, accepted_concepts)
+        seen[node.id] = sorted({a.replace(".", "_") for e in node.raw["elements"] for a in e.get("atoms", [])} - via)
+        return gate.Verdict("UNUSED_CLAIM", seen[node.id]) if seen[node.id] else gate.Verdict("OK", ["stand-in"])
+    with mock.patch.object(gate, "run_concept_gate", concept_gate), mock.patch.object(gate, "run_gate", node_gate):
+        yield seen
+
+
+class ConceptReads(Base):
+    """A concept the candidate adds or changes carries what its gate found it reads before any caller
+    of it is gated or coded there, so a caller's claims are credited by what the concepts it calls
+    read now; what accepts it (the candidate it is accepted in) is stamped only after every gate."""
+
+    def test_a_claim_read_through_a_new_concept_is_credited(self):
+        with world({}, {NN: node_rec(NN)}) as (run, _lib), reading_gates() as seen:
+            with Txn(run) as txn:
+                txn.apply([cand.Change("concept", CX, reading_concept(CX, ["kin.time", "kin.yaw_rate"]), files("concept", CX, "v2")),
+                           cand.Change("node", NN, calling_node(NN, CX, ["kin.time", "kin.yaw_rate"]), files("node", NN, "v2"))])
+                results = txn.verify()
+                self.assertTrue(all(r.status == "pass" for r in results), [(r.check, r.subject, r.details) for r in results])
+                self.assertEqual(seen[NN], [])
+                txn.commit()
+            snap = jsonl.read_json(run.state_file, {})
+            self.assertEqual(snap["accepted_concepts"][CX]["reads"], ["kin.time", "kin.yaw_rate"])
+            self.assertIn(txn.id, snap["accepted_concepts"][CX]["accepted_in"])
+
+    def test_a_new_atom_a_changed_concept_reads_is_credited(self):
+        with world({CA: reading_concept(CA, ["kin.speed"], reads=["kin.speed"])}, {NN: calling_node(NN, CA, ["kin.speed"])}) as (run, _lib), \
+                reading_gates() as seen:
+            with Txn(run) as txn:
+                txn.apply([cand.Change("concept", CA, reading_concept(CA, ["kin.speed", "kin.time"], reads=["kin.speed"]), files("concept", CA, "v2")),
+                           cand.Change("node", NN, calling_node(NN, CA, ["kin.speed", "kin.time"]), files("node", NN, "v2"))])
+                self.assertTrue(all(r.status == "pass" for r in txn.verify()))
+                self.assertEqual(seen[NN], [])
+
+    def test_an_atom_a_changed_concept_no_longer_reads_is_not_credited(self):
+        concepts, nodes = {CA: reading_concept(CA, ["kin.speed", "kin.time"], reads=["kin.speed", "kin.time"])}, \
+            {NN: calling_node(NN, CA, ["kin.speed", "kin.time"])}
+        with world(concepts, nodes) as (run, _lib), reading_gates() as seen:
+            before = run.state_file.read_bytes()
+            with Txn(run) as txn:
+                txn.apply([cand.Change("concept", CA, reading_concept(CA, ["kin.speed"], reads=["kin.speed", "kin.time"]), files("concept", CA, "v2"))])
+                results = txn.verify()
+                self.assertEqual([(r.subject, r.details[0]) for r in results if r.check == "gate" and r.status != "pass"], [(NN, "UNUSED_CLAIM")])
+                self.assertEqual(seen[NN], ["kin_time"])
+                self.assertEqual(txn.view.accepted_concepts[CA]["reads"], ["kin.speed"])
+                txn.rollback("test")
+            self.assertEqual(run.accepted_concepts[CA]["reads"], ["kin.speed", "kin.time"])     # nothing stamped outside the candidate
+            self.assertEqual(run.state_file.read_bytes(), before)
+
+    def through_an_unchanged_concept(self, before: list[str], after: list[str], claims: list[str]):
+        """A changed so that its body reads `after` (its record still says `before`); B, unchanged,
+        calls A; NN calls B and claims `claims`. Returns the candidate's results, what NN's gate found
+        unused, B's record in the candidate and in the published snapshot, and the commit's change set."""
+        concepts = {CA: reading_concept(CA, before, reads=before),
+                    CB: {**reading_concept(CB, [], reads=before), "elements": [{"span": "measured yaw", "atoms": [], "concepts": [CA]}]}}
+        nodes = {NN: calling_node(NN, CB, before)}
+        with world(concepts, nodes) as (run, _lib), reading_gates() as seen:
+            with Txn(run) as txn:
+                changes = [cand.Change("concept", CA, reading_concept(CA, after, reads=before), files("concept", CA, "v2"))]
+                if claims != before:
+                    changes.append(cand.Change("node", NN, calling_node(NN, CB, claims), files("node", NN, "v2")))
+                txn.apply(changes)
+                results = txn.verify()
+                b_view = copy.deepcopy(txn.view.accepted_concepts[CB])
+                self.assertNotIn(CB, txn.changed)
+                self.assertFalse({gate.lib_rel(r) for r in cand.own_files("concept", CB)} & txn.write_set)
+                out = txn.commit() if all(r.status == "pass" for r in results) else txn.rollback("test")
+            snap = jsonl.read_json(run.state_file, {})
+            if out is not None:                                        # its admission evidence is keyed on the record published
+                key = integrate.admission_key(run, "concept", CB, Reading(run.reading_file), txn.base)
+                self.assertEqual(jsonl.read_json(run.dir / "admission.json", {})[CB]["key"], key)
+        return results, seen.get(NN), b_view, snap["accepted_concepts"][CB], out, concepts[CB]
+
+    def test_an_atom_no_longer_read_through_an_unchanged_concept_is_not_credited(self):
+        results, unused, b_view, b_published, out, b_before = self.through_an_unchanged_concept(
+            ["kin.speed", "kin.time"], ["kin.speed"], ["kin.speed", "kin.time"])
+        self.assertEqual([(r.subject, r.details[0]) for r in results if r.check == "gate" and r.status != "pass"], [(NN, "UNUSED_CLAIM")])
+        self.assertEqual(unused, ["kin_time"])
+        self.assertEqual(b_view["reads"], ["kin.speed"])
+        self.assertEqual(b_published, b_before)                        # rolled back: the run's record as it was
+
+    def test_an_atom_newly_read_through_an_unchanged_concept_is_credited(self):
+        results, unused, b_view, b_published, out, b_before = self.through_an_unchanged_concept(
+            ["kin.speed"], ["kin.speed", "kin.time"], ["kin.speed", "kin.time"])
+        self.assertTrue(all(r.status == "pass" for r in results), [(r.check, r.subject, r.details) for r in results])
+        self.assertEqual(unused, [])
+        self.assertEqual(b_published["reads"], ["kin.speed", "kin.time"])
+        self.assertEqual(b_published.get("accepted_in"), b_before.get("accepted_in"))    # not accepted again: only re-gated
+        self.assertNotIn(CB, out["changed"])
+
+    def test_a_caller_coded_after_a_new_concept_is_credited_by_its_reads(self):
+        from harness.phases import code as code_phase, label_repair
+        scope_reads = {}
+
+        def code_concept(view, rec, *_a, **_k):
+            code_phase.concept_dir(view, rec.id).mkdir(parents=True, exist_ok=True)
+            return gate.run_concept_gate(rec)
+
+        def code_node(view, node, reading, *_a, **_k):
+            code_phase.node_dir(view, node.id).mkdir(parents=True, exist_ok=True)
+            scope_reads.update(json.loads((txn.area / "scope.json").read_text())["concepts"][CX])   # what the session's own gate reads
+            return gate.run_gate(node, reading, None, None, accepted_concepts=view.all_concepts())
+        with world({}, {NN: node_rec(NN)}) as (run, _lib), reading_gates() as seen, \
+                mock.patch.object(code_phase, "run_code_concept", code_concept), mock.patch.object(code_phase, "run_code", code_node):
+            with Txn(run) as txn:
+                txn.apply([cand.Change("concept", CX, reading_concept(CX, ["kin.time", "kin.yaw_rate"]), files("concept", CX, "v2")),
+                           cand.Change("node", NN, calling_node(NN, CX, ["kin.time", "kin.yaw_rate"]), files("node", NN, "v2"))])
+                out = label_repair.code_in_candidate(txn, [("node", NN), ("concept", CX)], "TEST-CAND")
+                self.assertEqual({i: x["verdict"] for i, x in out.items()}, {CX: "OK", NN: "OK"})
+                self.assertEqual(seen[NN], [])
+                self.assertEqual(scope_reads.get("reads"), ["kin.time", "kin.yaw_rate"])
+                self.assertNotIn("accepted_in", txn.view.accepted_concepts[CX])        # accepted only by the candidate's own gates
+                txn.rollback("test")
+            self.assertNotIn(CX, run.accepted_concepts)
 
 
 @unittest.skipUnless(shutil.which("lake") and (paths.LIBRARY / ".lake" / "build" / "lib" / "lean" / "TrafficSpec" / "Core" / "Evidence"

@@ -195,7 +195,7 @@ class LabelFixture(Fixture):
         from harness.phases import integrate
         scripted_contexts = integrate.recheck_contexts
 
-        def recheck_contexts(run, reading, base, laws, only=None):        # the candidate's context check names the records it rechecks
+        def recheck_contexts(run, reading, base, laws, only=None, **_k):  # the candidate's context check names the records it rechecks
             return scripted_contexts(run, reading, base, laws)
         s.enter_context(mock.patch.object(integrate, "recheck_contexts", recheck_contexts))
         real_open = cand.Candidate.open.__func__

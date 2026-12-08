@@ -392,7 +392,7 @@ class Fixture:
             bad |= {i for i in w.broken if on_disk(i) and i not in index_sync.inactive()}     # a registered record that does not build
             return ("failed", [f"{i}\tscripted witness failure" for i in sorted(bad)], bad) if bad else ("verified", [], set())
         s.enter_context(mock.patch.object(integrate_phase, "verify_library", verify_library))
-        def recheck_contexts(run, reading, base, laws):
+        def recheck_contexts(run, reading, base, laws, **_k):
             failing = list(w.context_failing.get(run.iteration, []))
             for i in sorted(w.late_fence):
                 if i in run.all_concepts() and i not in run.fenced:

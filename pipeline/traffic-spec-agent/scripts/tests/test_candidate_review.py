@@ -219,5 +219,59 @@ class UsersBlock(Base):
             self.assertIn(cand.UNBOUND, plan.concept_state_line(run, "drv.motion.cand_none"))
 
 
+
+class ReviewNotes(Base):
+    """The notes an accepting concept review leaves (its advisories) are published on the concept's
+    record with the candidate that accepted it, as the loop records them when it accepts a concept,
+    and onto the record before any later check keys on it; nothing else of the record changes with
+    them, a rolled-back candidate publishes none, and a review verified again is taken back."""
+    NOTE = "the contract's word 'measured' is read as the sensed value"
+
+    class Advising(Reviewer):
+        def __call__(self, run, rec, extras, out_dir):
+            out = super().__call__(run, rec, extras, out_dir)
+            return review.ReviewOutcome(out.status, out.reasons, [ReviewNotes.NOTE])
+
+    def test_the_notes_of_an_accepting_review_are_published_on_the_concept(self):
+        concepts, nodes = standard()
+        seen = {}
+
+        def later(txn, aff):                                    # a check after the review keys on the record as published
+            seen["record"] = json.loads(json.dumps(txn.view.accepted_concepts[CA]))
+            return [cand.CheckResult("stand_in", CA, "pass")]
+        with world(concepts, nodes) as (run, _lib):
+            with mock.patch.object(review, "review_concept", self.Advising()), Txn(run, hooks=(cand.concept_review, later)) as txn:
+                txn.apply([cand.Change("concept", CA, concepts[CA], files("concept", CA, "v2"))])
+                self.assertTrue(all(r.status == "pass" for r in txn.verify()))
+                txn.commit()
+            published = jsonl.read_json(run.state_file, {})["accepted_concepts"][CA]
+        self.assertEqual([n["text"] for n in published.get("review_notes", [])], [self.NOTE])
+        self.assertTrue(all(n["review"].endswith(f"candidate-{txn.id}") for n in published["review_notes"]))
+        self.assertEqual(seen["record"], published)
+        found = {"reads", "refs", "canonical_body", "body_json", "accepted_in", "review_notes"}
+        self.assertEqual({k: v for k, v in published.items() if k not in found}, {k: v for k, v in concepts[CA].items() if k not in found})
+
+    def test_a_rolled_back_candidate_publishes_no_notes(self):
+        concepts, nodes = standard()
+        with world(concepts, nodes) as (run, _lib):
+            before = run.state_file.read_bytes()
+            with mock.patch.object(review, "review_concept", self.Advising()), Txn(run, hooks=(cand.concept_review,)) as txn:
+                txn.apply([cand.Change("concept", CA, concepts[CA], files("concept", CA, "v2"))])
+                txn.verify()
+                self.assertIn("review_notes", txn.view.accepted_concepts[CA])
+                txn.rollback("test")
+            self.assertEqual(run.state_file.read_bytes(), before)
+            self.assertNotIn("review_notes", run.accepted_concepts[CA])
+
+    def test_a_review_verified_again_is_taken_back(self):
+        concepts, nodes = standard()
+        with world(concepts, nodes) as (run, _lib):
+            rev = self.Advising()
+            with mock.patch.object(review, "review_concept", rev), Txn(run, hooks=(cand.concept_review,)) as txn:
+                txn.apply([cand.Change("concept", CA, concepts[CA], files("concept", CA, "v2"))])
+                txn.verify()
+                txn.verify()
+                self.assertEqual(rev.asked, 1)
+
 if __name__ == "__main__":
     unittest.main()

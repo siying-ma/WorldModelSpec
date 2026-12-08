@@ -944,6 +944,9 @@ def code_in_candidate(txn, records: list[tuple[str, str]], law: str | None = Non
                 break
             if v.verdict == "OK":
                 keep_sources(txn, kind, ident, task)
+                if kind == "concept":                         # its callers, coded after it, read what it reads now
+                    txn.stamp({ident: v.extras})
+                    txn.write_scope()
             doubts = code_phase.coder_doubts(txn.run, rec, task) if kind == "node" and v.verdict == "OK" else []
             rep = report_of(view, task, reached_concepts(view, deps))
             out[ident] = {"verdict": v.verdict, "details": [str(x) for x in v.details[:8]], "task": str(task), "report": rep.status,
