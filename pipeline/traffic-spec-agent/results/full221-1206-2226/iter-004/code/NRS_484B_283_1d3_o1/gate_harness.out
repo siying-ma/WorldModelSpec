@@ -1,0 +1,142 @@
+'TrafficSpec.Rules.NRS_484B_283_1d3_o1.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_283_1d3_o1.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"NRS_484B_283_1d3_o1","intentions":[],"laws":["NRS-484B-283-1d3"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":["device_instruction"],"residues":["This node forbids only the step onto the crosswalk while the head flashes without a countdown. A pedestrian who entered under walk and continues across makes no such step, so the permission to continue changes no verdict of this node."],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"body":{"body":{"and":[{"args":[{"var":"h"},{"var":"c"}],"atom":"dev_governs_crossing","params":[]},{"and":[{"and":[{"args":[{"var":"h"},{"lit":"dont_walk_flashing"}],"atom":"dev_pedestrian_signal_state","params":[]},{"not":{"args":[{"var":"h"}],"atom":"dev_pedestrian_signal_countdown","params":[]}}]},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"c"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.pedestrian_vicinity_reach"}}]}]},"exists_region":{"lit":"crosswalk"},"var":"c"},"exists_device":{"lit":"pedestrian_signal"},"var":"h"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-165::pedestrian"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_283_1d3_o1","intentions":[],"laws":["NRS-484B-283-1d3"],"narrowings":[],"obligation":{"body":{"body":{"implies":[{"and":[{"args":[{"var":"h"},{"var":"c"}],"atom":"dev_governs_crossing","params":[]},{"and":[{"and":[{"args":[{"var":"h"},{"lit":"dont_walk_flashing"}],"atom":"dev_pedestrian_signal_state","params":[]},{"not":{"args":[{"var":"h"}],"atom":"dev_pedestrian_signal_countdown","params":[]}}]},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"c"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.pedestrian_vicinity_reach"}}]}]},{"not":{"args":[{"var":"s"},{"var":"c"}],"derived":"drv_position_enters_region","params":[]}}]},"forall_region":{"lit":"crosswalk"},"var":"c"},"forall_device":{"lit":"pedestrian_signal"},"var":"h"},"permission":false,"purposes":["device_instruction"],"residues":["This node forbids only the step onto the crosswalk while the head flashes without a countdown. A pedestrian who entered under walk and continues across makes no such step, so the permission to continue changes no verdict of this node."],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"body":{"body":{"and":[{"args":[{"var":"h"},{"var":"c"}],"atom":"dev_governs_crossing","params":[]},{"and":[{"and":[{"args":[{"var":"h"},{"lit":"dont_walk_flashing"}],"atom":"dev_pedestrian_signal_state","params":[]},{"not":{"args":[{"var":"h"}],"atom":"dev_pedestrian_signal_countdown","params":[]}}]},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"c"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.pedestrian_vicinity_reach"}}]}]},"exists_region":{"lit":"crosswalk"},"var":"c"},"exists_device":{"lit":"pedestrian_signal"},"var":"h"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-165::pedestrian"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_283_1d3_o1","intentions":[],"laws":["NRS-484B-283-1d3"],"narrowings":[],"obligation":{"body":{"body":{"implies":[{"and":[{"args":[{"var":"h"},{"var":"c"}],"atom":"dev_governs_crossing","params":[]},{"and":[{"and":[{"args":[{"var":"h"},{"lit":"dont_walk_flashing"}],"atom":"dev_pedestrian_signal_state","params":[]},{"not":{"args":[{"var":"h"}],"atom":"dev_pedestrian_signal_countdown","params":[]}}]},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"c"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.pedestrian_vicinity_reach"}}]}]},{"not":{"rises":{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]}}}]},"forall_region":{"lit":"crosswalk"},"var":"c"},"forall_device":{"lit":"pedestrian_signal"},"var":"h"},"permission":false,"purposes":["device_instruction"],"residues":["This node forbids only the step onto the crosswalk while the head flashes without a countdown. A pedestrian who entered under walk and continues across makes no such step, so the permission to continue changes no verdict of this node."],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,dev_pedestrian_signal,st_crosswalk,dev_governs_crossing,dev_pedestrian_signal_state,dev_pedestrian_signal_countdown,st_region_geometry_distance,drv_position_enters_region
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-165::pedestrian
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	dev.pedestrian_signal
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+MANIFEST	purpose_device_instruction_on	
+MANIFEST	purpose_device_instruction_off	
+MANIFEST	no_effect_1_complied	
+MANIFEST	no_effect_1_broken	
+MANIFEST	no_effect_2_complied	
+MANIFEST	no_effect_2_broken	
+MANIFEST	no_effect_3_complied	
+MANIFEST	no_effect_3_broken	
+MANIFEST	no_effect_4_complied	
+MANIFEST	no_effect_4_broken	
+MANIFEST	no_effect_5_complied	
+MANIFEST	no_effect_5_broken	
+MANIFEST	no_effect_6_complied	
+MANIFEST	no_effect_6_broken	
+MANIFEST	no_effect_7_complied	
+MANIFEST	no_effect_7_broken	
+MANIFEST	no_effect_8_complied	
+MANIFEST	no_effect_8_broken	
+MANIFEST	no_effect_9_complied	
+MANIFEST	no_effect_9_broken	
+MANIFEST	no_effect_10_complied	
+MANIFEST	no_effect_10_broken	
+OCC	s	class s
+OCC	?h	applicability
+OCC	?c	applicability
+OCC	h,c	applicability
+OCC	h	applicability
+OCC	h	applicability
+OCC	s,c	applicability
+OCC	?h	obligation
+OCC	?c	obligation
+OCC	h,c	obligation
+OCC	h	obligation
+OCC	h	obligation
+OCC	s,c	obligation
+OCC	s,c	obligation
+TIME	occurrences	0
+TIME	checks	169
+TIME	lint	1346
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	189
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	182
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	181
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	192
+SCEN	branch_1	compliant	compliant	ok
+TIME	scenario:branch_1	185
+SCEN	branch_2	not_applicable	not_applicable	ok
+TIME	scenario:branch_2	182
+SCEN	branch_3	not_applicable	not_applicable	ok
+TIME	scenario:branch_3	184
+SCEN	purpose_device_instruction_on	violated	violated	ok
+TIME	scenario:purpose_device_instruction_on	187
+SCEN	purpose_device_instruction_off	not_applicable	not_applicable	ok
+TIME	scenario:purpose_device_instruction_off	181
+SCEN	no_effect_1_complied	compliant	compliant	ok
+TIME	scenario:no_effect_1_complied	197
+SCEN	no_effect_1_broken	compliant	compliant	ok
+TIME	scenario:no_effect_1_broken	198
+SCEN	no_effect_2_complied	compliant	compliant	ok
+TIME	scenario:no_effect_2_complied	198
+SCEN	no_effect_2_broken	compliant	compliant	ok
+TIME	scenario:no_effect_2_broken	198
+SCEN	no_effect_3_complied	compliant	compliant	ok
+TIME	scenario:no_effect_3_complied	200
+SCEN	no_effect_3_broken	compliant	compliant	ok
+TIME	scenario:no_effect_3_broken	206
+SCEN	no_effect_4_complied	compliant	compliant	ok
+TIME	scenario:no_effect_4_complied	205
+SCEN	no_effect_4_broken	compliant	compliant	ok
+TIME	scenario:no_effect_4_broken	202
+SCEN	no_effect_5_complied	compliant	compliant	ok
+TIME	scenario:no_effect_5_complied	205
+SCEN	no_effect_5_broken	compliant	compliant	ok
+TIME	scenario:no_effect_5_broken	204
+SCEN	no_effect_6_complied	compliant	compliant	ok
+TIME	scenario:no_effect_6_complied	204
+SCEN	no_effect_6_broken	compliant	compliant	ok
+TIME	scenario:no_effect_6_broken	208
+SCEN	no_effect_7_complied	compliant	compliant	ok
+TIME	scenario:no_effect_7_complied	204
+SCEN	no_effect_7_broken	compliant	compliant	ok
+TIME	scenario:no_effect_7_broken	203
+SCEN	no_effect_8_complied	compliant	compliant	ok
+TIME	scenario:no_effect_8_complied	204
+SCEN	no_effect_8_broken	compliant	compliant	ok
+TIME	scenario:no_effect_8_broken	206
+SCEN	no_effect_9_complied	compliant	compliant	ok
+TIME	scenario:no_effect_9_complied	205
+SCEN	no_effect_9_broken	compliant	compliant	ok
+TIME	scenario:no_effect_9_broken	206
+SCEN	no_effect_10_complied	compliant	compliant	ok
+TIME	scenario:no_effect_10_complied	205
+SCEN	no_effect_10_broken	compliant	compliant	ok
+TIME	scenario:no_effect_10_broken	205
+NOEFFECT	1	NRS_484B_287_1a	no_effect_1_complied	no_effect_1_broken
+NOEFFECT	2	NRS_484B_287_1b	no_effect_2_complied	no_effect_2_broken
+NOEFFECT	3	NRS_484B_287_1c	no_effect_3_complied	no_effect_3_broken
+NOEFFECT	4	NRS_484B_287_1d	no_effect_4_complied	no_effect_4_broken
+NOEFFECT	5	NRS_484B_287_1e	no_effect_5_complied	no_effect_5_broken
+NOEFFECT	6	NRS_484B_290_o1	no_effect_6_complied	no_effect_6_broken
+NOEFFECT	7	NRS_484B_290_o2	no_effect_7_complied	no_effect_7_broken
+NOEFFECT	8	NRS_484B_290_o3	no_effect_8_complied	no_effect_8_broken
+NOEFFECT	9	NRS_484B_350_1a	no_effect_9_complied	no_effect_9_broken
+NOEFFECT	10	NRS_484B_350_1b	no_effect_10_complied	no_effect_10_broken
+TIME	witnesses	11399
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484B_283_1d3_o1.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_283_1d3_o1.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484B_283_1d3_o1	9	28
+TIME	adequacy_start	1125
+TIME	adequacy	31005
+DONE

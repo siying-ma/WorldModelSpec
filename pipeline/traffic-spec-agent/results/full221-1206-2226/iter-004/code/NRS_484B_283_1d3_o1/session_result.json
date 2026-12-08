@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "5395d081cf36465e8d087b58a6b9703c",
+ "result": {
+  "duration_api_ms": 442818,
+  "stop_reason": "end_turn",
+  "session_id": "0cff2491-94c9-42d7-ba0e-42616d3a5f83",
+  "total_cost_usd": 2.5927594000000003,
+  "usage": {
+   "input_tokens": 26,
+   "cache_creation_input_tokens": 135870,
+   "cache_read_input_tokens": 1198050,
+   "output_tokens": 51519,
+   "output_tokens_details": {
+    "thinking_tokens": 34593
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 135870,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 778,
+     "cache_read_input_tokens": 139073,
+     "cache_creation_input_tokens": 1508,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1508
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 51519,
+    "cacheReadInputTokens": 1198050,
+    "cacheCreationInputTokens": 135870,
+    "webSearchRequests": 0,
+    "costUSD": 2.5927594000000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 34593,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 135870,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01XjWkfEwhgVdGmqecHRYPgM",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_283_1d3_o1 --help 2>/dev/null | head -0; true",
+     "description": "(denied likely) test"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 16,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the second of six allowed runs. It accepted all 29 witnesses, and every no-effect pair (rules 1 through 10) passed its check.\n\n**The rule** (`NRS_484B_283_1d3_o1.lean`):\n- **Who it covers:** `s` must be a pedestrian under the posted definition (`DEF-NRS-484A-165::pedestrian`).\n- **When it applies:** some pedestrian signal head `h` directs crossing on a crosswalk `c`. `h` shows \"Don't Walk\" flashing with no countdown, and `s`'s body is within `p.pedestrian_vicinity_reach` of `c`.\n- **The duty:** for every such `h` and `c`, with the whole selection stated again, `s` does not step onto `c` at that moment.\n- **Not written:** the clause \"may continue to cross\" is recorded as a residue that changes no verdict, because someone already on the crosswalk makes no new entry.\n- I added `purposes := [.deviceInstruction]`. The skeleton had left it out, and that is why the first gate run failed with `DECLARATION_MISMATCH`.\n- I made no choices beyond the blueprint and declared no narrowings.\n\n**The witnesses** use one street: a 10 m roadway with a marked crosswalk `c` and a sidewalk on each side. The head `h` directs only `c`.\n- **Violated:** `s` steps from the kerb onto `c` while `h` flashes with no countdown.\n- **Compliant:** `s` waits 0.7 m from `c`, or `s` entered under Walk and keeps crossing.\n- **Not applicable:** `h` shows Walk, `h` shows a countdown, `s` is about 16 m away, or there is no head at all.\n- **Unknown:** the head's state is hidden.\n- **No-effect pairs:** each one also brings the related rule into play: a mid-block crossing, an overpass, signalled intersections, diagonal and scramble crossings, a blind pedestrian with various vehicles, and a school crossing guard.\n\nThe no-effect witnesses had to engage rules whose parameter values I can't read, so I chose wide margins. The gate reported every pair as \"checked\", so they passed.\n\nI have no open doubts, so I didn't write `node_report.json`. `task_result.md` is in the working directory.",
+  "ttft_ms": 25269,
+  "type": "result",
+  "duration_ms": 530983,
+  "uuid": "4229a2e8-42e6-4a62-8ad5-1f196a8a9923",
+  "ttft_stream_ms": 6215,
+  "time_to_request_ms": 5313,
+  "first_content_frame_ms": 6215,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 51519,
+    "cacheReadInputTokens": 1198050,
+    "cacheCreationInputTokens": 135870,
+    "webSearchRequests": 0,
+    "costUSD": 2.5927594000000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 34593,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 135870,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T23:57:56.297Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

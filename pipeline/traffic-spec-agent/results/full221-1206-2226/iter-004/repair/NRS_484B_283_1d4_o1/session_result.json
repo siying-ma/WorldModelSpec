@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "5395d081cf36465e8d087b58a6b9703c",
+ "result": {
+  "duration_api_ms": 60159,
+  "stop_reason": "end_turn",
+  "session_id": "02d7c3fb-96d9-40c1-b92e-c53dc7d42197",
+  "total_cost_usd": 2.4582456800000005,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 253801,
+   "cache_read_input_tokens": 253224,
+   "output_tokens": 7685,
+   "output_tokens_details": {
+    "thinking_tokens": 1930
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 253801,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 661,
+     "cache_read_input_tokens": 249908,
+     "cache_creation_input_tokens": 7209,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7209
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 7685,
+    "cacheReadInputTokens": 253224,
+    "cacheCreationInputTokens": 253801,
+    "webSearchRequests": 0,
+    "costUSD": 2.4582456800000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1930,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 253801,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I've written the revised record for `NRS_484B_283_1d4_o1` to `record.jsonl`. It hasn't been through the gate yet.\n\n**Why the gate refused it:** in the applicability, the signal head `h` and the crosswalk `c` could be any in the scene. Nothing tied either of them to the pedestrian `s`.\n\n**The fix:** the applicability now requires `c` to lie within `p.pedestrian_vicinity_reach` of `s`'s body, measured as the `st.region_geometry` ground distance. That parameter is already in the catalogue, so no new value is proposed. `h` stays tied to `c` through `dev.governs_crossing`, so it is anchored through `c`. The obligation binds `h` and `c` again with the same full selection, including the distance condition.\n\n**Why this doesn't narrow the condition spans (s4, s7):** the duty is only broken by stepping onto `c`. At that moment `s` overlaps `c`, so the distance is zero and always within reach. No violation is lost; the bound only decides that a pedestrian far from every signalled crosswalk is \"not applicable\" rather than \"compliant\". I wrote this argument into the s4 justification and the s9 narrowing.\n\n**Scenario changes:**\n- `permit` and the no-effect scenes now put `s` waiting at the kerb of `c`, within reach, so they stay compliant.\n- `branch_1` (already on `c` when the head turns steady) stays compliant.\n- I added `branch_2`: `s` well away from any directed crosswalk while the head is steady, expected not applicable.\n\n**Two things to check:**\n- **Missing map geometry:** if a source doesn't record the crosswalk's outline, the distance is unknown, so the rule reports unknown even in scenes it could otherwise decide.\n- **Fields left out:** I omitted the `planned_on` and `planned_on_concepts` fields because they aren't in the output schema. If the harness doesn't add them back itself, they'll need restoring.",
+  "ttft_ms": 42488,
+  "type": "result",
+  "duration_ms": 82677,
+  "uuid": "bd7956d4-f95e-4ee1-8c69-f0ab2d3b5f34",
+  "ttft_stream_ms": 23475,
+  "time_to_request_ms": 22451,
+  "first_content_frame_ms": 23475,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 7685,
+    "cacheReadInputTokens": 253224,
+    "cacheCreationInputTokens": 253801,
+    "webSearchRequests": 0,
+    "costUSD": 2.4582456800000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1930,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 253801,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T23:44:29.124Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

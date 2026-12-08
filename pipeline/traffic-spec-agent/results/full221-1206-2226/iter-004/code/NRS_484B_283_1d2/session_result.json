@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "5395d081cf36465e8d087b58a6b9703c",
+ "result": {
+  "duration_api_ms": 611066,
+  "stop_reason": "end_turn",
+  "session_id": "b970adc9-6116-42b5-baa1-cc8979d582d6",
+  "total_cost_usd": 3.6139037000000003,
+  "usage": {
+   "input_tokens": 36,
+   "cache_creation_input_tokens": 182512,
+   "cache_read_input_tokens": 2068735,
+   "output_tokens": 70569,
+   "output_tokens_details": {
+    "thinking_tokens": 46345
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 182512,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 839,
+     "cache_read_input_tokens": 184335,
+     "cache_creation_input_tokens": 2888,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2888
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 36,
+    "outputTokens": 70569,
+    "cacheReadInputTokens": 2068735,
+    "cacheCreationInputTokens": 182512,
+    "webSearchRequests": 0,
+    "costUSD": 3.6139037000000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 46345,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 182512,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01VUJ2K62hDEXeb77LoNbvUG",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_283_1d2 --help",
+     "description": "placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 22,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for `NRS_484B_283_1d2`, using 2 of the 6 counted runs. All 27 witnesses pass.\n\n**The rule** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_283_1d2.lean`):\n- **Class of `s`:** `ru_aggregate s \"DEF-NRS-484A-165::pedestrian\"`.\n- **When it applies:** some pedestrian signal head `h` directs some crosswalk `c`, and `h` has just turned to steady \"don't walk\". At the observation before, it was flashing with its countdown. During that flashing-with-countdown run, `s` overlapped `c` at least once.\n  - The language has no \"previous observation\" operator, so I wrote this as `rises steady` combined with `since steady (since F (F ∧ rel_occupies s c))`. That pins the flashing observation to the one just before, which is exactly what the node says, so it is not a narrowing.\n- **Obligation:** at that moment `s` overlaps no roadway.\n- I added `purposes := [.deviceInstruction]` because the node declares it; the skeleton didn't include it. I declared no narrowings of my own.\n\n**Gate runs:**\n1. **WITNESS_FAIL.** The rule and the 7 main witnesses passed. The 20 `no_effect` witnesses failed because they were still placeholder copies of `permit`, so the other rules never applied in them.\n2. I ran the gate once more by mistake on unchanged files. It wasn't counted and gave the same result.\n3. **OK**, after building real scenes for each `no_effect` pair. Each has an earlier part where the other rule is complied with or broken, followed by the same countdown crossing on `c`.\n\n**Assumption to know about:** the node has no parameters, so I don't know the values the other rules use: halt tolerance, conflict horizon, clearance, encounter reach and stop window. Their scenes therefore use wide margins: exactly zero speed for \"at rest\", collision courses with 0 m separation, gaps of 0.2–0.6 m, and diagonal walking at about 46°. The gate accepted them against this run's values.\n\nAfter the OK I changed only the comment at the top of the rule file, which records how each span is written. The harness's own re-run will judge the files as they are now. I found no problem with the node, so there is no `node_report.json`. `task_result.md` is in the working directory.",
+  "ttft_ms": 32161,
+  "type": "result",
+  "duration_ms": 711408,
+  "uuid": "5475772f-65bb-457f-94be-efb06ce6e8e3",
+  "ttft_stream_ms": 1609,
+  "time_to_request_ms": 627,
+  "first_content_frame_ms": 1609,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 36,
+    "outputTokens": 70569,
+    "cacheReadInputTokens": 2068735,
+    "cacheCreationInputTokens": 182512,
+    "webSearchRequests": 0,
+    "costUSD": 3.6139037000000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 46345,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 182512,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-08T00:01:13.618Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,231 @@
+{
+ "node_id": "NRS_484D_100_1",
+ "law_refs": [
+  "NRS-484D-100-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "b1",
+   "text": "1. Every vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "b2",
+   "text": "upon a highway",
+   "role": "condition"
+  },
+  {
+   "id": "b3",
+   "text": "of this State",
+   "role": "condition"
+  },
+  {
+   "id": "b4",
+   "text": "subject to exceptions with respect to parked vehicles as stated in chapters 484A to 484E, inclusive, of NRS",
+   "role": "reference"
+  },
+  {
+   "id": "b5",
+   "text": "must display lighted lamps and illuminating devices as respectively required in this chapter for different classes of vehicles",
+   "role": "obligation"
+  },
+  {
+   "id": "b7",
+   "text": "(a) At any time from one-half hour after sunset to one-half hour before sunrise",
+   "role": "condition"
+  },
+  {
+   "id": "b8",
+   "text": "(b) At any other time when, because of insufficient light or unfavorable atmospheric conditions,",
+   "role": "condition"
+  },
+  {
+   "id": "b9",
+   "text": "persons and vehicles on the highway are not clearly discernible at a distance of 1,000 feet ahead",
+   "role": "condition"
+  },
+  {
+   "id": "b11",
+   "text": "and (c) When directed by an official traffic control device",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "b1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'Every vehicle' is the defined term 'vehicle' of DEF-NRS-484A-320, \"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\", admitted as the aggregate DEF-NRS-484A-320::vehicle and claimed whole."
+  },
+  {
+   "span": "b2",
+   "atoms": [
+    "rel.occupies",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "The vehicle upon a highway: rel.occupies, \"a road user's footprint overlaps a lane / region\", of an st.highway region, \"the entire public way between its boundary lines, including sidewalks and shoulders\", the highway of DEF-NRS-484A-095, \"the entire width between the boundary lines of every way dedicated to a public authority\". 'Not a stand-in for: the roadway' does not apply: the words name the highway, not the roadway."
+  },
+  {
+   "span": "b5",
+   "atoms": [
+    "sig.headlamp",
+    "sig.position_lamp"
+   ],
+   "derived": [],
+   "justification": "Displaying lighted lamps is a lamp lit on the vehicle: sig.headlamp \"headlamp state ∈ {off, low_beam, high_beam}\" at low_beam or high_beam, or sig.position_lamp \"position, parking, cowl or tail lamps lit (the lamps a vehicle shows without its headlamps)\". Neither carries an exclusion the words reach. Which lamps and illuminating devices the chapter requires of each class of vehicle is a statutory equipment specification of the lamps whose use the duty observes; the rule checks that the vehicle shows lit lamps and omits which lamps the class requires, under the approved abstraction equipment_specification_of_observed_use."
+  },
+  {
+   "span": "b7",
+   "atoms": [
+    "env.darkness"
+   ],
+   "derived": [],
+   "justification": "env.darkness, \"insufficient natural light; the boundary relative to sunset and sunrise is a reading parameter\": the period from one-half hour after sunset to one-half hour before sunrise is exactly that boundary, which the reading sets; the same words were mapped to env.darkness for LVMC_11_38_120_B."
+  },
+  {
+   "span": "b8",
+   "atoms": [
+    "env.darkness",
+    "env.visibility"
+   ],
+   "derived": [],
+   "justification": "'insufficient light' is env.darkness, \"insufficient natural light\"; 'unfavorable atmospheric conditions' is env.visibility, \"visibility distance (fog, dust, smoke)\"; the same words were mapped to these two atoms for LVMC_11_38_120_B."
+  },
+  {
+   "span": "b9",
+   "atoms": [
+    "env.visibility"
+   ],
+   "derived": [],
+   "justification": "Persons and vehicles not clearly discernible at 1,000 feet ahead because of the atmosphere is the visibility distance below the literal 1,000 feet: env.visibility, \"visibility distance (fog, dust, smoke)\"; where the cause is insufficient light, env.darkness (b8) carries it. As for LVMC_11_38_120_B and NRS_484D_165_3, the discernibility is read through the visibility distance."
+  },
+  {
+   "span": "b11",
+   "atoms": [
+    "dev.regulatory_sign",
+    "dev.governs",
+    "prim.conditions_hold",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "A device directing lamps: dev.regulatory_sign of code lamps_on, which \"directs the lamps of the vehicles in the regions it governs to be lit\", governing (dev.governs, \"the travel regions whose traffic the device controls\") a travel region (st.travel_region) the vehicle's footprint overlaps (rel.occupies), its structured conditions holding (prim.conditions_hold). The sign \"is not the lamps being lit\", which the obligation reads apart. 'official' is presumed from the sign's presence (observable_reading, status)."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "b4",
+   "rule": "NRS_484D_165_3",
+   "map": {
+    "s": "s"
+   },
+   "as": "exception",
+   "reads": "rule"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "b3",
+   "why": "Every highway a scene of this corpus holds is read as a highway of the State whose law the corpus is; the duty is the same whether or not the words are stated.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, has its footprint on a highway (rel.occupies, st.highway); and env.darkness holds, or env.visibility is below the literal 1,000 feet, or a dev.regulatory_sign of code lamps_on whose conditions hold (prim.conditions_hold) governs (dev.governs) a travel region s's footprint overlaps; and NRS_484D_165_3, the parked-vehicle lamp rule (a vehicle at rest on a roadway or shoulder of a highway at such a time), does not apply to s: where it applies, its own lamp requirement governs instead.",
+ "obligation": "s displays lighted lamps: sig.headlamp at low_beam or high_beam, or sig.position_lamp lit.",
+ "params": [],
+ "narrowings": [
+  {
+   "span": "b5",
+   "why": "Which lamps each class of vehicle must show is an equipment specification of the observed use of lamps: the rule checks that lit lamps are displayed and omits whether they are the ones the chapter requires of the class.",
+   "kind": "abstraction",
+   "abstraction": "equipment_specification_of_observed_use"
+  },
+  {
+   "span": "b11",
+   "why": "That the device is official is presumed from the lamps_on sign's presence on the road.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Night (env.darkness true): s, a car of the vehicle aggregate, moves on a roadway lying on a highway with sig.headlamp off and sig.position_lamp unlit."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same night scene with sig.headlamp at low_beam."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "Daylight (env.darkness false), env.visibility well above the literal 1,000 feet, no lamps_on sign governs any region s overlaps: s moves on a highway with its lamps off."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "env.darkness is not observed, env.visibility is above the literal 1,000 feet and no lamps_on sign is present; s moves on a highway with its lamps off.",
+   "masked": [
+    "env.darkness"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "Daylight with fog: env.visibility below the literal 1,000 feet; s moves on a highway with its lamps off."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "Daylight, clear air: a dev.regulatory_sign of code lamps_on with empty conditions governs the lane s occupies on a highway; s moves with its lamps off."
+  },
+  {
+   "name": "branch_3",
+   "expected": "not_applicable",
+   "narrative": "Night: s is at rest on the roadway of a highway with its lamps off, so NRS_484D_165_3 applies to it and its parked-vehicle provisions govern instead."
+  }
+ ],
+ "literals": [
+  {
+   "span": "b9",
+   "text": "1,000 feet",
+   "value": 1000,
+   "unit": "ft"
+  }
+ ],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "NRS_484D_165_3": "ac0eb6972d0148dd3e61101abd5147ee0b50a3d1d8bddb52d4fc80be53448da5"
+ },
+ "planned_on_concepts": {}
+}

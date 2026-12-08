@@ -28,7 +28,7 @@ EXPECT	branch_21	not_applicable
 EXPECT	branch_22	not_applicable
 EXPECT	purpose_standing_or_parking_halt	violated
 EXPECT	purpose_standing_or_parking_move	compliant
-TIME	library	202
+TIME	library	205
 DONE_LIBRARY
 'TrafficSpec.Rules.LVMC_11_52_130_A7.rule' depends on axioms: [propext, Quot.sound]
 'TrafficSpecWitness.LVMC_11_52_130_A7.scenarios' depends on axioms: [propext, Quot.sound]
@@ -59,5 +59,5 @@ REALSET	branch_21	not_applicable	not_applicable
 REALSET	branch_22	not_applicable	not_applicable	
 REALSET	purpose_standing_or_parking_halt	violated	unknown	purpose_standing_or_parking_halt: expected violated, got unknown [absent_atom:ru_unladen_mass, assumption_missing:asm.within_city_limits, assumption_missing:asm.in_residence_district, assumption_missing:asm.between_seven_pm_and_six_am, fact_missing:fact.special_movement_permit]
 REALSET	purpose_standing_or_parking_move	compliant	unknown	purpose_standing_or_parking_move: expected compliant, got unknown [absent_atom:ru_unladen_mass, assumption_missing:asm.within_city_limits, assumption_missing:asm.in_residence_district, assumption_missing:asm.between_seven_pm_and_six_am, fact_missing:fact.special_movement_permit]
-TIME	realset	30354
+TIME	realset	31033
 DONE_REALSET

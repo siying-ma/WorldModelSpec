@@ -1,0 +1,97 @@
+'TrafficSpec.Rules.NRS_484B_267_2f.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_267_2f.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":["equipment_specification_of_observed_use"],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"NRS_484B_267_2f","intentions":[],"laws":["NRS-484B-267-2f"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":[],"residues":["examples of a vehicle moving in any direction: a vehicle arriving at or leaving a scene is moving, so the duty is the same whether or not these words hold","the duty of item (f)(2), owed once the emergency vehicle stops, is the conduct NRS 484B.607 requires; NRS 484B.607 is outside this run's corpus (its lines NRS-484B-607-1a to NRS-484B-607-1d are neither accepted nor planned in the run), so no rule can be composed for it and the duty is not expressible here: it is recorded as not captured, never restated or weakened","the definition of 'preparing to move' adds no restriction in item (f)(1): that item engages only where the emergency vehicle approaches the driver's vehicle, which it does only while moving (f1), and a moving vehicle already meets 'moving' in t3; a vehicle that shows only that it is about to move, at rest, does not approach and is governed by item (f)(2) (f5). Whether an indication that it is about to move is visible to s therefore never changes whether this node applies or its verdict","a movement of the vehicle, the first listed indication of preparing to move, is the motion item (f)(1) already requires of the emergency vehicle (f1): the duty is the same whether or not these words hold","the use of hand signals by the driver of the emergency vehicle is an indication of preparing to move; in item (f)(1) the emergency vehicle must be moving to approach the driver's vehicle (f1), so whether a hand signal is given never changes whether this node applies or its verdict"],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":["equipment_specification_of_observed_use"],"applicability":{"and":[{"body":{"and":[{"not":{"same":[{"var":"e"},{"var":"s"}]}},{"and":[{"or":[{"args":[{"var":"e"},{"lit":"DEF-NRS-484A-020::authorized_emergency_vehicle"}],"atom":"ru_aggregate","params":[]},{"and":[{"args":[{"var":"e"}],"atom":"ru_official_vehicle","params":[]},{"args":[{"var":"e"},{"lit":"regulatory_agency"}],"atom":"ru_official_vehicle_kind","params":[]}]}]},{"and":[{"args":[{"var":"e"},{"lit":"red"},{"lit":"flashing"},{"lit":"front"}],"atom":"sig_warning_lamp","params":[]},{"and":[{"not":{"args":[{"var":"e"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]}},{"and":[{"args":[{"var":"s"},{"var":"e"}],"derived":"prim_closest_approach_within","params":[{"param":"p.siren_warning_horizon"}]},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"e"}],"params":[{"param":"p.siren_warning_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.siren_warning_clearance"}}]}]}]}]}]},"exists_user":"e"},{"not":{"body":{"and":[{"args":[{"var":"d"}],"atom":"dev_human_direction","params":[]},{"and":[{"args":[{"var":"d"},{"lit":"police_officer"}],"atom":"dev_human_direction_role","params":[]},{"and":[{"or":[{"args":[{"var":"d"},{"lit":"stop"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"proceed"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"slow"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"turn(left)"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"turn(right)"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"turn(straight)"}],"atom":"dev_human_direction_indication","params":[]},{"args":[{"var":"d"},{"lit":"turn(u_turn)"}],"atom":"dev_human_direction_indication","params":[]}]}]}]}]}]}]},{"body":{"and":[{"args":[{"var":"r"}],"atom":"st_travel_region","params":[]},{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]}]},"exists_region":{"lit":"travel_region"},"var":"r"}]}]}]},"exists_device":{"lit":"human_direction"},"var":"d"}}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_267_2f","intentions":[],"laws":["NRS-484B-267-2f"],"narrowings":[],"obligation":{"and":[{"map":{"s":"s"},"rule":"NRS_484B_267_1a"},{"and":[{"map":{"s":"s"},"rule":"NRS_484B_267_1b_o1"},{"and":[{"map":{"s":"s"},"rule":"NRS_484B_267_1b_o2"},{"map":{"s":"s"},"rule":"NRS_484B_267_1c"}]}]}]},"permission":false,"purposes":[],"residues":["examples of a vehicle moving in any direction: a vehicle arriving at or leaving a scene is moving, so the duty is the same whether or not these words hold","the duty of item (f)(2), owed once the emergency vehicle stops, is the conduct NRS 484B.607 requires; NRS 484B.607 is outside this run's corpus (its lines NRS-484B-607-1a to NRS-484B-607-1d are neither accepted nor planned in the run), so no rule can be composed for it and the duty is not expressible here: it is recorded as not captured, never restated or weakened","the definition of 'preparing to move' adds no restriction in item (f)(1): that item engages only where the emergency vehicle approaches the driver's vehicle, which it does only while moving (f1), and a moving vehicle already meets 'moving' in t3; a vehicle that shows only that it is about to move, at rest, does not approach and is governed by item (f)(2) (f5). Whether an indication that it is about to move is visible to s therefore never changes whether this node applies or its verdict","a movement of the vehicle, the first listed indication of preparing to move, is the motion item (f)(1) already requires of the emergency vehicle (f1): the duty is the same whether or not these words hold","the use of hand signals by the driver of the emergency vehicle is an indication of preparing to move; in item (f)(1) the emergency vehicle must be moving to approach the driver's vehicle (f1), so whether a hand signal is given never changes whether this node applies or its verdict"],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":["equipment_specification_of_observed_use"],"applicability":{"and":[{"body":{"and":[{"not":{"same":[{"var":"e"},{"var":"s"}]}},{"and":[{"or":[{"args":[{"var":"e"},{"lit":"DEF-NRS-484A-020::authorized_emergency_vehicle"}],"atom":"ru_aggregate","params":[]},{"and":[{"args":[{"var":"e"}],"atom":"ru_official_vehicle","params":[]},{"args":[{"var":"e"},{"lit":"regulatory_agency"}],"atom":"ru_official_vehicle_kind","params":[]}]}]},{"and":[{"args":[{"var":"e"},{"lit":"red"},{"lit":"flashing"},{"lit":"front"}],"atom":"sig_warning_lamp","params":[]},{"and":[{"not":{"cmp":"le","lhs":{"args":[{"var":"e"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}}},{"and":[{"args":[{"var":"s"},{"var":"e"}],"derived":"prim_closest_approach_within","params":[{"param":"p.siren_warning_horizon"}]},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"e"}],"params":[{"param":"p.siren_warning_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.siren_warning_clearance"}}]}]}]}]}]},"exists_user":"e"},{"not":{"body":{"and":[{"args":[{"var":"d"}],"atom":"dev_human_direction","params":[]},{"and":[{"args":[{"var":"d"},{"lit":"police_officer"}],"atom":"dev_human_direction_role","params":[]},{"and":[{"or":[{"args":[{"var":"d"},{"lit":"stop"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"proceed"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"slow"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"turn(left)"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"turn(right)"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"turn(straight)"}],"atom":"dev_human_direction_indication","params":[]},{"args":[{"var":"d"},{"lit":"turn(u_turn)"}],"atom":"dev_human_direction_indication","params":[]}]}]}]}]}]}]},{"body":{"and":[{"args":[{"var":"r"}],"atom":"st_travel_region","params":[]},{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]}]},"exists_region":{"lit":"travel_region"},"var":"r"}]}]}]},"exists_device":{"lit":"human_direction"},"var":"d"}}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_267_2f","intentions":[],"laws":["NRS-484B-267-2f"],"narrowings":[],"obligation":{"and":[{"map":{"s":"s"},"rule":"NRS_484B_267_1a"},{"and":[{"map":{"s":"s"},"rule":"NRS_484B_267_1b_o1"},{"and":[{"map":{"s":"s"},"rule":"NRS_484B_267_1b_o2"},{"map":{"s":"s"},"rule":"NRS_484B_267_1c"}]}]}]},"permission":false,"purposes":[],"residues":["examples of a vehicle moving in any direction: a vehicle arriving at or leaving a scene is moving, so the duty is the same whether or not these words hold","the duty of item (f)(2), owed once the emergency vehicle stops, is the conduct NRS 484B.607 requires; NRS 484B.607 is outside this run's corpus (its lines NRS-484B-607-1a to NRS-484B-607-1d are neither accepted nor planned in the run), so no rule can be composed for it and the duty is not expressible here: it is recorded as not captured, never restated or weakened","the definition of 'preparing to move' adds no restriction in item (f)(1): that item engages only where the emergency vehicle approaches the driver's vehicle, which it does only while moving (f1), and a moving vehicle already meets 'moving' in t3; a vehicle that shows only that it is about to move, at rest, does not approach and is governed by item (f)(2) (f5). Whether an indication that it is about to move is visible to s therefore never changes whether this node applies or its verdict","a movement of the vehicle, the first listed indication of preparing to move, is the motion item (f)(1) already requires of the emergency vehicle (f1): the duty is the same whether or not these words hold","the use of hand signals by the driver of the emergency vehicle is an indication of preparing to move; in item (f)(1) the emergency vehicle must be moving to approach the driver's vehicle (f1), so whether a hand signal is given never changes whether this node applies or its verdict"],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,ru_official_vehicle,ru_official_vehicle_kind,sig_warning_lamp,drv_motion_at_rest,prim_closest_approach_within,prim_closest_approach_distance,dev_human_direction,dev_human_direction_role,dev_human_direction_indication,st_travel_region,dev_governs,rel_occupies
+COMPOSES	NRS_484B_267_1a,NRS_484B_267_1b_o1,NRS_484B_267_1b_o2,NRS_484B_267_1c
+AGGREGATES	DEF-NRS-484A-320::vehicle	DEF-NRS-484A-020::authorized_emergency_vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	sig.warning_lamp
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+MANIFEST	branch_4	
+MANIFEST	branch_5	
+MANIFEST	branch_6	
+MANIFEST	branch_7	
+MANIFEST	branch_8	
+MANIFEST	branch_9	
+OCC	s	class s
+OCC	?e	applicability
+OCC	e	applicability
+OCC	e	applicability
+OCC	e	applicability
+OCC	e	applicability
+OCC	e	applicability
+OCC	s,e	applicability
+OCC	s,e	applicability
+OCC	?d	applicability
+OCC	d	applicability
+OCC	d	applicability
+OCC	d	applicability
+OCC	d	applicability
+OCC	d	applicability
+OCC	d	applicability
+OCC	d	applicability
+OCC	d	applicability
+OCC	d	applicability
+OCC	?r	applicability
+OCC	r	applicability
+OCC	d,r	applicability
+OCC	s,r	applicability
+OCC	$,s	obligation
+OCC	$,s	obligation
+OCC	$,s	obligation
+OCC	$,s	obligation
+TIME	occurrences	0
+TIME	checks	177
+TIME	lint	97
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	189
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	210
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	195
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	204
+SCEN	branch_1	not_applicable	not_applicable	ok
+TIME	scenario:branch_1	199
+SCEN	branch_2	not_applicable	not_applicable	ok
+TIME	scenario:branch_2	199
+SCEN	branch_3	violated	violated	ok
+TIME	scenario:branch_3	189
+SCEN	branch_4	not_applicable	not_applicable	ok
+TIME	scenario:branch_4	195
+SCEN	branch_5	not_applicable	not_applicable	ok
+TIME	scenario:branch_5	191
+SCEN	branch_6	violated	violated	ok
+TIME	scenario:branch_6	191
+SCEN	branch_7	not_applicable	not_applicable	ok
+TIME	scenario:branch_7	198
+SCEN	branch_8	not_applicable	not_applicable	ok
+TIME	scenario:branch_8	196
+SCEN	branch_9	violated	violated	ok
+TIME	scenario:branch_9	190
+TIME	witnesses	2546
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484B_267_2f.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_267_2f.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484B_267_2f	23	12
+TIME	adequacy_start	183
+TIME	adequacy	37551
+DONE

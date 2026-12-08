@@ -1,0 +1,222 @@
+{
+ "verdict": "OK",
+ "details": [
+  "8 witnesses, 12 names, composes NRS_484D_165_3"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [
+    "equipment_specification_of_observed_use"
+   ],
+   "applicability": {
+    "and": [
+     {
+      "body": {
+       "args": [
+        {
+         "var": "s"
+        },
+        {
+         "var": "h"
+        }
+       ],
+       "atom": "rel_occupies",
+       "params": []
+      },
+      "exists_region": {
+       "lit": "highway"
+      },
+      "var": "h"
+     },
+     {
+      "and": [
+       {
+        "or": [
+         {
+          "args": [],
+          "atom": "env_darkness",
+          "params": []
+         },
+         {
+          "or": [
+           {
+            "cmp": "lt",
+            "lhs": {
+             "args": [],
+             "measure": "env_visibility"
+            },
+            "rhs": {
+             "lit": {
+              "den": 5,
+              "num": 1524
+             },
+             "unit": "metre"
+            }
+           },
+           {
+            "body": {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "d"
+                },
+                {
+                 "lit": "lamps_on"
+                }
+               ],
+               "atom": "dev_regulatory_sign_code",
+               "params": []
+              },
+              {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "d"
+                  },
+                  {
+                   "var": "s"
+                  }
+                 ],
+                 "derived": "prim_conditions_hold",
+                 "params": []
+                },
+                {
+                 "body": {
+                  "and": [
+                   {
+                    "args": [
+                     {
+                      "var": "d"
+                     },
+                     {
+                      "var": "r"
+                     }
+                    ],
+                    "atom": "dev_governs",
+                    "params": []
+                   },
+                   {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "r"
+                     }
+                    ],
+                    "atom": "rel_occupies",
+                    "params": []
+                   }
+                  ]
+                 },
+                 "exists_region": {
+                  "lit": "travel_region"
+                 },
+                 "var": "r"
+                }
+               ]
+              }
+             ]
+            },
+            "exists_device": {
+             "lit": "regulatory_sign"
+            },
+            "var": "d"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "not": {
+         "map": {
+          "s": "s"
+         },
+         "rule_applies": "NRS_484D_165_3"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484D_100_1",
+   "intentions": [],
+   "laws": [
+    "NRS-484D-100-1"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "or": [
+     {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "low_beam"
+       }
+      ],
+      "atom": "sig_headlamp",
+      "params": []
+     },
+     {
+      "or": [
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "lit": "high_beam"
+         }
+        ],
+        "atom": "sig_headlamp",
+        "params": []
+       },
+       {
+        "args": [
+         {
+          "var": "s"
+         }
+        ],
+        "atom": "sig_position_lamp",
+        "params": []
+       }
+      ]
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [
+    "Every highway a scene of this corpus holds is read as a highway of the State whose law the corpus is; the duty is the same whether or not the words are stated."
+   ],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "b444d1f1ec75f9556897f73a",
+  "candidate_digest": "6db9c99c735d165fd9a3abb8b35ff050996ec189efc31e96bc1d4a7ce2cb6199"
+ }
+}

@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "5395d081cf36465e8d087b58a6b9703c",
+ "result": {
+  "duration_api_ms": 59347,
+  "stop_reason": "end_turn",
+  "session_id": "122188db-e77d-4863-89d0-1fbe0d7e9cdf",
+  "total_cost_usd": 2.4188614999999998,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 249304,
+   "cache_read_input_tokens": 248585,
+   "output_tokens": 7740,
+   "output_tokens_details": {
+    "thinking_tokens": 1583
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 249304,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 566,
+     "cache_read_input_tokens": 245269,
+     "cache_creation_input_tokens": 7351,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7351
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 7740,
+    "cacheReadInputTokens": 248585,
+    "cacheCreationInputTokens": 249304,
+    "webSearchRequests": 0,
+    "costUSD": 2.4188614999999998,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1583,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 249304,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I wrote the revised record to `record.jsonl`. The only changes are the narratives of the two `no_effect_10` scenarios; the mapping, applicability, obligation, `no_effect` entries and every other scenario are as planned.\n\n**Why the gate failed:** the problem is in the coder's witness scene, not in the record or in the contract of `NRS_484B_350_1b`. In the coder's last `guardScene`, `fineCar 125` places the vehicle at y = 62.5 m (it arrives from y = 65 m). The guard-governed roadway (region 1) only covers y ∈ [−50, 50] m. So the vehicle overlaps the highway (region 5) but never the travel region the guard governs. That makes `NRS_484B_350_1b`'s applicability false in both witnesses: its first condition is that the vehicle overlaps a guard-governed travel region. The `no_effect_9` scenes worked because their vehicle sits at y = 30 m, which is inside the roadway.\n\n**What the new narratives require:**\n- **`no_effect_10_complied`:** the vehicle's footprint stays inside the guard-governed roadway itself at every observation, not just on the highway past the roadway's end. It comes to rest there under the guard's stop direction and stays at rest.\n- **`no_effect_10_broken`:** after halting, the vehicle moves on while still inside the governed roadway, at a time when the pedestrian overlaps the highway.\n\nWith the vehicle placed inside the roadway (for example y ≈ 30 m, as in `no_effect_9`), `NRS_484B_350_1b` should apply as its contract states. The rule file and the other witnesses need no change.",
+  "ttft_ms": 37840,
+  "type": "result",
+  "duration_ms": 81849,
+  "uuid": "b7c1117a-e2f0-40fa-a615-239760c78f78",
+  "ttft_stream_ms": 23538,
+  "time_to_request_ms": 22473,
+  "first_content_frame_ms": 23538,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 7740,
+    "cacheReadInputTokens": 248585,
+    "cacheCreationInputTokens": 249304,
+    "webSearchRequests": 0,
+    "costUSD": 2.4188614999999998,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1583,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 249304,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T23:44:28.274Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

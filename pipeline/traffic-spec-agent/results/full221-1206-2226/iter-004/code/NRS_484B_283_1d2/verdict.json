@@ -1,0 +1,208 @@
+{
+ "verdict": "OK",
+ "details": [
+  "27 witnesses, 8 names, composes nothing",
+  "no_effect 1 of `NRS_484B_287_1a` checked on no_effect_1_complied and no_effect_1_broken",
+  "no_effect 2 of `NRS_484B_287_1b` checked on no_effect_2_complied and no_effect_2_broken",
+  "no_effect 3 of `NRS_484B_287_1c` checked on no_effect_3_complied and no_effect_3_broken",
+  "no_effect 4 of `NRS_484B_287_1d` checked on no_effect_4_complied and no_effect_4_broken",
+  "no_effect 5 of `NRS_484B_287_1e` checked on no_effect_5_complied and no_effect_5_broken",
+  "no_effect 6 of `NRS_484B_290_o1` checked on no_effect_6_complied and no_effect_6_broken",
+  "no_effect 7 of `NRS_484B_290_o2` checked on no_effect_7_complied and no_effect_7_broken",
+  "no_effect 8 of `NRS_484B_290_o3` checked on no_effect_8_complied and no_effect_8_broken",
+  "no_effect 9 of `NRS_484B_350_1a` checked on no_effect_9_complied and no_effect_9_broken",
+  "no_effect 10 of `NRS_484B_350_1b` checked on no_effect_10_complied and no_effect_10_broken"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "body": {
+      "and": [
+       {
+        "args": [
+         {
+          "var": "h"
+         },
+         {
+          "var": "c"
+         }
+        ],
+        "atom": "dev_governs_crossing",
+        "params": []
+       },
+       {
+        "and": [
+         {
+          "rises": {
+           "args": [
+            {
+             "var": "h"
+            },
+            {
+             "lit": "dont_walk_steady"
+            }
+           ],
+           "atom": "dev_pedestrian_signal_state",
+           "params": []
+          }
+         },
+         {
+          "since": [
+           {
+            "args": [
+             {
+              "var": "h"
+             },
+             {
+              "lit": "dont_walk_steady"
+             }
+            ],
+            "atom": "dev_pedestrian_signal_state",
+            "params": []
+           },
+           {
+            "since": [
+             {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "h"
+                 },
+                 {
+                  "lit": "dont_walk_flashing"
+                 }
+                ],
+                "atom": "dev_pedestrian_signal_state",
+                "params": []
+               },
+               {
+                "args": [
+                 {
+                  "var": "h"
+                 }
+                ],
+                "atom": "dev_pedestrian_signal_countdown",
+                "params": []
+               }
+              ]
+             },
+             {
+              "and": [
+               {
+                "and": [
+                 {
+                  "args": [
+                   {
+                    "var": "h"
+                   },
+                   {
+                    "lit": "dont_walk_flashing"
+                   }
+                  ],
+                  "atom": "dev_pedestrian_signal_state",
+                  "params": []
+                 },
+                 {
+                  "args": [
+                   {
+                    "var": "h"
+                   }
+                  ],
+                  "atom": "dev_pedestrian_signal_countdown",
+                  "params": []
+                 }
+                ]
+               },
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "c"
+                 }
+                ],
+                "atom": "rel_occupies",
+                "params": []
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "exists_region": {
+      "lit": "crosswalk"
+     },
+     "var": "c"
+    },
+    "exists_device": {
+     "lit": "pedestrian_signal"
+    },
+    "var": "h"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-165::pedestrian"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_283_1d2",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-283-1d2"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "not": {
+     "body": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "var": "r"
+       }
+      ],
+      "atom": "rel_occupies",
+      "params": []
+     },
+     "exists_region": {
+      "lit": "roadway"
+     },
+     "var": "r"
+    }
+   },
+   "permission": false,
+   "purposes": [
+    "device_instruction"
+   ],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "ae6ff9decb42c2c6bd6d4285",
+  "candidate_digest": "d39f35a3ac5a92f95ca31a66509fbe8e13a566b461927c5196a48ae0693b1797"
+ }
+}

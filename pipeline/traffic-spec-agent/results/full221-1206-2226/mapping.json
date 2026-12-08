@@ -1,4 +1,12 @@
 {
+ "(1) approaches the driver’s vehicle": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within"
+  ],
+  "node": "NRS_484B_267_2f"
+ },
  "(1) has been designated on an official trails plan as an equestrian trail, multi-use trail, or other trail not intended for use by motorized vehicles": {
   "atoms": [
    "dev.governs",
@@ -152,6 +160,12 @@
    "st.lane_adjacency"
   ],
   "node": "LVMC_11_43_010_C2"
+ },
+ "(2) stops": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "NRS_484B_267_2f"
  },
  "(2) the person waits for two complete cycles of the lights or lighted arrows of the applicable official traffic-control device": {
   "atoms": [
@@ -340,6 +354,12 @@
    "st.travel_region"
   ],
   "node": "LVMC_11_52_130_A4"
+ },
+ "(a) at any time from one-half hour after sunset to one-half hour before sunrise": {
+  "atoms": [
+   "env.darkness"
+  ],
+  "node": "NRS_484D_100_1"
  },
  "(a) between adjacent intersections": {
   "atoms": [
@@ -575,6 +595,13 @@
    "st.parking_space"
   ],
   "node": "LVMC_11_52_130_A4"
+ },
+ "(b) at any other time when, because of insufficient light or unfavorable atmospheric conditions,": {
+  "atoms": [
+   "env.darkness",
+   "env.visibility"
+  ],
+  "node": "NRS_484D_100_1"
  },
  "(b) if the highway has two or more clearly marked lanes for traffic traveling in the direction in which the driver or operator is traveling,": {
   "atoms": [
@@ -959,6 +986,13 @@
   ],
   "node": "NRS_484B_287_1e"
  },
+ "(f) if the authorized emergency vehicle or official vehicle of a regulatory agency": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
+   "ru.official_vehicle"
+  ],
+  "node": "NRS_484B_267_2f"
+ },
  "(f) within 20 feet of a crosswalk;": {
   "atoms": [
    "st.crosswalk",
@@ -1076,7 +1110,7 @@
   "atoms": [
    "ru.aggregate=DEF-NRS-484A-320::vehicle"
   ],
-  "node": "NRS_484B_227_1_o2"
+  "node": "NRS_484D_100_1"
  },
  "1. except as otherwise provided in an ordinance": {
   "atoms": [
@@ -1220,7 +1254,7 @@
   "atoms": [
    "ru.aggregate=DEF-NRS-484A-320::vehicle"
   ],
-  "node": "NRS_484B_257_2_o2"
+  "node": "NRS_484B_257_2_o1"
  },
  "2. the provisions of paragraph (n) of subsection 1 do not apply to a person operating a vehicle of the united states postal service": {
   "atoms": [
@@ -1241,7 +1275,7 @@
    "prim.closest_approach_distance",
    "prim.closest_approach_within"
   ],
-  "node": "NRS_484B_267_2a"
+  "node": "NRS_484B_267_2f"
  },
  "2. when overtaking or passing": {
   "atoms": [
@@ -1537,7 +1571,7 @@
   "atoms": [
    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
   ],
-  "node": "NRS_484B_283_1b"
+  "node": "NRS_484B_283_1d2"
  },
  "a person": {
   "atoms": [
@@ -1745,14 +1779,14 @@
    "st.intersection",
    "st.on_way"
   ],
-  "node": "NRS_484B_257_2_o2"
+  "node": "NRS_484B_257_2_o1"
  },
  "an authorized emergency vehicle or an official vehicle of a regulatory agency": {
   "atoms": [
    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
    "ru.official_vehicle"
   ],
-  "node": "NRS_484B_267_2a"
+  "node": "NRS_484B_267_2f"
  },
  "an electric scooter": {
   "atoms": [
@@ -1808,6 +1842,16 @@
    "prim.conditions_hold"
   ],
   "node": "LVMC_11_27_010_A"
+ },
+ "and (c) when directed by an official traffic control device": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign",
+   "prim.conditions_hold",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "NRS_484D_100_1"
  },
  "and a clear view of such stopped vehicles shall be available from a distance of 200 feet in each direction upon such highway": {
   "atoms": [
@@ -1900,7 +1944,7 @@
   "atoms": [
    "sig.warning_lamp"
   ],
-  "node": "NRS_484B_267_2a"
+  "node": "NRS_484B_267_2f"
  },
  "and must be given the right-of-way": {
   "atoms": [
@@ -2689,6 +2733,14 @@
   ],
   "node": "LVMC_11_16_030"
  },
+ "but must complete the crossing before the countdown timer gets to zero.": {
+  "atoms": [
+   "dev.pedestrian_signal",
+   "rel.occupies",
+   "st.roadway"
+  ],
+  "node": "NRS_484B_283_1d2"
+ },
  "but must not turn right or left.": {
   "atoms": [
    "drv.motion.heading_change_since_entry",
@@ -3255,7 +3307,7 @@
    "rel.occupies",
    "st.travel_region"
   ],
-  "node": "NRS_484B_267_2a"
+  "node": "NRS_484B_267_2f"
  },
  "except when stopping, standing or parking where no parking is permitted": {
   "atoms": [
@@ -3280,7 +3332,7 @@
    "st.lane_enters",
    "st.travel_region"
   ],
-  "node": "NRS_484B_257_1_o1"
+  "node": "NRS_484B_257_2_o1"
  },
  "except: (a) when there are no children present": {
   "atoms": [
@@ -3530,7 +3582,7 @@
    "st.lane_enters",
    "st.travel_region"
   ],
-  "node": "NRS_484B_257_2_o2"
+  "node": "NRS_484B_257_2_o1"
  },
  "if an official traffic-control device indicates that a u-turn is prohibited": {
   "atoms": [
@@ -4199,6 +4251,15 @@
   ],
   "node": "NRS_484B_307_8e"
  },
+ "may not proceed to cross the highway,": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.crosswalk",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_283_1d3_o1"
+ },
  "may operate the vehicle’s warning lamps without sounding the siren": {
   "atoms": [
    "sig.siren",
@@ -4244,6 +4305,14 @@
    "st.travel_region"
   ],
   "node": "NRS_484B_297_6_o1"
+ },
+ "may proceed across the highway in the direction of the signal,": {
+  "atoms": [
+   "dev.governs_crossing",
+   "rel.occupies",
+   "st.crosswalk"
+  ],
+  "node": "NRS_484B_283_1d2"
  },
  "may proceed into the intersection": {
   "atoms": [
@@ -4368,6 +4437,13 @@
    "st.road_edge"
   ],
   "node": "NRS_484B_457_1"
+ },
+ "must display lighted lamps and illuminating devices as respectively required in this chapter for different classes of vehicles": {
+  "atoms": [
+   "sig.headlamp",
+   "sig.position_lamp"
+  ],
+  "node": "NRS_484D_100_1"
  },
  "must not be driven to the left side of the center": {
   "atoms": [
@@ -5340,6 +5416,12 @@
   ],
   "node": "NRS_484B_293"
  },
+ "persons and vehicles on the highway are not clearly discernible at a distance of 1,000 feet ahead": {
+  "atoms": [
+   "env.visibility"
+  ],
+  "node": "NRS_484D_100_1"
+ },
  "persons and vehicles on the streets are not clearly discernible at a distance of at least five hundred feet ahead": {
   "atoms": [
    "env.visibility"
@@ -5373,7 +5455,13 @@
    "st.lane_enters",
    "st.travel_region"
   ],
-  "node": "NRS_484B_257_2_o2"
+  "node": "NRS_484B_257_2_o1"
+ },
+ "proceed": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "NRS_484B_267_2f"
  },
  "proceeding as directed by the signal at the intersection.": {
   "atoms": [
@@ -6141,6 +6229,29 @@
   ],
   "node": "NRS_484B_310_1"
  },
+ "shall stop in obedience to a stop sign or yield in compliance with a yield sign": {
+  "atoms": [
+   "dev.governs",
+   "dev.stop_sign",
+   "dev.yield_sign",
+   "drv.motion.at_rest",
+   "drv.road.yield_controlled_carrier",
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within",
+   "prim.region_offset_along",
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "st.crosswalk",
+   "st.entrance_of",
+   "st.intersection",
+   "st.lane_direction",
+   "st.lane_enters",
+   "st.region_geometry",
+   "st.stop_line",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_257_2_o1"
+ },
  "shall stop or yield at a clearly marked stop line or, if there is none, before entering the crosswalk on the near side of the intersection or, if there is none, then at the point nearest the intersection where the driver has a view of approaching traffic on the through highway": {
   "atoms": [
    "drv.motion.at_rest",
@@ -6484,7 +6595,7 @@
   "atoms": [
    "ru.aggregate=DEF-NRS-484A-320::vehicle"
   ],
-  "node": "NRS_484B_267_2a"
+  "node": "NRS_484B_267_2f"
  },
  "the driver of any truck or combination of vehicles": {
   "atoms": [
@@ -7207,7 +7318,7 @@
    "rel.occupies",
    "st.highway"
   ],
-  "node": "NRS_484B_457_1"
+  "node": "NRS_484D_100_1"
  },
  "upon a narrow highway": {
   "atoms": [
@@ -7795,7 +7906,7 @@
    "dev.pedestrian_signal",
    "st.crosswalk"
   ],
-  "node": "NRS_484B_283_1d4_o2"
+  "node": "NRS_484B_283_1d2"
  },
  "where an appropriate opening or crossing place exists": {
   "atoms": [
@@ -7934,7 +8045,7 @@
   "atoms": [
    "drv.motion.at_rest"
   ],
-  "node": "NRS_484B_267_2a"
+  "node": "NRS_484B_267_2f"
  },
  "which is stopped, standing or parked": {
   "atoms": [
@@ -7988,13 +8099,19 @@
   "atoms": [
    "dev.pedestrian_signal"
   ],
-  "node": "NRS_484B_283_1d3_o2"
+  "node": "NRS_484B_283_1d3_o1"
  },
  "while the “don’t walk” or “wait” indication or an upraised hand symbol is illuminated and steady": {
   "atoms": [
    "dev.pedestrian_signal"
   ],
-  "node": "NRS_484B_283_1d4_o2"
+  "node": "NRS_484B_283_1d4_o1"
+ },
+ "while the “don’t walk” or “wait” indication or an upraised hand symbol is illuminated, is flashing and is accompanied by a countdown timer,": {
+  "atoms": [
+   "dev.pedestrian_signal"
+  ],
+  "node": "NRS_484B_283_1d2"
  },
  "while the “walk” indication or walking person symbol is illuminated,": {
   "atoms": [
