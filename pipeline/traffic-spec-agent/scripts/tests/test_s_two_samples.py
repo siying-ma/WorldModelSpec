@@ -21,8 +21,10 @@
 - A regression confirmed (`behaviour_review.recheck_second`, `confirm_regressions`): with a reviewer of two
   samples, a re-check whose first sample reports a regression asks a second sample of the same request under
   the slot `|s1`; a regression both hold rolls the candidate back, one only the first holds is a note and the
-  candidate is kept; no regression, no second call; a resumed repair adopts the stored second answer; a
-  second answer that fails validation fails the re-check and rolls the candidate back; a located cannot_rate
+  candidate is kept; no regression, no second call; a resumed repair adopts the stored second answer; an
+  answer of either sample that fails validation is no re-check: its slot is failed, one infrastructure
+  failure counted, and the same request asked again from a new slot, the valid answer deciding as usual;
+  past the infrastructure limit the repair is unavailable, uncharged, and the law held; a located cannot_rate
   or ungrounded hole on the changed part is a note and keeps the candidate, while a gap hole or a deviation
   both samples hold there rolls it back.
 No model, no Lean: the reviewer is the scripted stand-in (`fake_reviewer`), offering an anchored re-review
@@ -416,6 +418,17 @@ class InARepair(Base):
             self.assertEqual(repair(run, ledger, training, by_id), "rolled_back")
             self.assertEqual(live_rows(run), rows)
 
+    def test_an_invalid_re_check_answer_on_the_label_line_is_asked_again_and_the_repair_is_kept(self):
+        from scripts.tests.test_label_repair_review_hook import fix_labels, repair
+        with labelled() as (run, ledger, training, by_id, fake, persist):
+            script(fake, L[5], answer(problems=["obligations[0].conditions[14].terms[2].grounding: source 'Definitions' is not shown"]), CLEAR)
+            fix_labels(training)
+            self.assertEqual(repair(run, ledger, training, by_id), "committed")
+            op = br.op_id(f"repair:{L[5]}:label:1", L[5])
+            ops = br.read_ops(run)
+            self.assertEqual((ops[op]["state"], ops[op + "|r1"]["state"], br.infra_failures(run, L[5])), ("failed", "answered", 1))
+            self.assertEqual(br.own_status(run, ledger, L[5])["row"]["disposition"], "s_clear")
+
     def test_the_review_line_keeps_a_target_whose_new_finding_is_off_the_changed_part(self):
         with closing({L[2]: s_answer(L[2], s_finding(L[2], "f1"))}) as (run, ledger, training, by_id, fake, seen, persist):
             without_data(run, ledger, L[2])
@@ -526,14 +539,67 @@ class RegressionConfirmed(Base):
         self.assertEqual((rc["samples"][1]["operation"], [x["key"] for x in rc["single_sample_regressions"]]),
                          (br.second_op(rc["operation"]), ["r1"]))
 
-    def test_an_invalid_second_sample_fails_the_re_check_as_an_invalid_first_does(self):
-        run, ledger, fake, out, sends, to_user = self.run_world(self.regress(), answer(problems=["a quote is not in the law"]))
-        self.assertEqual(out, {L[2]: ["rolled_back"]}, to_user)
+    #: Answers that fail validation, shaped as the recorded ones (schema, source, grounding, rule location).
+    INVALID = (answer(problems=["obligations/0/conditions/10: Unevaluated properties are not allowed ('rating' was unexpected)"]),
+               answer(problems=["obligations[0].conditions[14].terms[2].grounding: source 'Definitions' is not shown"]),
+               answer(problems=["obligations[1].conditions[7].terms[0].grounding: quote not found in 'Definitions'"]),
+               answer(problems=["obligations[0].conditions[8].location {'rule': 'R', 'path': 'obl.x'} is not a rendered location"]))
+
+    def run_answers(self, *answers):
+        from scripts.tests.test_review_only_closure import repairs
+        cm, (run, ledger, training, by_id, fake, s_finding) = self.world()
+        self.addCleanup(cm.__exit__, None, None, None)
+        script(fake, L[2], *answers)
+        sent, to_user = len(fake.sends), []
+        out = repairs(run, ledger, training, by_id, to_user)
+        return run, ledger, out, fake.sends[sent:], to_user
+
+    def test_an_invalid_first_sample_is_asked_again_from_a_new_slot_and_the_valid_answer_decides(self):
+        run, ledger, out, sends, to_user = self.run_answers(self.INVALID[0], two_conditions(L[2]))
+        self.assertEqual(out, {L[2]: ["committed"]}, to_user)                                 # kept on the valid answer
         self.assertEqual(len(sends), 2)
-        self.assertEqual(br.infra_failures(run, L[2]), 0)
-        last = run.label_states[L[2]]["last_repair"]
-        self.assertIn("second sample", last["outcome"])
+        first = br.op_id(f"repair:{L[2]}:review:1", L[2])
+        ops = self.ops(run)
+        self.assertEqual({op: o["state"] for op, o in ops.items()}, {first: "failed", first + "|r1": "answered"})
+        self.assertEqual(ops[first]["request_sha"], ops[first + "|r1"]["request_sha"])         # the same request
+        self.assertEqual(br.infra_failures(run, L[2]), 1)
+        self.assertEqual([e["cause"] for e in br.infra_events(run, L[2])], ["invalid_answer"])
+        rc = br.own_status(run, ledger, L[2])["row"]["recheck"]
+        self.assertEqual((rc["operation"], rc["resolved"], rc["regressions"]), (first + "|r1", ["f1"], []))
+
+    def test_a_valid_resent_answer_that_regresses_rolls_the_candidate_back_as_usual(self):
+        from scripts.tests.test_review_only_closure import s_finding
+        run, ledger, out, sends, _ = self.run_answers(self.INVALID[1], self.regress(),
+                                                      two_conditions(L[2], s_finding(L[2], "g1", condition="C2")))
+        self.assertEqual(out, {L[2]: ["rolled_back"]})
+        self.assertEqual(len(sends), 3)
+        first = br.op_id(f"repair:{L[2]}:review:1", L[2])
+        self.assertEqual(sorted(self.ops(run)), [first, first + "|r1", br.second_op(first + "|r1")])
+        self.assertIn("held by both re-check samples", run.label_states[L[2]]["last_repair"]["outcome"])
+        self.assertEqual(br.infra_failures(run, L[2]), 1)
+
+    def test_an_invalid_second_sample_is_asked_again_from_a_new_slot(self):
+        run, ledger, out, sends, to_user = self.run_answers(self.regress(), self.INVALID[1], two_conditions(L[2]))
+        self.assertEqual(out, {L[2]: ["committed"]}, to_user)
+        self.assertEqual(len(sends), 3)
+        first = br.op_id(f"repair:{L[2]}:review:1", L[2])
+        s1 = br.second_op(first)
+        self.assertEqual({op: o["state"] for op, o in self.ops(run).items()}, {first: "answered", s1: "failed", s1 + "|r1": "answered"})
+        self.assertEqual(br.infra_failures(run, L[2]), 1)
+        rc = br.own_status(run, ledger, L[2])["row"]["recheck"]
+        self.assertEqual(([s["operation"] for s in rc["samples"]], rc["regressions"]), ([first, s1 + "|r1"], []))
+        self.assertEqual([x["key"] for x in rc["single_sample_regressions"]], ["r1"])
+
+    def test_invalid_answers_past_the_infrastructure_limit_leave_the_repair_uncharged_and_hold_the_law(self):
+        run, ledger, out, sends, to_user = self.run_answers(*self.INVALID)                     # the limit: 3 beyond the first
+        self.assertEqual(out, {L[2]: ["unavailable"]}, to_user)
+        self.assertEqual(len(sends), 4)
+        self.assertEqual(br.infra_failures(run, L[2]), 4)
+        st = run.label_states[L[2]]
+        self.assertEqual((st.get("repairs", 0), "last_repair" in st), (0, False))             # no repair attempt charged
+        self.assertTrue(any("retries are spent" in x and "nothing charged" in x for x in to_user), to_user)
         self.assertEqual(br.own_status(run, ledger, L[2])["row"]["findings"][0]["key"], "f1")  # nothing published
+        self.assertIn("retries are spent", br.hold_reason(run, L[2], br.own_status(run, ledger, L[2])))
 
     @staticmethod
     def with_holes(answer_, *holes):

@@ -93,8 +93,10 @@ first sample alone holds is a note. The listed findings are resolved by the firs
 sample is asked when the first reports no regression. The second sample's operation is the slot beside the
 first's (`second_op`), its answer stored and adopted like any call's, and the row's re-check records both
 samples (`recheck.samples`) and the regressions of the first sample only (`single_sample_regressions`); a
-second answer that fails validation fails the re-check, as an invalid first answer does, and a second call
-that did not run is handled as the first's (`recheck_second`). The
+second call that did not run is handled as the first's (`recheck_second`). An answer of either sample that
+fails validation is no re-check and judges nothing of the candidate (`invalid_recheck`): its slot is
+recorded failed, the failure counted in the law's infrastructure count, and the same request asked again
+from a new slot within that limit. The
 candidate's row of the law (`after_recheck`) keeps the listed findings the re-check did not resolve and
 the law's holes, and appends the re-check's notes: the repair list never grows from a re-check. An
 exemption stays. A failed, unknown or unsent review keeps the candidate from committing. A law
@@ -105,7 +107,8 @@ Limits (persistent): `property_failures` (answers judged `s_failed`, or an answe
 on a changed input: `property_attempts`), in `review_states`; the infrastructure count (a call not
 executed or of unknown outcome, a stored answer lost, a request the export or the renderer's
 infrastructure could not build, a second sample of a review that could not be asked or whose answer
-failed validation: `infra_attempts` beyond the first), `review_states`' `infra_failures`
+failed validation, a candidate's re-check answer that failed validation: `infra_attempts` beyond the
+first), `review_states`' `infra_failures`
 plus the law's rows of the run's append-only infrastructure log (`review_infra.jsonl`), which no
 resume, candidate or rollback resets (`infra_failures`). A render defect or an input beyond the bound
 is no infrastructure failure: it is the row `s_incomplete`. An answer from another model, and a
@@ -487,7 +490,8 @@ def infra_events(run_or_dir, law: str) -> list[dict]:
 
 def note_infra(run, law: str, cause: str, detail: str, where: dict) -> int:
     """Record one infrastructure failure of the law's review that no call records (`cause`: the
-    renderer's code, or the state of a candidate's call that did not run), in the run's append-only
+    renderer's code, the state of a candidate's call that did not run, or `invalid_answer` for a
+    candidate's re-check answer that failed validation), in the run's append-only
     log, written at once and never rolled back; returns the law's count now (`infra_failures`)."""
     f = infra_file(run)
     f.parent.mkdir(parents=True, exist_ok=True)
@@ -1344,6 +1348,10 @@ def second_op(op: str) -> str:
 #: The ended states of a second sample's slot that hold no answer to adopt: never resent under its id, the next
 #: attempt asks its first numbered successor (`fresh_slot`).
 SAMPLE_ENDED = UNSENT + ("failed", "wrong_model")
+#: The ended states of a candidate's re-check slot (`review_hook`) that hold no answer to adopt: never resent under
+#: its id, the next call asks its first numbered successor (`fresh_slot`); a slot whose answer failed validation is
+#: recorded `failed` (`invalid_recheck`).
+RECHECK_ENDED = UNSENT + ("failed",)
 
 
 def sample_record(k: int, row: dict) -> dict:
@@ -2080,26 +2088,51 @@ def confirm_regressions(row: dict, first: dict, second: dict, second_answer, ctx
                    f"{len(alone)} of the first sample only kept as notes"}
 
 
+def invalid_recheck(run, law: str, slot: str, judged: dict, cfg: dict, where: dict, what: str) -> str:
+    """A candidate's re-check answer under `slot` that fails validation (`judged` is `s_failed`): the re-check
+    did not take place, so the answer judges nothing of the candidate, which is neither kept nor rolled back
+    for it. The slot is recorded failed, never adopted, and the failure counted in the law's infrastructure
+    count (`note_infra`), never as a repair attempt; its cost stays charged. Returns "" while the count is
+    within the limit (`infra_attempts` beyond the first), the caller then asking the same request from a new
+    slot (`fresh_slot`), else why the review did not run: the law's retries are spent and the review stage
+    holds it for the operator (`hold_reason`)."""
+    problems = "; ".join(str(x) for x in judged.get("problems") or [])[:200]
+    _op_event(run, slot, "outcome", state="failed", why="its answer failed validation: never adopted; a new slot is asked")
+    n = note_infra(run, law, "invalid_answer", f"{what} {slot} failed validation ({problems})", where)
+    if n <= cfg.get("infra_attempts", 1):
+        return ""
+    return (f"its review's infrastructure retries are spent ({n} failure(s), limit {cfg.get('infra_attempts')} beyond the first; "
+            f"held for the operator, never a repair attempt): {what} {slot} failed validation ({problems})")
+
+
 def recheck_second(run, reviewer, law: str, rendered, key: str, op: str, cfg: dict, where: dict) -> tuple[str, tuple | None, str]:
     """The second sample of a re-check whose first, asked on `rendered` (input key `key`) under the slot `op`,
     reports a regression: the same request, anchored on the same earlier answer, sent once as an independent
     call under the slot beside the first's (`second_op`, a new slot after one that ended with no answer to
     adopt: `SAMPLE_ENDED`), or its stored answer adopted (a resumed re-check never pays for it twice), then
-    judged. Returns ("answered", (slot, outcome, judgment), "") for an answer, valid or not (an invalid one is
-    the re-check's failure, as an invalid first sample is), or (status, None, why) when no answer can be
-    judged, handled as the first sample's call is: nothing of the candidate is judged on its first sample
-    alone, so the candidate is not kept. A call not sent counts in the law's infrastructure count
-    (`note_infra`) and is `unavailable`; a slot bound to another input is failed, never resent, and its
-    successor asked once; a call of unknown outcome, or whose stored answer is lost, is `unavailable` (the
-    operator reconciles an unknown one); an answer from another model and a request the API rejected stop
-    every send of the run."""
+    judged. Returns ("answered", (slot, outcome, judgment), "") for a valid answer, or (status, None, why) when
+    no answer can be judged, handled as the first sample's call is: nothing of the candidate is judged on its
+    first sample alone, so the candidate is not kept. An answer that fails validation is no sample: it is
+    asked again from a new slot, as the first sample's is (`invalid_recheck`), and once the law's
+    infrastructure retries are spent the re-check is `unavailable`. A call not sent counts in the law's
+    infrastructure count (`note_infra`) and is `unavailable`; a slot bound to another input is failed, never
+    resent, and its successor asked once; a call of unknown outcome, or whose stored answer is lost, is
+    `unavailable` (the operator reconciles an unknown one); an answer from another model and a request the
+    API rejected stop every send of the run."""
     slot = fresh_slot(run, second_op(op), SAMPLE_ENDED)
     state, got = call(run, reviewer, law, rendered, key, slot)
     if state == "failed":                       # a stored answer of another input: never resent; its successor is asked
         slot = fresh_slot(run, second_op(op), SAMPLE_ENDED)
         state, got = call(run, reviewer, law, rendered, key, slot)
-    if state == "answered":
-        return "answered", (slot, got, judge_answer(reviewer, got, rendered, cfg["coverage"])), ""
+    while state == "answered":
+        judged = judge_answer(reviewer, got, rendered, cfg["coverage"])
+        if judged["disposition"] != "s_failed":
+            return "answered", (slot, got, judged), ""
+        exhausted = invalid_recheck(run, law, slot, judged, cfg, where, "its re-check's second sample")
+        if exhausted:
+            return "unavailable", None, exhausted
+        slot = fresh_slot(run, second_op(op), SAMPLE_ENDED)
+        state, got = call(run, reviewer, law, rendered, key, slot)
     if state == "wrong_model":
         stop = stop_for(run, law, slot, got)
         return "unavailable", None, f"its re-check's second sample {slot} was answered by another model: stop `{stop['stop']}`"
@@ -2145,14 +2178,17 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
     against the law's committed row (`after_recheck`); when that sample reports a regression and the reviewer
     takes two samples (`samples_of`), a second sample of the same request is asked (`recheck_second`, under
     the slot beside the first's) and a regression stands only when both hold it (`confirm_regressions`); a
-    second sample whose answer fails validation is the re-check's failure (`fail`, its row `s_failed`, as an
-    invalid first sample's), one that did not run is handled as the first's call is. The law's review
+    second sample that did not run is handled as the first's call is. An answer of either sample that fails
+    validation is no re-check (`invalid_recheck`): the same request is asked again from a new slot
+    (`RECHECK_ENDED`, `SAMPLE_ENDED`) within the law's infrastructure count, and the candidate is judged on
+    the valid answer only; once the count is spent the review is `unavailable`. The law's review
     must be preserved: no regression on a rule part the candidate changed (`non_regression`). With `goal`
     `finding` the target is re-checked
     whole and must meet `repair_goal`. Other laws without a prior result are not reviewed: they become stale with the commit. A
     review that did not run (not sent, unknown, another model, rejected by the API) is `unavailable`, a
-    failed one `fail`: neither commits. A request the export could not build, and a call not sent, count
-    in the law's persistent infrastructure count (`note_infra`), never as a repair attempt; once its
+    failed one `fail`: neither commits. A request the export could not build, a call not sent, and an answer
+    that fails validation count in the law's persistent infrastructure count (`note_infra`), never as a repair
+    attempt; once its
     retries are spent the law's review is not attempted again here and the review stage holds it
     (`hold_reason`). A request the API rejected stops every send of the run (`rejection_stop`); the
     next attempt after the operator's acknowledgement sends from a new slot (`fresh_slot`). An
@@ -2226,10 +2262,22 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
                         row = _carried_row(*common, plain, prev, row_sha(prev))
                     else:
                         ops = read_ops(run) if adopt else {}
-                        op = next((o for o in (fresh_slot(run, op_id(a, law)) for a in adopt)
+                        op = next((o for o in (fresh_slot(run, op_id(a, law), RECHECK_ENDED) for a in adopt)
                                    if (ops.get(o) or {}).get("state") == "answered" and ops[o].get("request_sha") == rendered.request_sha
-                                   and ops[o].get("s_input_key") == key), None) or fresh_slot(run, op_id(init, law))
-                        state, got = call(run, reviewer, law, rendered, key, op)
+                                   and ops[o].get("s_input_key") == key), None) or fresh_slot(run, op_id(init, law), RECHECK_ENDED)
+                        exhausted = ""
+                        while True:                   # an answer that fails validation is no re-check: asked again from a new slot
+                            state, got = call(run, reviewer, law, rendered, key, op)
+                            judged = judge_answer(reviewer, got, rendered, cfg["coverage"]) if state == "answered" else None
+                            if judged is None or judged["disposition"] != "s_failed":
+                                break
+                            exhausted = invalid_recheck(run, law, op, judged, cfg, where, "its re-check")
+                            if exhausted:
+                                break
+                            op = fresh_slot(run, op_id(init, law), RECHECK_ENDED)
+                        if exhausted:
+                            res(law, "unavailable", exhausted)
+                            continue
                         if state == "wrong_model":
                             stop = stop_for(run, law, op, got)
                             res(law, "unavailable", f"answered by another model: stop `{stop['stop']}`")
@@ -2250,11 +2298,10 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
                         if state != "answered":
                             res(law, "unavailable", f"its review call {op} {state}: nothing judged")
                             continue
-                        row = _judged_row(*common, rendered, key, op, got, judge_answer(reviewer, got, rendered, cfg["coverage"]),
-                                          call_files(run, op))
+                        row = _judged_row(*common, rendered, key, op, got, judged, call_files(run, op))
                         if plain != key:
                             row["plain_input_key"] = plain
-                        if row["disposition"] != "s_failed" and was.get("row"):
+                        if was.get("row"):
                             first = row
                             row = after_recheck(run, was["row"], first, json.loads(got.text), rendered, cfg["coverage"])
                             if row["recheck"]["regressions"] and samples_of(reviewer) > 1:
@@ -2264,12 +2311,7 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
                                     continue
                                 slot, got1, judged1 = two
                                 second = _judged_row(*common, rendered, key, slot, got1, judged1, call_files(run, slot))
-                                if second["disposition"] == "s_failed":
-                                    row = {**second, "why": f"the re-check's second sample {slot} failed validation "
-                                                            f"({second['why'][:200]}): its first sample's regressions are "
-                                                            "neither confirmed nor dismissed"}
-                                else:
-                                    row = confirm_regressions(row, first, second, json.loads(got1.text), rendered.context)
+                                row = confirm_regressions(row, first, second, json.loads(got1.text), rendered.context)
             emit(view.review_evidence_file, view.review_states, law, row)
             if row["kind"] != "carried":
                 consume_rereview(view.review_states, law, row)

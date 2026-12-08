@@ -841,8 +841,8 @@ other stop. A request the API confirmed it rejected (400, 404 or 422) writes one
 `api_rejected`, which pauses every send of the run; it is cleared by `review_decide acknowledge`,
 after which the next review sends from a new slot, and the law is never changed for it. The review's
 attempts and the retries of calls not executed are counted in the run's state; a failure of the
-export program or the renderer is counted in the run's append-only `review_infra.jsonl`, never as a
-repair attempt; both counts survive restarts and stage switches. The operator's `review_decide
+export program or the renderer, and a candidate's re-check answer that fails validation, are counted in
+the run's append-only `review_infra.jsonl`, never as a repair attempt; both counts survive restarts and stage switches. The operator's `review_decide
 rereview` makes a law's next review a fresh call instead of a carried judgment. Every
 repair candidate of the local stage re-checks, on the candidate, every law it reaches that holds a
 credential, an exemption or a finding: one call anchored on the decomposition of the law's review, and,
@@ -859,7 +859,10 @@ holds, a hole there that the run's coverage policy lets an `s_conditional` crede
 `bounded`, a located and explained cannot_rate or ungrounded hole: `s_checks.bounded_hole`), and
 anything else it reports, is a note, and the repair list never grows from a re-check. An
 exemption must stay, and a failed, unknown or unsent review, the second call's included, rolls the
-candidate back. A
+candidate back. An answer of either call that fails validation is no re-check and judges nothing of
+the candidate: the same request is asked again from a new slot, within the law's infrastructure
+retries; once they are spent the repair ends as one that did not run (nothing charged) and the law is
+held for the operator. A
 review launch needs `REVIEW_BUDGET` and `TOTAL_BUDGET`, and so does a repairing labels launch of a
 run under `review: required`, whose candidates review again.
 

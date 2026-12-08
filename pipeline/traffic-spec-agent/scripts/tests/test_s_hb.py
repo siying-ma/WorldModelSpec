@@ -1,8 +1,10 @@
 """The review check inside a candidate (H-B), with the scripted S-shaped reviewer: only a law that
 holds a credential, an exemption or a finding result is reviewed; an unchanged dependency key passes with no render,
 an unchanged request is carried with no call, a changed one is reviewed once under the candidate's
-operation and must not regress; a failed, unknown, unsent or foreign-model review keeps the candidate
-from committing; a resumed initiator adopts its stored answer and never resends on another input;
+operation and must not regress; an answer that fails validation is asked again from a new slot, one
+infrastructure failure, and the valid answer decides; a failed, unknown, unsent or foreign-model review
+keeps the candidate from committing; a resumed initiator adopts its stored answer and never resends on
+another input;
 two initiators reaching one reader never share a slot; a review repair's target is reviewed whole."""
 import copy
 import json
@@ -139,13 +141,16 @@ class NonRegression(Base):
                  "conditional gains a hole": ("bounded", answer(holes=[hole("h1")]), answer(holes=[hole("h1"), hole("h2")]), "fail"),
                  "conditional keeps its holes": ("bounded", answer(holes=[hole("h1")]), answer(holes=[hole("h1")]), "pass"),
                  "conditional to clear": ("bounded", answer(holes=[hole("h1")]), CLEAR, "pass"),
-                 "a failed answer": ("bounded", CLEAR, answer(problems=["a quote is not in the law"]), "fail")}
+                 "a failed answer asked again, then clear": ("bounded", CLEAR, (answer(problems=["a quote is not in the law"]), CLEAR),
+                                                             "pass"),
+                 "a failed answer asked again, then a finding": ("bounded", CLEAR, (answer(problems=["a quote is not in the law"]),
+                                                                                    answer(finding())), "fail")}
         for why, (cov, before, after, want) in cases.items():
             with self.subTest(why), rworld(kind="labels", coverage=cov) as (run, ledger, fake, persist):
                 script(fake, L[1], before)
                 review(run, ledger, L[1], persist)
                 rows = live_rows(run)
-                script(fake, L[1], after)
+                script(fake, L[1], *(after if isinstance(after, tuple) else (after,)))
                 res, _ = hb(run, ledger, [v2(1)])
                 self.assertEqual(res[L[1]].status, want, res[L[1]].details)
                 self.assertEqual(live_rows(run), rows)
@@ -191,6 +196,19 @@ class Slots(Base):
             self.assertEqual(len(fake.sends), sent)
             op = br.op_id("repair:L-5:label:1", L[1])
             self.assertEqual(br.read_ops(run)[op]["state"], "failed")
+
+    def test_a_resumed_initiator_adopts_the_valid_answer_asked_after_an_invalid_one(self):
+        with rworld(kind="labels") as (run, ledger, fake, persist):
+            script(fake, L[1], CLEAR)
+            review(run, ledger, L[1], persist)
+            script(fake, L[1], answer(problems=["a quote is not in the law"]), CLEAR)
+            res, _ = hb(run, ledger, [v2(1)], initiator="repair:L-5:label:1")
+            op = br.op_id("repair:L-5:label:1", L[1])
+            self.assertEqual((res[L[1]].status, br.read_ops(run)[op]["state"], br.infra_failures(run, L[1])), ("pass", "failed", 1))
+            sent = len(fake.sends)
+            res, _ = hb(run, ledger, [v2(1)], initiator="repair:L-5:label:1")            # the same attempt resumed
+            self.assertEqual((res[L[1]].status, len(fake.sends), br.infra_failures(run, L[1])), ("pass", sent, 1))
+            self.assertEqual(br.read_ops(run)[op + "|r1"]["state"], "answered")
 
     def test_two_initiators_reaching_one_reader_never_collide(self):
         with rworld(kind="labels") as (run, ledger, fake, persist):
