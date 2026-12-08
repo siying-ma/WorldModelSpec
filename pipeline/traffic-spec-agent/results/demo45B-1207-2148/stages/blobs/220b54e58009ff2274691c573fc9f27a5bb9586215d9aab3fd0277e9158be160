@@ -1,0 +1,67 @@
+'TrafficSpec.Concepts.lane.entering_adjacent_lane.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.lane.entering_adjacent_lane.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.lane.entering_adjacent_lane.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"args":[{"name":"x","sort":{"sort":"track"}},{"name":"l","sort":{"sort":"region"}},{"name":"m","sort":{"sort":"region"}}],"body":{"and":[{"and":[{"args":[{"var":"l"}],"atom":"st_lane","params":[]},{"args":[{"var":"m"}],"atom":"st_lane","params":[]}]},{"and":[{"or":[{"args":[{"var":"l"},{"lit":"left"},{"var":"m"}],"atom":"st_lane_adjacency","params":[]},{"args":[{"var":"l"},{"lit":"right"},{"var":"m"}],"atom":"st_lane_adjacency","params":[]}]},{"and":[{"rises":{"args":[{"var":"x"},{"var":"m"}],"atom":"rel_occupies","params":[]}},{"and":[{"args":[{"var":"x"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"and":[{"not":{"body":{"args":[{"var":"x"},{"var":"i"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"intersection"},"var":"i"}},{"cmp":"gt","lhs":{"mul":[{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"},{"args":[{"var":"l"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"},{"args":[{"var":"l"},{"lit":"y"}],"measure":"st_lane_direction"}]}]},{"abs":{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"},{"args":[{"var":"l"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"},{"args":[{"var":"l"},{"lit":"y"}],"measure":"st_lane_direction"}]}]}}]},"rhs":{"mul":[{"mul":[{"param":"along_cosine"},{"abs":{"param":"along_cosine"}}]},{"mul":[{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"},{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"},{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"}]}]},{"add":[{"mul":[{"args":[{"var":"l"},{"lit":"x"}],"measure":"st_lane_direction"},{"args":[{"var":"l"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"l"},{"lit":"y"}],"measure":"st_lane_direction"},{"args":[{"var":"l"},{"lit":"y"}],"measure":"st_lane_direction"}]}]}]}]}}]}]}]}]}]},"contract":"Road user x begins to move from lane l into lane m, a neighbouring lane of l of the same direction, at an observation. It holds where m is the left or the right neighbour of l (st.lane_adjacency), x's footprint overlaps m here and did not overlap m at the observation before (rel.occupies on m became true here), x's footprint overlaps l here, x's footprint overlaps no intersection of the scene (rel.occupies, st.intersection), and x travels along l: the cosine of the angle between x's heading (kin.heading) and l's designated direction (st.lane_direction), both read normalised, exceeds the formal along_cosine. It holds only at the observation at which the overlap with m begins, not at later observations while x straddles the two lanes or occupies m. False where m is no neighbour of l, where x does not overlap m here or already overlapped it at the observation before, where x does not overlap l here, where x overlaps an intersection, or where the cosine is at most along_cosine; unknown where an adjacency, an occupancy, the heading or the direction that could decide it is not observed. Not denoted: a move into a lane ahead or behind on the same line (st.lane_connectivity) or across a junction; a move onto a shoulder, a bicycle lane or a lane of the opposite direction; a road user turning across or crossing the lanes, or passing through an intersection; the drift within l before x's footprint reaches m; a turn signal.","definition":null,"id":"drv.lane.entering_adjacent_lane","kind":"formula","narrowings":[],"params":[{"name":"along_cosine","unit":"ratio"}],"residues":[],"supersedes":null}
+ATOMS	st_lane,st_lane_adjacency,rel_occupies,st_intersection,kin_heading,st_lane_direction
+READS	st_lane,st_lane_adjacency,rel_occupies,st_intersection,kin_heading,st_lane_direction
+AGGREGATES	
+HARDAGG	
+BODY	{"and":[{"and":[{"args":[{"var":"l"}],"atom":"st_lane","params":[]},{"args":[{"var":"m"}],"atom":"st_lane","params":[]}]},{"and":[{"or":[{"args":[{"var":"l"},{"lit":"left"},{"var":"m"}],"atom":"st_lane_adjacency","params":[]},{"args":[{"var":"l"},{"lit":"right"},{"var":"m"}],"atom":"st_lane_adjacency","params":[]}]},{"and":[{"rises":{"args":[{"var":"x"},{"var":"m"}],"atom":"rel_occupies","params":[]}},{"and":[{"args":[{"var":"x"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"and":[{"not":{"body":{"args":[{"var":"x"},{"var":"i"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"intersection"},"var":"i"}},{"cmp":"gt","lhs":{"mul":[{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"},{"args":[{"var":"l"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"},{"args":[{"var":"l"},{"lit":"y"}],"measure":"st_lane_direction"}]}]},{"abs":{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"},{"args":[{"var":"l"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"},{"args":[{"var":"l"},{"lit":"y"}],"measure":"st_lane_direction"}]}]}}]},"rhs":{"mul":[{"mul":[{"param":"along_cosine"},{"abs":{"param":"along_cosine"}}]},{"mul":[{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"},{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"},{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"}]}]},{"add":[{"mul":[{"args":[{"var":"l"},{"lit":"x"}],"measure":"st_lane_direction"},{"args":[{"var":"l"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"l"},{"lit":"y"}],"measure":"st_lane_direction"},{"args":[{"var":"l"},{"lit":"y"}],"measure":"st_lane_direction"}]}]}]}]}}]}]}]}]}]}
+RAWBODY	{"and":[{"and":[{"args":[{"var":"l"}],"atom":"st_lane","params":[]},{"args":[{"var":"m"}],"atom":"st_lane","params":[]}]},{"and":[{"or":[{"args":[{"var":"l"},{"lit":"left"},{"var":"m"}],"atom":"st_lane_adjacency","params":[]},{"args":[{"var":"l"},{"lit":"right"},{"var":"m"}],"atom":"st_lane_adjacency","params":[]}]},{"and":[{"rises":{"args":[{"var":"x"},{"var":"m"}],"atom":"rel_occupies","params":[]}},{"and":[{"args":[{"var":"x"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"and":[{"not":{"body":{"args":[{"var":"x"},{"var":"i"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"intersection"},"var":"i"}},{"cmp":"gt","lhs":{"mul":[{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"},{"args":[{"var":"l"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"},{"args":[{"var":"l"},{"lit":"y"}],"measure":"st_lane_direction"}]}]},{"abs":{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"},{"args":[{"var":"l"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"},{"args":[{"var":"l"},{"lit":"y"}],"measure":"st_lane_direction"}]}]}}]},"rhs":{"mul":[{"mul":[{"param":"along_cosine"},{"abs":{"param":"along_cosine"}}]},{"mul":[{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"},{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"},{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"}]}]},{"add":[{"mul":[{"args":[{"var":"l"},{"lit":"x"}],"measure":"st_lane_direction"},{"args":[{"var":"l"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"l"},{"lit":"y"}],"measure":"st_lane_direction"},{"args":[{"var":"l"},{"lit":"y"}],"measure":"st_lane_direction"}]}]}]}]}}]}]}]}]}]}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+WITNESS	holds	drv.lane.entering_adjacent_lane@w
+WITNESS	fails	drv.lane.entering_adjacent_lane@w
+WITNESS	blind	drv.lane.entering_adjacent_lane@w
+OCC	l
+OCC	m
+OCC	l,m
+OCC	l,m
+OCC	x,m
+OCC	x,l
+OCC	?i
+OCC	x,i
+OCC	x
+OCC	l
+OCC	x
+OCC	l
+OCC	x
+OCC	l
+OCC	x
+OCC	l
+OCC	x
+OCC	x
+OCC	x
+OCC	x
+OCC	l
+OCC	l
+OCC	l
+OCC	l
+INST	drv.lane.entering_adjacent_lane@w	ok
+TIME	checks	5
+TIME	lint	11
+SCEN	holds	drv.lane.entering_adjacent_lane@w	compliant	compliant	ok
+TIME	scenario:drv.lane.entering_adjacent_lane@w/holds	12
+SCEN	fails	drv.lane.entering_adjacent_lane@w	violated	violated	ok
+TIME	scenario:drv.lane.entering_adjacent_lane@w/fails	8
+SCEN	blind	drv.lane.entering_adjacent_lane@w	unknown	unknown	ok
+TIME	scenario:drv.lane.entering_adjacent_lane@w/blind	13
+TIME	witnesses	33
+DONE_WITNESSES
+'TrafficSpec.Concepts.lane.entering_adjacent_lane.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.lane.entering_adjacent_lane.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.lane.entering_adjacent_lane.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	drv.lane.entering_adjacent_lane@w	8	2
+TIME	adequacy_start	12
+TIME	adequacy	159
+DONE

@@ -1,0 +1,46 @@
+'TrafficSpec.Rules.NRS_484B_600_1e.rule' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.NRS_484B_600_1e.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["x"],"cases":[],"facts":[],"id":"NRS_484B_600_1e","intentions":[],"laws":["NRS-484B-600-1e"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":[],"residues":["'In any event' states no condition: the limit holds whatever the posted limit, the conditions or the other paragraphs provide, so the duty is the same whether or not these words hold."],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":"tt","assumptions":[],"binders":[{"cls":{"args":[{"var":"x"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"x"}],"cases":[],"facts":[],"id":"NRS_484B_600_1e","intentions":[],"laws":["NRS-484B-600-1e"],"narrowings":[],"obligation":{"cmp":"le","lhs":{"args":[{"var":"x"}],"measure":"kin_speed"},"rhs":{"lit":{"den":625,"num":22352},"unit":"metre_per_second"}},"permission":false,"purposes":[],"residues":["'In any event' states no condition: the limit holds whatever the posted limit, the conditions or the other paragraphs provide, so the duty is the same whether or not these words hold."],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":"tt","assumptions":[],"binders":[{"cls":{"args":[{"var":"x"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"x"}],"cases":[],"facts":[],"id":"NRS_484B_600_1e","intentions":[],"laws":["NRS-484B-600-1e"],"narrowings":[],"obligation":{"cmp":"le","lhs":{"args":[{"var":"x"}],"measure":"kin_speed"},"rhs":{"lit":{"den":625,"num":22352},"unit":"metre_per_second"}},"permission":false,"purposes":[],"residues":["'In any event' states no condition: the limit holds whatever the posted limit, the conditions or the other paragraphs provide, so the duty is the same whether or not these words hold."],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,kin_speed
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-320::vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	kin.speed
+OCC	x	class x
+OCC	x	obligation
+LITERAL	22352/625	TrafficSpec.PUnit'.metrePerSecond
+TIME	occurrences	1
+TIME	checks	2
+TIME	lint	10
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	11
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	9
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	9
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	13
+TIME	witnesses	42
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484B_600_1e.rule' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.NRS_484B_600_1e.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484B_600_1e	1	3
+TIME	adequacy_start	8
+TIME	adequacy	38
+DONE

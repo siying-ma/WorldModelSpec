@@ -1,0 +1,44 @@
+'TrafficSpec.Concepts.motion.halted.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.motion.halted.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.motion.halted.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"args":[{"name":"x","sort":{"sort":"track"}}],"body":{"cmp":"le","lhs":{"args":[{"var":"x"}],"measure":"kin_speed"},"rhs":{"param":"speed_tolerance"}},"contract":"Road user x is at rest at an observation: its motion shows \"complete cessation from movement\". It holds at an observation where x's speed (kin.speed, m/s) is at most the formal speed_tolerance, the source's resolution below which a measured speed counts as no movement; it is false where the speed exceeds the tolerance, and unknown where the speed is not observed. It is a state at one observation. Not denoted: a halt held for a duration, a parked or unattended vehicle, an engine that is off, a lit brake lamp or a pressed service brake, or the place where x is.","definition":"DEF-NRS-484A-255","id":"drv.motion.halted","kind":"formula","narrowings":[],"params":[{"name":"speed_tolerance","unit":"metre_per_second"}],"residues":["The definition's scope words say when this meaning of 'stop' applies (where a law requires a stop); the calling rule decides that, the state does not."],"supersedes":null}
+ATOMS	kin_speed
+READS	kin_speed
+AGGREGATES	
+HARDAGG	
+BODY	{"cmp":"le","lhs":{"args":[{"var":"x"}],"measure":"kin_speed"},"rhs":{"param":"speed_tolerance"}}
+RAWBODY	{"cmp":"le","lhs":{"args":[{"var":"x"}],"measure":"kin_speed"},"rhs":{"param":"speed_tolerance"}}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+WITNESS	holds	drv.motion.halted@w
+WITNESS	fails	drv.motion.halted@w
+WITNESS	blind	drv.motion.halted@w
+OCC	x
+INST	drv.motion.halted@w	ok
+TIME	checks	3
+TIME	lint	2
+SCEN	holds	drv.motion.halted@w	compliant	compliant	ok
+TIME	scenario:drv.motion.halted@w/holds	11
+SCEN	fails	drv.motion.halted@w	violated	violated	ok
+TIME	scenario:drv.motion.halted@w/fails	9
+SCEN	blind	drv.motion.halted@w	unknown	unknown	ok
+TIME	scenario:drv.motion.halted@w/blind	12
+TIME	witnesses	32
+DONE_WITNESSES
+'TrafficSpec.Concepts.motion.halted.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.motion.halted.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.motion.halted.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	drv.motion.halted@w	1	2
+TIME	adequacy_start	4
+TIME	adequacy	37
+DONE
