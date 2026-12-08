@@ -144,6 +144,16 @@ class Spend(unittest.TestCase):
         self.assertEqual(openai_runner._code(exc("APIConnectionError", cause=ConnectionRefusedError())), 1)
         self.assertEqual(openai_runner._code(exc("APIConnectionError", cause=OSError("reset by peer"))), openai_runner.LOST)
         self.assertEqual(openai_runner._code(exc("InternalServerError", 500)), openai_runner.LOST)
+        self.assertEqual(openai_runner._code(exc("InternalServerError", 503)), openai_runner.LOST)
+        overloaded = exc("InternalServerError", 503)
+        overloaded.code = openai_runner.OVERLOADED
+        self.assertEqual(openai_runner._code(overloaded), 1)                 # the API says it did not process it
+        in_body = exc("InternalServerError", 503)
+        in_body.body = {"error": {"code": openai_runner.OVERLOADED}}
+        self.assertEqual(openai_runner._code(in_body), 1)
+        other = exc("InternalServerError", 500)
+        other.code = openai_runner.OVERLOADED
+        self.assertEqual(openai_runner._code(other), openai_runner.LOST)    # the code counts only with its 503
         self.assertEqual(openai_runner._code(exc("APIStatusError", 408)), openai_runner.LOST)
         self.assertEqual(openai_runner._code(exc("RateLimitError", 429)), 1)
         self.assertEqual(openai_runner._code(exc("AuthenticationError", 401)), 1)
@@ -289,6 +299,57 @@ class Launches(unittest.TestCase):
 
     def test_a_refusal_still_waits_retry_wait(self):
         self.assertEqual(self.waits([1, "ok"]), [900])
+
+    def test_a_tool_request_the_api_refused_as_overloaded_was_not_executed(self):
+        """A tool session's request answered 503 with the overload code (the SDK's `InternalServerError`)
+        is a request not executed: settled at zero, and the session relaunched as after any refusal; a 503
+        without the code keeps its reservation."""
+        import httpx
+        import openai
+
+        def error(code):
+            resp = httpx.Response(503, request=httpx.Request("POST", "https://api.invalid/v1/responses"))
+            return openai.InternalServerError("Error code: 503", response=resp, body={"code": code, "message": "m", "type": "t"})
+
+        class Tools:
+            specs, done, max_requests = [], False, 3
+            def reset(self): self.done = False
+            def choice(self): return "auto"
+            def call(self, name, args):
+                self.done = True
+                return "{}"
+
+        class Answer:
+            id, status, model = "resp_1", "completed", "gpt-x"
+            output = []
+            usage = None
+
+        for code, settled in ((openai_runner.OVERLOADED, ("settled", 0.0)), ("other", ("unknown", None))):
+            with self.subTest(code=code):
+                budget._BUDGETS.clear()
+                (self.d / "t" / "usage.jsonl").unlink(missing_ok=True)
+                for f in self.d.glob("review_*"):
+                    f.unlink()
+                seq = [error(code)]
+
+                class Client:
+                    def __init__(self, **kw):
+                        self.responses = self
+
+                    def create(self, **kw):
+                        if seq:
+                            raise seq.pop(0)
+                        a = Answer()
+                        a.output = [type("O", (), {"model_dump": lambda self, **k: {"type": "function_call", "name": "submit_review",
+                                                                                     "arguments": "{}", "call_id": "c"}})()]
+                        return a
+                self.opts.model, self.opts.retry_wait = "gpt-x", 0
+                with unittest.mock.patch.object(openai, "OpenAI", Client), \
+                        unittest.mock.patch.dict(os.environ, {"OPENAI_API_KEY": "test"}):
+                    session.run_tools("p", self.d, self.opts, Tools(), label="review", effort="high")
+                rows = jsonl.read_strict(self.d / "t" / "usage.jsonl")
+                first = [r for r in rows if r.get("request") == rows[0]["request"]]
+                self.assertEqual((first[-1]["state"], first[-1].get("cost_usd")), settled)
 
 
 PRELUDE = """

@@ -14,10 +14,14 @@ raises `BudgetPaused`: the run pauses rather than retrying. The return code says
 request:
 - `BAD_REQUEST`: the API rejected the request itself (400, 404, 422); the caller never sends the same
   request again;
-- 1: refused before it was executed (401, 403, 429, a refused connection, an unresolvable host, no
-  key): it cost nothing;
+- 1: refused before it was executed (401, 403, 429, a 503 whose error code is `OVERLOADED`, a
+  refused connection, an unresolvable host, no key): it cost nothing;
 - `LOST`: it may have been executed and its answer was lost (a timeout after sending, a dropped
-  connection, 408, a 5xx, an unreadable response): the caller keeps its reservation as spent.
+  connection, 408, any other 5xx, a 503 whose body does not name the overload, an unreadable
+  response): the caller keeps its reservation as spent.
+A 503 is classified by its status and its error code together: only the API's own statement that
+it is overloaded says that it did not process the request; a 503 without that code may come from a
+gateway after the request was passed on.
 The client never retries: the session's relaunch is the one retry. The cost is computed by the
 caller from the operator's price table. The model a response reports is passed on as it came, None
 when it reports none: it is never filled in with the name requested. `call_digest` and
@@ -52,6 +56,9 @@ BAD_REQUEST = 2
 #: The return code of a request that may have been executed and whose answer was lost.
 LOST = 3
 DETERMINISTIC = (400, 404, 422)
+#: The error code with which the API refuses a request it did not process because it is overloaded
+#: (HTTP 503): not executed, nothing charged.
+OVERLOADED = "server_is_overloaded"
 
 #: Our effort words (`claude --effort`) to the Responses API's reasoning effort.
 EFFORT = {"low": "low", "medium": "medium", "high": "high", "xhigh": "high", "max": "high"}
@@ -86,6 +93,10 @@ def _code(e: BaseException) -> int:
         return LOST
     if "APIConnectionError" in kinds:
         return 1 if _refused(e) else LOST
+    body = getattr(e, "body", None)
+    code = getattr(e, "code", None) or (_error_code(body.get("error", body)) if isinstance(body, dict) else None)
+    if status == 503 and code == OVERLOADED:
+        return 1
     if status is None or status == 408 or status >= 500:
         return LOST
     return 1
@@ -299,10 +310,28 @@ def _read(r) -> tuple[bytes, Optional[str], bool]:
             pass
 
 
-def _status_code(status: int) -> int:
-    """What an HTTP error status says of the request: `BAD_REQUEST`, 1 (not executed) or `LOST`."""
+def _error_code(err) -> Optional[str]:
+    """The `code` of an API error object, or None."""
+    code = err.get("code") if isinstance(err, dict) else None
+    return code if isinstance(code, str) else None
+
+
+def error_code(text: str) -> Optional[str]:
+    """The `error.code` of an error body read whole, or None when it names none or is no JSON object."""
+    try:
+        d = json.loads(text)
+    except (json.JSONDecodeError, ValueError):
+        return None
+    return _error_code(d.get("error")) if isinstance(d, dict) else None
+
+
+def _status_code(status: int, code: Optional[str] = None) -> int:
+    """What an HTTP error status and the error code of its body (`code`, None when the body was not
+    read whole or names none) say of the request: `BAD_REQUEST`, 1 (not executed) or `LOST`."""
     if status in DETERMINISTIC:
         return BAD_REQUEST
+    if status == 503 and code == OVERLOADED:
+        return 1
     if status == 408 or status >= 500:
         return LOST
     return 1
@@ -352,7 +381,7 @@ def send_call(data: bytes, *, stream_path: Path, timeout_seconds: Optional[float
         if "insufficient_quota" in text:
             from ..store.budget import BudgetPaused
             raise BudgetPaused(f"the OpenAI account's quota is exhausted: {text[:200]}")
-        return _status_code(int(status or 500)), None, False
+        return _status_code(int(status or 500), None if cut else error_code(text)), None, False
     if cut is not None:
         _append(stream_path, {"type": "error", "error": f"HTTP {status} (x-request-id {rid}): the answer was cut off after "
                                                         f"{len(raw)} bytes: {cut}"})
