@@ -887,5 +887,104 @@ class RealCorrespondence(unittest.TestCase):
         self.assertIn("split or merged", ev["targets"][0]["reason"])
 
 
+class RecheckedEvidence(unittest.TestCase):
+    """What a repair is shown of a listed finding a kept candidate's re-check assessed again and still found: the
+    re-check's own description (its reason, behaviour difference and rule locations), as the run's reviewer judges
+    the re-check's kept answer on its kept context, under the listed finding's key, with the rules that re-check was
+    shown; every other listed finding, and every hole, as the review gave it, with the review's rules. On the real
+    anchored correspondence (`behaviour_review.after_recheck`) and S's own judge; nothing is sent."""
+
+    def setUp(self):
+        import tempfile
+        from scripts.tests.test_s_checks import extra
+        from scripts.tests.test_s_anchored import anchored_ctx, earlier_answer, row_of
+        self.dir = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, self.dir, True)
+        for name, text in (("r0", "OLD RULES"), ("r1", "NEW RULES")):
+            (self.dir / name).mkdir()
+            (self.dir / name / "rules.md").write_text(text)
+        self.old_a = earlier_answer(extras=[extra(reason="OLD-EXTRA")])
+        self.old = {**row_of(self.old_a), "policy": "strict", "rendered_rules": "r0/rules.md"}
+        self.ctx = anchored_ctx(self.old_a)
+        self.run = type("Run", (), {"dir": self.dir})()
+        from harness.phases import s_review
+        patch = mock.patch.object(br, "reviewer_for", lambda run: s_review.S())
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def recheck(self, c1=None, extra_reason="NEW-EXTRA") -> dict:
+        """The target's row after a re-check whose answer gives c1 rated `c1` again (a major deviation with a new
+        reason at another location by default) and the added condition again with `extra_reason`."""
+        import hashlib
+        from types import SimpleNamespace
+        from scripts.tests.test_s_checks import L as loc, answer, cond, conduct, extra, rating
+        from scripts.tests.test_s_anchored import again, row_of
+        c1 = c1 or rating("major_deviation", loc=loc("obl.implies[0]"), reason="NEW-REASON")
+        new_a = again(answer(conds=[cond("c1", r=c1), conduct()], extras=[extra(reason=extra_reason, loc=loc("obl"))]))
+        raw = json.dumps({"text": json.dumps(new_a), "status": "completed"}).encode()
+        (self.dir / "r1" / "response.json").write_bytes(raw)
+        (self.dir / "r1" / "s_context.json").write_text(json.dumps(self.ctx))
+        fresh = {**row_of(new_a, self.ctx, hashlib.sha256(raw).hexdigest()), "policy": "strict", "operation": "op:recheck",
+                 "response_path": "r1/response.json", "s_context": "r1/s_context.json", "rendered_rules": "r1/rules.md"}
+        return br.after_recheck(self.run, self.old, fresh, new_a, SimpleNamespace(context=self.ctx, rules=""), "strict")
+
+    @staticmethod
+    def shown(text: str) -> list[dict]:
+        return json.loads(text.split("```json\n", 1)[1].split("\n```", 1)[0])
+
+    def test_a_finding_still_found_is_shown_as_the_recheck_describes_it(self):
+        row = self.recheck()
+        self.assertEqual(len(row["recheck"]["reviewed"]), 2)
+        self.assertEqual([f["key"] for f in row["findings"]], [f["key"] for f in self.old["findings"]])
+        self.assertIn("OLD-EXTRA", json.dumps(row["findings"]))                    # the row keeps the listed form
+        text = review_repair.evidence_of(self.run, row)
+        shown = self.shown(text)
+        self.assertEqual([f["key"] for f in shown], [f["key"] for f in self.old["findings"]])   # the listed keys, for a dispute
+        self.assertEqual([(f.get("reason"), f["location"]["path"]) for f in shown],
+                         [("NEW-REASON", "obl.implies[0]"), ("NEW-EXTRA", "obl")])
+        self.assertNotIn("OLD-EXTRA", text)
+        self.assertIn("2 of these findings", text)
+        self.assertIn("`op:recheck`", text)
+        self.assertIn("### The rules as the latest re-check was shown them\n\nNEW RULES", text)
+        self.assertNotIn("OLD RULES", text)                                         # nothing is shown in its listed form
+        self.assertNotIn("### The rules as the review was shown them", text)
+
+    def test_the_findings_left_after_one_is_resolved_and_the_holes_keep_the_reviews_rules(self):
+        from scripts.tests.test_s_checks import L as loc, rating
+        self.old["holes"] = [{"key": "h1", "kind": "cannot_rate", "obligation": "o1", "condition": "c2", "reason": "OLD-HOLE",
+                              "location": loc("obl.implies[1]")}]
+        row = self.recheck(c1=rating(loc=loc("bind[0]")))                         # c1 fixed: only the added condition is left
+        self.assertEqual((len(row["recheck"]["resolved"]), len(row["recheck"]["reviewed"])), (1, 1))
+        text = review_repair.evidence_of(self.run, row)
+        self.assertEqual([f.get("reason") for f in self.shown(text)], ["NEW-EXTRA"])
+        self.assertIn("1 of these findings", text)
+        self.assertIn("Every hole is shown as the law's review gave it", text)
+        self.assertIn("OLD-HOLE", text)
+        self.assertLess(text.index("NEW RULES"), text.index("### The rules as the review was shown them\n\nOLD RULES"))
+
+    def test_the_listed_form_stands_when_the_recheck_cannot_be_read_again(self):
+        def listed(row):
+            text = review_repair.evidence_of(self.run, row)
+            self.assertNotIn("of these findings", text)
+            self.assertIn("### The rules as the review was shown them\n\nOLD RULES", text)
+            self.assertNotIn("NEW RULES", text)
+            return [f.get("reason") for f in self.shown(text)]
+        row = self.recheck()
+        self.assertEqual(listed({**row, "recheck": {**row["recheck"], "anchored": False}}), ["why", "OLD-EXTRA"])
+        self.assertEqual(listed({k: v for k, v in row.items() if k != "recheck"}), ["why", "OLD-EXTRA"])
+        with mock.patch.object(br, "reviewer_for", mock.Mock(side_effect=br.ReviewerUnavailable("not fixed", executed=False))):
+            self.assertEqual(listed(row), ["why", "OLD-EXTRA"])
+        (self.dir / "r1" / "response.json").write_text(json.dumps({"text": "{}", "status": "completed"}))   # not the answer judged
+        self.assertEqual(listed(row), ["why", "OLD-EXTRA"])
+
+    def test_a_carried_row_is_shown_as_the_recheck_of_the_row_it_carries(self):
+        row = {**self.recheck(), "schema": br.SCHEMA, "source": br.SOURCE}
+        (self.dir / br.EVIDENCE_FILE).write_text(json.dumps(row) + "\n")
+        carried = {k: v for k, v in row.items() if k != "recheck"} | {"kind": "carried", "carries": br.row_sha(row)}
+        self.assertEqual([f.get("reason") for f in self.shown(review_repair.evidence_of(self.run, carried))], ["NEW-REASON", "NEW-EXTRA"])
+        other = {**carried, "findings": carried["findings"][:1]}                     # it lists other findings: its own form
+        self.assertEqual([f.get("reason") for f in self.shown(review_repair.evidence_of(self.run, other))], ["why"])
+
+
 if __name__ == "__main__":
     unittest.main()

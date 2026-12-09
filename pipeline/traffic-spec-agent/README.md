@@ -887,7 +887,10 @@ again on the item of a finding an earlier re-check resolved is never pre-existin
 removed has come back. One only the
 first call holds, a hole there that the run's coverage policy lets an `s_conditional` credential carry (under
 `bounded`, a located and explained cannot_rate or ungrounded hole: `s_checks.bounded_hole`), and
-anything else it reports, is a note, and the repair list never grows from a re-check. An
+anything else it reports, is a note, and the repair list never grows from a re-check. A listed finding
+that the re-check of a kept candidate still found is shown to the law's next repair as that re-check
+describes it (its reason, behaviour difference and rule locations, on the rules that re-check was
+shown), under the listed finding's key (`review_repair.findings_as_rechecked`). An
 exemption must stay, and a failed, unknown or unsent review, the second call's included, rolls the
 candidate back. An answer of either call that fails validation is no re-check and judges nothing of
 the candidate: the same request is asked again from a new slot, within the law's infrastructure

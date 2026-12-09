@@ -62,7 +62,8 @@ because a kept joint or review-line candidate need not yet be clean:
 - it improves when a listed finding is resolved, nothing regressed and no listed finding is pending or
   uncovered; a kept candidate short of clean commits its row, still `s_finding` on the findings left, as
   the law's review: the next repair is measured against it, the repair list never grows from a re-check,
-  and it is no credential;
+  and it is no credential; the next repair is shown each listed finding that re-check still found as the
+  re-check describes it, under the listed finding's key (`findings_as_rechecked`);
 - it is clean when `behaviour_review.repair_goal` holds: every listed finding resolved, no regression,
   and the row's holes leave it `s_clear`, or under the run's `bounded` policy `s_conditional`
   (conditional differences aside: a row left with conditional differences only is clean for the repair
@@ -372,17 +373,113 @@ def rendered_rules(run, row: dict) -> str:
     return "(the rules as the review rendered them were not kept with its row)"
 
 
-def render_findings(row: dict, labels: dict | None = None, rules: str | None = None) -> dict:
+def _recheck_row(run, row: dict) -> dict:
+    """The row whose re-check (`recheck`) last judged `row`'s listed findings: `row` itself, or, for a row
+    carried on an unchanged input, the row it carries (`carries`, from the run's review evidence) when that
+    row lists the same findings."""
+    if row.get("recheck") or not row.get("carries"):
+        return row
+    from . import behaviour_review
+    origin = behaviour_review.read_rows(behaviour_review.evidence_file(run)).get(str(row["carries"]))
+    same = origin is not None and [str(f.get("key")) for f in findings_of(origin)] == [str(f.get("key")) for f in findings_of(row)]
+    return origin if same else row
+
+
+def _recheck_findings(run, rc: dict, policy: str | None) -> list[dict] | None:
+    """The findings of the re-check `rc` as the run's reviewer judges its kept answer (`response_path`,
+    whose digest must be the re-check's `answer_sha`) on its kept context (`s_context`); None when the
+    answer, its context or the run's reviewer is not available, or the answer does not validate."""
+    import hashlib
+    from types import SimpleNamespace
+    from . import behaviour_review
+    d = Path(run.dir)
+    try:
+        raw = (d / str(rc["response_path"])).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != rc.get("answer_sha"):
+            return None
+        record = json.loads(raw)
+        ctx = json.loads((d / str(rc["s_context"])).read_text(encoding="utf-8"))
+        reviewer = behaviour_review.reviewer_for(run)
+    except (KeyError, OSError, ValueError, TypeError, behaviour_review.ReviewerUnavailable):
+        return None
+    if not isinstance(record, dict) or not isinstance(record.get("text"), str):
+        return None
+    judged = reviewer.judge(record["text"], SimpleNamespace(context=ctx), policy or behaviour_review.DEFAULT_COVERAGE,
+                            status=record.get("status", "completed"))
+    if judged.get("problems") or judged.get("disposition") == "s_failed":
+        return None
+    return [f for f in judged.get("findings") or [] if isinstance(f, dict) and not f.get("candidate")]
+
+
+def _rechecked_as(listed: list[dict], reviewed: set[str], fresh: list[dict]) -> dict[str, dict]:
+    """{listed key: the re-check's finding} for each listed finding a re-check anchored on the law's review
+    still found (`reviewed`), matched as that re-check matched them (`s_checks.anchored_changes`): a finding
+    on an item of the decomposition to the re-check's next finding on the same item (its obligation and, but
+    for a combination, its condition id) in the same dimension; an added condition to the re-check's added
+    condition with its id, else, for one without an id, in the same node with the same distinction and
+    effect; each one to one, in order."""
+    from . import s_checks
+    used: set[int] = set()
+    out: dict[str, dict] = {}
+
+    def take(k: str, cands: list[dict]) -> bool:
+        g = next((g for g in cands if id(g) not in used), None)
+        if g is not None:
+            used.add(id(g))
+            out[k] = g
+        return g is not None
+    on = [(str(f.get("key")), f) for f in listed if str(f.get("key")) in reviewed]
+    for k, f in on:
+        if not s_checks._is_extra(f):
+            place = (s_checks._place_of(f), s_checks.DIMENSION.get(f.get("item")))
+            take(k, [g for g in fresh if not s_checks._is_extra(g)
+                     and (s_checks._place_of(g), s_checks.DIMENSION.get(g.get("item"))) == place])
+    extras = [g for g in fresh if s_checks._is_extra(g)]
+    for k, f in on:
+        if s_checks._is_extra(f) and f.get("extra"):
+            take(k, [g for g in extras if g.get("extra") == f["extra"]])
+    for k, f in on:
+        if s_checks._is_extra(f) and not f.get("extra"):
+            take(k, [g for g in extras if s_checks._extra_ident(g) == s_checks._extra_ident(f)])
+    return out
+
+
+def findings_as_rechecked(run, row: dict) -> tuple[list[dict], dict | None]:
+    """The listed findings of `row` as a repair is shown them, and the re-check that described them (None
+    when it described none): each listed finding the row's latest re-check, anchored on the law's review,
+    assessed again and still found (`reviewed`) is shown as that re-check describes it (its reason,
+    behaviour difference, rule locations and ratings, located on the rules that re-check was shown), under
+    the listed finding's key; every other listed finding as the law's review gave it."""
+    listed = findings_of(row)
+    rc = _recheck_row(run, row).get("recheck") or {}
+    reviewed = {str(k) for k in rc.get("reviewed") or []}
+    rules = Path(run.dir) / str(rc.get("rendered_rules") or "")
+    if not reviewed or not rc.get("anchored") or not rc.get("rendered_rules") or not rules.is_file():
+        return listed, None
+    fresh = _recheck_findings(run, rc, row.get("policy"))
+    matched = _rechecked_as(listed, reviewed, fresh or [])
+    if not matched:
+        return listed, None
+    shown = [{**matched[str(f.get("key"))], "key": f.get("key")} if str(f.get("key")) in matched else f for f in listed]
+    return shown, {"operation": rc.get("operation"), "keys": [str(f.get("key")) for f in listed if str(f.get("key")) in matched],
+                   "rules": rules.read_text(encoding="utf-8")}
+
+
+def render_findings(row: dict, labels: dict | None = None, rules: str | None = None,
+                    rechecked: tuple[list[dict], dict | None] | None = None) -> dict:
     """What a repair is shown of a review: its findings, each whole as the review row keeps it (with its
     behaviour difference: the situation, the verdicts of the words and of the rules, the rule locations
     that decide the rules' verdict, the parameters with their shown values, and the approved readings),
-    its holes but a conditional difference's (`behaviour_review.repair_holes`) and the run's coverage
+    or, with `rechecked` (`findings_as_rechecked`), each one a later re-check still found as that re-check
+    describes it, with that re-check's operation, the keys it describes and the rules it was shown; its
+    holes but a conditional difference's (`behaviour_review.repair_holes`) and the run's coverage
     policy, the rules as the review rendered them (to resolve the indexed locations), and with `labels`
     the label check's results the law already has; never a trace, another law's rule, a note, a
     dispute, a conditional difference or a diagnosis."""
     from . import behaviour_review
-    return {"findings": findings_of(row), "holes": behaviour_review.repair_holes(row), "policy": row.get("policy"),
-            **({"rules": rules} if rules else {}), **({"label_context": labels} if labels else {})}
+    shown, rc = rechecked if rechecked is not None else (findings_of(row), None)
+    return {"findings": shown, "holes": behaviour_review.repair_holes(row), "policy": row.get("policy"),
+            **({"rules": rules} if rules else {}), **({"rechecked": rc} if rc else {}), **({"label_context": labels} if labels else {})}
 
 
 def label_context(run, law: str) -> dict | None:
@@ -405,13 +502,30 @@ def label_context(run, law: str) -> dict | None:
 def findings_block(evidence: dict, run_dir: Path) -> str:
     """The review part of a repair's evidence (`render_findings`): the coverage policy, the findings
     (each whole, its behaviour difference included), the recorded holes, the rules as the review
-    rendered them, and, when given, the law's label results as context."""
-    out = ["## Review findings", "", f"Coverage policy: {evidence.get('policy')}.", "", "Findings:", "```json",
-           json.dumps(evidence.get("findings", []), ensure_ascii=False, indent=1), "```", "",
-           "Recorded coverage holes (they must not increase):", "```json",
-           json.dumps(evidence.get("holes", []), ensure_ascii=False, indent=1), "```"]
-    if evidence.get("rules"):
-        out += ["", "### The rules as the review was shown them", "", evidence["rules"].rstrip()]
+    rendered them, and, when given, the law's label results as context. Findings a later re-check
+    described (`rechecked`) are named, and the rules that re-check was shown come first; the rules as the
+    review was shown them follow only while a finding or a hole is shown as the review gave it."""
+    rc = evidence.get("rechecked") or {}
+    keys = list(rc.get("keys") or [])
+    others = [x for x, there in (("every other finding", any(str(f.get("key")) not in keys for f in evidence.get("findings", []))),
+                                 ("every hole", bool(evidence.get("holes")))) if there]
+    out = ["## Review findings", "", f"Coverage policy: {evidence.get('policy')}.", "", "Findings:"]
+    if keys:
+        out += [f"{len(keys)} of these findings ({', '.join(f'`{k}`' for k in keys)}) a re-check after an earlier repair of this "
+                f"law (`{rc.get('operation')}`) assessed again and still found: each is shown as that re-check describes it (its "
+                "reason, behaviour difference, rule locations and ratings), under the listed finding's key, and its locations are "
+                "those of the rules as that re-check was shown them."
+                + (f" {' and '.join(others).capitalize()} is shown as the law's review gave it, its locations those of the rules as "
+                   "the review was shown them." if others else ""), ""]
+    out += ["```json", json.dumps(evidence.get("findings", []), ensure_ascii=False, indent=1), "```", "",
+            "Recorded coverage holes (they must not increase):", "```json",
+            json.dumps(evidence.get("holes", []), ensure_ascii=False, indent=1), "```"]
+    if keys:
+        out += ["", "### The rules as the latest re-check was shown them", "", str(rc.get("rules") or "").rstrip()]
+    if evidence.get("rules") and (not keys or others):
+        same = keys and evidence["rules"].strip() == str(rc.get("rules") or "").strip()
+        out += ["", "### The rules as the review was shown them", "",
+                "(the same text as the rules the latest re-check was shown, above)" if same else evidence["rules"].rstrip()]
     labels = evidence.get("label_context")
     if labels:
         out += ["", "### Existing label-check results (non-regression context)", "", "They must not regress."]
@@ -430,8 +544,11 @@ def findings_block(evidence: dict, run_dir: Path) -> str:
 
 
 def evidence_of(run, row: dict | None, labels: dict | None = None) -> str:
-    """The findings block of a repair of a law whose review row is `row` (empty without one)."""
-    return findings_block(render_findings(row, labels, rendered_rules(run, row)), run.dir) if row else ""
+    """The findings block of a repair of a law whose review row is `row` (empty without one), each listed
+    finding a later re-check still found as that re-check describes it (`findings_as_rechecked`)."""
+    if not row:
+        return ""
+    return findings_block(render_findings(row, labels, rendered_rules(run, row), findings_as_rechecked(run, row)), run.dir)
 
 
 def review_verdict(row: dict, attempt: int, limit: int, own_count: bool) -> str:
