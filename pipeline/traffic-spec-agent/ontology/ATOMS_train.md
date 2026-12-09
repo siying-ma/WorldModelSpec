@@ -623,6 +623,13 @@ They are concept nodes the pipeline defines over atoms, primitives and other con
 contract of its own, accepted like a rule and called by id (`drv.<family>.<name>`); a rule never
 rebuilds one inline.
 
+**Animals on a way** — an animal ridden, herded or driven along a way lies outside the declared task
+scope (ordinary urban driving, judged for a vehicle driver): no road-user class carries it, and no
+rule reads it. Where a posted definition of a legal aggregate names such animals among its members,
+the aggregate's mapping covers the tracked road-user classes the definition admits, and the words
+naming the animals are read under this scope reading: they are no vocabulary gap, and a rule that
+reads the aggregate is complete within the approved task scope.
+
 **Dataset fields** — any edge label, trigger region, render distance, band label or node name of
 a particular scene-graph format. These are how a source grounds an atom; they belong in the
 adapter and its manifest, never in a rule.
