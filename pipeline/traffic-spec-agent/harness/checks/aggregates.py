@@ -86,9 +86,10 @@ def _ws(s) -> str:
 
 
 def _verbatim(words: str, text: str) -> bool:
-    """The words occur in the text, quotation marks and spacing aside, wholly inside one part of it
+    """The words occur in the text, quotation marks, spacing and inline citations `[DEF-…]` aside
+    (the corpus's references, which are no words of the law), wholly inside one part of it
     (`corpus.parts`: a law's text that joins several paragraphs is cut at its display marks, which
-    are no words of the law). A quote elided with `…`, `...` or `[...]` occurs when every fragment
+    are no words of the law either). A quote elided with `…`, `...` or `[...]` occurs when every fragment
     does, in order, in the same part, and the fragments together carry at least three words — the
     review's rule for a quotation."""
     text = str(text or "")
@@ -97,7 +98,7 @@ def _verbatim(words: str, text: str) -> bool:
 
 def _verbatim_in(words: str, text: str) -> bool:
     """`_verbatim` within one part."""
-    norm = lambda s: _ws(re.sub(r"[`\"“”]", "", str(s or ""))).lower()
+    norm = lambda s: _ws(re.sub(r"[`\"“”]", "", re.sub(r"\s*" + definitions_mod._INLINE.pattern, "", str(s or "")))).lower()
     frags = [f for f in (norm(x).strip(" .,;:") for x in re.split(r"\[\s*(?:\u2026|\.\.\.)\s*\]|\u2026|\.\.\.", str(words or ""))) if f]
     if not frags or (len(frags) > 1 and sum(len(f.split()) for f in frags) < 3):
         return False

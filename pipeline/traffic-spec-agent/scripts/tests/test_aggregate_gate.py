@@ -397,6 +397,14 @@ class OutageThenResume(unittest.TestCase):
 
 
 class ElisionAndUnderived(unittest.TestCase):
+    def test_an_inline_citation_is_no_word_of_the_quote(self):
+        text = "every device, except devices as defined in section 2 [DEF-T-2]; and 4. An electric scooter."
+        for q in ("devices as defined in section 2; and 4. An electric scooter.",
+                  "devices as defined in section 2 [DEF-T-2]; and 4. An electric scooter."):
+            with self.subTest(q=q):
+                self.assertTrue(checks._verbatim(q, text))
+        self.assertFalse(checks._verbatim("devices as defined in section 3; and 4.", text))
+
     def test_an_elided_quote_is_verbatim_fragment_by_fragment(self):
         self.assertTrue(checks._verbatim("every device … may be carried", DEF["text"]))
         self.assertFalse(checks._verbatim("may be carried … every device", DEF["text"]))      # out of order

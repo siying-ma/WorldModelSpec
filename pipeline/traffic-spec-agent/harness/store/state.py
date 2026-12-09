@@ -238,6 +238,7 @@ class Run:
     deferred_concepts: list[dict] = field(default_factory=list)    # concepts coded and reviewed again next iteration (a deferred review, a pause)
     aggregate_failures: dict[str, int] = field(default_factory=dict)   # selection or verification failures per (definition, term) or aggregate id
     fenced: dict[str, dict] = field(default_factory=dict)   # node or concept versions no new record may use: id → {kind, reason, evidence, run, record, ...}
+    awaiting: set[str] = field(default_factory=set)   # accepted records whose gate reads an aggregate the run has still to admit, at the last admission recheck
     fence_history: list[dict] = field(default_factory=list)  # fences of versions no longer in the effective view (a replaced record), kept as evidence
     provenance: dict[str, str] = field(default_factory=dict)   # an inherited record's id → the run that accepted it
     base_chain: list[str] = field(default_factory=list)       # the base runs, the oldest first

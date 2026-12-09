@@ -269,10 +269,11 @@ def normalise_options(opts: Options) -> None:
 
 
 def refresh_inactive(run: Run) -> None:
-    """The operational library leaves out every fenced record (and everything that calls one): the
-    selection every registry build reads, rewritten before the next build whenever the fences
-    change."""
-    index_sync.set_inactive(set(run.fenced), run.opts.run_id)
+    """The operational library leaves out every fenced record (and everything that calls one) and
+    every record still waiting for an aggregate the run has not admitted (`run.awaiting`, which holds
+    what it calls and composes too), whose witnesses cannot be evaluated without it: the selection
+    every registry build reads, rewritten before the next build whenever either changes."""
+    index_sync.set_inactive(set(run.fenced) | set(run.awaiting), run.opts.run_id)
 
 
 def subset_command(run: Run, opts: Options, node_ids: list[str]) -> str:
@@ -356,7 +357,10 @@ def admission_preflight(run: Run, opts: Options, reading, base: dict, context_ba
     stopped for one: with `ledger`, each law whose kept node a gate or context check rejected goes back
     to its planner in a generation launch, or else is held on `decision:<law>`, and each law whose kept
     node is fenced through it waits on that root (`split_fence_routes`), an accepted one losing its
-    acceptance first; the other laws go on."""
+    acceptance first; the other laws go on. A record still waiting after the recheck stays out of the
+    operational library (`run.awaiting`, `refresh_inactive`) until a recheck finds its aggregate
+    admitted, so no integration or candidate build evaluates it without that aggregate."""
+    run.awaiting = set()
     refresh_inactive(run)
     unjudged: list[str] = []
     lifted: list[str] = []
@@ -366,6 +370,7 @@ def admission_preflight(run: Run, opts: Options, reading, base: dict, context_ba
                                                    waiting=waiting)
     except integrate_phase.AdmissionUnavailable as e:
         return [], f"{ADMISSION_NOT_RUN}: {e}; nothing was spent, rerun the loop"
+    run.awaiting = set(waiting)
     refresh_inactive(run)
     notes = [f"`{i}` fails today's gates ({v['verdict']}: {'; '.join(v['details'][:2])[:300]}): fenced" for i, v in failed.items()]
     notes += unjudged + lifted

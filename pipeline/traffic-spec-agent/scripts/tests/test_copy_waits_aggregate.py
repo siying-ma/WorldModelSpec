@@ -21,7 +21,10 @@ the recheck right after the aggregate phase, before any repair or plan session o
   is fenced at the launch and its law joins the subset then;
 - the launch's context check leaves a waiting record out (an upheld challenge replayed on a reading
   without the aggregate decides nothing about it), and the recheck after the aggregate phase checks
-  it on its context with the aggregate.
+  it on its context with the aggregate;
+- the aggregate held (its selection stayed defective; the pair is asked again next iteration): the
+  record keeps waiting, unjudged and not fenced, out of the operational library, so no integration
+  evaluates it without the aggregate; its law is held, and stays copied.
 A record that reads no awaited aggregate is held to today's gates at the launch, as before. The
 fixtures are those of `test_copy_runs` (the scripted world of `test_recovery`)."""
 import json
@@ -29,7 +32,7 @@ import unittest
 from unittest import mock
 
 from harness import loop
-from harness.lean import lean
+from harness.lean import index_sync, lean
 from harness.model import definitions as definitions_mod, nodeid
 from harness.model.reading import Reading
 from harness.phases import aggregate as aggregate_phase, integrate, review
@@ -92,9 +95,18 @@ def admitting(w, admit=True):
     return prepare
 
 
+def holding(w):
+    """The aggregate phase of the copy run when the pair's selection stays defective: no row is
+    written, the aggregate is not admitted, and the laws that use the pair are held this iteration."""
+    def prepare(run, laws, defs, onto, out_dir):
+        w.call("aggregate_prepare", "-", run.iteration)
+        return [], [], {C: "the representation stayed defective; held, uncharged, and asked again next iteration"}, None
+    return prepare
+
+
 class CopyWaitsForAggregate(unittest.TestCase):
 
-    def launch(self, w, f, gate, admit=True, broken=()):
+    def launch(self, w, f, gate, admit=True, broken=(), prepare=None):
         """The copy run's first launch; `broken`: records whose own files do not build."""
         laws = copy_laws(f, D)
         w.admission = gate
@@ -109,7 +121,7 @@ class CopyWaitsForAggregate(unittest.TestCase):
             return (1, "".join(f"error: {nodeid.rule_path(i)}:3:0: unknown identifier 'x'\n" for i in bad)) if bad else (0, "")
         with mock.patch.object(integrate, "gate_digest", lambda: "the gate changed since the source"), \
                 mock.patch.object(definitions_mod, "load_table", lambda *a, **k: TABLE), \
-                mock.patch.object(aggregate_phase, "prepare", admitting(w, admit)), \
+                mock.patch.object(aggregate_phase, "prepare", prepare or admitting(w, admit)), \
                 mock.patch.object(lean, "lake_build", lake_build):
             return launch_copy(f, laws)
 
@@ -178,6 +190,22 @@ class CopyWaitsForAggregate(unittest.TestCase):
             self.assertEqual(self.planned(w), [C, D])
             self.assertEqual(min(it for (kind, k, it) in w.calls if kind == "plan" and C in k.split(",")), 1)
             self.joined(C)
+
+    def test_a_held_aggregate_keeps_its_records_waiting_out_of_the_library(self):
+        w = world()
+        w.plans[C] = [claiming(w.plans[C][0])]
+        with Fixture(w, staged=True, **OPT) as f:
+            source(f)
+            gate = Gate({"L_22"})
+            w.broken = {"L_22"}                                         # its witnesses cannot hold on a reading without the aggregate
+            statuses = self.launch(w, f, gate, prepare=holding(w))
+            self.assertNotIn("baseline_broken", statuses)               # out of every integration while it waits
+            self.assertNotIn(("L_22", False), gate.asked)               # never gated on a reading without the aggregate
+            self.assertIn("L_22", index_sync.inactive())
+            self.assertNotIn("L_22", copy_state()["fenced"])
+            self.assertIn("L_22", copy_state()["accepted_nodes"])
+            self.assertNotIn(C, self.planned(w))                        # held, not planned again
+            self.kept(C)
 
     def test_a_record_composing_a_waiting_record_waits_with_it(self):
         w = world()
