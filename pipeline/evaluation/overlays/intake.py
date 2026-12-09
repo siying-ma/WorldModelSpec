@@ -43,8 +43,12 @@ The CARLA scene assumption aliases (operator, 2026-12-01). The generator states 
 under its own catalogue ids, and two of them mean, with the same polarity, what ids the rules read
 mean: `asm.way_within_business_or_residential_district` is `asm.business_or_residential_district`, and
 `asm.way_outside_business_district` is `asm.outside_business_district` (`ASSUMPTION_ALIASES`, data id
-to alias). In every scene whose `assumptions` list holds a data id and not its alias, the alias is
-added right after the data's entry with the same value; the data's entry is kept, an alias the scene
+to alias). A data id may have several aliases (operator, 2026-12-08): both
+`asm.way_within_business_or_residential_district` and `asm.business_or_residential_district` are also
+`asm.inside_business_or_residential_district`, the ways of the scene lying within a territory the
+jurisdiction classes as a business district or as a residential district. In every scene whose
+`assumptions` list holds a data id and not an alias of it, that alias is added after the data's entry
+with the same value, the aliases in their table order; the data's entry is kept, an alias the scene
 already states is left as it is, and no entry is added to a scene that does not state the data id.
 Declared intentions and declared facts are aliased the same way (operator, 2026-12-03): the
 generator's `int.left_turn` is `int.turn_left` (`INTENT_ALIASES`), added right after the data's value
@@ -188,7 +192,10 @@ NOT_GIVEN = (("sig.hand_signal", "user", "sig.hand_signal", "no_signal"),
 ENTITIES = {"user": "users", "device": "devices"}
 #: the generator's scene assumption ids and the ids of the same meaning the rules read (operator, 2026-12-01)
 ASSUMPTION_ALIASES = (("asm.way_within_business_or_residential_district", "asm.business_or_residential_district"),
-                      ("asm.way_outside_business_district", "asm.outside_business_district"))
+                      ("asm.way_outside_business_district", "asm.outside_business_district"),
+                      # operator, 2026-12-08
+                      ("asm.way_within_business_or_residential_district", "asm.inside_business_or_residential_district"),
+                      ("asm.business_or_residential_district", "asm.inside_business_or_residential_district"))
 #: the declared fact of an organized travel group (pipeline side only: the verifier's intake gets no metadata)
 TRAVEL_GROUP_FACT = "fact.same_travel_group"
 #: the generator's declared intention ids and the ids of the same meaning the rules read (operator, 2026-12-03)
@@ -361,19 +368,28 @@ def _token(kind):
     return check
 
 
-def alias_assumptions(scene: dict, aliases: dict[str, str], added: Counter) -> None:
-    """Add, right after each entry of the scene's `assumptions` whose id has an alias the list does not
-    state, the alias with the same value; `added` counts the scenes given each data id's alias."""
+def fold_aliases(pairs: tuple[tuple[str, str], ...]) -> dict[str, list[str]]:
+    """The (data id, alias) pairs as data id to its aliases, in table order."""
+    out: dict[str, list[str]] = {}
+    for data_id, alias in pairs:
+        out.setdefault(data_id, []).append(alias)
+    return out
+
+
+def alias_assumptions(scene: dict, aliases: dict[str, list[str]], added: Counter) -> None:
+    """Add, after each entry of the scene's `assumptions` whose id has aliases the list does not state,
+    those aliases in order with the same value; `added` counts the scenes given an alias of each data id."""
     asm = scene.get("assumptions")
     if not asm:
         return
     have, out = {e[0] for e in asm}, []
     for e in asm:
         out.append(e)
-        alias = aliases.get(e[0])
-        if alias and alias not in have:
+        new = [a for a in aliases.get(e[0], ()) if a not in have]
+        for alias in new:
             out.append([alias, e[1]])
             have.add(alias)
+        if new:
             added[e[0]] += 1
     scene["assumptions"] = out
 
@@ -641,7 +657,7 @@ def write_delivery(d: dict, out: Path, profile: Profile, onto: dict, meta: dict,
                 shutil.copyfile(delivery / f, tmp / f)
                 copied += 1
         work = []
-        aliases = {"assumptions": dict(profile.assumption_aliases), "intents": dict(profile.intent_aliases),
+        aliases = {"assumptions": fold_aliases(profile.assumption_aliases), "intents": dict(profile.intent_aliases),
                    "facts": dict(profile.fact_aliases)}
         lanes = frozenset(onto["kinds"].of_kind("lane"))
         for r in rows:
@@ -746,7 +762,7 @@ def build(profile: str | Profile, deliveries: list[str | Path], library: str | P
             "value_attributes": list(profile.value_attributes), "unlisted_absent": list(profile.unlisted_absent),
             "not_given": {a: {"field": f"{ENTITIES[e]}[].{p}", "value": list(v) if isinstance(v, tuple) else v}
                           for a, e, p, v in profile.not_given},
-            "assumption_aliases": dict(profile.assumption_aliases),
+            "assumption_aliases": fold_aliases(profile.assumption_aliases),
             "intent_aliases": dict(profile.intent_aliases), "fact_aliases": dict(profile.fact_aliases),
             "travel_group": ({"fact": TRAVEL_GROUP_FACT, **asdict(GROUP_RECORDS[profile.name])}
                              if profile.name in GROUP_RECORDS else None),

@@ -188,15 +188,42 @@ class Aliases(_Tmp):
                          [[["asm.public_highway", True], ["asm.way_outside_business_district", True],
                            ["asm.outside_business_district", True]],
                           [["asm.way_within_business_or_residential_district", False],
-                           ["asm.business_or_residential_district", False]],
+                           ["asm.business_or_residential_district", False],
+                           ["asm.inside_business_or_residential_district", False]],
                           given[2], given[3], None])
         self.assertEqual(next(iter(block["recordings"].values()))["aliased"],
                          {"asm.way_outside_business_district": 1, "asm.way_within_business_or_residential_district": 1})
         self.assertEqual(block["aliased_totals"], {"scenes": {"asm.way_outside_business_district": 1,
                                                               "asm.way_within_business_or_residential_district": 1},
                                                    "recordings": 1})
-        self.assertEqual(block["assumption_aliases"], dict(intake.ASSUMPTION_ALIASES))
+        self.assertEqual(block["assumption_aliases"], intake.fold_aliases(intake.ASSUMPTION_ALIASES))
         # taken in again, nothing is added
+        again = self.run_intake(out)[str(out) + "-carla"]
+        self.assertEqual(again["aliased_totals"], {"scenes": {}, "recordings": 0})
+
+    def test_a_district_assumption_also_gets_the_inside_district_alias(self):
+        doc = json.loads(trace())
+        given = [[["asm.way_within_business_or_residential_district", True], ["asm.public_highway", True]],
+                 [["asm.business_or_residential_district", False]],
+                 [["asm.business_or_residential_district", True], ["asm.inside_business_or_residential_district", False]],
+                 [["asm.way_within_business_or_residential_district", True],
+                  ["asm.business_or_residential_district", True]]]
+        doc["scenes"] = [dict(doc["scenes"][0], t=10 * i, assumptions=a) for i, a in enumerate(given)]
+        d = self.delivery("d", [rec("a", manifest())], json.dumps(doc).encode())
+        block = self.run_intake(d)[str(d) + "-carla"]
+        out = Path(str(d) + "-carla")
+        inside = "asm.inside_business_or_residential_district"
+        self.assertEqual([s.get("assumptions") for s in scenes(next(out.rglob("trace.json")))],
+                         [[given[0][0], ["asm.business_or_residential_district", True], [inside, True], given[0][1]],
+                          [given[1][0], [inside, False]],
+                          given[2],
+                          [given[3][0], [inside, True], given[3][1]]])
+        self.assertEqual(block["aliased_totals"], {"scenes": {"asm.way_within_business_or_residential_district": 2,
+                                                              "asm.business_or_residential_district": 1},
+                                                   "recordings": 1})
+        self.assertEqual(block["assumption_aliases"]["asm.way_within_business_or_residential_district"],
+                         ["asm.business_or_residential_district", inside])
+        self.assertEqual(block["assumption_aliases"]["asm.business_or_residential_district"], [inside])
         again = self.run_intake(out)[str(out) + "-carla"]
         self.assertEqual(again["aliased_totals"], {"scenes": {}, "recordings": 0})
 
