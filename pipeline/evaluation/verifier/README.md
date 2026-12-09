@@ -115,8 +115,11 @@ is treated so where a manifest does not list it. Value attributes (curvature, gr
 civil time, ...) and the abstract `st.travel_region` stay absent, so rules reading them stay `unknown`. A scene that states one of the
 generator's assumption ids the profile aliases (`asm.way_within_business_or_residential_district`,
 `asm.way_outside_business_district`) and not the id of the same meaning the rules read
-(`asm.business_or_residential_district`, `asm.outside_business_district`) gets that id beside it with
-the same value. The states CARLA never gives are declared `exact` where the manifest declares them
+(`asm.business_or_residential_district`, `asm.outside_business_district`, and for both district ids also
+`asm.inside_business_or_residential_district`) gets that id beside it with the same value. A lane that
+states a direction, `leads_to` `[]` and no `enters_intersection`, whose entrance end lies at the map's
+edge (within 2 m of its extent, more than 20 m from every intersection), is given `enters_intersection`
+`null` (operator, 2026-12-09). The states CARLA never gives are declared `exact` where the manifest declares them
 absent or does not list them (operator, 2026-12-01): every road user that states none is given
 `sig.hand_signal` `no_signal`, `false` for horn, siren, compression brake and `disabled`, and no open
 door or lit warning lamp; every device is given no sidewalks, parking spaces or crosswalks of its own.

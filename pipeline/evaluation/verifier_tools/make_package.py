@@ -130,7 +130,8 @@ def main() -> None:
     kinds = Kinds.from_library(lean)
     (data / "kinds.json").write_text(json.dumps(
         {"classes": list(kinds.classes), "structures": list(kinds.structures), "devices": list(kinds.devices),
-         "abstract_structures": sorted(kinds.abstract), "digest": kinds.digest}, indent=1) + "\n")
+         "abstract_structures": sorted(kinds.abstract), "lane_kinds": [s for s in kinds.structures if kinds.refines(s, "lane")],
+         "digest": kinds.digest}, indent=1) + "\n")
 
     # 3. Provenance.
     def git(*args):

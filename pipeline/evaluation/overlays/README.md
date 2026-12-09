@@ -224,7 +224,7 @@ another), its version (the suffix its manifests' `source` gets), the manifest `s
 accepts, its rule, the signals its drivers never give and its scene assumption aliases. A later parser (a
 real-world source) gets a profile of its own; CARLA is the only one now.
 
-**The CARLA profile** (`carla`, version `carla-intake-v7`; operator, 2026-11-24 and 2026-12-01). Post-processing follows
+**The CARLA profile** (`carla`, version `carla-intake-v8`; operator, 2026-11-24, 2026-12-01 and 2026-12-09). Post-processing follows
 each recording's own manifest, with no audit of the data and no evidence pooled across recordings or
 deliveries. Of the atoms a manifest declares `absent`:
 
@@ -267,8 +267,10 @@ read mean: `asm.way_within_business_or_residential_district` is `asm.business_or
 and `asm.way_outside_business_district` is `asm.outside_business_district`. Every scene whose
 `assumptions` list holds a generator id and not its alias gets the alias right after the generator's
 entry, with the same value; the generator's entry is kept, an alias already stated is left as it is,
-and a scene that does not state the generator id is not touched. The verifier's intake applies the
-same aliases, and its tests check that the two profiles agree.
+and a scene that does not state the generator id is not touched. A generator id may have several
+aliases (operator, 2026-12-08): both district ids are also `asm.inside_business_or_residential_district`,
+added after the generator's entry in table order. The verifier's intake applies the same aliases, and
+its tests check that the two profiles agree.
 
 **Intention and fact aliases** (operator, 2026-12-03; `INTENT_ALIASES`, `FACT_ALIASES`), kept with the
 assumption aliases. The generator's declared intention `int.left_turn` is `int.turn_left`: in every
@@ -279,6 +281,19 @@ the trace) whose subjects the scene states no record of the alias for, a record 
 same subjects and value is added, after the travel group is written; and every manifest whose `facts`
 lists the generator id lists the alias too. The generator's entries are kept, and the verifier's intake
 applies the same aliases.
+
+**Lanes leaving the map** (operator, 2026-12-09; `OFFMAP_EXITS`). The generator writes
+`enters_intersection` on the lanes that approach an intersection and leaves the key out elsewhere, and
+a scene holds the map cut off at its edge. A lane whose entrance end lies at the map edge enters none of
+the scene's intersections: in every scene, a structure of kind `lane` or a kind refining it whose `lane`
+states a `direction` and `leads_to` `[]` and no `enters_intersection`, and which has a boundary, is given
+`enters_intersection` `null` when its entrance end (the end it is travelled towards: the middle of the
+strip's joining edge further along the direction, or the centre of the farthest points of any other
+boundary) lies more than 20 m from every intersection polygon of the scene (or the scene has none) and
+within 2 m of the box around every structure's boundary and position. A key the scene states is never
+changed, a one-way roadway or other carrier is not touched, and the record lists the lanes given null per
+recording. Core reads null as entering none. The verifier's intake does the same (its package's
+`kinds.json` names the lane kinds).
 
 **Travel group** (operator, 2026-12-01; `GROUP_RECORDS`, pipeline side only). The declared fact
 `fact.same_travel_group` of two road users is that they are members of one organized group travelling
@@ -301,21 +316,22 @@ not derive it.
 (`OVERLAY.json` with split `training`), every recording an accepted `demo-train` member under
 `work/demo-train/`. Every manifest's `source` must be one of the CARLA generator's capability manifests
 as the overlay writes them (`traffic-spec-source-capabilities` or `traffic-spec-source-capabilities-v11`,
-then `+c42-class-split-v5-r9` or `+c42-per-user-v1-r9`), or one of them with `+carla-intake-v7` (its own
+then `+c42-class-split-v5-r9` or `+c42-per-user-v1-r9`), or one of them with `+carla-intake-v8` (its own
 output, left unchanged); any other source, a real-world one included, is refused before anything is
 written. Each delivery named is processed on its own.
 
 **What it writes.** `<delivery>-carla` (or `<delivery>-<suffix>`): every manifest (each recording's, the
-shared one, each set's) converted by its own rule, `source` + `+carla-intake-v7`; every trace with the
+shared one, each set's) converted by its own rule, `source` + `+carla-intake-v8`; every trace with the
 classes and kinds its own manifest converts out of the unobserved lists, the assumption aliases added
 the value for none given to every road user and device stating no state not given, and the travel
-group's facts added, nothing else changed (numbers keep their text; written
+group's facts added, the lanes leaving the map given `enters_intersection` `null`, nothing else changed (numbers keep their text; written
 compact); each `metadata.json` with its `trace_sha256` and `manifest_sha256` naming the written files;
 videos hard-linked, every other file copied; `OVERLAY.json` the input's with an `intake` block (the
 profile and its lists, the tool and its sha256, the ontology's digests, the input's `OVERLAY.json`
 sha256, per manifest group the converted (unlisted ones apart), excepted and unlisted atoms and the states declared not given,
 per recording its digests before and after, the entries removed from each list, the scenes given each
-alias, the entity entries given and already stating each state not given, the travel group (its lane,
+alias, the lanes given `enters_intersection` `null`, the entity entries given and already stating each
+state not given, the travel group (its lane,
 tracks by role, the road users given false, entries written and already stated, or why none), and the
 totals).
 

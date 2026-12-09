@@ -128,7 +128,8 @@ class Rule(unittest.TestCase):
                          [[["asm.public_highway", True], ["asm.way_outside_business_district", True],
                            ["asm.outside_business_district", True]],
                           [["asm.way_within_business_or_residential_district", False],
-                           ["asm.business_or_residential_district", False]],
+                           ["asm.business_or_residential_district", False],
+                           ["asm.inside_business_or_residential_district", False]],
                           given[2], given[3], None])
         self.assertEqual(rec["aliased"], {"asm.way_outside_business_district": 1,
                                           "asm.way_within_business_or_residential_district": 1})
@@ -203,6 +204,36 @@ class Rule(unittest.TestCase):
             prepare(self.tmp, manifest(), [{"t": 0}], profile="nuplan")
 
 
+def strip(x0, x1, y0, y1) -> list:
+    return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
+
+
+def lane(i, b, d, kind="lane", **ln) -> dict:
+    return {"id": i, "kind": kind, "boundary": b, "lane": {"direction": d, "leads_to": [], **ln}}
+
+
+def exit_scenes() -> list:
+    """A 100 m by 20 m map with one intersection 40-60 m along it, and lanes the rule marks and leaves."""
+    edge = {"id": 1, "kind": "roadway", "boundary": [[0, -10], [100, -10], [100, 10], [0, 10]]}
+    junction = {"id": 2, "kind": "intersection", "boundary": [[40, -10], [60, -10], [60, 10], [40, 10]]}
+    near = lane(16, strip(0, 33, 8.5, 10), [1, 0])
+    lanes = [lane(10, strip(60, 100, 0, 3.5), [1, 0]), lane(11, strip(0, 40, -3.5, 0), [-1, 0]),
+             lane(12, strip(60, 85, 3.5, 7), [1, 0]), lane(13, strip(60, 100, 0, 3.5), [1, 0], kind="one_way_roadway"),
+             lane(14, strip(60, 100, -3.5, 0), [1, 0], enters_intersection=2), near]
+    return [{"t": 0, "structures": [edge, junction] + lanes}, {"t": 50, "structures": [edge] + lanes[:1]}]
+
+
+class OffmapExits(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="intake_test_"))
+
+    def test_an_exit_lane_at_the_map_edge_enters_none_and_nothing_else_changes(self):
+        scenes, _, rec = prepare(self.tmp, manifest(), exit_scenes())
+        got = [{x["id"]: x["lane"].get("enters_intersection", "-") for x in s["structures"] if "lane" in x} for s in scenes]
+        self.assertEqual(got, [{10: None, 11: None, 12: "-", 13: "-", 14: 2, 16: "-"}, {10: None}])
+        self.assertEqual(rec["offmap_exits"], {"lanes": [10, 11], "scenes": 2, "entries": 3})
+
+
 class SameProfile(unittest.TestCase):
     def test_the_delivery_intake_states_the_same_profiles(self):
         src = TOOLS.parent / "overlays" / "intake.py"
@@ -218,6 +249,12 @@ class SameProfile(unittest.TestCase):
         self.assertEqual(sorted(mod.PROFILES), sorted(intake.PROFILES))
         for name, p in mod.PROFILES.items():      # the same rule; the delivery intake also admits its sources
             self.assertEqual({k: v for k, v in vars(p).items() if k != "sources"}, vars(intake.PROFILES[name]), name)
+        lanes = frozenset(json.loads((DATA / "kinds.json").read_text())["lane_kinds"])
+        ours, theirs = exit_scenes(), exit_scenes()      # the lanes leaving the map: the same marks, the same scenes
+        for a, b in zip(ours, theirs):
+            self.assertEqual(intake.mark_offmap_exits(a, *intake.OFFMAP_EXITS, lanes=lanes),
+                             mod.mark_offmap_exits(b, *mod.OFFMAP_EXITS, lanes=lanes))
+        self.assertEqual(ours, theirs)
 
 
 class DeliveryDifferential(unittest.TestCase):
