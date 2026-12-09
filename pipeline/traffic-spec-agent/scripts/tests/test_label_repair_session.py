@@ -124,6 +124,15 @@ class Shapes(unittest.TestCase):
         stranger = self.read({"record.jsonl": json.dumps(node_rec("TEST_OTHER_1"))})
         self.assertIn("withdraw with kind `plan`", stranger.errors[0])
 
+    def test_a_record_without_its_id_is_told_the_id_is_required(self):
+        """A record line with neither `node_id` nor `concept_id` is refused with a defect that states the id as a
+        requirement and asks for the line again with it, never one a session can read as forbidding the id."""
+        rec = {k: v for k, v in node_rec(N[5]).items() if k not in ("segmentation", "node_id")}
+        out = self.read({"record.jsonl": json.dumps(rec)})
+        self.assertEqual(out.errors, ["line 1: every record must carry its own id, `node_id` for a node record and `concept_id` for a "
+                                      "concept record; this line carries neither: write it again with the id of the record it revises"])
+        self.assertEqual(out.records, [])
+
 
 class Repair(Base):
 

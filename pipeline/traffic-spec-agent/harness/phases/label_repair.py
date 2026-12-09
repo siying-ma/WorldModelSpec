@@ -296,7 +296,8 @@ def read_output(d: Path, nodes: dict[str, dict], onto=None, concept_ids: set[str
             out.records.append(Node({**{k: planned[k] for k in ("law_refs", "segmentation") if k in planned},
                                      **{k: v for k, v in r.items() if k not in ("law_refs", "segmentation")}}))
         else:
-            out.errors.append(f"line {i}: a record carries its `node_id` or its `concept_id`")
+            out.errors.append(f"line {i}: every record must carry its own id, `node_id` for a node record and `concept_id` for a "
+                              "concept record; this line carries neither: write it again with the id of the record it revises")
     if (d / "lean.diff").exists():
         out.diff = (d / "lean.diff").read_text(encoding="utf-8")
     if (d / "change_request.json").exists():
@@ -986,15 +987,28 @@ def coder_failures(run, reports: dict[str, dict]) -> list[dict]:
         if x.get("verdict") in (None, "OK"):
             continue
         task = Path(x["task"]) if x.get("task") else None
-        try:
-            where = str(task.relative_to(run.dir)) if task is not None else None
-        except ValueError:
-            where = paths.stored(task)
         final = task / FINAL if task is not None else None
         out.append({"check": "coder", "subject": ident, "status": x["verdict"], "details": [str(d)[:400] for d in (x.get("details") or [])[:3]],
-                    "diagnosis": diagnosis(task) if task is not None else "(no task directory recorded)", "task": where,
+                    "diagnosis": diagnosis(task) if task is not None else "(no task directory recorded)", "task": _task_where(run, task),
                     "final": sorted(f.relative_to(final).as_posix() for f in final.rglob("*") if f.is_file()) if final is not None and final.is_dir() else []})
     return out
+
+
+def coder_runs(run, reports: dict[str, dict]) -> list[dict]:
+    """Every coding session of a candidate (`code_in_candidate`'s reports), whatever its own gate's verdict:
+    its record, its verdict and where its task directory is kept (relative to the run)."""
+    return [{"subject": ident, "status": x.get("verdict") or "none", "task": _task_where(run, Path(x["task"]) if x.get("task") else None)}
+            for ident, x in sorted(reports.items())]
+
+
+def _task_where(run, task: Path | None) -> str | None:
+    """Where a coding session's task directory is kept: relative to the run, else as stored."""
+    if task is None:
+        return None
+    try:
+        return str(task.relative_to(run.dir))
+    except ValueError:
+        return paths.stored(task)
 
 
 def _previous_coders(st: dict) -> list[dict]:
@@ -1011,13 +1025,27 @@ def coder_reads(run, st: dict) -> list[Path]:
 def coder_notes(run, st: dict) -> str:
     """The `task_result` part of a law-level repair's prompt: for each coder of the law's previous
     repair whose own gate refused what it wrote, its verdict and details, the files it left (readable
-    by path) and its whole result note; else that no coding session ran for this repair."""
+    by path) and its whole result note, and the coders of that repair whose own gate passed; else
+    whether that repair ran a coding session (its `coders`; a repair recorded without them is said
+    only to have had no coder refused), or that the law has no earlier repair that published nothing."""
+    last = st.get("last_repair") or {}
     rows = _previous_coders(st)
+    passed = [c for c in last.get("coders") or [] if isinstance(c, dict) and c.get("status") == "OK"]
+    said = ", ".join(f"`{c.get('subject')}` ({c.get('status')})" for c in passed)
     if not rows:
-        return "(no coding session ran for this repair)"
+        if passed:
+            return (f"The coding sessions of the previous repair's candidate (`{last.get('candidate')}`) ran, and each one's own gate "
+                    f"passed what it wrote: {said}. How that candidate ended is under The law's state.")
+        if "coders" in last:
+            return f"(the law's previous repair, candidate `{last.get('candidate')}`, ran no coding session)"
+        if last:
+            return f"(no coding session of the law's previous repair, candidate `{last.get('candidate')}`, had its own gate refuse what it wrote)"
+        return "(the law has no earlier repair that published nothing, so no coder's note)"
     out = ["The coding sessions of the previous repair's candidate whose own gate refused what they wrote. When each stopped, "
            "its record's files were put back as they were before it started, so that candidate's gate judged the revised "
            "record against that earlier Lean; what each coder found is this:"]
+    if passed:
+        out.append(f"The other coding sessions of that candidate passed their own gate: {said}.")
     for r in rows:
         task = run.dir / r["task"]
         out += ["", f"### `{r['subject']}`: {r['status']}", ""] + [f"- {d}" for d in r.get("details", [])]
@@ -1981,7 +2009,7 @@ def _settle(run, ledger, txn, law, out: Output, gaps: list, record: dict, result
         # a production tree moved under a candidate that did not commit (the commit's own refusal among them): a scope
         # outcome, never the repair's (with repairs at once, a production change no repair accounts for halts them all)
         result, scoped, where = "scope", [law.id], None
-        st.pop("last_outcome", None); st.pop("last_failed", None)
+        st.pop("last_outcome", None); st.pop("last_failed", None); st.pop("last_coders", None)
     if result == "scope":                                # after the rollback, in the production run
         gaps.clear(); out.requests = []                  # nothing a candidate that went out of scope asked for is filed
         result = scope_failure(run, ledger, law.id, txn, scoped, to_user)
@@ -2011,12 +2039,13 @@ def _settle(run, ledger, txn, law, out: Output, gaps: list, record: dict, result
                                                       f"{out.dispute.why[:200]}"])
         to_user.append(f"`{law.id}`: its repair disputes review finding {out.dispute.finding} ({out.dispute.kind}); held for you")
     if result == "superseded":                           # another commit made the kept candidate's change set stale: nothing of it stands
-        st.pop("last_outcome", None); st.pop("last_failed", None)
+        st.pop("last_outcome", None); st.pop("last_failed", None); st.pop("last_coders", None)
     if result not in ("unavailable", "pending", "waiting", "committed", "scope", "stale"):   # decided: its session is spent, the next one is new (a commit counted it)
         session_ended(run, st, result, counted=result in COUNTED, candidate=txn.id)
     if result in COUNTED:
         st.update(last_repair={"iteration": run.iteration, "candidate": txn.id,
                                                     "outcome": st.pop("last_outcome", result), "failed": st.pop("last_failed", []),
+                                                    "coders": st.pop("last_coders", []),
                                                     **({"coverage": coverage} if coverage else {})})
     return "dependency_report" if result == "pending" else result
 
@@ -2026,6 +2055,8 @@ def _repair(run, ledger, txn, law, defs, onto, repairs, plans, out: Output, gaps
     """The repair's work in its candidate, up to its verdict: `kept` for a candidate every check passed
     and the keep rule keeps (published by `_publish`), else how the repair ended."""
     st = run.label_states[law.id]
+    with RUN_STATE:
+        st.pop("last_coders", None)
     d, read = run_session(run, txn, law, defs, onto, repairs, to_user, line=line, row=row, save=save)
     out.__dict__.update(read.__dict__)
     out.records = [r if isinstance(r, ConceptRecord) else Node(catalogued(txn, r.raw)) for r in out.records]
@@ -2095,6 +2126,8 @@ def _repair(run, ledger, txn, law, defs, onto, repairs, plans, out: Output, gaps
         coded.update(_code(txn, [(txn.changed[i], i) for i in failed], law.id, to_user, save=save) or {})
         notes.append(f"coded in the candidate after the gate refused the repair's Lean: {failed}")
         results = txn.verify()
+    with RUN_STATE:                                  # how the repair ends, its coders are said to the next one (`coder_notes`)
+        st["last_coders"] = coder_runs(run, coded)
     if any(r.status == "unavailable" for r in results):
         raise Unavailable("; ".join(f"{r.check} {r.subject}: {(r.details or [''])[0]}" for r in results if r.status == "unavailable")[:400])
     return _judge(run, txn, law.id, results, keeps, notes, to_user, coders=coder_failures(run, coded)) or "kept"
