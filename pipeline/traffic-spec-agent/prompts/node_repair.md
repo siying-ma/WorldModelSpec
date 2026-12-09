@@ -523,8 +523,9 @@ During a law-level label repair, write instead:
 - `record.jsonl`: one line per record you revise, each whole and carrying its own id: a node record
   in the schema below with its `node_id` (the harness keeps its `law_refs` and `segmentation`), or a
   concept record in the concept schema below; a withdrawal is a line of a shape above with the node's
-  `node_id` beside `withdraw`. A record you leave as it is is not written; with nothing to revise,
-  the file is left out.
+  `node_id` beside `withdraw`. During a law-level repair the harness attaches only `law_refs` and
+  `segmentation`; a line without its `node_id` or `concept_id` is refused. A record you leave as it is
+  is not written; with nothing to revise, the file is left out.
 - `lean.diff`, where Label feedback lets you write Lean: one unified diff over the files shown,
   against their text as shown.
 - `change_request.json`, when a cause lies where you may not change it: a list of
