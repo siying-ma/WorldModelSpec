@@ -868,17 +868,23 @@ credential, an exemption or a finding: one call anchored on the decomposition of
 when that call reports a regression, a second call of the same request under its own operation, budget
 reservation and stored answer (none when the first reports no regression). The re-check judges
 only the law's listed findings (resolved when its first call no longer flags their item; kept on the
-list otherwise) and the rule parts the candidate changed (`s_render.changed_parts`: the indexed
-paths whose rendered subtree differs from the law's committed rendering or that are new, every path of
-a rule whose head changed or that reads a concept whose body changed, and the paths that name a
-parameter or declaration whose shown value changed or refer to a changed rule): a finding or hole
-there that the law did not hold, on an item of the review's decomposition that the review did not
-already rate a deviation or a hole, and that the second call also holds at the same place (the agreement
-rule of a review's two samples), is a regression and rolls the candidate back. The items are read by
-their ids, which the anchored re-check keeps (an obligation's or condition's id, an added condition's
-id): a finding or hole on an item the review rated a deviation or a hole, whether as a finding, a hole
-or a note (one sample's only included), is pre-existing, a note wherever it lies
-(`s_checks.rated_items`); one on an item new in the re-check is judged by its place alone. One only the
+list otherwise; once resolved, kept in the row as `resolved_findings`) and the rule parts the candidate
+changed (`behaviour_review.changed_parts`: the indexed paths whose rendered subtree differs from the law's
+committed rendering or that are new, every path of a new rule or of a rule that reads a concept whose
+body changed, and the paths that name a parameter or declaration whose shown value changed or refer to
+a changed rule; a change of a rule's head alone, such as a standard's list of parameters, changes no
+path): a finding or hole there that the law did not hold and that the review did not already rate a
+deviation or a hole, and that the second call also holds at the same place (the agreement rule of a
+review's two samples; a new added condition only at the same path), is a regression and rolls the
+candidate back. A finding or hole the review already rated is pre-existing, a note wherever it lies
+(`behaviour_review.pre_existing`): one on an item the review rated a deviation or a hole, whether as a
+finding, a hole or a note (one sample's only and a re-check's included), read by the ids the anchored
+re-check keeps (an obligation's or condition's id, an added condition's id: `s_checks.rated_items`);
+one on the same words of the law (span) with the same distinction as such an entry or a listed finding
+the re-check resolves, whatever id it carries (`s_checks.rated_places`); and one on a condition that an
+added condition the re-check still lists is rated as (`s_checks.rated_as_items`). A finding flagged
+again on the item of a finding an earlier re-check resolved is never pre-existing: what a repair
+removed has come back. One only the
 first call holds, a hole there that the run's coverage policy lets an `s_conditional` credential carry (under
 `bounded`, a located and explained cannot_rate or ungrounded hole: `s_checks.bounded_hole`), and
 anything else it reports, is a note, and the repair list never grows from a re-check. An
@@ -910,8 +916,8 @@ only the estimate of the work left falls back without it. `summary.json` names t
   `review_findings` and `review_repair_goal` sections), counted against `REVIEW_REPAIR_ATTEMPTS`; a
   candidate whose checks all pass is kept when its re-check resolves at least one listed finding,
   every remaining listed finding is still assessed (neither pending nor uncovered), it finds no
-  regression (a new finding or hole on a rule part the candidate changed, on an item the review did
-  not already rate a deviation or a hole, held by both re-check calls, a hole the conditional credential
+  regression (a new finding or hole on a rule part the candidate changed that the review did not
+  already rate a deviation or a hole, held by both re-check calls, a hole the conditional credential
   may carry excepted), and no law it reaches loses an established review or label result. Keeping such partial progress does not accept the law: the kept review still stands
   on its remaining findings and is the one the next attempt is measured against. Only once its
   review allows it (the complete review goal met) is the law accepted as

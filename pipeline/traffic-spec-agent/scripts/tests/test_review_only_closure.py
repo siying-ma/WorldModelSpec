@@ -209,7 +209,8 @@ class ReviewOnlyClosure(Base):
                 routed_by_labels(run, ledger, training, law, to_user)
 
         for law, k in ((L[2], 2), (L[5], 5)):
-            regress = s_answer(law, s_finding(law, "f9", condition="C2"))        # f1 resolved, a new finding beside it
+            # f1 resolved, a new finding beside it: on f1's words, in another distinction (f1 rated again would be no regression)
+            regress = s_answer(law, {**s_finding(law, "f9", condition="C2"), "distinction_changed": "place"})
             for second, want in ((s_answer(law), ["rolled_back", "committed"]), (regress, ["rolled_back", "rolled_back"])):
                 with self.subTest(law=law, second="clear" if second is not regress else "regress"), \
                         closing({law: s_answer(law, s_finding(law, "f1"))}) as (run, ledger, training, by_id, fake, seen, persist):

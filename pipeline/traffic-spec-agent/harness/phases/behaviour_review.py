@@ -83,15 +83,18 @@ reviewer offers it (`anchoring`), the re-check is anchored on the law's committe
 input changed is decided on the request without those items (`plain_input_key`), which an anchored row
 records beside its own key (`plain_input_key`, read by `input_key_of`). The first sample of a review in
 the review stage is never anchored. The re-check judges only the row's findings (the law's repair list) and the rule
-parts the candidate changed (`recheck`, `changed_since`): a finding or a hole it reports on a changed part
-that the law did not hold is a regression (`non_regression`), unless it stands on an item the law's row
-already rated a deviation or a hole, as a finding, a hole or a note of any sample (by the item's ids in the
-anchored re-check, `s_checks.rated_items`: pre-existing), or it is a hole the run's coverage policy lets an
-`s_conditional` credential carry (under `bounded`, `s_checks.bounded_hole`); anything else it reports is a
-note. A regression
+parts the candidate changed (`recheck`, `changed_since`: the paths whose rendered subtree differs, a head
+alone changing none, `changed_parts`): a finding or a hole it reports on a changed part that the law did not
+hold is a regression (`non_regression`), unless the law's row already rated it a deviation or a hole
+(`pre_existing`: on an item the row rated, as a finding, a hole or a note of any sample, by the item's ids in
+the anchored re-check; at the same span of the law's words with the same distinction as such an entry or a
+listed finding the re-check resolves, whatever its id; or on a condition a still-listed added condition is
+rated as; never in the item of a finding an earlier re-check resolved), or it is a hole the run's coverage
+policy lets an `s_conditional` credential carry (under `bounded`, `s_checks.bounded_hole`); anything else it
+reports is a note. A regression
 must be confirmed as a review's finding is: the second sample, asked on the same request anchored on the same
-row, must hold a finding or a hole at its place (`s_checks.combine_samples`, `confirm_regressions`); one the
-first sample alone holds is a note. The listed findings are resolved by the first sample alone, and no second
+row, must hold a finding or a hole at its place, a new added condition at the same path
+(`s_checks.combine_samples`, `confirm_regressions`); one the first sample alone holds is a note. The listed findings are resolved by the first sample alone, and no second
 sample is asked when the first reports no regression. The second sample's operation is the slot beside the
 first's (`second_op`), its answer stored and adopted like any call's, and the row's re-check records both
 samples (`recheck.samples`) and the regressions of the first sample only (`single_sample_regressions`); a
@@ -100,7 +103,8 @@ fails validation is no re-check and judges nothing of the candidate (`invalid_re
 recorded failed, the failure counted in the law's infrastructure count, and the same request asked again
 from a new slot within that limit. The
 candidate's row of the law (`after_recheck`) keeps the listed findings the re-check did not resolve and
-the law's holes, and appends the re-check's notes: the repair list never grows from a re-check. An
+the law's holes, keeps those it resolved as `resolved_findings`, and appends the re-check's notes: the
+repair list never grows from a re-check. An
 exemption stays. A failed, unknown or unsent review keeps the candidate from committing. A law
 with no prior result is not reviewed there: it becomes stale with the commit and returns to the review
 stage's work.
@@ -943,8 +947,9 @@ def _keep_request(d: Path, rendered) -> None:
 EVIDENCE_FIELDS = ("call_dir", "response_path", "rendered_rules", "s_context")
 #: The other fields a carried row keeps of the row it carries: the samples of its review (`samples`), the
 #: first answer's count of substantive assessments (`assessed`), and the rules block and context the law's
-#: rules were last rendered with (`current_rules`, `current_context`: a re-check's, else the review's own).
-CARRIED_FIELDS = ("samples", "assessed", "current_rules", "current_context")
+#: rules were last rendered with (`current_rules`, `current_context`: a re-check's, else the review's own), and
+#: the findings re-checks resolved (`resolved_findings`).
+CARRIED_FIELDS = ("samples", "assessed", "current_rules", "current_context", "resolved_findings")
 
 
 def call_files(run, op: str) -> dict:
@@ -1986,8 +1991,8 @@ def repair_goal(was: dict, row: dict) -> tuple[bool, str]:
 #: Why a finding or a hole a re-check reports is a note: it is no listed finding, and it lies on no rule part the
 #: candidate changed.
 RECHECK_NOTE = "recheck_unchanged_part"
-#: Why a finding or a hole a re-check reports is a note: it stands on an item the law's review, on which the
-#: re-check is anchored, already rated a deviation or a hole (`s_checks.rated_items`).
+#: Why a finding or a hole a re-check reports is a note: the law's review, on which the re-check is anchored,
+#: already rated it a deviation or a hole (`pre_existing`).
 RECHECK_RATED = "recheck_rated_before"
 
 
@@ -2006,13 +2011,27 @@ def on_changed(entry: dict, changed: dict) -> bool:
     return any(l["path"] in set(changed.get(l["rule"]) or ()) for l in locs)
 
 
+def changed_parts(old_rules: str, new_rules: str, old_ctx: dict | None = None, new_ctx: dict | None = None) -> dict:
+    """{rule id: sorted paths} of the rule parts a re-check counts changed between the rules block `old_rules`
+    and `new_rules` of a law (each with its context): `s_render.changed_parts` with every rule's head (its role
+    line, header fields, binder names, narrowings, standards and the rule sets it reads) taken as the new
+    block's. A path is changed only when its rendered subtree differs or is new, or for `s_render.changed_parts`'
+    other reasons (a concept read whose body changed, a shown parameter value or declaration its subtree names,
+    a reference to a changed rule); a rule new in the block has every path changed. An edit of a head alone (a
+    standard's list of parameters, say) changes no path."""
+    from . import s_render
+    old, new = s_render.rule_parts(old_rules), s_render.rule_parts(new_rules)
+    lines = []
+    for r, part in old.items():
+        lines += [f"#### Rule {r}", *(new.get(r) or part)["head"], *(f"{p}  {t}" for p, t in part["tree"])]
+    return s_render.changed_parts("\n".join(lines), new_rules, old_ctx, new_ctx)
+
+
 def changed_since(run, row: dict, rendered) -> dict:
     """The rule parts of the law's rendering `rendered` (on the candidate) that changed since the rendering
     its committed row records (`current_rules` and `current_context`, else the row's own `rendered_rules` and
-    `s_context`; files relative to the run): `s_render.changed_parts`. When the earlier rules block is not
-    kept, every part is counted changed ({"*": ["*"]})."""
-    from . import s_render
-
+    `s_context`; files relative to the run): `changed_parts`. When the earlier rules block is not kept, every
+    part is counted changed ({"*": ["*"]})."""
     def kept(*names):
         rel = next((row.get(n) for n in names if row.get(n)), None)
         f = Path(run.dir) / str(rel) if rel else None
@@ -2020,8 +2039,8 @@ def changed_since(run, row: dict, rendered) -> dict:
     rules, ctx = kept("current_rules", "rendered_rules"), kept("current_context", "s_context")
     if rules is None:
         return {"*": ["*"]}
-    return s_render.changed_parts(rules, getattr(rendered, "rules", "") or "", json.loads(ctx) if ctx else None,
-                                  getattr(rendered, "context", None))
+    return changed_parts(rules, getattr(rendered, "rules", "") or "", json.loads(ctx) if ctx else None,
+                         getattr(rendered, "context", None))
 
 
 def recheck(listed: dict, fresh: dict, answer, ctx, changed: dict, policy: str) -> tuple[dict, list]:
@@ -2032,11 +2051,8 @@ def recheck(listed: dict, fresh: dict, answer, ctx, changed: dict, policy: str) 
     condition's id), `reviewed` (not fixed) when it still does, `uncovered` when its item is withdrawn,
     dropped, unrated or cannot_rate, `pending` when a correspondence by span cannot choose (a re-check not
     anchored). A finding of the re-check that is no listed finding, and a hole the row does not hold
-    (`s_checks.same_hole`), is a regression when it lies on a changed part (`on_changed`) and on an item the
-    row did not already rate a deviation or a hole, read by the item's ids in a re-check anchored on the row
-    (`s_checks.rated_items`: the items of the row's findings, holes, notes and other unapproved differences,
-    whatever sample gave them). An entry on such an item is pre-existing, a note (`RECHECK_RATED`), wherever
-    it lies; one on an item new in the re-check, or of a re-check not anchored, is judged by its place alone. A conditional
+    (`s_checks.same_hole`), is a regression when it lies on a changed part (`on_changed`) and is not
+    pre-existing (`pre_existing`); a pre-existing entry is a note (`RECHECK_RATED`) wherever it lies. A conditional
     difference's and an inconsistent open premise's holes are excepted, and so, under the coverage `policy`
     `bounded`, is a hole an `s_conditional` credential may carry (`s_checks.bounded_hole`: a located and
     explained cannot_rate or ungrounded hole). Everything else the re-check reports (its other findings and
@@ -2044,12 +2060,9 @@ def recheck(listed: dict, fresh: dict, answer, ctx, changed: dict, policy: str) 
     from . import s_checks
     ch = s_checks.finding_changes(listed, fresh, answer, ctx)
     by_item = s_checks.anchored_on(listed, ctx)
-    rated = s_checks.rated_items(listed, ctx)
+    before = pre_existing(listed, fresh, ch.reviewed, ctx)
     new, held, op = set(ch.new), set(ch.held), fresh.get("operation")
     regressions, notes = [], []
-
-    def before(x):
-        return s_checks.item_of(x) in rated
 
     def note(x, entry):
         return {**x, "why": RECHECK_RATED if before(x) else RECHECK_NOTE, "entry": entry, "recheck": op}
@@ -2077,6 +2090,32 @@ def recheck(listed: dict, fresh: dict, answer, ctx, changed: dict, policy: str) 
     return rc, notes
 
 
+def pre_existing(listed: dict, fresh: dict, reviewed, ctx):
+    """Whether an entry (a finding or a hole) of the re-check `fresh`, judged on `ctx`, is one the law's row
+    `listed` already rated a deviation or a hole; `reviewed` are the keys of the listed findings the re-check
+    flags again. Only a re-check anchored on the row (`s_checks.anchored_on`) has one; an entry is so when:
+    - its item, by the ids the anchored re-check keeps, is an item of the row's findings, holes, notes of any
+      sample (a re-check's included) or other unapproved differences that the context shows again
+      (`s_checks.rated_items`);
+    - its span in the law's words and the distinction it says changed (for a hole, its kind) are those of
+      such an entry of the row, a listed finding the re-check resolves included, whatever item id either
+      carries (`s_checks.rated_places`): an old difference rated again under a new id;
+    - its item is a condition that an added condition the re-check still lists (flagged again under its id)
+      is rated as in the re-check (`s_checks.rated_as_items`).
+    None of these holds for an entry in the item and item kind of a finding an earlier re-check resolved
+    (`s_checks.resolved_items`): flagged again, it is what the repair removed come back."""
+    from . import s_checks
+    ids = s_checks.rated_items(listed, ctx) | s_checks.rated_as_items(listed, fresh, reviewed, ctx)
+    places, gone = s_checks.rated_places(listed, ctx), s_checks.resolved_items(listed, ctx)
+
+    def before(x):
+        i = s_checks.item_of(x)
+        if i is not None and (i, x.get("item")) in gone:
+            return False
+        return (i is not None and i in ids) or s_checks.rating_place(x) in places
+    return before
+
+
 def _assessed(row: dict) -> int:
     """A row's count of substantive assessments (`assessed`); for a row that does not record it, one when it
     stands on findings or is `s_conditional` (both rest on an assessment), else none."""
@@ -2089,8 +2128,10 @@ def _assessed(row: dict) -> int:
 def after_recheck(run, listed: dict, fresh: dict, answer, rendered, policy: str) -> dict:
     """The candidate's row of a law re-checked after a change (`fresh`, its re-check, judged from `answer` on
     `rendered`) against its committed row `listed`: the listed findings the re-check did not resolve, in their
-    listed form (the repair list never grows from a re-check), the row's own holes, its disposition (`s_finding`
-    while a listed finding is left; the row's own when it listed none; once every listed finding is resolved,
+    listed form (the repair list never grows from a re-check), and those it resolved added to the row's
+    `resolved_findings` (each naming the re-check, `resolved_by`: no longer listed, kept so a later re-check
+    reads a finding flagged again on its item as come back, `pre_existing`), the row's own holes, its
+    disposition (`s_finding` while a listed finding is left; the row's own when it listed none; once every listed finding is resolved,
     `s_checks.disposition` of its holes with the review's count of assessments), its notes with the
     re-check's appended (`recheck`), and its judgment (`recheck`). It keeps the review's operation, answer,
     samples, lists and kept evidence, so a later re-check is anchored on the same decomposition and a repair
@@ -2101,6 +2142,8 @@ def after_recheck(run, listed: dict, fresh: dict, answer, rendered, policy: str)
     rc, notes = recheck(listed, fresh, answer, rendered.context, changed_since(run, listed, rendered), policy)
     resolved = set(rc["resolved"])
     findings = [f for f in listed.get("findings") or [] if str(f.get("key")) not in resolved]
+    history = list(listed.get("resolved_findings") or []) + [{**f, "resolved_by": fresh.get("operation")}
+                                                             for f in listed.get("findings") or [] if str(f.get("key")) in resolved]
     holes = list(listed.get("holes") or [])
     left = {str(f.get("key")) for f in findings}
     clusters = [g for g in ([k for k in c if k in left] for c in listed.get("clusters") or [] if isinstance(c, list)) if len(g) > 1]
@@ -2112,6 +2155,7 @@ def after_recheck(run, listed: dict, fresh: dict, answer, rendered, policy: str)
         disp = s_checks.disposition([], {"findings": [], "holes": holes, "assessed": _assessed(listed)}, policy)
     return {**fresh, **keep, "findings": in_cluster_order(findings, clusters), "holes": holes, "clusters": clusters,
             "notes": list(listed.get("notes") or []) + notes, "candidate_findings": [], "assessed": _assessed(listed),
+            "resolved_findings": history,
             "disposition": disp, "current_rules": fresh.get("rendered_rules"), "current_context": fresh.get("s_context"), "recheck": rc,
             "why": (f"re-check: {len(resolved)} of {len(listed.get('findings') or [])} listed finding(s) resolved, "
                     f"{len(rc['regressions'])} regression(s) on changed rule parts, {len(notes)} note(s)")}
@@ -2126,8 +2170,8 @@ def confirm_regressions(row: dict, first: dict, second: dict, second_answer, ctx
     `ctx`'s earlier items, so they share the ids of its items: the regressions are read as the findings and holes
     of an answer with those ids, and an added condition is matched by its id only when that id is one of the
     earlier added conditions' (an id an answer gives a condition of its own names nothing in the other sample);
-    otherwise by its node, distinction and effect. A finding on an item neither sample was shown agrees with
-    nothing, and a re-check not anchored (no earlier items) confirms no finding. Each regression the second
+    otherwise by its node, distinction, effect and the path its location names. A finding on an item neither
+    sample was shown agrees with nothing, and a re-check not anchored (no earlier items) confirms no finding. Each regression the second
     sample does not hold is a note of the first sample only (`s_checks.single_note`). Resolution of the listed
     findings is the first sample's and is not read again. The row's re-check (`recheck`) keeps the confirmed
     regressions (`regressions`), the others (`single_sample_regressions`) and both samples (`samples`); the
@@ -2141,7 +2185,7 @@ def confirm_regressions(row: dict, first: dict, second: dict, second_answer, ctx
     anchor = ((ctx or {}).get("earlier") or {}).get("answer_sha") if isinstance(ctx, dict) else None
     one = {"answer_sha": anchor, "assessed": 0, "findings": [v for x, v in views if x.get("entry") == "finding"],
            "holes": [v for x, v in views if x.get("entry") == "hole"]}
-    comb = s_checks.combine_samples(one, second, second_answer, ctx, row.get("policy") or DEFAULT_COVERAGE)
+    comb = s_checks.combine_samples(one, second, second_answer, ctx, row.get("policy") or DEFAULT_COVERAGE, extra_place=True)
     held = comb["findings"] + comb["holes"]
     confirmed = [x for x, v in views if any(v is k for k in held)]
     alone = [x for x, v in views if not any(v is k for k in held)]
