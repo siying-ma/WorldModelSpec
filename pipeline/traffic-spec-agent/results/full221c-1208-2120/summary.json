@@ -1,11 +1,12 @@
 {
  "run": "full221c-1208-2120",
- "iteration": 4,
+ "iteration": 5,
  "status": "incomplete",
- "stop_reason": "the iteration bound (4) was reached",
+ "stop_reason": "the iteration bound (5) was reached",
  "laws": {
-  "planned": 256,
-  "blocked": 4
+  "planned": 255,
+  "blocked": 4,
+  "returned": 1
  },
  "accepted_nodes": 300,
  "accepted_concepts": 26,
@@ -323,8 +324,9 @@
     "NRS-484B-560-7b"
    ],
    "states": {
-    "planned": 16,
-    "blocked": 3
+    "planned": 15,
+    "blocked": 3,
+    "returned": 1
    },
    "acceptance": {
     "aligned": 0,
@@ -625,10 +627,10 @@
  "pending": {
   "awaiting_labels": [],
   "awaiting_label_repair": [],
-  "generating": [
+  "generating": [],
+  "to_plan": [
    "NRS-484B-300-1"
   ],
-  "to_plan": [],
   "blocked": [
    "LVMC-11-40-080",
    "LVMC-11-52-130-A13",
@@ -1156,11 +1158,11 @@
     "LVMC-11-60-080",
     "LVMC-11-60-090"
    ],
-   "generating": [
-    "NRS-484B-300-1"
-   ],
+   "generating": [],
    "waiting_provider": {},
-   "to_plan": {},
+   "to_plan": {
+    "NRS-484B-300-1": "gate WITNESS_FAIL; no_effect 1: in no_effect_1_broken `NRS_484B_307_2a` is violated at no observation at which it applies to the road users the entry maps"
+   },
    "blocked": {
     "NRS-484B-270-1": [
      "G20"
@@ -1207,13 +1209,13 @@
    "openai": 3.5007,
    "claude_api_key": 0.0
   },
-  "claude_api_equivalent": 138.8985,
+  "claude_api_equivalent": 149.4243,
   "claude_billing_not_recorded": 0.0,
   "unsettled_requests": 0,
   "by_basis": {
    "verified": {
     "openai": 3.5007,
-    "anthropic": 138.8985
+    "anthropic": 149.4243
    },
    "conservative": {
     "openai": 0.0,

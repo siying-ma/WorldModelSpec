@@ -889,6 +889,12 @@ _Observed during iteration 3: these items record what the run reported then, not
 
 ## Iteration 4
 
+_Observed during iteration 4: these items record what the run reported then, not its current state (the aggregate downgrades that hold now are in `AGGREGATE_DOWNGRADES.md`)._
+
 - planner's note for the operator (iteration 4, `iter-004/plan`, note 1, section 91d4929567401f05; a report, it decides nothing): NRS-484B-307-11 is named in the reference, but no node exists for it. If one is planned later and provides otherwise for device obedience, this node must compose its case.
 - planner's note for the operator (iteration 4, `iter-004/plan`, note 2, section 91d4929567401f05; a report, it decides nothing): The node's verdicts depend on the device-instruction purpose scope being complete; the scope is never taken as complete because some nodes declared the purpose.
 - subset run copied from `full221-1206-2226`: listed 19 (blocked 3, planned 16); joined 10 (blocked 1, planned 9); inherited 231 (planned 231); inherited_revised 0 () — acceptance counts of subset runs are not comparable between runs
+
+## Iteration 5
+
+- subset run copied from `full221-1206-2226`: listed 19 (blocked 3, planned 15, returned 1); joined 10 (blocked 1, planned 9); inherited 231 (planned 231); inherited_revised 0 () — acceptance counts of subset runs are not comparable between runs
