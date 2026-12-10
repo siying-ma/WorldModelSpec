@@ -134,7 +134,8 @@ class Scope(Base):
         rule = nodeid.rule_path(N[1])
         with dependents(outputs={"lean.diff": add_line(rule, nodeid.rule_namespace(N[1]))}) as (run, ledger, training, by_id):
             before = (paths.LIBRARY / rule).read_text()
-            self.assertEqual(repair(run, ledger, training, by_id), "rolled_back")
+            self.assertEqual(repair(run, ledger, training, by_id), "refused")          # asked again once, then refused and counted
+            self.assertEqual(run.label_states[L[5]]["repairs"], 1)
             self.assertIn("not among the files shown", run.label_states[L[5]]["last_repair"]["outcome"])
             self.assertEqual((paths.LIBRARY / rule).read_text(), before)
 

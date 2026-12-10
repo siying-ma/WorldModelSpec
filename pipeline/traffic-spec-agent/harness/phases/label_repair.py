@@ -16,8 +16,9 @@ operator gives back to a law (`grants`) raise that law's limit and the run's by 
   it may change, with its law or contract (`records/`), and writes only in its own directory;
 - writes any of: `record.jsonl` (node records with `node_id`, concept records, withdrawals with
   `node_id`), `lean.diff` (a unified diff over the files shown), `change_request.json`; an output
-  with none of them is refused, a malformed one, or one whose revised records the candidate's validator
-  refuses (`record_defects`), asked again once with the reasons.
+  with none of them is refused, a malformed one, one whose revised records the candidate's validator
+  refuses (`record_defects`), or one whose `lean.diff` would be refused where it is applied
+  (`diff_defect`, patch's report and the hunks it rejected), asked again once with the reasons.
 Its output is applied to the candidate only; in a training run, on the label and joint lines (below), a
 node record's parameter proposal may change the value of any parameter under its name, unit and
 convention (`Candidate.tunes`), and every law whose rules read the parameter is checked again with the
@@ -373,7 +374,11 @@ def not_local(kind: str, old: dict, new: dict) -> list[str]:
 
 
 class DiffRefused(ValueError):
-    pass
+    """A `lean.diff` the repair cannot apply, with the hunks patch rejected (`rejected`, their text as
+    patch writes them to its reject files; empty when it was refused before patch ran)."""
+    def __init__(self, message: str, rejected: str = ""):
+        super().__init__(message)
+        self.rejected = rejected
 
 
 def _rel(path: str) -> str:
@@ -414,7 +419,8 @@ def apply_diff(text: str, library: Path, allowed: set[str]) -> dict[str, str]:
         p = subprocess.run(["patch", "-p0", "--batch", "--forward", "--no-backup-if-mismatch", "-d", t],
                            input=norm, capture_output=True, text=True)
         if p.returncode != 0:
-            raise DiffRefused("lean.diff does not apply to the files shown: " + (p.stdout + p.stderr).strip()[-600:])
+            rejected = "".join(r.read_text(encoding="utf-8", errors="replace") for r in sorted(Path(t).rglob("*.rej")))
+            raise DiffRefused("lean.diff does not apply to the files shown: " + (p.stdout + p.stderr).strip()[-600:], rejected)
         return {f: (Path(t) / f).read_text(encoding="utf-8") for f in files}
 
 
@@ -772,10 +778,42 @@ def record_defects(txn, out: Output) -> list[str]:
     return [why for r in txn.validate_draft(records) if r.status == "fail" for why in r.details]
 
 
+REJECTED_MAX = 6000
+
+
+def diff_defect(txn, out: Output, law: str) -> DiffRefused | None:
+    """Why the repair would refuse the `lean.diff` of a readable output where it applies it
+    (`changes_of`): the same application (`apply_diff`) on a copy of the files shown, before any
+    candidate change; it changes nothing and counts nothing. Only a diff the repair applies is judged:
+    none beside a dispute or a withdrawal that files a gap or a concept report."""
+    if not out.diff.strip() or out.dispute is not None or any(
+            w["withdraw"].get("kind") in ("atom", "operator", "concept") for w in out.withdrawals):
+        return None
+    try:
+        with txn.inside():
+            apply_diff(out.diff, txn.library, set(editable_files(txn.view, law, txn.reading.path)))
+    except DiffRefused as e:
+        return e
+    return None
+
+
+def rejected_block(e: DiffRefused) -> str:
+    """The hunks patch rejected, shown to the re-asked session with how a hunk is matched."""
+    if not e.rejected.strip():
+        return ""
+    text = e.rejected if len(e.rejected) <= REJECTED_MAX else e.rejected[:REJECTED_MAX] + "\n… (cut)\n"
+    return ("\nThe hunks of `lean.diff` that did not apply, as patch rejected them:\n\n```diff\n" + text.rstrip("\n") + "\n```\n\n"
+            "A hunk applies where its unchanged lines (those starting with a space) and its removed lines match the file as "
+            "shown, line for line. A hunk with fewer unchanged lines after its change than before it is matched only at the "
+            "end of the file. Write each hunk against the file as shown, with as many unchanged lines after its change as "
+            "before it, unless the change ends at the end of the file.\n")
+
+
 def run_session(run, txn, law: corpus.Law, defs: list[dict], onto, repairs: int,
                 to_user: list[str] | None = None, line: str = "label", row: dict | None = None, save=None) -> tuple[Path, Output]:
-    """The session for a law, with one re-ask on an unreadable output or on revised records the
-    candidate's validator refuses (`record_defects`); returns its directory and output.
+    """The session for a law, with one re-ask on an unreadable output, on revised records the
+    candidate's validator refuses (`record_defects`) or on a `lean.diff` the repair would refuse
+    (`diff_defect`, shown with the hunks patch rejected); returns its directory and output.
     The law's active repair is taken up while what it was asked on (`input_digest`) is unchanged;
     asked on what a commit has since changed, its answer is set aside, uncharged, and a new session asked.
     The prompt's sections follow the `line` (`review_repair.line_of`) exactly: on the joint and review
@@ -821,13 +859,15 @@ def run_session(run, txn, law: corpus.Law, defs: list[dict], onto, repairs: int,
                         relaunch=lambda: [(d / n).unlink(missing_ok=True) for n in OUTPUT_FILES])
         out = read_output(d, txn.view.all_nodes(), onto, set(txn.view.all_concepts()),
                           finding_keys=None if row is None else [str(f.get("key")) for f in review_repair.findings_of(row)])
+        bad_diff = None
         if not out.errors:
-            out.errors += record_defects(txn, out)
+            bad_diff = diff_defect(txn, out, law.id)
+            out.errors += record_defects(txn, out) + ([str(bad_diff)] if bad_diff else [])
         (d / "validation.txt").write_text("\n".join(out.errors) or "accept", encoding="utf-8")
         if not out.errors or attempt:
             return d, out
         ask = _reask_clean(d, prompt + "\n\n## Defects of your previous output\n\nWrite it again without these defects:\n"
-                           + "".join(f"- {e}\n" for e in out.errors))
+                           + "".join(f"- {e}\n" for e in out.errors) + (rejected_block(bad_diff) if bad_diff else ""))
     return d, out
 
 
