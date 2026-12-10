@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "e3",
+   "why": "The record ranges the device carrier c over st.travel_region ('a carrier s occupies that enters a st.intersection'). The st.lane_enters contract says a rule ranging the carrier over a kind covering both lanes and roadways writes the guard 'a lane that enters the intersection, or a carrier of another kind that enters it while no lane the road user occupies enters it'. The node does not claim st.lane, so the rule ranges c over every travel region s occupies, governed by the device and entering the intersection, without that guard. Because this is an exception (any qualifying carrier lifts the duty), a roadway with no lane_enters record can at most make the exception unknown where no lane carrier decides it true.",
+   "check": "Whether the carrier guard of st.lane_enters must be written here (then the node must claim st.lane), or whether the record's unguarded travel_region reading is acceptable for an exception."},
+  {"span": "e3",
+   "why": "The record names 'red_arrow' as a signal indication; the enumeration spells it with a direction (red_arrow(<dir>)). The rule reads a red arrow of any of the four directions (left, right, straight, u_turn) as the device's stop direction, without relating the arrow's direction to s's movement.",
+   "check": "Whether a red arrow of any direction should count as the device's stop direction for a halted vehicle, or only the arrow for s's intended movement."}
+]}

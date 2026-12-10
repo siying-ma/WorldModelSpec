@@ -1,0 +1,271 @@
+{
+ "node_id": "NRS_484B_307_7a_o3",
+ "law_refs": [
+  "NRS-484B-307-7a"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "c1",
+   "text": "7. Where the signal is a flashing yellow turn arrow",
+   "role": "trigger"
+  },
+  {
+   "id": "c2",
+   "text": "displayed alone or in combination with another signal",
+   "role": "condition"
+  },
+  {
+   "id": "c3",
+   "text": "(a) Vehicular traffic",
+   "role": "subject"
+  },
+  {
+   "id": "c4",
+   "text": "facing the signal",
+   "role": "condition"
+  },
+  {
+   "id": "c5",
+   "text": "is permitted to cautiously",
+   "role": "sibling"
+  },
+  {
+   "id": "c6",
+   "text": "enter the intersection",
+   "role": "trigger"
+  },
+  {
+   "id": "c7",
+   "text": "only to make the movement indicated by the arrow signal, or other such movement as is permitted by other signal indications displayed at the same time",
+   "role": "sibling"
+  },
+  {
+   "id": "c8",
+   "text": "Such vehicular traffic",
+   "role": "subject"
+  },
+  {
+   "id": "c9",
+   "text": "must yield the right-of-way to pedestrians lawfully within the intersection or an adjacent crosswalk",
+   "role": "sibling"
+  },
+  {
+   "id": "c10",
+   "text": "and yield the right-of-way",
+   "role": "obligation"
+  },
+  {
+   "id": "c11",
+   "text": "to other traffic lawfully within the intersection",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "c1",
+   "atoms": [
+    "dev.traffic_signal"
+   ],
+   "derived": [],
+   "justification": "dev.traffic_signal: 'a signal head; state ∈ {... flashing_yellow_arrow(dir) ...}; several states may be displayed at once'."
+  },
+  {
+   "span": "c3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'Traffic' (DEF-NRS-484A-285) narrowed by 'Vehicular' to vehicles (DEF-NRS-484A-320), both admitted aggregates, as the mapping index maps 'Vehicular traffic'."
+  },
+  {
+   "span": "c4",
+   "atoms": [
+    "dev.governs",
+    "rel.occupies",
+    "st.lane",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "dev.governs 'the travel regions whose traffic the device controls'; st.lane_enters 'the intersection region a directed approach carrier runs into at its entrance end'; rel.occupies 'a road user's footprint overlaps a lane / region'."
+  },
+  {
+   "span": "c6",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "drv.position.enters_region: 'its footprint overlaps the region (rel.occupies) here and did not overlap it at the previous observation'; st.intersection carries DEF-NRS-484A-105."
+  },
+  {
+   "span": "c8",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'Such vehicular traffic' is the road user of c3, as the mapping index maps it."
+  },
+  {
+   "span": "c10",
+   "atoms": [
+    "drv.motion.at_rest",
+    "kin.accel_longitudinal",
+    "prim.closest_approach_distance",
+    "prim.closest_approach_within"
+   ],
+   "derived": [],
+   "justification": "DEF-NRS-484A-210 'approaching under such circumstances of direction, speed and proximity as to give rise to the danger of a crash unless one grants precedence to the other': read by prim.closest_approach_within and prim.closest_approach_distance bounded by the vehicle conflict clearance and horizon (the primitive is 'not a stand-in for ... the danger of a crash' and is bounded by the traffic-conflict convention, not taken as a crash); precedence granted by drv.motion.at_rest or a slowing at kin.accel_longitudinal."
+  },
+  {
+   "span": "c11",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "'other traffic' is the traffic aggregate (DEF-NRS-484A-285), other than s; 'within the intersection' is rel.occupies of st.intersection. Lawfulness is read through that place."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "c10",
+   "why": "The words state what the flashing yellow turn arrow governing the subject's approach instructs it: to yield to the traffic within the intersection."
+  }
+ ],
+ "residues": [
+  {
+   "span": "c2",
+   "why": "The duty is the same whether the arrow is displayed alone or with another signal.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, of the traffic and vehicle aggregates, either occupies a carrier c that enters an intersection x (st.lane_enters; a lane, or another carrier only where no lane s occupies enters x), with its footprint not overlapping x, while a traffic signal head governing c displays flashing_yellow_arrow of some direction; or occupies x, having entered it from such a carrier at an observation at which a head governing that carrier displayed flashing_yellow_arrow, and having occupied x at every observation since.",
+ "obligation": "For every road user o of the traffic aggregate other than s whose footprint overlaps x: it is not the case that s and o approach each other within p.conflict_horizon (prim.closest_approach_within) to a closest-approach centre distance below p.conflict_clearance (prim.closest_approach_distance) while s is neither at rest (drv.motion.at_rest, p.halt_speed_tolerance) nor slowing at a deceleration of at least p.conflict_response_deceleration (kin.accel_longitudinal). Compliant where no such road user is present.",
+ "params": [
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.conflict_response_deceleration",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "c11",
+   "why": "Lawfulness of the other traffic is read through its observable conduct, its presence within the intersection, not by composing the rules that bind it, since those include rules reading a declared intention that cannot be checked of another road user.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s turns left under flashing_yellow_arrow(left); an oncoming car is crossing the intersection; s keeps its speed and its closest approach to that car, within the horizon, is below the clearance."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same scene; s halts within the intersection until the oncoming car has passed, then completes its turn."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The head governing the approach displays circular_green only; s turns left."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As in forbid, but the state of the head governing the approach is not observed.",
+   "masked": [
+    "dev.traffic_signal"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "s turns left under flashing_yellow_arrow(left) and no other road user is in the scene."
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "A head displaying flashing_yellow_arrow(left) governs s's lane; s turns left without slowing, cutting close in front of an oncoming car in the intersection."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "The same conduct, but no signal head governs s's lane: there is no device instruction to yield under."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

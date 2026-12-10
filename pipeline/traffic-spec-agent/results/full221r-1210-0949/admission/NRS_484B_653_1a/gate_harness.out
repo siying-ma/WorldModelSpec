@@ -1,0 +1,76 @@
+'TrafficSpec.Rules.NRS_484B_653_1a.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_653_1a.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":["asm.on_premises_open_to_public"],"binders":["s"],"cases":[],"facts":[],"id":"NRS_484B_653_1a","intentions":[],"laws":["NRS-484B-653-1a"],"narrowings":[],"operationalizations":[{"concepts":["kin.accel_longitudinal","prim.closest_approach_distance","prim.closest_approach_within","rel.contact","st.fire_hydrant","st.obstruction","st.region_geometry"],"params":["p.conflict_horizon","p.conflict_clearance","p.conflict_response_deceleration"],"standard":"willful or wanton disregard of the safety of persons or property","surrogate":true}],"permission":false,"purposes":[],"residues":["Names the offence a violation of paragraph (a) constitutes; it states no condition on the conduct the rule checks."],"rule_sets":[],"surrogate":true}
+RULEJSON	{"abstractions":[],"applicability":{"and":[{"args":[{"var":"s"}],"atom":"ru_subject","params":[]},{"and":[{"not":{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]}},{"or":[{"body":{"args":[{"var":"s"},{"var":"h"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"highway"},"var":"h"},{"asm":"asm.on_premises_open_to_public"}]}]}]},"assumptions":["asm.on_premises_open_to_public"],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_653_1a","intentions":[],"laws":["NRS-484B-653-1a"],"narrowings":[],"obligation":{"not":{"and":[{"or":[{"body":{"and":[{"not":{"same":[{"var":"u"},{"var":"s"}]}},{"or":[{"and":[{"args":[{"var":"s"},{"var":"u"}],"derived":"prim_closest_approach_within","params":[{"param":"p.conflict_horizon"}]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"u"}],"params":[{"param":"p.conflict_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.conflict_clearance"}}]},{"args":[{"var":"s"},{"var":"u"}],"atom":"rel_contact","params":[]}]}]},"exists_user":"u"},{"or":[{"body":{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"o"}],"measure":"st_region_geometry_distance"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"args":[{"var":"s"},{"var":"o"}],"atom":"rel_contact_structure","params":[]}]},"exists_region":{"lit":"obstruction"},"var":"o"},{"body":{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"f"}],"measure":"st_region_geometry_distance"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"args":[{"var":"s"},{"var":"f"}],"atom":"rel_contact_structure","params":[]}]},"exists_region":{"lit":"fire_hydrant"},"var":"f"}]}]},{"cmp":"gt","lhs":{"args":[{"var":"s"}],"measure":"kin_accel_longitudinal"},"rhs":{"neg":{"param":"p.conflict_response_deceleration"}}}]}},"permission":false,"purposes":[],"residues":["Names the offence a violation of paragraph (a) constitutes; it states no condition on the conduct the rule checks."],"sampled_duration":false,"surrogate":true}
+RULEXJSON	{"abstractions":[],"applicability":{"and":[{"args":[{"var":"s"}],"atom":"ru_subject","params":[]},{"and":[{"not":{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}}},{"or":[{"body":{"args":[{"var":"s"},{"var":"h"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"highway"},"var":"h"},{"asm":"asm.on_premises_open_to_public"}]}]}]},"assumptions":["asm.on_premises_open_to_public"],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_653_1a","intentions":[],"laws":["NRS-484B-653-1a"],"narrowings":[],"obligation":{"not":{"and":[{"or":[{"body":{"and":[{"not":{"same":[{"var":"u"},{"var":"s"}]}},{"or":[{"and":[{"args":[{"var":"s"},{"var":"u"}],"derived":"prim_closest_approach_within","params":[{"param":"p.conflict_horizon"}]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"u"}],"params":[{"param":"p.conflict_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.conflict_clearance"}}]},{"args":[{"var":"s"},{"var":"u"}],"atom":"rel_contact","params":[]}]}]},"exists_user":"u"},{"or":[{"body":{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"o"}],"measure":"st_region_geometry_distance"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"args":[{"var":"s"},{"var":"o"}],"atom":"rel_contact_structure","params":[]}]},"exists_region":{"lit":"obstruction"},"var":"o"},{"body":{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"f"}],"measure":"st_region_geometry_distance"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"args":[{"var":"s"},{"var":"f"}],"atom":"rel_contact_structure","params":[]}]},"exists_region":{"lit":"fire_hydrant"},"var":"f"}]}]},{"cmp":"gt","lhs":{"args":[{"var":"s"}],"measure":"kin_accel_longitudinal"},"rhs":{"neg":{"param":"p.conflict_response_deceleration"}}}]}},"permission":false,"purposes":[],"residues":["Names the offence a violation of paragraph (a) constitutes; it states no condition on the conduct the rule checks."],"sampled_duration":false,"surrogate":true}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,ru_subject,drv_motion_at_rest,st_highway,rel_occupies,prim_closest_approach_within,prim_closest_approach_distance,rel_contact,st_obstruction,st_region_geometry_distance,rel_contact_structure,st_fire_hydrant,kin_accel_longitudinal
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-320::vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	kin.accel_longitudinal
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+MANIFEST	branch_4	
+MANIFEST	branch_5	
+OCC	s	class s
+OCC	s	applicability
+OCC	s	applicability
+OCC	?h	applicability
+OCC	s,h	applicability
+OCC	?u	obligation
+OCC	s,u	obligation
+OCC	s,u	obligation
+OCC	s,u	obligation
+OCC	?o	obligation
+OCC	s	obligation
+OCC	o	obligation
+OCC	s,o	obligation
+OCC	?f	obligation
+OCC	s	obligation
+OCC	f	obligation
+OCC	s,f	obligation
+OCC	s	obligation
+TIME	occurrences	0
+TIME	checks	4
+TIME	lint	20
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	11
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	8
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	12
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	13
+SCEN	branch_1	not_applicable	not_applicable	ok
+TIME	scenario:branch_1	9
+SCEN	branch_2	violated	violated	ok
+TIME	scenario:branch_2	9
+SCEN	branch_3	violated	violated	ok
+TIME	scenario:branch_3	9
+SCEN	branch_4	violated	violated	ok
+TIME	scenario:branch_4	12
+SCEN	branch_5	violated	violated	ok
+TIME	scenario:branch_5	11
+TIME	witnesses	94
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484B_653_1a.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_653_1a.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484B_653_1a	12	8
+TIME	adequacy_start	20
+TIME	adequacy	1165
+DONE

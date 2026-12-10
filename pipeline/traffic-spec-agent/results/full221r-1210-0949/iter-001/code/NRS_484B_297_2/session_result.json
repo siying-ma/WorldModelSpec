@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 223272,
+  "stop_reason": "end_turn",
+  "session_id": "65d64864-e11b-4f22-bb7d-cea83cd2a4d0",
+  "total_cost_usd": 1.4534603600000002,
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 82426,
+   "cache_read_input_tokens": 720958,
+   "output_tokens": 25882,
+   "output_tokens_details": {
+    "thinking_tokens": 14774
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 82426,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 844,
+     "cache_read_input_tokens": 84971,
+     "cache_creation_input_tokens": 2209,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2209
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 25882,
+    "cacheReadInputTokens": 720958,
+    "cacheCreationInputTokens": 82426,
+    "webSearchRequests": 0,
+    "costUSD": 1.4534603600000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 14774,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 82426,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 18,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_297_2. The rule and witnesses are written, and the gate accepted 9 witnesses composing NRS_484B_297_6_o1 and NRS_484B_297_6_o2. It took four gate runs, three of which counted against the budget of 6 (the first, on the untouched skeletons, was not counted).\n\n**The rule:**\n- **Who and when it applies:** the subject is a pedestrian walking on some highway. It overlaps a lane on that highway, or a roadway or shoulder there if it overlaps no lane. It moves along that strip, stands on no sidewalk, and every sidewalk on that highway is more than `p.sidewalk_reach` (12 m) from its body. The rule does not apply where either subsection‑6 rule applies.\n- **What it requires:** on every such highway, the pedestrian walks against the designated direction of every strip it overlaps there. The obligation repeats the whole highway selection rather than relying on a shared variable name.\n- **One choice I made:** \"overlaps no lane\" covers every lane, not only lanes on that highway, which is how the record writes it. I declared no narrowing; the record's own S6 narrowing already covers \"left side facing traffic\".\n\n**Witnesses:** the five the plan names, plus four of my own:\n- **branch_2 (compliant):** the pedestrian walks against a roadway that has no lanes, so the roadway itself sets the direction.\n- **branch_3 (compliant):** the pedestrian faces traffic in the westbound lane. The roadway underneath has no direction and doesn't count.\n- **branch_4 (not applicable):** the pedestrian overlaps a sidewalk that belongs to a different highway.\n- **branch_5 (violated):** added after two VACUOUS verdicts, because the sidewalk checks repeated in the obligation weren't exercised by any witness. A nearby sidewalk belongs to another highway, the walked highway's own sidewalk is about 23 m away, and the pedestrian walks with traffic.\n\n**One open doubt (in `node_report.json`):** the two subsection‑6 exception rules have word‑for‑word the same conditions. Each one is therefore redundant given the other, and no witness can tell them apart; branch_1 covers both at once. The planner should check whether NRS_484B_297_6_o2 was meant to cover a different case in subsection 6.\n\nFiles are in `results/full221r-1210-0949/iter-001/code/NRS_484B_297_2/`:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 58411,
+  "type": "result",
+  "duration_ms": 344109,
+  "uuid": "6e3664df-a4e3-49b0-9155-0aab35621ef8",
+  "ttft_stream_ms": 1446,
+  "time_to_request_ms": 282,
+  "first_content_frame_ms": 1446,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 25882,
+    "cacheReadInputTokens": 720958,
+    "cacheCreationInputTokens": 82426,
+    "webSearchRequests": 0,
+    "costUSD": 1.4534603600000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 14774,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 82426,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:19:15.936Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

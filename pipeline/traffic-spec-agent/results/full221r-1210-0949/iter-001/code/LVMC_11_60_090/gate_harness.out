@@ -1,0 +1,93 @@
+'TrafficSpec.Rules.LVMC_11_60_090.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_60_090.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":["asm.within_city_limits"],"binders":["s"],"cases":[],"facts":[],"id":"LVMC_11_60_090","intentions":[],"laws":["LVMC-11-60-090"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":["device_instruction"],"residues":["Names the provisions under which a stand is designated, no rule of the corpus; the designation itself is what st.curb_zone of kind taxicab_stand records."],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"and":[{"asm":"asm.within_city_limits"},{"body":{"and":[{"args":[{"var":"s"},{"var":"x"}],"derived":"drv_position_leaves_region","params":[]},{"body":{"and":[{"args":[{"var":"k"},{"lit":"taxicab_stand"}],"atom":"st_curb_zone_kind","params":[]},{"since":[{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}},{"and":[{"since":[{"body":{"args":[{"var":"s"},{"var":"y2"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"intersection"},"var":"y2"},{"and":[{"args":[{"var":"s"},{"var":"x"}],"derived":"drv_position_enters_region","params":[]},{"rises":{"not":{"since":[{"not":{"rises":{"body":{"args":[{"var":"s"},{"var":"y1"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"intersection"},"var":"y1"}}},{"and":[{"args":[{"var":"s"},{"var":"k"}],"derived":"drv_position_leaves_region","params":[]},{"body":{"and":[{"args":[{"var":"d"},{"lit":"right_turn_only"}],"atom":"dev_regulatory_sign_code","params":[]},{"and":[{"args":[{"var":"d"},{"var":"s"}],"derived":"prim_conditions_hold","params":[]},{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"}]}]},"exists_device":{"lit":"regulatory_sign"},"var":"d"}]}]}}}]}]},{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}]}]}]},"exists_region":{"lit":"curb_zone"},"var":"k"}]},"exists_region":{"lit":"intersection"},"var":"x"}]},"assumptions":["asm.within_city_limits"],"binders":[{"cls":{"args":[{"var":"s"}],"atom":"ru_taxicab","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_60_090","intentions":[],"laws":["LVMC-11-60-090"],"narrowings":[],"obligation":{"body":{"implies":[{"and":[{"args":[{"var":"s"},{"var":"x"}],"derived":"drv_position_leaves_region","params":[]},{"body":{"and":[{"args":[{"var":"k"},{"lit":"taxicab_stand"}],"atom":"st_curb_zone_kind","params":[]},{"since":[{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}},{"and":[{"since":[{"body":{"args":[{"var":"s"},{"var":"y2"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"intersection"},"var":"y2"},{"and":[{"args":[{"var":"s"},{"var":"x"}],"derived":"drv_position_enters_region","params":[]},{"rises":{"not":{"since":[{"not":{"rises":{"body":{"args":[{"var":"s"},{"var":"y1"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"intersection"},"var":"y1"}}},{"and":[{"args":[{"var":"s"},{"var":"k"}],"derived":"drv_position_leaves_region","params":[]},{"body":{"and":[{"args":[{"var":"d"},{"lit":"right_turn_only"}],"atom":"dev_regulatory_sign_code","params":[]},{"and":[{"args":[{"var":"d"},{"var":"s"}],"derived":"prim_conditions_hold","params":[]},{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"}]}]},"exists_device":{"lit":"regulatory_sign"},"var":"d"}]}]}}}]}]},{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}]}]}]},"exists_region":{"lit":"curb_zone"},"var":"k"}]},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"x"}],"params":[{"param":"p.heading_since_step_carla_scene_graph"}],"quantity":"drv_motion_heading_change_since_entry"},"rhs":{"neg":{"param":"p.turn_heading_min"}}}]},"forall_region":{"lit":"intersection"},"var":"x"},"permission":false,"purposes":["device_instruction"],"residues":["Names the provisions under which a stand is designated, no rule of the corpus; the designation itself is what st.curb_zone of kind taxicab_stand records."],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"and":[{"asm":"asm.within_city_limits"},{"body":{"and":[{"rises":{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}},{"body":{"and":[{"args":[{"var":"k"},{"lit":"taxicab_stand"}],"atom":"st_curb_zone_kind","params":[]},{"since":[{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}},{"and":[{"since":[{"body":{"args":[{"var":"s"},{"var":"y2"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"intersection"},"var":"y2"},{"and":[{"rises":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}},{"rises":{"not":{"since":[{"not":{"rises":{"body":{"args":[{"var":"s"},{"var":"y1"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"intersection"},"var":"y1"}}},{"and":[{"rises":{"not":{"args":[{"var":"s"},{"var":"k"}],"atom":"rel_occupies","params":[]}}},{"body":{"and":[{"args":[{"var":"d"},{"lit":"right_turn_only"}],"atom":"dev_regulatory_sign_code","params":[]},{"and":[{"args":[{"var":"d"},{"var":"s"}],"derived":"prim_conditions_hold","params":[]},{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"}]}]},"exists_device":{"lit":"regulatory_sign"},"var":"d"}]}]}}}]}]},{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}]}]}]},"exists_region":{"lit":"curb_zone"},"var":"k"}]},"exists_region":{"lit":"intersection"},"var":"x"}]},"assumptions":["asm.within_city_limits"],"binders":[{"cls":{"args":[{"var":"s"}],"atom":"ru_taxicab","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_60_090","intentions":[],"laws":["LVMC-11-60-090"],"narrowings":[],"obligation":{"body":{"implies":[{"and":[{"rises":{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}},{"body":{"and":[{"args":[{"var":"k"},{"lit":"taxicab_stand"}],"atom":"st_curb_zone_kind","params":[]},{"since":[{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}},{"and":[{"since":[{"body":{"args":[{"var":"s"},{"var":"y2"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"intersection"},"var":"y2"},{"and":[{"rises":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}},{"rises":{"not":{"since":[{"not":{"rises":{"body":{"args":[{"var":"s"},{"var":"y1"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"intersection"},"var":"y1"}}},{"and":[{"rises":{"not":{"args":[{"var":"s"},{"var":"k"}],"atom":"rel_occupies","params":[]}}},{"body":{"and":[{"args":[{"var":"d"},{"lit":"right_turn_only"}],"atom":"dev_regulatory_sign_code","params":[]},{"and":[{"args":[{"var":"d"},{"var":"s"}],"derived":"prim_conditions_hold","params":[]},{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"}]}]},"exists_device":{"lit":"regulatory_sign"},"var":"d"}]}]}}}]}]},{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}]}]}]},"exists_region":{"lit":"curb_zone"},"var":"k"}]},{"cmp":"le","lhs":{"heading_since":"s","max_step":{"param":"p.heading_since_step_carla_scene_graph"},"onset":{"rises":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}},"rhs":{"neg":{"param":"p.turn_heading_min"}}}]},"forall_region":{"lit":"intersection"},"var":"x"},"permission":false,"purposes":["device_instruction"],"residues":["Names the provisions under which a stand is designated, no rule of the corpus; the designation itself is what st.curb_zone of kind taxicab_stand records."],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_taxicab,st_intersection,drv_position_leaves_region,st_curb_zone,st_curb_zone_kind,rel_occupies,drv_position_enters_region,dev_regulatory_sign,dev_regulatory_sign_code,prim_conditions_hold,st_travel_region,dev_governs,drv_motion_heading_change_since_entry
+COMPOSES	
+AGGREGATES	
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	kin.yaw_rate
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	purpose_device_instruction_on	
+MANIFEST	purpose_device_instruction_off	
+OCC	s	class s
+OCC	?x	applicability
+OCC	s,x	applicability
+OCC	?k	applicability
+OCC	k	applicability
+OCC	s,x	applicability
+OCC	?y2	applicability
+OCC	s,y2	applicability
+OCC	s,x	applicability
+OCC	?y1	applicability
+OCC	s,y1	applicability
+OCC	s,k	applicability
+OCC	?d	applicability
+OCC	d	applicability
+OCC	d,s	applicability
+OCC	?r	applicability
+OCC	d,r	applicability
+OCC	s,r	applicability
+OCC	s,x	applicability
+OCC	?x	obligation
+OCC	s,x	obligation
+OCC	?k	obligation
+OCC	k	obligation
+OCC	s,x	obligation
+OCC	?y2	obligation
+OCC	s,y2	obligation
+OCC	s,x	obligation
+OCC	?y1	obligation
+OCC	s,y1	obligation
+OCC	s,k	obligation
+OCC	?d	obligation
+OCC	d	obligation
+OCC	d,s	obligation
+OCC	?r	obligation
+OCC	d,r	obligation
+OCC	s,r	obligation
+OCC	s,x	obligation
+OCC	s,x	obligation
+TIME	occurrences	0
+TIME	checks	92
+TIME	lint	3542
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	374
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	375
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	374
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	382
+SCEN	branch_1	not_applicable	not_applicable	ok
+TIME	scenario:branch_1	658
+SCEN	branch_2	not_applicable	not_applicable	ok
+TIME	scenario:branch_2	514
+SCEN	purpose_device_instruction_on	violated	violated	ok
+TIME	scenario:purpose_device_instruction_on	375
+SCEN	purpose_device_instruction_off	not_applicable	not_applicable	ok
+TIME	scenario:purpose_device_instruction_off	347
+TIME	witnesses	4212
+DONE_WITNESSES
+'TrafficSpec.Rules.LVMC_11_60_090.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_60_090.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	LVMC_11_60_090	26	7
+TIME	adequacy_start	2277
+TIME	adequacy	55660
+DONE

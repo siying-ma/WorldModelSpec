@@ -1,0 +1,70 @@
+'TrafficSpec.Rules.LVMC_11_52_030_B.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_52_030_B.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"LVMC_11_52_030_B","intentions":[],"laws":["LVMC-11-52-030-B"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":["standing_or_parking"],"residues":["The commercial-vehicle permission adds no restriction and lifts nothing the duty imposes. The duty is not to park, and parking is read as standing: at rest with no door open. A commercial vehicle stopping, standing or parking to load or unload freight is read, as s6 says, through an open door, so it is not standing and meets the duty whether or not it is a commercial vehicle. The verdict is the same whether or not these words hold.","The freight purpose and the posted conditions qualify only the commercial-vehicle permission of s5. A vehicle loading or unloading through an open door is not parked under the rule's reading of DEF-NRS-484A-155, so the duty is met whether or not the posted conditions hold for it. These words change no verdict."],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"body":{"and":[{"args":[{"var":"s"},{"var":"z"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"z"},{"lit":"yellow"}],"atom":"st_curb_zone_colour","params":[]}]},"exists_region":{"lit":"curb_zone"},"var":"z"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_52_030_B","intentions":[],"laws":["LVMC-11-52-030-B"],"narrowings":[],"obligation":{"or":[{"not":{"args":[{"var":"s"}],"derived":"drv_motion_standing","params":[{"param":"p.halt_speed_tolerance"}]}},{"and":[{"args":[{"var":"s"},{"lit":"DEF-LVMC-11-02-140::taxicab"}],"atom":"ru_aggregate","params":[]},{"body":{"implies":[{"and":[{"args":[{"var":"d"},{"lit":"parking_restricted"}],"atom":"dev_zone_sign_kind","params":[]},{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"}]},{"args":[{"var":"d"},{"var":"s"}],"derived":"prim_conditions_hold","params":[]}]},"forall_device":{"lit":"zone_sign"},"var":"d"}]}]},"permission":false,"purposes":["standing_or_parking"],"residues":["The commercial-vehicle permission adds no restriction and lifts nothing the duty imposes. The duty is not to park, and parking is read as standing: at rest with no door open. A commercial vehicle stopping, standing or parking to load or unload freight is read, as s6 says, through an open door, so it is not standing and meets the duty whether or not it is a commercial vehicle. The verdict is the same whether or not these words hold.","The freight purpose and the posted conditions qualify only the commercial-vehicle permission of s5. A vehicle loading or unloading through an open door is not parked under the rule's reading of DEF-NRS-484A-155, so the duty is met whether or not the posted conditions hold for it. These words change no verdict."],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"body":{"and":[{"args":[{"var":"s"},{"var":"z"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"z"},{"lit":"yellow"}],"atom":"st_curb_zone_colour","params":[]}]},"exists_region":{"lit":"curb_zone"},"var":"z"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_52_030_B","intentions":[],"laws":["LVMC-11-52-030-B"],"narrowings":[],"obligation":{"or":[{"not":{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"not":{"args":[{"var":"s"}],"atom":"sig_door_open","params":[]}}]}},{"and":[{"args":[{"var":"s"},{"lit":"DEF-LVMC-11-02-140::taxicab"}],"atom":"ru_aggregate","params":[]},{"body":{"implies":[{"and":[{"args":[{"var":"d"},{"lit":"parking_restricted"}],"atom":"dev_zone_sign_kind","params":[]},{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"}]},{"args":[{"var":"d"},{"var":"s"}],"derived":"prim_conditions_hold","params":[]}]},"forall_device":{"lit":"zone_sign"},"var":"d"}]}]},"permission":false,"purposes":["standing_or_parking"],"residues":["The commercial-vehicle permission adds no restriction and lifts nothing the duty imposes. The duty is not to park, and parking is read as standing: at rest with no door open. A commercial vehicle stopping, standing or parking to load or unload freight is read, as s6 says, through an open door, so it is not standing and meets the duty whether or not it is a commercial vehicle. The verdict is the same whether or not these words hold.","The freight purpose and the posted conditions qualify only the commercial-vehicle permission of s5. A vehicle loading or unloading through an open door is not parked under the rule's reading of DEF-NRS-484A-155, so the duty is met whether or not the posted conditions hold for it. These words change no verdict."],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,st_curb_zone,rel_occupies,st_curb_zone_colour,drv_motion_standing,dev_zone_sign,dev_zone_sign_kind,st_travel_region,dev_governs,prim_conditions_hold
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-320::vehicle	DEF-LVMC-11-02-140::taxicab
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	sig.door_open
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+MANIFEST	purpose_standing_or_parking_halt	
+MANIFEST	purpose_standing_or_parking_move	
+OCC	s	class s
+OCC	?z	applicability
+OCC	s,z	applicability
+OCC	z	applicability
+OCC	s	obligation
+OCC	s	obligation
+OCC	?d	obligation
+OCC	d	obligation
+OCC	?r	obligation
+OCC	d,r	obligation
+OCC	s,r	obligation
+OCC	d,s	obligation
+TIME	occurrences	0
+TIME	checks	3
+TIME	lint	33
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	14
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	10
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	11
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	16
+SCEN	branch_1	compliant	compliant	ok
+TIME	scenario:branch_1	10
+SCEN	branch_2	violated	violated	ok
+TIME	scenario:branch_2	11
+SCEN	branch_3	violated	violated	ok
+TIME	scenario:branch_3	11
+SCEN	purpose_standing_or_parking_halt	violated	violated	ok
+TIME	scenario:purpose_standing_or_parking_halt	12
+SCEN	purpose_standing_or_parking_move	compliant	compliant	ok
+TIME	scenario:purpose_standing_or_parking_move	10
+TIME	witnesses	129
+DONE_WITNESSES
+'TrafficSpec.Rules.LVMC_11_52_030_B.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_52_030_B.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	LVMC_11_52_030_B	8	8
+TIME	adequacy_start	20
+TIME	adequacy	608
+DONE

@@ -1,0 +1,165 @@
+'TrafficSpec.Rules.LVMC_11_20_040.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_20_040.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"LVMC_11_20_040","intentions":[],"laws":["LVMC-11-20-040"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":["device_instruction"],"residues":[],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"body":{"and":[{"args":[{"var":"s"},{"var":"x"}],"derived":"drv_position_enters_region","params":[]},{"body":{"and":[{"and":[{"since":[{"args":[{"var":"s"},{"var":"x"}],"derived":"drv_position_enters_region","params":[]},{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]}]},{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]},{"and":[{"body":{"args":[{"var":"d"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"stop_sign"},"var":"d"},{"or":[{"body":{"same":[{"var":"c1"},{"var":"c"}]},"exists_region":{"lit":"lane"},"var":"c1"},{"not":{"body":{"and":[{"since":[{"args":[{"var":"s"},{"var":"x"}],"derived":"drv_position_enters_region","params":[]},{"args":[{"var":"s"},{"var":"c2"}],"atom":"rel_occupies","params":[]}]},{"args":[{"var":"c2"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]},"exists_region":{"lit":"lane"},"var":"c2"}}]}]}]},"exists_region":{"lit":"travel_region"},"var":"c"}]},"exists_region":{"lit":"intersection"},"var":"x"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_20_040","intentions":[],"laws":["LVMC-11-20-040"],"narrowings":[],"obligation":{"body":{"implies":[{"args":[{"var":"s"},{"var":"x"}],"derived":"drv_position_enters_region","params":[]},{"body":{"implies":[{"and":[{"and":[{"since":[{"args":[{"var":"s"},{"var":"x"}],"derived":"drv_position_enters_region","params":[]},{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]}]},{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]},{"and":[{"body":{"args":[{"var":"d"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"stop_sign"},"var":"d"},{"or":[{"body":{"same":[{"var":"c1"},{"var":"c"}]},"exists_region":{"lit":"lane"},"var":"c1"},{"not":{"body":{"and":[{"since":[{"args":[{"var":"s"},{"var":"x"}],"derived":"drv_position_enters_region","params":[]},{"args":[{"var":"s"},{"var":"c2"}],"atom":"rel_occupies","params":[]}]},{"args":[{"var":"c2"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]},"exists_region":{"lit":"lane"},"var":"c2"}}]}]}]},{"rises":{"not":{"since":[{"not":{"or":[{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"or":[{"body":{"and":[{"args":[{"var":"k"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"k"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"k"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}}]}]},"exists_region":{"lit":"crosswalk"},"var":"k"},{"and":[{"not":{"body":{"args":[{"var":"k"},{"var":"c"}],"atom":"st_entrance_of","params":[]},"exists_region":{"lit":"crosswalk"},"var":"k"}},{"or":[{"body":{"and":[{"and":[{"args":[{"var":"l"},{"lit":"pavement"}],"atom":"st_stop_line_marked_by","params":[]},{"args":[{"var":"l"},{"var":"c"}],"atom":"st_entrance_of","params":[]}]},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"l"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"l"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}}]}]},"exists_region":{"lit":"stop_line"},"var":"l"},{"and":[{"not":{"body":{"and":[{"args":[{"var":"l"},{"lit":"pavement"}],"atom":"st_stop_line_marked_by","params":[]},{"args":[{"var":"l"},{"var":"c"}],"atom":"st_entrance_of","params":[]}]},"exists_region":{"lit":"stop_line"},"var":"l"}},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"x"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"x"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}}]}]}]}]}]}]},{"args":[{"var":"s"},{"var":"x"}],"derived":"drv_position_enters_region","params":[]}]}},{"and":[{"and":[{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"or":[{"body":{"and":[{"args":[{"var":"k"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"and":[{"not":{"args":[{"var":"s"},{"var":"k"}],"atom":"rel_occupies","params":[]}},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"k"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"k"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}}]}]}]},"exists_region":{"lit":"crosswalk"},"var":"k"},{"and":[{"not":{"body":{"args":[{"var":"k"},{"var":"c"}],"atom":"st_entrance_of","params":[]},"exists_region":{"lit":"crosswalk"},"var":"k"}},{"or":[{"body":{"and":[{"and":[{"args":[{"var":"l"},{"lit":"pavement"}],"atom":"st_stop_line_marked_by","params":[]},{"args":[{"var":"l"},{"var":"c"}],"atom":"st_entrance_of","params":[]}]},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"l"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}},{"cmp":"ge","lhs":{"args":[{"var":"s"},{"var":"l"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}]}]},"exists_region":{"lit":"stop_line"},"var":"l"},{"and":[{"not":{"body":{"and":[{"args":[{"var":"l"},{"lit":"pavement"}],"atom":"st_stop_line_marked_by","params":[]},{"args":[{"var":"l"},{"var":"c"}],"atom":"st_entrance_of","params":[]}]},"exists_region":{"lit":"stop_line"},"var":"l"}},{"and":[{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"x"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"x"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}}]}]}]}]}]}]}]}]},{"not":{"args":[{"var":"s"},{"var":"x"}],"derived":"drv_position_enters_region","params":[]}}]}]}}}]},"forall_region":{"lit":"travel_region"},"var":"c"}]},"forall_region":{"lit":"intersection"},"var":"x"},"permission":false,"purposes":["device_instruction"],"residues":[],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"body":{"and":[{"rises":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}},{"body":{"and":[{"and":[{"since":[{"rises":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}},{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]}]},{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]},{"and":[{"body":{"args":[{"var":"d"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"stop_sign"},"var":"d"},{"or":[{"body":{"same":[{"var":"c1"},{"var":"c"}]},"exists_region":{"lit":"lane"},"var":"c1"},{"not":{"body":{"and":[{"since":[{"rises":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}},{"args":[{"var":"s"},{"var":"c2"}],"atom":"rel_occupies","params":[]}]},{"args":[{"var":"c2"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]},"exists_region":{"lit":"lane"},"var":"c2"}}]}]}]},"exists_region":{"lit":"travel_region"},"var":"c"}]},"exists_region":{"lit":"intersection"},"var":"x"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_20_040","intentions":[],"laws":["LVMC-11-20-040"],"narrowings":[],"obligation":{"body":{"implies":[{"rises":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}},{"body":{"implies":[{"and":[{"and":[{"since":[{"rises":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}},{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]}]},{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]},{"and":[{"body":{"args":[{"var":"d"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"stop_sign"},"var":"d"},{"or":[{"body":{"same":[{"var":"c1"},{"var":"c"}]},"exists_region":{"lit":"lane"},"var":"c1"},{"not":{"body":{"and":[{"since":[{"rises":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}},{"args":[{"var":"s"},{"var":"c2"}],"atom":"rel_occupies","params":[]}]},{"args":[{"var":"c2"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]},"exists_region":{"lit":"lane"},"var":"c2"}}]}]}]},{"rises":{"not":{"since":[{"not":{"or":[{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"or":[{"body":{"and":[{"args":[{"var":"k"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"k"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"k"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}}]}]},"exists_region":{"lit":"crosswalk"},"var":"k"},{"and":[{"not":{"body":{"args":[{"var":"k"},{"var":"c"}],"atom":"st_entrance_of","params":[]},"exists_region":{"lit":"crosswalk"},"var":"k"}},{"or":[{"body":{"and":[{"and":[{"args":[{"var":"l"},{"lit":"pavement"}],"atom":"st_stop_line_marked_by","params":[]},{"args":[{"var":"l"},{"var":"c"}],"atom":"st_entrance_of","params":[]}]},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"l"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"l"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}}]}]},"exists_region":{"lit":"stop_line"},"var":"l"},{"and":[{"not":{"body":{"and":[{"args":[{"var":"l"},{"lit":"pavement"}],"atom":"st_stop_line_marked_by","params":[]},{"args":[{"var":"l"},{"var":"c"}],"atom":"st_entrance_of","params":[]}]},"exists_region":{"lit":"stop_line"},"var":"l"}},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"x"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"x"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}}]}]}]}]}]}]},{"rises":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}},{"and":[{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"or":[{"body":{"and":[{"args":[{"var":"k"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"and":[{"not":{"args":[{"var":"s"},{"var":"k"}],"atom":"rel_occupies","params":[]}},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"k"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"k"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}}]}]}]},"exists_region":{"lit":"crosswalk"},"var":"k"},{"and":[{"not":{"body":{"args":[{"var":"k"},{"var":"c"}],"atom":"st_entrance_of","params":[]},"exists_region":{"lit":"crosswalk"},"var":"k"}},{"or":[{"body":{"and":[{"and":[{"args":[{"var":"l"},{"lit":"pavement"}],"atom":"st_stop_line_marked_by","params":[]},{"args":[{"var":"l"},{"var":"c"}],"atom":"st_entrance_of","params":[]}]},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"l"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}},{"cmp":"ge","lhs":{"args":[{"var":"s"},{"var":"l"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}]}]},"exists_region":{"lit":"stop_line"},"var":"l"},{"and":[{"not":{"body":{"and":[{"args":[{"var":"l"},{"lit":"pavement"}],"atom":"st_stop_line_marked_by","params":[]},{"args":[{"var":"l"},{"var":"c"}],"atom":"st_entrance_of","params":[]}]},"exists_region":{"lit":"stop_line"},"var":"l"}},{"and":[{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"x"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"x"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}}]}]}]}]}]}]}]}]},{"not":{"rises":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}}]}]}}}]},"forall_region":{"lit":"travel_region"},"var":"c"}]},"forall_region":{"lit":"intersection"},"var":"x"},"permission":false,"purposes":["device_instruction"],"residues":[],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,st_intersection,drv_position_enters_region,st_travel_region,rel_occupies,st_lane_enters,dev_stop_sign,dev_governs,st_lane,st_crosswalk,st_entrance_of,prim_region_offset_along,st_region_geometry_distance,st_stop_line,st_stop_line_marked_by,drv_motion_at_rest
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-320::vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	st.entrance_of
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	history_boundary	
+MANIFEST	purpose_device_instruction_on	
+MANIFEST	purpose_device_instruction_off	
+MANIFEST	branch_3	
+MANIFEST	branch_4	
+MANIFEST	branch_5	
+MANIFEST	branch_6	
+MANIFEST	branch_7	
+MANIFEST	branch_8	
+MANIFEST	branch_9	
+MANIFEST	branch_10	
+MANIFEST	branch_11	
+OCC	s	class s
+OCC	?x	applicability
+OCC	s,x	applicability
+OCC	?c	applicability
+OCC	s,x	applicability
+OCC	s,c	applicability
+OCC	c,x	applicability
+OCC	?d	applicability
+OCC	d,c	applicability
+OCC	?c1	applicability
+OCC	c1,c	applicability
+OCC	?c2	applicability
+OCC	s,x	applicability
+OCC	s,c2	applicability
+OCC	c2,x	applicability
+OCC	?x	obligation
+OCC	s,x	obligation
+OCC	?c	obligation
+OCC	s,x	obligation
+OCC	s,c	obligation
+OCC	c,x	obligation
+OCC	?d	obligation
+OCC	d,c	obligation
+OCC	?c1	obligation
+OCC	c1,c	obligation
+OCC	?c2	obligation
+OCC	s,x	obligation
+OCC	s,c2	obligation
+OCC	c2,x	obligation
+OCC	s,c	obligation
+OCC	?k	obligation
+OCC	k,c	obligation
+OCC	s	obligation
+OCC	k	obligation
+OCC	c	obligation
+OCC	s,k	obligation
+OCC	?k	obligation
+OCC	k,c	obligation
+OCC	?l	obligation
+OCC	l	obligation
+OCC	l,c	obligation
+OCC	s	obligation
+OCC	l	obligation
+OCC	c	obligation
+OCC	s,l	obligation
+OCC	?l	obligation
+OCC	l	obligation
+OCC	l,c	obligation
+OCC	s	obligation
+OCC	x	obligation
+OCC	c	obligation
+OCC	s,x	obligation
+OCC	s,x	obligation
+OCC	s	obligation
+OCC	s,c	obligation
+OCC	?k	obligation
+OCC	k,c	obligation
+OCC	s,k	obligation
+OCC	s	obligation
+OCC	k	obligation
+OCC	c	obligation
+OCC	s,k	obligation
+OCC	?k	obligation
+OCC	k,c	obligation
+OCC	?l	obligation
+OCC	l	obligation
+OCC	l,c	obligation
+OCC	s,l	obligation
+OCC	s	obligation
+OCC	l	obligation
+OCC	c	obligation
+OCC	?l	obligation
+OCC	l	obligation
+OCC	l,c	obligation
+OCC	s,x	obligation
+OCC	s	obligation
+OCC	x	obligation
+OCC	c	obligation
+OCC	s,x	obligation
+OCC	s,x	obligation
+TIME	occurrences	0
+TIME	checks	95
+TIME	lint	382
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	133
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	144
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	117
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	157
+SCEN	branch_1	compliant	compliant	ok
+TIME	scenario:branch_1	160
+SCEN	branch_2	violated	violated	ok
+TIME	scenario:branch_2	136
+SCEN	history_boundary	violated	violated	ok
+TIME	scenario:history_boundary	123
+SCEN	purpose_device_instruction_on	violated	violated	ok
+TIME	scenario:purpose_device_instruction_on	132
+SCEN	purpose_device_instruction_off	not_applicable	not_applicable	ok
+TIME	scenario:purpose_device_instruction_off	117
+SCEN	branch_3	compliant	compliant	ok
+TIME	scenario:branch_3	139
+SCEN	branch_4	violated	violated	ok
+TIME	scenario:branch_4	145
+SCEN	branch_5	violated	violated	ok
+TIME	scenario:branch_5	148
+SCEN	branch_6	violated	violated	ok
+TIME	scenario:branch_6	251
+SCEN	branch_7	violated	violated	ok
+TIME	scenario:branch_7	133
+SCEN	branch_8	compliant	compliant	ok
+TIME	scenario:branch_8	143
+SCEN	branch_9	compliant	compliant	ok
+TIME	scenario:branch_9	143
+SCEN	branch_10	violated	violated	ok
+TIME	scenario:branch_10	146
+SCEN	branch_11	not_applicable	not_applicable	ok
+TIME	scenario:branch_11	118
+TIME	witnesses	2840
+DONE_WITNESSES
+'TrafficSpec.Rules.LVMC_11_20_040.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_20_040.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	LVMC_11_20_040	47	17
+TIME	adequacy_start	317
+TIME	adequacy	63806
+DONE

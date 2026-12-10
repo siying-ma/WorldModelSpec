@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 473568,
+  "stop_reason": "end_turn",
+  "session_id": "ffef3149-20a8-42c8-b4b7-2ff37978e546",
+  "total_cost_usd": 2.71031376,
+  "usage": {
+   "input_tokens": 30,
+   "cache_creation_input_tokens": 135596,
+   "cache_read_input_tokens": 1450168,
+   "output_tokens": 54450,
+   "output_tokens_details": {
+    "thinking_tokens": 36699
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 135596,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 781,
+     "cache_read_input_tokens": 137712,
+     "cache_creation_input_tokens": 2638,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2638
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 54450,
+    "cacheReadInputTokens": 1450168,
+    "cacheCreationInputTokens": 135596,
+    "webSearchRequests": 0,
+    "costUSD": 2.71031376,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 36699,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 135596,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01JUURtDSXc8QkHdNEPV42wV",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221r-1210-0949 --node_id NRS_484B_257_1_o2 --help",
+     "description": "placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 25,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I've written the rule and its witnesses for NRS_484B_257_1_o2, and the gate returned **OK** (14 witnesses, 22 names, composes nothing) on the second counted run.\n\n**Gate runs**\n- I ran the gate three times by mistake on the unchanged skeletons. The harness didn't count those because the files were identical to what it wrote. One call with an extra `--help` was refused.\n- **Run 1: VACUOUS.**\n  - The lane guard's `st_lane_enters l x` didn't change any witness's verdict.\n  - Neither did the copy of the police/signal exception that the obligation carries.\n\n  I added witnesses for both, and **run 2 passed**.\n\n**How the rule reads**\n- **When it applies:** s, a vehicle, is inside an intersection it entered from an approach governed by a stop or yield sign. That approach is not on the through highway, which is the highway `drv_road_priority_way_at` picks out. Before entering, s stopped on that approach; with a yield sign, slowing also counts. No police officer directs that approach or the intersection, and no stop-and-go signal operates for the intersection.\n- **The duty:** another vehicle can be protected in one of two ways:\n  - it has already entered the intersection from the through highway;\n  - it is on an approach of that highway and is closer to the intersection than its speed times `p.yield_critical_gap`.\n\n  Whenever a protected vehicle would come closer to s than `p.conflict_clearance` within `p.conflict_horizon`, s must be at rest or braking at least `p.conflict_response_deceleration`.\n\n**Things you should know**\n- **Two artificial witnesses (branch_9, branch_10).** The obligation repeats the exception for each intersection, as required. That copy only matters if s is in two intersections at once. To exercise it, both witnesses lay a second intersection record over the same footprint. They are only tests, not realistic scenes.\n- **One choice is recorded as a doubt in `node_report.json`.** I wrote \"decelerating at least\" as inclusive (≤), as the record words it. The convention for `p.deceleration_resolution` implies strict (<). The two differ only when the deceleration exactly equals the threshold.\n\nI found nothing wrong with the node, so there's no dependency defect to report.\n\nFiles are in the session's working directory:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 157077,
+  "type": "result",
+  "duration_ms": 776576,
+  "uuid": "cceab6ec-83aa-4186-8763-7741378c95df",
+  "ttft_stream_ms": 1144,
+  "time_to_request_ms": 317,
+  "first_content_frame_ms": 1144,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 54450,
+    "cacheReadInputTokens": 1450168,
+    "cacheCreationInputTokens": 135596,
+    "webSearchRequests": 0,
+    "costUSD": 2.71031376,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 36699,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 135596,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:22:13.739Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

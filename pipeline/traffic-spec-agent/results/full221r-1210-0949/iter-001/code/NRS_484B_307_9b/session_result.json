@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 614651,
+  "stop_reason": "end_turn",
+  "session_id": "7e7606ea-6645-4fca-b770-bc1057e56b8f",
+  "total_cost_usd": 4.04185452,
+  "usage": {
+   "input_tokens": 40,
+   "cache_creation_input_tokens": 216493,
+   "cache_read_input_tokens": 2775046,
+   "output_tokens": 69365,
+   "output_tokens_details": {
+    "thinking_tokens": 49839
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 216493,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1052,
+     "cache_read_input_tokens": 218230,
+     "cache_creation_input_tokens": 3017,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3017
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 40,
+    "outputTokens": 69365,
+    "cacheReadInputTokens": 2775046,
+    "cacheCreationInputTokens": 216493,
+    "webSearchRequests": 0,
+    "costUSD": 4.04185452,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 49839,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 216493,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01P5d5H4B4H95kBJPaRUAWpp",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221r-1210-0949 --node_id NRS_484B_307_9b 2>&1 | head -0; echo",
+     "description": "placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 25,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_307_9b on its first counted run (17 witnesses), so 5 of the 6 runs are unused. Two earlier runs were on the untouched skeleton and weren't counted; one of them was a duplicate I ran by mistake.\n\n**The rule.** It's a permission (`permission := true`, obligation `.tt`) with the single case `proceed_after_two_cycles`. It applies when, for some intersection `x` and some approach carrier `c` entering it:\n- **Subject:** `s` is a motorcycle, moped, bicycle, electric bicycle or electric scooter (by the admitted aggregates), or a trimobile.\n- **Halt:** `s` stopped before the place the record names. That is the stop line marking `c`; if there is none, the crosswalk marking it; if there is neither, the intersection's edge. The stop must be within `p.stop_point_tolerance` of that place.\n- **Wait:** `s` stayed at rest on `c`. Throughout, a head governing `c` showed steady red with a green arrow and none showed circular green. Meanwhile the cross-street greens rose more than two times (the text's literal \"two\").\n- **Proceeding:** after the wait, `s` moved on `c` or into the intersection without stopping again. Its heading change since entering is not a turn toward the arrow. A turn opposite the arrow counts only if no prohibiting sign whose conditions hold governs `c`.\n- **Yielding:** `s` has no conflict with a pedestrian in a crosswalk at the intersection or with other traffic in the intersection, unless it is at rest or braking.\n\n**Witnesses.** These are the three planned ones (`permit`, `idle`, `blind`) plus 14 branch cases so every leaf of the formula is exercised:\n- the crosswalk and intersection-edge stopping places, and a halt too far away;\n- a roadway segment as the approach, and a trimobile subject;\n- only two cross-street green cycles;\n- turns opposite and toward the arrow, with and without a prohibiting sign;\n- conflicts with a pedestrian, with a car, and with a car while `s` brakes.\n\nI declared no narrowings. Three doubts went into `node_report.json` for review:\n1. **Arrow direction (k4):** during the wait the rule accepts either a left or a right arrow, and the turn test uses the arrow shown at the end of the wait or later. So it does not require one constant arrow for the whole wait. Requiring that would mean writing the wait conditions out separately for each direction.\n2. **`st.lane_direction` (k5):** this claim is used only through `prim.region_offset_along`, which reads the lane direction itself. The gate accepted that, but a reviewer should confirm it counts as a use of the claim.\n3. **Counting \"two complete cycles\" (k8):** the rule counts rises of any green on another approach into the intersection. If the cross street runs two green phases per cycle, the count can pass 2 before two full cycles have gone by.\n\nFiles are in `results/full221r-1210-0949/iter-001/code/NRS_484B_307_9b/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 67892,
+  "type": "result",
+  "duration_ms": 1015920,
+  "uuid": "759ca236-7dba-4b12-a211-2442ba7e2d11",
+  "ttft_stream_ms": 2222,
+  "time_to_request_ms": 1046,
+  "first_content_frame_ms": 2222,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 40,
+    "outputTokens": 69365,
+    "cacheReadInputTokens": 2775046,
+    "cacheCreationInputTokens": 216493,
+    "webSearchRequests": 0,
+    "costUSD": 4.04185452,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 49839,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 216493,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:38:42.782Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

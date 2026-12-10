@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 292810,
+  "stop_reason": "end_turn",
+  "session_id": "20b0dccd-0c81-462b-8ec4-7173f1140741",
+  "total_cost_usd": 2.1929769400000003,
+  "usage": {
+   "input_tokens": 32,
+   "cache_creation_input_tokens": 124907,
+   "cache_read_input_tokens": 1495257,
+   "output_tokens": 34759,
+   "output_tokens_details": {
+    "thinking_tokens": 18186
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 124907,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 780,
+     "cache_read_input_tokens": 127695,
+     "cache_creation_input_tokens": 1966,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1966
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 32,
+    "outputTokens": 34759,
+    "cacheReadInputTokens": 1495257,
+    "cacheCreationInputTokens": 124907,
+    "webSearchRequests": 0,
+    "costUSD": 2.1929769400000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 18186,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 124907,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_019zYT3Q7MwuqvLSAXsSSQkB",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221r-1210-0949 --node_id LVMC_11_52_130_A2 --help 2>/dev/null | head -0",
+     "description": "(not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 21,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate passed node `LVMC_11_52_130_A2` with **OK** on the second of 6 runs.\n\n- **Run 1 — VACUOUS:** no witness exercised the device exception (s7) for one case: s halted on a non-lane road area (here, a roadway with no lanes) that is not an intersection. I left the rule as it was and added `branch_12`–`branch_15`, all on such a roadway: a red signal with a crosswalk, an approach entering an intersection, flashing railway lights, and a lowered railway gate.\n- **Run 2 — OK:** 21 witnesses, 29 names. The gate also reported, without judging it, that one witness is not decided when the run's real library is used. That comes from the \"in compliance with law\" exception (s5): the witnesses check it against a small test rule instead of the library. In real runs that exception may come out unknown.\n\n**The rule:**\n- **Who and where:** a vehicle, the judged road user, whose body overlaps a fire-lane curb zone.\n- **Duty:** not at rest.\n- **Exceptions:** each makes a halt compliant.\n  - **Conflict with traffic (s4):** a road user in s's path ahead is either within the queue gap or closing on s within the horizon to below the clearance.\n  - **Required by law (s5):** some rule requires s to halt there.\n  - **Police officer (s6):** an officer directing \"stop\" governs a road area s overlaps.\n  - **Traffic control device (s7):** a stop sign, red or yellow signal, or railway signal or gate governs the lane or other road area s occupies, and s is close enough to the stop line, crosswalk, intersection or rail crossing.\n\n**One choice the node left open:** s7's carrier is \"a road area that is no intersection\" when s overlaps no lane. No atom the node claims tests a region's type directly, so I wrote it as \"the carrier is not one of the intersections s overlaps\", which means the same thing because s overlaps the carrier. I declared no narrowings, and I found no defect in the node.\n\nI didn't write `node_report.json`, as no doubt is left open. My first shell call was refused before it ran because it added arguments to the gate command; it did not use a gate run.\n\nFiles are in the working directory:\n- task_result.md",
+  "ttft_ms": 71784,
+  "type": "result",
+  "duration_ms": 676301,
+  "uuid": "6793f9b5-8719-4df3-956c-579771d96a33",
+  "ttft_stream_ms": 1100,
+  "time_to_request_ms": 289,
+  "first_content_frame_ms": 1101,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 32,
+    "outputTokens": 34759,
+    "cacheReadInputTokens": 1495257,
+    "cacheCreationInputTokens": 124907,
+    "webSearchRequests": 0,
+    "costUSD": 2.1929769400000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 18186,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 124907,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:08:13.379Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

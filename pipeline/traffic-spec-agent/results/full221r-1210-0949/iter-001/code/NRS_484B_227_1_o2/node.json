@@ -1,0 +1,205 @@
+{
+ "node_id": "NRS_484B_227_1_o2",
+ "law_refs": [
+  "NRS-484B-227-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "f1",
+   "text": "1. Every vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "f2",
+   "text": "driven upon a divided highway",
+   "role": "trigger"
+  },
+  {
+   "id": "f3",
+   "text": "must be driven only upon the right-hand roadway",
+   "role": "sibling"
+  },
+  {
+   "id": "f4",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "f5",
+   "text": "must not be driven over, across or within any dividing space, barrier or section or make any left turn, semicircular turn or U-turn",
+   "role": "obligation"
+  },
+  {
+   "id": "f6",
+   "text": "except through an opening in the barrier or dividing section or space or at a crossover or intersection established by a public authority.",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "f1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle, claimed as one atom."
+  },
+  {
+   "span": "f2",
+   "atoms": [
+    "rel.occupies",
+    "st.highway",
+    "st.median_or_divider",
+    "st.on_way"
+   ],
+   "derived": [],
+   "justification": "DEF-NRS-484A-070: 'a highway divided into two or more roadways by means of a physical barrier or dividing section'; st.median_or_divider 'physical barrier or dividing section between roadways' lying on (st.on_way) the highway (st.highway) s's footprint overlaps (rel.occupies). Mapping index: 'or on a divided highway'."
+  },
+  {
+   "span": "f5",
+   "atoms": [
+    "rel.occupies",
+    "st.median_or_divider"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "Driven over, across or within the dividing space, barrier or section: s's footprint overlaps a median or divider region of that highway (rel.occupies, st.median_or_divider 'physical barrier or dividing section between roadways') while s is not at rest (drv.motion.at_rest negated, p.halt_speed_tolerance). The left, semicircular and U-turns the words name are read through the crossing of the dividing section each makes on a divided highway away from an opening or intersection."
+  },
+  {
+   "span": "f6",
+   "atoms": [
+    "rel.occupies",
+    "st.median_or_divider",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "An opening or crossover is a st.median_or_divider region whose 'opening attribute where a crossover exists' holds; an intersection is st.intersection; s's footprint overlaps it (rel.occupies). Its establishment by a public authority is read from its presence."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "f5",
+   "name": "within_dividing_section",
+   "kind": "requires",
+   "conduct": "halt",
+   "situation": "The vehicle's footprint overlaps a median or divider region lying on the highway it is on, that region's opening attribute does not hold, and its footprint overlaps no intersection: any motion there is driving over, across or within the dividing section, so the vehicle is required to be at rest."
+  }
+ ],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "f6",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, has its footprint on a highway on which a median or divider lies.",
+ "obligation": "s is not, at the observation, moving (not drv.motion.at_rest with p.halt_speed_tolerance) with its footprint overlapping a median or divider region lying on that highway, unless that region's opening attribute holds or s's footprint overlaps an intersection.",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "f5",
+   "why": "A left turn, semicircular turn or U-turn on a divided highway is read through the crossing of the dividing section it makes; a reversal within the right-hand roadway that ends in travel against its direction is judged by NRS_484B_227_1_o1, and a turn that leaves the divided highway without crossing the dividing section is not read.",
+   "kind": "reading"
+  },
+  {
+   "span": "f6",
+   "why": "That an opening, crossover or intersection is established by a public authority is read from its presence on the map.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car on a divided highway drives at 6 m/s across a median region with no opening, its footprint overlapping the median."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The car drives along its lane at 12 m/s, its footprint clear of the median."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A car drives on a highway with no median or divider."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The car's footprint overlaps the median (no opening) and its speed is unrecorded.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "The car crosses the median through a region whose opening attribute holds."
+  },
+  {
+   "name": "stop_within_dividing_section_halt",
+   "expected": "compliant",
+   "narrative": "A car's footprint overlaps a median region with no opening, clear of every intersection; it is at rest there."
+  },
+  {
+   "name": "stop_within_dividing_section_drive",
+   "expected": "violated",
+   "narrative": "In the same place the car moves across the median at 6 m/s."
+  },
+  {
+   "name": "stop_within_dividing_section_creep",
+   "expected": "violated",
+   "narrative": "In the same place the car creeps across the median at 0.8 m/s, above the halt speed tolerance."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

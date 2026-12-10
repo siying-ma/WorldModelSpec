@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 439772,
+  "stop_reason": "end_turn",
+  "session_id": "5b87b22b-d0e3-43a8-9f62-d26d882b561d",
+  "total_cost_usd": 2.7653608400000005,
+  "usage": {
+   "input_tokens": 30,
+   "cache_creation_input_tokens": 151891,
+   "cache_read_input_tokens": 1594982,
+   "output_tokens": 48986,
+   "output_tokens_details": {
+    "thinking_tokens": 33081
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 151891,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 886,
+     "cache_read_input_tokens": 153581,
+     "cache_creation_input_tokens": 3064,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3064
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 48986,
+    "cacheReadInputTokens": 1594982,
+    "cacheCreationInputTokens": 151891,
+    "webSearchRequests": 0,
+    "costUSD": 2.7653608400000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 33081,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 151891,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_014yaKGUZ8DLh5CHoWdLvoUg",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221r-1210-0949 --node_id LVMC_11_60_090 --help 2>/dev/null | head -0; true",
+     "description": "(skipped)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 29,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the third run (8 witnesses, 13 names, composes nothing), using 3 of the 6 runs. After that run I only changed comments in the witness file's header, which the harness's own re-run will cover.\n\n**The rule** (`LVMC_11_60_090.lean`):\n- **Class:** `ru_taxicab s`.\n- **When it applies:** the city-limits assumption holds, and s is leaving an intersection x where:\n  - s earlier left a curb zone k of kind `taxicab_stand`;\n  - when s left k, a `right_turn_only` regulatory sign whose conditions hold for s governed a travel region s was in;\n  - x is the first intersection after k: since leaving k, s's intersection occupancy has risen only once, when it entered x.\n- **The duty:** for each intersection selected that way, s's heading change since entering x (with the run's step parameter) is at most minus `p.turn_heading_min`.\n- **Purpose:** I added `purposes := [.deviceInstruction]` from the node; the skeleton didn't have it.\n\n**What each gate run caught:**\n1. **`WITNESS_FAIL`:** the cab's heading stayed fixed while its yaw rate was non-zero, which the trace check rejects. The headings now change at every observation where the yaw rate is non-zero.\n2. **`VACUOUS`:** the obligation's copy of \"no further rise since entering x\" could change no witness's verdict. I rewrote it as \"s stayed inside some intersection from its entry into x until the last observation it was in x\". Because s is in x at that observation, the two say the same thing.\n3. **`OK`.**\n\n**One open doubt** is in `node_report.json`. The record says the occupancy rose \"exactly once\". The node declares no literal, so I couldn't write it as a count equal to 1. I wrote an equivalent form without the number instead. A reviewer should check that it says what the record says. One side effect: if a cab goes straight from one intersection into an abutting one, the second doesn't count as a new entry.\n\n**Witnesses:** all 7 planned ones, plus `branch_2` (not applicable). In `branch_2` the cab turns right at the first intersection, comes back, re-enters it and leaves going straight; it tests the \"only once\" part.\n\nBefore the first gate run I also sent one malformed command (the gate command with extra arguments). The hook refused it and the gate didn't run.\n\nFiles are in `results/full221r-1210-0949/iter-001/code/LVMC_11_60_090`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 26635,
+  "type": "result",
+  "duration_ms": 618702,
+  "uuid": "fdcb1bb8-3625-4ca3-924c-ad6c1239732c",
+  "ttft_stream_ms": 965,
+  "time_to_request_ms": 276,
+  "first_content_frame_ms": 965,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 48986,
+    "cacheReadInputTokens": 1594982,
+    "cacheCreationInputTokens": 151891,
+    "webSearchRequests": 0,
+    "costUSD": 2.7653608400000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 33081,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 151891,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:12:10.154Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

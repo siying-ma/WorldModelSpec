@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 310335,
+  "stop_reason": "end_turn",
+  "session_id": "a6ac414c-05df-4e7a-89d5-7603d92361cb",
+  "total_cost_usd": 2.27542656,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 136709,
+   "cache_read_input_tokens": 1242708,
+   "output_tokens": 36313,
+   "output_tokens_details": {
+    "thinking_tokens": 21714
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 136709,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 992,
+     "cache_read_input_tokens": 138968,
+     "cache_creation_input_tokens": 2495,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2495
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 36313,
+    "cacheReadInputTokens": 1242708,
+    "cacheCreationInputTokens": 136709,
+    "webSearchRequests": 0,
+    "costUSD": 2.27542656,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 21714,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 136709,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 19,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_450_1k on the second of six runs: 16 witnesses pass.\n\n**One open doubt:** the \"in compliance with law\" exception is written as the node maps it, as \"some rule of the library requires `s` to halt here\". That check is unknown wherever the library has no rule with a case requiring a halt. The gate noted, without judging it, that 4 witnesses can't be decided when the run's actual library supplies the rules. In my witnesses I supply a small flagger-stop rule, so they all decide. In the run itself, a halt this rule should find violated may come out unknown until some rule declares such a case. I recorded this in `node_report.json` for review.\n\n**Rule** (`Rules/NRS_484B/NRS_484B_450_1k.lean`):\n- **Who:** the ego vehicle.\n- **When it applies:**\n  - The vehicle is on a highway with an obstruction of any kind on it.\n  - It is alongside or opposite the obstruction along the lane it occupies, or along another directed carrier if it is in no lane.\n  - The clear width between its side and the obstruction is below the free-passage width.\n- **Duty:** don't be at rest there, unless one of four exceptions holds:\n  - another vehicle is queued just ahead, or one is closing in on a conflicting course;\n  - some rule of the library requires the halt;\n  - a police officer is directing it to stop;\n  - a stop sign or red signal governs its lane and it is stopped within tolerance of the stop line, crosswalk or intersection.\n- I added the standing-or-parking purpose, which the node declares but the harness-written file left out.\n\n**Witnesses** (`TrafficSpecWitness/NRS_484B/NRS_484B_450_1k.lean`): the 8 planned scenarios, plus `branch_3`–`branch_10`, which exercise:\n- the closing-vehicle conflict;\n- a flagger's stop, using that small flagger-stop rule;\n- a police officer;\n- a stop sign with a stop line;\n- a red signal with a crosswalk;\n- a stop sign measured to the intersection edge;\n- a road with no lane regions;\n- the \"lane first\" carrier choice.\n\n**Gate runs:**\n1. **VACUOUS:** the \"occupies no lane\" condition was never tested. I added `branch_10`: the vehicle stands in its lane short of an obstruction while straddling a bicycle path that crosses the road. Along its lane it is not alongside the obstruction. The crossing path would make it alongside, but it isn't read while the vehicle is in a lane.\n2. **OK.**\n\n**Choices the node left open:** for the stop-sign/signal exception, the lane may be any travel region, with no lane-first rule added, because the node states none. \"A red arrow\" covers all four arrow directions. I declared no narrowings.\n\nFiles are in `…/iter-001/code/NRS_484B_450_1k`:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 125753,
+  "type": "result",
+  "duration_ms": 1000070,
+  "uuid": "ebcce7a3-9bdc-4349-a64a-8114e3267526",
+  "ttft_stream_ms": 1088,
+  "time_to_request_ms": 320,
+  "first_content_frame_ms": 1088,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 36313,
+    "cacheReadInputTokens": 1242708,
+    "cacheCreationInputTokens": 136709,
+    "webSearchRequests": 0,
+    "costUSD": 2.27542656,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 21714,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 136709,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:49:29.855Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,331 @@
+{
+ "node_id": "NRS_484B_603_1",
+ "law_refs": [
+  "NRS-484B-603-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "h1",
+   "text": "1.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "h2",
+   "text": "The fact that the speed of",
+   "role": "boilerplate"
+  },
+  {
+   "id": "h3",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "h4",
+   "text": "is lower than the prescribed limits does not relieve",
+   "role": "condition"
+  },
+  {
+   "id": "h5",
+   "text": "a driver",
+   "role": "subject"
+  },
+  {
+   "id": "h6",
+   "text": "from the duty to decrease speed",
+   "role": "obligation"
+  },
+  {
+   "id": "h7",
+   "text": "when approaching and crossing an intersection,",
+   "role": "trigger"
+  },
+  {
+   "id": "h8",
+   "text": "when approaching and going around a curve,",
+   "role": "trigger"
+  },
+  {
+   "id": "h9",
+   "text": "when approaching a hill crest,",
+   "role": "trigger"
+  },
+  {
+   "id": "h10",
+   "text": "when traveling upon any narrow or winding highway,",
+   "role": "standard"
+  },
+  {
+   "id": "h11",
+   "text": "or when special hazards exist or may exist with respect to",
+   "role": "standard"
+  },
+  {
+   "id": "h12",
+   "text": "pedestrians",
+   "role": "condition"
+  },
+  {
+   "id": "h13",
+   "text": "or other traffic,",
+   "role": "condition"
+  },
+  {
+   "id": "h14",
+   "text": "or by reason of weather or other highway conditions,",
+   "role": "standard"
+  },
+  {
+   "id": "h15",
+   "text": "and speed must be decreased as may be necessary to avoid colliding with any person, vehicle or other conveyance on or entering a highway in compliance with legal requirements and the duty of all persons to use due care.",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "h3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "\"vehicle\" is the admitted aggregate DEF-NRS-484A-320::vehicle."
+  },
+  {
+   "span": "h5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "\"a driver\": DEF-NRS-484A-080 \"every person who drives or is in actual physical control of a vehicle\", read through the vehicle's controlled motion (same mapping as \"a driver\" in NRS_484B_217_2)."
+  },
+  {
+   "span": "h6",
+   "atoms": [
+    "kin.accel_longitudinal"
+   ],
+   "derived": [],
+   "justification": "Decreasing speed is a negative acceleration along the heading: kin.accel_longitudinal \"acceleration along heading, signed\" below minus p.deceleration_resolution; it is \"Not a stand-in for: speed\", and no speed level is read from it."
+  },
+  {
+   "span": "h7",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "Approaching an intersection: s occupies a carrier whose entrance end is the intersection (st.lane_enters \"the intersection region a directed approach carrier runs into at its entrance end\", rel.occupies, st.travel_region), the ontology's reading of an approach; crossing it: s's footprint overlaps it (rel.occupies, st.intersection; DEF-NRS-484A-105)."
+  },
+  {
+   "span": "h8",
+   "atoms": [
+    "st.curvature",
+    "kin.path_length"
+   ],
+   "derived": [],
+   "justification": "Going around a curve: the curvature at s's position (st.curvature \"horizontal curvature of the roadway at a road user's position\") above p.curvature_resolution, the feature's presence; approaching it: that holds at some observation within the distance p.curve_approach_reach that s travels ahead (a .path window, which reads kin.path_length), the approach read by the movement it leads to. Curvature is \"Not a stand-in for: the road user's own turning\"; no yaw is read."
+  },
+  {
+   "span": "h9",
+   "atoms": [
+    "st.crest",
+    "st.region_geometry",
+    "kin.position",
+    "kin.velocity"
+   ],
+   "derived": [],
+   "justification": "Reused mapping of \"(a) When approaching the crest of a grade\" (NRS_484B_213_2a): a crest region (st.crest \"the place on a roadway's longitudinal profile where the slope changes from rising to falling\") whose ground distance from s's body (st.region_geometry) is at most p.crest_vicinity_reach, with s moving toward its reference point (kin.velocity dotted with the offset from kin.position to the crest's reference point positive). st.crest is \"Not a stand-in for: the slope where a road user is (st.grade)\", which is not read."
+  },
+  {
+   "span": "h12",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "\"pedestrians\" is the admitted aggregate DEF-NRS-484A-165::pedestrian."
+  },
+  {
+   "span": "h13",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic"
+   ],
+   "derived": [],
+   "justification": "\"other traffic\" is the admitted aggregate DEF-NRS-484A-285::traffic, other than s."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "h10",
+   "standard": "narrow or winding highway",
+   "concepts": [
+    "st.lane_width",
+    "dev.zone_sign",
+    "dev.governs",
+    "st.curvature",
+    "rel.occupies",
+    "st.lane",
+    "st.travel_region"
+   ],
+   "params": [
+    "p.narrow_lane_width",
+    "p.curvature_resolution"
+   ],
+   "convention": "road design: a highway is narrow where the lane s occupies is no wider than p.narrow_lane_width (st.lane_width), the minimum lane width of design standards, or where a narrow_highway zone sign governs a travel region s overlaps; it is winding where the curvature at s's position exceeds p.curvature_resolution",
+   "surrogate": false
+  },
+  {
+   "span": "h11",
+   "standard": "special hazards exist or may exist",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "rel.surface_gap"
+   ],
+   "params": [
+    "p.pedestrian_vicinity_reach",
+    "p.pedestrian_crossing_conflict_horizon",
+    "p.pedestrian_crossing_conflict_clearance",
+    "p.conflict_horizon",
+    "p.conflict_clearance"
+   ],
+   "convention": "traffic-conflict technique: a special hazard exists with respect to a pedestrian whose body lies within p.pedestrian_vicinity_reach of s's body (rel.surface_gap; one that may exist) or that approaches s within p.pedestrian_crossing_conflict_horizon to below p.pedestrian_crossing_conflict_clearance, and with respect to another member of the traffic that approaches s within p.conflict_horizon to below p.conflict_clearance",
+   "surrogate": false
+  },
+  {
+   "span": "h14",
+   "standard": "weather or other highway conditions",
+   "concepts": [
+    "env.precipitation",
+    "env.wet_road",
+    "env.ice_or_snow",
+    "env.visibility",
+    "env.darkness"
+   ],
+   "params": [
+    "p.headlamp_sight_distance"
+   ],
+   "convention": "weather and surface hazards of speed-management practice: a hazard by reason of weather or highway conditions exists while rain or snow falls, the surface is wet, icy or snow-covered, it is dark, or the visibility distance (env.visibility) is below p.headlamp_sight_distance, the distance a low beam lights",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "h15",
+   "rule": "NRS_484B_600_1a",
+   "map": {
+    "s": "s"
+   },
+   "as": "compliance"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "h4",
+   "why": "the duty applies whatever s's speed relative to the limits; the words remove a defence and add no condition, so the duty is the same with or without them",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, is in one of the listed situations at the observation: it occupies a carrier that enters an intersection or its footprint overlaps an intersection; the curvature at its position exceeds p.curvature_resolution now or at some observation within p.curve_approach_reach of travel ahead; a crest lies within p.crest_vicinity_reach of its body and s moves toward it; the lane it occupies is no wider than p.narrow_lane_width, or a narrow_highway zone sign governs a travel region it overlaps; a pedestrian lies within p.pedestrian_vicinity_reach of it or a pedestrian or other member of the traffic approaches it within the conflict horizon to below the conflict clearance; or rain or snow falls, the road is wet, icy or snow-covered, it is dark, or the visibility is below p.headlamp_sight_distance.",
+ "obligation": "s complies here with NRS_484B_600_1a (the speed bound by which the speed is decreased as may be necessary to avoid colliding), or s is decreasing its speed: kin.accel_longitudinal below minus p.deceleration_resolution.",
+ "params": [
+  "p.deceleration_resolution",
+  "p.curvature_resolution",
+  "p.curve_approach_reach",
+  "p.crest_vicinity_reach",
+  "p.narrow_lane_width",
+  "p.pedestrian_vicinity_reach",
+  "p.pedestrian_crossing_conflict_horizon",
+  "p.pedestrian_crossing_conflict_clearance",
+  "p.conflict_horizon",
+  "p.conflict_clearance",
+  "p.headlamp_sight_distance"
+ ],
+ "narrowings": [
+  {
+   "span": "h14",
+   "why": "the catch-all \"other highway conditions\" is read only through the surface (wet, icy or snow-covered), darkness and visibility contracts",
+   "kind": "reading"
+  },
+  {
+   "span": "h5",
+   "why": "the driver is read through the vehicle's controlled motion",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car approaches an intersection on a lane entering it, on a wet road, with a stopped car ahead in its path closer than it could stop at its speed (NRS_484B_600_1a violated), and it does not slow down."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "As forbid, but the car brakes firmly, decreasing its speed."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A car drives on a straight, dry, wide road in daylight with good visibility, no intersection, curve or crest near and no other road user."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the car's longitudinal acceleration is not observed.",
+   "masked": [
+    "kin.accel_longitudinal"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "A car alone approaches an intersection at a moderate speed that complies with NRS_484B_600_1a and does not slow: decided with s alone."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.curve_approach_reach",
+   "unit": "m",
+   "value": 65.0,
+   "convention": "distance travelled ahead within which a vehicle reaching a horizontal curve is approaching it: about the stopping sight distance at urban arterial speed (50 km/h), the distance over which a driver must begin to slow for the curve",
+   "source": "AASHTO stopping sight distance tables (about 65 m at 50 km/h)"
+  },
+  {
+   "name": "p.narrow_lane_width",
+   "unit": "m",
+   "value": 3.0,
+   "convention": "lane width at or below which a highway is narrow: ten feet, the minimum travel lane width of highway design standards for low-volume and urban streets",
+   "source": "AASHTO Green Book lane width guidance (10 to 12 ft lanes)"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "NRS_484B_600_1a": "dbac6b6bb700fcea2816d4f02e0048d889788b24d79ac1010f018bb667ef2f5b"
+ },
+ "planned_on_concepts": {}
+}

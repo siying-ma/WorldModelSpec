@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 185678,
+  "stop_reason": "end_turn",
+  "session_id": "bc884b74-e15b-4f49-90b7-871725d4ef9d",
+  "total_cost_usd": 3.4737287200000004,
+  "usage": {
+   "input_tokens": 14,
+   "cache_creation_input_tokens": 296767,
+   "cache_read_input_tokens": 1763816,
+   "output_tokens": 21549,
+   "output_tokens_details": {
+    "thinking_tokens": 11667
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 296767,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 771,
+     "cache_read_input_tokens": 299712,
+     "cache_creation_input_tokens": 1804,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1804
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 21549,
+    "cacheReadInputTokens": 1763816,
+    "cacheCreationInputTokens": 296767,
+    "webSearchRequests": 0,
+    "costUSD": 3.4737287200000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 11667,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 296767,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I planned NRS-484B-627-2 as one node, `NRS_484B_627_2`, and the validator accepts it. `blueprint.jsonl` and `PLAN.md` are written, and `aggregates.jsonl` is empty because the law defines no local aggregate. It has no gaps, no new concepts and no new parameters.\n\n**How the node reads the law**\n- **When it applies:** to a vehicle (`s`) that is at rest with its footprint on a roadway.\n- **What breaks it:** a traffic member on a highway that has `s` in its path ahead, and either:\n  - closes on `s` to a conflict (`p.conflict_horizon`, `p.conflict_clearance`); or\n  - after such an approach, has been held behind `s` ever since, with no more than `p.queue_standstill_gap` between them.\n- **\"Necessary for safe operation\":** the rule does not apply if a traffic member is held in `s`'s own path ahead, or one ahead of `s` closes on it to a conflict, or `s` is recorded disabled. Only road users ahead count; otherwise the vehicle `s` is blocking from behind would itself excuse the stop.\n- **\"In compliance with law\":** the rule does not apply where another rule of the library requires `s` to halt (`required_by halt s`).\n- **Purpose:** the node declares `standing_or_parking`, since the law limits where a vehicle may come to rest.\n\n**Decisions to know about**\n- **The two definitions of \"stop\" are left unresolved.** The 484A.255 and 484A.260 definitions give the same verdict here: both describe a halt as ceasing to move, and 484A.260's exceptions (avoiding a conflict, following an officer's or a device's directions) already fall within this law's own two exceptions.\n- **\"Necessary for safe operation\" is read narrowly.** It covers only conflicts with traffic ahead and a disabled vehicle; an obstruction or a road-surface defect does not excuse the stop. The validator rejected recording this as a narrowing on an exception, so it is stated in `PLAN.md`. Widening it would mean adding an obstruction factor.\n- **The \"in compliance with law\" exception depends on the rest of the library.** If the run declares the set of rules that require a halt incomplete, the node reports unknown wherever that exception could decide the verdict.",
+  "ttft_ms": 104243,
+  "type": "result",
+  "duration_ms": 196185,
+  "uuid": "599e506b-bb59-42f7-94a1-9db3379fefe9",
+  "ttft_stream_ms": 1973,
+  "time_to_request_ms": 851,
+  "first_content_frame_ms": 1973,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 21549,
+    "cacheReadInputTokens": 1763816,
+    "cacheCreationInputTokens": 296767,
+    "webSearchRequests": 0,
+    "costUSD": 3.4737287200000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 11667,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 296767,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T21:50:15.697Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

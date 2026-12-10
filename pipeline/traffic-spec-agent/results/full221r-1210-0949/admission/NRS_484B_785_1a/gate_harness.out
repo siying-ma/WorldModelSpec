@@ -1,0 +1,81 @@
+'TrafficSpec.Rules.NRS_484B_785_1a.rule' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.NRS_484B_785_1a.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":["asm.local_micromobility_ordinance"],"binders":["s"],"cases":[{"kind":"permits","name":"operate_within_speed"}],"facts":[],"id":"NRS_484B_785_1a","intentions":[],"laws":["NRS-484B-785-1a"],"narrowings":[],"operationalizations":[],"permission":true,"purposes":[],"residues":[],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"and":[{"not":{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]}},{"and":[{"or":[{"body":{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"roadway"},"var":"r"},{"body":{"args":[{"var":"s"},{"var":"b"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"bicycle_lane_or_path"},"var":"b"}]},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"lit":{"den":625,"num":4191},"unit":"metre_per_second"}},{"not":{"and":[{"asm":"asm.local_micromobility_ordinance"},{"body":{"and":[{"args":[{"var":"d"},{"lit":"bicycle_ebike_escooter_prohibited"}],"atom":"dev_regulatory_sign_code","params":[]},{"and":[{"args":[{"var":"d"},{"var":"s"}],"derived":"prim_conditions_hold","params":[]},{"body":{"and":[{"args":[{"var":"d"},{"var":"g"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"g"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"g"}]}]},"exists_device":{"lit":"regulatory_sign"},"var":"d"}]}}]}]}]},"assumptions":["asm.local_micromobility_ordinance"],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484B-018::electric_scooter"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[{"kind":"permits","name":"operate_within_speed","shown":{"not":{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]}},"when":"tt"}],"facts":[],"id":"NRS_484B_785_1a","intentions":[],"laws":["NRS-484B-785-1a"],"narrowings":[],"obligation":"tt","permission":true,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"and":[{"not":{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}}},{"and":[{"or":[{"body":{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"roadway"},"var":"r"},{"body":{"args":[{"var":"s"},{"var":"b"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"bicycle_lane_or_path"},"var":"b"}]},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"lit":{"den":625,"num":4191},"unit":"metre_per_second"}},{"not":{"and":[{"asm":"asm.local_micromobility_ordinance"},{"body":{"and":[{"args":[{"var":"d"},{"lit":"bicycle_ebike_escooter_prohibited"}],"atom":"dev_regulatory_sign_code","params":[]},{"and":[{"args":[{"var":"d"},{"var":"s"}],"derived":"prim_conditions_hold","params":[]},{"body":{"and":[{"args":[{"var":"d"},{"var":"g"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"g"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"g"}]}]},"exists_device":{"lit":"regulatory_sign"},"var":"d"}]}}]}]}]},"assumptions":["asm.local_micromobility_ordinance"],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484B-018::electric_scooter"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[{"kind":"permits","name":"operate_within_speed","shown":{"not":{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}}},"when":"tt"}],"facts":[],"id":"NRS_484B_785_1a","intentions":[],"laws":["NRS-484B-785-1a"],"narrowings":[],"obligation":"tt","permission":true,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,drv_motion_at_rest,st_roadway,rel_occupies,st_bicycle_lane_or_path,kin_speed,dev_regulatory_sign,dev_regulatory_sign_code,prim_conditions_hold,st_travel_region,dev_governs
+COMPOSES	
+AGGREGATES	DEF-NRS-484B-018::electric_scooter
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	kin.speed
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+MANIFEST	branch_4	
+MANIFEST	branch_5	
+MANIFEST	branch_6	
+OCC	s	class s
+OCC	s	applicability
+OCC	?r	applicability
+OCC	s,r	applicability
+OCC	?b	applicability
+OCC	s,b	applicability
+OCC	s	applicability
+OCC	?d	applicability
+OCC	d	applicability
+OCC	d,s	applicability
+OCC	?g	applicability
+OCC	d,g	applicability
+OCC	s,g	applicability
+OCC	s	case operate_within_speed shown
+LITERAL	4191/625	TrafficSpec.PUnit'.metrePerSecond
+TIME	occurrences	0
+TIME	checks	4
+TIME	lint	39
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	12
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	10
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	14
+SCEN	branch_1	not_applicable	not_applicable	ok
+TIME	scenario:branch_1	12
+SCEN	branch_2	compliant	compliant	ok
+TIME	scenario:branch_2	11
+SCEN	branch_3	compliant	compliant	ok
+TIME	scenario:branch_3	10
+SCEN	branch_4	compliant	compliant	ok
+TIME	scenario:branch_4	11
+SCEN	branch_5	compliant	compliant	ok
+TIME	scenario:branch_5	11
+SCEN	branch_6	compliant	compliant	ok
+TIME	scenario:branch_6	12
+CASE	permit	0	positive
+CASE	idle	0	outside
+CASE	branch_1	0	outside
+CASE	branch_2	0	positive
+CASE	branch_3	0	positive
+CASE	branch_4	0	positive
+CASE	branch_5	0	positive
+CASE	branch_6	0	positive
+TIME	witnesses	233
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484B_785_1a.rule' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.NRS_484B_785_1a.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484B_785_1a	9	8
+TIME	adequacy_start	29
+TIME	adequacy	702
+DONE

@@ -1,0 +1,260 @@
+{
+ "node_id": "LVMC_11_46_030_o1",
+ "law_refs": [
+  "LVMC-11-46-030"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "v1",
+   "text": "It shall be unlawful for any person driving or operating, propelling or causing to be propelled, any vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "v2",
+   "text": "to fail to stop",
+   "role": "obligation"
+  },
+  {
+   "id": "v3",
+   "text": "not less than fifty feet from the nearest side of",
+   "role": "condition"
+  },
+  {
+   "id": "v4",
+   "text": "a school pedestrian lane",
+   "role": "condition"
+  },
+  {
+   "id": "v5",
+   "text": "where any signal device, flagman or other person is stationed",
+   "role": "condition"
+  },
+  {
+   "id": "v6",
+   "text": "giving warning that children are about to cross or are crossing",
+   "role": "condition"
+  },
+  {
+   "id": "v7",
+   "text": "the street",
+   "role": "condition"
+  },
+  {
+   "id": "v8",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "v9",
+   "text": "it is further declared unlawful to proceed",
+   "role": "sibling"
+  },
+  {
+   "id": "v10",
+   "text": "until such signal has stopped, raised, or been removed",
+   "role": "sibling"
+  },
+  {
+   "id": "v11",
+   "text": "or the flagman or person stationed at such pedestrian lane has given a signal to go",
+   "role": "sibling"
+  },
+  {
+   "id": "v12",
+   "text": "or has left the locality",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "v1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway'); 'driving or operating, propelling or causing to be propelled' is read through the vehicle's controlled motion."
+  },
+  {
+   "span": "v2",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'stop' when required: DEF-NRS-484A-255 '“Stop,” when required, means complete cessation from movement', carried by drv.motion.at_rest ('\"complete cessation from movement\", observed on the sampled speed')."
+  },
+  {
+   "span": "v3",
+   "atoms": [
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "'not less than fifty feet from the nearest side of' k: the ground distance from s's body to k (st.region_geometry 'the ground distance from a road user's body outline to it (zero when they overlap)', measured to the nearest point of k's boundary) is at least the literal fifty feet."
+  },
+  {
+   "span": "v4",
+   "atoms": [
+    "st.crosswalk",
+    "st.on_way",
+    "st.highway",
+    "prim.region_offset_along",
+    "rel.occupies",
+    "st.travel_region",
+    "st.lane"
+   ],
+   "derived": [],
+   "justification": "'a school pedestrian lane' is a crosswalk k (st.crosswalk 'marked crossing, or the unmarked prolongation of sidewalks at an intersection'; DEF-NRS-484A-065 'Any portion of a highway at an intersection or elsewhere distinctly indicated for pedestrian crossing') lying on the highway (st.on_way, st.highway) on which the carrier c s occupies lies (rel.occupies; lanes first, st.lane, else another st.travel_region kind), ahead of s along c's designated direction (prim.region_offset_along positive), with no other crosswalk lying on that highway at a smaller positive offset: the nearest crosswalk ahead. Its school designation is read through the warning device or person stationed for it (v5, v6)."
+  },
+  {
+   "span": "v5",
+   "atoms": [
+    "dev.crossing_warning_signal",
+    "dev.human_direction",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "'any signal device': dev.crossing_warning_signal 'a signal device at a pedestrian or school crossing that warns of persons crossing'; 'flagman or other person': dev.human_direction 'a person directing traffic and the direction given', roles flagger, school_crossing_guard or police_officer. 'stationed' at k: the device or person governs the carrier c s occupies (dev.governs 'the travel regions whose traffic the device controls'), whose way k lies on ahead of s (v4). Not a stand-in: governance is no position; no distance is read for belonging."
+  },
+  {
+   "span": "v6",
+   "atoms": [
+    "dev.crossing_warning_signal",
+    "dev.human_direction"
+   ],
+   "derived": [],
+   "justification": "'giving warning': the crossing warning signal device's active attribute is true (dev.crossing_warning_signal 'active attribute'), or the person's indication is stop (dev.human_direction 'indication ∈ {stop, proceed, slow, turn(dir)}'). That children are about to cross or are crossing is what the warning states, read through the device's or person's indication and adding no condition beyond it."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "v7",
+   "id": "asm.within_city_limits",
+   "meaning": "the trace's scene lies within the territorial limits of an incorporated city"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "v5",
+   "why": "The rule states the instruction a crossing warning device or a person directing traffic, governing the vehicle's carrier, gives it: stop short of the school crossing."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, within city limits (asm.within_city_limits). The warning is given for crosswalk k at an observation where a crossing warning signal device (dev.crossing_warning_signal) whose active attribute is true, or a person directing traffic (dev.human_direction) of role flagger, school_crossing_guard or police_officer showing indication stop, governs (dev.governs) a carrier c s's footprint overlaps (lanes first), and k is the nearest crosswalk ahead of s along c's designated direction (prim.region_offset_along positive, no other crosswalk lying on that highway at a smaller positive offset) lying on the highway c lies on (st.on_way). The duty is judged at each event: an observation at which the warning is given for k and the ground distance from s's body to k (st.region_geometry) is below the literal 50 ft, while at the observation before it was at least the literal 50 ft.",
+ "obligation": "Act due at a place before the event: s is at rest (drv.motion.at_rest s, p.halt_speed_tolerance) at an observation at which the warning was given for k and s's body was at a ground distance of at least the literal 50 ft from k. History bound: the search runs back from the event to the latest observation at which the warning was not given for k (a halt before the warning began does not count), or to the previous occurrence of the event for s and k, whichever is later; nothing else ends it. History before the recording is not counted: a search that reaches the first observation of the recording without the act has found no act. Met where the act is found; violated where the search ends without it; unknown only where an unobserved governance, device state, indication or distance could change the verdict. Where s occupies several carriers so governed, the duty is owed through each: met where met through every one, violated where violated through any.",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "v1",
+   "why": "'driving or operating, propelling or causing to be propelled' is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "v4",
+   "why": "The school designation of the pedestrian lane is read through the warning device or person stationed for it; the lane is the nearest crosswalk ahead on the way of the carrier the device or person governs.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A school crossing guard showing stop governs lane c; crosswalk k lies ahead on c's highway. s approaches on c from beyond the literal distance, never comes to rest, and comes within the literal distance of k while the guard still shows stop."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same; s comes to rest with its body beyond the literal distance from k, and later moves on after the guard shows proceed."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "No warning device or person governs c; s drives up to k without halting."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but what the guard's direction governs is not observed, so whether the warning is given for s's carrier is unknown.",
+   "masked": [
+    "dev.governs"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "An active crossing warning signal device governs c; s comes to rest only after its body is within the literal distance of k."
+  },
+  {
+   "name": "history_boundary",
+   "expected": "violated",
+   "narrative": "The recording begins with the warning already given and s on c beyond the literal distance, moving; s never comes to rest in the recording and comes within the literal distance. No observation without the warning and no previous event is recorded; history before the recording is not counted, so the recording holds no halt.",
+   "boundary": "the observations before the recording at which the warning began and at which s may have halted"
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "An active crossing warning signal device governs lane c with crosswalk k ahead; s approaches from beyond the literal distance, never comes to rest, and comes within it."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "The same scene and the same motion of s, with no warning device or person in the scene."
+  }
+ ],
+ "literals": [
+  {
+   "span": "v3",
+   "text": "fifty feet",
+   "value": 50,
+   "unit": "ft"
+  }
+ ],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

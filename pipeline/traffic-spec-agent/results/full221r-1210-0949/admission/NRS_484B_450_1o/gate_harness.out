@@ -1,0 +1,81 @@
+'TrafficSpec.Rules.NRS_484B_450_1o.rule' depends on axioms: [propext]
+'TrafficSpecWitness.NRS_484B_450_1o.scenarios' depends on axioms: [propext, Quot.sound]
+EXPECT	forbid	violated
+EXPECT	permit	compliant
+EXPECT	idle	not_applicable
+EXPECT	blind	unknown
+EXPECT	branch_1	compliant
+EXPECT	branch_2	compliant
+EXPECT	purpose_standing_or_parking_halt	violated
+EXPECT	purpose_standing_or_parking_move	compliant
+EXPECT	purpose_device_instruction_on	violated
+EXPECT	purpose_device_instruction_off	not_applicable
+EXPECT	branch_3	violated
+EXPECT	branch_4	compliant
+EXPECT	branch_5	violated
+EXPECT	branch_6	violated
+EXPECT	branch_7	not_applicable
+EXPECT	branch_8	not_applicable
+EXPECT	branch_9	violated
+EXPECT	branch_10	not_applicable
+EXPECT	branch_11	compliant
+EXPECT	branch_12	violated
+EXPECT	branch_13	violated
+EXPECT	branch_14	violated
+EXPECT	branch_15	compliant
+EXPECT	branch_16	compliant
+EXPECT	branch_17	violated
+EXPECT	branch_18	violated
+EXPECT	branch_19	violated
+EXPECT	branch_20	compliant
+EXPECT	branch_21	violated
+EXPECT	branch_22	violated
+EXPECT	branch_23	compliant
+EXPECT	branch_24	violated
+EXPECT	branch_25	compliant
+EXPECT	branch_26	violated
+EXPECT	branch_27	violated
+EXPECT	branch_28	violated
+EXPECT	branch_29	compliant
+TIME	library	174
+DONE_LIBRARY
+'TrafficSpec.Rules.NRS_484B_450_1o.rule' depends on axioms: [propext]
+'TrafficSpecWitness.NRS_484B_450_1o.scenarios' depends on axioms: [propext, Quot.sound]
+REALSET	forbid	violated	violated	
+REALSET	permit	compliant	compliant	
+REALSET	idle	not_applicable	not_applicable	
+REALSET	branch_1	compliant	compliant	
+REALSET	branch_2	compliant	compliant	
+REALSET	purpose_standing_or_parking_halt	violated	violated	
+REALSET	purpose_standing_or_parking_move	compliant	compliant	
+REALSET	purpose_device_instruction_on	violated	violated	
+REALSET	purpose_device_instruction_off	not_applicable	not_applicable	
+REALSET	branch_3	violated	violated	
+REALSET	branch_4	compliant	compliant	
+REALSET	branch_5	violated	violated	
+REALSET	branch_6	violated	violated	
+REALSET	branch_7	not_applicable	not_applicable	
+REALSET	branch_8	not_applicable	not_applicable	
+REALSET	branch_9	violated	violated	
+REALSET	branch_10	not_applicable	not_applicable	
+REALSET	branch_11	compliant	compliant	
+REALSET	branch_12	violated	violated	
+REALSET	branch_13	violated	violated	
+REALSET	branch_14	violated	violated	
+REALSET	branch_15	compliant	unknown	branch_15: expected compliant, got unknown [fact_missing:fact.paving_or_repair_work_on_region]
+REALSET	branch_16	compliant	compliant	
+REALSET	branch_17	violated	violated	
+REALSET	branch_18	violated	unknown	branch_18: expected violated, got unknown [fact_missing:fact.paving_or_repair_work_on_region]
+REALSET	branch_19	violated	violated	
+REALSET	branch_20	compliant	compliant	
+REALSET	branch_21	violated	violated	
+REALSET	branch_22	violated	violated	
+REALSET	branch_23	compliant	compliant	
+REALSET	branch_24	violated	violated	
+REALSET	branch_25	compliant	compliant	
+REALSET	branch_26	violated	violated	
+REALSET	branch_27	violated	violated	
+REALSET	branch_28	violated	violated	
+REALSET	branch_29	compliant	compliant	
+TIME	realset	16292
+DONE_REALSET

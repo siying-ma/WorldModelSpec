@@ -1,0 +1,87 @@
+'TrafficSpec.Rules.NRS_484B_777_3.rule' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.NRS_484B_777_3.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"NRS_484B_777_3","intentions":[],"laws":["NRS-484B-777-3"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":[],"residues":[],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"and":[{"not":{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]}},{"and":[{"body":{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"roadway"},"var":"r"},{"not":{"body":{"args":[{"var":"s"},{"var":"b"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"bicycle_lane_or_path"},"var":"b"}}]}]},"assumptions":[],"binders":[{"cls":{"or":[{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-025::bicycle"}],"atom":"ru_aggregate","params":[]},{"or":[{"args":[{"var":"s"},{"lit":"DEF-NRS-484B-017::electric_bicycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"s"},{"lit":"DEF-NRS-484B-018::electric_scooter"}],"atom":"ru_aggregate","params":[]}]}]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_777_3","intentions":[],"laws":["NRS-484B-777-3"],"narrowings":[],"obligation":{"not":{"cmp":"gt","lhs":{"aggregate":"count","of":{"lit":{"den":1,"num":0},"unit":"metre"},"var":"u","where":{"or":[{"same":[{"var":"u"},{"var":"s"}]},{"and":[{"and":[{"not":{"same":[{"var":"u"},{"var":"s"}]}},{"and":[{"or":[{"args":[{"var":"u"},{"lit":"DEF-NRS-484A-025::bicycle"}],"atom":"ru_aggregate","params":[]},{"or":[{"args":[{"var":"u"},{"lit":"DEF-NRS-484B-017::electric_bicycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"u"},{"lit":"DEF-NRS-484B-018::electric_scooter"}],"atom":"ru_aggregate","params":[]}]}]},{"not":{"args":[{"var":"u"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]}}]}]},{"or":[{"args":[{"var":"s"},{"var":"u"}],"derived":"drv_interaction_abreast","params":[{"param":"p.following_heading_tolerance"},{"param":"p.abreast_lateral_gap"}]},{"body":{"and":[{"and":[{"not":{"same":[{"var":"v"},{"var":"s"}]}},{"and":[{"or":[{"args":[{"var":"v"},{"lit":"DEF-NRS-484A-025::bicycle"}],"atom":"ru_aggregate","params":[]},{"or":[{"args":[{"var":"v"},{"lit":"DEF-NRS-484B-017::electric_bicycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"v"},{"lit":"DEF-NRS-484B-018::electric_scooter"}],"atom":"ru_aggregate","params":[]}]}]},{"not":{"args":[{"var":"v"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]}}]}]},{"and":[{"not":{"same":[{"var":"v"},{"var":"u"}]}},{"and":[{"args":[{"var":"s"},{"var":"v"}],"derived":"drv_interaction_abreast","params":[{"param":"p.following_heading_tolerance"},{"param":"p.abreast_lateral_gap"}]},{"args":[{"var":"v"},{"var":"u"}],"derived":"drv_interaction_abreast","params":[{"param":"p.following_heading_tolerance"},{"param":"p.abreast_lateral_gap"}]}]}]}]},"exists_user":"v"}]}]}]}},"rhs":{"lit":{"den":1,"num":2},"unit":"count"}}},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"and":[{"not":{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}}},{"and":[{"body":{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"roadway"},"var":"r"},{"not":{"body":{"args":[{"var":"s"},{"var":"b"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"bicycle_lane_or_path"},"var":"b"}}]}]},"assumptions":[],"binders":[{"cls":{"or":[{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-025::bicycle"}],"atom":"ru_aggregate","params":[]},{"or":[{"args":[{"var":"s"},{"lit":"DEF-NRS-484B-017::electric_bicycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"s"},{"lit":"DEF-NRS-484B-018::electric_scooter"}],"atom":"ru_aggregate","params":[]}]}]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_777_3","intentions":[],"laws":["NRS-484B-777-3"],"narrowings":[],"obligation":{"not":{"cmp":"gt","lhs":{"aggregate":"count","of":{"lit":{"den":1,"num":0},"unit":"metre"},"var":"u","where":{"or":[{"same":[{"var":"u"},{"var":"s"}]},{"and":[{"and":[{"not":{"same":[{"var":"u"},{"var":"s"}]}},{"and":[{"or":[{"args":[{"var":"u"},{"lit":"DEF-NRS-484A-025::bicycle"}],"atom":"ru_aggregate","params":[]},{"or":[{"args":[{"var":"u"},{"lit":"DEF-NRS-484B-017::electric_bicycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"u"},{"lit":"DEF-NRS-484B-018::electric_scooter"}],"atom":"ru_aggregate","params":[]}]}]},{"not":{"cmp":"le","lhs":{"args":[{"var":"u"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}}}]}]},{"or":[{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"u"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"args":[{"var":"s"},{"var":"u"}],"atom":"rel_same_direction","params":[{"param":"p.following_heading_tolerance"}]},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"u"},{"lit":"lateral"}],"measure":"rel_surface_gap"},"rhs":{"param":"p.abreast_lateral_gap"}}]}]},{"body":{"and":[{"and":[{"not":{"same":[{"var":"v"},{"var":"s"}]}},{"and":[{"or":[{"args":[{"var":"v"},{"lit":"DEF-NRS-484A-025::bicycle"}],"atom":"ru_aggregate","params":[]},{"or":[{"args":[{"var":"v"},{"lit":"DEF-NRS-484B-017::electric_bicycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"v"},{"lit":"DEF-NRS-484B-018::electric_scooter"}],"atom":"ru_aggregate","params":[]}]}]},{"not":{"cmp":"le","lhs":{"args":[{"var":"v"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}}}]}]},{"and":[{"not":{"same":[{"var":"v"},{"var":"u"}]}},{"and":[{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"v"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"args":[{"var":"s"},{"var":"v"}],"atom":"rel_same_direction","params":[{"param":"p.following_heading_tolerance"}]},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"v"},{"lit":"lateral"}],"measure":"rel_surface_gap"},"rhs":{"param":"p.abreast_lateral_gap"}}]}]},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"v"},{"var":"u"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"args":[{"var":"v"},{"var":"u"}],"atom":"rel_same_direction","params":[{"param":"p.following_heading_tolerance"}]},{"cmp":"le","lhs":{"args":[{"var":"v"},{"var":"u"},{"lit":"lateral"}],"measure":"rel_surface_gap"},"rhs":{"param":"p.abreast_lateral_gap"}}]}]}]}]}]},"exists_user":"v"}]}]}]}},"rhs":{"lit":{"den":1,"num":2},"unit":"count"}}},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,drv_motion_at_rest,st_roadway,rel_occupies,st_bicycle_lane_or_path,drv_interaction_abreast
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-025::bicycle	DEF-NRS-484B-017::electric_bicycle	DEF-NRS-484B-018::electric_scooter
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	kin.extent,rel.surface_gap,rel.longitudinal_overlap
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+MANIFEST	branch_4	
+MANIFEST	branch_5	
+MANIFEST	branch_6	
+MANIFEST	branch_7	
+OCC	s	class s
+OCC	s	class s
+OCC	s	class s
+OCC	s	applicability
+OCC	?r	applicability
+OCC	s,r	applicability
+OCC	?b	applicability
+OCC	s,b	applicability
+OCC	?u	obligation
+OCC	u,s	obligation
+OCC	u	obligation
+OCC	u	obligation
+OCC	u	obligation
+OCC	u	obligation
+OCC	s,u	obligation
+OCC	?v	obligation
+OCC	v	obligation
+OCC	v	obligation
+OCC	v	obligation
+OCC	v	obligation
+OCC	s,v	obligation
+OCC	v,u	obligation
+LITERAL	2/1	TrafficSpec.PUnit'.count
+TIME	occurrences	0
+TIME	checks	3
+TIME	lint	65
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	37
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	29
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	36
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	29
+SCEN	branch_1	not_applicable	not_applicable	ok
+TIME	scenario:branch_1	36
+SCEN	branch_2	not_applicable	not_applicable	ok
+TIME	scenario:branch_2	9
+SCEN	branch_3	compliant	compliant	ok
+TIME	scenario:branch_3	11
+SCEN	branch_4	compliant	compliant	ok
+TIME	scenario:branch_4	20
+SCEN	branch_5	violated	violated	ok
+TIME	scenario:branch_5	36
+SCEN	branch_6	violated	violated	ok
+TIME	scenario:branch_6	36
+SCEN	branch_7	violated	violated	ok
+TIME	scenario:branch_7	24
+TIME	witnesses	303
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484B_777_3.rule' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.NRS_484B_777_3.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484B_777_3	4	10
+TIME	adequacy_start	55
+TIME	adequacy	834
+DONE

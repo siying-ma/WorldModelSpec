@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 729213,
+  "stop_reason": "end_turn",
+  "session_id": "fde1ac1e-1c64-4381-854e-4c98af79107b",
+  "total_cost_usd": 5.514762440000001,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 340434,
+   "cache_read_input_tokens": 2206722,
+   "output_tokens": 92427,
+   "output_tokens_details": {
+    "thinking_tokens": 48611
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 340434,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1092,
+     "cache_read_input_tokens": 341895,
+     "cache_creation_input_tokens": 3288,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3288
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 92427,
+    "cacheReadInputTokens": 2206722,
+    "cacheCreationInputTokens": 340434,
+    "webSearchRequests": 0,
+    "costUSD": 5.514762440000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 48611,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 340434,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 21,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The batch-06 plan is written and the harness validator now accepts all ten nodes. Its only output beyond that is two notes, one each on the 297-1 and 297-2 compositions; I chose that composition on purpose (explained below).\n\nThe eight laws became ten nodes: 270-1, 297-1, 297-2, 307-2a, 307-3a, 307-4a (two nodes), 307-5a (two nodes) and 307-6a. I added no new concepts, aggregates, parameters, declared facts or gaps, so `aggregates.jsonl` is empty. On the first validator run all ten nodes came back with fixable defects: 270-1 had its obligation split across two spans, and the other nine had disclosure notes on condition spans, which the validator does not allow. I merged the 270-1 spans and moved those notes into the element justifications and `PLAN.md`.\n\nInterpretive choices, with the signal that would reverse each one, are in `PLAN.md`. These are the ones you are most likely to disagree with:\n\n- **270-1 is a surrogate.** Intent can't be observed. The node treats \"intentionally interfere\" as: the vehicle closes on a moving rider into a conflict and neither stops nor brakes hard. Its verdicts are evidence of conduct, not a finding of intent.\n- **\"Lawfully\" about another road user is read from where that road user is.** Using the `lawful` operator on a road user other than the subject would fail Core's checks, because some rules in the library read declared intentions. So for riders, pedestrians and other vehicles, \"lawfully within\" or \"lawfully riding\" means being in that place or moving. This is disclosed on each span.\n- **\"At the time the signal is exhibited\" means the moment the indication came on** (307-2a, 3a, 5a yield nodes). The duty protects only road users already in the intersection or crosswalk when the green or arrow appeared and still there. 307-4a omits these words, and I took that contrast as deliberate. Someone who steps in after the onset is not protected by these nodes.\n  - A green that came on before the recording starts protects no one.\n  - If you read the words as \"while exhibited\", those nodes become continuous duties like 307-4a's yield node.\n- **\"Adjacent crosswalk\" means a crosswalk recorded as marking an entrance into the intersection.** A crosswalk across a one-way street that only leads away from the intersection marks no entrance, so it is not covered. This affects 307-2a, 3a, 4a_o2 and 5a_o2. Fixing it would need an atom linking a crosswalk to its intersection.\n- **The subsection 6 exception in 297-1 and 297-2** exempts the pedestrian wherever either subsection 6 node applies. The validator notes that 297-6 (o1) declares a case; I read the node as a whole anyway, because that case covers only the bicycle-lane permission, which is narrower than the detour the exception means.\n- **297-2's \"facing the approaching traffic\"** is read from the direction of the lane or shoulder the pedestrian walks on, without the traffic aggregate. The definitions table lists that term, but the validator accepted the node without it.\n\nFiles are in `iter-001/plan/batch-06/`:\n- `blueprint.jsonl`\n- `PLAN.md`\n- `aggregates.jsonl`",
+  "ttft_ms": 415880,
+  "type": "result",
+  "duration_ms": 745276,
+  "uuid": "135afa1d-301c-4ff1-b558-ad42f6560530",
+  "ttft_stream_ms": 1968,
+  "time_to_request_ms": 738,
+  "first_content_frame_ms": 1968,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 92427,
+    "cacheReadInputTokens": 2206722,
+    "cacheCreationInputTokens": 340434,
+    "webSearchRequests": 0,
+    "costUSD": 5.514762440000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 48611,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 340434,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T20:27:07.574Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

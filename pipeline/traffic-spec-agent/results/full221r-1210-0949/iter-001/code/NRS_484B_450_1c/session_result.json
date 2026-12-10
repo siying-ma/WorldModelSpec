@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 258297,
+  "stop_reason": "end_turn",
+  "session_id": "002dabbf-13b0-4767-bc0d-c00d9b974214",
+  "total_cost_usd": 2.0061870400000004,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 124443,
+   "cache_read_input_tokens": 1107532,
+   "output_tokens": 30333,
+   "output_tokens_details": {
+    "thinking_tokens": 17324
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 124443,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 989,
+     "cache_read_input_tokens": 126862,
+     "cache_creation_input_tokens": 2335,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2335
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 30333,
+    "cacheReadInputTokens": 1107532,
+    "cacheCreationInputTokens": 124443,
+    "webSearchRequests": 0,
+    "costUSD": 2.0061870400000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 17324,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 124443,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01J2EWSDasiquN3X8KUkmZY9",
+    "tool_input": {
+     "command": "echo skip",
+     "description": "placeholder (not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 14,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_450_1c (no stopping, standing or parking within an intersection). It used one counted run of the 6. The first run was on the untouched skeleton and wasn't counted.\n\n**The rule** (`NRS_484B_450_1c.lean`):\n- **Who:** any vehicle (the `DEF-NRS-484A-320::vehicle` aggregate), judged when it is the subject and its footprint overlaps an intersection.\n- **Duty:** it must not be at rest, within `p.halt_speed_tolerance`.\n- **Exceptions** (any one makes a halt compliant):\n  - **Conflict (s5):** another road user in the traffic aggregate is either in its path ahead within `p.queue_standstill_gap`, or approaching to a closest-approach distance below `p.conflict_clearance` within `p.conflict_horizon`.\n  - **Law (s6):** some rule requires the halt (`requiredBy halt`).\n  - **Police (s7):** a police officer's stop direction governs a travel region it occupies.\n  - **Device (s8):** a stop sign, or a signal showing a red indication, governs a lane it occupies. It must be within `p.stop_point_tolerance` of that lane's stop line, crosswalk or the intersection the lane enters, without overlapping that crosswalk or intersection.\n\n**Two choices the node left open:**\n- The node says \"red_arrow\" with no direction, so I wrote all four directions. They count as one leaf.\n- The node names no component for the gap between bodies, so I read it as the straight-line distance.\n\nI declared no narrowings.\n\n**Witnesses** (`NRS_484B_450_1c.lean` in the witness tree): the 8 planned ones plus 7 more, so every branch has a scene that decides it:\n- red signal with a stop line;\n- stop sign with a crosswalk;\n- flashing red at the edge of the next intersection;\n- queued behind a car in the path ahead;\n- a flagger's stop, with a small rule of its own that requires the halt;\n- two violations: halted inside the intersection the lane enters, and standing on the entrance crosswalk.\n\n**Unchecked by the gate:** it reported, without judging it, that one witness is not decided when the run's real library stands in for my small rule. That is probably the flagger witness, which depends on that rule.\n\n**One doubt, sent for review in `node_report.json`:** the vehicle must already be in an intersection for the rule to apply. The device exception also requires it to stay out of the intersection its lane enters. So that exception can only hold when the vehicle is in one intersection while waiting at the mark of the next one, for example a long vehicle with its tail in one junction and its nose at the next stop line. It never covers a vehicle halted inside the intersection that a red signal controls. That is what the node states, so I wrote it as stated; a reviewer should confirm it's meant to be that narrow.\n\nFiles are in the working directory:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 67315,
+  "type": "result",
+  "duration_ms": 332211,
+  "uuid": "f5acfd4e-1691-4708-8dc4-01266ea266db",
+  "ttft_stream_ms": 1278,
+  "time_to_request_ms": 541,
+  "first_content_frame_ms": 1278,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 30333,
+    "cacheReadInputTokens": 1107532,
+    "cacheCreationInputTokens": 124443,
+    "webSearchRequests": 0,
+    "costUSD": 2.0061870400000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 17324,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 124443,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:34:50.334Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

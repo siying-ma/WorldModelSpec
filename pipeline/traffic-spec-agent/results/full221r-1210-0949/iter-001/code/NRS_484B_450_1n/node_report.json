@@ -1,0 +1,11 @@
+{"doubts": [
+  {"span": "s8",
+   "why": "The record reads the device exception through 'a carrier c s's footprint overlaps that enters an intersection x (st.lane_enters)', ranging c over st.travel_region. The st.lane_enters contract asks a rule that ranges the carrier over st.travel_region to write a guard (a lane that enters x, or a carrier of another kind only where no occupied lane enters x) and to owe the duty through every approach carrier. The node claims no st.lane atom, so the rule writes the record's plain existential: some occupied travel region entering x, governed by a halting device, with s near its marked entrance or x. Because this is a meets_duty exception, an existential over carriers can favour the road user where two approach carriers disagree, and an unrecorded roadway under the lane can make the exception unknown where every other branch is false.",
+   "check": "Whether the exception should take the approach carriers as st.lane_enters prescribes (lane first, roadway only where no occupied lane enters), which needs st.lane claimed on s8, or whether the plain existential is the intended reading."},
+  {"span": "s6",
+   "why": "'in compliance with law' is written as requiredBy halt s, as the record's rule_sets entry says. In the witnesses it ranges over one small member rule. The gate reported that one witness is not decided with the run's library as the members: with the real library, requiredBy is unknown wherever the library has no case requiring a halt, or where a case that could hold is unknown. Every halt within 5 ft of a driveway that no other exception decides would then read unknown, not violated.",
+   "check": "Whether the library's halt cases make requiredBy decidable in practice, or whether this exception will keep the rule's violations unknown on real traces."},
+  {"span": "s2",
+   "why": "ru.subject is claimed on s2. It is written in the binder's class as ru_subject s ∧ ru_aggregate s vehicle, so the rule binds only the scene's judged road user.",
+   "check": "Whether ru.subject belongs in the class, or should be read only through the grounding."}
+]}

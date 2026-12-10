@@ -1,0 +1,138 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 220751,
+  "stop_reason": "end_turn",
+  "session_id": "d77cbe07-097e-4709-b59a-7594a879fbe7",
+  "total_cost_usd": 1.9248345599999999,
+  "usage": {
+   "input_tokens": 26,
+   "cache_creation_input_tokens": 123651,
+   "cache_read_input_tokens": 1251588,
+   "output_tokens": 25511,
+   "output_tokens_details": {
+    "thinking_tokens": 12487
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 123651,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 920,
+     "cache_read_input_tokens": 125738,
+     "cache_creation_input_tokens": 2667,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2667
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 25511,
+    "cacheReadInputTokens": 1251588,
+    "cacheCreationInputTokens": 123651,
+    "webSearchRequests": 0,
+    "costUSD": 1.9248345599999999,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 12487,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 123651,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01AHjVedbEr4VWKZNR3KAwez",
+    "tool_input": {
+     "command": "python -m harness gate --help 2>/dev/null | head -0; true"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 20,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for LVMC_11_52_060 on run 3 of 6: 8 witnesses passed. One of them, `blind`, is not the scene the node describes (explained below).\n\n**The rule**\n- **Who it covers:** any member of the vehicle group or the trailer group.\n- **When it applies:** the vehicle is at rest, and its nearest road edge is on a highway and within `p.curb_standing_reach` of its body.\n- **The duty:** for that same curb, the vehicle may not reach more than fifteen feet into the street. The curb's direction is taken from the nearest lane of the curb's highway. The reach is the signed distance from the curb line plus the half-length and half-width terms from the vehicle's heading. I wrote the comparison doubled (against 15 ft + 15 ft) so that fifteen feet is the only literal.\n- **Choices the node left open:** the highway and lane may be any that qualify, because the node says it is violated only when every choice exceeds 15 ft. If two curbs are equally near, the duty is judged against each.\n- **Addition:** I added `purposes := [.standingOrParking]` from the node; the harness's starting file didn't have it.\n\n**Gate runs**\n1. **WITNESS_FAIL:** `blind` came out not_applicable instead of unknown. When the heading is hidden, Core measures distance to the curb from the vehicle's centre instead of its outline. The truck's centre is 4.7 m from the curb, so it doesn't count as standing at it. I moved the `blind` truck so it is backed over the curb with its centre 0.3 m into the street. So `blind` no longer matches its description (rear 0.2 m from the curb), but now only the hidden heading decides the result.\n2. **VACUOUS:** no witness tested the check that a competing lane must be on the curb's own highway. I added `branch_2` (compliant): a lane belonging to another road lies under the parked car, and the curb highway's own lane starts 2.5 m out.\n3. **OK.**\n\nI also added `branch_1` (not_applicable): a car at rest 1.5 m from the curb. One stray command of mine other than the gate was refused before it ran; it didn't use a gate run.\n\n**Left for review** (in `node_report.json`)\n- **Hidden heading:** the region-geometry contract says a distance is unknown when the body outline isn't recorded, but Core uses the vehicle's centre instead. Either Core or the `blind` description should change.\n- **Tied curbs:** the node doesn't say what happens when two curbs are equally near; I check the duty against each.\n\nFiles are in `results/full221r-1210-0949/iter-001/code/LVMC_11_52_060/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 4950,
+  "type": "result",
+  "duration_ms": 287835,
+  "uuid": "7d1db06d-1519-49e4-8b15-7fbfe148fd31",
+  "ttft_stream_ms": 1108,
+  "time_to_request_ms": 284,
+  "first_content_frame_ms": 1108,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 25511,
+    "cacheReadInputTokens": 1251588,
+    "cacheCreationInputTokens": 123651,
+    "webSearchRequests": 0,
+    "costUSD": 1.9248345599999999,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 12487,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 123651,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T21:57:07.041Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

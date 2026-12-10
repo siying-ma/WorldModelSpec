@@ -1,0 +1,305 @@
+{
+ "node_id": "NRS_484B_267_1b_o1",
+ "law_refs": [
+  "NRS-484B-267-1b"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "a1",
+   "text": "1. Upon the immediate approach of",
+   "role": "standard"
+  },
+  {
+   "id": "a2",
+   "text": "an authorized emergency vehicle or an official vehicle of a regulatory agency,",
+   "role": "trigger"
+  },
+  {
+   "id": "a3",
+   "text": "making use of flashing lights",
+   "role": "trigger"
+  },
+  {
+   "id": "a4",
+   "text": "meeting the requirements of subsection 3 of NRS 484A.480 [DEF-NRS-484A-480-3],",
+   "role": "reference"
+  },
+  {
+   "id": "a5",
+   "text": "the driver of every other vehicle shall,",
+   "role": "subject"
+  },
+  {
+   "id": "a6",
+   "text": "except when otherwise directed by a law enforcement officer:",
+   "role": "exception"
+  },
+  {
+   "id": "a7",
+   "text": "(b) Except as otherwise provided in this paragraph,",
+   "role": "exception"
+  },
+  {
+   "id": "a8",
+   "text": "immediately",
+   "role": "standard"
+  },
+  {
+   "id": "a9",
+   "text": "drive to a position parallel to,",
+   "role": "obligation"
+  },
+  {
+   "id": "a10",
+   "text": "and as close as possible to,",
+   "role": "standard"
+  },
+  {
+   "id": "a11",
+   "text": "the right-hand edge or, if applicable, curb of a highway",
+   "role": "condition"
+  },
+  {
+   "id": "a12",
+   "text": "and clear of any intersection.",
+   "role": "condition"
+  },
+  {
+   "id": "a13",
+   "text": "The driver shall not drive to and stop in a position on a paved shoulder of a highway where lawfully placed signage allows a vehicle described in paragraphs (a) to (f), inclusive, of subsection 4 of NRS 484B.210 [list appended below] to drive on the shoulder.",
+   "role": "sibling"
+  },
+  {
+   "id": "a14",
+   "text": "4. The provisions of subparagraph (1) of paragraph (c) of subsection 1 do not apply to: (a) An authorized emergency vehicle described in NRS 484A.480; (b) A vehicle which has been issued a permit to operate as an authorized emergency vehicle pursuant to NRS 484A.490; (c) A traffic incident management vehicle; (d) A tow car; (e) A coroner vehicle; or (f) A public transit motor bus, that is being driven on the paved shoulder of a highway where lawfully placed signage allows that vehicle to use the shoulder in that manner.",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "a2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
+    "ru.official_vehicle"
+   ],
+   "derived": [],
+   "justification": "'authorized emergency vehicle' is the admitted aggregate DEF-NRS-484A-020::authorized_emergency_vehicle; 'an official vehicle of a regulatory agency' is ru.official_vehicle 'a motor vehicle in official or contracted road service' of kind regulatory_agency. Not a stand-in for: the class shows no lamp in use; the lamp is read separately."
+  },
+  {
+   "span": "a3",
+   "atoms": [
+    "sig.warning_lamp"
+   ],
+   "derived": [],
+   "source_spans": [
+    "a4"
+   ],
+   "justification": "'making use of flashing lights' meeting subsection 3 of NRS 484A.480, whose words are 'at least one flashing red warning lamp visible from the front': sig.warning_lamp 'a warning lamp lit; colour ..., mode ..., facing ...', read with colour red, mode flashing, facing front. Not a stand-in for: an audible warning (sig.siren)."
+  },
+  {
+   "span": "a5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'every other vehicle': the admitted vehicle aggregate, s distinct from the emergency vehicle e; 'driver' read through controlled motion."
+  },
+  {
+   "span": "a6",
+   "atoms": [
+    "dev.human_direction",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "A law enforcement officer directing: dev.human_direction 'a person directing traffic and the direction given' of role police_officer, governing (dev.governs) a travel region s occupies (rel.occupies). Not a stand-in for: a flagger or fire official is no police officer."
+  },
+  {
+   "span": "a9",
+   "atoms": [
+    "kin.heading",
+    "st.lane_direction",
+    "rel.occupies",
+    "st.lane",
+    "st.shoulder",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "'a position parallel to' the edge: s's heading (kin.heading, read normalised) has a dot product of at least p.curb_parallel_heading_tolerance with the designated direction (st.lane_direction) of the carrier s occupies (rel.occupies): the lane, or the shoulder (st.shoulder) where it occupies no lane, as st.lane_direction directs."
+  },
+  {
+   "span": "a11",
+   "atoms": [
+    "st.road_edge",
+    "st.highway",
+    "st.on_way",
+    "st.lane",
+    "st.lane_adjacency",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "'the right-hand edge or, if applicable, curb': st.road_edge 'curb or edge of the roadway', on the highway s is on (st.on_way, st.highway). Right-hand: s occupies no lane (st.lane) that has a neighbouring lane of the same direction on its right (st.lane_adjacency 'left / right neighbouring lane of the same direction'), its heading running with its carrier's direction."
+  },
+  {
+   "span": "a12",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "'clear of any intersection': s's footprint overlaps no intersection (rel.occupies, st.intersection)."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "a1",
+   "standard": "immediate approach",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.siren_warning_horizon",
+    "p.siren_warning_clearance"
+   ],
+   "convention": "An emergency vehicle is on its immediate approach where its centre and s's approach each other within the time road users need to perceive it and clear its path (p.siren_warning_horizon) to a centre distance within which their paths conflict (p.siren_warning_clearance).",
+   "surrogate": false
+  },
+  {
+   "span": "a8",
+   "standard": "immediately",
+   "concepts": [
+    "kin.time"
+   ],
+   "params": [
+    "p.pull_over_time"
+   ],
+   "convention": "The time a driver needs, on the immediate approach of an emergency vehicle, to perceive it and move to the right-hand edge of the highway (catalogue p.pull_over_time): the position is reached within that time after the immediate approach begins.",
+   "surrogate": false
+  },
+  {
+   "span": "a10",
+   "standard": "as close as possible to",
+   "concepts": [
+    "prim.region_lateral_offset",
+    "st.road_edge"
+   ],
+   "params": [
+    "p.pull_over_edge_offset"
+   ],
+   "convention": "Largest lateral distance from a vehicle's reference point to the right edge of the roadway at which it stands as close as possible to that edge (catalogue p.pull_over_edge_offset): the magnitude of prim.region_lateral_offset of the road edge region from s is at most it.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "a4",
+   "as": "definition",
+   "source": "DEF-NRS-484A-480-3",
+   "quote": "at least one flashing red warning lamp visible from the front"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "a7",
+   "why": "What the paragraph otherwise provides is its prohibition on driving to and stopping on a signed paved shoulder. This node's position is read at the roadway's edge or curb, reachable within p.pull_over_edge_offset without entering the shoulder, so the duty never requires what that sentence forbids and the carve-out removes no case from it.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [
+  {
+   "span": "a6",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "a7",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, at an observation at which the immediate approach of some road user e other than s rises: e is of the authorized emergency vehicle aggregate or an official vehicle of kind regulatory_agency, shows a lit warning lamp of colour red, mode flashing, facing front, and e and s approach each other within p.siren_warning_horizon to a closest-approach centre distance below p.siren_warning_clearance (true here, not at the previous observation); no police officer's direction governs a travel region s occupies.",
+ "obligation": "Within p.pull_over_time after that observation (a window ahead), s is at some observation in the position: (1) some road edge region r on the highway s is on lies within p.pull_over_edge_offset of s across its heading (magnitude of prim.region_lateral_offset of r from s); (2) every lane s occupies has no neighbouring lane of the same direction on its right, and s's heading runs with the designated direction of the carrier it occupies (its lane, or the shoulder where it occupies no lane), dot product at least p.curb_parallel_heading_tolerance; (3) s's footprint overlaps no intersection.",
+ "params": [
+  "p.siren_warning_horizon",
+  "p.siren_warning_clearance",
+  "p.pull_over_time",
+  "p.pull_over_edge_offset",
+  "p.curb_parallel_heading_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "a4",
+   "why": "The rule checks that a flashing red front-facing warning lamp is in use and omits whether the lamp and siren meet the standards approved by the Department of Public Safety.",
+   "kind": "abstraction",
+   "abstraction": "equipment_specification_of_observed_use"
+  },
+  {
+   "span": "a5",
+   "why": "'the driver' read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "a9",
+   "why": "The position is read at the roadway's right-hand edge or curb (st.road_edge), reached on either side of it within p.pull_over_edge_offset; the outer edge of a shoulder is not separately sought.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Authorized emergency vehicle e (aggregate member) with a red flashing front warning lamp comes up behind s in the same lane; their closest approach falls within p.siren_warning_horizon below p.siren_warning_clearance from t=0. s stays in the left lane of a two-lane one-direction road through p.pull_over_time."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same; within p.pull_over_time s moves into the right lane, its reference point within p.pull_over_edge_offset of the right road edge, heading along the lane, overlapping no intersection."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "e approaches as in forbid but shows no lit warning lamp."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but e's warning lamps are unobserved (sig.warning_lamp absent): whether the duty arises is unknown.",
+   "masked": [
+    "sig.warning_lamp"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but a police officer's direction governs s's lane."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {}
+}

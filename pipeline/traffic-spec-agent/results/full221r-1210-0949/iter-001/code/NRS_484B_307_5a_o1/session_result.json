@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 226467,
+  "stop_reason": "end_turn",
+  "session_id": "c8a45754-1f61-4604-8c36-a90d90c75bb2",
+  "total_cost_usd": 1.5115155,
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 88303,
+   "cache_read_input_tokens": 743765,
+   "output_tokens": 25942,
+   "output_tokens_details": {
+    "thinking_tokens": 14940
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 88303,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 819,
+     "cache_read_input_tokens": 91392,
+     "cache_creation_input_tokens": 1665,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1665
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 25942,
+    "cacheReadInputTokens": 743765,
+    "cacheCreationInputTokens": 88303,
+    "webSearchRequests": 0,
+    "costUSD": 1.5115155,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 14940,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 88303,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_017T9gek3aBncpjfSmcK9jgf",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221r-1210-0949 --node_id NRS_484B_307_5a_o1 --help 2>/dev/null | head -0",
+     "description": "(noop placeholder - not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the second run (9 witnesses, 2 of the 6-run budget used). The rule and witness files are written, and `task_result.md` is in the working directory.\n\n**The rule** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_307_5a_o1.lean`):\n- **Class:** `s` is in both admitted aggregates, traffic and vehicle.\n- **Applicability:** there is an intersection `x` and a signal head `g` such that `s` entered `x` while on an approach carrier of `x` governed by `g`, and `g` was then showing `green_arrow(straight)` and no other state.\n  - **Approach carrier:** lanes are checked first. A carrier of another travel-region kind counts only where `s` is on no lane that enters `x`.\n  - **\"No other state\":** the rule checks that none of the other signal states is shown.\n  - **Since entry:** from that latest entry on, `s` has stayed in `x` or is leaving it at this observation.\n- **Obligation:** for every `x` and `g` that meet that same selection (restated in full), the size of `s`'s heading change since entering `x` is below `p.turn_heading_min`. The step is the run's reviewed step parameter.\n- I made no reading choices of my own, so `narrowings` is empty.\n\n**Witnesses:** all observations are 50 ms apart. Besides the four planned ones (forbid, permit, idle, blind), I added five branches:\n- `branch_1`: the straight arrow shown together with circular red, so the rule doesn't apply.\n- `branch_2`: the approach is a roadway segment with no lane (violated).\n- `branch_3`: the occupied lane enters the intersection, so the roadway beneath it, governed by `g`, is not an approach carrier (doesn't apply).\n- `branch_4`: the turn limit is first exceeded at the observation where `s` leaves the intersection (violated).\n- `branch_5`: the occupied lane enters no intersection, so the roadway is the approach carrier (violated).\n\n**Gate runs:**\n1. **VACUOUS:** in the obligation, the check that `s` is on no lane entering `x` changed no witness's verdict. The only witness where it mattered (`branch_3`) never reaches the obligation, because the rule doesn't apply there. Adding `branch_5` fixed this.\n2. **OK.**\n\nI wrote no `node_report.json`, since no doubt about the node was left open.",
+  "ttft_ms": 62373,
+  "type": "result",
+  "duration_ms": 297635,
+  "uuid": "84fa7233-ddd2-4b99-900c-eebc345058de",
+  "ttft_stream_ms": 920,
+  "time_to_request_ms": 331,
+  "first_content_frame_ms": 920,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 25942,
+    "cacheReadInputTokens": 743765,
+    "cacheCreationInputTokens": 88303,
+    "webSearchRequests": 0,
+    "costUSD": 1.5115155,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 14940,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 88303,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:20:43.528Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,490 @@
+{
+ "verdict": "OK",
+ "details": [
+  "9 witnesses, 13 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "and": [
+      {
+       "args": [
+        {
+         "var": "x"
+        },
+        {
+         "lit": "railroad"
+        }
+       ],
+       "atom": "st_railway_crossing_kind",
+       "params": []
+      },
+      {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "x"
+          }
+         ],
+         "derived": "drv_position_enters_region",
+         "params": []
+        },
+        {
+         "body": {
+          "and": [
+           {
+            "rises": {
+             "or": [
+              {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "x"
+                }
+               ],
+               "atom": "rel_occupies",
+               "params": []
+              },
+              {
+               "not": {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "c"
+                 }
+                ],
+                "atom": "rel_occupies",
+                "params": []
+               }
+              }
+             ]
+            }
+           },
+           {
+            "and": [
+             {
+              "body": {
+               "args": [
+                {
+                 "var": "d"
+                },
+                {
+                 "var": "c"
+                }
+               ],
+               "atom": "dev_governs",
+               "params": []
+              },
+              "exists_device": {
+               "lit": "stop_sign"
+              },
+              "var": "d"
+             },
+             {
+              "body": {
+               "not": {
+                "args": [
+                 {
+                  "var": "c"
+                 },
+                 {
+                  "var": "i"
+                 }
+                ],
+                "atom": "st_lane_enters",
+                "params": []
+               }
+              },
+              "forall_region": {
+               "lit": "intersection"
+              },
+              "var": "i"
+             }
+            ]
+           }
+          ]
+         },
+         "exists_region": {
+          "lit": "travel_region"
+         },
+         "var": "c"
+        }
+       ]
+      }
+     ]
+    },
+    "exists_region": {
+     "lit": "railway_crossing"
+    },
+    "var": "x"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_557_o1",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-557"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "implies": [
+      {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "x"
+          },
+          {
+           "lit": "railroad"
+          }
+         ],
+         "atom": "st_railway_crossing_kind",
+         "params": []
+        },
+        {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "x"
+          }
+         ],
+         "derived": "drv_position_enters_region",
+         "params": []
+        }
+       ]
+      },
+      {
+       "body": {
+        "implies": [
+         {
+          "and": [
+           {
+            "body": {
+             "args": [
+              {
+               "var": "d"
+              },
+              {
+               "var": "c"
+              }
+             ],
+             "atom": "dev_governs",
+             "params": []
+            },
+            "exists_device": {
+             "lit": "stop_sign"
+            },
+            "var": "d"
+           },
+           {
+            "body": {
+             "not": {
+              "args": [
+               {
+                "var": "c"
+               },
+               {
+                "var": "i"
+               }
+              ],
+              "atom": "st_lane_enters",
+              "params": []
+             }
+            },
+            "forall_region": {
+             "lit": "intersection"
+            },
+            "var": "i"
+           }
+          ]
+         },
+         {
+          "rises": {
+           "or": [
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "x"
+              }
+             ],
+             "atom": "rel_occupies",
+             "params": []
+            },
+            {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "c"
+                }
+               ],
+               "atom": "rel_occupies",
+               "params": []
+              },
+              {
+               "not": {
+                "since": [
+                 {
+                  "and": [
+                   {
+                    "not": {
+                     "and": [
+                      {
+                       "args": [
+                        {
+                         "var": "s"
+                        },
+                        {
+                         "var": "c"
+                        }
+                       ],
+                       "atom": "rel_occupies",
+                       "params": []
+                      },
+                      {
+                       "and": [
+                        {
+                         "cmp": "gt",
+                         "lhs": {
+                          "args": [
+                           {
+                            "var": "s"
+                           },
+                           {
+                            "var": "x"
+                           },
+                           {
+                            "var": "c"
+                           }
+                          ],
+                          "params": [],
+                          "quantity": "prim_region_offset_along"
+                         },
+                         "rhs": {
+                          "lit": {
+                           "den": 1,
+                           "num": 0
+                          },
+                          "unit": "metre"
+                         }
+                        },
+                        {
+                         "cmp": "gt",
+                         "lhs": {
+                          "args": [
+                           {
+                            "var": "s"
+                           },
+                           {
+                            "var": "x"
+                           }
+                          ],
+                          "measure": "st_region_geometry_distance"
+                         },
+                         "rhs": {
+                          "lit": {
+                           "den": 25,
+                           "num": 381
+                          },
+                          "unit": "metre"
+                         }
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   },
+                   {
+                    "not": {
+                     "args": [
+                      {
+                       "var": "s"
+                      },
+                      {
+                       "var": "x"
+                      }
+                     ],
+                     "derived": "drv_position_enters_region",
+                     "params": []
+                    }
+                   }
+                  ]
+                 },
+                 {
+                  "and": [
+                   {
+                    "args": [
+                     {
+                      "var": "s"
+                     }
+                    ],
+                    "derived": "drv_motion_at_rest",
+                    "params": [
+                     {
+                      "param": "p.halt_speed_tolerance"
+                     }
+                    ]
+                   },
+                   {
+                    "and": [
+                     {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "var": "c"
+                       }
+                      ],
+                      "atom": "rel_occupies",
+                      "params": []
+                     },
+                     {
+                      "and": [
+                       {
+                        "cmp": "le",
+                        "lhs": {
+                         "args": [
+                          {
+                           "var": "s"
+                          },
+                          {
+                           "var": "x"
+                          }
+                         ],
+                         "measure": "st_region_geometry_distance"
+                        },
+                        "rhs": {
+                         "lit": {
+                          "den": 25,
+                          "num": 381
+                         },
+                         "unit": "metre"
+                        }
+                       },
+                       {
+                        "and": [
+                         {
+                          "cmp": "ge",
+                          "lhs": {
+                           "args": [
+                            {
+                             "var": "s"
+                            },
+                            {
+                             "var": "x"
+                            }
+                           ],
+                           "measure": "st_region_geometry_distance"
+                          },
+                          "rhs": {
+                           "lit": {
+                            "den": 250,
+                            "num": 1143
+                           },
+                           "unit": "metre"
+                          }
+                         },
+                         {
+                          "cmp": "gt",
+                          "lhs": {
+                           "args": [
+                            {
+                             "var": "s"
+                            },
+                            {
+                             "var": "x"
+                            },
+                            {
+                             "var": "c"
+                            }
+                           ],
+                           "params": [],
+                           "quantity": "prim_region_offset_along"
+                          },
+                          "rhs": {
+                           "lit": {
+                            "den": 1,
+                            "num": 0
+                           },
+                           "unit": "metre"
+                          }
+                         }
+                        ]
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              }
+             ]
+            }
+           ]
+          }
+         }
+        ]
+       },
+       "forall_region": {
+        "lit": "travel_region"
+       },
+       "var": "c"
+      }
+     ]
+    },
+    "forall_region": {
+     "lit": "railway_crossing"
+    },
+    "var": "x"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "2c84f9df278e425de0984055",
+  "candidate_digest": "d6ba09e5516a002d6fb6fce54dc410aae5a08448e1932a7e0a3e9d7e127ff9dc"
+ }
+}

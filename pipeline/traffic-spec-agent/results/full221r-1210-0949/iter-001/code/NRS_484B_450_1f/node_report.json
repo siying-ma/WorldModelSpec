@@ -1,0 +1,5 @@
+{"doubts": [
+  {"span": "s8",
+   "why": "The record writes the device exception over 'a travel region c s's footprint overlaps' (exists c) and reads st.lane_enters / st.entrance_of on that c. The written rule does exactly that. The st.lane_enters contract asks a rule that ranges the carrier over st.travel_region to add a guard (c is a lane entering the intersection, or a carrier of another kind only where no occupied lane enters it), and says a rule never picks the carrier that favours the road user. The record states neither, so the rule takes any occupied governed carrier that satisfies the exception. The record's 'red_arrow' has no direction, so the rule accepts red_arrow of every direction.",
+   "check": "Decide whether the s8 exception should carry the approach-carrier guard from the st.lane_enters contract, and whether a red arrow excuses the halt whatever its direction."}
+]}

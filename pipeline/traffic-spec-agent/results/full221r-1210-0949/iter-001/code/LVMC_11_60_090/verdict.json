@@ -1,0 +1,550 @@
+{
+ "verdict": "OK",
+ "details": [
+  "8 witnesses, 13 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "asm": "asm.within_city_limits"
+     },
+     {
+      "body": {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "x"
+          }
+         ],
+         "derived": "drv_position_leaves_region",
+         "params": []
+        },
+        {
+         "body": {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "k"
+             },
+             {
+              "lit": "taxicab_stand"
+             }
+            ],
+            "atom": "st_curb_zone_kind",
+            "params": []
+           },
+           {
+            "since": [
+             {
+              "not": {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "x"
+                }
+               ],
+               "atom": "rel_occupies",
+               "params": []
+              }
+             },
+             {
+              "and": [
+               {
+                "since": [
+                 {
+                  "body": {
+                   "args": [
+                    {
+                     "var": "s"
+                    },
+                    {
+                     "var": "y2"
+                    }
+                   ],
+                   "atom": "rel_occupies",
+                   "params": []
+                  },
+                  "exists_region": {
+                   "lit": "intersection"
+                  },
+                  "var": "y2"
+                 },
+                 {
+                  "and": [
+                   {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "x"
+                     }
+                    ],
+                    "derived": "drv_position_enters_region",
+                    "params": []
+                   },
+                   {
+                    "rises": {
+                     "not": {
+                      "since": [
+                       {
+                        "not": {
+                         "rises": {
+                          "body": {
+                           "args": [
+                            {
+                             "var": "s"
+                            },
+                            {
+                             "var": "y1"
+                            }
+                           ],
+                           "atom": "rel_occupies",
+                           "params": []
+                          },
+                          "exists_region": {
+                           "lit": "intersection"
+                          },
+                          "var": "y1"
+                         }
+                        }
+                       },
+                       {
+                        "and": [
+                         {
+                          "args": [
+                           {
+                            "var": "s"
+                           },
+                           {
+                            "var": "k"
+                           }
+                          ],
+                          "derived": "drv_position_leaves_region",
+                          "params": []
+                         },
+                         {
+                          "body": {
+                           "and": [
+                            {
+                             "args": [
+                              {
+                               "var": "d"
+                              },
+                              {
+                               "lit": "right_turn_only"
+                              }
+                             ],
+                             "atom": "dev_regulatory_sign_code",
+                             "params": []
+                            },
+                            {
+                             "and": [
+                              {
+                               "args": [
+                                {
+                                 "var": "d"
+                                },
+                                {
+                                 "var": "s"
+                                }
+                               ],
+                               "derived": "prim_conditions_hold",
+                               "params": []
+                              },
+                              {
+                               "body": {
+                                "and": [
+                                 {
+                                  "args": [
+                                   {
+                                    "var": "d"
+                                   },
+                                   {
+                                    "var": "r"
+                                   }
+                                  ],
+                                  "atom": "dev_governs",
+                                  "params": []
+                                 },
+                                 {
+                                  "args": [
+                                   {
+                                    "var": "s"
+                                   },
+                                   {
+                                    "var": "r"
+                                   }
+                                  ],
+                                  "atom": "rel_occupies",
+                                  "params": []
+                                 }
+                                ]
+                               },
+                               "exists_region": {
+                                "lit": "travel_region"
+                               },
+                               "var": "r"
+                              }
+                             ]
+                            }
+                           ]
+                          },
+                          "exists_device": {
+                           "lit": "regulatory_sign"
+                          },
+                          "var": "d"
+                         }
+                        ]
+                       }
+                      ]
+                     }
+                    }
+                   }
+                  ]
+                 }
+                ]
+               },
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "x"
+                 }
+                ],
+                "atom": "rel_occupies",
+                "params": []
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         "exists_region": {
+          "lit": "curb_zone"
+         },
+         "var": "k"
+        }
+       ]
+      },
+      "exists_region": {
+       "lit": "intersection"
+      },
+      "var": "x"
+     }
+    ]
+   },
+   "assumptions": [
+    "asm.within_city_limits"
+   ],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "atom": "ru_taxicab",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_60_090",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-60-090"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "implies": [
+      {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "x"
+          }
+         ],
+         "derived": "drv_position_leaves_region",
+         "params": []
+        },
+        {
+         "body": {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "k"
+             },
+             {
+              "lit": "taxicab_stand"
+             }
+            ],
+            "atom": "st_curb_zone_kind",
+            "params": []
+           },
+           {
+            "since": [
+             {
+              "not": {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "x"
+                }
+               ],
+               "atom": "rel_occupies",
+               "params": []
+              }
+             },
+             {
+              "and": [
+               {
+                "since": [
+                 {
+                  "body": {
+                   "args": [
+                    {
+                     "var": "s"
+                    },
+                    {
+                     "var": "y2"
+                    }
+                   ],
+                   "atom": "rel_occupies",
+                   "params": []
+                  },
+                  "exists_region": {
+                   "lit": "intersection"
+                  },
+                  "var": "y2"
+                 },
+                 {
+                  "and": [
+                   {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "x"
+                     }
+                    ],
+                    "derived": "drv_position_enters_region",
+                    "params": []
+                   },
+                   {
+                    "rises": {
+                     "not": {
+                      "since": [
+                       {
+                        "not": {
+                         "rises": {
+                          "body": {
+                           "args": [
+                            {
+                             "var": "s"
+                            },
+                            {
+                             "var": "y1"
+                            }
+                           ],
+                           "atom": "rel_occupies",
+                           "params": []
+                          },
+                          "exists_region": {
+                           "lit": "intersection"
+                          },
+                          "var": "y1"
+                         }
+                        }
+                       },
+                       {
+                        "and": [
+                         {
+                          "args": [
+                           {
+                            "var": "s"
+                           },
+                           {
+                            "var": "k"
+                           }
+                          ],
+                          "derived": "drv_position_leaves_region",
+                          "params": []
+                         },
+                         {
+                          "body": {
+                           "and": [
+                            {
+                             "args": [
+                              {
+                               "var": "d"
+                              },
+                              {
+                               "lit": "right_turn_only"
+                              }
+                             ],
+                             "atom": "dev_regulatory_sign_code",
+                             "params": []
+                            },
+                            {
+                             "and": [
+                              {
+                               "args": [
+                                {
+                                 "var": "d"
+                                },
+                                {
+                                 "var": "s"
+                                }
+                               ],
+                               "derived": "prim_conditions_hold",
+                               "params": []
+                              },
+                              {
+                               "body": {
+                                "and": [
+                                 {
+                                  "args": [
+                                   {
+                                    "var": "d"
+                                   },
+                                   {
+                                    "var": "r"
+                                   }
+                                  ],
+                                  "atom": "dev_governs",
+                                  "params": []
+                                 },
+                                 {
+                                  "args": [
+                                   {
+                                    "var": "s"
+                                   },
+                                   {
+                                    "var": "r"
+                                   }
+                                  ],
+                                  "atom": "rel_occupies",
+                                  "params": []
+                                 }
+                                ]
+                               },
+                               "exists_region": {
+                                "lit": "travel_region"
+                               },
+                               "var": "r"
+                              }
+                             ]
+                            }
+                           ]
+                          },
+                          "exists_device": {
+                           "lit": "regulatory_sign"
+                          },
+                          "var": "d"
+                         }
+                        ]
+                       }
+                      ]
+                     }
+                    }
+                   }
+                  ]
+                 }
+                ]
+               },
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "x"
+                 }
+                ],
+                "atom": "rel_occupies",
+                "params": []
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         "exists_region": {
+          "lit": "curb_zone"
+         },
+         "var": "k"
+        }
+       ]
+      },
+      {
+       "cmp": "le",
+       "lhs": {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "var": "x"
+         }
+        ],
+        "params": [
+         {
+          "param": "p.heading_since_step_carla_scene_graph"
+         }
+        ],
+        "quantity": "drv_motion_heading_change_since_entry"
+       },
+       "rhs": {
+        "neg": {
+         "param": "p.turn_heading_min"
+        }
+       }
+      }
+     ]
+    },
+    "forall_region": {
+     "lit": "intersection"
+    },
+    "var": "x"
+   },
+   "permission": false,
+   "purposes": [
+    "device_instruction"
+   ],
+   "residues": [
+    "Names the provisions under which a stand is designated, no rule of the corpus; the designation itself is what st.curb_zone of kind taxicab_stand records."
+   ],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "eac459cd99ea8de74488b2a1",
+  "candidate_digest": "77c883d7a4a149f58ea5f6237251635914b4e042d887ddbbf7503275aea81ef9"
+ }
+}

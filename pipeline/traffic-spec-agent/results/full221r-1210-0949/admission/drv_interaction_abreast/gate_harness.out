@@ -1,0 +1,47 @@
+'TrafficSpec.Concepts.interaction.abreast.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.interaction.abreast.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.interaction.abreast.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"args":[{"name":"a","sort":{"sort":"track"}},{"name":"b","sort":{"sort":"track"}}],"body":{"and":[{"cmp":"gt","lhs":{"args":[{"var":"a"},{"var":"b"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"args":[{"var":"a"},{"var":"b"}],"atom":"rel_same_direction","params":[{"param":"heading_tolerance"}]},{"cmp":"le","lhs":{"args":[{"var":"a"},{"var":"b"},{"lit":"lateral"}],"measure":"rel_surface_gap"},"rhs":{"param":"lateral_gap"}}]}]},"contract":"Road user a rides abreast of road user b at the observation: the two are side by side in one rank, travelling the same way. Observed as: the projections of the two bodies on a's heading share a length (rel.longitudinal_overlap of a and b above zero); their headings are aligned (rel.same_direction, with heading_tolerance the cosine of the largest angle between the headings still counted as aligned); and the gap between their bodies across a's heading (rel.surface_gap, lateral component, m) is at most lateral_gap, the largest spacing at which two bodies side by side still form one rank. It is a state at the observation: false where the projections share no length, where the headings are not aligned or where the lateral gap exceeds lateral_gap; unknown where the overlap, the alignment or the gap is unobserved. Not denoted: whether either road user moves or how fast, the lane or region either occupies, the class of either, or how many road users ride in the same rank.","definition":null,"id":"drv.interaction.abreast","kind":"formula","narrowings":[],"params":[{"name":"heading_tolerance","unit":"ratio"},{"name":"lateral_gap","unit":"metre"}],"residues":[],"supersedes":null}
+ATOMS	rel_longitudinal_overlap,rel_same_direction,rel_surface_gap
+READS	rel_longitudinal_overlap,rel_same_direction,rel_surface_gap
+AGGREGATES	
+HARDAGG	
+BODY	{"and":[{"cmp":"gt","lhs":{"args":[{"var":"a"},{"var":"b"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"args":[{"var":"a"},{"var":"b"}],"atom":"rel_same_direction","params":[{"param":"heading_tolerance"}]},{"cmp":"le","lhs":{"args":[{"var":"a"},{"var":"b"},{"lit":"lateral"}],"measure":"rel_surface_gap"},"rhs":{"param":"lateral_gap"}}]}]}
+RAWBODY	{"and":[{"cmp":"gt","lhs":{"args":[{"var":"a"},{"var":"b"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"args":[{"var":"a"},{"var":"b"}],"atom":"rel_same_direction","params":[{"param":"heading_tolerance"}]},{"cmp":"le","lhs":{"args":[{"var":"a"},{"var":"b"},{"lit":"lateral"}],"measure":"rel_surface_gap"},"rhs":{"param":"lateral_gap"}}]}]}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+WITNESS	holds	drv.interaction.abreast@w
+WITNESS	fails	drv.interaction.abreast@w
+WITNESS	blind	drv.interaction.abreast@w
+OCC	a
+OCC	b
+OCC	a,b
+OCC	a,b
+INST	drv.interaction.abreast@w	ok
+TIME	checks	3
+TIME	lint	9
+SCEN	holds	drv.interaction.abreast@w	compliant	compliant	ok
+TIME	scenario:drv.interaction.abreast@w/holds	15
+SCEN	fails	drv.interaction.abreast@w	violated	violated	ok
+TIME	scenario:drv.interaction.abreast@w/fails	9
+SCEN	blind	drv.interaction.abreast@w	unknown	unknown	ok
+TIME	scenario:drv.interaction.abreast@w/blind	16
+TIME	witnesses	40
+DONE_WITNESSES
+'TrafficSpec.Concepts.interaction.abreast.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.interaction.abreast.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.interaction.abreast.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	drv.interaction.abreast@w	3	2
+TIME	adequacy_start	12
+TIME	adequacy	110
+DONE

@@ -1,0 +1,11 @@
+{"doubts": [
+  {"span": "g7",
+   "why": "The record's approach start is 'off it, short of it and farther than p.stop_point_tolerance from it'. The rule writes it as s on c, prim_region_offset_along > 0 and st_region_geometry_distance > tolerance, and leaves out the separate 'off it' (¬rel_occupies). A distance above a positive tolerance already implies no overlap when geometry is observed. If occupancy is observed but geometry is not, the boundary is unknown in either form.",
+   "check": "Confirm that dropping the redundant 'off it' conjunct from the approach-start boundary is acceptable."},
+  {"span": "g7",
+   "why": "The search 'back from the entry' is evaluated at the observation before the entry: since (rel_occupies s x) (F ∧ ¬rel_occupies s x), with F = since (¬(start ∨ enters s x)) halt. So the entry observation itself is not searched for a halt. The previous entry, where it is the boundary, is searched.",
+   "check": "Confirm that excluding the entry observation itself from the halt search matches the record's 'back from the entry'."},
+  {"span": "g3",
+   "why": "The record's carrier guard ('a lane with st.lane_enters c x, or another carrier recorded as entering x while no lane s occupies enters x') reads lane occupancy at the observation before the entry, the same occasion as c's own occupancy. The lane test on c is written ∃ lane l (same l c).",
+   "check": "Confirm that the guard reads 'no lane s occupies' at the observation before the entry rather than at the entry observation."}
+]}

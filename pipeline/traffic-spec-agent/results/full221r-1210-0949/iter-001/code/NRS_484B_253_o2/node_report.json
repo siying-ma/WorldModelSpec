@@ -1,0 +1,11 @@
+{"doubts": [
+  {"span": "j3",
+   "why": "'intending to turn to the left' is mapped to a left indicator, a left hand signal, or the left turn under way (heading change since entry). The rule has no separate j3 conjunct. j3 is carried by k4's turning condition (yaw rate above resolution, or heading change since entry at least p.turn_heading_min), and its signal atoms are used by k2. The applicability text the record gives lists no separate j3 condition either.",
+   "check": "Confirm that j3 is fully implied by k4 together with k2, so that no separate intention conjunct (for example a present-time left signal, or a heading change above zero) is required."},
+  {"span": "k2",
+   "why": "'at some observation since it last occupied its approach carrier into x' is written as: from the latest observation at which t occupied ct onwards, i.e. since(not occ(t,ct), signal and once occ(t,ct)). A signal given only earlier on the approach, and switched off before t's last observation on the carrier, does not count. The phrase could also mean the period from the start of t's latest occupancy of the carrier.",
+   "check": "Decide whether 'since it last occupied' starts at the end (as written) or at the start of t's latest occupancy of its approach carrier."},
+  {"span": "k3",
+   "why": "NRS_484B_413_2 (s mapped to t) must have been complied with from the latest observation at which t occupied ct onwards: since(rule, occ(t,ct) and rule). This uses the same reading of 'since t last occupied that carrier' as k2. In every witness, t's heading change stays below 45 deg, so 413_2 is never engaged and k3 holds trivially. No witness shows 413_2 engaged and complied with.",
+   "check": "Confirm the start of the compliance window, and whether a witness with 413_2 engaged (about 300 ft of recorded path with the signal held) should be required."}
+]}

@@ -1,0 +1,345 @@
+{
+ "node_id": "NRS_484B_450_1a",
+ "law_refs": [
+  "NRS-484B-450-1a"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "1.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s2",
+   "text": "A person",
+   "role": "subject"
+  },
+  {
+   "id": "s3",
+   "text": "shall not stop, stand or park",
+   "role": "obligation"
+  },
+  {
+   "id": "s4",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s5",
+   "text": "except when necessary to avoid conflict with other traffic",
+   "role": "exception"
+  },
+  {
+   "id": "s6",
+   "text": "or in compliance with law",
+   "role": "exception"
+  },
+  {
+   "id": "s7",
+   "text": "or the directions of a police officer",
+   "role": "exception"
+  },
+  {
+   "id": "s8",
+   "text": "or official traffic-control device",
+   "role": "exception"
+  },
+  {
+   "id": "s9",
+   "text": "in any of the following places:",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s10",
+   "text": "(a)",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s11",
+   "text": "Except as otherwise provided in subsection 3",
+   "role": "exception"
+  },
+  {
+   "id": "s12",
+   "text": "on a sidewalk",
+   "role": "condition"
+  },
+  {
+   "id": "s13",
+   "text": "3.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s14",
+   "text": "A person may park a bicycle, an electric bicycle or an electric scooter on a sidewalk provided that the bicycle, electric bicycle or electric scooter does not impede the normal and reasonable movement of pedestrians on the sidewalk",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "'A person' stops, stands or parks the vehicle; ru.subject is 'the road user whose conduct a rule judges (the ego)': the duty binds the vehicle's conduct whoever controls it (observable_reading agency)."
+  },
+  {
+   "span": "s3",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'stop' where prohibited is DEF-NRS-484A-260: 'any halting, even momentarily, of a vehicle, whether occupied or not, except when necessary to avoid conflict with other traffic or in compliance with the directions of a police officer or official traffic-control device'; 'stand' (DEF-NRS-484A-250, 'the halting of a vehicle') and 'park' (DEF-NRS-484A-155, 'the standing of a vehicle') are halts too, so together they forbid any halting, the definition's exceptions being those the clause states itself (s5, s7, s8). drv.motion.at_rest: 'The road user is at rest at the observation', observed on the sampled speed within p.halt_speed_tolerance; it states 'not why it halted', which the exceptions read beside it."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'a vehicle' is the defined term whose definition DEF-NRS-484A-320 the run admits as the aggregate DEF-NRS-484A-320::vehicle; ru.aggregate is 'membership of a legal aggregate', claimed by id, never expanded."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "rel.surface_gap",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "derived": [
+    "drv.interaction.in_path_ahead"
+   ],
+   "justification": "A halt 'necessary to avoid conflict with other traffic' is read, as the ontology reads that exception, 'through the conflict between the subject and the other road users: the concepts that relate the subject's path at that halt to another road user's, whichever lane that road user is in'. 'other traffic' is the admitted aggregate DEF-NRS-484A-285::traffic ('pedestrians, ridden or herded animals, vehicles and other conveyances ... using any highway'), claimed as ru.aggregate. drv.interaction.in_path_ahead: 'Road user b lies in road user a's path ahead ... so that a cannot move straight ahead without coming up to b', with rel.surface_gap ('distance between the nearest points of two bodies') at most p.queue_standstill_gap, the road user ahead holding s in place; or prim.closest_approach_within / prim.closest_approach_distance ('under constant velocities, the centres of two road users approach each other' / 'the centre distance at that closest approach') within p.conflict_horizon below p.conflict_clearance, a road user from any lane closing on s. Their 'not a stand-in for contact' clauses do not apply: a threshold of conflict, not contact, is read."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "dev.human_direction",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "'the directions of a police officer' is dev.human_direction: 'a person directing traffic and the direction given; role in {police_officer, ...}; indication in {stop, ...}', a police_officer giving stop; it is s's direction where it governs (dev.governs, 'the travel regions whose traffic the device controls') a st.travel_region s's footprint overlaps (rel.occupies): the instruction's association with s is read, not the officer's presence. A flagger or a fire official is no police officer ('a role is never read as another')."
+  },
+  {
+   "span": "s8",
+   "atoms": [
+    "dev.governs",
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "rel.occupies",
+    "st.travel_region",
+    "st.stop_line",
+    "st.crosswalk",
+    "st.entrance_of",
+    "st.region_geometry",
+    "st.intersection",
+    "st.lane_enters"
+   ],
+   "derived": [],
+   "justification": "An 'official traffic-control device' (DEF-NRS-484A-145: 'every sign, signal, marking and device ... for the purpose of regulating, warning or guiding traffic') directs s to halt where a dev.stop_sign ('regulatory sign requiring a full halt') or a dev.traffic_signal in state circular_red, red_arrow or flashing_red governs (dev.governs) a st.travel_region c s occupies (rel.occupies), and the halt complies where it is at the place that instruction fixes: s's body within p.stop_point_tolerance (st.region_geometry, 'the ground distance from a road user's body outline to it') of a st.stop_line ('the transverse place where vehicles halt for a device') or st.crosswalk marking c's entrance (st.entrance_of, 'the line or crossing a vehicle approaching through that carrier halts at or before') or of the st.intersection c enters (st.lane_enters), overlapping neither that crosswalk nor that intersection. The device's presence alone is no instruction to halt; st.entrance_of is not a stand-in for distance, which is read only within the tolerance. Its official status is read from its presence (observable_reading status)."
+  },
+  {
+   "span": "s12",
+   "atoms": [
+    "rel.occupies",
+    "st.sidewalk"
+   ],
+   "derived": [],
+   "justification": "'a sidewalk' is st.sidewalk, 'area for pedestrians between roadway and property line', the extent of DEF-NRS-484A-240 ('that portion of a highway between the curb lines ... and the adjacent property lines intended for the use of pedestrians'); not a stand-in for a crosswalk, which is not read here. 'on' it is s's footprint overlapping it, rel.occupies: 'a road user's footprint overlaps a lane / region'."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [
+  {
+   "span": "s6",
+   "op": "required_by",
+   "who": "s",
+   "conduct": "halt",
+   "why": "'in compliance with law' names no rule: it excepts a halt that some rule of the corpus requires of the vehicle at the observation, the halt conduct required_by reads over the library's requires cases; a rule not engaged excuses nothing"
+  }
+ ],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "s3",
+   "why": "the duty constrains where a vehicle may stop, stand or park: not on a sidewalk"
+  }
+ ],
+ "residues": [
+  {
+   "span": "s11",
+   "why": "subsection 3 provides otherwise only for a bicycle, an electric bicycle or an electric scooter, none of which is a vehicle under DEF-NRS-484A-320 ('except: 1. Devices moved by human power ... 2. Electric bicycles; ... 4. An electric scooter'), the only road users this duty binds; the duty is the same whether or not subsection 3 holds",
+   "scope": "none"
+  },
+  {
+   "span": "s14",
+   "why": "the permission reaches only a bicycle, an electric bicycle or an electric scooter, each excluded from the vehicle aggregate DEF-NRS-484A-320 the duty binds ('Devices moved by human power', 'Electric bicycles', 'An electric scooter'); it relieves no road user of this duty, so the duty is the same whether or not its words, the condition on pedestrians' movement included, hold",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [
+  {
+   "span": "s5",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s6",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s7",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s8",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s11",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s14",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, has its footprint on a sidewalk region (rel.occupies, st.sidewalk) at the observation.",
+ "obligation": "s is not at rest (drv.motion.at_rest, p.halt_speed_tolerance) at the observation, unless the halt is one the clause excepts there: (i) conflict: some road user o other than s, of the traffic aggregate DEF-NRS-484A-285::traffic, lies in s's path ahead (drv.interaction.in_path_ahead of s and o) with the gap between their bodies (rel.surface_gap) at most p.queue_standstill_gap, or approaches s within p.conflict_horizon (prim.closest_approach_within) to a closest-approach centre distance below p.conflict_clearance (prim.closest_approach_distance); (ii) law: some rule of the library requires s to be at rest here (required_by halt of s); (iii) police officer: a human direction of role police_officer with indication stop governs (dev.governs) a travel region s's footprint overlaps; (iv) device: a stop sign, or a traffic signal head displaying circular_red, red_arrow or flashing_red, governs a travel region c s's footprint overlaps, s overlaps neither an intersection c enters (st.lane_enters) nor a crosswalk marking c's entrance (st.entrance_of), and s's body lies within p.stop_point_tolerance (st.region_geometry distance) of a stop line or crosswalk marking c's entrance or of the intersection c enters. The alternatives are a disjunction; unknown where an unknown one could change the verdict and none holds.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.queue_standstill_gap",
+  "p.conflict_horizon",
+  "p.conflict_clearance",
+  "p.stop_point_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s2",
+   "why": "who stops the vehicle is read through its controlled motion; the duty binds the vehicle's conduct",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s5",
+   "why": "the necessity of the halt, its purpose, is read through the conflict it answers to: a road user holding s in place in its path ahead, or one closing on it within the conflict thresholds",
+   "kind": "observable_reading",
+   "category": "purpose"
+  },
+  {
+   "span": "s8",
+   "why": "the device's official status is read from its presence in the scene",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a passenger car, is at rest with its footprint on a sidewalk; no other road user, police officer or device is in the scene and no rule requires it to halt, so the duty binds s alone."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s crosses the sidewalk at a driveway at walking speed, never at rest."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s is at rest in a travel lane; its footprint overlaps no sidewalk."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s is on the sidewalk, its speed unobserved.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "s, leaving a driveway, is at rest across the sidewalk while a pedestrian walks in its path ahead at a body gap below p.queue_standstill_gap."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "s is at rest with its rear on the sidewalk while a police officer's stop direction governs the lane its front overlaps."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "s comes to rest with its footprint on a sidewalk; no other road user, police officer or device is in the scene."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "The same situation, but s keeps moving across the sidewalk at walking speed without halting."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

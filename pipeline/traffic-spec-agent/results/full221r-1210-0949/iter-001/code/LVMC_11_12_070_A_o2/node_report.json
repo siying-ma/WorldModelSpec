@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "a8",
+   "why": "The record reads a8 (and a10's approach) as v having occupied 'a carrier c' (st.travel_region) lying on h that enters x'. The written rule ranges c' over travel regions and excludes those that are intersections (st_intersection, claimed by a8), because the intersection x is itself a travel region lying on h whose st.lane_enters is unrecorded: without the exclusion every v inside x makes the relation unknown (witness branch_3: a vehicle that entered x from the minor lane would turn a compliant verdict into unknown). The exclusion follows st.lane_enters' definition of a carrier (an approach segment) and the exclusion drv.road.priority_way_at states for an approach, but the record does not state it in words.",
+   "check": "Confirm that excluding intersections from the carrier c' in a8/a10 is the record's meaning of 'carrier', not an added restriction."},
+  {"span": "a4",
+   "why": "The applicability is the record's: some intersection x and highway h with x on h, drv.road.priority_way_at x h, and a carrier s occupies entering x not lying on h (lanes first). Where two ways both have priority by drv.road.priority_way_at (neither's approaches yield-controlled, a third way stop-controlled), s on one of them is 'at the entrance to a through highway' (the other) and owes the duty to vehicles on that other way only (witness branch_6). That follows the concept's contract and the record, but whether two crossing free-flow ways make each the other's 'through highway' is a reading of DEF-NRS-484A-275 the record inherits from the concept.",
+   "check": "Decide whether s on one of two crossing uncontrolled ways is meant to be 'at the entrance to a through highway' under this node."}
+]}

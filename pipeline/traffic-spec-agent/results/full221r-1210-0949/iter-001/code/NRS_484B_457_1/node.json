@@ -1,0 +1,349 @@
+{
+ "node_id": "NRS_484B_457_1",
+ "law_refs": [
+  "NRS-484B-457-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "a1",
+   "text": "1. Except as otherwise provided in this section [(2) and (3) appended below],",
+   "role": "boilerplate"
+  },
+  {
+   "id": "a2",
+   "text": "every vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "a3",
+   "text": "stopped or parked",
+   "role": "trigger"
+  },
+  {
+   "id": "a4",
+   "text": "upon a highway",
+   "role": "condition"
+  },
+  {
+   "id": "a5",
+   "text": "where there are adjacent curbs",
+   "role": "condition"
+  },
+  {
+   "id": "a6",
+   "text": "must be stopped or parked with the right-hand wheels of the vehicle parallel to and within 18 inches of the right-hand curb.",
+   "role": "obligation"
+  },
+  {
+   "id": "a8",
+   "text": "2. Local authorities may by ordinance permit",
+   "role": "exception"
+  },
+  {
+   "id": "a9",
+   "text": "parking of vehicles with the left-hand wheels adjacent to and within 18 inches of the left-hand curb of a one-way highway.",
+   "role": "exception"
+  },
+  {
+   "id": "a10",
+   "text": "3. Local authorities may by ordinance permit angle parking on any highway,",
+   "role": "exception"
+  },
+  {
+   "id": "a11",
+   "text": "except that angle parking must not be permitted on any highway constructed and maintained by the Department of Transportation under the authority granted by chapter 408 of NRS unless the Department has determined that the highway is of sufficient width to permit angle parking without interfering with the free movement of traffic.",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "a2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle; claimed as one atom."
+  },
+  {
+   "span": "a3",
+   "atoms": [
+    "prim.closest_approach_distance",
+    "prim.closest_approach_within",
+    "rel.surface_gap",
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "dev.governs",
+    "dev.human_direction",
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "rel.occupies",
+    "st.travel_region",
+    "st.crosswalk",
+    "st.entrance_of",
+    "st.intersection",
+    "st.lane_enters",
+    "st.region_geometry",
+    "st.stop_line"
+   ],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.interaction.in_path_ahead"
+   ],
+   "justification": "A halt is drv.motion.at_rest ('The road user is at rest at the observation'); 'parked' (DEF-NRS-484A-155 'the standing of a vehicle') is a halt. The section forbids stopping other than at the curb, so 'stopped' is a stop 'when prohibited' and DEF-NRS-484A-260 governs it, with its exceptions carried whole: 'except when necessary to avoid conflict with other traffic' through drv.interaction.in_path_ahead ('b lies in road user a's path ahead') with rel.surface_gap at most p.queue_standstill_gap, or prim.closest_approach_within / prim.closest_approach_distance below p.conflict_clearance within p.conflict_horizon, for another road user of the traffic aggregate (DEF-NRS-484A-285::traffic) whichever lane it is in (closest approach read as the named conflict, not as contact); 'in compliance with the directions of a police officer' through dev.human_direction (role police_officer, indication stop) governing (dev.governs) a st.travel_region s occupies (rel.occupies); 'or official traffic-control device' through a dev.stop_sign or a dev.traffic_signal showing circular_red, red_arrow or flashing_red governing a carrier s occupies that enters a st.intersection (st.lane_enters), s short of it and within p.stop_point_tolerance (st.region_geometry) of a st.stop_line or st.crosswalk marking that carrier (st.entrance_of) or of the intersection. A halt so excepted is no stop the section governs."
+  },
+  {
+   "span": "a4",
+   "atoms": [
+    "rel.occupies",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "st.highway 'the entire public way between its boundary lines' (DEF-NRS-484A-095 'the entire width between the boundary lines of every way'), anchored to s by rel.occupies ('a road user's footprint overlaps a lane / region'). Not the roadway: the whole way is meant."
+  },
+  {
+   "span": "a5",
+   "atoms": [
+    "st.road_edge",
+    "st.on_way",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "st.road_edge 'curb or edge of the roadway', tied to the highway s occupies by st.on_way ('the public way ... a structure region lies on') and placed by st.region_geometry ('the reference point and the boundary polygon of a structure region'). The curb is read through the road edge region, as the mapping index reads 'the curb' (LVMC_11_60_030_A4)."
+  },
+  {
+   "span": "a6",
+   "atoms": [
+    "kin.heading",
+    "st.lane_direction",
+    "st.lane",
+    "st.travel_region",
+    "rel.occupies",
+    "st.on_way",
+    "st.road_edge",
+    "st.region_geometry",
+    "prim.region_lateral_offset"
+   ],
+   "derived": [],
+   "justification": "'the right-hand curb': a st.road_edge region lying on the highway (st.on_way) to s's right, prim.region_lateral_offset ('signed lateral offset (m, left positive) of a structure region from a road user') negative; 'within 18 inches': the ground distance from s's body outline to it (st.region_geometry 'the ground distance from a road user's body outline to it') at most the stated distance; 'parallel': s's heading (kin.heading) aligned with the designated direction (st.lane_direction) of each carrier lying on that highway that s occupies (lanes first, a shoulder or roadway only where s occupies no lane, as st.lane_direction directs), the dot product at least p.curb_parallel_heading_tolerance. The lateral offset is not a lane membership; the direction is the carrier's, never the heading's."
+  },
+  {
+   "span": "a9",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "rel.occupies",
+    "st.one_way_roadway",
+    "st.road_edge",
+    "st.on_way",
+    "st.region_geometry",
+    "prim.region_lateral_offset"
+   ],
+   "derived": [],
+   "justification": "'vehicles' is the aggregate DEF-NRS-484A-320::vehicle; 'a one-way highway': s's footprint overlaps a st.one_way_roadway ('roadway on which traffic is restricted to one direction', rel.occupies); 'the left-hand curb': a st.road_edge lying on the highway s occupies (st.on_way) to s's left (prim.region_lateral_offset positive); 'within 18 inches': the body-to-edge ground distance (st.region_geometry) at most the stated distance."
+  },
+  {
+   "span": "a10",
+   "atoms": [
+    "rel.occupies",
+    "st.parking_space",
+    "st.on_way",
+    "dev.regulatory_sign",
+    "dev.governs_parking_space",
+    "prim.conditions_hold"
+   ],
+   "derived": [],
+   "justification": "Angle parking permitted: s's footprint overlaps a st.parking_space lying on the highway (st.on_way) whose angle_marking is true ('the source confirms that the space's markings are an official marking indicating the angle of parking'), or which an angle_parking dev.regulatory_sign governs (dev.governs_parking_space, 'the parking spaces an angle_parking regulatory sign governs') with its conditions holding (prim.conditions_hold). The ordinance is read through the signs and markings that carry it (status reading)."
+  },
+  {
+   "span": "a11",
+   "atoms": [
+    "st.parking_space",
+    "dev.regulatory_sign",
+    "dev.governs_parking_space"
+   ],
+   "derived": [],
+   "justification": "The limit on which highways may be given angle parking is a condition on the permission's lawfulness: the angle_marking of st.parking_space and the angle_parking dev.regulatory_sign governing the space (dev.governs_parking_space), present in the scene, are presumed lawfully placed, the Department's determination included (status reading of a feature on the road)."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "a8",
+   "id": "asm.local_ordinance_left_curb_parking",
+   "meaning": "the trace's scene lies within the jurisdiction of a local authority whose ordinance permits vehicles to park with their left-hand wheels adjacent to the left-hand curb of a one-way highway"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "a6",
+   "why": "The rule constrains how a stopped or parked vehicle must stand relative to the curb."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "a8",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "a9",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "a10",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle) at rest (drv.motion.at_rest), its footprint on a highway h (rel.occupies, st.highway), a road edge region lying on h (st.road_edge, st.on_way), and none of the halt exceptions of DEF-NRS-484A-260 holds: no road user of the traffic aggregate other than s lies in s's path ahead (drv.interaction.in_path_ahead) with a body gap at most p.queue_standstill_gap or approaches s within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance; no police officer's stop direction governs a travel region s occupies; and no stop sign or traffic signal head displaying circular_red, red_arrow or flashing_red governs a carrier c s occupies that enters an intersection x, with s off x and its body within p.stop_point_tolerance of a stop line or crosswalk marking c's entrance (st.entrance_of) or of x.",
+ "obligation": "Compliant where (1) some road edge region e lying on h lies to s's right (prim.region_lateral_offset of e from s negative) with the ground distance from s's body to e (st.region_geometry) at most the stated distance (literal of span a6), and s's heading is aligned with the direction of every carrier lying on h that s occupies, taken as st.lane_direction directs (the lanes s occupies; a shoulder, roadway or one-way roadway only where s occupies no lane), heading dot direction at least p.curb_parallel_heading_tolerance, at least one such carrier being occupied; or (2) the trace declares asm.local_ordinance_left_curb_parking, s's footprint overlaps a one-way roadway lying on h, and some road edge e lying on h lies to s's left (lateral offset positive) with body-to-edge distance at most the stated distance (literal of span a9); or (3) s's footprint overlaps a parking space lying on h whose angle_marking is true or which an angle_parking regulatory sign governs (dev.governs_parking_space) with its conditions holding for s. Violated otherwise.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.queue_standstill_gap",
+  "p.stop_point_tolerance",
+  "p.curb_parallel_heading_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "a6",
+   "why": "The right-hand wheels are read as the right side of the body outline (the body overhangs the wheels by little), so their distance to the curb is read as the ground distance from the body to the road edge region on s's right; 'curb' is read through st.road_edge ('curb or edge of the roadway'); 'parallel' as s's heading aligned with the carrier direction within p.curb_parallel_heading_tolerance.",
+   "kind": "reading"
+  },
+  {
+   "span": "a10",
+   "why": "The ordinance permitting angle parking is read through the angle-parking markings and signs placed under it; their presence is the evidence of the permission.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "a11",
+   "why": "Whether the highway is a state-maintained highway and whether the Department determined it wide enough is presumed from the presence of the angle-parking markings or sign: their placement is presumed lawful.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s at rest on a lane of a two-way highway with a road edge region lying on that highway to its right, s's body far beyond the stated distance from that edge; no other road user, no device, no parking space; s on no one-way roadway."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s at rest with its body within the stated distance of the road edge on its right, heading aligned with the lane it occupies."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s moving on the same highway above p.halt_speed_tolerance."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the road edge's boundary and s's distance to it are not observed.",
+   "masked": [
+    "st.region_geometry"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "As forbid, but s's footprint overlaps a parking space lying on the highway whose angle_marking is true."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but another vehicle at rest lies directly in s's path ahead with a body gap below p.queue_standstill_gap: s is halted in a queue, an excepted halt."
+  },
+  {
+   "name": "branch_3",
+   "expected": "compliant",
+   "narrative": "The trace declares asm.local_ordinance_left_curb_parking; s at rest on a one-way roadway with its body within the stated distance of a road edge on its left."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "s at rest on a lane of a two-way highway, its body far beyond the stated distance from the road edge on its right; no other road user, no device, no parking space."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "not_applicable",
+   "narrative": "The same place; s drives along the lane above p.halt_speed_tolerance."
+  }
+ ],
+ "literals": [
+  {
+   "span": "a6",
+   "text": "18 inches",
+   "value": 18,
+   "unit": "in"
+  },
+  {
+   "span": "a9",
+   "text": "18 inches",
+   "value": 18,
+   "unit": "in"
+  }
+ ],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

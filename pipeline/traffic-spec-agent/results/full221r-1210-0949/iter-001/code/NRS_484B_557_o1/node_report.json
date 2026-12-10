@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "e5",
+   "why": "The record says 'a recorded halt in the band decides compliance whatever is unobserved elsewhere'. The rule reads the search with Kleene `since (¬approachStart ∧ ¬enters s x) haltInBand`. If the distance, offset or occupancy is unobserved at an observation after a recorded halt and before the entry, that observation could hide an approach start, so the result is unknown rather than compliant. The record's preceding sentence ('unobserved ... could hide the halt or the approach start leaves the duty unknown') supports this, but the two sentences pull in different directions.",
+   "check": "Decide whether a recorded halt in the band should decide compliance even when a later observation, before the entry, could hide a new approach start."},
+  {"span": "e2",
+   "why": "The record's applicability reads 's overlapped c at the observation before the entry'. The language has no previous-observation operator, so the rule writes it as `rises (occ s x ∨ ¬occ s c)`, and in the obligation as `rises (occ s x ∨ (occ s c ∧ ¬search))`. These are exact only because the entry makes `occ s x` true now and false before. The carrier ranges over `travel_region` without the lane-before-roadway guard that the st.lane_enters and st.lane_direction contracts describe, because the record states no such guard. A roadway beneath the lane with no lane_enters record would leave the selection unknown.",
+   "check": "Confirm the rises-based reading of 'the observation before the entry', and decide whether the record should add the lane-before-roadway guard on the carrier c."}
+]}

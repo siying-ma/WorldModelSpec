@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 443211,
+  "stop_reason": "end_turn",
+  "session_id": "47916a6d-9cd6-4fde-ae68-46d7d85a1891",
+  "total_cost_usd": 2.9283663200000003,
+  "usage": {
+   "input_tokens": 28,
+   "cache_creation_input_tokens": 165104,
+   "cache_read_input_tokens": 1684536,
+   "output_tokens": 50215,
+   "output_tokens_details": {
+    "thinking_tokens": 33676
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 165104,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 852,
+     "cache_read_input_tokens": 167375,
+     "cache_creation_input_tokens": 2483,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2483
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 50215,
+    "cacheReadInputTokens": 1684536,
+    "cacheCreationInputTokens": 165104,
+    "webSearchRequests": 0,
+    "costUSD": 2.9283663200000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 33676,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 165104,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 21,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_307_8a_o1, with 19 witnesses. It took 2 counted runs of the 6 allowed, plus one uncounted run on the untouched skeletons.\n\n**Gate runs:**\n- **Skeleton run (uncounted):** DECLARATION_MISMATCH because the rule didn't declare the node's purpose. I added `purposes := [.deviceInstruction]`.\n- **Run 1, CHECK_FAIL:** to say \"s was off the stop place at the previous observation\" I wrote `rises (not occupies)`. The gate flagged that as a copy of `drv.position.leaves_region`, a concept the node doesn't claim. I rewrote the backward search as two nested `since` operators. The inner one finds the halt with s off the place, and not back at the approach start, at every observation after it. Because s is on the place at the entry, the outer one reads that result at the observation before the entry. This also ends the search at any earlier entry into the place.\n- **Run 2:** OK.\n\n**What the rule does:**\n- **Who and when:** it applies to vehicular traffic on a lane, or on another approach where no occupied lane enters the intersection, when steady red alone governs that approach. \"Alone\" means one governing signal head shows `circular_red` and no governing head shows any other state.\n- **Where it must stop:** the stop line marking the approach. If no stop line marks it, the crosswalk. If neither, the intersection itself.\n- **The duty:** a halt, under the speed tolerance, short of that place, with the place ahead and within the stop-point tolerance. The halt must come after the approach start, or after any earlier entry into the place if that is more recent.\n\nI declared no narrowings.\n\n**Witnesses:** the 7 planned scenes plus 12 extra branch witnesses. The extras cover the crosswalk and bare-intersection versions of the stopping place, a roadway approach with no lane, a red signal shown together with a green arrow, and halts that are then undone by backing away or by entering and leaving the place.\n\n**Two doubts are left for review in `node_report.json`:**\n- **d1:** \"any other state\" includes `dark` and `unknown`. So a governing head the source reports as `unknown` makes the rule not applicable rather than unknown.\n- **d5:** the approach is read from what s occupies when it enters the place, not at the observation before, because the language has no previous-observation operator. Also, any earlier entry into the place ends the search, whatever the signal showed then.\n\nFiles are in the working directory:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 86317,
+  "type": "result",
+  "duration_ms": 585046,
+  "uuid": "b8f9da4d-8330-4c07-92c6-3a95bc06d071",
+  "ttft_stream_ms": 1169,
+  "time_to_request_ms": 267,
+  "first_content_frame_ms": 1169,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 50215,
+    "cacheReadInputTokens": 1684536,
+    "cacheCreationInputTokens": 165104,
+    "webSearchRequests": 0,
+    "costUSD": 2.9283663200000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 33676,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 165104,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:31:21.293Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

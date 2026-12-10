@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 214164,
+  "stop_reason": "end_turn",
+  "session_id": "9ce165c7-fb14-402e-95e0-966e956e0dfd",
+  "total_cost_usd": 1.7430208400000002,
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 113829,
+   "cache_read_input_tokens": 870622,
+   "output_tokens": 24986,
+   "output_tokens_details": {
+    "thinking_tokens": 12223
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 113829,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 973,
+     "cache_read_input_tokens": 115003,
+     "cache_creation_input_tokens": 3580,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3580
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 24986,
+    "cacheReadInputTokens": 870622,
+    "cacheCreationInputTokens": 113829,
+    "webSearchRequests": 0,
+    "costUSD": 1.7430208400000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 12223,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 113829,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01VJNaEByRUFiz2M7gDm1eea",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221r-1210-0949 --node_id NRS_484B_450_1m --help 2>/dev/null | head -0; true",
+     "description": "(skipped)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 16,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_450_1m on its first counted run (1 of 6), with all 14 witnesses passing. After that run I changed only the comment header of the rule file. The harness will re-run the gate on the final files.\n\n**Rule**\n- **Who it covers:** the judged road user, who must be a vehicle.\n- **When it applies:** the vehicle's footprint overlaps a bridge, viaduct or tunnel.\n- **What it requires:** the vehicle is not at rest, unless one of four exceptions holds:\n  - **Conflict with other traffic:** another road user is directly ahead within the queue gap, or is closing in on a collision course within the conflict horizon.\n  - **Compliance with law:** some rule in the library requires the vehicle to halt here.\n  - **Police officer:** an officer directing \"stop\" governs a lane the vehicle occupies.\n  - **Traffic-control device:** a stop sign, or a signal showing red, governs a lane the vehicle occupies that leads into an intersection. The vehicle is outside the intersection and within the stop-point tolerance of that lane's stop line, its crosswalk, or the intersection itself.\n\n**Witnesses:** the 8 planned scenarios plus six I added (branch_3 to branch_8), one for each exception the planned scenes didn't reach. In each, only that exception holds. To test the \"compliance with law\" exception, every witness carries one small stand-in rule requiring a halt at a railway crossing. It applies only in branch_4.\n\n**Before the counted run:** an uncounted run on the untouched skeleton showed that the rule must declare its standing-or-parking purpose and use the \"required by law\" check. Both are in the rule that passed.\n\n**Open doubts**, written to `node_report.json` so they reach review:\n1. **Device exception:** the lane-intersection relation's definition says a rule should consider the lanes a vehicle occupies before any roadway. The node doesn't claim the lane atom, so I couldn't write that rule. The exception can therefore hold through a roadway's device when only the lane should count.\n2. **\"Compliance with law\":** the gate noted that one witness isn't decided when the run's real library replaces my stand-in rule. If the library has no decided halt rule for a bridge scene, a vehicle standing on a bridge would read unknown instead of violated.\n\nAnother choice the node left open: the record says \"red_arrow\" without a direction, so I accepted a red arrow in any of the four directions. I declared no narrowings.\n\nMy first command was a malformed gate call. The hook refused it, so it ran nothing and used no budget.\n\nFiles are in `results/full221r-1210-0949/iter-001/code/NRS_484B_450_1m/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 20682,
+  "type": "result",
+  "duration_ms": 831401,
+  "uuid": "61ab28a6-426e-4c7d-ab48-96202ec41296",
+  "ttft_stream_ms": 1752,
+  "time_to_request_ms": 358,
+  "first_content_frame_ms": 1752,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 24986,
+    "cacheReadInputTokens": 870622,
+    "cacheCreationInputTokens": 113829,
+    "webSearchRequests": 0,
+    "costUSD": 1.7430208400000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 12223,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 113829,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:49:15.015Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

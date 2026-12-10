@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "o7",
+   "why": "Words: 'or official traffic-control device'. The record reads this as a stop sign or red signal governing a carrier c that s occupies, where c enters intersection x (st.lane_enters). The rule quantifies c over every travel region s occupies, with an existential choice. The st.lane_enters contract says a rule ranging the carrier over travel_region should prefer lanes that enter the intersection over a roadway s also occupies, and should owe the duty through every such carrier. That guard needs st.lane, which the node does not claim, so the rule does not write it. On a scene where s occupies both a lane and a roadway segment recorded as entering different intersections, the exception could be satisfied through the less favourable carrier.",
+   "check": "Decide whether o7 should claim st.lane and write the contract's carrier guard, or whether the existential reading over every occupied travel region is acceptable for an exception that excuses a halt."},
+  {"span": "o2",
+   "why": "Words: 'park ... otherwise than temporarily for the purpose of and while actually engaged in loading or unloading'. The record reads loading as a door open now or within p.commercial_loading_dwell_time ahead, while the time since drv.motion.at_rest rose is at most that dwell. The rule writes the door with sig_door_open of any side (no side literal), inside `within .time dwell`, which includes the judged observation.",
+   "check": "Confirm that any open door (not only a curb-side one) and a forward window that includes now are the intended reading."}
+]}

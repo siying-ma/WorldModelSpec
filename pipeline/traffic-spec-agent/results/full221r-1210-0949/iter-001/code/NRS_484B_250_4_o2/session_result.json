@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 708534,
+  "stop_reason": "end_turn",
+  "session_id": "fa72158e-f7a1-4e31-b0c5-4480d124ff63",
+  "total_cost_usd": 4.014043000000001,
+  "usage": {
+   "input_tokens": 32,
+   "cache_creation_input_tokens": 203469,
+   "cache_read_input_tokens": 2046450,
+   "output_tokens": 80598,
+   "output_tokens_details": {
+    "thinking_tokens": 63352
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 203469,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 884,
+     "cache_read_input_tokens": 204796,
+     "cache_creation_input_tokens": 3427,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3427
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 32,
+    "outputTokens": 80598,
+    "cacheReadInputTokens": 2046450,
+    "cacheCreationInputTokens": 203469,
+    "webSearchRequests": 0,
+    "costUSD": 4.014043000000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 63352,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 203469,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01AHcWESiNa2NJJJRaf1rep2",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221r-1210-0949 --node_id NRS_484B_250_4_o2 2>&1 | head -0; echo skip",
+     "description": "(placeholder, not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 19,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the first counted run, with 12 witnesses and every claimed name used. That used 1 of the 6 runs; an earlier run on the untouched skeletons wasn't counted.\n\n**The rule** (`NRS_484B_250_4_o2.lean`):\n- **When it applies:** a vehicle `s` is in an intersection `x` and has stayed in it since entering through an approach carrier `c`. A carrier is a lane, or another travel region when no lane `s` occupies enters `x`. At the entry, some uncovered signal head governed `c` or `x`, and every such head was inoperative.\n- **The stop requirement:** at the observation just before the entry, `s` had halted on `c` and stayed on it and off `x` since. This rules out a halt followed by an earlier entry. The halt counts if it was at a pavement stop line marking `c`; else short of a crosswalk marking `c`; else short of `x`. In each case `s` must be within `p.stop_point_tolerance`.\n- **What it requires at the entry:** no other vehicle in `x` is in conflict with `s`. No other vehicle that came to rest on another approach into `x` before `s`'s halt began, and is still at rest there, is passed by `s` entering first.\n- **What it requires throughout:** while `s` is in `x`, no road user of any class is in conflict with `s`. A conflict is a closest approach within `p.conflict_horizon` to below `p.conflict_clearance`.\n- No narrowings were declared.\n\n**The witnesses:** the six planned scenarios, plus six `branch_` witnesses I added so every branch is exercised:\n- a halt at a crosswalk, and a halt short of the intersection;\n- an operative green head that governs the intersection itself;\n- an approach on a roadway segment rather than a lane;\n- two vehicles in the intersection that don't conflict with `s`;\n- a pedestrian conflict one second after the entry.\n\n**Three doubts, filed in `node_report.json` for review:**\n- **g12:** at the entry, the \"vehicles within the intersection\" check is always implied by the g11 caution check, so it can never change a verdict. The gate accepted it anyway. The planner should decide whether g12 was meant to say something different.\n- **g10:** for a halt at the stop line, I also required that the vehicle's centre point not be past the line. Without that, a halt up to 5 m past the line would count. The record doesn't settle this.\n- **g2:** in the obligation, I re-selected the intersection by the entry and the approach carrier only, without repeating the signal and stop conditions. The yield duties don't depend on those.\n\n`task_result.md` has the run log and the choices made.",
+  "ttft_ms": 46147,
+  "type": "result",
+  "duration_ms": 809245,
+  "uuid": "09610c9f-8d22-4157-ae4b-7fba7915610b",
+  "ttft_stream_ms": 954,
+  "time_to_request_ms": 289,
+  "first_content_frame_ms": 954,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 32,
+    "outputTokens": 80598,
+    "cacheReadInputTokens": 2046450,
+    "cacheCreationInputTokens": 203469,
+    "webSearchRequests": 0,
+    "costUSD": 4.014043000000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 63352,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 203469,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:20:50.597Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

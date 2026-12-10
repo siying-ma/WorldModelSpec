@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 722782,
+  "stop_reason": "end_turn",
+  "session_id": "ef3c9e20-d8b3-4525-8ba3-3589a70f24a5",
+  "total_cost_usd": 5.576419200000001,
+  "usage": {
+   "input_tokens": 14,
+   "cache_creation_input_tokens": 361286,
+   "cache_read_input_tokens": 469623,
+   "output_tokens": 83530,
+   "output_tokens_details": {
+    "thinking_tokens": 47314
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 361286,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 901,
+     "cache_read_input_tokens": 54049,
+     "cache_creation_input_tokens": 507,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 507
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 1909,
+    "outputTokens": 89633,
+    "cacheReadInputTokens": 739490,
+    "cacheCreationInputTokens": 407484,
+    "webSearchRequests": 0,
+    "costUSD": 5.576419200000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 47314,
+    "cacheCreationEphemeral5mInputTokens": 46198,
+    "cacheCreationEphemeral1hInputTokens": 361286,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 21,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The validator now accepts all eight nodes, and the three files are written in the batch-10 directory.\n\n**`aggregates.jsonl`** is empty because none of these laws needs a law-local aggregate.\n\n**`blueprint.jsonl`** has one node for each of the eight laws. All eight treat \"stop\" as defined in DEF-NRS-484A-260. The definition's exceptions apply with the word: avoiding conflict with other traffic, a police officer's stop direction, and a stop sign or red signal at an intersection entrance. \"Stand\" and \"park\" count as halts covered by \"stop\", so every node is triggered by the vehicle being at rest. I planned no new concepts, gaps or `requires` cases.\n\n**`PLAN.md`** has a paragraph per node (decision, reason and what would reverse it) and a `## For the operator` section.\n\nThe first validator run raised three issues, all now fixed:\n- **Purpose names:** I renamed the purposes to the snake_case names the validator accepts (`standing_or_parking`, `device_instruction`).\n- **Missing scenarios:** each node now has the halt/drive pair it requires. Nodes 450-1o, 460 and 500 also have the device on/off pair.\n- **NRS_484B_460:**\n  - The validator required the \"unobserved data\" scenario to hide two more fields beside heading (`rel.bearing` and `rel.surface_gap`).\n  - It also rejected the reading note I had attached to the exception, so I moved that note into the obligation's note.\n\n**Things you need to act on:**\n- **Three new per-trace assumptions** must be declared:\n  - `asm.local_alley_ordinance` (477-1a and 477-1b). Declaring it true switches both alley nodes off.\n  - `asm.local_ordinance_left_curb_parking` (457-1).\n  - `asm.passenger_loading_zone_hours_in_effect` (503). If it is not declared, that node returns unknown in passenger loading zones.\n- **One proposed parameter needs confirming:** `p.stall_axis_heading_tolerance` for 460, a ratio that sets how far a parked vehicle's heading may stray from the angle marked on the stall.\n- **Known limitation in 460:** where only a sign states the parking angle and the space has no angle marking, the result is unknown. The formula language can't compare a heading with the angle written on a sign.\n- **Shared reading to review:** in 460, 477-1a, 477-2, 500 and 503, \"other traffic\" is read as any other road user, because those laws don't admit the traffic definition.\n\nNothing was committed.",
+  "ttft_ms": 408761,
+  "type": "result",
+  "duration_ms": 743559,
+  "uuid": "43c9ba33-6358-4188-8841-7cc7b141e26e",
+  "ttft_stream_ms": 1798,
+  "time_to_request_ms": 600,
+  "first_content_frame_ms": 1798,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 1909,
+    "outputTokens": 89633,
+    "cacheReadInputTokens": 739490,
+    "cacheCreationInputTokens": 407484,
+    "webSearchRequests": 0,
+    "costUSD": 5.576419200000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 47314,
+    "cacheCreationEphemeral5mInputTokens": 46198,
+    "cacheCreationEphemeral1hInputTokens": 361286,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T21:30:27.804Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

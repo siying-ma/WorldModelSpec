@@ -1,0 +1,68 @@
+'TrafficSpec.Rules.LVMC_11_12_080_A.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_12_080_A.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"LVMC_11_12_080_A","intentions":[],"laws":["LVMC-11-12-080-A"],"narrowings":[],"operationalizations":[{"concepts":["drv.interaction.follows","env.ice_or_snow","env.wet_road","kin.speed","rel.surface_gap"],"params":["p.following_heading_tolerance","p.following_time_headway_dry","p.following_time_headway_wet","p.following_time_headway_ice","p.following_closing_time"],"standard":"more closely than is reasonable and prudent, having due regard for the speed of such vehicles and the traffic upon and the condition of the street","surrogate":true}],"permission":false,"purposes":[],"residues":[],"rule_sets":[],"surrogate":true}
+RULEJSON	{"abstractions":[],"applicability":{"body":{"and":[{"not":{"same":[{"var":"s"},{"var":"v"}]}},{"and":[{"args":[{"var":"v"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"s"},{"var":"v"}],"derived":"drv_interaction_follows","params":[{"param":"p.following_heading_tolerance"}]}]}]},"exists_user":"v"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-130::motor_vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_12_080_A","intentions":[],"laws":["LVMC-11-12-080-A"],"narrowings":[],"obligation":{"body":{"implies":[{"and":[{"not":{"same":[{"var":"s"},{"var":"v"}]}},{"and":[{"args":[{"var":"v"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"s"},{"var":"v"}],"derived":"drv_interaction_follows","params":[{"param":"p.following_heading_tolerance"}]}]}]},{"cmp":"ge","lhs":{"args":[{"var":"s"},{"var":"v"},{"lit":"longitudinal"}],"measure":"rel_surface_gap"},"rhs":{"add":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"args":[],"atom":"env_wet_road","params":[]},"else":{"param":"p.following_time_headway_dry"},"then":{"param":"p.following_time_headway_wet"}},"then":{"param":"p.following_time_headway_ice"}}]},{"cond":{"cmp":"gt","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"args":[{"var":"v"}],"measure":"kin_speed"}},"else":{"lit":{"den":1,"num":0},"unit":"metre"},"then":{"mul":[{"sub":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"v"}],"measure":"kin_speed"}]},{"param":"p.following_closing_time"}]}}]}}]},"forall_user":"v"},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":true}
+RULEXJSON	{"abstractions":[],"applicability":{"body":{"and":[{"not":{"same":[{"var":"s"},{"var":"v"}]}},{"and":[{"args":[{"var":"v"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},{"and":[{"args":[{"var":"v"},{"var":"s"}],"atom":"rel_ahead_behind_in_lane","params":[]},{"and":[{"args":[{"var":"s"},{"var":"v"}],"atom":"rel_same_direction","params":[{"param":"p.following_heading_tolerance"}]},{"not":{"body":{"and":[{"args":[{"var":"c#0"},{"var":"s"}],"atom":"rel_ahead_behind_in_lane","params":[]},{"and":[{"args":[{"var":"v"},{"var":"c#0"}],"atom":"rel_ahead_behind_in_lane","params":[]},{"body":{"and":[{"args":[{"var":"s"},{"var":"l#0"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"v"},{"var":"l#0"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"c#0"},{"var":"l#0"}],"atom":"rel_occupies","params":[]}]}]},"exists_region":{"lit":"lane"},"var":"l#0"}]}]},"exists_user":"c#0"}}]}]}]}]},"exists_user":"v"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-130::motor_vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_12_080_A","intentions":[],"laws":["LVMC-11-12-080-A"],"narrowings":[],"obligation":{"body":{"implies":[{"and":[{"not":{"same":[{"var":"s"},{"var":"v"}]}},{"and":[{"args":[{"var":"v"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},{"and":[{"args":[{"var":"v"},{"var":"s"}],"atom":"rel_ahead_behind_in_lane","params":[]},{"and":[{"args":[{"var":"s"},{"var":"v"}],"atom":"rel_same_direction","params":[{"param":"p.following_heading_tolerance"}]},{"not":{"body":{"and":[{"args":[{"var":"c#0"},{"var":"s"}],"atom":"rel_ahead_behind_in_lane","params":[]},{"and":[{"args":[{"var":"v"},{"var":"c#0"}],"atom":"rel_ahead_behind_in_lane","params":[]},{"body":{"and":[{"args":[{"var":"s"},{"var":"l#0"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"v"},{"var":"l#0"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"c#0"},{"var":"l#0"}],"atom":"rel_occupies","params":[]}]}]},"exists_region":{"lit":"lane"},"var":"l#0"}]}]},"exists_user":"c#0"}}]}]}]}]},{"cmp":"ge","lhs":{"args":[{"var":"s"},{"var":"v"},{"lit":"longitudinal"}],"measure":"rel_surface_gap"},"rhs":{"add":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"args":[],"atom":"env_wet_road","params":[]},"else":{"param":"p.following_time_headway_dry"},"then":{"param":"p.following_time_headway_wet"}},"then":{"param":"p.following_time_headway_ice"}}]},{"cond":{"cmp":"gt","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"args":[{"var":"v"}],"measure":"kin_speed"}},"else":{"lit":{"den":1,"num":0},"unit":"metre"},"then":{"mul":[{"sub":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"v"}],"measure":"kin_speed"}]},{"param":"p.following_closing_time"}]}}]}}]},"forall_user":"v"},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":true}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,drv_interaction_follows,rel_surface_gap,kin_speed,env_ice_or_snow,env_wet_road
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-130::motor_vehicle	DEF-NRS-484A-320::vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	kin.extent,rel.surface_gap
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+OCC	s	class s
+OCC	?v	applicability
+OCC	v	applicability
+OCC	s,v	applicability
+OCC	?v	obligation
+OCC	s,v	obligation
+OCC	v	obligation
+OCC	s,v	obligation
+OCC	s,v	obligation
+OCC	s	obligation
+OCC		obligation
+OCC		obligation
+OCC	s	obligation
+OCC	v	obligation
+OCC	s	obligation
+OCC	v	obligation
+TIME	occurrences	0
+TIME	checks	4
+TIME	lint	27
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	43
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	35
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	14
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	43
+SCEN	branch_1	violated	violated	ok
+TIME	scenario:branch_1	41
+SCEN	branch_2	violated	violated	ok
+TIME	scenario:branch_2	42
+SCEN	branch_3	violated	violated	ok
+TIME	scenario:branch_3	33
+TIME	witnesses	252
+DONE_WITNESSES
+'TrafficSpec.Rules.LVMC_11_12_080_A.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_12_080_A.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	LVMC_11_12_080_A	5	6
+TIME	adequacy_start	31
+TIME	adequacy	1176
+DONE

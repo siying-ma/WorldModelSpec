@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 367261,
+  "stop_reason": "end_turn",
+  "session_id": "cd46a5aa-0b9d-4aef-98d4-07b6b65341f3",
+  "total_cost_usd": 2.3915584000000005,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 144143,
+   "cache_read_input_tokens": 931940,
+   "output_tokens": 41727,
+   "output_tokens_details": {
+    "thinking_tokens": 30048
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 144143,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 639,
+     "cache_read_input_tokens": 146783,
+     "cache_creation_input_tokens": 2114,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2114
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 41727,
+    "cacheReadInputTokens": 931940,
+    "cacheCreationInputTokens": 144143,
+    "webSearchRequests": 0,
+    "costUSD": 2.3915584000000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 30048,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 144143,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on its first run (1 of 6 used): 11 witnesses, 13 names, no compositions.\n\n**How the rule reads:**\n- **Who it covers:** road users in both the traffic and the vehicle aggregates.\n- **When it applies:** the scene is inside city limits, and at some earlier observation the vehicle was:\n  - on a lane or carrier that runs into an intersection;\n  - not yet in the intersection;\n  - under a steady red alone. At least one head over that carrier shows circular red, and none of those heads shows any other state.\n\n  The vehicle must also not have touched the intersection at any observation since.\n- **What it forbids:** entering a lane or other travel region of the cross street, where both of these hold:\n  - At the observation just before, the vehicle was on a driveway or alley entrance, or on no highway at all.\n  - No red signal faces the cross-street traffic there.\n\n  Coming back onto its own street does not count.\n\n**Witnesses:** the four planned ones (forbid, permit, idle, blind) plus seven branch witnesses:\n- leaving the lot over a driveway entrance;\n- a red head on the lane entered;\n- a red head on the cross street's approach;\n- approaching on a roadway instead of a lane;\n- red plus a green arrow (so not red alone);\n- having pulled into the intersection first;\n- returning to its own street after the light turns green.\n\n**One open doubt, written to `node_report.json`:** some heads may report the `unknown` indication. I didn't count `unknown` as \"another state\", so:\n- a head showing both circular red and `unknown` is read as red alone;\n- a head showing only `unknown` is read as not red.\n\nA reviewer should decide whether either case should leave \"steady red alone\" undecided.\n\nI declared no narrowings of my own. Files are in `results/full221r-1210-0949/iter-001/code/NRS_484B_307_8e/`:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 116127,
+  "type": "result",
+  "duration_ms": 416288,
+  "uuid": "fc5b6160-8254-450e-8e79-9d8e5beb55d3",
+  "ttft_stream_ms": 1358,
+  "time_to_request_ms": 236,
+  "first_content_frame_ms": 1358,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 41727,
+    "cacheReadInputTokens": 931940,
+    "cacheCreationInputTokens": 144143,
+    "webSearchRequests": 0,
+    "costUSD": 2.3915584000000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 30048,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 144143,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:28:39.804Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

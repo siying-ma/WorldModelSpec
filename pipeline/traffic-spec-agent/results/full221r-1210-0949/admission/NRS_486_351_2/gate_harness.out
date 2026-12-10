@@ -1,0 +1,90 @@
+'TrafficSpec.Rules.NRS_486_351_2.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_486_351_2.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":["fact.consent_to_travel_abreast"],"id":"NRS_486_351_2","intentions":[],"laws":["NRS-486-351-2"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":[],"residues":["The words only announce the exception; its content is subsection 3, appended to this line and carried by spans d7, d8 and d9. The duty is the same whether or not these connecting words are read."],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"args":[{"var":"s"}],"atom":"ru_subject","params":[]},"assumptions":[],"binders":[{"cls":{"or":[{"args":[{"var":"s"},{"lit":"DEF-NRS-486-041::motorcycle"}],"atom":"ru_aggregate","params":[]},{"or":[{"args":[{"var":"s"},{"lit":"DEF-NRS-486-038::moped"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"s"},{"lit":"DEF-NRS-486-057::trimobile"}],"atom":"ru_aggregate","params":[]}]}]},"name":"s"}],"cases":[],"facts":["fact.consent_to_travel_abreast"],"id":"NRS_486_351_2","intentions":[],"laws":["NRS-486-351-2"],"narrowings":[],"obligation":{"body":{"body":{"implies":[{"and":[{"not":{"same":[{"var":"s"},{"var":"b"}]}},{"and":[{"args":[{"var":"b"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},{"and":[{"args":[{"var":"s"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"b"},{"var":"l"}],"atom":"rel_occupies","params":[]}]}]}]},{"and":[{"not":{"args":[{"var":"s"},{"var":"b"}],"derived":"drv_interaction_draws_ahead_from_behind","params":[]}},{"or":[{"not":{"args":[{"var":"s"},{"var":"b"}],"derived":"drv_interaction_abreast","params":[{"param":"p.following_heading_tolerance"},{"param":"p.in_lane_abreast_lateral_gap"}]}},{"and":[{"or":[{"args":[{"var":"s"},{"lit":"DEF-NRS-486-041::motorcycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"s"},{"lit":"DEF-NRS-486-038::moped"}],"atom":"ru_aggregate","params":[]}]},{"and":[{"or":[{"args":[{"var":"b"},{"lit":"DEF-NRS-486-041::motorcycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"b"},{"lit":"DEF-NRS-486-038::moped"}],"atom":"ru_aggregate","params":[]}]},{"and":[{"and":[{"args":[{"var":"s"},{"var":"b"}],"fact":"fact.consent_to_travel_abreast"},{"args":[{"var":"b"},{"var":"s"}],"fact":"fact.consent_to_travel_abreast"}]},{"cmp":"le","lhs":{"aggregate":"count","of":{"lit":{"den":1,"num":0},"unit":"count"},"var":"c","where":{"and":[{"args":[{"var":"c"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"or":[{"same":[{"var":"c"},{"var":"s"}]},{"or":[{"same":[{"var":"c"},{"var":"b"}]},{"or":[{"args":[{"var":"c"},{"var":"s"}],"derived":"drv_interaction_abreast","params":[{"param":"p.following_heading_tolerance"},{"param":"p.in_lane_abreast_lateral_gap"}]},{"args":[{"var":"c"},{"var":"b"}],"derived":"drv_interaction_abreast","params":[{"param":"p.following_heading_tolerance"},{"param":"p.in_lane_abreast_lateral_gap"}]}]}]}]}]}},"rhs":{"lit":{"den":1,"num":2},"unit":"count"}}]}]}]}]}]}]},"forall_region":{"lit":"lane"},"var":"l"},"forall_user":"b"},"permission":false,"purposes":[],"residues":["The words only announce the exception; its content is subsection 3, appended to this line and carried by spans d7, d8 and d9. The duty is the same whether or not these connecting words are read."],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"args":[{"var":"s"}],"atom":"ru_subject","params":[]},"assumptions":[],"binders":[{"cls":{"or":[{"args":[{"var":"s"},{"lit":"DEF-NRS-486-041::motorcycle"}],"atom":"ru_aggregate","params":[]},{"or":[{"args":[{"var":"s"},{"lit":"DEF-NRS-486-038::moped"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"s"},{"lit":"DEF-NRS-486-057::trimobile"}],"atom":"ru_aggregate","params":[]}]}]},"name":"s"}],"cases":[],"facts":["fact.consent_to_travel_abreast"],"id":"NRS_486_351_2","intentions":[],"laws":["NRS-486-351-2"],"narrowings":[],"obligation":{"body":{"body":{"implies":[{"and":[{"not":{"same":[{"var":"s"},{"var":"b"}]}},{"and":[{"args":[{"var":"b"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},{"and":[{"args":[{"var":"s"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"b"},{"var":"l"}],"atom":"rel_occupies","params":[]}]}]}]},{"and":[{"not":{"rises":{"not":{"since":[{"not":{"and":[{"args":[{"var":"s"},{"var":"b"},{"lit":"behind"}],"atom":"rel_bearing","params":[]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"b"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}]}},{"and":[{"and":[{"args":[{"var":"b"},{"var":"s"},{"lit":"behind"}],"atom":"rel_bearing","params":[]},{"cmp":"lt","lhs":{"args":[{"var":"b"},{"var":"s"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}]},{"not":{"and":[{"args":[{"var":"s"},{"var":"b"},{"lit":"behind"}],"atom":"rel_bearing","params":[]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"b"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}]}}]}]}}}},{"or":[{"not":{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"b"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"args":[{"var":"s"},{"var":"b"}],"atom":"rel_same_direction","params":[{"param":"p.following_heading_tolerance"}]},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"b"},{"lit":"lateral"}],"measure":"rel_surface_gap"},"rhs":{"param":"p.in_lane_abreast_lateral_gap"}}]}]}},{"and":[{"or":[{"args":[{"var":"s"},{"lit":"DEF-NRS-486-041::motorcycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"s"},{"lit":"DEF-NRS-486-038::moped"}],"atom":"ru_aggregate","params":[]}]},{"and":[{"or":[{"args":[{"var":"b"},{"lit":"DEF-NRS-486-041::motorcycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"b"},{"lit":"DEF-NRS-486-038::moped"}],"atom":"ru_aggregate","params":[]}]},{"and":[{"and":[{"args":[{"var":"s"},{"var":"b"}],"fact":"fact.consent_to_travel_abreast"},{"args":[{"var":"b"},{"var":"s"}],"fact":"fact.consent_to_travel_abreast"}]},{"cmp":"le","lhs":{"aggregate":"count","of":{"lit":{"den":1,"num":0},"unit":"count"},"var":"c","where":{"and":[{"args":[{"var":"c"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"or":[{"same":[{"var":"c"},{"var":"s"}]},{"or":[{"same":[{"var":"c"},{"var":"b"}]},{"or":[{"and":[{"cmp":"gt","lhs":{"args":[{"var":"c"},{"var":"s"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"args":[{"var":"c"},{"var":"s"}],"atom":"rel_same_direction","params":[{"param":"p.following_heading_tolerance"}]},{"cmp":"le","lhs":{"args":[{"var":"c"},{"var":"s"},{"lit":"lateral"}],"measure":"rel_surface_gap"},"rhs":{"param":"p.in_lane_abreast_lateral_gap"}}]}]},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"c"},{"var":"b"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"args":[{"var":"c"},{"var":"b"}],"atom":"rel_same_direction","params":[{"param":"p.following_heading_tolerance"}]},{"cmp":"le","lhs":{"args":[{"var":"c"},{"var":"b"},{"lit":"lateral"}],"measure":"rel_surface_gap"},"rhs":{"param":"p.in_lane_abreast_lateral_gap"}}]}]}]}]}]}]}},"rhs":{"lit":{"den":1,"num":2},"unit":"count"}}]}]}]}]}]}]},"forall_region":{"lit":"lane"},"var":"l"},"forall_user":"b"},"permission":false,"purposes":[],"residues":["The words only announce the exception; its content is subsection 3, appended to this line and carried by spans d7, d8 and d9. The duty is the same whether or not these connecting words are read."],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,ru_subject,st_lane,rel_occupies,drv_interaction_draws_ahead_from_behind,drv_interaction_abreast
+COMPOSES	
+AGGREGATES	DEF-NRS-486-041::motorcycle	DEF-NRS-486-038::moped	DEF-NRS-486-057::trimobile	DEF-NRS-484A-320::vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	rel.occupies
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+MANIFEST	branch_4	
+MANIFEST	branch_5	
+MANIFEST	branch_6	
+MANIFEST	branch_7	
+MANIFEST	branch_8	
+OCC	s	class s
+OCC	s	class s
+OCC	s	class s
+OCC	s	applicability
+OCC	?b	obligation
+OCC	?l	obligation
+OCC	s,b	obligation
+OCC	b	obligation
+OCC	s,l	obligation
+OCC	b,l	obligation
+OCC	s,b	obligation
+OCC	s,b	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	b	obligation
+OCC	b	obligation
+OCC	?c	obligation
+OCC	c,l	obligation
+OCC	c,s	obligation
+OCC	c,b	obligation
+OCC	c,s	obligation
+OCC	c,b	obligation
+LITERAL	2/1	TrafficSpec.PUnit'.count
+TIME	occurrences	0
+TIME	checks	3
+TIME	lint	55
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	21
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	12
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	19
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	25
+SCEN	branch_1	compliant	compliant	ok
+TIME	scenario:branch_1	25
+SCEN	branch_2	violated	violated	ok
+TIME	scenario:branch_2	21
+SCEN	branch_3	violated	violated	ok
+TIME	scenario:branch_3	30
+SCEN	branch_4	violated	violated	ok
+TIME	scenario:branch_4	21
+SCEN	branch_5	compliant	compliant	ok
+TIME	scenario:branch_5	14
+SCEN	branch_6	violated	violated	ok
+TIME	scenario:branch_6	21
+SCEN	branch_7	violated	violated	ok
+TIME	scenario:branch_7	30
+SCEN	branch_8	violated	violated	ok
+TIME	scenario:branch_8	30
+TIME	witnesses	269
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_486_351_2.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_486_351_2.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_486_351_2	13	11
+TIME	adequacy_start	48
+TIME	adequacy	2080
+DONE

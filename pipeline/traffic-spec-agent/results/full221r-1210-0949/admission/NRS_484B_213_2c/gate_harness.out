@@ -1,0 +1,71 @@
+'TrafficSpec.Rules.NRS_484B_213_2c.rule' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.NRS_484B_213_2c.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"NRS_484B_213_2c","intentions":[],"laws":["NRS-484B-213-2c"],"narrowings":[{"kind":"reading","span":"c3","why":"the sight distance at the subject's place is read as the sight distance recorded on a lane the subject's footprint overlaps (st.sight_distance is a region's; the record names no region kind), any such lane with a short sight distance sufficing"}],"operationalizations":[{"concepts":["kin.speed","st.sight_distance"],"params":["p.passing_sight_time"],"standard":"the view is obstructed","surrogate":false}],"permission":false,"purposes":[],"residues":[],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"and":[{"not":{"body":{"args":[{"var":"s"},{"var":"w"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"one_way_roadway"},"var":"w"}},{"and":[{"body":{"and":[{"args":[{"var":"s"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"cmp":"lt","lhs":{"args":[{"var":"l"}],"measure":"st_sight_distance"},"rhs":{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.passing_sight_time"}]}}]},"exists_region":{"lit":"lane"},"var":"l"},{"body":{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"e"}],"measure":"st_region_geometry_distance"},"rhs":{"lit":{"den":25,"num":762},"unit":"metre"}},{"cmp":"gt","lhs":{"mul":[{"args":[{"var":"s"},{"lit":"x"}],"measure":"kin_velocity"},{"sub":[{"args":[{"var":"e"},{"lit":"x"}],"measure":"st_region_geometry"},{"args":[{"var":"s"},{"lit":"x"}],"measure":"kin_position"}]}]},"rhs":{"neg":{"mul":[{"args":[{"var":"s"},{"lit":"y"}],"measure":"kin_velocity"},{"sub":[{"args":[{"var":"e"},{"lit":"y"}],"measure":"st_region_geometry"},{"args":[{"var":"s"},{"lit":"y"}],"measure":"kin_position"}]}]}}}]},"exists_region":{"lit":"elevated_structure"},"var":"e"}]}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_213_2c","intentions":[],"laws":["NRS-484B-213-2c"],"narrowings":[{"kind":"reading","span":"c3","why":"the sight distance at the subject's place is read as the sight distance recorded on a lane the subject's footprint overlaps (st.sight_distance is a region's; the record names no region kind), any such lane with a short sight distance sufficing"}],"obligation":{"not":{"body":{"and":[{"args":[{"var":"s"},{"var":"l2"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"s"},{"var":"l2"}],"derived":"drv_motion_moves_against_carrier","params":[{"param":"p.halt_speed_tolerance"},{"param":"p.following_heading_tolerance"}]}]},"exists_region":{"lit":"lane"},"var":"l2"}},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"and":[{"not":{"body":{"args":[{"var":"s"},{"var":"w"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"one_way_roadway"},"var":"w"}},{"and":[{"body":{"and":[{"args":[{"var":"s"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"cmp":"lt","lhs":{"args":[{"var":"l"}],"measure":"st_sight_distance"},"rhs":{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.passing_sight_time"}]}}]},"exists_region":{"lit":"lane"},"var":"l"},{"body":{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"e"}],"measure":"st_region_geometry_distance"},"rhs":{"lit":{"den":25,"num":762},"unit":"metre"}},{"cmp":"gt","lhs":{"mul":[{"args":[{"var":"s"},{"lit":"x"}],"measure":"kin_velocity"},{"sub":[{"args":[{"var":"e"},{"lit":"x"}],"measure":"st_region_geometry"},{"args":[{"var":"s"},{"lit":"x"}],"measure":"kin_position"}]}]},"rhs":{"neg":{"mul":[{"args":[{"var":"s"},{"lit":"y"}],"measure":"kin_velocity"},{"sub":[{"args":[{"var":"e"},{"lit":"y"}],"measure":"st_region_geometry"},{"args":[{"var":"s"},{"lit":"y"}],"measure":"kin_position"}]}]}}}]},"exists_region":{"lit":"elevated_structure"},"var":"e"}]}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_213_2c","intentions":[],"laws":["NRS-484B-213-2c"],"narrowings":[{"kind":"reading","span":"c3","why":"the sight distance at the subject's place is read as the sight distance recorded on a lane the subject's footprint overlaps (st.sight_distance is a region's; the record names no region kind), any such lane with a short sight distance sufficing"}],"obligation":{"not":{"body":{"and":[{"args":[{"var":"s"},{"var":"l2"}],"atom":"rel_occupies","params":[]},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"and":[{"cmp":"lt","lhs":{"add":[{"mul":[{"args":[{"var":"s"},{"lit":"x"}],"measure":"kin_velocity"},{"args":[{"var":"l2"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"s"},{"lit":"y"}],"measure":"kin_velocity"},{"args":[{"var":"l2"},{"lit":"y"}],"measure":"st_lane_direction"}]}]},"rhs":{"lit":{"den":1,"num":0},"unit":"metre_per_second"}},{"cmp":"ge","lhs":{"abs":{"add":[{"mul":[{"args":[{"var":"s"},{"lit":"x"}],"measure":"kin_velocity"},{"args":[{"var":"l2"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"s"},{"lit":"y"}],"measure":"kin_velocity"},{"args":[{"var":"l2"},{"lit":"y"}],"measure":"st_lane_direction"}]}]}},"rhs":{"mul":[{"param":"p.following_heading_tolerance"},{"args":[{"var":"s"}],"measure":"kin_speed"}]}}]}]}]},"exists_region":{"lit":"lane"},"var":"l2"}},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,st_one_way_roadway,rel_occupies,st_lane,st_sight_distance,kin_speed,st_elevated_structure,st_region_geometry_distance,kin_velocity,st_region_geometry,kin_position,drv_motion_moves_against_carrier
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-320::vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	st.sight_distance
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+OCC	s	class s
+OCC	?w	applicability
+OCC	s,w	applicability
+OCC	?l	applicability
+OCC	s,l	applicability
+OCC	l	applicability
+OCC	s	applicability
+OCC	?e	applicability
+OCC	s,e	applicability
+OCC	s	applicability
+OCC	e	applicability
+OCC	s	applicability
+OCC	s	applicability
+OCC	e	applicability
+OCC	s	applicability
+OCC	?l2	obligation
+OCC	s,l2	obligation
+OCC	s,l2	obligation
+LITERAL	762/25	TrafficSpec.PUnit'.metre
+TIME	occurrences	1
+TIME	checks	3
+TIME	lint	46
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	18
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	16
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	18
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	21
+SCEN	branch_1	not_applicable	not_applicable	ok
+TIME	scenario:branch_1	13
+SCEN	branch_2	not_applicable	not_applicable	ok
+TIME	scenario:branch_2	13
+SCEN	branch_3	not_applicable	not_applicable	ok
+TIME	scenario:branch_3	18
+TIME	witnesses	117
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484B_213_2c.rule' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.NRS_484B_213_2c.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484B_213_2c	7	6
+TIME	adequacy_start	33
+TIME	adequacy	594
+DONE

@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 173524,
+  "stop_reason": "end_turn",
+  "session_id": "750d37cb-793c-402e-b5e9-7097b73dc002",
+  "total_cost_usd": 1.2033872400000003,
+  "usage": {
+   "input_tokens": 14,
+   "cache_creation_input_tokens": 73869,
+   "cache_read_input_tokens": 411402,
+   "output_tokens": 21035,
+   "output_tokens_details": {
+    "thinking_tokens": 10154
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 73869,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 701,
+     "cache_read_input_tokens": 76413,
+     "cache_creation_input_tokens": 2210,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2210
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 21035,
+    "cacheReadInputTokens": 411402,
+    "cacheCreationInputTokens": 73869,
+    "webSearchRequests": 0,
+    "costUSD": 1.2033872400000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 10154,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 73869,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Node `LVMC_11_30_100` passed the gate (`OK`) on the first run, with all 13 witnesses meeting their expected verdicts. I used 1 of the 6 runs.\n\n**The rule**\n- **Who:** a pedestrian (`DEF-NRS-484A-165::pedestrian`), with the scene assumed to be within city limits.\n- **When it applies:** on some highway, the pedestrian occupies a carrier on that highway and moves along it.\n  - The carrier is a lane, or a roadway or shoulder only where the pedestrian occupies no lane.\n  - No sidewalk on that highway is within `p.sidewalk_reach` of the pedestrian's body.\n  - Walking on the left is practicable: no impassable section on that highway is on the pedestrian's left within `p.obstruction_reach`.\n- **The duty:** on every such carrier, the pedestrian moves against the carrier's designated direction.\n\n**Witnesses:** besides the five planned ones (`forbid`, `permit`, `idle`, `blind`, `branch_1`), I added `branch_2` to `branch_9`. Each one makes a single condition of the rule change a verdict:\n- an impassable section on the right, or one on the left but out of reach;\n- a sidewalk out of reach, or one in reach but on another highway;\n- an impassable section on the left, in reach, but on another highway;\n- walking on a shoulder, or on a roadway drawn without lanes;\n- a pedestrian crossing the street rather than walking along it.\n\n**Open doubt:** the duty repeats how the carrier is selected, but not the highway-level conditions (no sidewalk, walking on the left practicable). With a single highway this changes nothing. In a scene with two highways, the duty could be checked on a carrier of a highway that has a sidewalk nearby. I recorded this in `node_report.json` for review.\n\nI declared no narrowings of my own. Files are in `results/full221r-1210-0949/iter-001/code/LVMC_11_30_100`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 78066,
+  "type": "result",
+  "duration_ms": 201690,
+  "uuid": "61e48db6-5e9f-44bb-b9c9-c3e050993ca1",
+  "ttft_stream_ms": 918,
+  "time_to_request_ms": 191,
+  "first_content_frame_ms": 918,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 21035,
+    "cacheReadInputTokens": 411402,
+    "cacheCreationInputTokens": 73869,
+    "webSearchRequests": 0,
+    "costUSD": 1.2033872400000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 10154,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 73869,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T21:55:26.660Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

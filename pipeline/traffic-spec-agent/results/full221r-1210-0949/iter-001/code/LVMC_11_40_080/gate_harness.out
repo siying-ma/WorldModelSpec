@@ -1,0 +1,153 @@
+'TrafficSpec.Rules.LVMC_11_40_080.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_40_080.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"LVMC_11_40_080","intentions":[],"laws":["LVMC-11-40-080"],"narrowings":[{"kind":"reading","span":"q4","why":"The U-turn's under-way stretch is read at the observations at which s's yaw rate magnitude is above p.yaw_rate_resolution: an observation of a halt between the movements of a turn made in several movements, at which s occupies the governed region, is not read as inside the turn."}],"operationalizations":[],"permission":false,"purposes":["device_instruction"],"residues":[],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"or":[{"body":{"body":{"and":[{"or":[{"args":[{"var":"d"},{"lit":"no_right_turn"}],"atom":"dev_regulatory_sign_code","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"no_left_turn"}],"atom":"dev_regulatory_sign_code","params":[]},{"args":[{"var":"d"},{"lit":"no_u_turn"}],"atom":"dev_regulatory_sign_code","params":[]}]}]},{"and":[{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"since":[{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"s"},{"var":"x"}],"derived":"drv_position_enters_region","params":[]},{"and":[{"or":[{"body":{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"args":[{"var":"d"},{"var":"c"}],"atom":"dev_governs","params":[]}]}]},"exists_region":{"lit":"lane"},"var":"c"},{"or":[{"body":{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"and":[{"args":[{"var":"d"},{"var":"c"}],"atom":"dev_governs","params":[]},{"not":{"body":{"and":[{"args":[{"var":"s"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"l"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]},"exists_region":{"lit":"lane"},"var":"l"}}]}]}]},"exists_region":{"lit":"travel_region"},"var":"c"},{"args":[{"var":"d"},{"var":"x"}],"atom":"dev_governs","params":[]}]}]},{"args":[{"var":"d"},{"var":"s"}],"derived":"prim_conditions_hold","params":[]}]}]}]}]}]},"exists_device":{"lit":"regulatory_sign"},"var":"d"},"exists_region":{"lit":"intersection"},"var":"x"},{"body":{"and":[{"cmp":"gt","lhs":{"abs":{"args":[{"var":"s"}],"measure":"kin_yaw_rate"}},"rhs":{"param":"p.yaw_rate_resolution"}},{"body":{"and":[{"args":[{"var":"d"},{"lit":"no_u_turn"}],"atom":"dev_regulatory_sign_code","params":[]},{"and":[{"body":{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"},{"args":[{"var":"d"},{"var":"s"}],"derived":"prim_conditions_hold","params":[]}]}]},"exists_device":{"lit":"regulatory_sign"},"var":"d"}]},"length":{"param":"p.u_turn_window"},"once_within":"time","subject":"s"}]},"assumptions":[],"binders":[{"cls":{"or":[{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-025::bicycle"}],"atom":"ru_aggregate","params":[]},{"or":[{"args":[{"var":"s"},{"lit":"DEF-LVMC-11-02-082::electric_bicycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"s"},{"lit":"DEF-LVMC-11-02-083::electric_scooter"}],"atom":"ru_aggregate","params":[]}]}]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_40_080","intentions":[],"laws":["LVMC-11-40-080"],"narrowings":[{"kind":"reading","span":"q4","why":"The U-turn's under-way stretch is read at the observations at which s's yaw rate magnitude is above p.yaw_rate_resolution: an observation of a halt between the movements of a turn made in several movements, at which s occupies the governed region, is not read as inside the turn."}],"obligation":{"and":[{"body":{"body":{"implies":[{"and":[{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"since":[{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"s"},{"var":"x"}],"derived":"drv_position_enters_region","params":[]},{"and":[{"or":[{"body":{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"args":[{"var":"d"},{"var":"c"}],"atom":"dev_governs","params":[]}]}]},"exists_region":{"lit":"lane"},"var":"c"},{"or":[{"body":{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"and":[{"args":[{"var":"d"},{"var":"c"}],"atom":"dev_governs","params":[]},{"not":{"body":{"and":[{"args":[{"var":"s"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"l"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]},"exists_region":{"lit":"lane"},"var":"l"}}]}]}]},"exists_region":{"lit":"travel_region"},"var":"c"},{"args":[{"var":"d"},{"var":"x"}],"atom":"dev_governs","params":[]}]}]},{"args":[{"var":"d"},{"var":"s"}],"derived":"prim_conditions_hold","params":[]}]}]}]}]},{"and":[{"implies":[{"args":[{"var":"d"},{"lit":"no_right_turn"}],"atom":"dev_regulatory_sign_code","params":[]},{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"x"}],"params":[{"param":"p.heading_since_step_carla_scene_graph"}],"quantity":"drv_motion_heading_change_since_entry"},"rhs":{"neg":{"param":"p.turn_heading_min"}}}]},{"and":[{"implies":[{"args":[{"var":"d"},{"lit":"no_left_turn"}],"atom":"dev_regulatory_sign_code","params":[]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"x"}],"params":[{"param":"p.heading_since_step_carla_scene_graph"}],"quantity":"drv_motion_heading_change_since_entry"},"rhs":{"param":"p.turn_heading_min"}}]},{"implies":[{"args":[{"var":"d"},{"lit":"no_u_turn"}],"atom":"dev_regulatory_sign_code","params":[]},{"not":{"args":[{"var":"s"}],"derived":"drv_motion_turns_to_opposite_direction","params":[{"param":"p.u_turn_window"},{"param":"p.u_turn_heading_min"}]}}]}]}]}]},"forall_device":{"lit":"regulatory_sign"},"var":"d"},"forall_region":{"lit":"intersection"},"var":"x"},{"implies":[{"body":{"and":[{"cmp":"gt","lhs":{"abs":{"args":[{"var":"s"}],"measure":"kin_yaw_rate"}},"rhs":{"param":"p.yaw_rate_resolution"}},{"body":{"and":[{"args":[{"var":"d"},{"lit":"no_u_turn"}],"atom":"dev_regulatory_sign_code","params":[]},{"and":[{"body":{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"},{"args":[{"var":"d"},{"var":"s"}],"derived":"prim_conditions_hold","params":[]}]}]},"exists_device":{"lit":"regulatory_sign"},"var":"d"}]},"length":{"param":"p.u_turn_window"},"once_within":"time","subject":"s"},{"not":{"args":[{"var":"s"}],"derived":"drv_motion_turns_to_opposite_direction","params":[{"param":"p.u_turn_window"},{"param":"p.u_turn_heading_min"}]}}]}]},"permission":false,"purposes":["device_instruction"],"residues":[],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"or":[{"body":{"body":{"and":[{"or":[{"args":[{"var":"d"},{"lit":"no_right_turn"}],"atom":"dev_regulatory_sign_code","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"no_left_turn"}],"atom":"dev_regulatory_sign_code","params":[]},{"args":[{"var":"d"},{"lit":"no_u_turn"}],"atom":"dev_regulatory_sign_code","params":[]}]}]},{"and":[{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"since":[{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"and":[{"rises":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}},{"and":[{"or":[{"body":{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"args":[{"var":"d"},{"var":"c"}],"atom":"dev_governs","params":[]}]}]},"exists_region":{"lit":"lane"},"var":"c"},{"or":[{"body":{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"and":[{"args":[{"var":"d"},{"var":"c"}],"atom":"dev_governs","params":[]},{"not":{"body":{"and":[{"args":[{"var":"s"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"l"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]},"exists_region":{"lit":"lane"},"var":"l"}}]}]}]},"exists_region":{"lit":"travel_region"},"var":"c"},{"args":[{"var":"d"},{"var":"x"}],"atom":"dev_governs","params":[]}]}]},{"args":[{"var":"d"},{"var":"s"}],"derived":"prim_conditions_hold","params":[]}]}]}]}]}]},"exists_device":{"lit":"regulatory_sign"},"var":"d"},"exists_region":{"lit":"intersection"},"var":"x"},{"body":{"and":[{"cmp":"gt","lhs":{"abs":{"args":[{"var":"s"}],"measure":"kin_yaw_rate"}},"rhs":{"param":"p.yaw_rate_resolution"}},{"body":{"and":[{"args":[{"var":"d"},{"lit":"no_u_turn"}],"atom":"dev_regulatory_sign_code","params":[]},{"and":[{"body":{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"},{"args":[{"var":"d"},{"var":"s"}],"derived":"prim_conditions_hold","params":[]}]}]},"exists_device":{"lit":"regulatory_sign"},"var":"d"}]},"length":{"param":"p.u_turn_window"},"once_within":"time","subject":"s"}]},"assumptions":[],"binders":[{"cls":{"or":[{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-025::bicycle"}],"atom":"ru_aggregate","params":[]},{"or":[{"args":[{"var":"s"},{"lit":"DEF-LVMC-11-02-082::electric_bicycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"s"},{"lit":"DEF-LVMC-11-02-083::electric_scooter"}],"atom":"ru_aggregate","params":[]}]}]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_40_080","intentions":[],"laws":["LVMC-11-40-080"],"narrowings":[{"kind":"reading","span":"q4","why":"The U-turn's under-way stretch is read at the observations at which s's yaw rate magnitude is above p.yaw_rate_resolution: an observation of a halt between the movements of a turn made in several movements, at which s occupies the governed region, is not read as inside the turn."}],"obligation":{"and":[{"body":{"body":{"implies":[{"and":[{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"since":[{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"and":[{"rises":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}},{"and":[{"or":[{"body":{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"args":[{"var":"d"},{"var":"c"}],"atom":"dev_governs","params":[]}]}]},"exists_region":{"lit":"lane"},"var":"c"},{"or":[{"body":{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"and":[{"args":[{"var":"d"},{"var":"c"}],"atom":"dev_governs","params":[]},{"not":{"body":{"and":[{"args":[{"var":"s"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"l"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]},"exists_region":{"lit":"lane"},"var":"l"}}]}]}]},"exists_region":{"lit":"travel_region"},"var":"c"},{"args":[{"var":"d"},{"var":"x"}],"atom":"dev_governs","params":[]}]}]},{"args":[{"var":"d"},{"var":"s"}],"derived":"prim_conditions_hold","params":[]}]}]}]}]},{"and":[{"implies":[{"args":[{"var":"d"},{"lit":"no_right_turn"}],"atom":"dev_regulatory_sign_code","params":[]},{"cmp":"gt","lhs":{"heading_since":"s","max_step":{"param":"p.heading_since_step_carla_scene_graph"},"onset":{"rises":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}},"rhs":{"neg":{"param":"p.turn_heading_min"}}}]},{"and":[{"implies":[{"args":[{"var":"d"},{"lit":"no_left_turn"}],"atom":"dev_regulatory_sign_code","params":[]},{"cmp":"lt","lhs":{"heading_since":"s","max_step":{"param":"p.heading_since_step_carla_scene_graph"},"onset":{"rises":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}},"rhs":{"param":"p.turn_heading_min"}}]},{"implies":[{"args":[{"var":"d"},{"lit":"no_u_turn"}],"atom":"dev_regulatory_sign_code","params":[]},{"not":{"and":[{"cmp":"ge","lhs":{"abs":{"args":[{"var":"s"}],"params":[{"param":"p.u_turn_window"}],"quantity":"prim_heading_change"}},"rhs":{"param":"p.u_turn_heading_min"}},{"cmp":"le","lhs":{"abs":{"args":[{"var":"s"}],"params":[{"param":"p.u_turn_window"}],"quantity":"prim_heading_change"}},"rhs":{"sub":[{"lit":{"den":1,"num":360},"unit":"degree"},{"param":"p.u_turn_heading_min"}]}}]}}]}]}]}]},"forall_device":{"lit":"regulatory_sign"},"var":"d"},"forall_region":{"lit":"intersection"},"var":"x"},{"implies":[{"body":{"and":[{"cmp":"gt","lhs":{"abs":{"args":[{"var":"s"}],"measure":"kin_yaw_rate"}},"rhs":{"param":"p.yaw_rate_resolution"}},{"body":{"and":[{"args":[{"var":"d"},{"lit":"no_u_turn"}],"atom":"dev_regulatory_sign_code","params":[]},{"and":[{"body":{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"},{"args":[{"var":"d"},{"var":"s"}],"derived":"prim_conditions_hold","params":[]}]}]},"exists_device":{"lit":"regulatory_sign"},"var":"d"}]},"length":{"param":"p.u_turn_window"},"once_within":"time","subject":"s"},{"not":{"and":[{"cmp":"ge","lhs":{"abs":{"args":[{"var":"s"}],"params":[{"param":"p.u_turn_window"}],"quantity":"prim_heading_change"}},"rhs":{"param":"p.u_turn_heading_min"}},{"cmp":"le","lhs":{"abs":{"args":[{"var":"s"}],"params":[{"param":"p.u_turn_window"}],"quantity":"prim_heading_change"}},"rhs":{"sub":[{"lit":{"den":1,"num":360},"unit":"degree"},{"param":"p.u_turn_heading_min"}]}}]}}]}]},"permission":false,"purposes":["device_instruction"],"residues":[],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,st_intersection,dev_regulatory_sign,dev_regulatory_sign_code,rel_occupies,drv_position_enters_region,st_lane,st_lane_enters,dev_governs,st_travel_region,prim_conditions_hold,kin_time,kin_yaw_rate,drv_motion_heading_change_since_entry,drv_motion_turns_to_opposite_direction
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-025::bicycle	DEF-LVMC-11-02-082::electric_bicycle	DEF-LVMC-11-02-083::electric_scooter
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	kin.yaw_rate
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	occasion_q1	
+MANIFEST	occasion_q1_outside	
+MANIFEST	occasion_q2	
+MANIFEST	occasion_q2_outside	
+MANIFEST	purpose_device_instruction_on	
+MANIFEST	purpose_device_instruction_off	
+MANIFEST	branch_3	
+MANIFEST	branch_4	
+MANIFEST	branch_5	
+MANIFEST	branch_6	
+MANIFEST	branch_7	
+MANIFEST	branch_8	
+MANIFEST	branch_9	
+OCC	s	class s
+OCC	s	class s
+OCC	s	class s
+OCC	?x	applicability
+OCC	?d	applicability
+OCC	d	applicability
+OCC	d	applicability
+OCC	d	applicability
+OCC	s,x	applicability
+OCC	s,x	applicability
+OCC	s,x	applicability
+OCC	?c	applicability
+OCC	s,c	applicability
+OCC	c,x	applicability
+OCC	d,c	applicability
+OCC	?c	applicability
+OCC	s,c	applicability
+OCC	c,x	applicability
+OCC	d,c	applicability
+OCC	?l	applicability
+OCC	s,l	applicability
+OCC	l,x	applicability
+OCC	d,x	applicability
+OCC	d,s	applicability
+OCC	s	applicability
+OCC	s	applicability
+OCC	?d	applicability
+OCC	d	applicability
+OCC	?r	applicability
+OCC	s,r	applicability
+OCC	d,r	applicability
+OCC	d,s	applicability
+OCC	?x	obligation
+OCC	?d	obligation
+OCC	s,x	obligation
+OCC	s,x	obligation
+OCC	s,x	obligation
+OCC	?c	obligation
+OCC	s,c	obligation
+OCC	c,x	obligation
+OCC	d,c	obligation
+OCC	?c	obligation
+OCC	s,c	obligation
+OCC	c,x	obligation
+OCC	d,c	obligation
+OCC	?l	obligation
+OCC	s,l	obligation
+OCC	l,x	obligation
+OCC	d,x	obligation
+OCC	d,s	obligation
+OCC	d	obligation
+OCC	s,x	obligation
+OCC	d	obligation
+OCC	s,x	obligation
+OCC	d	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	?d	obligation
+OCC	d	obligation
+OCC	?r	obligation
+OCC	s,r	obligation
+OCC	d,r	obligation
+OCC	d,s	obligation
+OCC	s	obligation
+TIME	occurrences	0
+TIME	checks	96
+TIME	lint	3621
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	504
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	503
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	505
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	513
+SCEN	branch_1	not_applicable	not_applicable	ok
+TIME	scenario:branch_1	510
+SCEN	branch_2	violated	violated	ok
+TIME	scenario:branch_2	437
+SCEN	occasion_q1	violated	violated	ok
+TIME	scenario:occasion_q1	440
+SCEN	occasion_q1_outside	not_applicable	not_applicable	ok
+TIME	scenario:occasion_q1_outside	499
+SCEN	occasion_q2	violated	violated	ok
+TIME	scenario:occasion_q2	442
+SCEN	occasion_q2_outside	not_applicable	not_applicable	ok
+TIME	scenario:occasion_q2_outside	502
+SCEN	purpose_device_instruction_on	violated	violated	ok
+TIME	scenario:purpose_device_instruction_on	506
+SCEN	purpose_device_instruction_off	not_applicable	not_applicable	ok
+TIME	scenario:purpose_device_instruction_off	486
+SCEN	branch_3	violated	violated	ok
+TIME	scenario:branch_3	518
+SCEN	branch_4	violated	violated	ok
+TIME	scenario:branch_4	514
+SCEN	branch_5	not_applicable	not_applicable	ok
+TIME	scenario:branch_5	517
+SCEN	branch_6	violated	violated	ok
+TIME	scenario:branch_6	549
+SCEN	branch_7	not_applicable	not_applicable	ok
+TIME	scenario:branch_7	495
+SCEN	branch_8	not_applicable	not_applicable	ok
+TIME	scenario:branch_8	424
+SCEN	branch_9	compliant	compliant	ok
+TIME	scenario:branch_9	536
+TIME	witnesses	10467
+DONE_WITNESSES
+'TrafficSpec.Rules.LVMC_11_40_080.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_40_080.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	LVMC_11_40_080	46	18
+TIME	adequacy_start	2467
+TIME	adequacy	276489
+DONE

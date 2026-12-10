@@ -1,0 +1,54 @@
+'TrafficSpec.Rules.LVMC_11_16_020.rule' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.LVMC_11_16_020.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":["asm.pupils_in_class_hours","asm.school_session_day","asm.on_school_grounds_or_parking_lot"],"binders":["s"],"cases":[],"facts":[],"id":"LVMC_11_16_020","intentions":[],"laws":["LVMC-11-16-020"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":[],"residues":["'at all times' states that the grounds condition carries no hours or days; it adds no restriction: the duty on the grounds is the same whether or not the words are there."],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"or":[{"and":[{"body":{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"body":{"and":[{"args":[{"var":"d"},{"lit":"school"}],"atom":"dev_zone_sign_kind","params":[]},{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]}]},"exists_device":{"lit":"zone_sign"},"var":"d"}]},"exists_region":{"lit":"travel_region"},"var":"r"},{"and":[{"asm":"asm.pupils_in_class_hours"},{"asm":"asm.school_session_day"}]}]},{"asm":"asm.on_school_grounds_or_parking_lot"}]},"assumptions":["asm.pupils_in_class_hours","asm.school_session_day","asm.on_school_grounds_or_parking_lot"],"binders":[{"cls":{"args":[{"var":"s"}],"atom":"ru_subject","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_16_020","intentions":[],"laws":["LVMC-11-16-020"],"narrowings":[],"obligation":{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"lit":{"den":625,"num":4191},"unit":"metre_per_second"}},"permission":false,"purposes":[],"residues":["'at all times' states that the grounds condition carries no hours or days; it adds no restriction: the duty on the grounds is the same whether or not the words are there."],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"or":[{"and":[{"body":{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"body":{"and":[{"args":[{"var":"d"},{"lit":"school"}],"atom":"dev_zone_sign_kind","params":[]},{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]}]},"exists_device":{"lit":"zone_sign"},"var":"d"}]},"exists_region":{"lit":"travel_region"},"var":"r"},{"and":[{"asm":"asm.pupils_in_class_hours"},{"asm":"asm.school_session_day"}]}]},{"asm":"asm.on_school_grounds_or_parking_lot"}]},"assumptions":["asm.pupils_in_class_hours","asm.school_session_day","asm.on_school_grounds_or_parking_lot"],"binders":[{"cls":{"args":[{"var":"s"}],"atom":"ru_subject","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_16_020","intentions":[],"laws":["LVMC-11-16-020"],"narrowings":[],"obligation":{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"lit":{"den":625,"num":4191},"unit":"metre_per_second"}},"permission":false,"purposes":[],"residues":["'at all times' states that the grounds condition carries no hours or days; it adds no restriction: the duty on the grounds is the same whether or not the words are there."],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_subject,st_travel_region,rel_occupies,dev_zone_sign,dev_zone_sign_kind,dev_governs,kin_speed
+COMPOSES	
+AGGREGATES	
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	kin.speed
+MANIFEST	branch_1	
+OCC	s	class s
+OCC	?r	applicability
+OCC	s,r	applicability
+OCC	?d	applicability
+OCC	d	applicability
+OCC	d,r	applicability
+OCC	s	obligation
+LITERAL	4191/625	TrafficSpec.PUnit'.metrePerSecond
+TIME	occurrences	0
+TIME	checks	2
+TIME	lint	13
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	13
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	12
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	12
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	15
+SCEN	branch_1	violated	violated	ok
+TIME	scenario:branch_1	9
+TIME	witnesses	61
+DONE_WITNESSES
+'TrafficSpec.Rules.LVMC_11_16_020.rule' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.LVMC_11_16_020.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	LVMC_11_16_020	7	4
+TIME	adequacy_start	12
+TIME	adequacy	315
+DONE

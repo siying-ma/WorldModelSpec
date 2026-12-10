@@ -1,0 +1,194 @@
+{
+ "node_id": "NRS_484B_297_1",
+ "law_refs": [
+  "NRS-484B-297-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "S1",
+   "text": "1.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "S2",
+   "text": "Except as otherwise provided in subsection 6 [NRS-484B-297-6]",
+   "role": "reference"
+  },
+  {
+   "id": "S3",
+   "text": "where sidewalks are provided",
+   "role": "condition"
+  },
+  {
+   "id": "S4",
+   "text": "it is unlawful for any pedestrian",
+   "role": "subject"
+  },
+  {
+   "id": "S5",
+   "text": "to walk along and upon an adjacent highway",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "S3",
+   "atoms": [
+    "st.sidewalk",
+    "st.on_way",
+    "st.highway",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "Mapping index reuse ('Where sidewalks are not provided' -> st.highway, st.on_way, st.region_geometry, st.sidewalk, LVMC_11_30_100). DEF-NRS-484A-240: a sidewalk is 'that portion of a highway between the curb lines or the lateral lines of a highway and the adjacent property lines intended for the use of pedestrians'; st.sidewalk 'area for pedestrians between roadway and property line' is 'not a stand-in for a crosswalk', and no crosswalk is read. A sidewalk is provided at the pedestrian's place where a sidewalk lies on the same highway (st.on_way 'the public way (a highway region) a structure region lies on') within p.sidewalk_reach of its body (st.region_geometry 'the ground distance from a road user's body outline to it'); the reach relates the sidewalk to the road user, not two regions."
+  },
+  {
+   "span": "S4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "Mapping index reuse ('it shall be unlawful for any pedestrian' -> ru.aggregate pedestrian, LVMC_11_30_090). DEF-NRS-484A-165: 'a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device'; claimed as the admitted aggregate, membership only."
+  },
+  {
+   "span": "S5",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.roadway",
+    "st.shoulder",
+    "st.travel_region",
+    "st.highway",
+    "st.on_way",
+    "st.sidewalk"
+   ],
+   "derived": [
+    "drv.motion.moves_along_carrier"
+   ],
+   "justification": "Mapping index reuse ('to walk along and upon an adjacent roadway' -> drv.motion.moves_along_carrier, rel.occupies, st.lane, st.roadway, LVMC_11_30_090). DEF-NRS-484A-095: a highway is 'the entire width between the boundary lines of every way'; since that width includes the sidewalk the words send the pedestrian to, 'upon an adjacent highway' is read as on its travel regions off the sidewalk: rel.occupies 'a road user's footprint overlaps a lane / region' of a lane, or of a roadway or shoulder where it overlaps no lane, lying on the highway the sidewalk lies on (st.on_way), and of no st.sidewalk. 'walk along' is drv.motion.moves_along_carrier: 'moves along the carrier c at the observation, in either sense', whose 'Not denoted: whether u is on c' is supplied by rel.occupies. st.lane is 'not a stand-in for a half of the roadway', not read as one; st.roadway 'not a stand-in for the sidewalk'."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "S2",
+   "rule": "NRS_484B_297_6_o1",
+   "map": {
+    "s": "s"
+   },
+   "as": "exception",
+   "reads": "rule"
+  },
+  {
+   "span": "S2",
+   "rule": "NRS_484B_297_6_o2",
+   "map": {
+    "s": "s"
+   },
+   "as": "exception",
+   "reads": "rule"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ]
+  }
+ ],
+ "applicability": "s is of DEF-NRS-484A-165::pedestrian; for some highway h, s's footprint overlaps (rel.occupies) a lane lying on h (st.on_way), or, where it overlaps no lane, a roadway or shoulder lying on h, and overlaps no sidewalk; some sidewalk lying on h is within p.sidewalk_reach of s's body (st.region_geometry distance); and neither NRS_484B_297_6_o1 nor NRS_484B_297_6_o2 applies to s (s mapped to their binder s).",
+ "obligation": "For every carrier c s's footprint overlaps on h, taken as the lanes it overlaps, and the roadways and shoulders only where it overlaps no lane: s does not move along c (drv.motion.moves_along_carrier of s and c with p.halt_speed_tolerance and p.pedestrian_along_way_tolerance is false). Standing still or crossing at an angle beyond the tolerance meets the duty.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.pedestrian_along_way_tolerance",
+  "p.sidewalk_reach"
+ ],
+ "narrowings": [
+  {
+   "span": "S5",
+   "why": "'upon an adjacent highway' read as on a lane, roadway or shoulder of the highway the sidewalk lies on and off every sidewalk; the highway's whole width includes the sidewalk the words direct the pedestrian to"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "pedestrian s walks at 1.4 m/s along a lane of highway h (velocity aligned with st.lane_direction), off any sidewalk, with a sidewalk on h 4 m from its body"
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "as forbid, but s crosses the lane at right angles to its direction"
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s walks along a lane of highway h on which no sidewalk lies within p.sidewalk_reach"
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "as forbid, but s's kin.velocity is not observed",
+   "masked": [
+    "kin.velocity"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "s left a sidewalk of h while within p.obstruction_reach of an impassable section on h and walks along the adjacent lane around it, so NRS_484B_297_6_o1 applies to s"
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "NRS_484B_297_6_o1": "0cbc334ced9b5b24a3f3981e3bbfff73b3aaaed765a47587fb6b07bbbe68f432",
+  "NRS_484B_297_6_o2": "805ee3d907b3fd3ac1e8af7d58db9df06b0964bb1ae8c220afea84e96740d516"
+ },
+ "planned_on_concepts": {
+  "drv.motion.moves_along_carrier": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "alignment_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

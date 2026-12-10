@@ -1,0 +1,179 @@
+{
+ "node_id": "NRS_484B_270_1",
+ "law_refs": [
+  "NRS-484B-270-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "S1",
+   "text": "1.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "S2",
+   "text": "The driver of a motor vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "S3",
+   "text": "shall not intentionally interfere with the movement of a person",
+   "role": "obligation"
+  },
+  {
+   "id": "S6",
+   "text": "lawfully riding a bicycle, an electric bicycle or an electric scooter",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "S2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "'motor vehicle' is admitted as the aggregate DEF-NRS-484A-130::motor_vehicle; DEF-NRS-484A-130 includes 'every vehicle which is self-propelled but not operated upon rails' and its exclusion 'does not include an electric bicycle or an electric scooter' is the reading's classification of that id. ru.aggregate: 'membership of a legal aggregate: the atom's literal argument is an aggregate id'; it is 'not a stand-in for a relational role such as who drives or controls a vehicle' and is used for membership only: 'The driver of' is read through the vehicle's controlled motion (observable_reading, agency), never as membership."
+  },
+  {
+   "span": "S6",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+    "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "The three admitted aggregates: DEF-NRS-484A-025 'a device propelled by human power upon which a person may ride'; DEF-NRS-484B-017 'a device upon which a person may ride, having two or three wheels ... an electric motor which produces not more than 750 watts'; DEF-NRS-484B-018 'a vehicle with handlebars and an electric motor that is designed to be ridden on'. ru.aggregate is used for membership only. 'riding' and 'lawfully' are read through the rider's movement: not drv.motion.at_rest ('it fails where the speed exceeds that tolerance'), the movement the words protect; lawfulness is read as an observable_reading of category status because a lawful operator over every rule naming r would range over rules that read declared intentions, which only a rule's subject carries."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "S3",
+   "standard": "intentionally interfere with the movement (of a moving rider)",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "kin.accel_longitudinal",
+    "drv.motion.at_rest"
+   ],
+   "params": [
+    "p.conflict_horizon",
+    "p.conflict_clearance",
+    "p.conflict_response_deceleration",
+    "p.halt_speed_tolerance"
+   ],
+   "convention": "Interference with a rider's movement is a traffic conflict of the traffic-conflict technique: the centres of the motor vehicle and the moving rider approach within the conflict horizon (prim.closest_approach_within, 'the centres of two road users approach each other at some time between the observation and the horizon') to a closest-approach centre distance (prim.closest_approach_distance) below the conflict clearance, the two bounding it together since each 'alone establishes none' of a danger; mapping index reuse 'interfere with the movement' -> kin.accel_longitudinal (NRS_484B_270_7a). Intent is not observable; it is bounded by the driver's failure to respond to that conflict: a motor vehicle that is neither at rest (drv.motion.at_rest, 'complete cessation from movement') nor decelerating (kin.accel_longitudinal, 'acceleration along heading, signed', not read as speed) at the conflict-response deceleration (above coasting and engine-braking levels) is taken to press the interference rather than avoid it. 'of a person' names the rider r, quantified inside the obligation.",
+   "surrogate": true
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is of DEF-NRS-484A-130::motor_vehicle; its controlled motion is read as driving, whoever or whatever is at its controls.",
+ "obligation": "At every observation, for every road user r other than s that is of DEF-NRS-484A-025::bicycle, DEF-NRS-484B-017::electric_bicycle or DEF-NRS-484B-018::electric_scooter and is moving (not drv.motion.at_rest of r with p.halt_speed_tolerance): it is not the case that s is moving (not drv.motion.at_rest of s with p.halt_speed_tolerance), s's longitudinal acceleration (kin.accel_longitudinal) is above the negative of p.conflict_response_deceleration, and s and r approach within p.conflict_horizon (prim.closest_approach_within) to a closest-approach centre distance (prim.closest_approach_distance) below p.conflict_clearance. With no such road user in the scene the duty is met.",
+ "params": [
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.conflict_response_deceleration",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "S2",
+   "why": "'The driver of' is read through the motor vehicle's controlled motion; who or what is at the controls is not observable",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "S6",
+   "why": "'lawfully riding' is read through the rider's observable conduct the words concern, its movement (not at rest); a lawful operator over the rule set would read declared intentions of a road user other than the subject, which Core forbids",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "S3",
+   "why": "intent is read only through the absence of a response (no halt, no conflict-response deceleration) to a conflict with the moving rider; the rule is a surrogate and its verdicts are evidence, not a legal conclusion"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a motor vehicle at 10 m/s with kin.accel_longitudinal 0, closes on bicycle r moving at 4 m/s in the same lane ahead; prim.closest_approach_within over p.conflict_horizon holds and prim.closest_approach_distance is below p.conflict_clearance"
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s, a motor vehicle, drives at 10 m/s with no bicycle, electric bicycle or electric scooter in the scene"
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s is a bicycle (not of the motor vehicle aggregate) moving near another bicycle"
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "as forbid, but s's kin.accel_longitudinal is not observed",
+   "masked": [
+    "kin.accel_longitudinal"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "as forbid, but s decelerates at more than p.conflict_response_deceleration"
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "as forbid, but the bicycle r is at rest and s approaches it"
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

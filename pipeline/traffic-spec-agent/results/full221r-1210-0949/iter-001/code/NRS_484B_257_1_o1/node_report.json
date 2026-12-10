@@ -1,0 +1,14 @@
+{"doubts": [
+  {"span": "e1",
+   "why": "'Except when traffic is being controlled by a police officer or a traffic-control signal'. The record reads it as a police officer's direction governing c or x, or drv.control.stop_go_signal_operating x. Per rule 3c the rule carries it negated for each selected (x, c) in the obligation as well as in the applicability. Its x-limbs (police governing x, signal operating for x) exclude every carrier of that x, so in the obligation they decide anything only where s enters two intersection regions at one observation; the gate's adequacy check required a witness of that kind (branch_13: one junction recorded as two intersection regions, s straddling a carrier into each).",
+   "check": "Whether the x-limbs of the exception should be carried in the obligation (rule 3c) or kept in the applicability alone, and whether a two-intersection witness is an acceptable test of them."},
+  {"span": "e4",
+   "why": "The record's history bound: 'the search runs back from the entry to the approach start ... or to s's previous entry into x, whichever is later; nothing else ends it'. Core's `since` checks its left operand at the judged observation, where the entry itself holds, so the rule takes the search at the observation before the entry as `not (rises (search or enters x))`. At the entry, `search or enters x` is true, and `enters x` cannot have held at the previous observation, so this equals the search one observation back. As a result the act is not searched for at the entry observation itself, which is declared as a narrowing.",
+   "check": "Whether reading the act as due strictly before the entry observation matches the record, and whether the rises-based formulation is acceptable as the record's history bound."},
+  {"span": "e4",
+   "why": "'on which c does not lie (st.on_way, st.highway)': `not st_on_way c h` is implied by `drv_road_priority_way_at x h` once a stop or yield sign governs c, because no approach of the priority way is yield-controlled. The leaf therefore never decides a verdict on its own. It is written because the record names it.",
+   "check": "Whether the st.on_way claim is needed or is redundant in the record."},
+  {"span": "e2",
+   "why": "The applicability requires s to occupy the approach carrier c at the entry observation, since c is 'an approach carrier c it occupies' at the entry. With coarse sampling, s's first observation inside x can find its body already off c, and then the rule does not engage. branch_5 first failed for this reason before its entry sample was moved.",
+   "check": "Whether the approach carrier should be read at the entry observation only, as written, or also from the observations before it."}
+]}

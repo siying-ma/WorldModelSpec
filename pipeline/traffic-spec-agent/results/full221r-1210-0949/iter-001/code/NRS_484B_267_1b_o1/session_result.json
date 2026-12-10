@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 395856,
+  "stop_reason": "end_turn",
+  "session_id": "de5ffb88-b9cb-422e-b370-d34c090db1e8",
+  "total_cost_usd": 2.6473572400000007,
+  "usage": {
+   "input_tokens": 30,
+   "cache_creation_input_tokens": 145633,
+   "cache_read_input_tokens": 1758122,
+   "output_tokens": 44494,
+   "output_tokens_details": {
+    "thinking_tokens": 30644
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 145633,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1105,
+     "cache_read_input_tokens": 147649,
+     "cache_creation_input_tokens": 2738,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2738
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 44494,
+    "cacheReadInputTokens": 1758122,
+    "cacheCreationInputTokens": 145633,
+    "webSearchRequests": 0,
+    "costUSD": 2.6473572400000007,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 30644,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 145633,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01Qf6YMz6HWBtJGT8ZVebqci",
+    "tool_input": {
+     "command": "echo skip",
+     "description": "placeholder (not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 22,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for `NRS_484B_267_1b_o1` on its third run (14 witnesses, 22 names, no other rules composed), so 3 of the 6 runs are left.\n\n**What the rule says** (`NRS_484B_267_1b_o1.lean`):\n- **When it applies:** s is a vehicle, and at this observation (but not the one before) some other road user e becomes all of these at once:\n  - an authorized emergency vehicle, or an official vehicle of a regulatory agency;\n  - showing a red flashing warning lamp facing front;\n  - on an immediate approach to s: their centres come closest within `p.siren_warning_horizon`, at a distance below `p.siren_warning_clearance`.\n\n  It doesn't apply if a police officer's direction governs a travel region s occupies. Span a7 stays as the record's residue.\n- **What s must do:** within `p.pull_over_time`, reach a position that meets all four conditions:\n  - a road edge on the highway s is on lies within `p.pull_over_edge_offset` across s's heading;\n  - no lane s occupies has a same-direction lane on its right;\n  - s's heading runs with its carrier's direction (at least `p.curb_parallel_heading_tolerance`): every lane it occupies, or a shoulder it occupies where it is in no lane;\n  - s overlaps no intersection.\n\n**Gate runs:**\n1. **WITNESS_FAIL** on `branch_10`. While crossing toward the shoulder, s briefly sat in the right lane near the edge with a straight heading, which already met the position. I gave the crossing its own heading in the witnesses.\n2. **VACUOUS** on the shoulder-occupancy test, for the same reason: the shoulder witness `branch_9` met the position through the lane during the crossing. I set a skewed heading while crossing in `branch_7`, `branch_9` and `branch_10`.\n3. **OK.** Only the witness file changed between runs; the rule stayed as written.\n\n**Choices not taken from the record:**\n- **Lamp switches on at the second observation.** \"Rises\" can't be true at the first observation of a trace. So in the witnesses, e switches its lamp on at the second observation rather than \"from t=0\" as the forbid narrative says.\n- **Ten branch witnesses.** Besides the five planned scenarios (including the planned `branch_1`), I added nine (`branch_2` to `branch_10`) so that every part of the formula changes some verdict. They cover:\n  - an official vehicle instead of an emergency vehicle;\n  - e too far back to approach within the horizon;\n  - e passing too far to the side;\n  - s stopping at the lane centre;\n  - s moving to the left edge;\n  - a skewed heading in a lane;\n  - stopping inside an intersection;\n  - pulling onto the shoulder (compliant);\n  - stopping skewed on the shoulder.\n\n**Open doubt, recorded in `node_report.json`:** on span a9, I read the shoulder as \"some shoulder s occupies\", while lanes are \"every lane s occupies\". The record doesn't say which it wants for shoulders. The two readings only differ if s overlaps two shoulders with different directions.\n\nFiles are in `iter-001/code/NRS_484B_267_1b_o1`:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 137344,
+  "type": "result",
+  "duration_ms": 499410,
+  "uuid": "6fd82abb-44aa-4af5-bbec-2a21851659f9",
+  "ttft_stream_ms": 1318,
+  "time_to_request_ms": 278,
+  "first_content_frame_ms": 1318,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 44494,
+    "cacheReadInputTokens": 1758122,
+    "cacheCreationInputTokens": 145633,
+    "webSearchRequests": 0,
+    "costUSD": 2.6473572400000007,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 30644,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 145633,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:17:57.843Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

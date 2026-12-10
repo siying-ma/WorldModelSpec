@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 185214,
+  "stop_reason": "end_turn",
+  "session_id": "13877161-5282-4a04-a32c-b1cc1d2bdebd",
+  "total_cost_usd": 1.3564331,
+  "usage": {
+   "input_tokens": 20,
+   "cache_creation_input_tokens": 81645,
+   "cache_read_input_tokens": 653905,
+   "output_tokens": 22455,
+   "output_tokens_details": {
+    "thinking_tokens": 9016
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 81645,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 961,
+     "cache_read_input_tokens": 84295,
+     "cache_creation_input_tokens": 2104,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2104
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 22455,
+    "cacheReadInputTokens": 653905,
+    "cacheCreationInputTokens": 81645,
+    "webSearchRequests": 0,
+    "costUSD": 1.3564331,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 9016,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 81645,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01PXF8aKi6EMiFJr7YZCPQi9",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221r-1210-0949 --node_id NRS_484B_477_2 --help 2>/dev/null | head -0; echo skip",
+     "description": "No-op placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "NRS_484B_477_2 now passes the gate with **OK** on the third of six runs: 29 witnesses, composing no other rule.\n\n**What the rule says:**\n- **Who it covers:** the judged road user, when it is a member of the `DEF-NRS-484A-320::vehicle` aggregate.\n- **When it applies:** the vehicle's footprint overlaps an alley, and also overlaps an entrance whose kind is driveway, private road or property. An entrance of kind alley doesn't count, and whether the entrance is private isn't read, since the text says \"any\".\n- **When it's violated:** the vehicle is at rest and none of the three halt exceptions from DEF-NRS-484A-260 holds:\n  - **Conflict with other traffic:** another road user is in its path ahead within the queue gap, or will come closer than the conflict clearance within the conflict time horizon.\n  - **Police officer:** an officer's stop direction governs a travel region the vehicle occupies.\n  - **Stop sign or red signal:** the device governs a lane the vehicle is in, and that lane enters an intersection the vehicle hasn't reached. The vehicle is within the stop-point tolerance of that intersection, or of a stop line or crosswalk marking the lane's entrance. Red here means circular red, flashing red, or a red arrow in any direction.\n\n**Gate runs:**\n1. **DECLARATION_MISMATCH:** I hadn't declared the node's purpose (standing or parking); I added it.\n2. **WITNESS_FAIL:** four police-officer scenes had a lane pointing to an intersection that wasn't in the scene. I added the intersection to them.\n3. **OK.**\n\n**Witnesses:** besides the six planned scenes, I added 23 branch scenes. Each one switches a single part of an exception on or off: the gap to the vehicle ahead, an approaching vehicle versus one passing wide or driving away, the officer's role and signal, the region the device governs, the distance to the intersection, line or crosswalk, which lane a line or crosswalk marks, a lane that enters no intersection, a vehicle already inside the intersection, and red versus green.\n\n**Open question (in `node_report.json`):** in the stop-sign/signal exception, the rule accepts any occupied travel region that enters an intersection. It doesn't apply the lane-first rule from the `st.lane_enters` contract, where a roadway counts only if no lane the vehicle occupies enters the intersection. Leaving it out can't produce a wrong \"violated\", but a roadway with no entry record could make the exception unknown instead of false. A reviewer should decide whether that rule belongs here.\n\nI declared no narrowings, and nothing suggested the node itself is wrong.\n\nFiles are in `results/full221r-1210-0949/iter-001/code/NRS_484B_477_2/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 21259,
+  "type": "result",
+  "duration_ms": 271730,
+  "uuid": "14d404a3-957c-4810-b2e4-f33a8b797469",
+  "ttft_stream_ms": 1483,
+  "time_to_request_ms": 256,
+  "first_content_frame_ms": 1483,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 22455,
+    "cacheReadInputTokens": 653905,
+    "cacheCreationInputTokens": 81645,
+    "webSearchRequests": 0,
+    "costUSD": 1.3564331,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 9016,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 81645,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:54:16.513Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

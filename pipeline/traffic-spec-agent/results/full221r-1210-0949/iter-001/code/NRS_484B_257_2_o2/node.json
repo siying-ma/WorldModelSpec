@@ -1,0 +1,359 @@
+{
+ "node_id": "NRS_484B_257_2_o2",
+ "law_refs": [
+  "NRS-484B-257-2"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "h1",
+   "text": "Except when traffic is being controlled by a police officer or a traffic-control signal:",
+   "role": "exception"
+  },
+  {
+   "id": "h2",
+   "text": "2. The driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "h3",
+   "text": "shall stop in obedience to a stop sign or yield in compliance with a yield sign,",
+   "role": "sibling"
+  },
+  {
+   "id": "h4",
+   "text": "in compliance with the manner prescribed in subsection 1 [NRS-484B-257-1],",
+   "role": "sibling"
+  },
+  {
+   "id": "h5",
+   "text": "prior to entering an intersection",
+   "role": "condition"
+  },
+  {
+   "id": "h6",
+   "text": "if a stop sign or a yield sign is erected at one or more entrances thereto",
+   "role": "trigger"
+  },
+  {
+   "id": "h7",
+   "text": "although not a part of a through highway",
+   "role": "condition"
+  },
+  {
+   "id": "i1",
+   "text": "and shall proceed cautiously,",
+   "role": "standard"
+  },
+  {
+   "id": "i2",
+   "text": "yielding to vehicles",
+   "role": "obligation"
+  },
+  {
+   "id": "i3",
+   "text": "not so obligated to stop or yield",
+   "role": "condition"
+  },
+  {
+   "id": "i4",
+   "text": "and which are within the intersection",
+   "role": "condition"
+  },
+  {
+   "id": "i5",
+   "text": "or approaching so closely",
+   "role": "condition"
+  },
+  {
+   "id": "i6",
+   "text": "as to constitute an immediate hazard",
+   "role": "standard"
+  },
+  {
+   "id": "i7",
+   "text": "during the time such driver is moving across or within the intersection.",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "h1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "dev.human_direction",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region",
+    "st.intersection",
+    "st.lane_enters"
+   ],
+   "derived": [
+    "drv.control.stop_go_signal_operating"
+   ],
+   "justification": "As in NRS_484B_257_2_o1: 'traffic' admitted aggregate (the subject a member); police officer direction (dev.human_direction role police_officer) governing x or the subject's carrier; traffic-control signal in stop-and-go operation for x (drv.control.stop_go_signal_operating, quoting DEF-NRS-484A-290)."
+  },
+  {
+   "span": "h2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "Admitted vehicle aggregate; 'driver' read through controlled motion."
+  },
+  {
+   "span": "h5",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "'an intersection': the intersection x s occupies (rel.occupies, st.intersection)."
+  },
+  {
+   "span": "h6",
+   "atoms": [
+    "dev.stop_sign",
+    "dev.yield_sign",
+    "dev.governs",
+    "rel.occupies",
+    "st.lane_enters",
+    "st.travel_region",
+    "st.lane"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'such driver' is the driver the stop-or-yield duty binds: a stop or yield sign governs (dev.governs) the carrier c entering x (st.lane_enters) that s occupied at its latest entry into x (drv.position.enters_region, rel.occupies)."
+  },
+  {
+   "span": "i2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "kin.accel_longitudinal",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "Yielding (DEF-NRS-484A-210, precedence where there is 'the danger of a crash unless one grants precedence') to vehicles (admitted aggregate): while a protected vehicle approaches s within p.conflict_horizon to below p.conflict_clearance (prim.closest_approach_within / _distance), s is at rest (drv.motion.at_rest) or decelerating at least p.conflict_response_deceleration (kin.accel_longitudinal)."
+  },
+  {
+   "span": "i3",
+   "atoms": [
+    "dev.stop_sign",
+    "dev.yield_sign",
+    "dev.governs",
+    "rel.occupies",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'not so obligated to stop or yield': no stop sign or yield sign governs (dev.governs) the carrier entering x that the other vehicle occupies, or occupied at its latest entry into x (st.lane_enters, rel.occupies, drv.position.enters_region)."
+  },
+  {
+   "span": "i4",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "The other vehicle's footprint overlaps x."
+  },
+  {
+   "span": "i5",
+   "atoms": [
+    "rel.occupies",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "The other vehicle occupies a carrier entering x (approaching it)."
+  },
+  {
+   "span": "i7",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "The time s moves across or within x: its footprint overlaps x; at observations at which it is at rest the duty is met."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "i1",
+   "standard": "proceed cautiously",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "kin.accel_longitudinal",
+    "drv.motion.at_rest"
+   ],
+   "params": [
+    "p.conflict_clearance",
+    "p.conflict_horizon",
+    "p.conflict_response_deceleration"
+   ],
+   "convention": "Traffic-conflict technique: proceeding cautiously is read through the yielding the words join to it: no movement across or within the intersection at undiminished speed while a vehicle not obligated to stop or yield would come within p.conflict_clearance within p.conflict_horizon; a response is a deceleration above p.conflict_response_deceleration or a halt.",
+   "surrogate": false
+  },
+  {
+   "span": "i6",
+   "standard": "approaching so closely as to constitute an immediate hazard",
+   "concepts": [
+    "st.region_geometry",
+    "kin.speed"
+   ],
+   "params": [
+    "p.yield_critical_gap"
+   ],
+   "convention": "Gap acceptance: a vehicle whose body's ground distance to x (st.region_geometry) is below its speed (kin.speed) times the critical headway p.yield_critical_gap is an immediate hazard.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "h7",
+   "why": "'although' concedes rather than restricts: the duty to proceed yielding to vehicles not obligated to stop or yield is the same whether or not the intersection is part of a through highway.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [
+  {
+   "span": "h1",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, occupies an intersection x, having entered it (latest entry) from an approach carrier c entering x that a stop sign or yield sign governs; no police officer's direction governs c or x and no traffic-control signal is in stop-and-go operation for x.",
+ "obligation": "At every such observation, wherever some vehicle o other than s, whose approach carrier into x (the one it occupies, or occupied at its latest entry into x) is governed by no stop sign and no yield sign, either occupies x or occupies a carrier entering x with its body's ground distance to x below its speed times p.yield_critical_gap, and o approaches s within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance, s is at rest (drv.motion.at_rest, p.halt_speed_tolerance) or decelerating at least p.conflict_response_deceleration. With no such o, s complies.",
+ "params": [
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.conflict_response_deceleration",
+  "p.halt_speed_tolerance",
+  "p.yield_critical_gap"
+ ],
+ "narrowings": [
+  {
+   "span": "h2",
+   "why": "'The driver' read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "i1",
+   "why": "'cautiously' is read only through the yielding the words join to it; no further manner of proceeding is checked.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A stop sign governs s's lane c into x; the cross road's lane c2 is governed by no sign. After entering x, s moves across at steady speed while vehicle o on c2 has a body distance to x below its speed times p.yield_critical_gap and approaches s within p.conflict_horizon to below p.conflict_clearance."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same, but s holds at rest in x until o has passed, then crosses."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "No stop or yield sign governs any entrance of x; s crosses x."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but what each sign governs is unobserved (dev.governs absent): whether s is the driver obligated to stop and whether o is not so obligated are unknown.",
+   "masked": [
+    "dev.governs"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "As forbid, but a stop sign also governs o's lane c2 (all-way stop): o is so obligated, and no vehicle not so obligated is in conflict with s."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.control.stop_go_signal_operating": {
+   "kind": "formula",
+   "args": [
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 1347351,
+  "stop_reason": "end_turn",
+  "session_id": "fab44308-7c06-410f-b6e0-4e73a9c41a25",
+  "total_cost_usd": 7.212683279999999,
+  "usage": {
+   "input_tokens": 48,
+   "cache_creation_input_tokens": 320325,
+   "cache_read_input_tokens": 5015364,
+   "output_tokens": 149556,
+   "output_tokens_details": {
+    "thinking_tokens": 124463
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 320325,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 840,
+     "cache_read_input_tokens": 321687,
+     "cache_creation_input_tokens": 3392,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3392
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 48,
+    "outputTokens": 149556,
+    "cacheReadInputTokens": 5015364,
+    "cacheCreationInputTokens": 320325,
+    "webSearchRequests": 0,
+    "costUSD": 7.212683279999999,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 124463,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 320325,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01SAFUdq9L2oj8octwvAXPfQ",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221r-1210-0949 --node_id NRS_484B_253_o2 --help",
+     "description": "placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 36,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate passed NRS_484B_253_o2 with **OK**: 10 witnesses, 17 names, composes NRS_484B_413_2. It took 4 of the 6 counted runs.\n\nAt the start I ran the gate three times by mistake on the untouched skeletons. The harness didn't count those runs.\n\n**Rule.** The applicability requires all of the following:\n- s is on an approach carrier into an intersection x. Lanes are taken first: a carrier counts if it is a lane, or if s is on no lane entering x.\n- Some vehicle t other than s is making a left turn in x, coming from the carrier it was on when it last entered x.\n- The two carriers' directions are opposed.\n- t \"so yielded\": when its current movement in x began, no oncoming vehicle was both a hazard and on a collision course with it. A hazard means in x, or closer to x than its speed × the critical gap.\n- t signalled left, and NRS_484B_413_2 (with its subject mapped to t) was complied with.\n\nThe obligation repeats that whole selection and requires that, when s enters x, no such t is on a collision course with s.\n\n**Gate runs:**\n1. **Witness check failed:** a turning vehicle kept the same heading between scenes, which the trace lint rejects. Fixed by turning the heading slightly at each scene.\n2. **VACUOUS:** some conditions never changed any witness's verdict. Added witnesses for:\n   - approaches on roadway segments without lanes;\n   - several left-turners, where only the one that properly yielded counts;\n   - a vehicle standing in the intersection.\n3. **VACUOUS:** four conditions were left. In one scene, s itself was already on a collision course when t2 started its turn, so t2 failed to yield for two reasons at once. Fixed by having s wait until t2 had started.\n4. **OK.**\n\n**Doubts filed in `node_report.json` for review:**\n- **j3** (\"intending to turn to the left\") has no separate condition. It is covered by the turn-under-way test, and its signal atoms are used by the signalling condition.\n- **k2 and k3** (\"since it last occupied its approach carrier\") are read from the latest scene in which t was on that carrier. The other reading would start from when that occupancy began.\n- **NRS_484B_413_2 is never actually engaged in any witness.** t's heading change stays below 45° everywhere, so the compliance condition always holds. Engaging it would need about 300 ft of recorded path with the signal on.\n\nFiles are in the working directory:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 129433,
+  "type": "result",
+  "duration_ms": 3067544,
+  "uuid": "232e9937-ad49-4f2f-83ec-6dd5fb6a8f43",
+  "ttft_stream_ms": 1022,
+  "time_to_request_ms": 296,
+  "first_content_frame_ms": 1022,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 48,
+    "outputTokens": 149556,
+    "cacheReadInputTokens": 5015364,
+    "cacheCreationInputTokens": 320325,
+    "webSearchRequests": 0,
+    "costUSD": 7.212683279999999,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 124463,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 320325,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:59:14.407Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

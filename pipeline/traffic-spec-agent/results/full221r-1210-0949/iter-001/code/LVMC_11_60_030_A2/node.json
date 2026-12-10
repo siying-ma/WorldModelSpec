@@ -1,0 +1,349 @@
+{
+ "node_id": "LVMC_11_60_030_A2",
+ "law_refs": [
+  "LVMC-11-60-030-A2"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-030::bus"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "b1",
+   "text": "(A) The operator of a bus",
+   "role": "subject"
+  },
+  {
+   "id": "b2",
+   "text": "other than a tour bus",
+   "role": "subject"
+  },
+  {
+   "id": "b3",
+   "text": "shall: (2) Not stop",
+   "role": "obligation"
+  },
+  {
+   "id": "b4",
+   "text": "such vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "b5",
+   "text": "upon any",
+   "role": "condition"
+  },
+  {
+   "id": "b6",
+   "text": "street",
+   "role": "condition"
+  },
+  {
+   "id": "b7",
+   "text": "at any place",
+   "role": "boilerplate"
+  },
+  {
+   "id": "b8",
+   "text": "for the purpose of loading or unloading passengers or their baggage",
+   "role": "condition"
+  },
+  {
+   "id": "b9",
+   "text": "other than at",
+   "role": "exception"
+  },
+  {
+   "id": "b10",
+   "text": "a bus stop, bus stand, passenger loading zone",
+   "role": "exception"
+  },
+  {
+   "id": "b11",
+   "text": "or the origin or destination point for the route to which such vehicle is assigned",
+   "role": "exception"
+  },
+  {
+   "id": "b12",
+   "text": "which has been designated in accordance with Section 11.60.010 [DEF-LVMC-11-60-010]",
+   "role": "reference"
+  },
+  {
+   "id": "b13",
+   "text": "except in case of an emergency;",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "b1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-030::bus"
+   ],
+   "derived": [],
+   "justification": "'bus' is the admitted aggregate DEF-NRS-484A-030::bus ('a vehicle owned by the State ... designed for carrying more than 10 passengers ... or a vehicle, other than a taxicab, designed and used for the transportation of persons for compensation'), claimed as one atom; 'the operator' is read through the bus's controlled motion."
+  },
+  {
+   "span": "b2",
+   "atoms": [
+    "ru.aggregate=DEF-LVMC-11-02-150::tour_bus"
+   ],
+   "derived": [],
+   "justification": "'tour bus' is the admitted aggregate DEF-LVMC-11-02-150::tour_bus ('a motor vehicle, other than a limousine, which is designed, maintained and used to transport more than six persons ... to or from hotels ... or other tourist attractions'); a bus of it is left out of the duty (mapping as LVMC_11_60_030_A5)."
+  },
+  {
+   "span": "b3",
+   "atoms": [
+    "prim.closest_approach_distance",
+    "prim.closest_approach_within",
+    "rel.surface_gap",
+    "dev.governs",
+    "dev.human_direction",
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "dev.railway_signal_or_gate",
+    "st.stop_line",
+    "st.crosswalk",
+    "st.entrance_of",
+    "st.region_geometry",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.interaction.in_path_ahead"
+   ],
+   "justification": "A prohibited stop is DEF-NRS-484A-260 'any halting, even momentarily, of a vehicle, whether occupied or not': the bus at rest (drv.motion.at_rest, 'complete cessation from movement' on the sampled speed). The definition's exception travels with the word, whole: a halt 'necessary to avoid conflict with other traffic' (some road user of the scene other than s in s's path ahead, drv.interaction.in_path_ahead, within the queue standstill gap of rel.surface_gap, or approaching s within the conflict horizon to below the conflict clearance, prim.closest_approach_within / _distance) or 'in compliance with the directions of a police officer or official traffic-control device' (a police officer's stop direction, dev.human_direction, governing a travel region s overlaps; or a stop sign, a traffic signal head showing a red or flashing red indication, or an active railway signal or gate governing the carrier s occupies, with s at the stop line or crosswalk recorded as marking that carrier's entrance, st.entrance_of, within the stop-point tolerance by st.region_geometry) is no stop. 'Traffic' is read over every road user of the scene other than s: the run admits no traffic aggregate for this law, and the definition's traffic covers the tracked road users using the highway for travel."
+  },
+  {
+   "span": "b4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle; 'such vehicle' is the bus s."
+  },
+  {
+   "span": "b5",
+   "atoms": [
+    "rel.occupies",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "st.highway 'the entire public way between its boundary lines'; s's footprint overlaps it. Mapping index: 'upon any' as 'on any' -> rel.occupies, st.highway."
+  },
+  {
+   "span": "b8",
+   "atoms": [
+    "sig.door_open"
+   ],
+   "derived": [],
+   "justification": "The purpose of loading or unloading passengers or baggage is read through the conduct it explains: a door of the bus open (sig.door_open, either side) while it is at rest. Mapping index: 'to load or unload passengers or baggage' -> sig.door_open."
+  },
+  {
+   "span": "b9",
+   "atoms": [
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "'at' a place: s's footprint overlaps the region (rel.occupies 'a road user's footprint overlaps a lane / region ... curb zone'); for the route terminus the region is a travel region or curb zone s overlaps that the fact b11 is declared of."
+  },
+  {
+   "span": "b10",
+   "atoms": [
+    "st.curb_zone"
+   ],
+   "derived": [],
+   "source_spans": [
+    "b12"
+   ],
+   "justification": "st.curb_zone kind bus_stop, bus_stand or passenger_loading: 'a signed or marked length of curb ... the source records the designation the curb carries'; a bus_stand is 'designated a bus stand under NRS 484A.035', matching DEF-NRS-484A-035. The borrowed words of DEF-LVMC-11-60-010 'every such bus stop, bus stand, taxicab stand, other stand or origin or destination point shall be designated by appropriate signs' are carried by the curb zone's recorded designation. Mapping index: 'a bus stop, bus stand, passenger loading zone' -> st.curb_zone."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "b6",
+   "id": "asm.within_city_limits",
+   "meaning": "the trace's scene lies within the territorial limits of an incorporated city"
+  }
+ ],
+ "intentions": [],
+ "facts": [
+  {
+   "span": "b11",
+   "id": "fact.route_terminus_at_region",
+   "meaning": "the region is an origin or destination point, posted with signs as such, of the route the road user is assigned to serve",
+   "kind": "assignment",
+   "subjects": "user_region",
+   "true_when": "the source holds the road user's current route assignment naming the region as an origin or destination point of that route, a point posted with signs as such",
+   "false_when": "the source holds the road user's current route assignment and it names no origin or destination point at the region, or a record that the road user is assigned to no route at the scene"
+  },
+  {
+   "span": "b13",
+   "id": "fact.emergency_at_hand",
+   "meaning": "an emergency involving the road user, its occupants or its immediate surroundings is under way and its conduct answers to it",
+   "kind": "emergency",
+   "subjects": "user",
+   "true_when": "the source holds an incident record of an emergency (a medical emergency of an occupant, a fire, a crash, a mechanical failure endangering occupants) involving the road user, its occupants or its immediate surroundings at the scene",
+   "false_when": "the source holds a record that no emergency involves the road user, its occupants or its immediate surroundings at the scene"
+  }
+ ],
+ "compositions": [
+  {
+   "span": "b12",
+   "as": "definition",
+   "source": "DEF-LVMC-11-60-010",
+   "quote": "every such bus stop, bus stand, taxicab stand, other stand or origin or destination point shall be designated by appropriate signs"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "b3",
+   "why": "The words forbid a bus to stop to load or unload except at designated places: a constraint on where a road user may remain at rest."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "b9",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "b10",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "b11",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "b13",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-030::bus"
+   ]
+  }
+ ],
+ "applicability": "s is a bus and not a tour bus, its footprint overlaps a highway, the trace declares asm.within_city_limits, and the source does not declare an emergency at hand for s (fact.emergency_at_hand).",
+ "obligation": "s is not, at the observation, at rest (p.halt_speed_tolerance) with a door open, unless: its footprint overlaps a curb zone of kind bus_stop, bus_stand or passenger_loading; or it overlaps a region of which fact.route_terminus_at_region holds for s; or the halt is no stop under DEF-NRS-484A-260: some other road user lies in its path ahead within p.queue_standstill_gap or approaches it within p.conflict_horizon to below p.conflict_clearance, or a police officer's stop direction governs a travel region it overlaps, or a stop sign, a red or flashing red traffic signal head or an active railway signal or gate governs a carrier it occupies and it lies within p.stop_point_tolerance of the stop line or crosswalk recorded as marking that carrier's entrance.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.queue_standstill_gap",
+  "p.stop_point_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "b8",
+   "why": "The purpose of the halt is read through the conduct it explains: a door open while at rest.",
+   "kind": "observable_reading",
+   "category": "purpose"
+  },
+  {
+   "span": "b1",
+   "why": "'The operator of a bus' is read through the bus's controlled motion, whoever or whatever is at the controls.",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A bus (not a tour bus) halts mid-block on a lane, no curb zone, no other road user near and no device, and opens its curb-side door for 20 s."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The bus halts with its footprint on a bus_stop curb zone and opens its door."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A tour bus (also a bus) halts mid-block and opens its door."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The bus halts mid-block, off every curb zone; its door state is not recorded.",
+   "masked": [
+    "sig.door_open"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "The bus is at rest at a stop line under a circular_red head governing its lane, within the stop-point tolerance, with its door open."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "The bus halts mid-block with its door open while the source declares fact.emergency_at_hand true for it."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "The bus is at rest mid-block, off every curb zone, with its curb-side door open, no other road user or device near it."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "In the same place the bus moves at 3 m/s with its doors closed."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

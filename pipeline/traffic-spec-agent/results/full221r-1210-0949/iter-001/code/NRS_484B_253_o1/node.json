@@ -1,0 +1,255 @@
+{
+ "node_id": "NRS_484B_253_o1",
+ "law_refs": [
+  "NRS-484B-253"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "j1",
+   "text": "The driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "j2",
+   "text": "within an intersection",
+   "role": "trigger"
+  },
+  {
+   "id": "j3",
+   "text": "intending to turn to the left",
+   "role": "trigger"
+  },
+  {
+   "id": "j4",
+   "text": "shall yield the right-of-way to any vehicle",
+   "role": "obligation"
+  },
+  {
+   "id": "j5",
+   "text": "approaching from the opposite direction",
+   "role": "condition"
+  },
+  {
+   "id": "j6",
+   "text": "which is within the intersection",
+   "role": "condition"
+  },
+  {
+   "id": "j7",
+   "text": "or so close thereto as to constitute an immediate hazard,",
+   "role": "standard"
+  },
+  {
+   "id": "j8",
+   "text": "but such driver, having so yielded and having given a signal when and as required, may make such left turn",
+   "role": "exception"
+  },
+  {
+   "id": "j9",
+   "text": "and the drivers of all other vehicles approaching the intersection from the opposite direction shall yield the right-of-way to the vehicle making the left turn.",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "j1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle; 'driver' read as the vehicle's controlled motion."
+  },
+  {
+   "span": "j2",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "s's footprint overlaps the intersection x: rel.occupies 'a road user's footprint overlaps a lane / region', st.intersection 'the region where two roadways meet' (DEF-NRS-484A-105). Not a stand-in for: a crosswalk or stop line is not the intersection."
+  },
+  {
+   "span": "j4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "kin.accel_longitudinal",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "Right-of-way (DEF-NRS-484A-210): precedence where 'direction, speed and proximity ... give rise to the danger of a crash unless one grants precedence'. A driver already within the intersection grants precedence by holding or slowing its turn: while a protected vehicle (admitted vehicle aggregate) approaches s within p.conflict_horizon to below p.conflict_clearance (prim.closest_approach_within / _distance), s is at rest (drv.motion.at_rest, 'complete cessation from movement' within p.halt_speed_tolerance) or decelerating (kin.accel_longitudinal 'acceleration along heading, signed') at least p.conflict_response_deceleration. Not a stand-in for: acceleration is not speed; both are read as the observable conduct of granting precedence."
+  },
+  {
+   "span": "j5",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.lane_enters",
+    "st.lane_direction",
+    "st.travel_region",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "The direction a vehicle approaches from is read through its approach carrier, as rel.oncoming's exclusion directs: for o, the carrier entering x it occupies (st.lane_enters, rel.occupies), or, once o is within x, the one it occupied at its latest entry into x (drv.position.enters_region); for s, the carrier it occupied at its latest entry into x. Opposite: the two carriers' designated directions (st.lane_direction) have a dot product below minus p.oncoming_heading_tolerance. Not a stand-in for: current headings, which a turn changes."
+  },
+  {
+   "span": "j6",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "o's footprint overlaps x (rel.occupies, st.intersection)."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "j7",
+   "standard": "so close thereto as to constitute an immediate hazard",
+   "concepts": [
+    "st.region_geometry",
+    "kin.speed"
+   ],
+   "params": [
+    "p.yield_critical_gap"
+   ],
+   "convention": "Gap acceptance at an intersection: an approaching vehicle whose time to reach the intersection (ground distance from its body to x, st.region_geometry, against its speed, kin.speed) is below the critical headway p.yield_critical_gap is an immediate hazard; written as distance below speed times p.yield_critical_gap.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [
+  {
+   "span": "j3",
+   "id": "int.left_turn",
+   "meaning": "the road user plans, or is preparing, to make a left turn at the target region"
+  }
+ ],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "j8",
+   "why": "Once the driver has yielded, a left turn made while no protected vehicle is within the intersection or an immediate hazard already meets the yield duty; the permission adds no restriction to it (the signal it mentions is governed by the signalling statute, not by this duty).",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [
+  {
+   "span": "j8",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, occupies an intersection x and its declared intention int.left_turn at x holds at the observation.",
+ "obligation": "At every such observation, wherever some vehicle o other than s approaches from the opposite direction (o's approach carrier into x, the one it occupies entering x or, if o is within x, the one it occupied at its latest entry into x, has a designated direction opposed to that of the carrier s occupied at its latest entry into x: dot product below minus p.oncoming_heading_tolerance), o is within x or so close to it that its body's ground distance to x is below its speed times p.yield_critical_gap, and o approaches s within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance, s is at rest (drv.motion.at_rest, p.halt_speed_tolerance) or decelerating at least p.conflict_response_deceleration. With no such o, s complies.",
+ "params": [
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.conflict_response_deceleration",
+  "p.halt_speed_tolerance",
+  "p.oncoming_heading_tolerance",
+  "p.yield_critical_gap"
+ ],
+ "narrowings": [
+  {
+   "span": "j1",
+   "why": "'The driver' read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "j4",
+   "why": "Yielding by a driver already within the intersection is read as holding (at rest) or slowing (deceleration at least p.conflict_response_deceleration) while a protected vehicle would come within p.conflict_clearance within p.conflict_horizon.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s entered x from lane c1 (direction east) and occupies x with int.left_turn at x true; vehicle o on lane c2 entering x with direction west (opposed) is within x; s keeps turning at constant speed (no deceleration) while o approaches s within p.conflict_horizon to below p.conflict_clearance."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same, but s stays at rest in x until o has passed; s then turns with no protected vehicle in conflict."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s occupies x with int.left_turn at x declared false (passing straight through)."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but s's speed and longitudinal acceleration are unobserved: whether s held or slowed is unknown.",
+   "masked": [
+    "kin.speed",
+    "kin.accel_longitudinal"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

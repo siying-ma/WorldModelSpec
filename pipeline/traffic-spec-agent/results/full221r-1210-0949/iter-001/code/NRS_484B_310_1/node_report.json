@@ -1,0 +1,11 @@
+{"doubts": [
+  {"span": "t4",
+   "why": "The plan's scenario purpose_device_instruction_off says the head governing c displays circular_green. Core's purpose control for deviceInstruction requires the same scenes without any device, and the gate failed the circular_green version ('the second witness holds a device'). The witness was therefore built with no signal head; circular_green is still exercised by 'idle'. The rule is unaffected.",
+   "check": "Whether the plan's narrative for purpose_device_instruction_off should state that the device is absent rather than circular_green."},
+  {"span": "t7",
+   "why": "The record's obligation says 's lay short of the mark (prim.region_offset_along ... not negative), and s's body lay within p.stop_point_tolerance of a crosswalk marking c's entrance or of such a stop line (a halt on the line counts; either mark suffices)'. The rule pairs the two conditions on one mark: for some crosswalk or pavement stop line marking c, s is short of or on it and within the tolerance of it; s also overlaps no crosswalk marking c. Under this reading, a halt past a pavement stop line but short of and within tolerance of a crosswalk farther on counts as compliant. A stricter reading would require s to be short of every governing mark.",
+   "check": "Whether 'short of the mark' means the mark the halt is made at (as written) or every crosswalk and pavement stop line marking c."},
+  {"span": "t9",
+   "why": "The history_boundary scenario follows the plan: the approach start (the last observation outside the zone) lies inside the recording, and the witness is violated. Hard rule 6c describes a history-boundary witness as one whose needed history begins before the recording. The written search ends only at the approach start or at a previous entry, so a trace that starts inside the zone with no earlier entry reads unknown, as the record says.",
+   "check": "Whether the plan's history_boundary narrative, with the approach start inside the recording, is the boundary intended."}
+]}

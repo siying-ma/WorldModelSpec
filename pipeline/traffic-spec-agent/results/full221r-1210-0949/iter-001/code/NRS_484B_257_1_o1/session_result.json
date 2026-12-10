@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 711073,
+  "stop_reason": "end_turn",
+  "session_id": "171dd3e2-700e-4ebc-90b7-d943e2138a99",
+  "total_cost_usd": 4.144776240000001,
+  "usage": {
+   "input_tokens": 36,
+   "cache_creation_input_tokens": 204061,
+   "cache_read_input_tokens": 2524232,
+   "output_tokens": 81525,
+   "output_tokens_details": {
+    "thinking_tokens": 59100
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 204061,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1210,
+     "cache_read_input_tokens": 205541,
+     "cache_creation_input_tokens": 3274,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3274
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 36,
+    "outputTokens": 81525,
+    "cacheReadInputTokens": 2524232,
+    "cacheCreationInputTokens": 204061,
+    "webSearchRequests": 0,
+    "costUSD": 4.144776240000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 59100,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 204061,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 28,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_257_1_o1 on the third counted run of six: 19 witnesses, no compositions, and 3 narrowings I declared.\n\n**How the rule reads the node:**\n- **Applicability:** the vehicle `s` enters an intersection `x` from an approach carrier `c` it occupies. Lanes come first; another carrier counts only where `s` occupies no lane entering `x`.\n  - A stop sign or yield sign governs `c`.\n  - Some highway `h` is the priority way at `x`, and `c` does not lie on `h`.\n  - The exception (traffic controlled by a police officer on `c` or `x`, or a stop-and-go signal for `x`) is negated. It is also repeated for each carrier in the obligation, as rule 3c requires.\n- **Obligation:** checked for every selected intersection and carrier pair.\n  - **The act:** `s` is on `c` and at rest. Where only a yield sign governs `c`, slowing by at least `p.deceleration_resolution` also counts.\n  - **The place**, in the words' order: the pavement stop line marking `c`; failing that, the crosswalk marking `c` (body not on it); failing that, the edge of `x` (body not in it). In each case `s` must be within `p.stop_point_tolerance` of the place and not past it.\n  - **The search** runs back from the entry and stops at the approach start or at `s`'s previous entry into `x`, whichever is later.\n  - **The `rises` workaround:** Core's `since` also checks its condition at the entry observation itself, where the entry always holds. So the duty is written as `¬rises(search ∨ enters x)`, which equals the search taken at the observation just before the entry.\n\n**Gate runs:**\n1. Uncounted run on the unchanged skeletons.\n2. `WITNESS_FAIL`: in branch_5, `s` had already left `c` entirely at the entry sample, so the rule did not apply. I moved that sample so the body straddles `c` and `x`.\n3. `VACUOUS`: I added witnesses that make each flagged leaf decide a verdict:\n   - a lane `s` overlaps that enters no intersection (branch_6);\n   - `s` straddling two carriers into two intersection regions, with police on one intersection (branch_13) or on one carrier (branch_14);\n   - a moving observation between the halt and the entry (branch_4).\n4. `OK`.\n\n**Narrowings I declared (span e4):**\n- The act counts only before the entry observation, not at it.\n- With several stop lines or crosswalks marking `c`, stopping at any one of them counts.\n- Whether a stop sign or yield sign governs `c` is read at the observation of the act.\n\n**Open doubts**, recorded in `node_report.json` for the reviewer:\n- **Exception tied to `x`:** in the obligation, the parts about police on `x` or a signal for `x` can only change a verdict when `s` enters two intersection regions at once. Testing them needed the contrived two-intersection layout in branch_13.\n- **The `rises` workaround:** whether it is an acceptable way to write the record's search limit.\n- **The `c` not on `h` condition** is already implied by \"priority way plus a sign on `c`\", so it never decides a verdict alone. I wrote it because the record states it.\n- **Coarse sampling:** the rule only applies if `s` is still on `c` at the entry observation. If sampling is coarse and `s` is already off `c` when first seen inside `x`, the rule does not apply, which is what happened in the branch_5 failure.\n\nFiles are in the working directory:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 175469,
+  "type": "result",
+  "duration_ms": 1156250,
+  "uuid": "fdb14d94-cfa0-4bc5-8ca8-b9aa1a50b89b",
+  "ttft_stream_ms": 2002,
+  "time_to_request_ms": 1047,
+  "first_content_frame_ms": 2002,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 36,
+    "outputTokens": 81525,
+    "cacheReadInputTokens": 2524232,
+    "cacheCreationInputTokens": 204061,
+    "webSearchRequests": 0,
+    "costUSD": 4.144776240000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 59100,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 204061,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:27:39.327Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,54 @@
+'TrafficSpec.Concepts.lane.enters_neighbour_lane.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.lane.enters_neighbour_lane.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.lane.enters_neighbour_lane.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"args":[{"name":"u","sort":{"sort":"track"}},{"name":"origin","sort":{"sort":"region"}},{"name":"target","sort":{"sort":"region"}},{"name":"side","sort":{"sort":"literal","values":["left","right"]}}],"body":{"and":[{"args":[{"var":"u"},{"var":"target"}],"derived":"drv_position_enters_region","params":[]},{"and":[{"args":[{"var":"u"},{"var":"origin"}],"atom":"rel_occupies","params":[]},{"and":[{"and":[{"args":[{"var":"origin"}],"atom":"st_lane","params":[]},{"args":[{"var":"target"}],"atom":"st_lane","params":[]}]},{"and":[{"args":[{"var":"origin"},{"var":"side"},{"var":"target"}],"atom":"st_lane_adjacency","params":[]},{"and":[{"body":{"not":{"args":[{"var":"u"},{"var":"i"}],"atom":"rel_occupies","params":[]}},"forall_region":{"lit":"intersection"},"var":"i"},{"cmp":"ge","lhs":{"add":[{"mul":[{"args":[{"var":"u"},{"lit":"x"}],"measure":"kin_heading"},{"args":[{"var":"origin"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"u"},{"lit":"y"}],"measure":"kin_heading"},{"args":[{"var":"origin"},{"lit":"y"}],"measure":"st_lane_direction"}]}]},"rhs":{"param":"alignment_tolerance"}}]}]}]}]}]},"contract":"Road user u moves from the lane origin into the lane target, the neighbouring lane of the same direction on the given side (left or right) of origin, at the observation: a lane change, read as the event at which u's body first reaches the neighbouring lane. It holds where u's footprint overlaps target here and did not overlap it at the previous observation (drv.position.enters_region), u's footprint overlaps origin here (rel.occupies), target is the side neighbour of origin (st.lane_adjacency), u's footprint overlaps no intersection of the scene (rel.occupies, st.intersection), and u travels along origin: its heading (kin.heading, read normalised) and origin's designated direction (st.lane_direction, read normalised) have a dot product of at least alignment_tolerance, the cosine of the largest angle between the heading and the lane's direction still counted as travelling along the lane. It is an event: true at the observation at which u's body reaches target only, false at the later observations at which u stays on target, and false where any of these conditions fails decidedly; unknown where one of them is unobserved and could change the answer. Not denoted: the onset of u's lateral motion before its body reaches target, whether u completes the move or returns to origin, a move into a lane of the opposite direction, onto a shoulder or a bicycle lane, or between lanes across a junction, the gaps to other road users, or the signal u shows.","definition":null,"id":"drv.lane.enters_neighbour_lane","kind":"formula","narrowings":[],"params":[{"name":"alignment_tolerance","unit":"ratio"}],"residues":[],"supersedes":null}
+ATOMS	drv_position_enters_region,rel_occupies,st_lane,st_lane_adjacency,st_intersection,kin_heading,st_lane_direction
+READS	rel_occupies,st_lane,st_lane_adjacency,st_intersection,kin_heading,st_lane_direction
+AGGREGATES	
+HARDAGG	
+BODY	{"and":[{"rises":{"args":[{"var":"u"},{"var":"target"}],"atom":"rel_occupies","params":[]}},{"and":[{"args":[{"var":"u"},{"var":"origin"}],"atom":"rel_occupies","params":[]},{"and":[{"and":[{"args":[{"var":"origin"}],"atom":"st_lane","params":[]},{"args":[{"var":"target"}],"atom":"st_lane","params":[]}]},{"and":[{"args":[{"var":"origin"},{"var":"side"},{"var":"target"}],"atom":"st_lane_adjacency","params":[]},{"and":[{"body":{"not":{"args":[{"var":"u"},{"var":"i"}],"atom":"rel_occupies","params":[]}},"forall_region":{"lit":"intersection"},"var":"i"},{"cmp":"ge","lhs":{"add":[{"mul":[{"args":[{"var":"u"},{"lit":"x"}],"measure":"kin_heading"},{"args":[{"var":"origin"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"u"},{"lit":"y"}],"measure":"kin_heading"},{"args":[{"var":"origin"},{"lit":"y"}],"measure":"st_lane_direction"}]}]},"rhs":{"param":"alignment_tolerance"}}]}]}]}]}]}
+RAWBODY	{"and":[{"args":[{"var":"u"},{"var":"target"}],"derived":"drv_position_enters_region","params":[]},{"and":[{"args":[{"var":"u"},{"var":"origin"}],"atom":"rel_occupies","params":[]},{"and":[{"and":[{"args":[{"var":"origin"}],"atom":"st_lane","params":[]},{"args":[{"var":"target"}],"atom":"st_lane","params":[]}]},{"and":[{"args":[{"var":"origin"},{"var":"side"},{"var":"target"}],"atom":"st_lane_adjacency","params":[]},{"and":[{"body":{"not":{"args":[{"var":"u"},{"var":"i"}],"atom":"rel_occupies","params":[]}},"forall_region":{"lit":"intersection"},"var":"i"},{"cmp":"ge","lhs":{"add":[{"mul":[{"args":[{"var":"u"},{"lit":"x"}],"measure":"kin_heading"},{"args":[{"var":"origin"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"u"},{"lit":"y"}],"measure":"kin_heading"},{"args":[{"var":"origin"},{"lit":"y"}],"measure":"st_lane_direction"}]}]},"rhs":{"param":"alignment_tolerance"}}]}]}]}]}]}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+WITNESS	holds	drv.lane.enters_neighbour_lane@w
+WITNESS	fails	drv.lane.enters_neighbour_lane@w
+WITNESS	blind	drv.lane.enters_neighbour_lane@w
+OCC	u,target
+OCC	u,origin
+OCC	origin
+OCC	target
+OCC	origin,side,target
+OCC	?i
+OCC	u,i
+OCC	u
+OCC	origin
+OCC	u
+OCC	origin
+INST	drv.lane.enters_neighbour_lane@w	ok
+TIME	checks	4
+TIME	lint	19
+SCEN	holds	drv.lane.enters_neighbour_lane@w	compliant	compliant	ok
+TIME	scenario:drv.lane.enters_neighbour_lane@w/holds	12
+SCEN	fails	drv.lane.enters_neighbour_lane@w	violated	violated	ok
+TIME	scenario:drv.lane.enters_neighbour_lane@w/fails	10
+SCEN	blind	drv.lane.enters_neighbour_lane@w	unknown	unknown	ok
+TIME	scenario:drv.lane.enters_neighbour_lane@w/blind	14
+TIME	witnesses	37
+DONE_WITNESSES
+'TrafficSpec.Concepts.lane.enters_neighbour_lane.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.lane.enters_neighbour_lane.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.lane.enters_neighbour_lane.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	drv.lane.enters_neighbour_lane@w	7	2
+TIME	adequacy_start	17
+TIME	adequacy	202
+DONE

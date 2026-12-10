@@ -1,0 +1,15 @@
+{
+ "verdict": "VACUOUS",
+ "details": [
+  "obligation leaf 24: atom ru_aggregate [TrafficSpec.Arg.var \"m\", TrafficSpec.Arg.lit \"DEF-NRS-484A-130::motor_vehicle\"]",
+  "obligation leaf 25: fact fact.transporting_materials [TrafficSpec.Arg.var \"m\"]",
+  "obligation leaf 26: derived drv_interaction_in_path_ahead [TrafficSpec.Arg.var \"m\", TrafficSpec.Arg.var \"s\"]",
+  "obligation leaf 27: cmp TrafficSpec.Term.measure \"rel_surface_gap\" [TrafficSpec.Arg.var \"m\", TrafficSpec.Arg.var \"s\"] TrafficSpec.Term.param \"p.curb_zone_approach_reach\"",
+  "obligation leaf 28: atom rel_occupies [TrafficSpec.Arg.var \"s\", TrafficSpec.Arg.var \"z\"]",
+  "obligation leaf 29: atom st_curb_zone_kind [TrafficSpec.Arg.var \"z\", TrafficSpec.Arg.lit \"freight_loading\"]",
+  "obligation leaf 30: atom rel_occupies [TrafficSpec.Arg.var \"m\", TrafficSpec.Arg.var \"z\"]"
+ ],
+ "extras": {
+  "context": "64835281582a89c0c4f52774"
+ }
+}

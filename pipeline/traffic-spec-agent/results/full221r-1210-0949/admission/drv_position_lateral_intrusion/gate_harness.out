@@ -1,0 +1,49 @@
+'TrafficSpec.Concepts.position.lateral_intrusion.concept' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.position.lateral_intrusion.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.position.lateral_intrusion.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"args":[{"name":"u","sort":{"sort":"track"}},{"name":"r","sort":{"sort":"region"}}],"body":{"sub":[{"div":[{"args":[{"var":"u"},{"lit":"width"}],"measure":"kin_extent"},{"lit":{"den":1,"num":2},"unit":"ratio"}]},{"abs":{"args":[{"var":"u"},{"var":"r"}],"params":[],"quantity":"prim_region_lateral_offset"}}]},"contract":"The distance (m) by which road user u's body reaches across the boundary of region r lying beside it, measured across u's heading: half of u's full width (kin.extent, width) less the magnitude of the lateral offset of r from u's reference point (prim.region_lateral_offset). Positive where the side of u's body, taken as the line parallel to u's heading at half its width from its reference point, lies past r's boundary point nearest the reference point; zero or negative where it stops short, the magnitude of a negative value being the lateral clearance between that side and r. Where u's reference point lies inside r the offset is zero and the value is half u's width. Undefined where the lateral offset is undefined; unknown where u's position, heading or width, or r's boundary, is unobserved. Not denoted: the reach of the body's corners or of its front or rear (the side is read abeam the reference point only), on which side r lies, whether u occupies a lane or which one, or how long u has reached so.","definition":null,"id":"drv.position.lateral_intrusion","kind":"quantity","narrowings":[],"params":[],"residues":[],"supersedes":null}
+ATOMS	kin_extent,prim_region_lateral_offset
+READS	kin_extent,prim_region_lateral_offset
+AGGREGATES	
+HARDAGG	
+BODY	{"sub":[{"div":[{"args":[{"var":"u"},{"lit":"width"}],"measure":"kin_extent"},{"lit":{"den":1,"num":2},"unit":"ratio"}]},{"abs":{"args":[{"var":"u"},{"var":"r"}],"params":[],"quantity":"prim_region_lateral_offset"}}]}
+RAWBODY	{"sub":[{"div":[{"args":[{"var":"u"},{"lit":"width"}],"measure":"kin_extent"},{"lit":{"den":1,"num":2},"unit":"ratio"}]},{"abs":{"args":[{"var":"u"},{"var":"r"}],"params":[],"quantity":"prim_region_lateral_offset"}}]}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+WITNESS	holds	drv.position.lateral_intrusion@w
+WITNESS	fails	drv.position.lateral_intrusion@w
+WITNESS	blind	drv.position.lateral_intrusion@w
+OCC	u
+OCC	u,r
+OCC	u
+OCC	u,r
+LITERAL	2/1	TrafficSpec.PUnit'.ratio
+LITERAL	2/1	TrafficSpec.PUnit'.ratio
+INST	drv.position.lateral_intrusion@w	ok
+TIME	checks	3
+TIME	lint	10
+SCEN	holds	drv.position.lateral_intrusion@w	compliant	compliant	ok
+TIME	scenario:drv.position.lateral_intrusion@w/holds	11
+SCEN	fails	drv.position.lateral_intrusion@w	violated	violated	ok
+TIME	scenario:drv.position.lateral_intrusion@w/fails	9
+SCEN	blind	drv.position.lateral_intrusion@w	unknown	unknown	ok
+TIME	scenario:drv.position.lateral_intrusion@w/blind	14
+TIME	witnesses	34
+DONE_WITNESSES
+'TrafficSpec.Concepts.position.lateral_intrusion.concept' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.position.lateral_intrusion.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.position.lateral_intrusion.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	drv.position.lateral_intrusion@w	2	2
+TIME	adequacy_start	10
+TIME	adequacy	69
+DONE

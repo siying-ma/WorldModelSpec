@@ -1,0 +1,65 @@
+'TrafficSpec.Rules.NRS_484B_450_1b.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_450_1b.scenarios' depends on axioms: [propext, Quot.sound]
+EXPECT	forbid	violated
+EXPECT	permit	compliant
+EXPECT	idle	not_applicable
+EXPECT	blind	unknown
+EXPECT	branch_1	compliant
+EXPECT	branch_2	compliant
+EXPECT	branch_3	compliant
+EXPECT	branch_4	violated
+EXPECT	branch_5	violated
+EXPECT	branch_6	compliant
+EXPECT	branch_7	compliant
+EXPECT	branch_8	compliant
+EXPECT	branch_9	violated
+EXPECT	branch_10	compliant
+EXPECT	branch_11	violated
+EXPECT	branch_12	violated
+EXPECT	branch_13	violated
+EXPECT	branch_14	violated
+EXPECT	branch_15	violated
+EXPECT	branch_16	not_applicable
+EXPECT	branch_17	not_applicable
+EXPECT	branch_18	not_applicable
+EXPECT	branch_19	violated
+EXPECT	branch_20	violated
+EXPECT	branch_21	violated
+EXPECT	branch_22	violated
+EXPECT	branch_23	not_applicable
+EXPECT	purpose_standing_or_parking_halt	violated
+EXPECT	purpose_standing_or_parking_move	compliant
+TIME	library	173
+DONE_LIBRARY
+'TrafficSpec.Rules.NRS_484B_450_1b.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_450_1b.scenarios' depends on axioms: [propext, Quot.sound]
+REALSET	forbid	violated	violated	
+REALSET	permit	compliant	compliant	
+REALSET	idle	not_applicable	not_applicable	
+REALSET	branch_1	compliant	compliant	
+REALSET	branch_2	compliant	compliant	
+REALSET	branch_3	compliant	compliant	
+REALSET	branch_4	violated	violated	
+REALSET	branch_5	violated	unknown	branch_5: expected violated, got unknown [fact_missing:fact.paving_or_repair_work_on_region]
+REALSET	branch_6	compliant	unknown	branch_6: expected compliant, got unknown [fact_missing:fact.paving_or_repair_work_on_region]
+REALSET	branch_7	compliant	compliant	
+REALSET	branch_8	compliant	compliant	
+REALSET	branch_9	violated	violated	
+REALSET	branch_10	compliant	compliant	
+REALSET	branch_11	violated	violated	
+REALSET	branch_12	violated	violated	
+REALSET	branch_13	violated	violated	
+REALSET	branch_14	violated	violated	
+REALSET	branch_15	violated	violated	
+REALSET	branch_16	not_applicable	not_applicable	
+REALSET	branch_17	not_applicable	not_applicable	
+REALSET	branch_18	not_applicable	not_applicable	
+REALSET	branch_19	violated	violated	
+REALSET	branch_20	violated	violated	
+REALSET	branch_21	violated	violated	
+REALSET	branch_22	violated	violated	
+REALSET	branch_23	not_applicable	not_applicable	
+REALSET	purpose_standing_or_parking_halt	violated	violated	
+REALSET	purpose_standing_or_parking_move	compliant	compliant	
+TIME	realset	13417
+DONE_REALSET

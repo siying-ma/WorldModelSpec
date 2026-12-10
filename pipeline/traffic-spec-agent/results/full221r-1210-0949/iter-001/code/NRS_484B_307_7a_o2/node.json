@@ -1,0 +1,287 @@
+{
+ "node_id": "NRS_484B_307_7a_o2",
+ "law_refs": [
+  "NRS-484B-307-7a"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "b1",
+   "text": "7. Where the signal is a flashing yellow turn arrow",
+   "role": "trigger"
+  },
+  {
+   "id": "b2",
+   "text": "displayed alone or in combination with another signal",
+   "role": "condition"
+  },
+  {
+   "id": "b3",
+   "text": "(a) Vehicular traffic",
+   "role": "subject"
+  },
+  {
+   "id": "b4",
+   "text": "facing the signal",
+   "role": "condition"
+  },
+  {
+   "id": "b5",
+   "text": "is permitted to cautiously",
+   "role": "sibling"
+  },
+  {
+   "id": "b6",
+   "text": "enter the intersection",
+   "role": "trigger"
+  },
+  {
+   "id": "b7",
+   "text": "only to make the movement indicated by the arrow signal, or other such movement as is permitted by other signal indications displayed at the same time",
+   "role": "sibling"
+  },
+  {
+   "id": "b8",
+   "text": "Such vehicular traffic",
+   "role": "subject"
+  },
+  {
+   "id": "b9",
+   "text": "must yield the right-of-way",
+   "role": "obligation"
+  },
+  {
+   "id": "b10",
+   "text": "to pedestrians",
+   "role": "condition"
+  },
+  {
+   "id": "b11",
+   "text": "lawfully within the intersection or an adjacent crosswalk",
+   "role": "condition"
+  },
+  {
+   "id": "b12",
+   "text": "and yield the right-of-way to other traffic lawfully within the intersection",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "b1",
+   "atoms": [
+    "dev.traffic_signal"
+   ],
+   "derived": [],
+   "justification": "dev.traffic_signal: 'a signal head; state ∈ {... flashing_yellow_arrow(dir) ...}; several states may be displayed at once'. A head displaying flashing_yellow_arrow(dir) is the flashing yellow turn arrow."
+  },
+  {
+   "span": "b3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'Traffic' (DEF-NRS-484A-285, 'pedestrians, ridden or herded animals, vehicles and other conveyances ... using any highway for purposes of travel') narrowed by 'Vehicular' to vehicles (DEF-NRS-484A-320, 'every device in, upon or by which any person or property is or may be transported or drawn upon a highway'), both claimed as admitted aggregates, as the mapping index maps 'Vehicular traffic'."
+  },
+  {
+   "span": "b4",
+   "atoms": [
+    "dev.governs",
+    "rel.occupies",
+    "st.lane",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "dev.governs 'the travel regions whose traffic the device controls'; st.lane_enters 'the intersection region a directed approach carrier runs into at its entrance end'; rel.occupies 'a road user's footprint overlaps a lane / region'. The head faces s where it governs a carrier s occupies that enters the intersection; dev.governs is not used as a position."
+  },
+  {
+   "span": "b6",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "drv.position.enters_region: 'its footprint overlaps the region (rel.occupies) here and did not overlap it at the previous observation'; st.intersection 'the region where two roadways meet' carries DEF-NRS-484A-105. The traffic the duty binds is the traffic entering, about to enter, or within the intersection under the arrow."
+  },
+  {
+   "span": "b8",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'Such vehicular traffic' is the same road user as b3, as the mapping index maps 'Such vehicular traffic'."
+  },
+  {
+   "span": "b9",
+   "atoms": [
+    "drv.motion.at_rest",
+    "kin.accel_longitudinal",
+    "prim.closest_approach_distance",
+    "prim.closest_approach_within"
+   ],
+   "derived": [],
+   "justification": "DEF-NRS-484A-210: 'the right of one vehicle or pedestrian to proceed in a lawful manner in preference to another vehicle or pedestrian approaching under such circumstances of direction, speed and proximity as to give rise to the danger of a crash unless one grants precedence to the other'. The circumstances are read by prim.closest_approach_within and prim.closest_approach_distance bounded by the pedestrian conflict clearance and horizon (the primitive is 'not a stand-in for ... the danger of a crash' and is not taken as one: the bound is the traffic-conflict convention); granting precedence by drv.motion.at_rest ('complete cessation from movement') or a slowing at kin.accel_longitudinal ('acceleration along heading, signed; not a stand-in for speed') of at least the conflict response deceleration."
+  },
+  {
+   "span": "b10",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "'Pedestrian' is DEF-NRS-484A-165, 'a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device', claimed as its admitted aggregate."
+  },
+  {
+   "span": "b11",
+   "atoms": [
+    "rel.occupies",
+    "st.crosswalk",
+    "st.entrance_of",
+    "st.intersection",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "Within the intersection: rel.occupies of st.intersection. An adjacent crosswalk is a crosswalk of that intersection: st.crosswalk ('marked crossing, or the unmarked prolongation of sidewalks at an intersection') that st.entrance_of records as marking the entrance of a carrier entering it (st.lane_enters), DEF-NRS-484A-065 'That part of a highway at an intersection'. Lawfulness of the pedestrian is read through its place, as the ontology's section on lawfulness allows."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "b9",
+   "why": "The words state what the flashing yellow turn arrow governing the subject's approach instructs it: to yield to pedestrians while entering under it."
+  }
+ ],
+ "residues": [
+  {
+   "span": "b2",
+   "why": "The duty is the same whether the arrow is displayed alone or with another signal.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, of the traffic and vehicle aggregates, either occupies a carrier c that enters an intersection x (st.lane_enters; a lane, or another carrier only where no lane s occupies enters x), with its footprint not overlapping x, while a traffic signal head governing c displays flashing_yellow_arrow of some direction; or occupies x, having entered it from such a carrier at an observation at which a head governing that carrier displayed flashing_yellow_arrow, and having occupied x at every observation since.",
+ "obligation": "For every road user p of the pedestrian aggregate other than s whose footprint overlaps x or a crosswalk that st.entrance_of records as marking the entrance of a carrier entering x: it is not the case that s and p approach each other within p.pedestrian_crossing_conflict_horizon (prim.closest_approach_within) to a closest-approach centre distance below p.pedestrian_crossing_conflict_clearance (prim.closest_approach_distance) while s is neither at rest (drv.motion.at_rest, p.halt_speed_tolerance) nor slowing at a deceleration of at least p.conflict_response_deceleration (kin.accel_longitudinal). Compliant where no such pedestrian is present.",
+ "params": [
+  "p.pedestrian_crossing_conflict_clearance",
+  "p.pedestrian_crossing_conflict_horizon",
+  "p.conflict_response_deceleration",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "b11",
+   "why": "Lawfulness of the pedestrian is read through its observable conduct, its place within the intersection or a crosswalk of it, not by composing the rules that bind it, since those include rules reading a declared intention that cannot be checked of another road user.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s turns left under flashing_yellow_arrow(left); a pedestrian is in the crosswalk across its exit leg; s keeps its speed and its closest approach to the pedestrian, within the horizon, is below the clearance."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same scene; s halts short of the crosswalk until the pedestrian has crossed, then completes its turn."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The head governing the approach displays circular_green only; s turns left past the crosswalk."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As in forbid, but the state of the head governing the approach is not observed.",
+   "masked": [
+    "dev.traffic_signal"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "s turns left under flashing_yellow_arrow(left) and no road user other than s is in the scene: the duty binds s alone and is met."
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "A head displaying flashing_yellow_arrow(left) governs s's lane; s turns left without slowing, passing close by a pedestrian in the crosswalk of its exit leg."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "The same conduct, but no signal head governs s's lane: there is no device instruction to yield under."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

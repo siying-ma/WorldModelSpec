@@ -1,0 +1,89 @@
+'TrafficSpec.Rules.NRS_484B_227_1_o2.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_227_1_o2.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[{"kind":{"requires":"halt"},"name":"within_dividing_section"}],"facts":[],"id":"NRS_484B_227_1_o2","intentions":[],"laws":["NRS-484B-227-1"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":[],"residues":[],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"body":{"and":[{"args":[{"var":"s"},{"var":"h"}],"atom":"rel_occupies","params":[]},{"body":{"args":[{"var":"d"},{"var":"h"}],"atom":"st_on_way","params":[]},"exists_region":{"lit":"median_or_divider"},"var":"d"}]},"exists_region":{"lit":"highway"},"var":"h"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[{"kind":{"requires":"halt"},"name":"within_dividing_section","shown":{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},"when":{"and":[{"body":{"and":[{"args":[{"var":"s"},{"var":"h"}],"atom":"rel_occupies","params":[]},{"body":{"and":[{"args":[{"var":"d"},{"var":"h"}],"atom":"st_on_way","params":[]},{"and":[{"args":[{"var":"s"},{"var":"d"}],"atom":"rel_occupies","params":[]},{"not":{"args":[{"var":"d"}],"atom":"st_median_or_divider_opening","params":[]}}]}]},"exists_region":{"lit":"median_or_divider"},"var":"d"}]},"exists_region":{"lit":"highway"},"var":"h"},{"not":{"body":{"args":[{"var":"s"},{"var":"i"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"intersection"},"var":"i"}}]}}],"facts":[],"id":"NRS_484B_227_1_o2","intentions":[],"laws":["NRS-484B-227-1"],"narrowings":[],"obligation":{"body":{"implies":[{"args":[{"var":"s"},{"var":"h"}],"atom":"rel_occupies","params":[]},{"body":{"implies":[{"and":[{"args":[{"var":"d"},{"var":"h"}],"atom":"st_on_way","params":[]},{"args":[{"var":"s"},{"var":"d"}],"atom":"rel_occupies","params":[]}]},{"or":[{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},{"or":[{"args":[{"var":"d"}],"atom":"st_median_or_divider_opening","params":[]},{"body":{"args":[{"var":"s"},{"var":"i"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"intersection"},"var":"i"}]}]}]},"forall_region":{"lit":"median_or_divider"},"var":"d"}]},"forall_region":{"lit":"highway"},"var":"h"},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"body":{"and":[{"args":[{"var":"s"},{"var":"h"}],"atom":"rel_occupies","params":[]},{"body":{"args":[{"var":"d"},{"var":"h"}],"atom":"st_on_way","params":[]},"exists_region":{"lit":"median_or_divider"},"var":"d"}]},"exists_region":{"lit":"highway"},"var":"h"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[{"kind":{"requires":"halt"},"name":"within_dividing_section","shown":{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},"when":{"and":[{"body":{"and":[{"args":[{"var":"s"},{"var":"h"}],"atom":"rel_occupies","params":[]},{"body":{"and":[{"args":[{"var":"d"},{"var":"h"}],"atom":"st_on_way","params":[]},{"and":[{"args":[{"var":"s"},{"var":"d"}],"atom":"rel_occupies","params":[]},{"not":{"args":[{"var":"d"}],"atom":"st_median_or_divider_opening","params":[]}}]}]},"exists_region":{"lit":"median_or_divider"},"var":"d"}]},"exists_region":{"lit":"highway"},"var":"h"},{"not":{"body":{"args":[{"var":"s"},{"var":"i"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"intersection"},"var":"i"}}]}}],"facts":[],"id":"NRS_484B_227_1_o2","intentions":[],"laws":["NRS-484B-227-1"],"narrowings":[],"obligation":{"body":{"implies":[{"args":[{"var":"s"},{"var":"h"}],"atom":"rel_occupies","params":[]},{"body":{"implies":[{"and":[{"args":[{"var":"d"},{"var":"h"}],"atom":"st_on_way","params":[]},{"args":[{"var":"s"},{"var":"d"}],"atom":"rel_occupies","params":[]}]},{"or":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"or":[{"args":[{"var":"d"}],"atom":"st_median_or_divider_opening","params":[]},{"body":{"args":[{"var":"s"},{"var":"i"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"intersection"},"var":"i"}]}]}]},"forall_region":{"lit":"median_or_divider"},"var":"d"}]},"forall_region":{"lit":"highway"},"var":"h"},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,st_highway,rel_occupies,st_median_or_divider,st_on_way,drv_motion_at_rest,st_median_or_divider_opening,st_intersection
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-320::vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	kin.speed
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	stop_within_dividing_section_halt	
+MANIFEST	stop_within_dividing_section_drive	
+MANIFEST	stop_within_dividing_section_creep	
+OCC	s	class s
+OCC	?h	applicability
+OCC	s,h	applicability
+OCC	?d	applicability
+OCC	d,h	applicability
+OCC	?h	obligation
+OCC	s,h	obligation
+OCC	?d	obligation
+OCC	d,h	obligation
+OCC	s,d	obligation
+OCC	s	obligation
+OCC	d	obligation
+OCC	?i	obligation
+OCC	s,i	obligation
+OCC	?h	case within_dividing_section when
+OCC	s,h	case within_dividing_section when
+OCC	?d	case within_dividing_section when
+OCC	d,h	case within_dividing_section when
+OCC	s,d	case within_dividing_section when
+OCC	d	case within_dividing_section when
+OCC	?i	case within_dividing_section when
+OCC	s,i	case within_dividing_section when
+OCC	s	case within_dividing_section shown
+TIME	occurrences	0
+TIME	checks	87
+TIME	lint	34
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	99
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	97
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	96
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	102
+SCEN	branch_1	compliant	compliant	ok
+TIME	scenario:branch_1	97
+SCEN	branch_2	compliant	compliant	ok
+TIME	scenario:branch_2	98
+SCEN	stop_within_dividing_section_halt	compliant	compliant	ok
+TIME	scenario:stop_within_dividing_section_halt	98
+SCEN	stop_within_dividing_section_drive	violated	violated	ok
+TIME	scenario:stop_within_dividing_section_drive	98
+SCEN	stop_within_dividing_section_creep	violated	violated	ok
+TIME	scenario:stop_within_dividing_section_creep	97
+CASE	forbid	0	positive
+CASE	permit	0	exception
+CASE	idle	0	outside
+CASE	branch_1	0	exception
+CASE	branch_2	0	exception
+CASE	stop_within_dividing_section_halt	0	met
+CASE	stop_within_dividing_section_drive	0	positive
+CASE	stop_within_dividing_section_creep	0	positive
+TIME	witnesses	2116
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484B_227_1_o2.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_227_1_o2.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484B_227_1_o2	8	8
+TIME	adequacy_start	75
+TIME	adequacy	5967
+DONE

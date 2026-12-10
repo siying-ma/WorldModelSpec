@@ -1,0 +1,261 @@
+{
+ "node_id": "NRS_484B_560_7a",
+ "law_refs": [
+  "NRS-484B-560-7a"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "g1",
+   "text": "7.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "g2",
+   "text": "It is unlawful for the driver of any vehicle:",
+   "role": "subject"
+  },
+  {
+   "id": "g3",
+   "text": "(a)",
+   "role": "boilerplate"
+  },
+  {
+   "id": "g4",
+   "text": "When crossing at grade any track or tracks of a railroad,",
+   "role": "trigger"
+  },
+  {
+   "id": "g5",
+   "text": "to fail to completely cross the track or tracks without stopping",
+   "role": "obligation"
+  },
+  {
+   "id": "g6",
+   "text": "due to insufficient:",
+   "role": "condition"
+  },
+  {
+   "id": "g7",
+   "text": "(1) Space for the vehicle on the opposite side of the railroad crossing; or",
+   "role": "condition"
+  },
+  {
+   "id": "g8",
+   "text": "(2) Undercarriage clearance of the vehicle; or",
+   "role": "condition"
+  },
+  {
+   "id": "g9",
+   "text": "8.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "g10",
+   "text": "As used in this section, “completely cross” means",
+   "role": "boilerplate"
+  },
+  {
+   "id": "g11",
+   "text": "to travel across a railroad track or tracks in such a manner that the trailing end of the vehicle is 15 feet or more past the nearest rail of the railroad track or tracks.",
+   "role": "definitional"
+  }
+ ],
+ "elements": [
+  {
+   "span": "g2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "Reused mapping of \"it is unlawful for the driver of any vehicle:\" (NRS_484B_560_7b_o1): the admitted aggregate DEF-NRS-484A-320::vehicle; the driver is read through the vehicle's controlled motion."
+  },
+  {
+   "span": "g4",
+   "atoms": [
+    "rel.occupies",
+    "st.railway_crossing",
+    "st.railway_track"
+   ],
+   "derived": [],
+   "justification": "Crossing at grade the tracks of a railroad: s's footprint overlaps a level crossing of kind railroad (st.railway_crossing \"level crossing of a railway with the roadway\") or a railroad track (st.railway_track \"the outline of its outermost rails\", kind railroad; DEF-NRS-484A-200 \"other than streetcars\"), rel.occupies anchoring s on it."
+  },
+  {
+   "span": "g5",
+   "atoms": [
+    "rel.occupies",
+    "st.railway_track",
+    "st.travel_region",
+    "prim.region_gap_along",
+    "prim.region_offset_along"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "Failing to cross completely without stopping is a halt (drv.motion.at_rest) while s has not yet completely crossed a railroad track t it is crossing: its footprint overlaps t (rel.occupies), or t, which s's footprint overlapped at an earlier observation of the passage, lies behind s along the designated direction of the carrier c s occupies (prim.region_offset_along negative) with the gap between s's body and t along c (prim.region_gap_along) below the distance the definition of span g11 states."
+  },
+  {
+   "span": "g6",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "\"due to insufficient\" ties the halt (drv.motion.at_rest) to the two causes listed; the cause is not observable and is read through the conduct and state each names (spans g7 and g8)."
+  },
+  {
+   "span": "g7",
+   "atoms": [
+    "rel.surface_gap"
+   ],
+   "derived": [
+    "drv.interaction.in_path_ahead"
+   ],
+   "justification": "Insufficient space on the opposite side is read through its outcome: some road user lies in s's path ahead (drv.interaction.in_path_ahead s r: \"a cannot move straight ahead without coming up to b\") with the gap between their bodies (rel.surface_gap) at most p.queue_standstill_gap, so that s is held by it before it has completely crossed."
+  },
+  {
+   "span": "g8",
+   "atoms": [
+    "ru.disabled"
+   ],
+   "derived": [],
+   "justification": "Insufficient undercarriage clearance is read through its outcome, a vehicle hung up on the crossing: ru.disabled \"the vehicle cannot move under its own power ... as the source records it: a physical state at the observation, unknown where the source does not record it, never presumed\". It is not read from the halt, the hazard lamps or the engine (its exclusions), only from the source's record."
+  },
+  {
+   "span": "g11",
+   "atoms": [
+    "prim.region_gap_along",
+    "prim.region_offset_along",
+    "st.railway_track"
+   ],
+   "derived": [],
+   "justification": "\"completely cross\" means \"the trailing end of the vehicle is 15 feet or more past the nearest rail\": prim.region_gap_along (\"the distance between the interval that the road user's body outline covers on that direction and the interval that the region's boundary covers\") between s's body and the track t (st.railway_track, its outermost rails) is at least 15 feet, t lying behind s along the carrier's direction (prim.region_offset_along negative)."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, is crossing a railroad at grade: its footprint overlaps a railway crossing or a railway track of kind railroad, or a railroad track t whose outline s's footprint has overlapped at an earlier observation, with s overlapping a crossing or track at every observation since, or t behind s along the carrier c s occupies (prim.region_offset_along negative) with prim.region_gap_along of s and t on c below 15 ft at every observation since.",
+ "obligation": "s is not at rest (drv.motion.at_rest, p.halt_speed_tolerance) while it has not completely crossed every such track t (its footprint overlaps t, or t lies behind it along c with prim.region_gap_along below 15 ft), where at that observation some road user r other than s lies in s's path ahead (drv.interaction.in_path_ahead s r) with rel.surface_gap at most p.queue_standstill_gap (insufficient space), or s is recorded disabled (ru.disabled; insufficient clearance). A halt short of complete crossing with neither cause shown does not violate this duty. Where s occupies several carriers with directions, the gap is read along each and complete crossing holds only where it holds along every one.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.queue_standstill_gap"
+ ],
+ "narrowings": [
+  {
+   "span": "g6",
+   "why": "the cause of the halt is read through the conduct and state it explains: a road user holding s in its path ahead, or s recorded unable to move",
+   "kind": "observable_reading",
+   "category": "purpose"
+  },
+  {
+   "span": "g2",
+   "why": "the driver is read through the vehicle's controlled motion",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car crosses a railroad track behind a queue; the car ahead stops just past the crossing, and the car comes to rest with its rear 2 m past the rail and the car ahead in its path within the queue standstill gap."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A car crosses the track without halting until its trailing end is more than 15 feet past the rail: decided with s alone."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A car drives on a road with no railway crossing or track."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but whether the car's footprint overlaps the crossing and the track is not observed.",
+   "masked": [
+    "rel.occupies"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "A car halts on the track with nothing ahead of it, and the source records it disabled there."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "A car halts on the crossing with nothing ahead of it and is not recorded disabled: neither cause the words list is shown."
+  }
+ ],
+ "literals": [
+  {
+   "span": "g11",
+   "text": "15 feet",
+   "value": 15,
+   "unit": "ft"
+  }
+ ],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

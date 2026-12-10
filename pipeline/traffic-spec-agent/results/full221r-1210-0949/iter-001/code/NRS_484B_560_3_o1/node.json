@@ -1,0 +1,198 @@
+{
+ "node_id": "NRS_484B_560_3_o1",
+ "law_refs": [
+  "NRS-484B-560-3"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "f1",
+   "text": "3.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "f2",
+   "text": "When stopping is required",
+   "role": "trigger"
+  },
+  {
+   "id": "f3",
+   "text": "at a railroad crossing",
+   "role": "trigger"
+  },
+  {
+   "id": "f4",
+   "text": "the driver",
+   "role": "subject"
+  },
+  {
+   "id": "f5",
+   "text": "shall keep as far to the right of the highway",
+   "role": "obligation"
+  },
+  {
+   "id": "f6",
+   "text": "as possible",
+   "role": "standard"
+  },
+  {
+   "id": "f7",
+   "text": "and shall not form two lanes of traffic",
+   "role": "sibling"
+  },
+  {
+   "id": "f8",
+   "text": "unless the highway is marked for four or more lanes of traffic.",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "f3",
+   "atoms": [
+    "rel.occupies",
+    "st.railway_crossing",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "Reused mapping of \"at a railroad crossing.\" (NRS_484B_560_7b_o1): s's footprint overlaps a railway crossing of kind railroad (st.railway_crossing; DEF-NRS-484A-200 \"other than streetcars\"), or its body lies within p.crossing_queue_reach of it (st.region_geometry ground distance)."
+  },
+  {
+   "span": "f4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "\"the driver\": DEF-NRS-484A-080 \"every person who drives or is in actual physical control of a vehicle\"; the driver is no aggregate and is read through the vehicle's controlled motion, the vehicle being the admitted aggregate DEF-NRS-484A-320::vehicle (same mapping as \"a driver\" in NRS_484B_217_2)."
+  },
+  {
+   "span": "f5",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.lane_adjacency",
+    "st.highway",
+    "st.on_way"
+   ],
+   "derived": [],
+   "justification": "\"as far to the right of the highway\": s's footprint overlaps a lane (rel.occupies, st.lane) lying on the highway (st.on_way, st.highway) that has no neighbouring lane of the same direction on its right (st.lane_adjacency \"left / right neighbouring lane of the same direction ... false on the right of a lane whose ordinal is its count\"). The lane is not a lateral offset; the side is read through the adjacency relation."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "f6",
+   "standard": "as possible",
+   "concepts": [
+    "drv.position.lateral_intrusion",
+    "rel.longitudinal_overlap",
+    "rel.occupies",
+    "st.lane",
+    "st.lane_adjacency"
+   ],
+   "params": [
+    "p.lane_intrusion_tolerance"
+   ],
+   "convention": "lane-keeping: s keeps as far right as possible where it occupies the rightmost lane of its direction and its body reaches into the lane on its left by no more than p.lane_intrusion_tolerance (drv.position.lateral_intrusion), or where the right neighbour lane of the lane it occupies is taken by another road user abreast of s (rel.longitudinal_overlap above zero, rel.occupies), leaving it no room further right",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [
+  {
+   "span": "f2",
+   "op": "required_by",
+   "who": "s",
+   "conduct": "halt",
+   "why": "\"When stopping is required\" names no rule: it refers to whatever rule of the corpus requires s to halt at the crossing (a railway signal, a stop sign, an officer, a class of vehicle required to stop), read as some rule's case requiring s to be at rest."
+  }
+ ],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, is required by some rule of the library to be at rest (requiredBy halt s), and its footprint overlaps a railway crossing of kind railroad or its body lies within p.crossing_queue_reach of one (rel.occupies, st.region_geometry).",
+ "obligation": "s's footprint overlaps a lane l lying on the highway on which it is, and either l has no neighbouring lane of the same direction on its right (st.lane_adjacency) and s's body reaches into the lane on l's left by no more than p.lane_intrusion_tolerance (drv.position.lateral_intrusion), or some other road user whose footprint overlaps the right neighbour lane of l lies abreast of s (rel.longitudinal_overlap above zero). Where s overlaps several lanes, the duty is read for each and met only where met for one it keeps to.",
+ "params": [
+  "p.crossing_queue_reach",
+  "p.lane_intrusion_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "f6",
+   "why": "\"as possible\" is read as the rightmost lane of s's direction, or the nearest lane to it whose right neighbour is taken abreast; s's lateral position within that lane is not read beyond the intrusion tolerance",
+   "kind": "reading"
+  },
+  {
+   "span": "f4",
+   "why": "the driver is read through the vehicle's controlled motion",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A police officer directs a car to stop at a railroad crossing (a library case requiring it to be at rest holds); the car waits within the crossing queue reach in the left of two same-direction lanes while the right lane beside it is empty."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "As forbid, but the car waits in the right lane of its direction: decided with s alone."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The car drives over a railroad crossing; no rule requires it to halt there."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the lane adjacency of the car's lane is not recorded.",
+   "masked": [
+    "st.lane_adjacency"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.position.lateral_intrusion": {
+   "kind": "quantity",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

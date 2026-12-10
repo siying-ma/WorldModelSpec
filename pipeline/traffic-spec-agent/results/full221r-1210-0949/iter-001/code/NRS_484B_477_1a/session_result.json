@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 276253,
+  "stop_reason": "end_turn",
+  "session_id": "2564ea54-7530-428e-b3a1-34c18abac027",
+  "total_cost_usd": 2.04144072,
+  "usage": {
+   "input_tokens": 32,
+   "cache_creation_input_tokens": 114825,
+   "cache_read_input_tokens": 1441436,
+   "output_tokens": 32442,
+   "output_tokens_details": {
+    "thinking_tokens": 15389
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 114825,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 970,
+     "cache_read_input_tokens": 117121,
+     "cache_creation_input_tokens": 2458,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2458
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 32,
+    "outputTokens": 32442,
+    "cacheReadInputTokens": 1441436,
+    "cacheCreationInputTokens": 114825,
+    "webSearchRequests": 0,
+    "costUSD": 2.04144072,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 15389,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 114825,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01HZxnjGDzdVtqEDPctanPC9",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221r-1210-0949 --node_id NRS_484B_477_1a --help 2>/dev/null | head -0; true",
+     "description": "(skipped)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 24,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate passed with **OK** on the third of six runs: all 13 scenarios gave their planned verdicts, and every name the node claims is used.\n\n**The rule:**\n- **Who and where it applies:** a vehicle that is the subject, whose body overlaps an alley, in a scene declared to be in a business district and not under a local alley ordinance.\n- **What it forbids:** being at rest, unless one of these holds:\n  - **Loading:** a door is open now or within the 1200 s loading dwell ahead, and the halt has lasted no longer than that dwell.\n  - **Conflict:** another road user is directly ahead within the queue gap, or is closing in fast enough to come within the clearance distance inside the time horizon.\n  - **Police:** a police officer's stop direction governs a travel region the vehicle is on.\n  - **Device:** a stop sign or red signal governs a lane the vehicle is on that leads into an intersection, the vehicle has not entered the intersection, and it is within the stop-point tolerance of the stop line, the crosswalk or the intersection.\n- I also added the node's purpose, `standingOrParking`, which the harness skeleton had left out.\n\n**Gate runs:**\n1. **`WITNESS_FAIL`:** the `blind` scenario came out unknown for the wrong reason. Its scenes were 650 s apart, too sparse for the 1200 s look-ahead, which needs gaps of at most 600 s. I changed the long scenarios to scenes every 500 s from 0 to 1500 s.\n2. **`VACUOUS`:** I had written the device exception twice, once for stop signs and once for signals, so half the stop-line and distance checks were never tested. I rewrote it so the lane condition appears once, with the stop sign or red signal checked inside it. The meaning is unchanged.\n3. **OK.**\n\n**Added scenarios:** besides the six planned ones, I wrote `branch_1`–`branch_7` so each exception is tested on its own. One has a door open but a halt longer than the dwell (violated). The others are each excused by one limb (compliant): a car queued ahead, a car approaching from behind, a police stop, a stop sign at a stop line, a red signal at a crosswalk, and a stop sign near the intersection.\n\n**One open doubt**, recorded in `node_report.json` for review:\n- **What's missing:** the rule of thumb for \"which lane leads into the intersection\" asks the rule to prefer lanes and use a roadway only when no lane fits. The node doesn't claim the lane atom, so I couldn't write that preference.\n- **Effect:** a roadway recorded as leading into an intersection could excuse a halt even when the vehicle's own lane has no stop sign or signal.\n- **Decision needed:** the reviewer should decide whether the node should claim `st.lane`.\n\nI declared no narrowings.\n\nFiles are in the working directory:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 67506,
+  "type": "result",
+  "duration_ms": 425751,
+  "uuid": "a31ab0b8-8006-4dd1-b37d-c19412703a7a",
+  "ttft_stream_ms": 1357,
+  "time_to_request_ms": 371,
+  "first_content_frame_ms": 1357,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 32,
+    "outputTokens": 32442,
+    "cacheReadInputTokens": 1441436,
+    "cacheCreationInputTokens": 114825,
+    "webSearchRequests": 0,
+    "costUSD": 2.04144072,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 15389,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 114825,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:55:07.082Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

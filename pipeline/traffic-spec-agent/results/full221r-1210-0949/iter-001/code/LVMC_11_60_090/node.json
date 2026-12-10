@@ -1,0 +1,286 @@
+{
+ "node_id": "LVMC_11_60_090",
+ "law_refs": [
+  "LVMC-11-60-090"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.taxicab"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "c1",
+   "text": "Any cab",
+   "role": "subject"
+  },
+  {
+   "id": "c2",
+   "text": "upon leaving",
+   "role": "trigger"
+  },
+  {
+   "id": "c3",
+   "text": "any stand",
+   "role": "trigger"
+  },
+  {
+   "id": "c4",
+   "text": "designated in accordance with the provisions of this Section",
+   "role": "reference"
+  },
+  {
+   "id": "c5",
+   "text": "shall execute a right-hand turn",
+   "role": "obligation"
+  },
+  {
+   "id": "c6",
+   "text": "when a sign is posted giving notice of this requirement",
+   "role": "condition"
+  },
+  {
+   "id": "c7",
+   "text": "at the first",
+   "role": "condition"
+  },
+  {
+   "id": "c8",
+   "text": "street",
+   "role": "condition"
+  },
+  {
+   "id": "c9",
+   "text": "intersection after it leaves such stand",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "c1",
+   "atoms": [
+    "ru.taxicab"
+   ],
+   "derived": [],
+   "justification": "ru.taxicab: 'a taxicab ... confirms that the road user is a taxicab under both NRS 484A.270 and LVMC 11.02.140'; 'cab' is a taxicab. The run admits no aggregate for this law, so the class atom carries the word (as LVMC_11_60_080 reads 'any cab')."
+  },
+  {
+   "span": "c2",
+   "atoms": [
+    "rel.occupies"
+   ],
+   "derived": [
+    "drv.position.leaves_region"
+   ],
+   "justification": "drv.position.leaves_region: 'its footprint does not overlap the region here and overlapped it at the previous observation ... an event'; the cab leaves the stand."
+  },
+  {
+   "span": "c3",
+   "atoms": [
+    "st.curb_zone"
+   ],
+   "derived": [],
+   "justification": "st.curb_zone kind taxicab_stand: 'a signed or marked length of curb ... the source records the designation the curb carries'. 'Stand' here is the noun naming a taxicab stand, not the act DEF-NRS-484A-250 defines (the halting of a vehicle), which the words do not use."
+  },
+  {
+   "span": "c5",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.motion.heading_change_since_entry",
+    "drv.position.leaves_region"
+   ],
+   "justification": "A right-hand turn at the intersection x: at the observation the cab leaves x (drv.position.leaves_region), its heading change since it entered x (drv.motion.heading_change_since_entry, 'deg, left positive') is at most minus the turn heading minimum. Mapping index: 'to turn right' -> drv.motion.heading_change_since_entry, drv.position.leaves_region, rel.occupies."
+  },
+  {
+   "span": "c6",
+   "atoms": [
+    "dev.regulatory_sign",
+    "dev.governs",
+    "prim.conditions_hold",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "The posted sign giving notice of the right-turn requirement is a regulatory sign of code right_turn_only (dev.regulatory_sign 'a point regulation by catalogue code') whose conditions (a class condition included) hold for the cab (prim.conditions_hold) and which governs (dev.governs) a travel region the cab's footprint overlaps (rel.occupies) at the observation it leaves the stand."
+  },
+  {
+   "span": "c7",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "'the first': the intersection x is the first the cab's footprint comes to overlap after it leaves the stand: since that leaving, its occupancy of some intersection (rel.occupies, st.intersection) has risen exactly once, at its entry into x."
+  },
+  {
+   "span": "c9",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection",
+    "st.curb_zone"
+   ],
+   "derived": [
+    "drv.position.enters_region",
+    "drv.position.leaves_region"
+   ],
+   "justification": "st.intersection 'the region where two roadways meet ... a junction where an alley meets another way is no intersection', matching DEF-NRS-484A-105 (3) 'The junction of an alley with a street ... shall not constitute an intersection'; the cab enters it (drv.position.enters_region) after leaving the same stand k (drv.position.leaves_region of the same st.curb_zone region)."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "c8",
+   "id": "asm.within_city_limits",
+   "meaning": "the trace's scene lies within the territorial limits of an incorporated city"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "c6",
+   "why": "The duty arises only where a posted sign governing the cab gives notice of it: it states the instruction that sign gives."
+  }
+ ],
+ "residues": [
+  {
+   "span": "c4",
+   "why": "Names the provisions under which a stand is designated, no rule of the corpus; the designation itself is what st.curb_zone of kind taxicab_stand records."
+  }
+ ],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.taxicab"
+   ]
+  }
+ ],
+ "applicability": "At the observation s leaves an intersection x (its footprint overlapped x at the previous observation and does not now), where: earlier s left a taxicab stand k (a curb zone of kind taxicab_stand); at the observation it left k a right_turn_only regulatory sign whose conditions hold for s governed a travel region s's footprint overlapped; since leaving k, s's occupancy of an intersection has risen only once, at its entry into x (x is the first intersection after the stand); and the trace declares asm.within_city_limits.",
+ "obligation": "s's heading change since it entered x (drv.motion.heading_change_since_entry with step p.heading_since_step_carla_scene_graph) is at most minus p.turn_heading_min: s has turned right at x. History: the leaving of k must be observed in the recording; conduct before the recording is not counted.",
+ "params": [
+  "p.turn_heading_min",
+  "p.heading_since_step_carla_scene_graph"
+ ],
+ "narrowings": [
+  {
+   "span": "c6",
+   "why": "The sign 'posted giving notice of this requirement' is read through its presence: a right_turn_only regulatory sign, applicable to the cab, governing the travel region the cab occupies as it leaves the stand; its being posted by the authority is presumed from its presence.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A taxicab leaves a taxicab_stand curb zone while a right_turn_only sign governs its lane, drives to the next intersection and goes straight through, leaving it with a heading change of 2 degrees."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same cab turns right at that first intersection, leaving it with a heading change of minus 88 degrees."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The cab leaves the stand where no sign governs any region it occupies, and goes straight at the next intersection."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The cab leaves the signed stand and passes the first intersection with its yaw rate unrecorded while in it.",
+   "masked": [
+    "kin.yaw_rate"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "The cab turns right at the first intersection after the signed stand, then goes straight through a second intersection: the second is not the first."
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "The cab leaves the stand while a right_turn_only sign governs its lane and goes straight through the first intersection."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "The same scenes without the sign: the cab goes straight through the first intersection."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.heading_change_since_entry": {
+   "kind": "quantity",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "step",
+     "ms"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.position.leaves_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

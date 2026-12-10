@@ -1,0 +1,309 @@
+{
+ "node_id": "NRS_484B_627_2",
+ "law_refs": [
+  "NRS-484B-627-2"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "2.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s2",
+   "text": "A person",
+   "role": "subject"
+  },
+  {
+   "id": "s3",
+   "text": "shall not bring a vehicle to a complete stop",
+   "role": "obligation"
+  },
+  {
+   "id": "s4",
+   "text": "upon a roadway",
+   "role": "condition"
+  },
+  {
+   "id": "s5",
+   "text": "so as to impede or block the normal and reasonable movement",
+   "role": "standard"
+  },
+  {
+   "id": "s6",
+   "text": "of traffic",
+   "role": "condition"
+  },
+  {
+   "id": "s7",
+   "text": "unless the stop is necessary for safe operation",
+   "role": "exception"
+  },
+  {
+   "id": "s8",
+   "text": "or in compliance with law",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: 'the road user whose conduct a rule judges (the ego)'. The person who brings the vehicle to a stop is read through the vehicle's controlled motion (agency reading, disclosed as a narrowing); the vehicle s is the judged road user, as the mapping index maps 'a person shall' (LVMC_11_22_010) and 'any person' (NRS_484B_600_1c)."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'a vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle (ru.aggregate: 'membership of a legal aggregate'; 'Legal aggregate words (\"vehicle\", \"traffic\") are carried by ru.aggregate'), claimed whole and never expanded. 'bring ... to a complete stop' is drv.motion.at_rest: 'The road user is at rest at the observation: \"complete cessation from movement\", observed on the sampled speed' — the word 'complete' is exactly that concept's quoted definition. 'stop' is defined twice (DEF-NRS-484A-255 'complete cessation from movement'; DEF-NRS-484A-260 'any halting, even momentarily ... except when necessary to avoid conflict with other traffic or in compliance with the directions of a police officer or official traffic-control device'); the plan does not choose: both define the halt as cessation of movement, which at_rest observes, and DEF-260's exceptions are contained in this law's own exceptions (a halt necessary to avoid conflict with other traffic is necessary for safe operation, s7; a halt in compliance with an officer's or a device's directions is in compliance with law, s8), so the verdict is the same under either definition. Not a stand-in exclusions: at_rest does not state why the road user halted or how long — both are carried by other spans."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway"
+   ],
+   "derived": [],
+   "justification": "st.roadway: 'the part of a highway improved for vehicular traffic, excluding shoulder', which is DEF-NRS-484A-220 'that portion of a highway which is improved and ordinarily used for vehicular traffic, exclusive of the shoulder'; its exclusion 'Not a stand-in for: the sidewalk' does not apply, the words name the roadway itself. rel.occupies: 'a road user's footprint overlaps a lane / region (roadway, ...)' anchors the subject's own roadway. Same mapping as 'upon a roadway' in LVMC_11_30_130_o3."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "rel.occupies",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "'traffic' is the admitted aggregate DEF-NRS-484A-285::traffic, claimed whole. DEF-NRS-484A-285 'pedestrians, ridden or herded animals, vehicles and other conveyances ... using any highway for purposes of travel': the condition of the scene 'using any highway' is not membership and is carried beside the aggregate: the traffic member's footprint overlaps a highway (rel.occupies, st.highway: 'the entire public way between its boundary lines, including sidewalks and shoulders'; 'Not a stand-in for: the roadway' does not apply, the definition says highway). Animals lie outside the task scope per the ontology's reading of animals on a way."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s5",
+   "standard": "so as to impede or block the normal and reasonable movement",
+   "concepts": [
+    "drv.interaction.in_path_ahead",
+    "rel.surface_gap",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.conflict_horizon",
+    "p.conflict_clearance",
+    "p.queue_standstill_gap"
+   ],
+   "convention": "traffic-conflict technique and queue standstill spacing: the halted vehicle impedes a traffic member b when s lies in b's path ahead (drv.interaction.in_path_ahead of b and s) and b closes on s within the conflict horizon to a closest-approach centre distance below the conflict clearance (b must slow or stop for s), and blocks it when, after such an approach, b has since been held behind s with s in its path ahead and the gap between their bodies (rel.surface_gap) at most the standstill spacing of queued vehicles",
+   "surrogate": false
+  },
+  {
+   "span": "s7",
+   "standard": "necessary for safe operation",
+   "concepts": [
+    "drv.interaction.in_path_ahead",
+    "rel.surface_gap",
+    "rel.bearing",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "ru.disabled"
+   ],
+   "params": [
+    "p.queue_standstill_gap",
+    "p.conflict_horizon",
+    "p.conflict_clearance"
+   ],
+   "convention": "traffic-conflict technique and queue standstill spacing: the halt is necessary where s cannot move on without a conflict — a traffic member c (other than s) lies in s's path ahead (drv.interaction.in_path_ahead of s and c) with the gap between bodies (rel.surface_gap) at most the standstill spacing of queued vehicles, or a traffic member c ahead of s (rel.bearing of c from s, longitudinal component positive) approaches s within the conflict horizon to a closest-approach centre distance below the conflict clearance — or where s cannot move under its own power (ru.disabled)",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [
+  {
+   "span": "s8",
+   "op": "required_by",
+   "who": "s",
+   "conduct": "halt",
+   "why": "'in compliance with law' names no rule: it excepts a halt that some rule of the corpus requires of s there (a stop sign, a red signal, an officer's or a flagger's direction, a yield), as the ontology's reading of the exceptions a defined act carries prescribes: carried by rule composition over the rule set, never by the presence of a device alone."
+  }
+ ],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "s3",
+   "why": "The words 'shall not bring a vehicle to a complete stop upon a roadway' constrain where a road user may come to rest: a halt on the roadway that impedes traffic."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s7",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s8",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle), is at rest at the observation (drv.motion.at_rest with p.halt_speed_tolerance) with its footprint overlapping a roadway (rel.occupies, st.roadway); and neither exception holds: (s7, necessary for safe operation) s is not recorded disabled (ru.disabled), no member c of the traffic aggregate (DEF-NRS-484A-285::traffic) other than s lies in s's path ahead (drv.interaction.in_path_ahead of s and c) with rel.surface_gap of s and c at most p.queue_standstill_gap, and no member c of the traffic aggregate other than s lying ahead of s (rel.bearing of c from s, longitudinal component above zero) approaches s within p.conflict_horizon (prim.closest_approach_within) to a closest-approach centre distance below p.conflict_clearance (prim.closest_approach_distance); (s8, in compliance with law) no rule of the library requires s to halt here (requiredBy halt s).",
+ "obligation": "No member b of the traffic aggregate (DEF-NRS-484A-285::traffic) other than s, whose footprint overlaps a highway (rel.occupies, st.highway), is impeded or blocked by s: it is violated where some such b has s in its path ahead (drv.interaction.in_path_ahead of b and s) and either (impede) b approaches s within p.conflict_horizon (prim.closest_approach_within of b and s) to a closest-approach centre distance below p.conflict_clearance (prim.closest_approach_distance), or (block) such an approach held at an earlier observation and at every observation since then b has had s in its path ahead with the gap between their bodies (rel.surface_gap of b and s) at most p.queue_standstill_gap (a past 'since' with the approach as its onset). Compliant where no such b exists, including where s is alone in the scene.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.queue_standstill_gap",
+  "p.conflict_horizon",
+  "p.conflict_clearance"
+ ],
+ "narrowings": [
+  {
+   "span": "s2",
+   "why": "Who controls the vehicle (a person or an automated system) is not observable: 'a person ... bring a vehicle' is read through the vehicle's controlled motion, and the duty binds the vehicle s.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s3",
+   "why": "'bring ... to a complete stop' is read as the halt itself, at every observation at which the vehicle is at rest: the rule judges the stop at each observation of its duration, so a halt that comes to block traffic after it began is judged when it blocks. The ambiguity of the defined word 'stop' (DEF-NRS-484A-255, DEF-NRS-484A-260) is left unresolved: both read the halt as cessation of movement, and DEF-260's exceptions fall within the law's own exceptions s7 and s8.",
+   "kind": "reading"
+  },
+  {
+   "span": "s5",
+   "why": "'impede or block the normal and reasonable movement' is read through traffic whose path ahead the halted vehicle occupies: traffic closing on it to a conflict (impede) or held behind it at queue spacing after such an approach (block). 'normal and reasonable' is read only through these contracts: the speed or lawfulness of the closing traffic member is not otherwise judged, and traffic that can pass in another lane without closing on s is not impeded.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a car recorded not disabled, is at rest in a lane of the roadway; no road user is ahead of it and no device or officer governs its lane. A car b in the same lane came up behind it, closed on it to a conflict, and is now halted with s in its path ahead, 2 m between their bodies.",
+   "masked": []
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s, a car recorded not disabled, is at rest in a lane of the roadway with no other road user in the scene and no device governing its lane: no traffic is impeded.",
+   "masked": []
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s, a car, drives along a lane of the roadway at 12 m/s with a car following behind it.",
+   "masked": []
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the source does not observe s's speed, so whether s is at rest is unknown.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but a pedestrian is crossing in s's path ahead 3 m in front of its body: the halt is necessary for safe operation.",
+   "masked": []
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but the source records s disabled (it cannot move under its own power).",
+   "masked": []
+  },
+  {
+   "name": "branch_3",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but s is halted at the stop line of its lane, which a stop sign governs, on its approach to an intersection: a rule requires s to halt there.",
+   "masked": []
+  },
+  {
+   "name": "branch_4",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but s is at rest wholly on the paved shoulder, off the roadway, with b halted behind it on the shoulder.",
+   "masked": []
+  },
+  {
+   "name": "branch_5",
+   "expected": "compliant",
+   "narrative": "s is at rest in a lane of the roadway; a car b passes in the adjacent lane without s in its path ahead and without closing on it to a conflict.",
+   "masked": []
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "s, a car recorded not disabled, is at rest in a lane of the roadway with no road user ahead and no device governing its lane; a car b came up behind it to a conflict and is held behind it at 2 m.",
+   "masked": []
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "not_applicable",
+   "narrative": "The same situation, but s moves along the lane at 8 m/s ahead of b.",
+   "masked": []
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

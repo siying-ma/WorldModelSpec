@@ -1,0 +1,239 @@
+{
+ "node_id": "NRS_484B_557_o1",
+ "law_refs": [
+  "NRS-484B-557"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "e1",
+   "text": "The Department of Transportation, and local authorities with the approval of the Department of Transportation, may designate dangerous highway grade crossings of railroads",
+   "role": "condition"
+  },
+  {
+   "id": "e2",
+   "text": "and erect official traffic-control devices at such crossings directing a stop.",
+   "role": "condition"
+  },
+  {
+   "id": "e3",
+   "text": "When such stop signs are erected",
+   "role": "trigger"
+  },
+  {
+   "id": "e4",
+   "text": "the driver of any vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "e5",
+   "text": "shall stop within 50 feet but not less than 15 feet from the nearest track of such a grade crossing",
+   "role": "obligation"
+  },
+  {
+   "id": "e6",
+   "text": "and afterward",
+   "role": "sibling"
+  },
+  {
+   "id": "e7",
+   "text": "may proceed only upon",
+   "role": "sibling"
+  },
+  {
+   "id": "e8",
+   "text": "exercising due care.",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "e1",
+   "atoms": [
+    "st.railway_crossing",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "st.railway_crossing \"level crossing of a railway with the roadway, and its nearest rail; kind in {railroad, streetcar}\": a highway grade crossing of a railroad (DEF-NRS-484A-200 \"a carrier of persons or property upon cars, other than streetcars, operated upon stationary rails\") is a crossing of kind railroad; st.region_geometry gives its outline, from which the vehicle's distance is read. Its designation as dangerous is a legal status read through the stop sign erected for it (span e2)."
+  },
+  {
+   "span": "e2",
+   "atoms": [
+    "dev.stop_sign",
+    "dev.governs",
+    "st.travel_region",
+    "st.lane_enters",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "The device directing a stop is a stop sign (dev.stop_sign \"regulatory sign requiring a full halt\") governing the carrier c on which the vehicle approaches the crossing (dev.governs, st.travel_region). No relation atom ties a sign to a railway crossing; the sign is read as the crossing's where it governs the carrier from which the vehicle enters the crossing and that carrier is recorded as entering no intersection (st.lane_enters false for every intersection, st.intersection), so that the sign does not belong to a junction ahead. dev.governs \"is not a position\": the place of the halt is read from the crossing's geometry."
+  },
+  {
+   "span": "e3",
+   "atoms": [
+    "dev.stop_sign",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "\"When such stop signs are erected\": a stop sign (dev.stop_sign) governs (dev.governs) the travel region c s's footprint overlaps (rel.occupies, st.travel_region) as it approaches the crossing; its erection is read through its presence."
+  },
+  {
+   "span": "e4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "\"the driver of any vehicle\": the admitted aggregate DEF-NRS-484A-320::vehicle; the driver is read through the vehicle's controlled motion."
+  },
+  {
+   "span": "e5",
+   "atoms": [
+    "st.railway_crossing",
+    "st.region_geometry",
+    "rel.occupies",
+    "prim.region_offset_along",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.position.enters_region"
+   ],
+   "justification": "\"Stop,\" when required, means \"complete cessation from movement\" (DEF-NRS-484A-255): drv.motion.at_rest. The place: the ground distance between s's body and the crossing (st.region_geometry \"the ground distance from a road user's body outline to it\"; st.railway_crossing carries \"its nearest rail\") at most 50 feet and at least 15 feet, the crossing ahead of s along the carrier's designated direction (prim.region_offset_along, positive). The event before which the halt is owed: s's footprint enters the crossing (drv.position.enters_region, rel.occupies)."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "At the observation s, a vehicle, enters a railway crossing x of kind railroad (drv.position.enters_region s x), and at the observation before it s's footprint overlapped a travel region c governed by a stop sign (dev.governs) and recorded as entering no intersection (st.lane_enters false for every intersection).",
+ "obligation": "Trigger: the entry of s into x from such a carrier c. Place of the act: an observation at which s is at rest (drv.motion.at_rest, p.halt_speed_tolerance) on c with the ground distance between its body and x (st.region_geometry) at most 50 ft and at least 15 ft, x ahead of s along c's designated direction (prim.region_offset_along of x from s on c positive). History bound: the search runs back from the entry and ends at the approach start, the last observation before the entry at which s, on c, had x ahead along c with its body more than 50 ft from x, or at the previous entry of s into x, whichever is later; nothing else ends it (not another crossing or sign, not a distance travelled). The duty is met where an observation after that end and before the entry shows the halt in the band, and violated where the search reaches either end without it; history before the recording is not counted, so where the recording begins inside the zone the search decides from what the recording holds. An observation at which the distance, the offset, c's direction, the occupancy or the speed is unobserved and could hide the halt or the approach start leaves the duty unknown; a recorded halt in the band decides compliance whatever is unobserved elsewhere. Only an observed exit upstream beyond 50 ft begins a new approach. Where s overlapped several such carriers at the observation before the entry, the duty is owed through each: met where met through every one, violated where violated through any, unknown otherwise.",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "e1",
+   "why": "the designation of the crossing as dangerous is read through the stop sign erected for it",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "e4",
+   "why": "the driver is read through the vehicle's controlled motion",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car drives along a lane governed by a stop sign, recorded as entering no intersection, approaches a railroad crossing from 100 m away and enters it without coming to rest anywhere within 15 to 50 feet of it."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same car comes to rest about 8 m (26 ft) from the crossing, then proceeds and enters it."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A car enters a railroad crossing from a lane no stop sign governs."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the crossing's outline is not recorded, so the distance from the car to it is unknown throughout the approach.",
+   "masked": [
+    "st.region_geometry"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "The car comes to rest only 2 m from the crossing (closer than 15 feet), then enters it: the halt is outside the band."
+  },
+  {
+   "name": "history_boundary",
+   "expected": "violated",
+   "narrative": "The recording begins with the car moving on the governed lane 10 m from the crossing; it enters the crossing without a recorded halt in the band.",
+   "boundary": "the approach start (the car more than 50 feet upstream of the crossing) lies before the first observation of the recording"
+  }
+ ],
+ "literals": [
+  {
+   "span": "e5",
+   "text": "50 feet",
+   "value": 50,
+   "unit": "ft"
+  },
+  {
+   "span": "e5",
+   "text": "15 feet",
+   "value": 15,
+   "unit": "ft"
+  }
+ ],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

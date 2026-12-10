@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 179363,
+  "stop_reason": "end_turn",
+  "session_id": "5209b386-7d6a-4550-8e05-1052f9cb2603",
+  "total_cost_usd": 1.5168568800000002,
+  "usage": {
+   "input_tokens": 12,
+   "cache_creation_input_tokens": 105425,
+   "cache_read_input_tokens": 470964,
+   "output_tokens": 22066,
+   "output_tokens_details": {
+    "thinking_tokens": 10348
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 105425,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 919,
+     "cache_read_input_tokens": 107447,
+     "cache_creation_input_tokens": 2732,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2732
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 12,
+    "outputTokens": 22066,
+    "cacheReadInputTokens": 470964,
+    "cacheCreationInputTokens": 105425,
+    "webSearchRequests": 0,
+    "costUSD": 1.5168568800000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 10348,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 105425,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 11,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate passed node `LVMC_11_52_130_A12` (**OK**) on the first of six runs: 13 witnesses, 24 names, composes nothing. After that run I only added a header comment to the rule file and did not re-run the gate. The harness re-runs it on the final files when the session ends.\n\n**The rule**\n- **Who it applies to:** s must be a vehicle (`DEF-NRS-484A-320::vehicle`) and the road user being judged (`ru_subject`).\n- **When it applies:** some crosswalk marked as such is within twenty feet of s's body (`Units.feet 20`).\n- **The duty:** s is not at rest, judged with `p.halt_speed_tolerance`.\n- **Exceptions:** any one of these, each joined to the duty with \"or\", makes a halt compliant:\n  - **Conflict (s4):** another traffic road user would come within `p.conflict_clearance` of s within `p.conflict_horizon`, or stands in s's path ahead no more than `p.queue_standstill_gap` away.\n  - **Required by law (s5):** some rule in the library requires s to halt here (`requiredBy .halt \"s\"`).\n  - **Police officer (s6):** an officer directing stop controls a lane or road area s is in.\n  - **Traffic control device (s7):** a stop sign or a red signal (circular red, any red arrow, flashing red) controls s's lane, and s is within `p.stop_point_tolerance` of the stop line or crosswalk recorded as that lane's entrance. A railway signal with flashing lights, or a gate lowering or down, also counts.\n- I added `purposes := [.standingOrParking]`, which the skeleton left out. I declared no narrowings.\n\n**Witnesses**\n- I wrote the eight planned scenes, plus `branch_3` to `branch_7` so that every exception decides at least one witness. They cover:\n  - a lane control signal showing a red X, which is the \"required by law\" case;\n  - a red signal with a stop line;\n  - a railway signal with lights flashing and the gate up;\n  - one with lights dark and the gate down;\n  - a car coming up beside s from behind.\n- The \"required by law\" exception reads the library's rules, so every witness carries one small rule of its own: a red-X lane control signal over s's lane requires s to halt.\n- The gate also reported, without judging it, that one witness is not decided when the run's own library replaces that rule. That is presumably `branch_3`, but the gate did not name it.\n\nI found nothing wrong with the node, so I wrote no `node_report.json`. Each choice I made is listed in `task_result.md` in the working directory.",
+  "ttft_ms": 75864,
+  "type": "result",
+  "duration_ms": 244187,
+  "uuid": "1cf1687d-4a58-4bad-b845-1fa6c5f5995f",
+  "ttft_stream_ms": 1036,
+  "time_to_request_ms": 250,
+  "first_content_frame_ms": 1036,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 12,
+    "outputTokens": 22066,
+    "cacheReadInputTokens": 470964,
+    "cacheCreationInputTokens": 105425,
+    "webSearchRequests": 0,
+    "costUSD": 1.5168568800000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 10348,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 105425,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T21:56:29.110Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

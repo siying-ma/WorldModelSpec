@@ -1,0 +1,380 @@
+{
+ "node_id": "NRS_484B_253_o2",
+ "law_refs": [
+  "NRS-484B-253"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "j1",
+   "text": "The driver of a vehicle",
+   "role": "condition"
+  },
+  {
+   "id": "j2",
+   "text": "within an intersection",
+   "role": "condition"
+  },
+  {
+   "id": "j3",
+   "text": "intending to turn to the left",
+   "role": "condition"
+  },
+  {
+   "id": "j4",
+   "text": "shall yield the right-of-way to any vehicle",
+   "role": "sibling"
+  },
+  {
+   "id": "j5",
+   "text": "approaching from the opposite direction",
+   "role": "condition"
+  },
+  {
+   "id": "j6",
+   "text": "which is within the intersection",
+   "role": "condition"
+  },
+  {
+   "id": "j7",
+   "text": "or so close thereto as to constitute an immediate hazard,",
+   "role": "standard"
+  },
+  {
+   "id": "k1",
+   "text": "but such driver, having so yielded",
+   "role": "condition"
+  },
+  {
+   "id": "k2",
+   "text": "and having given a signal",
+   "role": "condition"
+  },
+  {
+   "id": "k3",
+   "text": "when and as required,",
+   "role": "reference"
+  },
+  {
+   "id": "k4",
+   "text": "may make such left turn",
+   "role": "condition"
+  },
+  {
+   "id": "k5",
+   "text": "and the drivers of all other vehicles",
+   "role": "subject"
+  },
+  {
+   "id": "k6",
+   "text": "approaching the intersection from the opposite direction",
+   "role": "trigger"
+  },
+  {
+   "id": "k7",
+   "text": "shall yield the right-of-way to the vehicle making the left turn.",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "j1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "The left-turning vehicle t, a member of the admitted vehicle aggregate, quantified inside the rule (it is not the subject)."
+  },
+  {
+   "span": "j2",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "t's footprint overlaps intersection x (rel.occupies, st.intersection)."
+  },
+  {
+   "span": "j3",
+   "atoms": [
+    "sig.turn_indicator",
+    "sig.hand_signal"
+   ],
+   "derived": [
+    "drv.motion.heading_change_since_entry"
+   ],
+   "justification": "t is not the subject, so its intention is read through what it shows: its left signal (sig.turn_indicator left, sig.hand_signal left) or the left turn under way (drv.motion.heading_change_since_entry of t and x)."
+  },
+  {
+   "span": "j5",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.lane_enters",
+    "st.lane_direction",
+    "st.travel_region",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "Vehicles approaching from the direction opposite t's: their approach carrier into x (occupied, or occupied at their latest entry into x) has a designated direction (st.lane_direction) opposed to that of the carrier t occupied at its latest entry into x, dot product below minus p.oncoming_heading_tolerance; read through carriers as rel.oncoming's exclusion directs."
+  },
+  {
+   "span": "j6",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "Such a vehicle's footprint overlaps x."
+  },
+  {
+   "span": "k1",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.position.enters_region"
+   ],
+   "justification": "'having so yielded' refers to the yield the sentence states: t did not proceed while a vehicle approaching from the opposite direction was within x or an immediate hazard. Read at the observation at which t's present movement in x began: the last observation at which t was at rest in x (drv.motion.at_rest), or its entry into x (drv.position.enters_region) where it has not halted since; at that observation no vehicle approaching x from the direction opposite t's was within x or so close as to be an immediate hazard while approaching t within p.conflict_horizon to below p.conflict_clearance (prim.closest_approach_within / _distance)."
+  },
+  {
+   "span": "k2",
+   "atoms": [
+    "sig.turn_indicator",
+    "sig.hand_signal",
+    "rel.occupies",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "The act of signalling: t's turn indicator showed left (sig.turn_indicator, 'the signal that precedes a manoeuvre') or it gave a left hand signal (sig.hand_signal) at some observation since it last occupied its approach carrier into x (rel.occupies, st.lane_enters)."
+  },
+  {
+   "span": "k4",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection",
+    "kin.yaw_rate"
+   ],
+   "derived": [
+    "drv.motion.heading_change_since_entry",
+    "drv.motion.at_rest"
+   ],
+   "justification": "t making the left turn: t occupies x, is not at rest, and either its yaw rate (kin.yaw_rate, positive to the left) exceeds p.yaw_rate_resolution or its heading change since entering x (drv.motion.heading_change_since_entry, step p.heading_since_step_carla_scene_graph) is to the left and at least p.turn_heading_min."
+  },
+  {
+   "span": "k5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "The subject s: any other vehicle (admitted aggregate), s distinct from t; 'drivers' read through the vehicle's controlled motion."
+  },
+  {
+   "span": "k6",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection",
+    "st.lane",
+    "st.lane_enters",
+    "st.lane_direction",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "s occupies an approach carrier c_s entering x (st.lane_enters, lanes first) whose designated direction (st.lane_direction) is opposed to that of t's approach carrier (dot product below minus p.oncoming_heading_tolerance)."
+  },
+  {
+   "span": "k7",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "rel.occupies",
+    "st.intersection",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "Right-of-way (DEF-NRS-484A-210, 'danger of a crash unless one grants precedence'): the approaching driver yields by not entering x (drv.position.enters_region) while the vehicle making the left turn would come within p.conflict_clearance within p.conflict_horizon (prim.closest_approach_within / _distance)."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "j7",
+   "standard": "so close thereto as to constitute an immediate hazard",
+   "concepts": [
+    "st.region_geometry",
+    "kin.speed"
+   ],
+   "params": [
+    "p.yield_critical_gap"
+   ],
+   "convention": "Gap acceptance: an approaching vehicle whose body's ground distance to x (st.region_geometry) is below its speed (kin.speed) times the critical headway p.yield_critical_gap is an immediate hazard.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "k3",
+   "rule": "NRS_484B_413_2",
+   "map": {
+    "s": "t"
+   },
+   "as": "compliance"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, occupies an approach carrier c_s entering an intersection x, and some vehicle t other than s is making a left turn in x: t occupies x, is not at rest, and turns left (yaw rate above p.yaw_rate_resolution, or heading change since its entry into x at least p.turn_heading_min to the left), where c_s's direction is opposed to that of t's approach carrier (the one t occupied at its latest entry into x); t has so yielded (at the observation at which its present movement in x began, after its last rest in x or at its entry, no vehicle approaching x from the direction opposite t's was within x or had a body distance to x below its speed times p.yield_critical_gap while approaching t within p.conflict_horizon to below p.conflict_clearance); t showed a left turn indicator or left hand signal at some observation since it last occupied its approach carrier into x; and NRS_484B_413_2, its subject mapped to t, has been complied with at every observation since t last occupied that carrier.",
+ "obligation": "At the observation at which s enters x (drv.position.enters_region) from c_s, no such t approaches s within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance. Where s occupies several approach carriers entering x, the duty is owed through each.",
+ "params": [
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.halt_speed_tolerance",
+  "p.oncoming_heading_tolerance",
+  "p.yield_critical_gap",
+  "p.turn_heading_min",
+  "p.yaw_rate_resolution",
+  "p.heading_since_step_carla_scene_graph"
+ ],
+ "narrowings": [
+  {
+   "span": "j3",
+   "why": "The left-turning vehicle is not the subject: its intention to turn left is read through its left signal or the turn under way.",
+   "kind": "observable_reading",
+   "category": "intention"
+  },
+  {
+   "span": "k5",
+   "why": "'drivers' read through the vehicles' controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "k7",
+   "why": "An approaching driver yields to the vehicle making the left turn by not entering the intersection while that vehicle would come within p.conflict_clearance within p.conflict_horizon.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "t entered x from lane c_t (direction east), halted in x with its left indicator on (NRS_484B_413_2 complied with), and began turning left when no vehicle from the west-bound approach was within x or within speed times p.yield_critical_gap of it. s then approaches on lane c_s (direction west, entering x) and enters x while t, still turning, approaches s within p.conflict_horizon to below p.conflict_clearance."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same, but s slows on c_s and enters x only after t has left x; no conflict at s's entry."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "No vehicle is turning left in x when s enters it from c_s."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the designated directions of c_s and c_t are unobserved (st.lane_direction absent): whether s approaches from the opposite direction is unknown.",
+   "masked": [
+    "st.lane_direction"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but t began its turn when s was already within speed times p.yield_critical_gap of x and in conflict with it: t had not so yielded, and the duty toward t does not arise."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "NRS_484B_413_2": "69b741db81cdee2b761612cb971fe13290d36d1d3d9e0bd8cf3d195f581a63e1"
+ },
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.heading_change_since_entry": {
+   "kind": "quantity",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "step",
+     "ms"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

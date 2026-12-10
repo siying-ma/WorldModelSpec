@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "b11",
+   "why": "b11 'the origin or destination point for the route to which such vehicle is assigned' maps to fact.route_terminus_at_region, and b9 ('at') claims rel.occupies and st.travel_region. b9's justification says the region is 'a travel region or curb zone s overlaps', and the obligation text says 'a region'. The written rule checks the fact over every travel region and every curb zone s occupies, using st.curb_zone (claimed by b10) for the curb branch. If the record meant travel regions only, the curb-zone branch is broader than intended.",
+   "check": "Decide whether the route-terminus exception covers curb zones as well as travel regions. If it does, decide whether b9 should also list st.curb_zone."},
+  {"span": "b8",
+   "why": "The planned narrative of purpose_standing_or_parking_move has the bus moving 'with its doors closed'. The purpose controls require the same external situation as the halt witness, and Build.externalOf keeps the subject's signals (doors included). So the move witness keeps the curb door open while moving at 3 m/s. Its verdict is compliant because the bus is not at rest. This differs from the narrative's wording but not from its verdict.",
+   "check": "Confirm that the move witness may keep the door open, or change the plan's narrative to match the paired-control requirement."}
+]}

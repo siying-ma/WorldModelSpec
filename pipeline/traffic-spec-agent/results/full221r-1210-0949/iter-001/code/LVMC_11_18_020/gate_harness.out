@@ -1,0 +1,117 @@
+'TrafficSpec.Rules.LVMC_11_18_020.rule' depends on axioms: [propext]
+'TrafficSpecWitness.LVMC_11_18_020.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":["asm.within_city_limits"],"binders":["s"],"cases":[],"facts":[],"id":"LVMC_11_18_020","intentions":[],"laws":["LVMC-11-18-020"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":[],"residues":["The City Traffic Engineer's power to mark school crosswalks: the prohibition reads any crosswalk at which a School-Xing sign is displayed, whatever its paint, width or the engineer's opinion; the duty is the same whether or not the crosswalk was marked so, and the sign's presence evidences its status.","The engineer's power to display the words in advance of a crosswalk: the prohibition reads the displayed sign (u6) whatever its distance from the crosswalk or the manner of erecting it; the duty is the same whether or not these words hold."],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"and":[{"asm":"asm.within_city_limits"},{"body":{"or":[{"body":{"and":[{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"k"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"body":{"args":[{"var":"c"},{"var":"c_i"}],"atom":"st_lane_enters","params":[]},"exists_region":{"lit":"travel_region"},"var":"c_i"}]}]},{"body":{"and":[{"args":[{"var":"d"},{"lit":"school_crossing"}],"atom":"dev_zone_sign_kind","params":[]},{"args":[{"var":"d"},{"var":"c"}],"atom":"dev_governs","params":[]}]},"exists_device":{"lit":"zone_sign"},"var":"d"}]},"exists_region":{"lit":"lane"},"var":"c"},{"and":[{"body":{"and":[{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"k"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"body":{"args":[{"var":"c"},{"var":"c_i"}],"atom":"st_lane_enters","params":[]},"exists_region":{"lit":"travel_region"},"var":"c_i"}]}]},{"body":{"and":[{"args":[{"var":"d"},{"lit":"school_crossing"}],"atom":"dev_zone_sign_kind","params":[]},{"args":[{"var":"d"},{"var":"c"}],"atom":"dev_governs","params":[]}]},"exists_device":{"lit":"zone_sign"},"var":"d"}]},"exists_region":{"lit":"travel_region"},"var":"c"},{"not":{"body":{"and":[{"args":[{"var":"s"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"k"},{"var":"l"}],"atom":"st_entrance_of","params":[]},{"body":{"args":[{"var":"l"},{"var":"l_i"}],"atom":"st_lane_enters","params":[]},"exists_region":{"lit":"travel_region"},"var":"l_i"}]}]},"exists_region":{"lit":"lane"},"var":"l"}}]}]},"exists_region":{"lit":"crosswalk"},"var":"k"}]},"assumptions":["asm.within_city_limits"],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_18_020","intentions":[],"laws":["LVMC-11-18-020"],"narrowings":[],"obligation":{"body":{"implies":[{"and":[{"args":[{"var":"s"},{"var":"k"}],"derived":"drv_position_enters_region","params":[]},{"or":[{"body":{"and":[{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"k"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"body":{"args":[{"var":"c"},{"var":"c_i"}],"atom":"st_lane_enters","params":[]},"exists_region":{"lit":"travel_region"},"var":"c_i"}]}]},{"body":{"and":[{"args":[{"var":"d"},{"lit":"school_crossing"}],"atom":"dev_zone_sign_kind","params":[]},{"args":[{"var":"d"},{"var":"c"}],"atom":"dev_governs","params":[]}]},"exists_device":{"lit":"zone_sign"},"var":"d"}]},"exists_region":{"lit":"lane"},"var":"c"},{"and":[{"body":{"and":[{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"k"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"body":{"args":[{"var":"c"},{"var":"c_i"}],"atom":"st_lane_enters","params":[]},"exists_region":{"lit":"travel_region"},"var":"c_i"}]}]},{"body":{"and":[{"args":[{"var":"d"},{"lit":"school_crossing"}],"atom":"dev_zone_sign_kind","params":[]},{"args":[{"var":"d"},{"var":"c"}],"atom":"dev_governs","params":[]}]},"exists_device":{"lit":"zone_sign"},"var":"d"}]},"exists_region":{"lit":"travel_region"},"var":"c"},{"not":{"body":{"and":[{"args":[{"var":"s"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"k"},{"var":"l"}],"atom":"st_entrance_of","params":[]},{"body":{"args":[{"var":"l"},{"var":"l_i"}],"atom":"st_lane_enters","params":[]},"exists_region":{"lit":"travel_region"},"var":"l_i"}]}]},"exists_region":{"lit":"lane"},"var":"l"}}]}]}]},{"not":{"body":{"and":[{"not":{"same":[{"var":"p"},{"var":"s"}]}},{"and":[{"not":{"args":[{"var":"p"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]}},{"and":[{"args":[{"var":"p"},{"var":"k"}],"atom":"rel_occupies","params":[]},{"body":{"and":[{"args":[{"var":"p"},{"var":"c2"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"k"},{"var":"c2"}],"atom":"st_entrance_of","params":[]},{"not":{"args":[{"var":"p"},{"var":"c2"}],"derived":"drv_motion_moves_along_carrier","params":[{"param":"p.halt_speed_tolerance"},{"param":"p.pedestrian_along_way_tolerance"}]}}]}]},"exists_region":{"lit":"travel_region"},"var":"c2"}]}]}]},"exists_user":"p"}}]},"forall_region":{"lit":"crosswalk"},"var":"k"},"permission":false,"purposes":[],"residues":["The City Traffic Engineer's power to mark school crosswalks: the prohibition reads any crosswalk at which a School-Xing sign is displayed, whatever its paint, width or the engineer's opinion; the duty is the same whether or not the crosswalk was marked so, and the sign's presence evidences its status.","The engineer's power to display the words in advance of a crosswalk: the prohibition reads the displayed sign (u6) whatever its distance from the crosswalk or the manner of erecting it; the duty is the same whether or not these words hold."],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"and":[{"asm":"asm.within_city_limits"},{"body":{"or":[{"body":{"and":[{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"k"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"body":{"args":[{"var":"c"},{"var":"c_i"}],"atom":"st_lane_enters","params":[]},"exists_region":{"lit":"travel_region"},"var":"c_i"}]}]},{"body":{"and":[{"args":[{"var":"d"},{"lit":"school_crossing"}],"atom":"dev_zone_sign_kind","params":[]},{"args":[{"var":"d"},{"var":"c"}],"atom":"dev_governs","params":[]}]},"exists_device":{"lit":"zone_sign"},"var":"d"}]},"exists_region":{"lit":"lane"},"var":"c"},{"and":[{"body":{"and":[{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"k"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"body":{"args":[{"var":"c"},{"var":"c_i"}],"atom":"st_lane_enters","params":[]},"exists_region":{"lit":"travel_region"},"var":"c_i"}]}]},{"body":{"and":[{"args":[{"var":"d"},{"lit":"school_crossing"}],"atom":"dev_zone_sign_kind","params":[]},{"args":[{"var":"d"},{"var":"c"}],"atom":"dev_governs","params":[]}]},"exists_device":{"lit":"zone_sign"},"var":"d"}]},"exists_region":{"lit":"travel_region"},"var":"c"},{"not":{"body":{"and":[{"args":[{"var":"s"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"k"},{"var":"l"}],"atom":"st_entrance_of","params":[]},{"body":{"args":[{"var":"l"},{"var":"l_i"}],"atom":"st_lane_enters","params":[]},"exists_region":{"lit":"travel_region"},"var":"l_i"}]}]},"exists_region":{"lit":"lane"},"var":"l"}}]}]},"exists_region":{"lit":"crosswalk"},"var":"k"}]},"assumptions":["asm.within_city_limits"],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_18_020","intentions":[],"laws":["LVMC-11-18-020"],"narrowings":[],"obligation":{"body":{"implies":[{"and":[{"rises":{"args":[{"var":"s"},{"var":"k"}],"atom":"rel_occupies","params":[]}},{"or":[{"body":{"and":[{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"k"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"body":{"args":[{"var":"c"},{"var":"c_i"}],"atom":"st_lane_enters","params":[]},"exists_region":{"lit":"travel_region"},"var":"c_i"}]}]},{"body":{"and":[{"args":[{"var":"d"},{"lit":"school_crossing"}],"atom":"dev_zone_sign_kind","params":[]},{"args":[{"var":"d"},{"var":"c"}],"atom":"dev_governs","params":[]}]},"exists_device":{"lit":"zone_sign"},"var":"d"}]},"exists_region":{"lit":"lane"},"var":"c"},{"and":[{"body":{"and":[{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"k"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"body":{"args":[{"var":"c"},{"var":"c_i"}],"atom":"st_lane_enters","params":[]},"exists_region":{"lit":"travel_region"},"var":"c_i"}]}]},{"body":{"and":[{"args":[{"var":"d"},{"lit":"school_crossing"}],"atom":"dev_zone_sign_kind","params":[]},{"args":[{"var":"d"},{"var":"c"}],"atom":"dev_governs","params":[]}]},"exists_device":{"lit":"zone_sign"},"var":"d"}]},"exists_region":{"lit":"travel_region"},"var":"c"},{"not":{"body":{"and":[{"args":[{"var":"s"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"k"},{"var":"l"}],"atom":"st_entrance_of","params":[]},{"body":{"args":[{"var":"l"},{"var":"l_i"}],"atom":"st_lane_enters","params":[]},"exists_region":{"lit":"travel_region"},"var":"l_i"}]}]},"exists_region":{"lit":"lane"},"var":"l"}}]}]}]},{"not":{"body":{"and":[{"not":{"same":[{"var":"p"},{"var":"s"}]}},{"and":[{"not":{"args":[{"var":"p"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]}},{"and":[{"args":[{"var":"p"},{"var":"k"}],"atom":"rel_occupies","params":[]},{"body":{"and":[{"args":[{"var":"p"},{"var":"c2"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"k"},{"var":"c2"}],"atom":"st_entrance_of","params":[]},{"not":{"and":[{"cmp":"gt","lhs":{"args":[{"var":"p"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"cmp":"ge","lhs":{"abs":{"add":[{"mul":[{"args":[{"var":"p"},{"lit":"x"}],"measure":"kin_velocity"},{"args":[{"var":"c2"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"p"},{"lit":"y"}],"measure":"kin_velocity"},{"args":[{"var":"c2"},{"lit":"y"}],"measure":"st_lane_direction"}]}]}},"rhs":{"mul":[{"param":"p.pedestrian_along_way_tolerance"},{"args":[{"var":"p"}],"measure":"kin_speed"}]}}]}}]}]},"exists_region":{"lit":"travel_region"},"var":"c2"}]}]}]},"exists_user":"p"}}]},"forall_region":{"lit":"crosswalk"},"var":"k"},"permission":false,"purposes":[],"residues":["The City Traffic Engineer's power to mark school crosswalks: the prohibition reads any crosswalk at which a School-Xing sign is displayed, whatever its paint, width or the engineer's opinion; the duty is the same whether or not the crosswalk was marked so, and the sign's presence evidences its status.","The engineer's power to display the words in advance of a crosswalk: the prohibition reads the displayed sign (u6) whatever its distance from the crosswalk or the manner of erecting it; the duty is the same whether or not these words hold."],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,st_crosswalk,st_lane,rel_occupies,st_entrance_of,st_travel_region,st_lane_enters,dev_zone_sign,dev_zone_sign_kind,dev_governs,drv_position_enters_region,drv_motion_moves_along_carrier
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-320::vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	dev.governs
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+MANIFEST	branch_4	
+MANIFEST	branch_5	
+MANIFEST	branch_6	
+MANIFEST	branch_7	
+OCC	s	class s
+OCC	?k	applicability
+OCC	?c	applicability
+OCC	s,c	applicability
+OCC	k,c	applicability
+OCC	?c_i	applicability
+OCC	c,c_i	applicability
+OCC	?d	applicability
+OCC	d	applicability
+OCC	d,c	applicability
+OCC	?c	applicability
+OCC	s,c	applicability
+OCC	k,c	applicability
+OCC	?c_i	applicability
+OCC	c,c_i	applicability
+OCC	?d	applicability
+OCC	d	applicability
+OCC	d,c	applicability
+OCC	?l	applicability
+OCC	s,l	applicability
+OCC	k,l	applicability
+OCC	?l_i	applicability
+OCC	l,l_i	applicability
+OCC	?k	obligation
+OCC	s,k	obligation
+OCC	?c	obligation
+OCC	s,c	obligation
+OCC	k,c	obligation
+OCC	?c_i	obligation
+OCC	c,c_i	obligation
+OCC	?d	obligation
+OCC	d	obligation
+OCC	d,c	obligation
+OCC	?c	obligation
+OCC	s,c	obligation
+OCC	k,c	obligation
+OCC	?c_i	obligation
+OCC	c,c_i	obligation
+OCC	?d	obligation
+OCC	d	obligation
+OCC	d,c	obligation
+OCC	?l	obligation
+OCC	s,l	obligation
+OCC	k,l	obligation
+OCC	?l_i	obligation
+OCC	l,l_i	obligation
+OCC	?p	obligation
+OCC	p	obligation
+OCC	p,k	obligation
+OCC	?c2	obligation
+OCC	p,c2	obligation
+OCC	k,c2	obligation
+OCC	p,c2	obligation
+TIME	occurrences	1
+TIME	checks	89
+TIME	lint	165
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	106
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	110
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	100
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	110
+SCEN	branch_1	compliant	compliant	ok
+TIME	scenario:branch_1	104
+SCEN	branch_2	compliant	compliant	ok
+TIME	scenario:branch_2	101
+SCEN	branch_3	violated	violated	ok
+TIME	scenario:branch_3	105
+SCEN	branch_4	compliant	compliant	ok
+TIME	scenario:branch_4	104
+SCEN	branch_5	compliant	compliant	ok
+TIME	scenario:branch_5	102
+SCEN	branch_6	not_applicable	not_applicable	ok
+TIME	scenario:branch_6	104
+SCEN	branch_7	compliant	compliant	ok
+TIME	scenario:branch_7	109
+TIME	witnesses	1155
+DONE_WITNESSES
+'TrafficSpec.Rules.LVMC_11_18_020.rule' depends on axioms: [propext]
+'TrafficSpecWitness.LVMC_11_18_020.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	LVMC_11_18_020	33	10
+TIME	adequacy_start	178
+TIME	adequacy	27649
+DONE

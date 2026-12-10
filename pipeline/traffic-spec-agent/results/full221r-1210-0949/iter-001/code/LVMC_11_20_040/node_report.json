@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "w6",
+   "why": "The record's history bound defines the approach start as s on c 'outside the governing mark's stopping zone upstream (off the mark, short of it along c's direction, and farther from it than p.stop_point_tolerance)'. The rule writes it as offset along c > 0 and st_region_geometry_distance > p.stop_point_tolerance, with no separate ¬rel_occupies leaf. A body that overlaps the mark has distance zero, so 'farther than the tolerance' already implies 'off the mark'.",
+   "check": "Confirm that dropping the redundant 'off the mark' occupancy test from the approach start keeps the record's bound."},
+  {"span": "w5",
+   "why": "The record says the act is 'due at a place before the entry' and the search 'runs back from the entry'. The rule counts a halt only at an observation where s does not enter x (halted ∧ ¬enters x), and reads the search result at the observation before the entry (rises (¬ haltFound), with the entry itself ending the search). A halt recorded at the very observation of entry, for example with s's front already in x and its reference point still behind a stop line, is not counted.",
+   "check": "Confirm that a halt at the observation of entry is rightly not a halt 'before entering'."}
+]}

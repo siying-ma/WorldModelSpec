@@ -1,0 +1,616 @@
+{
+ "verdict": "OK",
+ "details": [
+  "18 witnesses, 26 names, composes NRS_484B_600_1a"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "or": [
+     {
+      "body": {
+       "or": [
+        {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "i"
+          }
+         ],
+         "atom": "rel_occupies",
+         "params": []
+        },
+        {
+         "body": {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "c"
+             }
+            ],
+            "atom": "rel_occupies",
+            "params": []
+           },
+           {
+            "args": [
+             {
+              "var": "c"
+             },
+             {
+              "var": "i"
+             }
+            ],
+            "atom": "st_lane_enters",
+            "params": []
+           }
+          ]
+         },
+         "exists_region": {
+          "lit": "travel_region"
+         },
+         "var": "c"
+        }
+       ]
+      },
+      "exists_region": {
+       "lit": "intersection"
+      },
+      "var": "i"
+     },
+     {
+      "or": [
+       {
+        "body": {
+         "cmp": "gt",
+         "lhs": {
+          "args": [
+           {
+            "var": "s"
+           }
+          ],
+          "measure": "st_curvature"
+         },
+         "rhs": {
+          "param": "p.curvature_resolution"
+         }
+        },
+        "length": {
+         "param": "p.curve_approach_reach"
+        },
+        "subject": "s",
+        "within": "path"
+       },
+       {
+        "or": [
+         {
+          "body": {
+           "and": [
+            {
+             "cmp": "le",
+             "lhs": {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "k"
+               }
+              ],
+              "measure": "st_region_geometry_distance"
+             },
+             "rhs": {
+              "param": "p.crest_vicinity_reach"
+             }
+            },
+            {
+             "cmp": "gt",
+             "lhs": {
+              "add": [
+               {
+                "mul": [
+                 {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "lit": "x"
+                   }
+                  ],
+                  "measure": "kin_velocity"
+                 },
+                 {
+                  "args": [
+                   {
+                    "var": "k"
+                   },
+                   {
+                    "lit": "x"
+                   }
+                  ],
+                  "measure": "st_region_geometry"
+                 }
+                ]
+               },
+               {
+                "mul": [
+                 {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "lit": "y"
+                   }
+                  ],
+                  "measure": "kin_velocity"
+                 },
+                 {
+                  "args": [
+                   {
+                    "var": "k"
+                   },
+                   {
+                    "lit": "y"
+                   }
+                  ],
+                  "measure": "st_region_geometry"
+                 }
+                ]
+               }
+              ]
+             },
+             "rhs": {
+              "add": [
+               {
+                "mul": [
+                 {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "lit": "x"
+                   }
+                  ],
+                  "measure": "kin_velocity"
+                 },
+                 {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "lit": "x"
+                   }
+                  ],
+                  "measure": "kin_position"
+                 }
+                ]
+               },
+               {
+                "mul": [
+                 {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "lit": "y"
+                   }
+                  ],
+                  "measure": "kin_velocity"
+                 },
+                 {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "lit": "y"
+                   }
+                  ],
+                  "measure": "kin_position"
+                 }
+                ]
+               }
+              ]
+             }
+            }
+           ]
+          },
+          "exists_region": {
+           "lit": "crest"
+          },
+          "var": "k"
+         },
+         {
+          "or": [
+           {
+            "or": [
+             {
+              "body": {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "var": "l"
+                  }
+                 ],
+                 "atom": "rel_occupies",
+                 "params": []
+                },
+                {
+                 "cmp": "le",
+                 "lhs": {
+                  "args": [
+                   {
+                    "var": "l"
+                   }
+                  ],
+                  "measure": "st_lane_width"
+                 },
+                 "rhs": {
+                  "param": "p.narrow_lane_width"
+                 }
+                }
+               ]
+              },
+              "exists_region": {
+               "lit": "lane"
+              },
+              "var": "l"
+             },
+             {
+              "body": {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "d"
+                  },
+                  {
+                   "lit": "narrow_highway"
+                  }
+                 ],
+                 "atom": "dev_zone_sign_kind",
+                 "params": []
+                },
+                {
+                 "body": {
+                  "and": [
+                   {
+                    "args": [
+                     {
+                      "var": "d"
+                     },
+                     {
+                      "var": "r"
+                     }
+                    ],
+                    "atom": "dev_governs",
+                    "params": []
+                   },
+                   {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "r"
+                     }
+                    ],
+                    "atom": "rel_occupies",
+                    "params": []
+                   }
+                  ]
+                 },
+                 "exists_region": {
+                  "lit": "travel_region"
+                 },
+                 "var": "r"
+                }
+               ]
+              },
+              "exists_device": {
+               "lit": "zone_sign"
+              },
+              "var": "d"
+             }
+            ]
+           },
+           {
+            "or": [
+             {
+              "body": {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "p"
+                  },
+                  {
+                   "lit": "DEF-NRS-484A-165::pedestrian"
+                  }
+                 ],
+                 "atom": "ru_aggregate",
+                 "params": []
+                },
+                {
+                 "or": [
+                  {
+                   "cmp": "le",
+                   "lhs": {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "p"
+                     }
+                    ],
+                    "measure": "rel_surface_gap"
+                   },
+                   "rhs": {
+                    "param": "p.pedestrian_vicinity_reach"
+                   }
+                  },
+                  {
+                   "and": [
+                    {
+                     "args": [
+                      {
+                       "var": "s"
+                      },
+                      {
+                       "var": "p"
+                      }
+                     ],
+                     "derived": "prim_closest_approach_within",
+                     "params": [
+                      {
+                       "param": "p.pedestrian_crossing_conflict_horizon"
+                      }
+                     ]
+                    },
+                    {
+                     "cmp": "lt",
+                     "lhs": {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "var": "p"
+                       }
+                      ],
+                      "params": [
+                       {
+                        "param": "p.pedestrian_crossing_conflict_horizon"
+                       }
+                      ],
+                      "quantity": "prim_closest_approach_distance"
+                     },
+                     "rhs": {
+                      "param": "p.pedestrian_crossing_conflict_clearance"
+                     }
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              "exists_user": "p"
+             },
+             {
+              "or": [
+               {
+                "body": {
+                 "and": [
+                  {
+                   "args": [
+                    {
+                     "var": "o"
+                    },
+                    {
+                     "lit": "DEF-NRS-484A-285::traffic"
+                    }
+                   ],
+                   "atom": "ru_aggregate",
+                   "params": []
+                  },
+                  {
+                   "and": [
+                    {
+                     "not": {
+                      "same": [
+                       {
+                        "var": "o"
+                       },
+                       {
+                        "var": "s"
+                       }
+                      ]
+                     }
+                    },
+                    {
+                     "and": [
+                      {
+                       "args": [
+                        {
+                         "var": "s"
+                        },
+                        {
+                         "var": "o"
+                        }
+                       ],
+                       "derived": "prim_closest_approach_within",
+                       "params": [
+                        {
+                         "param": "p.conflict_horizon"
+                        }
+                       ]
+                      },
+                      {
+                       "cmp": "lt",
+                       "lhs": {
+                        "args": [
+                         {
+                          "var": "s"
+                         },
+                         {
+                          "var": "o"
+                         }
+                        ],
+                        "params": [
+                         {
+                          "param": "p.conflict_horizon"
+                         }
+                        ],
+                        "quantity": "prim_closest_approach_distance"
+                       },
+                       "rhs": {
+                        "param": "p.conflict_clearance"
+                       }
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                "exists_user": "o"
+               },
+               {
+                "or": [
+                 {
+                  "args": [],
+                  "atom": "env_precipitation",
+                  "params": []
+                 },
+                 {
+                  "or": [
+                   {
+                    "args": [],
+                    "atom": "env_wet_road",
+                    "params": []
+                   },
+                   {
+                    "or": [
+                     {
+                      "args": [],
+                      "atom": "env_ice_or_snow",
+                      "params": []
+                     },
+                     {
+                      "or": [
+                       {
+                        "args": [],
+                        "atom": "env_darkness",
+                        "params": []
+                       },
+                       {
+                        "cmp": "lt",
+                        "lhs": {
+                         "args": [],
+                         "measure": "env_visibility"
+                        },
+                        "rhs": {
+                         "param": "p.headlamp_sight_distance"
+                        }
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_603_1",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-603-1"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "or": [
+     {
+      "map": {
+       "s": "s"
+      },
+      "rule": "NRS_484B_600_1a"
+     },
+     {
+      "cmp": "lt",
+      "lhs": {
+       "args": [
+        {
+         "var": "s"
+        }
+       ],
+       "measure": "kin_accel_longitudinal"
+      },
+      "rhs": {
+       "neg": {
+        "param": "p.deceleration_resolution"
+       }
+      }
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [
+    "the duty applies whatever s's speed relative to the limits; the words remove a defence and add no condition, so the duty is the same with or without them"
+   ],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "c27a35b09abdee96f3b53689",
+  "candidate_digest": "57a49057345b6b1eac7704822606ef8233390371355131cc3ca62de78fcdaf20"
+ }
+}

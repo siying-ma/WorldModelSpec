@@ -1,0 +1,296 @@
+{
+ "node_id": "LVMC_11_40_080",
+ "law_refs": [
+  "LVMC-11-40-080"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+   "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "q1",
+   "text": "Whenever authorized signs are erected",
+   "role": "trigger"
+  },
+  {
+   "id": "q2",
+   "text": "indicating that no right turn, left turn or U-turn is permitted",
+   "role": "trigger"
+  },
+  {
+   "id": "q3",
+   "text": "it shall be unlawful for any person operating a bicycle, electric bicycle, or electric scooter",
+   "role": "subject"
+  },
+  {
+   "id": "q4",
+   "text": "to disobey the direction of any such sign",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "q1",
+   "atoms": [
+    "dev.governs",
+    "prim.conditions_hold",
+    "rel.occupies",
+    "st.intersection",
+    "st.lane_enters",
+    "st.travel_region",
+    "st.lane"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'signs are erected': a sign present on the road (its presence evidences its authorization) governing (dev.governs 'the travel regions whose traffic the device controls') the carrier c (st.travel_region; lanes first, st.lane) through which s entered intersection x (st.lane_enters 'the intersection region a directed approach carrier runs into at its entrance end'; drv.position.enters_region s x at an observation at which s's footprint overlapped c, rel.occupies), or governing x itself, or, for a U-turn, governing a travel region s overlaps; the sign is in effect for s where its posted conditions hold (prim.conditions_hold 'the structured conditions of a device ... hold at the observation for a road user')."
+  },
+  {
+   "span": "q2",
+   "atoms": [
+    "dev.regulatory_sign"
+   ],
+   "derived": [],
+   "justification": "dev.regulatory_sign 'a point regulation by catalogue code ... no_left_turn, no_right_turn, no_u_turn': the sign's code is no_right_turn, no_left_turn or no_u_turn. Not a stand-in for a manoeuvre: the sign is the condition, the turn is read in q4."
+  },
+  {
+   "span": "q3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+   ],
+   "derived": [],
+   "justification": "The admitted aggregates of the three words: DEF-NRS-484A-025::bicycle ('a device propelled by human power upon which a person may ride'), DEF-LVMC-11-02-082::electric_bicycle ('a device upon which a person may ride, having two or three wheels ... an electric motor'), DEF-LVMC-11-02-083::electric_scooter ('a device with handlebars and an electric motor'); s is of one of them. 'any person operating' is read through the device's controlled motion."
+  },
+  {
+   "span": "q4",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection",
+    "kin.yaw_rate"
+   ],
+   "derived": [
+    "drv.motion.heading_change_since_entry",
+    "drv.motion.turns_to_opposite_direction"
+   ],
+   "justification": "Disobeying is making the turn the sign forbids. A right or left turn through x: the signed heading change of s since its entry into x (drv.motion.heading_change_since_entry s x, 'The signed heading change (deg, left positive) of road user u since its footprint last entered region r') reaches minus p.turn_heading_min (right) or p.turn_heading_min (left) while s's footprint overlaps x (rel.occupies, st.intersection). A U-turn (DEF-NRS-484B-077 '“U-turn” means the turning of a vehicle upon a highway so as to proceed in the opposite direction, whether accomplished by one continuous movement or not') is drv.motion.turns_to_opposite_direction ('\"the turning of a vehicle upon a highway so as to proceed in the opposite direction, whether accomplished by one continuous movement or not\", observed on its heading'), read of the riding device though DEF-NRS-484A-320 leaves bicycles out of 'vehicle', the sign's direction binding the rider."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "q1",
+   "why": "The rule states the instruction a no-turn sign governing the rider's approach gives it."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+   ]
+  }
+ ],
+ "applicability": "s is of one of the aggregates bicycle (DEF-NRS-484A-025), electric bicycle (DEF-LVMC-11-02-082) or electric scooter (DEF-LVMC-11-02-083), and either (i) s's footprint overlaps an intersection x and has at every observation since an observation j at which s entered x (drv.position.enters_region s x; Formula.since) while overlapping a carrier c that enters x (lanes first), where at j a regulatory sign d of code no_right_turn, no_left_turn or no_u_turn governs c or governs x and d's conditions hold for s (prim.conditions_hold); or (ii) at some observation while a U-turn of s is under way (from the observation within the window p.u_turn_window behind the judged observation at which s's heading began to change, its yaw rate magnitude above p.yaw_rate_resolution, up to the judged observation), s's footprint overlapped a travel region governed by a regulatory sign of code no_u_turn whose conditions held for s (Formula.onceWithin over that window, anchored at the turn's onset).",
+ "obligation": "In case (i) with d of code no_right_turn, the heading change of s since its entry into x (drv.motion.heading_change_since_entry s x, step p.heading_since_step_carla_scene_graph) is above minus p.turn_heading_min; with code no_left_turn, it is below p.turn_heading_min; with code no_u_turn, and in case (ii), s has not turned to the opposite direction (drv.motion.turns_to_opposite_direction s, window p.u_turn_window, reversal p.u_turn_heading_min false), judged at the observation at which the turn is recognized (the concept's rise) and the later observations while it holds. Each sign present binds s.",
+ "params": [
+  "p.heading_since_step_carla_scene_graph",
+  "p.turn_heading_min",
+  "p.u_turn_window",
+  "p.u_turn_heading_min",
+  "p.yaw_rate_resolution"
+ ],
+ "occasion": {
+  "act": "drv.motion.turns_to_opposite_direction",
+  "boundary": "window",
+  "window": "p.u_turn_window",
+  "under_way": {
+   "words": "to disobey the direction of any such sign",
+   "atoms": [
+    "kin.yaw_rate"
+   ],
+   "derived": [],
+   "justification": "An observation lies inside the U-turn where it is at or after the observation, within the window p.u_turn_window behind the recognition, at which s's heading began to change: its yaw rate (kin.yaw_rate 'rate of change of heading, positive when the heading turns to the left') of magnitude above p.yaw_rate_resolution, from which the heading change the concept integrates accumulates. It reads s's motion, not a region, so an observation at which s merely occupied the governed region before turning is outside the act."
+  },
+  "spans": {
+   "q1": "some_moment",
+   "q2": "some_moment"
+  }
+ },
+ "narrowings": [
+  {
+   "span": "q1",
+   "why": "The sign's presence on the road is read as its authorization.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "q3",
+   "why": "'any person operating' is read through the device's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "q4",
+   "why": "A forbidden right or left turn is read at an intersection entered through a carrier the sign governs (or which the sign governs itself); a right or left turn into a driveway or other entrance between intersections is not read.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A no_right_turn sign with no conditions governs lane c entering x; bicycle s enters x from c and turns right through more than half a right angle."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same sign; s rides straight through x."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "No no-turn sign governs c or x; s turns right through x."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the yaw rate of s is not recorded since its entry, so its heading change is unknown.",
+   "masked": [
+    "kin.yaw_rate"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "A motor vehicle, of none of the three aggregates, turns right from c under the no_right_turn sign."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "A no_u_turn sign governs the lane an electric scooter s rides on; s turns to the opposite direction there."
+  },
+  {
+   "name": "occasion_q1",
+   "expected": "violated",
+   "narrative": "A no_u_turn sign whose conditions hold governs lane l; bicycle s begins a U-turn on l and completes it on an adjoining ungoverned region (no intersection): the governed region is occupied for part of the turn only."
+  },
+  {
+   "name": "occasion_q1_outside",
+   "expected": "not_applicable",
+   "narrative": "A no_u_turn sign governs lane l; bicycle s rides along l, leaves it onto an ungoverned region (no intersection) riding straight, and only then makes a U-turn there."
+  },
+  {
+   "name": "occasion_q2",
+   "expected": "violated",
+   "narrative": "Lane l is governed by a sign of code no_u_turn and the adjoining lane by none; electric bicycle s turns to the opposite direction starting on l and ending on the adjoining lane."
+  },
+  {
+   "name": "occasion_q2_outside",
+   "expected": "not_applicable",
+   "narrative": "Electric bicycle s rides along lane l governed by a no_u_turn sign, then onto an adjoining lane governed by no no-turn sign (no intersection), and only there turns to the opposite direction."
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "A no_left_turn sign with no conditions governs lane c entering x; bicycle s enters x from c and turns left through more than half a right angle."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "The same scene and the same left turn of s, with no no-turn sign in the scene."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.heading_change_since_entry": {
+   "kind": "quantity",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "step",
+     "ms"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.turns_to_opposite_direction": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "window",
+     "s"
+    ],
+    [
+     "reversal_heading_min",
+     "deg"
+    ]
+   ],
+   "act": {
+    "boundary": "window",
+    "onset": "it began within the window behind that observation, at the observation from which the heading change accumulates",
+    "recognition": "The turn is recognized at the observation at which the heading change over the window first enters the band",
+    "extent": "it holds at the later observations while the change over the window stays in the band, and ends when the window no longer holds the turn",
+    "history": "conduct before the window is not read",
+    "window": "window"
+   }
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

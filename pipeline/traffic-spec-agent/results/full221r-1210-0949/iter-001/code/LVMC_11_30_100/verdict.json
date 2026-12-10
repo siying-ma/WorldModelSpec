@@ -1,0 +1,486 @@
+{
+ "verdict": "OK",
+ "details": [
+  "13 witnesses, 14 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "asm": "asm.within_city_limits"
+     },
+     {
+      "body": {
+       "and": [
+        {
+         "body": {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "c"
+             }
+            ],
+            "atom": "rel_occupies",
+            "params": []
+           },
+           {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "c"
+               },
+               {
+                "var": "h"
+               }
+              ],
+              "atom": "st_on_way",
+              "params": []
+             },
+             {
+              "and": [
+               {
+                "or": [
+                 {
+                  "body": {
+                   "same": [
+                    {
+                     "var": "cl"
+                    },
+                    {
+                     "var": "c"
+                    }
+                   ]
+                  },
+                  "exists_region": {
+                   "lit": "lane"
+                  },
+                  "var": "cl"
+                 },
+                 {
+                  "and": [
+                   {
+                    "not": {
+                     "body": {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "var": "ol"
+                       }
+                      ],
+                      "atom": "rel_occupies",
+                      "params": []
+                     },
+                     "exists_region": {
+                      "lit": "lane"
+                     },
+                     "var": "ol"
+                    }
+                   },
+                   {
+                    "or": [
+                     {
+                      "body": {
+                       "same": [
+                        {
+                         "var": "cr"
+                        },
+                        {
+                         "var": "c"
+                        }
+                       ]
+                      },
+                      "exists_region": {
+                       "lit": "roadway"
+                      },
+                      "var": "cr"
+                     },
+                     {
+                      "body": {
+                       "same": [
+                        {
+                         "var": "cs"
+                        },
+                        {
+                         "var": "c"
+                        }
+                       ]
+                      },
+                      "exists_region": {
+                       "lit": "shoulder"
+                      },
+                      "var": "cs"
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               },
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "c"
+                 }
+                ],
+                "derived": "drv_motion_moves_along_carrier",
+                "params": [
+                 {
+                  "param": "p.halt_speed_tolerance"
+                 },
+                 {
+                  "param": "p.pedestrian_along_way_tolerance"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         "exists_region": {
+          "lit": "travel_region"
+         },
+         "var": "c"
+        },
+        {
+         "and": [
+          {
+           "not": {
+            "body": {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "w"
+                },
+                {
+                 "var": "h"
+                }
+               ],
+               "atom": "st_on_way",
+               "params": []
+              },
+              {
+               "cmp": "le",
+               "lhs": {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "w"
+                 }
+                ],
+                "measure": "st_region_geometry_distance"
+               },
+               "rhs": {
+                "param": "p.sidewalk_reach"
+               }
+              }
+             ]
+            },
+            "exists_region": {
+             "lit": "sidewalk"
+            },
+            "var": "w"
+           }
+          },
+          {
+           "not": {
+            "body": {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "i"
+                },
+                {
+                 "var": "h"
+                }
+               ],
+               "atom": "st_on_way",
+               "params": []
+              },
+              {
+               "and": [
+                {
+                 "cmp": "gt",
+                 "lhs": {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "var": "i"
+                   }
+                  ],
+                  "params": [],
+                  "quantity": "prim_region_lateral_offset"
+                 },
+                 "rhs": {
+                  "lit": {
+                   "den": 1,
+                   "num": 0
+                  },
+                  "unit": "metre"
+                 }
+                },
+                {
+                 "cmp": "le",
+                 "lhs": {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "var": "i"
+                   }
+                  ],
+                  "measure": "st_region_geometry_distance"
+                 },
+                 "rhs": {
+                  "param": "p.obstruction_reach"
+                 }
+                }
+               ]
+              }
+             ]
+            },
+            "exists_region": {
+             "lit": "impassable_section"
+            },
+            "var": "i"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      "exists_region": {
+       "lit": "highway"
+      },
+      "var": "h"
+     }
+    ]
+   },
+   "assumptions": [
+    "asm.within_city_limits"
+   ],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-165::pedestrian"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_30_100",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-30-100"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "body": {
+      "implies": [
+       {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "c"
+           }
+          ],
+          "atom": "rel_occupies",
+          "params": []
+         },
+         {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "c"
+             },
+             {
+              "var": "h"
+             }
+            ],
+            "atom": "st_on_way",
+            "params": []
+           },
+           {
+            "and": [
+             {
+              "or": [
+               {
+                "body": {
+                 "same": [
+                  {
+                   "var": "cl"
+                  },
+                  {
+                   "var": "c"
+                  }
+                 ]
+                },
+                "exists_region": {
+                 "lit": "lane"
+                },
+                "var": "cl"
+               },
+               {
+                "and": [
+                 {
+                  "not": {
+                   "body": {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "ol"
+                     }
+                    ],
+                    "atom": "rel_occupies",
+                    "params": []
+                   },
+                   "exists_region": {
+                    "lit": "lane"
+                   },
+                   "var": "ol"
+                  }
+                 },
+                 {
+                  "or": [
+                   {
+                    "body": {
+                     "same": [
+                      {
+                       "var": "cr"
+                      },
+                      {
+                       "var": "c"
+                      }
+                     ]
+                    },
+                    "exists_region": {
+                     "lit": "roadway"
+                    },
+                    "var": "cr"
+                   },
+                   {
+                    "body": {
+                     "same": [
+                      {
+                       "var": "cs"
+                      },
+                      {
+                       "var": "c"
+                      }
+                     ]
+                    },
+                    "exists_region": {
+                     "lit": "shoulder"
+                    },
+                    "var": "cs"
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "c"
+               }
+              ],
+              "derived": "drv_motion_moves_along_carrier",
+              "params": [
+               {
+                "param": "p.halt_speed_tolerance"
+               },
+               {
+                "param": "p.pedestrian_along_way_tolerance"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "var": "c"
+         }
+        ],
+        "derived": "drv_motion_moves_against_carrier",
+        "params": [
+         {
+          "param": "p.halt_speed_tolerance"
+         },
+         {
+          "param": "p.pedestrian_along_way_tolerance"
+         }
+        ]
+       }
+      ]
+     },
+     "forall_region": {
+      "lit": "travel_region"
+     },
+     "var": "c"
+    },
+    "forall_region": {
+     "lit": "highway"
+    },
+    "var": "h"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "9d88790ea616b646458e65e8",
+  "candidate_digest": "70b3410be2b57a6089e5657a3522473f65c9b3771ddc57252972788048dbb67e"
+ }
+}

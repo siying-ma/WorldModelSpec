@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 418690,
+  "stop_reason": "end_turn",
+  "session_id": "216fd9ea-924f-4f34-8433-539628f4560a",
+  "total_cost_usd": 2.77643058,
+  "usage": {
+   "input_tokens": 28,
+   "cache_creation_input_tokens": 152798,
+   "cache_read_input_tokens": 1649059,
+   "output_tokens": 48586,
+   "output_tokens_details": {
+    "thinking_tokens": 31778
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 152798,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1015,
+     "cache_read_input_tokens": 154565,
+     "cache_creation_input_tokens": 2987,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2987
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 48586,
+    "cacheReadInputTokens": 1649059,
+    "cacheCreationInputTokens": 152798,
+    "webSearchRequests": 0,
+    "costUSD": 2.77643058,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 31778,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 152798,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01EroydoRUMc88yfiUQtmF7y",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221r-1210-0949 --node_id NRS_484B_310_1 --help 2>/dev/null | head -0; true",
+     "description": "(skip)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 22,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate passes NRS_484B_310_1 with **OK** (17 witnesses, no compositions), using 3 of the 6 runs.\n\n**What the rule says:**\n- **Who and when:** a member of both the traffic and vehicle aggregates enters an intersection x. At the observation just before, it was on a carrier c that enters x, and a signal head governing c showed flashing red. c is a lane the vehicle occupies; another kind of carrier counts only when no lane it occupies enters x.\n- **The duty:** for every carrier taken that way, the rule searches back from the observation before the entry for a halt at the right place:\n  - **With a mark:** the vehicle is at rest on c, not in x, on no crosswalk marking c, and short of and within the stop-point tolerance of a crosswalk or pavement stop line marking c.\n  - **With no mark:** the same, measured against the edge of x.\n- **Where the search ends:** at the approach start (the vehicle outside the stopping zone, upstream of every mark) or at a previous entry into x.\n- **Verdict:** a halt found first is compliant; an end reached first is violated; reaching neither is unknown. The start of the recording does not end the search.\n- **\"The observation before\":** the language has no operator for it. I built it from `since` over the entry event, which reads exactly the previous observation when evaluated at the entry.\n\n**Gate runs:**\n1. **WITNESS_FAIL:** the purpose check requires `purpose_device_instruction_off` to have no device at all, but the plan describes a circular-green head. I removed the head from that witness; the green head is still tested by `idle`.\n2. **VACUOUS:** no witness exercised the \"lane first\" guard. I added `branch_9` and `branch_10`, which put a lane over a roadway recorded as an approach.\n3. **OK.**\n\nBeyond the planned scenarios I added `branch_4` to `branch_10`, covering:\n- a halt just past the stop line;\n- a roadway as the carrier;\n- a search ending at an earlier entry into the intersection;\n- a halt too far upstream;\n- driving through where nothing is marked;\n- the lane-first guard, in both directions.\n\nI added no narrowings. Three doubts are in `node_report.json` for the operator:\n- **`_off` witness:** it is built without a device, unlike the plan's description.\n- **\"Short of the mark\":** I read it as the mark the halt is made at. Under that reading, a halt past a pavement stop line but short of the crosswalk, within tolerance, counts as compliant. A stricter reading would require being short of every mark.\n- **`history_boundary`:** as the plan says, the approach start lies inside the recording. Hard rule 6c describes a boundary witness whose history begins before the recording.\n\nThe rule is in `library/TrafficSpec/Rules/NRS_484B/NRS_484B_310_1.lean` and the witnesses in `library/TrafficSpecWitness/NRS_484B/NRS_484B_310_1.lean`. `task_result.md` and `node_report.json` are in the working directory.",
+  "ttft_ms": 131933,
+  "type": "result",
+  "duration_ms": 763927,
+  "uuid": "47ff3aa5-1352-48be-b4bb-a3c89ebaa1a5",
+  "ttft_stream_ms": 1082,
+  "time_to_request_ms": 326,
+  "first_content_frame_ms": 1082,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 48586,
+    "cacheReadInputTokens": 1649059,
+    "cacheCreationInputTokens": 152798,
+    "webSearchRequests": 0,
+    "costUSD": 2.77643058,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 31778,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 152798,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:35:16.164Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

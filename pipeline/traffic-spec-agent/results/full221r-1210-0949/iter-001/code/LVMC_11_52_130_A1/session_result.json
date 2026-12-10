@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 384608,
+  "stop_reason": "end_turn",
+  "session_id": "7c89fa35-53fa-4727-916f-bd30c4720b4c",
+  "total_cost_usd": 3.142643460000001,
+  "usage": {
+   "input_tokens": 40,
+   "cache_creation_input_tokens": 172427,
+   "cache_read_input_tokens": 2799363,
+   "output_tokens": 45875,
+   "output_tokens_details": {
+    "thinking_tokens": 24436
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 172427,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 731,
+     "cache_read_input_tokens": 174085,
+     "cache_creation_input_tokens": 3096,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3096
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 40,
+    "outputTokens": 45875,
+    "cacheReadInputTokens": 2799363,
+    "cacheCreationInputTokens": 172427,
+    "webSearchRequests": 0,
+    "costUSD": 3.142643460000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 24436,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 172427,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01EdLDHFfh7MYQndp8J7zAfF",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221r-1210-0949 --node_id LVMC_11_52_130_A1 --help 2>/dev/null | head -0; true",
+     "description": "(skipped)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 28,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for LVMC_11_52_130_A1, with 25 witnesses (the 10 planned plus `branch_5`–`branch_19`). It used 3 of the 6 counted runs. Two runs failed to build because I wrote a bare `0` for a speed; a third run on the untouched skeleton was my mistake and wasn't counted.\n\n**One witness differs from the plan.** The planned `permit` scene puts the car under a no-parking sign with no restrictions on its legend, door open for 20 s, and expects compliant. Written as the node maps it, that scene comes out unknown, not compliant. The rule part about stopping longer than a sign allows reads the sign's time limit. Core reports that limit as unknown, not false, when the legend states none, and there is no way to say \"this sign states no limit.\"\n\nSo in my `permit` witness the sign states a two-hour limit. The point of the scene is kept: 20 s with a door open is temporary loading, not parking. This has two effects on real data:\n- Stopped under a no-parking or no-standing sign whose legend states no time limit, in a way the other rule parts allow (e.g. loading with a door open), the verdict is unknown rather than compliant.\n- Where the only posting is a parking-permitted sign with no stated limit, whether the rule applies at all is unknown.\n\nThe gate also noted that one witness was \"reported, not judged\": its verdict isn't decided once the run's own library replaces the witness's members. That is the set of rules that decides whether some other rule requires the car to halt. To make that check decidable in the witnesses, each one includes a small stand-in rule: a flagger's stop direction requires a halt.\n\n**Other choices:**\n- \"The sign states a time limit\" is written as \"its time limit is at least 0 s\".\n- I added `purposes := [.standingOrParking]` from the node, since the skeleton didn't list it.\n- No narrowings were declared.\n\nBoth doubts are in `node_report.json` for the reviewer. To resolve them, either Core needs a way to say \"no time limit stated\", or the plan should restrict the time-limit part to parking-permitted and restricted-parking signs.\n\nFiles are in the working directory:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 59980,
+  "type": "result",
+  "duration_ms": 565786,
+  "uuid": "37acca05-caa2-4b31-89d5-46eac9ba7b31",
+  "ttft_stream_ms": 1306,
+  "time_to_request_ms": 327,
+  "first_content_frame_ms": 1306,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 40,
+    "outputTokens": 45875,
+    "cacheReadInputTokens": 2799363,
+    "cacheCreationInputTokens": 172427,
+    "webSearchRequests": 0,
+    "costUSD": 3.142643460000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 24436,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 172427,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:05:32.355Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

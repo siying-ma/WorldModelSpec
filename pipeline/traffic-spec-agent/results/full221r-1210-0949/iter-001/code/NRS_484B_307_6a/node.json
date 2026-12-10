@@ -1,0 +1,202 @@
+{
+ "node_id": "NRS_484B_307_6a",
+ "law_refs": [
+  "NRS-484B-307-6a"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "S1",
+   "text": "6.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "S2",
+   "text": "Where the signal is a steady yellow signal alone",
+   "role": "condition"
+  },
+  {
+   "id": "S3",
+   "text": "(a)",
+   "role": "boilerplate"
+  },
+  {
+   "id": "S4",
+   "text": "Vehicular traffic",
+   "role": "subject"
+  },
+  {
+   "id": "S5",
+   "text": "facing the signal",
+   "role": "condition"
+  },
+  {
+   "id": "S6",
+   "text": "is thereby warned that the related green movement is being terminated or that a steady red indication will be exhibited immediately thereafter",
+   "role": "definitional"
+  },
+  {
+   "id": "S7",
+   "text": "and such vehicular traffic",
+   "role": "subject"
+  },
+  {
+   "id": "S8",
+   "text": "must not enter the intersection",
+   "role": "obligation"
+  },
+  {
+   "id": "S9",
+   "text": "when the red signal is exhibited",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "S2",
+   "atoms": [
+    "dev.traffic_signal"
+   ],
+   "derived": [],
+   "justification": "dev.traffic_signal: 'state in {circular_green, circular_yellow, circular_red, ..., flashing_yellow, ...}; several states may be displayed at once'; a steady yellow signal alone is a head displaying circular_yellow (steady, not flashing_yellow) and no other state."
+  },
+  {
+   "span": "S4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'traffic' admitted as DEF-NRS-484A-285::traffic ('pedestrians, ridden or herded animals, vehicles and other conveyances ...'); 'vehicular' narrows it to DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported'); membership only."
+  },
+  {
+   "span": "S5",
+   "atoms": [
+    "dev.governs",
+    "st.lane_enters",
+    "rel.occupies",
+    "st.lane",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "The head faces s where it governs (dev.governs 'the travel regions whose traffic the device controls') the carrier s approaches x through (st.lane_enters 'the intersection region a directed approach carrier runs into at its entrance end'; 'which intersection a device controls is read through both'), a carrier s's footprint overlaps (rel.occupies), lanes first; s faced the yellow where it has overlapped that carrier since an observation at which g displayed it. dev.governs 'not a stand-in for a position'."
+  },
+  {
+   "span": "S7",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'such vehicular traffic' refers back to the vehicular traffic facing the yellow: DEF-NRS-484A-285::traffic and DEF-NRS-484A-320::vehicle, membership only."
+  },
+  {
+   "span": "S8",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "Entering the intersection is drv.position.enters_region of s and x: 'its footprint overlaps the region (rel.occupies) here and did not overlap it at the previous observation', x being the intersection (st.intersection 'the region where two roadways meet') the approach carrier enters; the concept is 'not ... crossing a line or a mark', and no stop line is read."
+  },
+  {
+   "span": "S9",
+   "atoms": [
+    "dev.traffic_signal"
+   ],
+   "derived": [],
+   "justification": "The red signal is exhibited at the entry when the same head g displays circular_red (dev.traffic_signal) at the entry observation: the steady red indication the yellow warned of."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "S6",
+   "why": "the warning states what the yellow announces to the driver; it requires, permits or conditions nothing of the subject beyond the entry duty that follows"
+  }
+ ],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is of DEF-NRS-484A-285::traffic and of DEF-NRS-484A-320::vehicle, and for some intersection x, approach carrier c of x (a lane that enters x, or a carrier of another travel-region kind that enters x where s overlaps no lane entering x) and traffic signal head g governing c (dev.governs): s's footprint overlaps c at the observation and has at every observation since an observation at which it overlapped c and g displayed circular_yellow and no other state.",
+ "obligation": "For each x, c and g that satisfy the applicability (bound again with the whole selection; the duty owed through each), it is not the case that s enters x at the observation (drv.position.enters_region of s and x) while g displays circular_red.",
+ "params": [],
+ "narrowings": [],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s travels on lane c entering x; head g governing c shows circular_yellow alone, then circular_red; s's footprint first overlaps x at an observation at which g shows circular_red"
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "as forbid, but s's footprint first overlaps x while g still shows circular_yellow"
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "g governing c shows circular_green throughout while s travels on c and enters x"
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "as forbid, but g's state is not observed at the observation of s's entry into x",
+   "masked": [
+    "dev.traffic_signal"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "g shows circular_yellow alone then circular_red; s halts before x and remains on c"
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

@@ -1,0 +1,434 @@
+{
+ "node_id": "LVMC_11_52_130_A7",
+ "law_refs": [
+  "LVMC-11-52-130-A7"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "(A) No person",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "shall stop, stand or park",
+   "role": "obligation"
+  },
+  {
+   "id": "s3",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s4",
+   "text": "except when necessary to avoid conflict with other traffic",
+   "role": "exception"
+  },
+  {
+   "id": "s5",
+   "text": "in compliance with law",
+   "role": "exception"
+  },
+  {
+   "id": "s6",
+   "text": "or the directions of a police officer",
+   "role": "exception"
+  },
+  {
+   "id": "s7",
+   "text": "or a traffic control device",
+   "role": "exception"
+  },
+  {
+   "id": "s8",
+   "text": "in any of the following places:",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s9",
+   "text": "(7) In front of or within five feet of a public or private driveway",
+   "role": "condition"
+  },
+  {
+   "id": "s10",
+   "text": "provided, however, that this provision does not apply to the parking of a vehicle",
+   "role": "exception"
+  },
+  {
+   "id": "s11",
+   "text": "in or near a private driveway",
+   "role": "exception"
+  },
+  {
+   "id": "s12",
+   "text": "by a person who owns or is in control of that driveway, or who is a family member or invitee of the person so owning or controlling the driveway",
+   "role": "exception"
+  },
+  {
+   "id": "s13",
+   "text": "(B) The provisions of Paragraphs (1) and (7) of Subsection (A) of this Section do not apply to a United States Postal Service vehicle",
+   "role": "exception"
+  },
+  {
+   "id": "s14",
+   "text": "while it is being operated on official business",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: 'the road user whose conduct a rule judges (the ego)'. 'No person' names whoever halts the vehicle; who controls a vehicle is read through its controlled motion, so the road user judged is the vehicle s that halts."
+  },
+  {
+   "span": "s2",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "drv.motion.at_rest: 'The road user is at rest at the observation: \"complete cessation from movement\", observed on the sampled speed.' 'Stop' when prohibited is 'any halting, even momentarily, of a vehicle, whether occupied or not' (DEF-NRS-484A-260); standing is 'the halting of a vehicle' otherwise than for receiving or discharging passengers (DEF-NRS-484A-250) and parking 'the standing of a vehicle' otherwise than temporarily for loading or unloading (DEF-NRS-484A-155): each prohibited act is a halt and the widest, stopping, is any halt, so the duty is that s is not at rest at the place. The contract states 'not how long the road user has been at rest ... not why it halted', which is what the words need. The exceptions DEF-NRS-484A-260 carries with 'stop' are the law's own exception words, carried whole by s4, s6 and s7."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "ru.aggregate: 'membership of a legal aggregate: the atom's literal argument is an aggregate id'; the definitions table admits DEF-NRS-484A-320::vehicle for 'vehicle' ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway'). Not a stand-in for a named class: the word is the defined aggregate, claimed as one atom."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "rel.surface_gap",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "derived": [
+    "drv.interaction.in_path_ahead"
+   ],
+   "justification": "Read, as the ontology reads the exceptions a defined act carries, through the conflict between s's path at the halt and another road user's, whichever lane that road user is in. 'other traffic' is ru.aggregate=DEF-NRS-484A-285::traffic ('pedestrians, ridden or herded animals, vehicles and other conveyances either singly or together using any highway for purposes of travel'; animals are outside the task scope), a road user t other than s. drv.interaction.in_path_ahead (s, t): 'b lies in road user a's path ahead ... so that a cannot move straight ahead without coming up to b' relates s's path to t. rel.surface_gap ('distance between the nearest points of two bodies') at most p.queue_standstill_gap reads s held by t ahead; prim.closest_approach_within and prim.closest_approach_distance ('under constant velocities, the centres of two road users approach each other at some time between the observation and the horizon') read t in s's path closing on s within p.conflict_horizon to below p.conflict_clearance. Their 'not a stand-in for contact ... or the danger of a crash' clauses do not apply: the words ask for a conflict avoided, which the traffic-conflict technique reads by these magnitudes."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "dev.human_direction",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "dev.human_direction: 'a person directing traffic and the direction given; role ∈ {police_officer, ...}; indication ∈ {stop, proceed, slow, turn(dir)}'. 'Police officer' is 'every officer authorized to direct or regulate traffic' (DEF-NRS-484A-180): role police_officer, and a halt complies with its direction where the indication is stop. dev.governs ('the travel regions whose traffic the device controls') and rel.occupies over st.travel_region tie the direction to a region s's footprint overlaps, so it is a direction given to s. The 'not a stand-in for a permission' clause does not apply: the indication itself is read, and no other role (a flagger, a guard) stands for a police officer."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "dev.railway_signal_or_gate",
+    "dev.governs",
+    "rel.occupies",
+    "st.lane",
+    "st.travel_region",
+    "st.stop_line",
+    "st.crosswalk",
+    "st.entrance_of",
+    "st.lane_enters",
+    "st.intersection",
+    "st.railway_crossing",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "A device directs s to halt through its observed indication and its association with the carrier s occupies: dev.stop_sign ('regulatory sign requiring a full halt'), dev.traffic_signal (state circular_red, circular_yellow, flashing_red, red_arrow(dir), yellow_arrow(dir)) or dev.railway_signal_or_gate (lights flashing, gate lowering or down), governing (dev.governs: 'the travel regions whose traffic the device controls') a carrier c, a lane (st.lane) or another st.travel_region, that s's footprint overlaps (rel.occupies). dev.governs is 'not a stand-in for a position — the region a device governs is not where a halt is required', so the place of the halt is read through the marks: a stop line or crosswalk recorded as marking c's entrance (st.stop_line, st.crosswalk, st.entrance_of: 'the line or crossing a vehicle approaching through that carrier halts at or before'), or, where no mark marks it, the intersection c enters (st.lane_enters, st.intersection), or for a railway device the level crossing (st.railway_crossing); each is read by the ground distance from s's body (st.region_geometry) within p.stop_point_tolerance, or p.crossing_queue_reach for a railway crossing. A vehicle queued behind one so halted is excepted by s4."
+  },
+  {
+   "span": "s9",
+   "atoms": [
+    "st.driveway_or_alley_entrance",
+    "st.region_geometry",
+    "prim.region_gap_along",
+    "rel.occupies",
+    "st.lane",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "st.driveway_or_alley_entrance: 'the place where a driveway, a private road, an alley or another entrance to abutting property meets the highway; kind ∈ {driveway, private_road, alley, property}'. 'Driveway' is 'every way or place in private ownership and used for vehicular travel by the owner and those having express or implied permission' (DEF-NRS-484A-190): the kinds driveway, private_road and property are such ways; an alley, 'a narrow way within a block', is not one. The law's own words 'a public or private driveway' widen it to either ownership, so the private attribute is not read here (the attribute is 'not a stand-in for whether a kind is private'). 'In front of or within five feet of' is measured along the curb: prim.region_gap_along, 'the gap (m) between a road user's body and a structure region along a carrier's designated direction ... zero where the two intervals share a point, so that a body abreast of the region reads zero', at most the literal five feet, along a carrier c s occupies (rel.occupies; a lane, st.lane, or where s occupies none another st.travel_region with a direction). The bound across the direction is the ground distance from s's body to the entrance's outline (st.region_geometry, 'the ground distance from a road user's body outline to it'), at most p.curbside_feature_reach, anchoring the driveway to s. The entrance is 'not a stand-in for an intersection'."
+  },
+  {
+   "span": "s10",
+   "atoms": [],
+   "derived": [
+    "drv.motion.standing"
+   ],
+   "justification": "'parking' is 'the standing of a vehicle, whether occupied or not, otherwise than temporarily for the purpose of and while actually engaged in loading or unloading of merchandise or passengers' (DEF-NRS-484A-155); drv.motion.standing: 'the road user is at rest ... and none of its doors is open (sig.door_open ...), an open door being the observable conduct of receiving or discharging passengers', the same reading LVMC_11_52_300 gives 'shall park'. The vehicle parked is s; the exception covers parking only, not a stop or a halt with a door open for loading."
+  },
+  {
+   "span": "s11",
+   "atoms": [
+    "st.driveway_or_alley_entrance"
+   ],
+   "derived": [],
+   "justification": "'in or near a private driveway' names the driveway d that s9 selects, in front of or within five feet of which s halts: the same region, with its private attribute ('the way or property the entrance leads into is private, false where it is public, as the source records it') true. 'that driveway' in s12 refers to the same d."
+  },
+  {
+   "span": "s13",
+   "atoms": [
+    "ru.official_vehicle"
+   ],
+   "derived": [],
+   "justification": "ru.official_vehicle: 'a motor vehicle in official or contracted road service, identifiable by livery or equipment; kind ∈ {..., postal, ...}': a United States Postal Service vehicle is of kind postal. The supplementary words exempt the vehicle from paragraph (7), which is this node. The clause 'Not a stand-in for: an emergency vehicle' does not apply. The same mapping as 'do not apply to a United States Postal Service vehicle' of LVMC_11_52_130_A1."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [
+  {
+   "span": "s12",
+   "id": "fact.owner_or_invitee_of_region",
+   "meaning": "the person who parks the road user owns or controls the region, or is a family member or invitee of the person who owns or controls it",
+   "kind": "permit",
+   "subjects": "user_region",
+   "true_when": "the source holds a property, residence or access record placing the person who parks the road user as owner or controller of the region, or as a family member or invitee of its owner or controller, at the scene",
+   "false_when": "the source holds a record that the person who parks the road user is neither owner nor controller of the region nor a family member or invitee of its owner or controller at the scene"
+  },
+  {
+   "span": "s14",
+   "id": "fact.on_official_business",
+   "meaning": "the road user is being operated on the official business of the service that operates it",
+   "kind": "duty",
+   "subjects": "user",
+   "true_when": "the source holds a route, dispatch or work record of the operating service placing the road user on an official run (a collection or delivery route) under way at the scene",
+   "false_when": "the source holds a record that the road user is out of service, off its run or used for another purpose at the scene"
+  }
+ ],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [
+  {
+   "span": "s5",
+   "op": "required_by",
+   "who": "s",
+   "conduct": "halt",
+   "why": "'in compliance with law' names no rule: beside a prohibition of halting it excepts a halt some rule of the corpus requires of s here."
+  }
+ ],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "s2",
+   "why": "The words forbid stopping, standing or parking a vehicle in the places listed: the rule constrains where a road user may stand or be parked."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s4",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s5",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s6",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s7",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s10",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s11",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s12",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s13",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s14",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a road user of the vehicle aggregate (ru.aggregate=DEF-NRS-484A-320::vehicle); it is not the case that s is an official vehicle of kind postal (ru.official_vehicle) for which the source declares fact.on_official_business; and, at the observation, for some driveway entrance d (st.driveway_or_alley_entrance of kind driveway, private_road or property, public or private): the ground distance from s's body outline to d's outline (st.region_geometry) is at most p.curbside_feature_reach, the gap between s's body and d along a carrier c s occupies (prim.region_gap_along; zero where s is abreast of d, in front of it) is at most the literal five feet, and it is not the case that s is parking (drv.motion.standing, p.halt_speed_tolerance), d is recorded private and the source declares fact.owner_or_invitee_of_region true for s and d. The carrier c is a lane, or a kind refining it, that s's footprint overlaps (rel.occupies); where s overlaps no lane, a roadway, one-way roadway or shoulder it overlaps; the place holds where it holds through some such carrier, and is unknown where it fails through none decidedly and one is unknown (a carrier without a direction reads unknown). The owner exception is read on the same d the place selects.",
+ "obligation": "s is not at rest (drv.motion.at_rest with p.halt_speed_tolerance) at the observation: any halt there is a stop, standing or parking the words forbid. A halt is compliant where one of these exceptions holds at the observation: (i) to avoid conflict with other traffic: some road user t of the traffic aggregate other than s lies in s's path ahead (drv.interaction.in_path_ahead s t) and either the gap between their bodies (rel.surface_gap) is at most p.queue_standstill_gap or t approaches s within p.conflict_horizon (prim.closest_approach_within) to a closest-approach centre distance (prim.closest_approach_distance) below p.conflict_clearance; (ii) in compliance with law: some rule of the library requires s to halt here (required_by, conduct halt, who s); (iii) the directions of a police officer: a human direction (dev.human_direction) of role police_officer with indication stop governs (dev.governs) a travel region s's footprint overlaps (rel.occupies); (iv) a traffic control device: s's footprint overlaps a carrier c, a lane or a kind refining it, or where s overlaps no lane another travel region that is no intersection, and either (a) a stop sign, or a traffic signal head displaying circular_red, circular_yellow, flashing_red, or a red_arrow or yellow_arrow of any direction, governs c and s's body lies within p.stop_point_tolerance (ground distance, st.region_geometry) of a stop line or crosswalk recorded as marking c's entrance (st.entrance_of), or, where every stop line and crosswalk of the scene is observed not to mark c's entrance, of the intersection c enters (st.lane_enters); or (b) a railway signal or gate whose lights are flashing or whose gate is lowering or down governs c and s's body lies within p.crossing_queue_reach of a railway crossing (st.railway_crossing) whose region s's footprint does not overlap. Violated where s is at rest, the place holds and every exception is decidedly false; unknown where s is at rest, no exception is decided true and one could hold on unobserved evidence.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.queue_standstill_gap",
+  "p.conflict_horizon",
+  "p.conflict_clearance",
+  "p.stop_point_tolerance",
+  "p.crossing_queue_reach",
+  "p.curbside_feature_reach"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'No person' is read through the vehicle's controlled motion: whoever or whatever controls s, the duty binds the vehicle's conduct.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s2",
+   "why": "'stop, stand or park' is read as any halt of s at the observation (drv.motion.at_rest): stopping when prohibited is any halting, even momentarily, and standing and parking are halts; neither the purpose nor the duration of a halt takes it out of the prohibition, save under the stated exceptions.",
+   "kind": "reading"
+  },
+  {
+   "span": "s7",
+   "why": "That a stop sign, a signal head or a railway signal or gate is an official traffic control device is read from its presence on the road.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "The situation of forbid: s at rest at the place the paragraph lists, no exception holding."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "The same scene as purpose_standing_or_parking_halt, every other road user and device unchanged, but s moves through the place at a speed above p.halt_speed_tolerance."
+  },
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, an ordinary car, is at rest at the curb abreast of a driveway entrance of kind driveway, 2 m from its outline; no fact is declared for s; no other road user, device or police officer is in the scene."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s drives past the driveway entrance without halting."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s is at rest at the curb 10 m along the lane from the nearest driveway entrance."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "masked": [
+    "st.region_geometry"
+   ],
+   "narrative": "s is at rest at the curb near a driveway entrance whose outline is not recorded; no fact, other road user, device or officer."
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but the driveway is recorded private, s stands with every door closed, and the source declares fact.owner_or_invitee_of_region true for s and the driveway."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "As branch_1, but s is at rest with its curb-side door open: it is stopping or standing to load, not parking, so the owner's exception does not apply."
+  },
+  {
+   "name": "branch_3",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but s is an official vehicle of kind postal and the source declares fact.on_official_business true for it."
+  }
+ ],
+ "literals": [
+  {
+   "span": "s9",
+   "text": "five feet",
+   "value": 5,
+   "unit": "ft"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.curbside_feature_reach",
+   "unit": "m",
+   "value": 4.0,
+   "convention": "largest ground distance between the body of a vehicle halted along a curb and a feature of the abutting sidewalk or of a property entrance at which the vehicle stands in front of the feature: a sidewalk width (about 3 m) plus a curb shy distance",
+   "source": "urban street design guidance on sidewalk zone widths (NACTO Urban Street Design Guide, AASHTO Green Book curb offsets)"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

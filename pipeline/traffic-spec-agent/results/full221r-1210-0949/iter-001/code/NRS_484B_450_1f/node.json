@@ -1,0 +1,313 @@
+{
+ "node_id": "NRS_484B_450_1f",
+ "law_refs": [
+  "NRS-484B-450-1f"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "1.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s2",
+   "text": "A person",
+   "role": "subject"
+  },
+  {
+   "id": "s3",
+   "text": "shall not stop, stand or park",
+   "role": "obligation"
+  },
+  {
+   "id": "s4",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s5",
+   "text": "except when necessary to avoid conflict with other traffic",
+   "role": "exception"
+  },
+  {
+   "id": "s6",
+   "text": "or in compliance with law",
+   "role": "exception"
+  },
+  {
+   "id": "s7",
+   "text": "or the directions of a police officer",
+   "role": "exception"
+  },
+  {
+   "id": "s8",
+   "text": "or official traffic-control device",
+   "role": "exception"
+  },
+  {
+   "id": "s9",
+   "text": "in any of the following places:",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s10",
+   "text": "(f)",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s11",
+   "text": "Within 20 feet of a crosswalk",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "'A person' stops, stands or parks the vehicle; ru.subject is 'the road user whose conduct a rule judges (the ego)' (observable_reading agency)."
+  },
+  {
+   "span": "s3",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'stop' where prohibited is DEF-NRS-484A-260: 'any halting, even momentarily, of a vehicle ... except when necessary to avoid conflict with other traffic or in compliance with the directions of a police officer or official traffic-control device'; 'stand' and 'park' are halts too: any halt is forbidden, the exceptions read by s5, s7, s8. drv.motion.at_rest: 'The road user is at rest at the observation', within p.halt_speed_tolerance."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'a vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle; ru.aggregate is 'membership of a legal aggregate', never expanded."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "rel.surface_gap",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "derived": [
+    "drv.interaction.in_path_ahead"
+   ],
+   "justification": "Read 'through the conflict between the subject and the other road users ... whichever lane that road user is in': 'other traffic' is the admitted aggregate DEF-NRS-484A-285::traffic; drv.interaction.in_path_ahead ('Road user b lies in road user a's path ahead') with rel.surface_gap at most p.queue_standstill_gap, or prim.closest_approach_within / prim.closest_approach_distance within p.conflict_horizon below p.conflict_clearance. A conflict threshold, not contact, is read."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "dev.human_direction",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "dev.human_direction: 'a person directing traffic and the direction given; role in {police_officer, ...}; indication in {stop, ...}', a police officer's stop governing (dev.governs) a st.travel_region s occupies (rel.occupies)."
+  },
+  {
+   "span": "s8",
+   "atoms": [
+    "dev.governs",
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "rel.occupies",
+    "st.travel_region",
+    "st.stop_line",
+    "st.crosswalk",
+    "st.entrance_of",
+    "st.region_geometry",
+    "st.intersection",
+    "st.lane_enters"
+   ],
+   "derived": [],
+   "justification": "An 'official traffic-control device' (DEF-NRS-484A-145) directs a halt where a dev.stop_sign or a dev.traffic_signal in circular_red, red_arrow or flashing_red governs (dev.governs) a st.travel_region c s occupies (rel.occupies), at the place it fixes: s's body within p.stop_point_tolerance (st.region_geometry) of a st.stop_line or st.crosswalk marking c's entrance (st.entrance_of) or of the st.intersection c enters (st.lane_enters), overlapping neither: the halt at a stop line or before a crosswalk under red lies within twenty feet of the crosswalk and is excepted. Status read from presence (observable_reading status)."
+  },
+  {
+   "span": "s11",
+   "atoms": [
+    "st.crosswalk",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "'a crosswalk' is st.crosswalk, 'marked crossing, or the unmarked prolongation of sidewalks at an intersection', the whole extent of DEF-NRS-484A-065, marked or not; 'within 20 feet' of it is the ground distance from s's body outline to its outline, st.region_geometry ('the ground distance from a road user's body outline to it (zero when they overlap)'), at most the literal 20 feet; not a stand-in for occupancy, which is not read."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [
+  {
+   "span": "s6",
+   "op": "required_by",
+   "who": "s",
+   "conduct": "halt",
+   "why": "'in compliance with law' names no rule: it excepts a halt some rule of the corpus requires of the vehicle at the observation"
+  }
+ ],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "s3",
+   "why": "the duty constrains where a vehicle may stop, stand or park: not within twenty feet of a crosswalk"
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s5",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s6",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s7",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s8",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, lies at the observation within the literal 20 feet of some crosswalk, marked or unmarked: the ground distance from its body to the crosswalk (st.crosswalk, st.region_geometry) is at most that figure.",
+ "obligation": "s is not at rest (drv.motion.at_rest, p.halt_speed_tolerance) at the observation, unless the halt is one the clause excepts there: (i) conflict: some road user o other than s, of the traffic aggregate DEF-NRS-484A-285::traffic, lies in s's path ahead (drv.interaction.in_path_ahead of s and o) with the gap between their bodies (rel.surface_gap) at most p.queue_standstill_gap, or approaches s within p.conflict_horizon (prim.closest_approach_within) to a closest-approach centre distance below p.conflict_clearance (prim.closest_approach_distance); (ii) law: some rule of the library requires s to be at rest here (required_by halt of s); (iii) police officer: a human direction of role police_officer with indication stop governs (dev.governs) a travel region s's footprint overlaps; (iv) device: a stop sign, or a traffic signal head displaying circular_red, red_arrow or flashing_red, governs a travel region c s's footprint overlaps, s overlaps neither an intersection c enters (st.lane_enters) nor a crosswalk marking c's entrance (st.entrance_of), and s's body lies within p.stop_point_tolerance (st.region_geometry distance) of a stop line or crosswalk marking c's entrance or of the intersection c enters. The alternatives are a disjunction; unknown where an unknown one could change the verdict and none holds.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.queue_standstill_gap",
+  "p.conflict_horizon",
+  "p.conflict_clearance",
+  "p.stop_point_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s2",
+   "why": "who stops the vehicle is read through its controlled motion",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s5",
+   "why": "the necessity of the halt, its purpose, is read through the conflict it answers to",
+   "kind": "observable_reading",
+   "category": "purpose"
+  },
+  {
+   "span": "s8",
+   "why": "the device's official status is read from its presence in the scene",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s is at rest along the curb with its body 4 m from a marked crosswalk; no other road user, police officer or device is in the scene and no rule requires it to halt, so the duty binds s alone."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s drives past the crosswalk without halting."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s is at rest along the curb with its body 15 m from the nearest crosswalk."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the crosswalk's outline is unobserved, so the distance to it is unknown.",
+   "masked": [
+    "st.region_geometry"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "s is at rest at the stop line marking its lane's entrance, 2 m short of the crosswalk, while the signal head governing its lane displays circular_red."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "s comes to rest along the curb, its body 4 m from a marked crosswalk; no other road user, police officer or device is in the scene."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "The same situation, but s keeps moving past the crosswalk without halting."
+  }
+ ],
+ "literals": [
+  {
+   "span": "s11",
+   "text": "20 feet",
+   "value": 20,
+   "unit": "ft"
+  }
+ ],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

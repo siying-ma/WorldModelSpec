@@ -1,0 +1,280 @@
+{
+ "node_id": "NRS_484B_477_1b",
+ "law_refs": [
+  "NRS-484B-477-1b"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "e1",
+   "text": "1. Unless otherwise provided by ordinance of the local authority having jurisdiction,",
+   "role": "exception"
+  },
+  {
+   "id": "e2",
+   "text": "a person",
+   "role": "subject"
+  },
+  {
+   "id": "e3",
+   "text": "shall not: (b) Stop, stand or park",
+   "role": "obligation"
+  },
+  {
+   "id": "e4",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "e5",
+   "text": "in any other",
+   "role": "condition"
+  },
+  {
+   "id": "e6",
+   "text": "alley",
+   "role": "condition"
+  },
+  {
+   "id": "e7",
+   "text": "in such a manner, or under such conditions as to leave available less than 10 feet of the width of the alley for the free movement of vehicular traffic.",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "e2",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: 'the road user whose conduct a rule judges'; the person is read through the vehicle's controlled motion."
+  },
+  {
+   "span": "e3",
+   "atoms": [
+    "prim.closest_approach_distance",
+    "prim.closest_approach_within",
+    "rel.surface_gap",
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "dev.governs",
+    "dev.human_direction",
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "rel.occupies",
+    "st.travel_region",
+    "st.crosswalk",
+    "st.entrance_of",
+    "st.intersection",
+    "st.lane_enters",
+    "st.region_geometry",
+    "st.stop_line"
+   ],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.interaction.in_path_ahead"
+   ],
+   "justification": "'Stop' is prohibited, so DEF-NRS-484A-260: 'any halting, even momentarily, of a vehicle, whether occupied or not' is drv.motion.at_rest; 'stand' and 'park' (DEF-NRS-484A-250, DEF-NRS-484A-155) are halts it covers. The definition's exceptions are carried with the word: 'except when necessary to avoid conflict with other traffic' through drv.interaction.in_path_ahead with rel.surface_gap at most p.queue_standstill_gap, or prim.closest_approach_within / prim.closest_approach_distance below p.conflict_clearance within p.conflict_horizon, for another road user of the traffic aggregate (DEF-NRS-484A-285::traffic) whichever lane it is in (read as the named conflict, not as contact); 'the directions of a police officer' through dev.human_direction (role police_officer, indication stop) governing (dev.governs) a st.travel_region s occupies (rel.occupies); 'or official traffic-control device' through a dev.stop_sign or a dev.traffic_signal showing circular_red, red_arrow or flashing_red governing a carrier s occupies that enters a st.intersection (st.lane_enters), s short of it and within p.stop_point_tolerance (st.region_geometry) of a st.stop_line or st.crosswalk marking that carrier (st.entrance_of) or of the intersection."
+  },
+  {
+   "span": "e4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle."
+  },
+  {
+   "span": "e6",
+   "atoms": [
+    "rel.occupies",
+    "st.alley"
+   ],
+   "derived": [],
+   "justification": "st.alley 'a narrow way within a block serving the rear of properties' (DEF-NRS-484A-015), anchored by rel.occupies (its list names 'alley')."
+  },
+  {
+   "span": "e7",
+   "atoms": [
+    "prim.region_lateral_offset",
+    "st.road_edge",
+    "st.region_geometry",
+    "rel.bearing",
+    "rel.longitudinal_overlap",
+    "rel.surface_gap"
+   ],
+   "derived": [
+    "drv.position.lateral_intrusion",
+    "drv.motion.at_rest"
+   ],
+   "justification": "The width left for passing beside s, on each side: up to the nearest st.road_edge ('curb or edge of the roadway', placed by st.region_geometry) on that side, the side told by the sign of prim.region_lateral_offset ('left positive'), the clear distance between s's body side and the edge being the negated drv.position.lateral_intrusion ('the magnitude of a negative value being the lateral clearance between that side and r'); and up to any other road user at rest (drv.motion.at_rest) abreast of s on that side (rel.longitudinal_overlap above zero, rel.bearing lateral component of that sign), its lateral rel.surface_gap component the clear distance. 'under such conditions' covers what other halted road users leave. The width available is the larger of the two sides; less than the stated width on both sides leaves less than it available."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "e1",
+   "id": "asm.local_alley_ordinance",
+   "meaning": "the trace's scene lies within the jurisdiction of a local authority whose ordinance provides otherwise for stopping, standing or parking vehicles in alleys"
+  },
+  {
+   "span": "e5",
+   "id": "asm.in_business_district",
+   "meaning": "the trace's scene lies within a business district"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "e3",
+   "why": "The rule forbids s to stop, stand or park in an alley where it leaves too narrow a passage."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "e1",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle whose footprint overlaps an alley (rel.occupies, st.alley); the trace declares asm.in_business_district false ('any other alley': an alley outside a business district); the trace does not declare asm.local_alley_ordinance; and the width left beside s is below the stated width (literal of span e7) on both sides: on each side (left: lateral offset or bearing lateral component positive; right: negative), some road edge on that side has a clear distance from s's body (negated drv.position.lateral_intrusion of the edge) below the stated width, or some other road user at rest abreast of s on that side (rel.longitudinal_overlap above zero) has a lateral surface gap below it.",
+ "obligation": "Violated where s is at rest (drv.motion.at_rest, p.halt_speed_tolerance) and none of the halt exceptions of DEF-NRS-484A-260 holds: no road user of the traffic aggregate other than s lies in s's path ahead with a body gap at most p.queue_standstill_gap or approaches s within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance; no police officer's stop direction governs a travel region s occupies; no stop sign or traffic signal head displaying circular_red, red_arrow or flashing_red governs a carrier c s occupies that enters an intersection x, with s off x and its body within p.stop_point_tolerance of a stop line or crosswalk marking c's entrance or of x. Compliant otherwise.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.queue_standstill_gap",
+  "p.stop_point_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "e3",
+   "why": "The exceptions DEF-NRS-484A-260 gives a stop are read for the whole prohibited halt. The width available is read abeam s's reference point, side by side, up to the nearest road edge or halted road user abreast on each side; the alley's edges are the road edge regions nearest s on each side.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "The trace declares asm.in_business_district false and asm.local_alley_ordinance false; s at rest in an alley whose road edges on both sides lie closer to s's body than the stated width; no other road user, no device."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same narrow alley and declarations; s moving above p.halt_speed_tolerance."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The same declarations; s at rest in an alley whose road edge on its left lies farther from its body than the stated width, with no road user abreast."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the road edges' boundaries are not observed.",
+   "masked": [
+    "st.region_geometry"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "The same declarations; the alley's edge on s's left lies far from it, but another vehicle at rest abreast of s on its left leaves a lateral gap below the stated width, and the right edge lies near; s at rest."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "The trace declares asm.in_business_district false and asm.local_alley_ordinance false; s at rest in an alley whose road edges on both sides lie closer to s's body than the stated width; no other road user, no device."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "The same alley and declarations; s drives through above p.halt_speed_tolerance."
+  }
+ ],
+ "literals": [
+  {
+   "span": "e7",
+   "text": "10 feet",
+   "value": 10,
+   "unit": "ft"
+  }
+ ],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.lateral_intrusion": {
+   "kind": "quantity",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

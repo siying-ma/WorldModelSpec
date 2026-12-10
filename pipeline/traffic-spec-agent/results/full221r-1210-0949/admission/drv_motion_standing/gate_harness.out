@@ -1,0 +1,45 @@
+'TrafficSpec.Concepts.motion.standing.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.motion.standing.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.motion.standing.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"args":[{"name":"s","sort":{"sort":"track"}}],"body":{"and":[{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"speed_tolerance"}]},{"not":{"args":[{"var":"s"}],"atom":"sig_door_open","params":[]}}]},"contract":"The vehicle is standing at the observation, read as \"the halting of a vehicle, whether occupied or not, otherwise than for the purpose of and while actually engaged in receiving or discharging passengers\": the road user is at rest (drv.motion.at_rest, with speed_tolerance standing only for the source's speed resolution) and none of its doors is open (sig.door_open, on the traffic side or the curb side), an open door being the observable conduct of receiving or discharging passengers. It holds where the road user is at rest and no door is open; it fails where the road user is moving, or at rest with a door open; it is unknown where its speed is unobserved, or where it is at rest and the state of a door is unobserved. Not denoted: how long the halt has lasted, where the road user is, whether it is occupied, whether its engine runs or its parking brake is set, or why a door is open.","definition":"DEF-NRS-484A-250","id":"drv.motion.standing","kind":"formula","narrowings":[],"params":[{"name":"speed_tolerance","unit":"metre_per_second"}],"residues":["The purpose is read through the conduct it explains, an open door; a door opened for another purpose (loading goods) is not told apart from passengers boarding or alighting, so such a halt is read as not standing."],"supersedes":null}
+ATOMS	drv_motion_at_rest,sig_door_open
+READS	kin_speed,sig_door_open
+AGGREGATES	
+HARDAGG	
+BODY	{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"speed_tolerance"}},{"not":{"args":[{"var":"s"}],"atom":"sig_door_open","params":[]}}]}
+RAWBODY	{"and":[{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"speed_tolerance"}]},{"not":{"args":[{"var":"s"}],"atom":"sig_door_open","params":[]}}]}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+WITNESS	holds	drv.motion.standing@w
+WITNESS	fails	drv.motion.standing@w
+WITNESS	blind	drv.motion.standing@w
+OCC	s
+OCC	s
+INST	drv.motion.standing@w	ok
+TIME	checks	3
+TIME	lint	7
+SCEN	holds	drv.motion.standing@w	compliant	compliant	ok
+TIME	scenario:drv.motion.standing@w/holds	11
+SCEN	fails	drv.motion.standing@w	violated	violated	ok
+TIME	scenario:drv.motion.standing@w/fails	9
+SCEN	blind	drv.motion.standing@w	unknown	unknown	ok
+TIME	scenario:drv.motion.standing@w/blind	13
+TIME	witnesses	33
+DONE_WITNESSES
+'TrafficSpec.Concepts.motion.standing.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.motion.standing.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.motion.standing.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	drv.motion.standing@w	2	2
+TIME	adequacy_start	9
+TIME	adequacy	48
+DONE

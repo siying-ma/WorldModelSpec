@@ -1,0 +1,147 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 377805,
+  "stop_reason": "end_turn",
+  "session_id": "41af61c9-60bf-4eeb-94fe-a02f2661fb58",
+  "total_cost_usd": 2.30236446,
+  "usage": {
+   "input_tokens": 26,
+   "cache_creation_input_tokens": 125533,
+   "cache_read_input_tokens": 1151353,
+   "output_tokens": 42921,
+   "output_tokens_details": {
+    "thinking_tokens": 28660
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 125533,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 792,
+     "cache_read_input_tokens": 127740,
+     "cache_creation_input_tokens": 2547,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2547
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 42921,
+    "cacheReadInputTokens": 1151353,
+    "cacheCreationInputTokens": 125533,
+    "webSearchRequests": 0,
+    "costUSD": 2.30236446,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 28660,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 125533,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01UnxdvoFQ8o4UnNPrfV7RPS",
+    "tool_input": {
+     "command": "echo; ",
+     "description": "No-op placeholder"
+    }
+   },
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01TgPpEa9PtHg39yq4txKvQ9",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221r-1210-0949 --node_id NRS_484B_307_4a_o2 --help",
+     "description": "(not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 21,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_307_4a_o2 on the second of six runs (12 witnesses, 16 names, composes nothing).\n\n**The rule** follows the record's reading; I declared no narrowings of my own.\n- **Subject:** s must be both traffic and a vehicle.\n- **When it applies:** there is an intersection x and a signal head g showing a green left, right or u-turn arrow and nothing else. Then either:\n  - s is on an approach to x that g governs (a lane first; another kind of approach only if s is on no lane entering x), or\n  - s has stayed inside x since it last entered x from such an approach.\n- **The duty:** the same selection is repeated in the obligation. It covers every other road user that is either a pedestrian in a crosswalk at an entrance to x, or traffic inside x. Toward each one, s must be at rest, or decelerating at least at the conflict-response level, or not closing to below the clearance within the horizon. Pedestrians get the pedestrian-crossing horizon and clearance; everyone else gets the general ones.\n\n**Gate runs:**\n1. **VACUOUS:** in the obligation's copy of the approach check, the \"s is on no lane entering x\" guard did nothing in any witness. I added a short lane that s drives over and that is recorded as entering no intersection, so the guard now matters. I also added `branch_8`, a one-instant roadway approach with a vehicle ahead in x, to cover the second copy of that check.\n2. **OK.**\n\n**Witnesses:** the six planned ones, plus `branch_3` (s decelerates hard enough), `branch_4` (vehicle in x but off s's path), `branch_5` (approach through a roadway segment), `branch_6` (that roadway has the arrow, but s's lane has a red head, so the rule doesn't apply), `branch_7` (arrow shown with a circular green, so not \"alone\") and `branch_8`.\n\n**One open question**, recorded in `node_report.json` for the reviewer: I read \"a green turn arrow alone\" strictly. A head showing a left and a right green arrow together therefore does not engage the rule. The words could also be read to include that case; if so, the record's \"no other state\" would need to change to \"no state other than green turn arrows\".\n\nFiles are in the working directory:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 85393,
+  "type": "result",
+  "duration_ms": 1794468,
+  "uuid": "ef646e91-aa4b-4388-8982-447f6b1e4955",
+  "ttft_stream_ms": 1462,
+  "time_to_request_ms": 279,
+  "first_content_frame_ms": 1462,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 42921,
+    "cacheReadInputTokens": 1151353,
+    "cacheCreationInputTokens": 125533,
+    "webSearchRequests": 0,
+    "costUSD": 2.30236446,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 28660,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 125533,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:44:54.790Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

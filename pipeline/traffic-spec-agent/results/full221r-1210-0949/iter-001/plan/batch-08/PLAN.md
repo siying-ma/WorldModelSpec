@@ -1,0 +1,39 @@
+# Plan — batch 08
+
+Ten nodes across NRS 484B.310(1), 484B.440(1)–(2) and 484B.450(1)(a)–(f), plus 450(3). No law-local aggregates (`aggregates.jsonl` is empty). No new concept records. One new assumption (`asm.local_ordinance_greater_hydrant_distance`) and one parameter proposal (`p.curbside_feature_reach`). The validator returns `accept` for every node.
+
+## Nodes
+
+**NRS_484B_310_1** — flashing red: stop before the nearest crosswalk, at a marked limit line, or else before the intersection. This is a stop-before-event duty. The search runs back from s's entry into the intersection and ends at the approach start or at the previous entry. A halt found is compliant. Reaching an end with no halt is violated. Reaching neither end is unknown. A pavement-marked stop line and the crosswalk marking the carrier's entrance are both acceptable stopping places. Only where neither marks the carrier, and the source's entrance lists are complete, is the place the intersection's edge. "Used in conjunction with an official traffic-control device" is read from the presence of the signal head (observable_reading, status). The subject is the traffic and vehicle aggregates ("vehicular traffic"). *Reason:* the text fixes the place of the stop and the event it must come before. *Reversal signal:* if a stop line that a sign indicates, rather than one marked on the pavement, should count as a "limit line when marked", add sign-marked lines to t8.
+
+The clause "the right to proceed shall be subject to the rules applicable after making a required stop" is carried as a `reference` span with one residue of scope none. I first planned it as a second node (o2) with `rule_sets required_by halt` on that span. The validator refuses rule_sets on a reference span: a reference must name nodes to compose or mark `no_effect`. The clause names no rule. Each rule that governs proceeding after a stop already binds through its own node. *Reversal signal:* suppose a library node turns out to govern proceeding after a stop at a stop sign, and its words don't reach a flashing-red stop by themselves. Then this residue should become a composition of that node, restricted to the flashing-red stop.
+
+**NRS_484B_440_1_o1** — outside business and residence districts, don't stop, park or leave a vehicle standing on the roadway when it's practicable to halt off it. Any halt (`drv.motion.at_rest`) is forbidden unless it falls under one of DEF-260's exceptions for "stop". Those exceptions (conflict with other traffic, a police officer's direction, a device's direction) are carried whole on a5. I claim the traffic aggregate for "other traffic" even though the section's text doesn't use the word. The definition brings it in, and the validator accepts it. "Practicable" is operationalized as a shoulder of the same highway lying within `p.offroad_refuge_reach`. The district condition uses the existing `asm.in_business_or_residence_district`, read as false. "The paved or main-traveled part" is read as `st.roadway`. Subsection 2 (vehicle disabled) is two exception spans that lift the duty through `ru.disabled`. "Whether attended or unattended" is a residue of scope none. *Reversal signal:* if practicability should also need the shoulder to be wide enough or free, add a width or occupancy reading to the operationalization.
+
+**NRS_484B_440_1_o2** — "in every event", leave an unobstructed width opposite a standing vehicle for free passage. The node applies to a vehicle standing on the roadway outside the districts. The clear width on at least one side must be at least `p.free_passage_width`. Each side is measured to the road edge (`prim.region_lateral_offset` less half of `kin.extent` width) and to any road user abreast (`rel.longitudinal_overlap`, `rel.bearing`, lateral component of `rel.surface_gap`). *Reason:* "unobstructed width ... for the free passage of other vehicles" is a clearance beside the body. *Reversal signal:* if fixed obstacles that aren't road users must also count as obstructions, the ontology needs an obstacle region for this to read.
+
+**NRS_484B_440_1_o3** — a clear view of a stopped vehicle from 200 feet in each direction. When a non-excepted halt is on the roadway, `st.sight_distance` at s's place must be at least the literal 200 ft. Where the source gives one value for the place, it is read for both directions. *Reversal signal:* if the source starts giving sight distance per direction, read the minimum of the two.
+
+**NRS_484B_450_1a … 1f** — don't stop, stand or park on a sidewalk, in front of a driveway, within an intersection, near a hydrant, on a crosswalk, or within 20 ft of a crosswalk. All six share one obligation: s is not at rest. There are four exceptions, each of kind meets_duty:
+- conflict with the traffic aggregate, through in_path_ahead within the queue gap or a closest approach inside the conflict thresholds;
+- "in compliance with law", as `rule_sets required_by halt`;
+- a police officer's stop direction;
+- a stop sign or a red / red-arrow / flashing-red head governing s's carrier, with s at the stopping place that device fixes.
+
+Clause by clause:
+- **(a)** sidewalk: `rel.occupies st.sidewalk`. The "except as provided in subsection 3" span and subsection 3 itself are residues of scope none. Bicycles, e-bikes and e-scooters are already outside the vehicle aggregate under DEF-484A-320.
+- **(b)** in front of a driveway: s overlaps the entrance, or is abreast of it along an occupied carrier (`prim.region_gap_along` = 0) within `p.curbside_feature_reach`. This parameter is a new proposal, on the same convention as earlier batches; its value is in `param_proposals`.
+- **(c)** within an intersection: occupancy of `st.intersection`.
+- **(d)** two branches. Within the literal 15 ft of a hydrant where parallel parking is permitted: no prohibiting sign or curb zone, and no angle-parking sign governing a space s occupies. Or within the literal 20 ft where an angle_parking sign governs s's space, and the trace declares the new `asm.local_ordinance_greater_hydrant_distance`.
+- **(e)** crosswalk occupancy, marked or unmarked.
+- **(f)** within the literal 20 ft of a crosswalk, by `st.region_geometry`.
+
+*Reversal signal:* if the library adds a case for railway or lane-control halts, it is picked up through the "law" exception with no change here.
+
+## For the operator
+
+- **310(1) now has one node, not two.** The "right to proceed ... subject to the rules applicable" clause is a residue (scope none), because the validator refuses rule_sets on a reference span. Check whether any stop-sign-after-stop rule in the library fails to reach flashing-red stops by its own words. If one does, the residue should become a composition.
+- **The `history_boundary` scenario for 310 expects `violated`.** The recording starts upstream of the stopping zone, so the search reaches the approach start. The validator only admits an `unknown` witness when an atom is masked, so the "search reaches neither end" case isn't represented as a scenario. It is stated in the obligation text.
+- **I claim the traffic aggregate (DEF-285) in 440 o1/o3** for the "other traffic" exception that DEF-260 brings in.
+- **Several readings now live only in justifications.** The validator refuses narrowings on condition and exception spans, so I removed them. They cover: "when marked" = a pavement-marked stop line; "in front of" = abreast within the curbside reach; "parallel parking permitted" = no prohibition and no angle-parking governance; the device-direction exception limited to stop signs and red / flashing-red heads; "paved or main-traveled part" = roadway; "temporarily" in 440(2) not read.
+- **Two new names need review:** `asm.local_ordinance_greater_hydrant_distance` and `p.curbside_feature_reach` (its proposed value and source are in the 450(1)(b) node).

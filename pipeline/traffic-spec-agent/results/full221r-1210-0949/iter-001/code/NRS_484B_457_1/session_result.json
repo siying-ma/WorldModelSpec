@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 356508,
+  "stop_reason": "end_turn",
+  "session_id": "454cc579-e697-46c6-baaa-892405375450",
+  "total_cost_usd": 2.8493456200000002,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 176597,
+   "cache_read_input_tokens": 1647411,
+   "output_tokens": 42398,
+   "output_tokens_details": {
+    "thinking_tokens": 25358
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 176597,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 900,
+     "cache_read_input_tokens": 178849,
+     "cache_creation_input_tokens": 2502,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2502
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 42398,
+    "cacheReadInputTokens": 1647411,
+    "cacheCreationInputTokens": 176597,
+    "webSearchRequests": 0,
+    "costUSD": 2.8493456200000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 25358,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 176597,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_457_1 on the second of six runs (19 witnesses).\n\n**Gate runs**\n1. **VACUOUS:** two parts of the stop-sign/red-signal exception never changed any witness's verdict. Both belong to its \"lanes first\" check: whether s is in a lane, and whether that lane enters the intersection. I left the rule alone and added `branch_13`, where s straddles a lane that enters no intersection and a shoulder that leads into one, with a stop sign and stop line on the shoulder.\n2. **OK.**\n\n**The rule**\n- **Applies when:** a vehicle is at rest on a highway that has a road edge (the curb). The halt must not fall under one of the three exceptions in the NRS-484A-260 definition:\n  - stopping for a vehicle directly ahead, or for one about to come too close;\n  - a police officer directing it to stop;\n  - a stop sign or red signal, with the vehicle within the tolerance of the stop line, crosswalk or intersection.\n- **Complies when** any one of these holds:\n  - **Right curb:** a road edge on its right is within 18 inches of the body, and the heading is aligned with the lane it occupies (or with any road surface it occupies, where it is in no lane).\n  - **Left curb:** the trace declares the local ordinance, the vehicle is on a one-way roadway, and the curb on its left is within 18 inches.\n  - **Angle parking:** it stands in a parking space marked for angle parking, or one an angle-parking sign governs whose conditions hold.\n\n**Choices I made**\n- **Purpose field:** I added the node's declared purpose (standing or parking) to the rule; the harness's skeleton had left that field out. The gate accepted it.\n- **Gap to the vehicle ahead:** read as the full distance between the two bodies.\n- **Red arrow:** spelled out in all four arrow directions.\n- **No narrowings:** I declared none; every reading is the node's own.\n\nBesides the four planned witnesses, three planned branches and the two purpose controls, I added ten branch witnesses. Together they cover each exception, each way to comply, a vehicle at the curb but turned about 14° from its lane, and the left-curb case with the ordinance declared false.\n\nI had no open doubts about the node's mapping, so there is no `node_report.json`.\n\nFiles are in `library/` and `results/full221r-1210-0949/iter-001/code/NRS_484B_457_1/`:\n- `TrafficSpec/Rules/NRS_484B/NRS_484B_457_1.lean`\n- `TrafficSpecWitness/NRS_484B/NRS_484B_457_1.lean`\n- `task_result.md`",
+  "ttft_ms": 9398,
+  "type": "result",
+  "duration_ms": 955655,
+  "uuid": "cd180b15-9781-42f2-ace6-3a342fd88e46",
+  "ttft_stream_ms": 1700,
+  "time_to_request_ms": 368,
+  "first_content_frame_ms": 1700,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 42398,
+    "cacheReadInputTokens": 1647411,
+    "cacheCreationInputTokens": 176597,
+    "webSearchRequests": 0,
+    "costUSD": 2.8493456200000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 25358,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 176597,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:54:14.869Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

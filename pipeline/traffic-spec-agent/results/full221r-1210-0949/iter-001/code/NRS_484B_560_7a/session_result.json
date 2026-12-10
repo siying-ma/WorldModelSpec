@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 219309,
+  "stop_reason": "end_turn",
+  "session_id": "faac4f52-c98e-4a2b-920f-7b61c3788ea6",
+  "total_cost_usd": 1.9217125400000001,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 125960,
+   "cache_read_input_tokens": 1151577,
+   "output_tokens": 25446,
+   "output_tokens_details": {
+    "thinking_tokens": 12028
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 125960,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 956,
+     "cache_read_input_tokens": 128094,
+     "cache_creation_input_tokens": 2620,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2620
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 25446,
+    "cacheReadInputTokens": 1151577,
+    "cacheCreationInputTokens": 125960,
+    "webSearchRequests": 0,
+    "costUSD": 1.9217125400000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 12028,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 125960,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 19,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** (6 witnesses, 13 names, composes nothing) on the second counted run, so 4 of the 6 runs are left.\n\n**Gate runs**\n- **Uncounted (two):** both on the unchanged skeletons, returning `UNUSED_CLAIM` as expected. The second was a mis-click I meant as a file read.\n- **Run 1:** `VACUOUS`. Two pieces of the applicability changed no witness's verdict:\n  - \"s occupies a railroad track\", as its own disjunct;\n  - \"s is on a crossing or a track at every observation since\", inside the look-back.\n- **Run 2:** OK, after I removed both.\n\n**How the rule reads**\n- **Track being crossed:** the vehicle occupies a railroad track now, or occupied it earlier and has kept it behind, by less than 15 ft, at every observation since. \"Behind\" is measured along the lane or other travel region it occupies. This one condition both picks out the track and means \"not completely crossed\".\n- **Applies when:** the vehicle is on a railroad level crossing, or such a track exists.\n- **Violated when:** all three hold:\n  - the vehicle is at rest;\n  - there is a cause:\n    - some road user is in its path ahead within the queue standstill gap, or\n    - the source records the vehicle disabled;\n  - a track it has not completely crossed exists.\n\n**What dropping the two pieces changes:** verdicts differ from the record's wording only if the vehicle reverses back onto a track it had already cleared. I declared no narrowing for this, because the gate does not allow narrowing a trigger span. I logged it instead as a doubt on g4 in `node_report.json`.\n\n**Second doubt (g5):** the rule measures \"behind\" along every travel region the vehicle occupies. A roadway drawn under a lane has no direction, so in a real scene it could make \"not completely crossed\" unknown rather than false. The node claims no lane-direction guard to prevent this. My witnesses build lanes only, so they don't exercise it. This is logged as a doubt on g5.\n\n**Witnesses** (railroad track 2 m wide, crossing extending 1 m beyond the rails, cars 4 m long):\n\n| Witness | Scene | Expected |\n|---|---|---|\n| forbid | stops with rear 2 m past the rail, stopped car 2 m ahead | violated |\n| permit | stops only once its rear is 6 m past the rail (15 ft is 4.572 m) | compliant |\n| idle | lane with no railway | not applicable |\n| blind | forbid with occupancy masked | unknown |\n| branch_1 | disabled, at rest on the track | violated |\n| branch_2 | at rest on the crossing short of the rail, nothing ahead, not disabled | compliant |\n\nThe edits are in the rule and witness files; `task_result.md` and `node_report.json` are in the working directory.",
+  "ttft_ms": 62991,
+  "type": "result",
+  "duration_ms": 318015,
+  "uuid": "6b6b8923-9056-4612-b3fa-f27908f91194",
+  "ttft_stream_ms": 1217,
+  "time_to_request_ms": 235,
+  "first_content_frame_ms": 1217,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 25446,
+    "cacheReadInputTokens": 1151577,
+    "cacheCreationInputTokens": 125960,
+    "webSearchRequests": 0,
+    "costUSD": 1.9217125400000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 12028,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 125960,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:59:54.440Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

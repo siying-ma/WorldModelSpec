@@ -1,0 +1,243 @@
+{
+ "node_id": "LVMC_11_30_100",
+ "law_refs": [
+  "LVMC-11-30-100"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "p1",
+   "text": "Where sidewalks are not provided",
+   "role": "condition"
+  },
+  {
+   "id": "p2",
+   "text": "any pedestrian",
+   "role": "subject"
+  },
+  {
+   "id": "p3",
+   "text": "walking along and upon",
+   "role": "trigger"
+  },
+  {
+   "id": "p4",
+   "text": "a street",
+   "role": "trigger"
+  },
+  {
+   "id": "p5",
+   "text": "shall, when practicable,",
+   "role": "standard"
+  },
+  {
+   "id": "p6",
+   "text": "walk only on the left side of the roadway or its shoulder facing traffic which may approach from the opposite direction",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "p1",
+   "atoms": [
+    "st.sidewalk",
+    "st.on_way",
+    "st.highway",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "As LVMC_11_30_090 reads 'Where sidewalks are provided': a sidewalk (st.sidewalk 'area for pedestrians between roadway and property line', DEF-NRS-484A-240 'that portion of a highway between the curb lines ... and the adjacent property lines intended for the use of pedestrians') is provided at s's place where one lying on the highway h s walks on (st.on_way, st.highway) is within p.sidewalk_reach of s's body (st.region_geometry 'the ground distance from a road user's body outline to it'). 'not provided' is that no such sidewalk exists. Not a stand-in for a crosswalk."
+  },
+  {
+   "span": "p2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "'pedestrian' is the admitted aggregate DEF-NRS-484A-165::pedestrian ('a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device'); ru.aggregate 'membership of a legal aggregate'."
+  },
+  {
+   "span": "p3",
+   "atoms": [
+    "rel.occupies",
+    "st.travel_region",
+    "st.lane",
+    "st.roadway",
+    "st.shoulder"
+   ],
+   "derived": [
+    "drv.motion.moves_along_carrier"
+   ],
+   "justification": "Reused from LVMC_11_30_090 ('to walk along and upon an adjacent roadway'): s's footprint overlaps (rel.occupies) a carrier c lying on h, a lane (st.lane) or, where it overlaps no lane, a roadway (st.roadway 'the part of a highway improved for vehicular traffic, excluding shoulder') or a shoulder (st.shoulder; DEF-NRS-484A-220 excludes the shoulder from the roadway, so the shoulder is named on its own as the words do), st.travel_region covering them; and s moves along c (drv.motion.moves_along_carrier 'its direction of motion lies close to the axis of c's designated direction')."
+  },
+  {
+   "span": "p6",
+   "atoms": [
+    "rel.occupies",
+    "st.travel_region",
+    "st.lane",
+    "st.roadway",
+    "st.shoulder"
+   ],
+   "derived": [
+    "drv.motion.moves_against_carrier"
+   ],
+   "justification": "'walk only on the left side of the roadway or its shoulder facing traffic which may approach from the opposite direction': on every carrier c s's footprint overlaps (rel.occupies; a lane, st.lane, first, else the roadway, st.roadway, or the shoulder, st.shoulder, st.travel_region covering them), s moves against c's designated direction (drv.motion.moves_against_carrier 'Road user u moves along the carrier c against c's designated direction at the observation'), so the traffic c carries approaches s from ahead: on a two-way roadway, the left side of the roadway. 'traffic which may approach' is potential traffic, read through the carrier's designated direction (st.lane_direction, read by the concept), whether or not a road user is there, so no road user is quantified. Not a stand-in: the concept leaves occupancy to the caller, which this element reads."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "p5",
+   "standard": "when practicable",
+   "concepts": [
+    "st.impassable_section",
+    "st.on_way",
+    "st.region_geometry",
+    "prim.region_lateral_offset"
+   ],
+   "params": [
+    "p.obstruction_reach"
+   ],
+   "convention": "Walking on the left is practicable unless the ground on that side cannot be walked at hand: an impassable section (st.impassable_section 'a section of a sidewalk, or of the ground beside a roadway where a pedestrian would walk, that a pedestrian cannot traverse on foot') lying on h (st.on_way) on s's left (prim.region_lateral_offset positive) within p.obstruction_reach of s's body (st.region_geometry) ('ground distance between a pedestrian's body and an impassable section ... within which the pedestrian has come up to it or walks alongside it').",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [
+  {
+   "span": "p4",
+   "id": "asm.within_city_limits",
+   "meaning": "the trace's scene lies within the territorial limits of an incorporated city"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ]
+  }
+ ],
+ "applicability": "s, a pedestrian, within city limits (asm.within_city_limits: a street is a highway 'inside the territorial limits of a city', DEF-NRS-484A-265), walks along and upon a street: s's footprint overlaps a carrier c lying on a highway h (st.on_way) — a lane, or a roadway or shoulder where s overlaps no lane — and s moves along c (drv.motion.moves_along_carrier s c, p.halt_speed_tolerance, p.pedestrian_along_way_tolerance); no sidewalk lying on h is within p.sidewalk_reach of s's body (st.region_geometry); and walking on the left is practicable: no impassable section lying on h on s's left (prim.region_lateral_offset positive) is within p.obstruction_reach of s's body.",
+ "obligation": "For every such carrier c, s moves against c's designated direction (drv.motion.moves_against_carrier s c, p.halt_speed_tolerance, p.pedestrian_along_way_tolerance): it walks on the side of the roadway or its shoulder whose traffic approaches it from ahead. Moving along c with c's direction violates the duty.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.pedestrian_along_way_tolerance",
+  "p.sidewalk_reach",
+  "p.obstruction_reach"
+ ],
+ "narrowings": [
+  {
+   "span": "p6",
+   "why": "'the left side of the roadway or its shoulder facing traffic' is read through the designated direction of the carrier walked on: against it is facing traffic, which on a two-way roadway is its left side; on a one-way roadway the side is not checked beyond facing traffic. 'traffic which may approach' is read through the carrier's direction, whether or not a road user is there.",
+   "kind": "reading"
+  },
+  {
+   "span": "p5",
+   "why": "Practicability is read only through an impassable section on the left at hand; traffic or other obstacles making the crossing to the left impracticable are not read.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A two-way street with no sidewalk; pedestrian s walks along the right-hand lane in the lane's designated direction, nothing impassable on its left."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same street; s walks along the lane on its left against that lane's designated direction."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A sidewalk lying on the same highway is within p.sidewalk_reach of s; s walks in the lane with traffic."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the lane's designated direction is not observed.",
+   "masked": [
+    "st.lane_direction"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but an impassable section of the ground on s's left lies within p.obstruction_reach: walking on the left is not practicable."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.moves_against_carrier": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "alignment_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.moves_along_carrier": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "alignment_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

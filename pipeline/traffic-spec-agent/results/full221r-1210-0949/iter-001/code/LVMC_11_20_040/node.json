@@ -1,0 +1,300 @@
+{
+ "node_id": "LVMC_11_20_040",
+ "law_refs": [
+  "LVMC-11-20-040"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "w1",
+   "text": "When stop signs are erected as herein authorized",
+   "role": "trigger"
+  },
+  {
+   "id": "w2",
+   "text": "at or near the entrance to any intersection",
+   "role": "trigger"
+  },
+  {
+   "id": "w3",
+   "text": "every driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "w4",
+   "text": "approaching such a stop sign",
+   "role": "trigger"
+  },
+  {
+   "id": "w5",
+   "text": "shall stop such vehicle",
+   "role": "obligation"
+  },
+  {
+   "id": "w6",
+   "text": "before entering the crosswalk on the near side of the intersection",
+   "role": "condition"
+  },
+  {
+   "id": "w7",
+   "text": "or, in the event there is no crosswalk,",
+   "role": "condition"
+  },
+  {
+   "id": "w8",
+   "text": "shall stop at a clearly marked stop line",
+   "role": "condition"
+  },
+  {
+   "id": "w9",
+   "text": "but if none, then at a point at the entrance to the intersecting street or highway",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "w1",
+   "atoms": [
+    "dev.stop_sign",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "dev.stop_sign 'regulatory sign requiring a full halt'; 'erected' is its presence, which evidences that it is authorized; dev.governs 'the travel regions whose traffic the device controls' ties it to the carrier it governs. Not a stand-in for a position: the place of the halt is read from the marks (w6 to w9)."
+  },
+  {
+   "span": "w2",
+   "atoms": [
+    "st.intersection",
+    "st.lane_enters",
+    "st.travel_region",
+    "st.lane"
+   ],
+   "derived": [],
+   "justification": "'at or near the entrance to any intersection': the sign governs a carrier c that enters intersection x (st.lane_enters 'the intersection region a directed approach carrier runs into at its entrance end'; c a lane, st.lane, first, else another st.travel_region kind); st.intersection 'the region where two roadways meet', excluding alley junctions as DEF-NRS-484A-105 does."
+  },
+  {
+   "span": "w3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway'); 'driver' is read through the vehicle's controlled motion (DEF-NRS-484A-080 'every person who drives or is in actual physical control of a vehicle')."
+  },
+  {
+   "span": "w4",
+   "atoms": [
+    "rel.occupies"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'approaching such a stop sign': s's footprint overlaps (rel.occupies 'a road user's footprint overlaps a lane / region') a carrier c the stop sign governs that enters x; the approach is the one leading to s's entry into x (drv.position.enters_region s x, 'its footprint overlaps the region (rel.occupies) here and did not overlap it at the previous observation'), the event before which the halt is owed."
+  },
+  {
+   "span": "w5",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'stop' when required: DEF-NRS-484A-255 '“Stop,” when required, means complete cessation from movement', carried by drv.motion.at_rest ('\"complete cessation from movement\", observed on the sampled speed'). DEF-NRS-484A-260 concerns a stop 'when prohibited' and does not apply."
+  },
+  {
+   "span": "w6",
+   "atoms": [
+    "st.crosswalk",
+    "st.entrance_of",
+    "rel.occupies",
+    "st.region_geometry",
+    "prim.region_offset_along"
+   ],
+   "derived": [],
+   "justification": "'the crosswalk on the near side of the intersection' is a crosswalk k recorded as marking c's entrance (st.entrance_of 'exactly that carrier's entrance, the line or crossing a vehicle approaching through that carrier halts at or before'; st.crosswalk). 'before entering' it: s's footprint does not overlap k (rel.occupies), k lies ahead of s along c's designated direction (prim.region_offset_along positive), and the ground distance from s's body to k (st.region_geometry 'the ground distance from a road user's body outline to it') is within p.stop_point_tolerance. Not a stand-in: entrance_of is the source's record, never inferred from distance."
+  },
+  {
+   "span": "w7",
+   "atoms": [
+    "st.crosswalk",
+    "st.entrance_of"
+   ],
+   "derived": [],
+   "justification": "'there is no crosswalk': the source's crosswalk associations for c are observed and no crosswalk (st.crosswalk) is recorded as marking c's entrance (st.entrance_of: 'where the source observes a line's entrances its list is complete, and the line marks no carrier it does not list')."
+  },
+  {
+   "span": "w8",
+   "atoms": [
+    "st.stop_line",
+    "st.entrance_of",
+    "st.region_geometry",
+    "prim.region_offset_along"
+   ],
+   "derived": [],
+   "justification": "'a clearly marked stop line': a stop line marked on the pavement (st.stop_line 'the transverse place where vehicles halt for a device ... marked_by ∈ {pavement, sign}', marked_by pavement) recorded as marking c's entrance (st.entrance_of); the halt is at it: s's body within p.stop_point_tolerance of it (st.region_geometry) and the line not behind s's reference point along c's direction (prim.region_offset_along at least zero)."
+  },
+  {
+   "span": "w9",
+   "atoms": [
+    "st.stop_line",
+    "st.entrance_of",
+    "st.intersection",
+    "rel.occupies",
+    "st.region_geometry",
+    "prim.region_offset_along"
+   ],
+   "derived": [],
+   "justification": "'if none': no pavement-marked stop line (st.stop_line) is recorded as marking c (st.entrance_of, associations observed). 'a point at the entrance to the intersecting street or highway' is c's entrance end at x: s's footprint does not overlap x (rel.occupies; st.intersection), x lies ahead along c's direction (prim.region_offset_along positive) and s's body is within p.stop_point_tolerance of x (st.region_geometry)."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "w1",
+   "why": "The rule states the instruction a stop sign governing the vehicle's approach gives it: halt before entering."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "At each observation at which s, a vehicle, enters an intersection x (drv.position.enters_region s x) through an approach carrier c: a carrier s's footprint overlaps (rel.occupies) at that observation or at the one before it, that enters x (st.lane_enters; lanes and kinds refining a lane first, a carrier of another kind only where s occupies no lane entering x) and that a stop sign governs (dev.governs). Whether the event occurred is read from that observation and the one before; it is unknown where the observation before does not show s's place relative to the governing mark through c.",
+ "obligation": "Act due at a place before the entry (the approach convention). Place, read through c in the words' order: (1) where a crosswalk k is recorded as marking c's entrance (st.entrance_of k c), a halt at which s's footprint does not overlap k, k lies ahead of s along c's designated direction (prim.region_offset_along positive) and s's body is within p.stop_point_tolerance of k (st.region_geometry); (2) where c's crosswalk associations are observed and none marks c, and a stop line marked on the pavement (st.stop_line marked_by pavement) is recorded as marking c, a halt with s's body within p.stop_point_tolerance of that line and the line not behind s along c (offset at least zero); (3) where neither a crosswalk nor such a line marks c (associations observed), a halt at which s's footprint does not overlap x, x lies ahead along c and s's body is within p.stop_point_tolerance of x. The act is drv.motion.at_rest s (p.halt_speed_tolerance) at an observation at which s, on c, is at the governing place. History bound: the search runs back from the entry to the approach start, the last observation before the entry at which s, on c, is outside the governing mark's stopping zone upstream (off the mark, short of it along c's direction, and farther from it than p.stop_point_tolerance), or to the previous entry of s into x, whichever is later; nothing else ends it, not another intersection or mark, not a distance travelled. History before the recording is not counted: a search that reaches the first observation of the recording without the act has found no act. Met where the act is found; violated where the search ends (at the approach start, the previous entry, or the first observation) without it; unknown only where an unobserved association of a mark with c, an unobserved direction or an unobserved observation could change the verdict (a recorded halt at a place known to govern decides). Where s occupies several carriers so entering x, the duty is owed through each: met where met through every one, violated where violated through any, unknown otherwise.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.stop_point_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "w1",
+   "why": "The stop sign's presence on the road is read as its authorization.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "w3",
+   "why": "'driver' is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "w8",
+   "why": "'clearly marked' is read as a stop line the scene records as marked on the pavement (marked_by pavement); its clarity or wear is not modelled.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "w5",
+   "why": "The halt is owed before s's entry into the intersection the sign governs; a sign governing only the intersection itself, with no governed carrier, is not read as governing an approach.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A stop sign governs lane c entering x; crosswalk k is recorded as marking c's entrance. s approaches on c from well upstream of k, slows but never comes to rest, and enters x."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same; s comes to rest short of k within p.stop_point_tolerance of it, then enters x."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "No stop sign governs c; s enters x without halting."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "Same sign; which carriers the crosswalk k marks is not observed; s halts only at the edge of x overlapping k and enters x, so which place governs, and whether the halt was at it, is unknown.",
+   "masked": [
+    "st.entrance_of"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "The crosswalk associations for c are observed and none marks c; a pavement stop line marks c; s halts at the line and enters x."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "Crosswalk k marks c; s's only halt is with its footprint inside k; it then enters x."
+  },
+  {
+   "name": "history_boundary",
+   "expected": "violated",
+   "narrative": "The recording begins with s already within the stopping zone of k on c, moving; s never comes to rest in the recording and enters x. No approach start and no previous entry is recorded; history before the recording is not counted, so the recording holds no halt at the place.",
+   "boundary": "the observations of s on c upstream of k's stopping zone, before the recording begins"
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "A stop sign governs lane c entering x and crosswalk k marks c; s approaches from upstream of k, never comes to rest and enters x."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "The same scene and the same motion of s, with no stop sign in the scene."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

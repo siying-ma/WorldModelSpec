@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "a13",
+   "why": "The record reads the device exception of DEF-NRS-484A-260 as a stop sign or red signal head governing 'a travel region c s overlaps' that enters an intersection (st.lane_enters). The st.lane_enters contract says a rule ranging the carrier over st.travel_region writes a guard: take a lane that enters the intersection, and take another carrier only where no lane s occupies enters it. The record's applicability does not state that guard, so the written rule ranges c over every travel region s overlaps without it. As a result, a governed roadway beneath an occupied entering lane can make the exception unknown, where the guard would leave it decided.",
+   "check": "Decide whether the record's carrier selection for the device exception should carry the st.lane_enters lanes-first guard."},
+  {"span": "a13",
+   "why": "'a clear view of such stopped vehicles ... from 200 feet in each direction' is read as st.sight_distance at s's place. The written rule reads the value recorded on each roadway s overlaps on the highway (a declared coder narrowing), not a value on the highway region.",
+   "check": "Confirm that the roadway is the region whose st.sight_distance stands for 's's place'."}
+]}

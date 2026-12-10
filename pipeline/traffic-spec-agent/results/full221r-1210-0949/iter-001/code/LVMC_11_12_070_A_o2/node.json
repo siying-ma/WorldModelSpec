@@ -1,0 +1,253 @@
+{
+ "node_id": "LVMC_11_12_070_A_o2",
+ "law_refs": [
+  "LVMC-11-12-070-A"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "a1",
+   "text": "(A) The driver of any vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "a2",
+   "text": "shall stop",
+   "role": "sibling"
+  },
+  {
+   "id": "a3",
+   "text": "as required by this Code",
+   "role": "sibling"
+  },
+  {
+   "id": "a4",
+   "text": "at the entrance to a through highway",
+   "role": "condition"
+  },
+  {
+   "id": "a5",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "a6",
+   "text": "shall yield the right-of-way",
+   "role": "obligation"
+  },
+  {
+   "id": "a7",
+   "text": "to other vehicles",
+   "role": "condition"
+  },
+  {
+   "id": "a8",
+   "text": "which have entered the intersection from the through highway",
+   "role": "condition"
+  },
+  {
+   "id": "a9",
+   "text": "or",
+   "role": "boilerplate"
+  },
+  {
+   "id": "a10",
+   "text": "which are approaching so closely on the through highway as to constitute an immediate hazard",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "a1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway'); ru.aggregate is 'membership of a legal aggregate', not the driver's role, which is read through the vehicle's controlled motion (DEF-NRS-484A-080 'every person who drives or is in actual physical control of a vehicle')."
+  },
+  {
+   "span": "a4",
+   "atoms": [
+    "rel.occupies",
+    "st.travel_region",
+    "st.lane",
+    "st.lane_enters",
+    "st.intersection",
+    "st.highway",
+    "st.on_way"
+   ],
+   "derived": [
+    "drv.road.priority_way_at"
+   ],
+   "justification": "Same mapping as in LVMC_11_12_070_A_o1: s occupies (rel.occupies 'a road user's footprint overlaps a lane / region') a carrier c (lanes first, st.lane; else another st.travel_region kind) that enters intersection x (st.lane_enters 'the intersection region a directed approach carrier runs into at its entrance end'), c does not lie on h (st.on_way 'the public way (a highway region) a structure region lies on'), and h is the through highway at x (DEF-NRS-484A-275 'on which vehicular traffic is given the right-of-way, and at the entrances to which vehicular traffic from intersecting highways is required by law to yield'; drv.road.priority_way_at 'the way h ... is the way with priority at the intersection x as the devices show it'). This fixes the intersection x that 'the intersection' of a8 names; st.intersection excludes alley junctions as DEF-NRS-484A-105 does."
+  },
+  {
+   "span": "a6",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'yield the right-of-way' (DEF-NRS-484A-210: 'the right of one vehicle or pedestrian to proceed in a lawful manner in preference to another vehicle or pedestrian approaching under such circumstances of direction, speed and proximity as to give rise to the danger of a crash unless one grants precedence to the other'): s grants precedence by not entering x while a vehicle with precedence is there or so approaching. Read by drv.position.enters_region s x ('its footprint overlaps the region (rel.occupies) here and did not overlap it at the previous observation'); not a stand-in: the concept is the entry event only, which is what yielding forbids."
+  },
+  {
+   "span": "a7",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'other vehicles': road users v of the admitted aggregate DEF-NRS-484A-320::vehicle other than s ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway'), quantified inside the obligation, not a binder."
+  },
+  {
+   "span": "a8",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection",
+    "st.lane_enters",
+    "st.on_way",
+    "st.highway",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "v's footprint overlaps x (rel.occupies) and has overlapped x at every observation since an earlier observation at which it overlapped a carrier c' (st.travel_region) lying on h (st.on_way, st.highway) that enters x (st.lane_enters 'the intersection region a directed approach carrier runs into at its entrance end'): v entered the intersection from the through highway. Not a stand-in: lane_enters is entry topology, not v's presence in x, which rel.occupies reads."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "a10",
+   "standard": "approaching so closely on the through highway as to constitute an immediate hazard",
+   "concepts": [
+    "rel.occupies",
+    "st.travel_region",
+    "st.lane_enters",
+    "st.on_way",
+    "st.region_geometry",
+    "kin.speed"
+   ],
+   "params": [
+    "p.yield_critical_gap"
+   ],
+   "convention": "Gap acceptance at a two-way stop-controlled intersection: v occupies a carrier lying on h that enters x (approaching on the through highway) and its time to reach x is below the critical headway, written without a division as: the ground distance from v's body to x (st.region_geometry) is below v's speed (kin.speed) times p.yield_critical_gap ('the shortest time gap to an approaching major-street vehicle a minor-street driver accepts for entering; a smaller time to arrival is an immediate hazard'). The bound moves with v's distance and speed.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, is at the entrance to a through highway: there are an intersection x, a highway h and a carrier c such that s's footprint overlaps c (rel.occupies), c enters x (st.lane_enters; lanes first, another carrier kind only where no lane s occupies enters x), c does not lie on h (st.on_way false), x lies on h and drv.road.priority_way_at x h holds.",
+ "obligation": "At each observation at which s enters x (drv.position.enters_region s x) while so at the entrance (x, h and c re-bound with the whole selection above), there is no road user v other than s, of the aggregate DEF-NRS-484A-320::vehicle, such that either (a) v's footprint overlaps x and has overlapped x at every observation since an earlier observation at which v's footprint overlapped a carrier c' lying on h that enters x (Formula.since: v entered the intersection from the through highway), or (b) v's footprint overlaps a carrier c' lying on h that enters x and the ground distance from v's body to x (st.region_geometry) is below v's speed (kin.speed) times p.yield_critical_gap. Entering x while such a v exists violates the duty; where the observation is no entry of s into x the duty is met.",
+ "params": [
+  "p.yield_critical_gap"
+ ],
+ "narrowings": [
+  {
+   "span": "a1",
+   "why": "'The driver' is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "a6",
+   "why": "Yielding is read as not entering the intersection while a vehicle with precedence is in it or so approaching; conduct of s before the entry (its speed on the approach) is not judged by this node.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A stop sign governs minor lane c entering x; h is the priority way at x. Vehicle v on a lane of h entering x is close enough that its distance to x is below its speed times p.yield_critical_gap; s enters x from c."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same intersection; v on h is far enough that its distance to x exceeds its speed times p.yield_critical_gap and no vehicle that came from h is in x; s enters x."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s travels on a lane of h itself into x; it is not at the entrance to the through highway."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the body outline of v and the boundary of x are not recorded, so the distance from v to x is unknown and the hazard cannot be decided.",
+   "masked": [
+    "st.region_geometry"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "Vehicle v entered x from a lane of h and is still in x, crossing; s enters x from c."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "No other road user is in the scene; s enters x from c. The duty binds s alone and is met."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.road.priority_way_at": {
+   "kind": "formula",
+   "args": [
+    [
+     "x",
+     "region",
+     []
+    ],
+    [
+     "h",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

@@ -1,0 +1,46 @@
+'TrafficSpec.Concepts.interaction.passes_oncoming.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.interaction.passes_oncoming.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.interaction.passes_oncoming.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"args":[{"name":"a","sort":{"sort":"track"}},{"name":"b","sort":{"sort":"track"}}],"body":{"and":[{"cmp":"gt","lhs":{"args":[{"var":"a"},{"var":"b"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"args":[{"var":"a"},{"var":"b"}],"atom":"rel_oncoming","params":[{"param":"heading_tolerance"}]}]},"contract":"Road users a and b pass each other travelling opposite ways at the observation: their bodies are abreast, the projections of the two bodies on a's heading sharing a length (rel.longitudinal_overlap of a and b above zero), and their headings are opposed (rel.oncoming, with heading_tolerance the cosine of the largest angle off exactly opposed still counted as opposed). It is a state at the observation: false where the projections share no length or where the headings are not opposed; unknown where the overlap or the relation of the headings is unobserved. Not denoted: on which side of a the road user b lies, the lateral gap between them, whether either moves or how fast, the lane or region either occupies, or the class of either.","definition":null,"id":"drv.interaction.passes_oncoming","kind":"formula","narrowings":[],"params":[{"name":"heading_tolerance","unit":"ratio"}],"residues":[],"supersedes":null}
+ATOMS	rel_longitudinal_overlap,rel_oncoming
+READS	rel_longitudinal_overlap,rel_oncoming
+AGGREGATES	
+HARDAGG	
+BODY	{"and":[{"cmp":"gt","lhs":{"args":[{"var":"a"},{"var":"b"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"args":[{"var":"a"},{"var":"b"}],"atom":"rel_oncoming","params":[{"param":"heading_tolerance"}]}]}
+RAWBODY	{"and":[{"cmp":"gt","lhs":{"args":[{"var":"a"},{"var":"b"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"args":[{"var":"a"},{"var":"b"}],"atom":"rel_oncoming","params":[{"param":"heading_tolerance"}]}]}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+WITNESS	holds	drv.interaction.passes_oncoming@w
+WITNESS	fails	drv.interaction.passes_oncoming@w
+WITNESS	blind	drv.interaction.passes_oncoming@w
+OCC	a
+OCC	b
+OCC	a,b
+INST	drv.interaction.passes_oncoming@w	ok
+TIME	checks	3
+TIME	lint	22
+SCEN	holds	drv.interaction.passes_oncoming@w	compliant	compliant	ok
+TIME	scenario:drv.interaction.passes_oncoming@w/holds	12
+SCEN	fails	drv.interaction.passes_oncoming@w	violated	violated	ok
+TIME	scenario:drv.interaction.passes_oncoming@w/fails	9
+SCEN	blind	drv.interaction.passes_oncoming@w	unknown	unknown	ok
+TIME	scenario:drv.interaction.passes_oncoming@w/blind	13
+TIME	witnesses	35
+DONE_WITNESSES
+'TrafficSpec.Concepts.interaction.passes_oncoming.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.interaction.passes_oncoming.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.interaction.passes_oncoming.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	drv.interaction.passes_oncoming@w	2	2
+TIME	adequacy_start	17
+TIME	adequacy	69
+DONE

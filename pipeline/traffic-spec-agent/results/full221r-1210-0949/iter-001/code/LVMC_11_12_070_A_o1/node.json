@@ -1,0 +1,209 @@
+{
+ "node_id": "LVMC_11_12_070_A_o1",
+ "law_refs": [
+  "LVMC-11-12-070-A"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "a1",
+   "text": "(A) The driver of any vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "a2",
+   "text": "shall stop",
+   "role": "obligation"
+  },
+  {
+   "id": "a3",
+   "text": "as required by this Code",
+   "role": "condition"
+  },
+  {
+   "id": "a4",
+   "text": "at the entrance to a through highway",
+   "role": "condition"
+  },
+  {
+   "id": "a5",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "a6",
+   "text": "shall yield the right-of-way",
+   "role": "sibling"
+  },
+  {
+   "id": "a7",
+   "text": "to other vehicles",
+   "role": "sibling"
+  },
+  {
+   "id": "a8",
+   "text": "which have entered the intersection from the through highway",
+   "role": "sibling"
+  },
+  {
+   "id": "a9",
+   "text": "or",
+   "role": "boilerplate"
+  },
+  {
+   "id": "a10",
+   "text": "which are approaching so closely on the through highway as to constitute an immediate hazard",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "a1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle ('“Vehicle” means every device in, upon or by which any person or property is or may be transported or drawn upon a highway'); ru.aggregate is 'membership of a legal aggregate: the atom's literal argument is an aggregate id', and it is not used for the driver's role: 'driver' (DEF-NRS-484A-080, 'every person who drives or is in actual physical control of a vehicle') is read through the vehicle's controlled motion, the duty binding the vehicle's conduct."
+  },
+  {
+   "span": "a2",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'stop' where required: DEF-NRS-484A-255 '“Stop,” when required, means complete cessation from movement', which drv.motion.at_rest carries ('The road user is at rest at the observation: \"complete cessation from movement\", observed on the sampled speed'). DEF-NRS-484A-260 speaks of a stop 'when prohibited' and does not apply to a required stop, so its exceptions are not carried."
+  },
+  {
+   "span": "a4",
+   "atoms": [
+    "rel.occupies",
+    "st.travel_region",
+    "st.lane",
+    "st.lane_enters",
+    "st.intersection",
+    "st.highway",
+    "st.on_way"
+   ],
+   "derived": [
+    "drv.road.priority_way_at"
+   ],
+   "justification": "'the entrance to a through highway' is the approach carrier c s occupies (rel.occupies: 'a road user's footprint overlaps a lane / region') that enters intersection x (st.lane_enters: 'the intersection region a directed approach carrier runs into at its entrance end'; lanes, st.lane, taken first, a carrier of another st.travel_region kind only where s occupies no lane entering x) and that does not lie on the through highway h (st.on_way: 'the public way (a highway region) a structure region lies on'; st.highway 'the entire public way between its boundary lines'), so s comes from an intersecting way. 'through highway' (DEF-NRS-484A-275: 'every highway or portion thereof on which vehicular traffic is given the right-of-way, and at the entrances to which vehicular traffic from intersecting highways is required by law to yield right-of-way to vehicles on such through highway in obedience to either an authorized stop sign or a yield sign') is drv.road.priority_way_at x h: 'the way h (a highway region) is the way with priority at the intersection x as the devices show it'. st.intersection is 'the region where two roadways meet' and excludes alley junctions as DEF-NRS-484A-105 does ('The junction of an alley with a street, road or highway shall not constitute an intersection'). Not a stand-in: st.lane_enters is not the subject's presence in the intersection, which is read separately; st.on_way is not nearness."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [
+  {
+   "span": "a3",
+   "op": "required_by",
+   "who": "s",
+   "conduct": "halt",
+   "why": "'as required by this Code' names no rule but the Code as a whole: the stop is owed where some rule of the library requires s to halt; where none does, the words require no stop."
+  }
+ ],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle), is at the entrance to a through highway: there are an intersection x, a highway h and a carrier c such that s's footprint overlaps c (rel.occupies), c enters x (st.lane_enters; c a lane or a kind refining a lane, or a carrier of another kind only where no lane s occupies enters x), c does not lie on h (st.on_way false), x lies on h, and h is the way with priority at x (drv.road.priority_way_at x h).",
+ "obligation": "At each observation at which s is so at the entrance and some rule of the library requires s to halt there (rule-set operator requiredBy halt s), s is at rest (drv.motion.at_rest s with p.halt_speed_tolerance). Where no rule requires the halt, the duty is complied with.",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "a1",
+   "why": "'The driver' is read through the vehicle's controlled motion, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s occupies a lane c of a minor way that enters intersection x; a stop sign governs c and no device governs the approaches of highway h into x, so h is the priority way at x. A school crossing guard whose direction governs c has shown stop throughout the immediate-stop window, so a requires-halt case of NRS_484B_350_1a holds for s; s keeps moving on c."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same scene and guard direction; s is at rest on c."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s occupies a lane lying on h itself that enters x: s is not at the entrance to the through highway."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "Same as forbid but the speed of s is not observed, so whether it is at rest is unknown.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "s at the entrance moves on c while no rule of the library requires it to halt (no guard, no other case): the Code requires no stop there, so the duty is met."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.road.priority_way_at": {
+   "kind": "formula",
+   "args": [
+    [
+     "x",
+     "region",
+     []
+    ],
+    [
+     "h",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

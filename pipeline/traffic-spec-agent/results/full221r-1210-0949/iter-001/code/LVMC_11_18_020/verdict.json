@@ -1,0 +1,710 @@
+{
+ "verdict": "OK",
+ "details": [
+  "11 witnesses, 12 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "asm": "asm.within_city_limits"
+     },
+     {
+      "body": {
+       "or": [
+        {
+         "body": {
+          "and": [
+           {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "c"
+               }
+              ],
+              "atom": "rel_occupies",
+              "params": []
+             },
+             {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "k"
+                 },
+                 {
+                  "var": "c"
+                 }
+                ],
+                "atom": "st_entrance_of",
+                "params": []
+               },
+               {
+                "body": {
+                 "args": [
+                  {
+                   "var": "c"
+                  },
+                  {
+                   "var": "c_i"
+                  }
+                 ],
+                 "atom": "st_lane_enters",
+                 "params": []
+                },
+                "exists_region": {
+                 "lit": "travel_region"
+                },
+                "var": "c_i"
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "body": {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "d"
+                },
+                {
+                 "lit": "school_crossing"
+                }
+               ],
+               "atom": "dev_zone_sign_kind",
+               "params": []
+              },
+              {
+               "args": [
+                {
+                 "var": "d"
+                },
+                {
+                 "var": "c"
+                }
+               ],
+               "atom": "dev_governs",
+               "params": []
+              }
+             ]
+            },
+            "exists_device": {
+             "lit": "zone_sign"
+            },
+            "var": "d"
+           }
+          ]
+         },
+         "exists_region": {
+          "lit": "lane"
+         },
+         "var": "c"
+        },
+        {
+         "and": [
+          {
+           "body": {
+            "and": [
+             {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "c"
+                 }
+                ],
+                "atom": "rel_occupies",
+                "params": []
+               },
+               {
+                "and": [
+                 {
+                  "args": [
+                   {
+                    "var": "k"
+                   },
+                   {
+                    "var": "c"
+                   }
+                  ],
+                  "atom": "st_entrance_of",
+                  "params": []
+                 },
+                 {
+                  "body": {
+                   "args": [
+                    {
+                     "var": "c"
+                    },
+                    {
+                     "var": "c_i"
+                    }
+                   ],
+                   "atom": "st_lane_enters",
+                   "params": []
+                  },
+                  "exists_region": {
+                   "lit": "travel_region"
+                  },
+                  "var": "c_i"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "body": {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "d"
+                  },
+                  {
+                   "lit": "school_crossing"
+                  }
+                 ],
+                 "atom": "dev_zone_sign_kind",
+                 "params": []
+                },
+                {
+                 "args": [
+                  {
+                   "var": "d"
+                  },
+                  {
+                   "var": "c"
+                  }
+                 ],
+                 "atom": "dev_governs",
+                 "params": []
+                }
+               ]
+              },
+              "exists_device": {
+               "lit": "zone_sign"
+              },
+              "var": "d"
+             }
+            ]
+           },
+           "exists_region": {
+            "lit": "travel_region"
+           },
+           "var": "c"
+          },
+          {
+           "not": {
+            "body": {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "l"
+                }
+               ],
+               "atom": "rel_occupies",
+               "params": []
+              },
+              {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "k"
+                  },
+                  {
+                   "var": "l"
+                  }
+                 ],
+                 "atom": "st_entrance_of",
+                 "params": []
+                },
+                {
+                 "body": {
+                  "args": [
+                   {
+                    "var": "l"
+                   },
+                   {
+                    "var": "l_i"
+                   }
+                  ],
+                  "atom": "st_lane_enters",
+                  "params": []
+                 },
+                 "exists_region": {
+                  "lit": "travel_region"
+                 },
+                 "var": "l_i"
+                }
+               ]
+              }
+             ]
+            },
+            "exists_region": {
+             "lit": "lane"
+            },
+            "var": "l"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      "exists_region": {
+       "lit": "crosswalk"
+      },
+      "var": "k"
+     }
+    ]
+   },
+   "assumptions": [
+    "asm.within_city_limits"
+   ],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_18_020",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-18-020"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "implies": [
+      {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "k"
+          }
+         ],
+         "derived": "drv_position_enters_region",
+         "params": []
+        },
+        {
+         "or": [
+          {
+           "body": {
+            "and": [
+             {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "c"
+                 }
+                ],
+                "atom": "rel_occupies",
+                "params": []
+               },
+               {
+                "and": [
+                 {
+                  "args": [
+                   {
+                    "var": "k"
+                   },
+                   {
+                    "var": "c"
+                   }
+                  ],
+                  "atom": "st_entrance_of",
+                  "params": []
+                 },
+                 {
+                  "body": {
+                   "args": [
+                    {
+                     "var": "c"
+                    },
+                    {
+                     "var": "c_i"
+                    }
+                   ],
+                   "atom": "st_lane_enters",
+                   "params": []
+                  },
+                  "exists_region": {
+                   "lit": "travel_region"
+                  },
+                  "var": "c_i"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "body": {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "d"
+                  },
+                  {
+                   "lit": "school_crossing"
+                  }
+                 ],
+                 "atom": "dev_zone_sign_kind",
+                 "params": []
+                },
+                {
+                 "args": [
+                  {
+                   "var": "d"
+                  },
+                  {
+                   "var": "c"
+                  }
+                 ],
+                 "atom": "dev_governs",
+                 "params": []
+                }
+               ]
+              },
+              "exists_device": {
+               "lit": "zone_sign"
+              },
+              "var": "d"
+             }
+            ]
+           },
+           "exists_region": {
+            "lit": "lane"
+           },
+           "var": "c"
+          },
+          {
+           "and": [
+            {
+             "body": {
+              "and": [
+               {
+                "and": [
+                 {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "var": "c"
+                   }
+                  ],
+                  "atom": "rel_occupies",
+                  "params": []
+                 },
+                 {
+                  "and": [
+                   {
+                    "args": [
+                     {
+                      "var": "k"
+                     },
+                     {
+                      "var": "c"
+                     }
+                    ],
+                    "atom": "st_entrance_of",
+                    "params": []
+                   },
+                   {
+                    "body": {
+                     "args": [
+                      {
+                       "var": "c"
+                      },
+                      {
+                       "var": "c_i"
+                      }
+                     ],
+                     "atom": "st_lane_enters",
+                     "params": []
+                    },
+                    "exists_region": {
+                     "lit": "travel_region"
+                    },
+                    "var": "c_i"
+                   }
+                  ]
+                 }
+                ]
+               },
+               {
+                "body": {
+                 "and": [
+                  {
+                   "args": [
+                    {
+                     "var": "d"
+                    },
+                    {
+                     "lit": "school_crossing"
+                    }
+                   ],
+                   "atom": "dev_zone_sign_kind",
+                   "params": []
+                  },
+                  {
+                   "args": [
+                    {
+                     "var": "d"
+                    },
+                    {
+                     "var": "c"
+                    }
+                   ],
+                   "atom": "dev_governs",
+                   "params": []
+                  }
+                 ]
+                },
+                "exists_device": {
+                 "lit": "zone_sign"
+                },
+                "var": "d"
+               }
+              ]
+             },
+             "exists_region": {
+              "lit": "travel_region"
+             },
+             "var": "c"
+            },
+            {
+             "not": {
+              "body": {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "var": "l"
+                  }
+                 ],
+                 "atom": "rel_occupies",
+                 "params": []
+                },
+                {
+                 "and": [
+                  {
+                   "args": [
+                    {
+                     "var": "k"
+                    },
+                    {
+                     "var": "l"
+                    }
+                   ],
+                   "atom": "st_entrance_of",
+                   "params": []
+                  },
+                  {
+                   "body": {
+                    "args": [
+                     {
+                      "var": "l"
+                     },
+                     {
+                      "var": "l_i"
+                     }
+                    ],
+                    "atom": "st_lane_enters",
+                    "params": []
+                   },
+                   "exists_region": {
+                    "lit": "travel_region"
+                   },
+                   "var": "l_i"
+                  }
+                 ]
+                }
+               ]
+              },
+              "exists_region": {
+               "lit": "lane"
+              },
+              "var": "l"
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "not": {
+        "body": {
+         "and": [
+          {
+           "not": {
+            "same": [
+             {
+              "var": "p"
+             },
+             {
+              "var": "s"
+             }
+            ]
+           }
+          },
+          {
+           "and": [
+            {
+             "not": {
+              "args": [
+               {
+                "var": "p"
+               },
+               {
+                "lit": "DEF-NRS-484A-320::vehicle"
+               }
+              ],
+              "atom": "ru_aggregate",
+              "params": []
+             }
+            },
+            {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "p"
+                },
+                {
+                 "var": "k"
+                }
+               ],
+               "atom": "rel_occupies",
+               "params": []
+              },
+              {
+               "body": {
+                "and": [
+                 {
+                  "args": [
+                   {
+                    "var": "p"
+                   },
+                   {
+                    "var": "c2"
+                   }
+                  ],
+                  "atom": "rel_occupies",
+                  "params": []
+                 },
+                 {
+                  "and": [
+                   {
+                    "args": [
+                     {
+                      "var": "k"
+                     },
+                     {
+                      "var": "c2"
+                     }
+                    ],
+                    "atom": "st_entrance_of",
+                    "params": []
+                   },
+                   {
+                    "not": {
+                     "args": [
+                      {
+                       "var": "p"
+                      },
+                      {
+                       "var": "c2"
+                      }
+                     ],
+                     "derived": "drv_motion_moves_along_carrier",
+                     "params": [
+                      {
+                       "param": "p.halt_speed_tolerance"
+                      },
+                      {
+                       "param": "p.pedestrian_along_way_tolerance"
+                      }
+                     ]
+                    }
+                   }
+                  ]
+                 }
+                ]
+               },
+               "exists_region": {
+                "lit": "travel_region"
+               },
+               "var": "c2"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        "exists_user": "p"
+       }
+      }
+     ]
+    },
+    "forall_region": {
+     "lit": "crosswalk"
+    },
+    "var": "k"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [
+    "The City Traffic Engineer's power to mark school crosswalks: the prohibition reads any crosswalk at which a School-Xing sign is displayed, whatever its paint, width or the engineer's opinion; the duty is the same whether or not the crosswalk was marked so, and the sign's presence evidences its status.",
+    "The engineer's power to display the words in advance of a crosswalk: the prohibition reads the displayed sign (u6) whatever its distance from the crosswalk or the manner of erecting it; the duty is the same whether or not these words hold."
+   ],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "d968df6af9361581b107c791",
+  "candidate_digest": "4a0f23bd846d07666c72ae532e0053253023358792d3e2c1d3729e77d7b8c1e2"
+ }
+}

@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 227675,
+  "stop_reason": "end_turn",
+  "session_id": "0dea9d73-9693-4015-8a9e-6e5f35e02d4b",
+  "total_cost_usd": 1.7676562200000001,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 108572,
+   "cache_read_input_tokens": 982241,
+   "output_tokens": 27092,
+   "output_tokens_details": {
+    "thinking_tokens": 13134
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 108572,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 734,
+     "cache_read_input_tokens": 111004,
+     "cache_creation_input_tokens": 2322,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2322
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 27092,
+    "cacheReadInputTokens": 982241,
+    "cacheCreationInputTokens": 108572,
+    "webSearchRequests": 0,
+    "costUSD": 1.7676562200000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 13134,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 108572,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 14,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the first run (1 of 6 used), with 19 witnesses passing.\n\n**The rule** (`LVMC_11_60_030_A2.lean`):\n- **Applies when** the subject is a bus but not a tour bus, counts as a vehicle, is on a highway, the scene is within city limits, and no emergency is declared for it.\n- **Is broken when** the bus is at rest with a door open, unless one of these holds:\n  - it is on a bus stop, bus stand or passenger-loading curb zone;\n  - it is on a region the source declares to be its route's origin or destination point;\n  - the halt avoids a conflict: another road user is in its path within the queue gap, or one approaches it within the conflict horizon to below the clearance;\n  - a police officer directs it to stop;\n  - a stop sign, a red or flashing-red signal, or an active railway signal or gate governs its lane, and it is within tolerance of the stop line or crosswalk at that lane's entrance.\n\n**Witnesses:** besides the 8 planned ones, I added `branch_3` to `branch_13` so each exception is exercised. Two of them are violated cases: a stop line 22 m away against a 5 m tolerance, and a car ahead with an 11.5 m gap against a 4 m queue gap.\n\n**Choices the node left open:**\n- **\"Active\" railway signal or gate:** I read this as lights flashing, or the gate lowering or down. It is declared as a narrowing on b3.\n- **Route-terminus region:** I check the terminus fact on both lanes and curb zones, because b9's justification says \"a travel region or curb zone\". This is recorded as a doubt.\n- **`purpose_standing_or_parking_move`:** the plan says the doors are closed, but I kept the curb door open. The paired check compares the two traces with only the bus's motion removed, and door state still counts, so closing it would make them differ. The bus is moving at 3 m/s, so the result is compliant either way. This is also recorded as a doubt.\n\nFiles are in `results/full221r-1210-0949/iter-001/code/LVMC_11_60_030_A2/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 44981,
+  "type": "result",
+  "duration_ms": 303947,
+  "uuid": "9fbac40f-3ef5-469b-9c50-3a4365cc244d",
+  "ttft_stream_ms": 1111,
+  "time_to_request_ms": 259,
+  "first_content_frame_ms": 1111,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 27092,
+    "cacheReadInputTokens": 982241,
+    "cacheCreationInputTokens": 108572,
+    "webSearchRequests": 0,
+    "costUSD": 1.7676562200000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 13134,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 108572,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:05:57.884Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

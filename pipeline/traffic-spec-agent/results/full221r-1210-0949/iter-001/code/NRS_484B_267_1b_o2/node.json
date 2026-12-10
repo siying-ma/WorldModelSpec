@@ -1,0 +1,358 @@
+{
+ "node_id": "NRS_484B_267_1b_o2",
+ "law_refs": [
+  "NRS-484B-267-1b"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "a1",
+   "text": "1. Upon the immediate approach of",
+   "role": "standard"
+  },
+  {
+   "id": "a2",
+   "text": "an authorized emergency vehicle or an official vehicle of a regulatory agency,",
+   "role": "trigger"
+  },
+  {
+   "id": "a3",
+   "text": "making use of flashing lights",
+   "role": "trigger"
+  },
+  {
+   "id": "a4",
+   "text": "meeting the requirements of subsection 3 of NRS 484A.480 [DEF-NRS-484A-480-3],",
+   "role": "reference"
+  },
+  {
+   "id": "a5",
+   "text": "the driver of every other vehicle shall,",
+   "role": "subject"
+  },
+  {
+   "id": "a6",
+   "text": "except when otherwise directed by a law enforcement officer:",
+   "role": "exception"
+  },
+  {
+   "id": "a7",
+   "text": "(b) Except as otherwise provided in this paragraph,",
+   "role": "sibling"
+  },
+  {
+   "id": "a8",
+   "text": "immediately drive to a position parallel to, and as close as possible to, the right-hand edge or, if applicable, curb of a highway and clear of any intersection.",
+   "role": "sibling"
+  },
+  {
+   "id": "b1",
+   "text": "The driver",
+   "role": "subject"
+  },
+  {
+   "id": "b2",
+   "text": "shall not drive to and stop in a position",
+   "role": "obligation"
+  },
+  {
+   "id": "b3",
+   "text": "on a paved shoulder of a highway",
+   "role": "condition"
+  },
+  {
+   "id": "b4",
+   "text": "where lawfully placed signage allows a vehicle described in paragraphs (a) to (f), inclusive, of subsection 4 of NRS 484B.210 [list appended below] to drive on the shoulder.",
+   "role": "condition"
+  },
+  {
+   "id": "b5",
+   "text": "4. The provisions of subparagraph (1) of paragraph (c) of subsection 1 do not apply to:",
+   "role": "definitional"
+  },
+  {
+   "id": "b6",
+   "text": "(a) An authorized emergency vehicle described in NRS 484A.480; (b) A vehicle which has been issued a permit to operate as an authorized emergency vehicle pursuant to NRS 484A.490; (c) A traffic incident management vehicle; (d) A tow car; (e) A coroner vehicle; or (f) A public transit motor bus, that is being driven on the paved shoulder of a highway where lawfully placed signage allows that vehicle to use the shoulder in that manner.",
+   "role": "definitional"
+  }
+ ],
+ "elements": [
+  {
+   "span": "a2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
+    "ru.official_vehicle"
+   ],
+   "derived": [],
+   "justification": "Admitted aggregate DEF-NRS-484A-020::authorized_emergency_vehicle; 'official vehicle of a regulatory agency' is ru.official_vehicle of kind regulatory_agency. The class shows no lamp in use."
+  },
+  {
+   "span": "a3",
+   "atoms": [
+    "sig.warning_lamp"
+   ],
+   "derived": [],
+   "source_spans": [
+    "a4"
+   ],
+   "justification": "Flashing lights meeting subsection 3 of NRS 484A.480, 'at least one flashing red warning lamp visible from the front': sig.warning_lamp colour red, mode flashing, facing front."
+  },
+  {
+   "span": "a5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "Admitted vehicle aggregate, s distinct from e."
+  },
+  {
+   "span": "a6",
+   "atoms": [
+    "dev.human_direction",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "dev.human_direction role police_officer governing (dev.governs) a travel region s occupies."
+  },
+  {
+   "span": "b1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "The same driver: the vehicle s (admitted aggregate)."
+  },
+  {
+   "span": "b2",
+   "atoms": [
+    "rel.occupies",
+    "dev.governs",
+    "dev.human_direction",
+    "dev.railway_signal_or_gate",
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "st.travel_region",
+    "rel.surface_gap",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "ru.aggregate=DEF-NRS-484A-285::traffic"
+   ],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.position.enters_region",
+    "drv.interaction.in_path_ahead"
+   ],
+   "justification": "'stop' is prohibited here, so DEF-NRS-484A-260 applies: 'any halting, even momentarily, of a vehicle ... except when necessary to avoid conflict with other traffic or in compliance with the directions of a police officer or official traffic-control device'. The halting is drv.motion.at_rest; 'drive to' is s having entered the shoulder (drv.position.enters_region, rel.occupies). The definition's exceptions are carried whole: conflict with other traffic (a road user of the admitted traffic aggregate in s's path ahead, drv.interaction.in_path_ahead, with rel.surface_gap below p.queue_standstill_gap, or approaching s within p.conflict_horizon below p.conflict_clearance); directions of a police officer (dev.human_direction police_officer showing stop) or a device (a stop sign, a traffic signal showing circular_red, red_arrow or flashing_red, a railway signal or gate with lights flashing or gate not up) governing (dev.governs) a travel region s occupies."
+  },
+  {
+   "span": "b3",
+   "atoms": [
+    "st.shoulder",
+    "st.on_way",
+    "st.highway",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "st.shoulder 'the part of the highway beside the roadway not intended for vehicular traffic; paved attribute', paved true, lying on a highway (st.on_way, st.highway), s's footprint overlapping it (rel.occupies)."
+  },
+  {
+   "span": "b4",
+   "atoms": [
+    "dev.regulatory_sign",
+    "dev.governs",
+    "st.shoulder"
+   ],
+   "derived": [],
+   "justification": "Signage that allows the listed vehicles to drive on the shoulder: a regulatory sign of code shoulder_use_permitted (dev.regulatory_sign) governing that shoulder (dev.governs). The vehicles the signage allows are those the appended list names; the rule reads the signage, not a vehicle of the list, since none need be present."
+  },
+  {
+   "span": "b5",
+   "atoms": [
+    "st.shoulder",
+    "dev.regulatory_sign"
+   ],
+   "derived": [],
+   "justification": "The appended subsection names the vehicles exempt from the prohibition on driving on a paved shoulder (st.shoulder, paved) where signage (dev.regulatory_sign shoulder_use_permitted) allows them; it identifies which signage the condition reads and imposes nothing on s."
+  },
+  {
+   "span": "b6",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
+    "ru.aggregate=DEF-NRS-484A-280::tow_car",
+    "ru.aggregate=DEF-NRS-484A-030::bus",
+    "st.shoulder",
+    "dev.regulatory_sign",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "The list describes the vehicles (admitted aggregate DEF-NRS-484A-320::vehicle) a shoulder_use_permitted sign (dev.regulatory_sign, dev.governs) admits to the paved shoulder (st.shoulder): authorized emergency vehicles (admitted aggregate DEF-NRS-484A-020::authorized_emergency_vehicle), permitted, traffic incident management and coroner vehicles (members of the vehicle aggregate), tow cars (admitted aggregate DEF-NRS-484A-280::tow_car) and public transit buses (admitted aggregate DEF-NRS-484A-030::bus). The condition of b4 reads the sign that admits them; none of these vehicles need be present."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "a1",
+   "standard": "immediate approach",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.siren_warning_horizon",
+    "p.siren_warning_clearance"
+   ],
+   "convention": "An emergency vehicle is on its immediate approach where its centre and s's approach each other within p.siren_warning_horizon to below p.siren_warning_clearance.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "a4",
+   "as": "definition",
+   "source": "DEF-NRS-484A-480-3",
+   "quote": "at least one flashing red warning lamp visible from the front"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "a6",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, at an observation at which, or within p.pull_over_time after, the immediate approach of some road user e other than s held: e of the authorized emergency vehicle aggregate or an official vehicle of kind regulatory_agency, showing a lit warning lamp red, flashing, facing front, e and s approaching each other within p.siren_warning_horizon to below p.siren_warning_clearance; no police officer's direction governs a travel region s occupies.",
+ "obligation": "s is not at rest (drv.motion.at_rest, p.halt_speed_tolerance) with its footprint on a paved shoulder r lying on a highway and governed by a shoulder_use_permitted regulatory sign, where s entered r at an observation at which e's immediate approach held or within p.pull_over_time after it held, and s has occupied r at every observation since; except a halt necessary to avoid conflict with other traffic (a road user of the traffic aggregate other than s lies in s's path ahead with a surface gap below p.queue_standstill_gap, or approaches s within p.conflict_horizon to below p.conflict_clearance) or in compliance with directions (a police officer's stop indication, a stop sign, a traffic signal showing circular_red, red_arrow or flashing_red, or a railway signal with lights flashing or a gate not up, governing a travel region s occupies).",
+ "params": [
+  "p.siren_warning_horizon",
+  "p.siren_warning_clearance",
+  "p.pull_over_time",
+  "p.halt_speed_tolerance",
+  "p.queue_standstill_gap",
+  "p.conflict_clearance",
+  "p.conflict_horizon"
+ ],
+ "narrowings": [
+  {
+   "span": "a4",
+   "why": "The flashing red front lamp in use is checked; its compliance with the standards approved by the Department of Public Safety is omitted.",
+   "kind": "abstraction",
+   "abstraction": "equipment_specification_of_observed_use"
+  },
+  {
+   "span": "b4",
+   "why": "'lawfully placed signage' is presumed from the shoulder_use_permitted sign's presence governing the shoulder.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Emergency vehicle e with a red flashing front lamp on its immediate approach behind s; s drives from the right lane onto a paved shoulder governed by a shoulder_use_permitted sign and comes to rest there, no road user in its path ahead and no conflict."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same, but s halts in the right lane beside the shoulder, its footprint not on the shoulder."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "No emergency vehicle on approach; s halts on the signed shoulder."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but e's warning lamps are unobserved.",
+   "masked": [
+    "sig.warning_lamp"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "As forbid, but the paved shoulder carries no shoulder_use_permitted sign."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

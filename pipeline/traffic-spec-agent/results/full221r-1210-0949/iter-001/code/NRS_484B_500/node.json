@@ -1,0 +1,239 @@
+{
+ "node_id": "NRS_484B_500",
+ "law_refs": [
+  "NRS-484B-500"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "g1",
+   "text": "When official traffic-control devices are erected at hazardous or congested places,",
+   "role": "condition"
+  },
+  {
+   "id": "g2",
+   "text": "a person",
+   "role": "subject"
+  },
+  {
+   "id": "g3",
+   "text": "shall not stop, stand or park",
+   "role": "obligation"
+  },
+  {
+   "id": "g4",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "g5",
+   "text": "in any such designated place.",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "g1",
+   "atoms": [
+    "dev.zone_sign",
+    "dev.governs",
+    "prim.conditions_hold"
+   ],
+   "derived": [],
+   "justification": "dev.zone_sign 'a sign that begins or ends a signed zone along the road; kind ... hazardous_place', a beginning sign (end attribute false) whose conditions hold for s (prim.conditions_hold); the zone it designates is the travel regions it governs (dev.governs). A warning sign is not the hazard: the hazard or congestion is presumed from the sign's presence (status reading)."
+  },
+  {
+   "span": "g2",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: 'the road user whose conduct a rule judges'; the person is read through the vehicle's controlled motion."
+  },
+  {
+   "span": "g3",
+   "atoms": [
+    "prim.closest_approach_distance",
+    "prim.closest_approach_within",
+    "rel.surface_gap",
+    "dev.governs",
+    "dev.human_direction",
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "rel.occupies",
+    "st.travel_region",
+    "st.crosswalk",
+    "st.entrance_of",
+    "st.intersection",
+    "st.lane_enters",
+    "st.region_geometry",
+    "st.stop_line"
+   ],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.interaction.in_path_ahead"
+   ],
+   "justification": "'Stop' is prohibited, so DEF-NRS-484A-260: 'any halting, even momentarily, of a vehicle, whether occupied or not' is drv.motion.at_rest; 'stand' and 'park' (DEF-NRS-484A-250, DEF-NRS-484A-155) are halts it covers. The definition's exceptions are carried with the word: 'except when necessary to avoid conflict with other traffic' through drv.interaction.in_path_ahead with rel.surface_gap at most p.queue_standstill_gap, or prim.closest_approach_within / prim.closest_approach_distance below p.conflict_clearance within p.conflict_horizon, for any other road user whichever lane it is in (read as the named conflict, not as contact); 'the directions of a police officer' through dev.human_direction (role police_officer, indication stop) governing (dev.governs) a st.travel_region s occupies (rel.occupies); 'or official traffic-control device' through a dev.stop_sign or a dev.traffic_signal showing circular_red, red_arrow or flashing_red governing a carrier s occupies that enters a st.intersection (st.lane_enters), s short of it and within p.stop_point_tolerance (st.region_geometry) of a st.stop_line or st.crosswalk marking that carrier (st.entrance_of) or of the intersection."
+  },
+  {
+   "span": "g4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle."
+  },
+  {
+   "span": "g5",
+   "atoms": [
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "'such designated place': a st.travel_region the hazardous_place zone sign governs, s's footprint overlapping it (rel.occupies) — the region the sign singles out is the one s occupies."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "g3",
+   "why": "The rule forbids s to stop, stand or park in a designated place."
+  },
+  {
+   "purpose": "device_instruction",
+   "span": "g1",
+   "why": "The prohibition is the instruction the devices erected at the place give the road users in it."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle whose footprint overlaps a travel region r (rel.occupies) governed (dev.governs) by a zone sign of kind hazardous_place whose end attribute is false and whose conditions hold for s (prim.conditions_hold).",
+ "obligation": "Violated where s is at rest (drv.motion.at_rest, p.halt_speed_tolerance) and none of the halt exceptions of DEF-NRS-484A-260 holds: no other road user lies in s's path ahead with a body gap at most p.queue_standstill_gap or approaches s within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance; no police officer's stop direction governs a travel region s occupies; no stop sign or traffic signal head displaying circular_red, red_arrow or flashing_red governs a carrier c s occupies that enters an intersection x, with s off x and its body within p.stop_point_tolerance of a stop line or crosswalk marking c's entrance or of x. Compliant otherwise.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.queue_standstill_gap",
+  "p.stop_point_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "g3",
+   "why": "The exceptions DEF-NRS-484A-260 gives a stop are read for the whole prohibited halt, standing and parking included; 'other traffic' is read as any other road user of the scene.",
+   "kind": "reading"
+  },
+  {
+   "span": "g1",
+   "why": "That the place is hazardous or congested, and that the device is official, are read through the presence of a hazardous_place zone sign governing it; a congested place is read through the same sign kind.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s at rest on a lane governed by a hazardous_place zone sign (end false, empty conditions); no other road user, no device directing a halt."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same lane; s moving above p.halt_speed_tolerance."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s at rest on a lane governed by no hazardous_place zone sign."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but what the zone sign governs is not observed.",
+   "masked": [
+    "dev.governs"
+   ]
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "s at rest on a lane governed by a hazardous_place zone sign (end false, empty conditions); no other road user, no device directing a halt."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "The same lane and sign; s drives through above p.halt_speed_tolerance."
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "s at rest on a lane governed by a hazardous_place zone sign (end false, empty conditions); no other road user."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "The same lane and halt, but no zone sign governs the lane."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

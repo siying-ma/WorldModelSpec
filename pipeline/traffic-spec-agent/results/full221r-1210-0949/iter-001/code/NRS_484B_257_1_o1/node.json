@@ -1,0 +1,275 @@
+{
+ "node_id": "NRS_484B_257_1_o1",
+ "law_refs": [
+  "NRS-484B-257-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "e1",
+   "text": "Except when traffic is being controlled by a police officer or a traffic-control signal:",
+   "role": "exception"
+  },
+  {
+   "id": "e2",
+   "text": "1. When proper signs have been erected,",
+   "role": "trigger"
+  },
+  {
+   "id": "e3",
+   "text": "the driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "e4",
+   "text": "shall stop or yield at a clearly marked stop line or, if there is none, before entering the crosswalk on the near side of the intersection or, if there is none, then at the point nearest the intersection where the driver has a view of approaching traffic on the through highway.",
+   "role": "obligation"
+  },
+  {
+   "id": "e5",
+   "text": "After having stopped or, in the event of a yield sign, slowed or stopped, the driver shall yield the right-of-way to other vehicles which have entered the intersection from such through highway or which are approaching so closely on such through highway as to constitute an immediate hazard during the time such driver is moving across or within the intersection.",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "e1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "dev.human_direction",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region",
+    "st.intersection",
+    "st.lane_enters"
+   ],
+   "derived": [
+    "drv.control.stop_go_signal_operating"
+   ],
+   "justification": "'traffic' is the admitted aggregate DEF-NRS-484A-285::traffic; the traffic whose control matters is the subject's own movement, s being a vehicle and so a member. 'controlled by a police officer': a person directing traffic, dev.human_direction role police_officer (DEF-NRS-484A-180 'every officer authorized to direct or regulate traffic'), governing (dev.governs) x or the carrier s occupies. 'a traffic-control signal' (DEF-NRS-484A-290, 'by which traffic is alternately directed to stop or proceed'): drv.control.stop_go_signal_operating of x, whose contract quotes that definition. Not a stand-in for: a fire official or flagger is no police officer (dev.human_direction 'a role is never read as another')."
+  },
+  {
+   "span": "e2",
+   "atoms": [
+    "dev.governs",
+    "dev.stop_sign",
+    "dev.yield_sign",
+    "rel.occupies",
+    "st.lane",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "The signs erected for the subject's approach: a stop sign (dev.stop_sign 'regulatory sign requiring a full halt') or a yield sign (dev.yield_sign 'requiring yielding without a mandatory halt') governs (dev.governs) the approach carrier c that s occupies (rel.occupies) and that enters x (st.lane_enters). Not a stand-in for: dev.governs is no position; the halt's place is read from the marks."
+  },
+  {
+   "span": "e3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle': admitted aggregate DEF-NRS-484A-320::vehicle; 'driver' read through the vehicle's controlled motion."
+  },
+  {
+   "span": "e4",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection",
+    "st.lane",
+    "st.lane_enters",
+    "st.travel_region",
+    "st.stop_line",
+    "st.crosswalk",
+    "st.entrance_of",
+    "st.region_geometry",
+    "prim.region_offset_along",
+    "kin.accel_longitudinal",
+    "st.highway",
+    "st.on_way"
+   ],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.position.enters_region",
+    "drv.road.priority_way_at"
+   ],
+   "justification": "'stop' here is required, so DEF-NRS-484A-255 applies: 'complete cessation from movement', drv.motion.at_rest (whose contract quotes it). 'yield' at a yield sign is, by the next sentence, 'slowed or stopped': kin.accel_longitudinal at or below minus p.deceleration_resolution, or at rest. The places: 'a clearly marked stop line' is st.stop_line marked_by pavement recorded as marking c's entrance (st.entrance_of 'the line or crossing a vehicle approaching through that carrier halts at or before'); 'the crosswalk on the near side' is st.crosswalk marking c's entrance; the point nearest the intersection is c's entrance end. The halt's place is read as the ground distance from s's body to the mark (st.region_geometry) and its side along c's direction (prim.region_offset_along). The event is s's entry into x (drv.position.enters_region). 'the through highway' (DEF-NRS-484A-275, a highway 'on which vehicular traffic is given the right-of-way ... in obedience to either an authorized stop sign or a yield sign') is a highway h with drv.road.priority_way_at x h, on which c does not lie (st.on_way, st.highway). Not a stand-in for: st.entrance_of is the source's record, never distance."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "e1",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, enters an intersection x (drv.position.enters_region) from an approach carrier c it occupies that enters x (lanes first; another carrier only where s occupies no lane entering x), a stop sign or a yield sign governs c, and some highway h is the priority way at x (drv.road.priority_way_at x h) on which c does not lie; except where, at the entry, a police officer's direction governs c or x, or a traffic-control signal is in stop-and-go operation for x (drv.control.stop_go_signal_operating x).",
+ "obligation": "An act due at a place before the entry (rule 4c). Event: s's entry into x through c. Place, in the words' order: the stop line marked on the pavement that the source records as marking c (st.entrance_of); where no such line marks c (the line's entrances observed and excluding c, or no line), before entering the crosswalk recorded as marking c, s's footprint not overlapping the crosswalk; where neither marks c, c's entrance end, s's footprint not overlapping x. Act: where a stop sign governs c, s at rest (drv.motion.at_rest, p.halt_speed_tolerance); where a yield sign and no stop sign governs c, s at rest or decelerating at least p.deceleration_resolution; in either case on c, its body within p.stop_point_tolerance of the place and not past it along c's designated direction (prim.region_offset_along). History bound: the search runs back from the entry to the approach start (the last observation before the entry at which s, on c, was outside the place's stopping zone upstream: off it, short of it and farther than p.stop_point_tolerance from it; where several marks of the place's kind mark c, outside and short of each) or to s's previous entry into x, whichever is later; nothing else ends it, and conduct before the recording is not counted. Act found: compliant; search ended without it: violated; unknown only where an observation the search passes leaves the act undecided and none finds it, where whether a mark governs c is unobserved and the verdict turns on it, or where the entry itself is undecided. Where s occupies several carriers entering x, the duty is owed through each: met where met through every one, violated where violated through any.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.stop_point_tolerance",
+  "p.deceleration_resolution"
+ ],
+ "narrowings": [
+  {
+   "span": "e2",
+   "why": "'proper' signs: the stop or yield sign's presence governing the subject's carrier is the evidence of its status.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "e3",
+   "why": "'the driver' read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "e4",
+   "why": "'clearly marked' stop line: a stop line the scene records as marked on the pavement (st.stop_line marked_by pavement); clarity or wear is not modelled.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "e4",
+   "why": "'the point nearest the intersection where the driver has a view of approaching traffic on the through highway' is read as the approach carrier's entrance end, the nearest point to the intersection, under the approach convention; the view there is not separately measured.",
+   "kind": "reading"
+  },
+  {
+   "span": "e4",
+   "why": "'yield' at a yield sign is read, as the next sentence states, as having slowed or stopped at the place: decelerating at least p.deceleration_resolution or at rest within the stopping zone.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "x where highway H is the priority way (no device on its approaches); s on lane c (on highway H2, entering x) governed by a stop sign; a pavement stop line is recorded as marking c (st.entrance_of). s passes the line at 8 m/s and enters x, never at rest within p.stop_point_tolerance of the line."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same; s comes to rest on c with its body within p.stop_point_tolerance short of the stop line, then enters x."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s enters x along H; no sign governs its carrier."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As permit, but no crosswalk and the stop line's entrances are unobserved (st.entrance_of absent): s halted at the line, far from c's entrance end, and whether the line is the governing place is unknown.",
+   "masked": [
+    "st.entrance_of"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "A yield sign (no stop sign) governs c; s decelerates at more than p.deceleration_resolution within p.stop_point_tolerance short of the stop line without halting, then enters x."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but a police officer's direction (dev.human_direction role police_officer) governs c at s's entry."
+  },
+  {
+   "name": "history_boundary",
+   "expected": "violated",
+   "narrative": "The recording begins with s on c already within p.stop_point_tolerance of the stop line, moving at 5 m/s; s never comes to rest and enters x. Conduct before the recording is not counted.",
+   "boundary": "s's approach on c before it came within the stopping zone of the stop line (the approach start lies before the recording)."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.control.stop_go_signal_operating": {
+   "kind": "formula",
+   "args": [
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.road.priority_way_at": {
+   "kind": "formula",
+   "args": [
+    [
+     "x",
+     "region",
+     []
+    ],
+    [
+     "h",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

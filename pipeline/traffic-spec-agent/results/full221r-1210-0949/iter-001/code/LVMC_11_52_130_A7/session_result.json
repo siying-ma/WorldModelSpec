@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 346767,
+  "stop_reason": "end_turn",
+  "session_id": "892171b7-964f-4529-959b-08bd5c459d3b",
+  "total_cost_usd": 2.5803837400000003,
+  "usage": {
+   "input_tokens": 26,
+   "cache_creation_input_tokens": 152078,
+   "cache_read_input_tokens": 1526677,
+   "output_tokens": 41187,
+   "output_tokens_details": {
+    "thinking_tokens": 23414
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 152078,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 906,
+     "cache_read_input_tokens": 154137,
+     "cache_creation_input_tokens": 2695,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2695
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 41187,
+    "cacheReadInputTokens": 1526677,
+    "cacheCreationInputTokens": 152078,
+    "webSearchRequests": 0,
+    "costUSD": 2.5803837400000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 23414,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 152078,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 20,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for `LVMC_11_52_130_A7` on the second counted run of six, with all 20 witnesses passing. It also noted, without judging it, that one witness is not decided when the run's actual library is used for the \"required by law\" exception (s5); in that witness the exception is decided by a stand-in rule I wrote.\n\n**Rule** (`LVMC_11_52_130_A7.lean`):\n- **Who it applies to:** the subject is a vehicle. It is not a postal vehicle on official business.\n- **Where it applies:** the vehicle is near a driveway entrance of kind driveway, private road or property. Its body is within 4 m (`p.curbside_feature_reach`) of the entrance, and within five feet of it measured along a lane it occupies (or, if it occupies no lane, along another road area it occupies).\n- **Owner exception:** the rule does not apply when the vehicle is parked with its doors closed at a driveway recorded as private, and the source declares the person parking it is the owner or an invitee.\n- **The duty:** the vehicle is not at rest, unless one of four exceptions holds:\n  - a queue ahead, or another road user closing on it head-on;\n  - another rule requires it to halt there;\n  - a police officer directs it to stop;\n  - a stop sign, red or yellow signal, or railway signal or gate tells it to halt.\n\n**Gate runs:**\n- **Run 1 — VACUOUS:** the \"occupies no lane\" check never did any work, because my shoulder witnesses had no lane at all. I added a travel lane beside the shoulder that the car does not touch.\n- **Run 2 — OK.**\n\n**Witnesses:** besides the nine planned ones, I added `branch_4` to `branch_14`, one or two for each exception path so every part of the rule changes some witness's verdict. In every witness, the \"required by law\" exception reads one small stand-in rule I wrote: a vehicle standing on a crosswalk must halt. That rule holds only in `branch_7`. In `forbid`, the driveway is recorded as public, so the owner exception is clearly false without declaring any fact.\n\n**Open doubt** (in `node_report.json`): where the car occupies no lane, the blueprint says the place is measured along \"a roadway, one-way roadway or shoulder\". The node claims only the general \"travel region\" kind, so the rule accepts any travel region. That also lets a bicycle lane count, and an intersection makes the result unknown instead of false. If the reviewer wants the narrower reading, the node needs to claim the roadway and shoulder kinds.\n\nNo narrowings were declared. Files are in `.../iter-001/code/LVMC_11_52_130_A7/`:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 76284,
+  "type": "result",
+  "duration_ms": 699732,
+  "uuid": "1e9a57af-66d9-4d4b-a737-9994b6aafaf7",
+  "ttft_stream_ms": 1195,
+  "time_to_request_ms": 224,
+  "first_content_frame_ms": 1196,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 41187,
+    "cacheReadInputTokens": 1526677,
+    "cacheCreationInputTokens": 152078,
+    "webSearchRequests": 0,
+    "costUSD": 2.5803837400000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 23414,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 152078,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:10:30.005Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

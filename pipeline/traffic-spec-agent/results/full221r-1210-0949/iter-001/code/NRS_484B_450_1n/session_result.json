@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 246529,
+  "stop_reason": "end_turn",
+  "session_id": "cf53599e-b91a-4349-a28a-b6ff470cf6f9",
+  "total_cost_usd": 2.0987986800000002,
+  "usage": {
+   "input_tokens": 26,
+   "cache_creation_input_tokens": 133431,
+   "cache_read_input_tokens": 1285834,
+   "output_tokens": 29164,
+   "output_tokens_details": {
+    "thinking_tokens": 14118
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 133431,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 852,
+     "cache_read_input_tokens": 135321,
+     "cache_creation_input_tokens": 2864,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2864
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 29164,
+    "cacheReadInputTokens": 1285834,
+    "cacheCreationInputTokens": 133431,
+    "webSearchRequests": 0,
+    "costUSD": 2.0987986800000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 14118,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 133431,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_017ZQBgJ3obpzwwJGKqv8adJ",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221r-1210-0949 --node_id NRS_484B_450_1n --help 2>/dev/null | head -0; echo",
+     "description": "No-op check (will likely be denied)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 16,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the first counted run for node `NRS_484B_450_1n`. The only earlier run was on the untouched skeletons and wasn't counted. The gate also noted, without judging it, that one witness isn't decided when the real library stands in for the rule set. That's the main open risk, explained below.\n\n**The rule** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_450_1n.lean`):\n- **Who it binds:** the judged road user, when it belongs to the vehicle class.\n- **When it applies:** the vehicle's body is within 5 ft of a driveway, private road or property entrance (alley entrances don't count). It doesn't apply to a postal vehicle whose source says it is on official business.\n- **The duty:** the vehicle is not at rest, unless one of these holds:\n  - something blocks it: a road user directly ahead within the queue gap, or one on a near-collision course;\n  - another rule requires it to halt there;\n  - a police officer directing its lane signals stop;\n  - a stop sign or red signal governs its lane, and it is stopped near the stop line, crosswalk or intersection that lane enters.\n- I declared the \"standing or parking\" purpose and no readings of my own.\n\n**The witnesses** (`library/TrafficSpecWitness/NRS_484B/NRS_484B_450_1n.lean`): there are 16. The nine planned ones are built from the node's descriptions. I added `branch_4` to `branch_10` so that each exception has a scene where it alone makes a halt compliant. Every witness includes one small stand-in rule that requires a halt; it applies only in `branch_6`.\n\n**Open doubts**, recorded in `node_report.json` for review:\n- **s6, \"in compliance with law\":** with the real library, this check may come out unknown wherever no rule clearly requires a halt. Then halts near driveways that no other exception covers would read unknown instead of violated. The one undecided witness the gate flagged points to this.\n- **s8, traffic-control devices:** the lane-entry contract asks rules to check lanes before roadways and to apply the duty through every lane the vehicle is in. That needs the lane atom, which the node doesn't claim. So the rule accepts any one occupied lane or roadway that enters the intersection. This could favour the vehicle where two of them disagree.\n- **s2, \"A person\":** I put the \"judged road user\" check in the vehicle's class rather than reading it only from which track the witness binds.\n\n`task_result.md` in the working directory has the full write-up.",
+  "ttft_ms": 34402,
+  "type": "result",
+  "duration_ms": 807277,
+  "uuid": "0481e4c9-bef4-4141-9e88-eff08811fd83",
+  "ttft_stream_ms": 1161,
+  "time_to_request_ms": 325,
+  "first_content_frame_ms": 1161,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 29164,
+    "cacheReadInputTokens": 1285834,
+    "cacheCreationInputTokens": 133431,
+    "webSearchRequests": 0,
+    "costUSD": 2.0987986800000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 14118,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 133431,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:49:30.825Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

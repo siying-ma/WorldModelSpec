@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 238319,
+  "stop_reason": "end_turn",
+  "session_id": "88fc9f98-1382-4975-8d55-9f97394afe20",
+  "total_cost_usd": 2.12267374,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 148953,
+   "cache_read_input_tokens": 837977,
+   "output_tokens": 28521,
+   "output_tokens_details": {
+    "thinking_tokens": 15635
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 148953,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 788,
+     "cache_read_input_tokens": 150713,
+     "cache_creation_input_tokens": 2994,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2994
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 28521,
+    "cacheReadInputTokens": 837977,
+    "cacheCreationInputTokens": 148953,
+    "webSearchRequests": 0,
+    "costUSD": 2.12267374,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 15635,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 148953,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01JrFFhhdeymP9hTUCB7fLvZ",
+    "tool_input": {
+     "command": "python -m harness gate --help 2>&1 | head -5; true",
+     "description": "placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the first run (1 of 6 used): 14 witnesses passed, and the rule composes no other rule. After that run I changed one comment in the witness file header (a wrong body-length figure). I didn't re-run the gate for it; the harness re-runs it when I stop.\n\n**What the rule says:**\n- **Who and where:** a vehicle that is the subject, overlapping an alley, outside a business district, with no local ordinance declared.\n- **When it applies:** the alley is too narrow on both sides of the vehicle. A side counts as too narrow when either:\n  - the road edge on that side is less than 10 ft from the vehicle's body, or\n  - another stopped road user beside the vehicle on that side leaves a gap of less than 10 ft.\n- **Obligation:** if the vehicle is at rest, one of the stop exceptions must hold, otherwise it is violated:\n  - **traffic:** it is queued behind another road user, or one is closing in on it;\n  - **police:** a police officer directs it to stop;\n  - **device:** a stop sign or red signal governs its lane, and it has halted at the stop line, crosswalk or intersection.\n- I also added the standing-or-parking purpose, which the node declares but the skeleton had left out.\n\n**Witnesses:** the 7 planned scenarios, plus 7 extra branch tests so that each condition decides at least one verdict:\n- a vehicle queued behind a stopped car;\n- a car closing from behind;\n- a police stop direction;\n- a stop sign with a stop line;\n- a red signal with a crosswalk;\n- a stop sign with the intersection close ahead;\n- the mirror of `branch_1`, with the stopped car on the right.\n\n**Two doubts, both on span e3, recorded in `node_report.json` for review:**\n1. **Lane-first rule for the lane the device governs:** the contract for \"which intersection a lane enters\" says a rule should consider lanes before roadways. I couldn't write that check because the node doesn't claim the lane atom. Since this is an exception, the effect is limited: at worst the exception becomes unknown instead of false.\n2. **Red arrow:** the enumeration needs a direction for a red arrow, so I count a red arrow in any of the four directions as a stop direction.\n\nFiles are in `NRS_484B_477_1b/` (the working directory):\n- task_result.md\n- node_report.json",
+  "ttft_ms": 36237,
+  "type": "result",
+  "duration_ms": 310923,
+  "uuid": "e1b77173-4c53-460d-bc4b-ea5dfea2d12c",
+  "ttft_stream_ms": 1158,
+  "time_to_request_ms": 296,
+  "first_content_frame_ms": 1158,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 28521,
+    "cacheReadInputTokens": 837977,
+    "cacheCreationInputTokens": 148953,
+    "webSearchRequests": 0,
+    "costUSD": 2.12267374,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 15635,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 148953,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:54:03.860Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

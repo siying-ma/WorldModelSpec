@@ -1,0 +1,316 @@
+{
+ "node_id": "LVMC_11_52_130_A2",
+ "law_refs": [
+  "LVMC-11-52-130-A2"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "(A) No person",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "shall stop, stand or park",
+   "role": "obligation"
+  },
+  {
+   "id": "s3",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s4",
+   "text": "except when necessary to avoid conflict with other traffic",
+   "role": "exception"
+  },
+  {
+   "id": "s5",
+   "text": "in compliance with law",
+   "role": "exception"
+  },
+  {
+   "id": "s6",
+   "text": "or the directions of a police officer",
+   "role": "exception"
+  },
+  {
+   "id": "s7",
+   "text": "or a traffic control device",
+   "role": "exception"
+  },
+  {
+   "id": "s8",
+   "text": "in any of the following places:",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s9",
+   "text": "(2) At any place or in any space adjacent to a curb which has been designated and posted as a fire lane pursuant to the City's Fire Code",
+   "role": "condition"
+  },
+  {
+   "id": "s10",
+   "text": "whether the vehicle is attended or unattended and whether the location is on public or private property",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: 'the road user whose conduct a rule judges (the ego)'. 'No person' names whoever halts the vehicle; who controls a vehicle is read through its controlled motion, so the road user judged is the vehicle s that halts."
+  },
+  {
+   "span": "s2",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "drv.motion.at_rest: 'The road user is at rest at the observation: \"complete cessation from movement\", observed on the sampled speed.' 'Stop' when prohibited is 'any halting, even momentarily, of a vehicle, whether occupied or not' (DEF-NRS-484A-260); standing is 'the halting of a vehicle' otherwise than for receiving or discharging passengers (DEF-NRS-484A-250) and parking 'the standing of a vehicle' otherwise than temporarily for loading or unloading (DEF-NRS-484A-155): each prohibited act is a halt and the widest, stopping, is any halt, so the duty is that s is not at rest at the place. The contract states 'not how long the road user has been at rest ... not why it halted', which is what the words need. The exceptions DEF-NRS-484A-260 carries with 'stop' are the law's own exception words, carried whole by s4, s6 and s7."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "ru.aggregate: 'membership of a legal aggregate: the atom's literal argument is an aggregate id'; the definitions table admits DEF-NRS-484A-320::vehicle for 'vehicle' ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway'). Not a stand-in for a named class: the word is the defined aggregate, claimed as one atom."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "rel.surface_gap",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "derived": [
+    "drv.interaction.in_path_ahead"
+   ],
+   "justification": "Read, as the ontology reads the exceptions a defined act carries, through the conflict between s's path at the halt and another road user's, whichever lane that road user is in. 'other traffic' is ru.aggregate=DEF-NRS-484A-285::traffic ('pedestrians, ridden or herded animals, vehicles and other conveyances either singly or together using any highway for purposes of travel'; animals are outside the task scope), a road user t other than s. drv.interaction.in_path_ahead (s, t): 'b lies in road user a's path ahead ... so that a cannot move straight ahead without coming up to b' relates s's path to t. rel.surface_gap ('distance between the nearest points of two bodies') at most p.queue_standstill_gap reads s held by t ahead; prim.closest_approach_within and prim.closest_approach_distance ('under constant velocities, the centres of two road users approach each other at some time between the observation and the horizon') read t in s's path closing on s within p.conflict_horizon to below p.conflict_clearance. Their 'not a stand-in for contact ... or the danger of a crash' clauses do not apply: the words ask for a conflict avoided, which the traffic-conflict technique reads by these magnitudes."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "dev.human_direction",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "dev.human_direction: 'a person directing traffic and the direction given; role ∈ {police_officer, ...}; indication ∈ {stop, proceed, slow, turn(dir)}'. 'Police officer' is 'every officer authorized to direct or regulate traffic' (DEF-NRS-484A-180): role police_officer, and a halt complies with its direction where the indication is stop. dev.governs ('the travel regions whose traffic the device controls') and rel.occupies over st.travel_region tie the direction to a region s's footprint overlaps, so it is a direction given to s. The 'not a stand-in for a permission' clause does not apply: the indication itself is read, and no other role (a flagger, a guard) stands for a police officer."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "dev.railway_signal_or_gate",
+    "dev.governs",
+    "rel.occupies",
+    "st.lane",
+    "st.travel_region",
+    "st.stop_line",
+    "st.crosswalk",
+    "st.entrance_of",
+    "st.lane_enters",
+    "st.intersection",
+    "st.railway_crossing",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "A device directs s to halt through its observed indication and its association with the carrier s occupies: dev.stop_sign ('regulatory sign requiring a full halt'), dev.traffic_signal (state circular_red, circular_yellow, flashing_red, red_arrow(dir), yellow_arrow(dir)) or dev.railway_signal_or_gate (lights flashing, gate lowering or down), governing (dev.governs: 'the travel regions whose traffic the device controls') a carrier c, a lane (st.lane) or another st.travel_region, that s's footprint overlaps (rel.occupies). dev.governs is 'not a stand-in for a position — the region a device governs is not where a halt is required', so the place of the halt is read through the marks: a stop line or crosswalk recorded as marking c's entrance (st.stop_line, st.crosswalk, st.entrance_of: 'the line or crossing a vehicle approaching through that carrier halts at or before'), or, where no mark marks it, the intersection c enters (st.lane_enters, st.intersection), or for a railway device the level crossing (st.railway_crossing); each is read by the ground distance from s's body (st.region_geometry) within p.stop_point_tolerance, or p.crossing_queue_reach for a railway crossing. A vehicle queued behind one so halted is excepted by s4."
+  },
+  {
+   "span": "s9",
+   "atoms": [
+    "rel.occupies",
+    "st.curb_zone"
+   ],
+   "derived": [],
+   "justification": "st.curb_zone: 'a signed or marked length of curb; kind ∈ {..., fire_lane, ...}': a length of curb designated and posted as a fire lane is a curb zone of kind fire_lane. rel.occupies ('a road user's footprint overlaps a lane / region (..., curb zone, ...)') anchors s: 'at any place or in any space adjacent to' that curb is s's footprint overlapping the zone, the space beside the signed length of curb. The designation 'pursuant to the City's Fire Code' (City as DEF-NRS-484A-045 defines it) is a legal status of the posted feature, read from the zone's presence on the road (status reading). The same mapping as '(A) red' of LVMC_11_52_030_A."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [
+  {
+   "span": "s5",
+   "op": "required_by",
+   "who": "s",
+   "conduct": "halt",
+   "why": "'in compliance with law' names no rule: beside a prohibition of halting it excepts a halt some rule of the corpus requires of s here."
+  }
+ ],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "s2",
+   "why": "The words forbid stopping, standing or parking a vehicle in the places listed: the rule constrains where a road user may stand or be parked."
+  }
+ ],
+ "residues": [
+  {
+   "span": "s10",
+   "why": "The words state that the duty holds whether the vehicle is attended or unattended and whatever the ownership of the place: they add no restriction, and the duty is the same whether or not either holds.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [
+  {
+   "span": "s4",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s5",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s6",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s7",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a road user of the vehicle aggregate (ru.aggregate=DEF-NRS-484A-320::vehicle) whose footprint overlaps (rel.occupies) a curb zone (st.curb_zone) of kind fire_lane at the observation, whether s is attended or not and whether the place is public or private.",
+ "obligation": "s is not at rest (drv.motion.at_rest with p.halt_speed_tolerance) at the observation: any halt there is a stop, standing or parking the words forbid. A halt is compliant where one of these exceptions holds at the observation: (i) to avoid conflict with other traffic: some road user t of the traffic aggregate other than s lies in s's path ahead (drv.interaction.in_path_ahead s t) and either the gap between their bodies (rel.surface_gap) is at most p.queue_standstill_gap or t approaches s within p.conflict_horizon (prim.closest_approach_within) to a closest-approach centre distance (prim.closest_approach_distance) below p.conflict_clearance; (ii) in compliance with law: some rule of the library requires s to halt here (required_by, conduct halt, who s); (iii) the directions of a police officer: a human direction (dev.human_direction) of role police_officer with indication stop governs (dev.governs) a travel region s's footprint overlaps (rel.occupies); (iv) a traffic control device: s's footprint overlaps a carrier c, a lane or a kind refining it, or where s overlaps no lane another travel region that is no intersection, and either (a) a stop sign, or a traffic signal head displaying circular_red, circular_yellow, flashing_red, or a red_arrow or yellow_arrow of any direction, governs c and s's body lies within p.stop_point_tolerance (ground distance, st.region_geometry) of a stop line or crosswalk recorded as marking c's entrance (st.entrance_of), or, where every stop line and crosswalk of the scene is observed not to mark c's entrance, of the intersection c enters (st.lane_enters); or (b) a railway signal or gate whose lights are flashing or whose gate is lowering or down governs c and s's body lies within p.crossing_queue_reach of a railway crossing (st.railway_crossing) whose region s's footprint does not overlap. Violated where s is at rest, the place holds and every exception is decidedly false; unknown where s is at rest, no exception is decided true and one could hold on unobserved evidence.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.queue_standstill_gap",
+  "p.conflict_horizon",
+  "p.conflict_clearance",
+  "p.stop_point_tolerance",
+  "p.crossing_queue_reach"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'No person' is read through the vehicle's controlled motion: whoever or whatever controls s, the duty binds the vehicle's conduct.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s2",
+   "why": "'stop, stand or park' is read as any halt of s at the observation (drv.motion.at_rest): stopping when prohibited is any halting, even momentarily, and standing and parking are halts; neither the purpose nor the duration of a halt takes it out of the prohibition, save under the stated exceptions.",
+   "kind": "reading"
+  },
+  {
+   "span": "s7",
+   "why": "That a stop sign, a signal head or a railway signal or gate is an official traffic control device is read from its presence on the road.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "s9",
+   "why": "That the fire lane was designated and posted pursuant to the City's Fire Code is read from the presence of a curb zone of kind fire_lane on the road.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "The situation of forbid: s at rest at the place the paragraph lists, no exception holding."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "The same scene as purpose_standing_or_parking_halt, every other road user and device unchanged, but s moves through the place at a speed above p.halt_speed_tolerance."
+  },
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s is at rest with its footprint on a curb zone of kind fire_lane; no other road user, device or police officer is in the scene."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s is at rest on the fire_lane curb zone while a police officer whose direction governs the travel region s overlaps shows the indication stop."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s is at rest at a curb whose footprint overlaps no fire_lane curb zone."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "masked": [
+    "rel.occupies"
+   ],
+   "narrative": "s is at rest beside a fire_lane curb zone; whether its footprint overlaps the zone is not observed; no other road user, device or officer."
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "s drives along the fire_lane curb zone without halting."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

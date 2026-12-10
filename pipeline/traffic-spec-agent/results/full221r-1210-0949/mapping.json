@@ -1,0 +1,7981 @@
+{
+ "(1) has been designated on an official trails plan as an equestrian trail, multi-use trail, or other trail not intended for use by motorized vehicles": {
+  "atoms": [
+   "dev.governs",
+   "dev.zone_sign"
+  ],
+  "node": "LVMC_11_27_010_A"
+ },
+ "(1) on or near a highway, street or road": {
+  "atoms": [
+   "st.highway",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_280_1c"
+ },
+ "(1) overtaking another vehicle proceeding in the same direction;": {
+  "atoms": [
+   "drv.interaction.passes_alongside",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_208_1"
+ },
+ "(1) shall use the left lane": {
+  "atoms": [
+   "rel.occupies",
+   "st.lane",
+   "st.lane_adjacency"
+  ],
+  "node": "LVMC_11_43_010_C1"
+ },
+ "(1) space for the vehicle on the opposite side of the railroad crossing; or": {
+  "atoms": [
+   "drv.interaction.in_path_ahead",
+   "rel.surface_gap"
+  ],
+  "node": "NRS_484B_560_7a"
+ },
+ "(1) the person stops before entering the crosswalk on the nearest side of the intersection": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "prim.region_offset_along",
+   "rel.occupies",
+   "st.crosswalk",
+   "st.entrance_of",
+   "st.lane_direction",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_307_9b"
+ },
+ "(10) on the street side of any vehicle": {
+  "atoms": [
+   "prim.region_lateral_offset",
+   "rel.bearing",
+   "rel.longitudinal_overlap",
+   "rel.surface_gap",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "LVMC_11_52_130_A10"
+ },
+ "(11) within fifteen feet of an intersection": {
+  "atoms": [
+   "st.intersection",
+   "st.region_geometry"
+  ],
+  "node": "LVMC_11_52_130_A11"
+ },
+ "(12) within twenty feet of any marked crosswalk": {
+  "atoms": [
+   "st.crosswalk",
+   "st.region_geometry"
+  ],
+  "node": "LVMC_11_52_130_A12"
+ },
+ "(14) on any traffic lane designated and posted as a bike lane": {
+  "atoms": [
+   "rel.occupies",
+   "st.bicycle_lane_or_path"
+  ],
+  "node": "LVMC_11_52_130_A14"
+ },
+ "(16) upon any bridge or other elevated structure or within any tunnel or underpass": {
+  "atoms": [
+   "rel.occupies",
+   "st.elevated_structure"
+  ],
+  "node": "LVMC_11_52_130_A16"
+ },
+ "(2) any vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "LVMC_11_27_010_A"
+ },
+ "(2) at any place or in any space adjacent to a curb which has been designated and posted as a fire lane pursuant to the city's fire code": {
+  "atoms": [
+   "rel.occupies",
+   "st.curb_zone"
+  ],
+  "node": "LVMC_11_52_130_A2"
+ },
+ "(2) at or near a bus stop or bench, shelter or transit stop for passengers of public mass transportation": {
+  "atoms": [
+   "st.region_geometry",
+   "st.transit_stop"
+  ],
+  "node": "NRS_484B_280_1c"
+ },
+ "(2) in a no-passing zone.": {
+  "atoms": [
+   "dev.governs",
+   "dev.zone_sign",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_270_2b_o2"
+ },
+ "(2) shall use the right lane": {
+  "atoms": [
+   "rel.occupies",
+   "st.lane",
+   "st.lane_adjacency"
+  ],
+  "node": "LVMC_11_43_010_C2"
+ },
+ "(2) the person waits for two complete cycles of the lights or lighted arrows of the applicable official traffic-control device": {
+  "atoms": [
+   "dev.governs",
+   "dev.traffic_signal",
+   "drv.motion.at_rest",
+   "rel.occupies",
+   "st.lane",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_307_9b"
+ },
+ "(2) undercarriage clearance of the vehicle; or": {
+  "atoms": [
+   "ru.disabled"
+  ],
+  "node": "NRS_484B_560_7a"
+ },
+ "(2) when the location is accompanied by signage which indicates that parking is limited to tour buses, shuttle buses and limos": {
+  "atoms": [
+   "st.curb_zone"
+  ],
+  "node": "LVMC_11_52_030_A"
+ },
+ "(3) at any location on a highway, street or public thoroughfare": {
+  "atoms": [
+   "rel.occupies",
+   "st.highway"
+  ],
+  "node": "LVMC_11_52_130_A3"
+ },
+ "(3) in or near a school zone or a school crossing zone": {
+  "atoms": [
+   "dev.governs",
+   "dev.zone_sign",
+   "st.region_geometry",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_280_1c"
+ },
+ "(3) no other device at the place prohibits the turn, if applicable; and": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign",
+   "drv.motion.heading_change_since_entry",
+   "prim.conditions_hold",
+   "rel.occupies",
+   "st.lane"
+  ],
+  "node": "NRS_484B_307_9b"
+ },
+ "(3) traveling in a lane designated for the use of high-occupancy vehicles pursuant to nrs 484a.460,": {
+  "atoms": [
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-460-2::high_occupancy_vehicle",
+   "st.reserved_lane"
+  ],
+  "node": "NRS_484B_208_1"
+ },
+ "(3) when the location is accompanied by signage which indicates that parking is limited to rtc buses": {
+  "atoms": [
+   "st.curb_zone"
+  ],
+  "node": "LVMC_11_52_030_A"
+ },
+ "(4) armored cars and emergency vehicles": {
+  "atoms": [
+   "ru.emergency_vehicle",
+   "ru.official_vehicle"
+  ],
+  "node": "LVMC_11_52_030_A"
+ },
+ "(4) the person yields the right-of-way": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "kin.accel_longitudinal",
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within"
+  ],
+  "node": "NRS_484B_307_9b"
+ },
+ "(4) within the following distances of any fire hydrant": {
+  "atoms": [
+   "st.fire_hydrant",
+   "st.region_geometry"
+  ],
+  "node": "LVMC_11_52_130_A4"
+ },
+ "(5) at locations where a drop box for u.s. mail is adjacent to a curb or road surface painted red": {
+  "atoms": [
+   "st.obstruction",
+   "st.region_geometry"
+  ],
+  "node": "LVMC_11_52_030_A"
+ },
+ "(5) in front of any sidewalk elevator or chute or within a space of five feet on each side of such sidewalk elevator or chute": {
+  "atoms": [
+   "prim.region_gap_along",
+   "rel.occupies",
+   "st.lane",
+   "st.obstruction",
+   "st.region_geometry",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_52_130_A5"
+ },
+ "(6) on or blocking a sidewalk": {
+  "atoms": [
+   "rel.occupies",
+   "st.sidewalk"
+  ],
+  "node": "LVMC_11_52_130_A6"
+ },
+ "(7) in front of or within five feet of a public or private driveway": {
+  "atoms": [
+   "prim.region_gap_along",
+   "rel.occupies",
+   "st.driveway_or_alley_entrance",
+   "st.lane",
+   "st.region_geometry",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_52_130_A7"
+ },
+ "(8) within fifty feet of the nearest rail of a railroad track": {
+  "atoms": [
+   "st.railway_track",
+   "st.region_geometry"
+  ],
+  "node": "LVMC_11_52_130_A8"
+ },
+ "(a) a downward-pointing green arrow": {
+  "atoms": [
+   "dev.lane_control_signal"
+  ],
+  "node": "NRS_484B_307_12a"
+ },
+ "(a) a movement of the vehicle": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "NRS_484B_267_2d"
+ },
+ "(a) a movement of the vehicle;": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "NRS_484B_267_2a"
+ },
+ "(a) a vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_223_3a"
+ },
+ "(a) all vehicular travel": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "LVMC_11_43_010_A"
+ },
+ "(a) an authorized emergency vehicle described in nrs 484a.480;": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle"
+  ],
+  "node": "NRS_484B_587_2b"
+ },
+ "(a) an authorized emergency vehicle described in nrs 484a.480; (b) a vehicle which has been issued a permit to operate as an authorized emergency vehicle pursuant to nrs 484a.490; (c) a traffic incident management vehicle; (d) a tow car; (e) a coroner vehicle; or (f) a public transit motor bus, that is being driven on the paved shoulder of a highway where lawfully placed signage allows that vehicle to use the shoulder in that manner.": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign",
+   "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
+   "ru.aggregate=DEF-NRS-484A-030::bus",
+   "ru.aggregate=DEF-NRS-484A-280::tow_car",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "st.shoulder"
+  ],
+  "node": "NRS_484B_267_1b_o2"
+ },
+ "(a) at any time from one-half hour after sunset to one-half hour before sunrise": {
+  "atoms": [
+   "env.darkness"
+  ],
+  "node": "NRS_484D_100_1"
+ },
+ "(a) between adjacent intersections": {
+  "atoms": [
+   "prim.region_offset_along",
+   "rel.occupies",
+   "st.highway",
+   "st.intersection",
+   "st.lane",
+   "st.on_way"
+  ],
+  "node": "LVMC_11_30_070_A"
+ },
+ "(a) decrease the speed of his or her vehicle": {
+  "atoms": [
+   "kin.accel_longitudinal",
+   "kin.speed"
+  ],
+  "node": "NRS_484B_267_2a"
+ },
+ "(a) drive a vehicle": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_653_1a"
+ },
+ "(a) every pedestrian": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ],
+  "node": "NRS_484B_287_1a"
+ },
+ "(a) except as otherwise provided in subsection (b), it is unlawful to operate": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "LVMC_11_27_010_A"
+ },
+ "(a) if the highway has one lane for traveling in each direction": {
+  "atoms": [
+   "rel.occupies",
+   "st.highway",
+   "st.lane",
+   "st.lane_adjacency",
+   "st.lane_direction",
+   "st.on_way"
+  ],
+  "node": "NRS_484B_627_1a"
+ },
+ "(a) if there is more than one lane for traffic proceeding in the same direction": {
+  "atoms": [
+   "rel.occupies",
+   "st.lane",
+   "st.lane_adjacency"
+  ],
+  "node": "NRS_484B_270_2a_o2"
+ },
+ "(a) it shall be unlawful for any person to ride": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "LVMC_11_40_180_A"
+ },
+ "(a) must walk or otherwise travel as far to the side of the highway near the sidewalk": {
+  "atoms": [
+   "st.impassable_section",
+   "st.on_way",
+   "st.region_geometry",
+   "st.sidewalk"
+  ],
+  "node": "NRS_484B_297_6_o1"
+ },
+ "(a) no person": {
+  "atoms": [
+   "ru.subject"
+  ],
+  "node": "LVMC_11_52_130_A7"
+ },
+ "(a) on a roadway, bicycle lane, path or route": {
+  "atoms": [
+   "rel.occupies",
+   "st.bicycle_lane_or_path",
+   "st.roadway"
+  ],
+  "node": "NRS_484B_785_1a"
+ },
+ "(a) red": {
+  "atoms": [
+   "rel.occupies",
+   "st.curb_zone"
+  ],
+  "node": "LVMC_11_52_030_A"
+ },
+ "(a) shall stop": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "NRS_484B_350_1a"
+ },
+ "(a) the driver of a motor vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ],
+  "node": "LVMC_11_12_080_A"
+ },
+ "(a) the driver of any vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "LVMC_11_12_070_A_o2"
+ },
+ "(a) the operator of a bus": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-030::bus"
+  ],
+  "node": "LVMC_11_60_030_A2"
+ },
+ "(a) upon any portion of the highway that lies outside of a marked traffic lane or marked entrance or exit lane;": {
+  "atoms": [
+   "rel.occupies",
+   "st.lane",
+   "st.lane_marking",
+   "st.median_or_divider",
+   "st.ramp_lane",
+   "st.shoulder"
+  ],
+  "node": "NRS_484B_587_2a"
+ },
+ "(a) vehicular traffic": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_307_8a_o1"
+ },
+ "(a) when approaching the crest of a grade": {
+  "atoms": [
+   "kin.position",
+   "kin.velocity",
+   "st.crest",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_213_2a"
+ },
+ "(a) when entering or exiting an alley or driveway": {
+  "atoms": [
+   "rel.occupies",
+   "st.driveway_or_alley_entrance"
+  ],
+  "node": "NRS_484B_270_3_o2"
+ },
+ "(a) when fixed or moving objects, parked or moving vehicles, bicycles, pedestrians, animals or surface hazards impede access to the right side of the roadway.": {
+  "atoms": [
+   "prim.region_lateral_offset",
+   "rel.bearing",
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "st.obstruction",
+   "st.region_geometry",
+   "st.road_edge"
+  ],
+  "node": "NRS_484B_777_1_o2"
+ },
+ "(a) when the driver of the vehicle overtaken is making or signaling to make a left turn.": {
+  "atoms": [
+   "kin.yaw_rate",
+   "rel.occupies",
+   "sig.hand_signal",
+   "sig.turn_indicator",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_210_1"
+ },
+ "(a) when traveling at a lawful rate of speed": {
+  "atoms": [
+   "dev.governs",
+   "dev.speed_limit_beacon",
+   "dev.speed_limit_sign",
+   "kin.speed",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_777_1_o2"
+ },
+ "(a) yield the right-of-way.": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within"
+  ],
+  "node": "NRS_484B_267_1a"
+ },
+ "(b) a person driving a motorcycle, moped or trimobile or riding a bicycle, an electric bicycle or an electric scooter": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-NRS-484A-125::moped",
+   "ru.aggregate=DEF-NRS-484A-135::motorcycle",
+   "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+   "ru.aggregate=DEF-NRS-484B-018::electric_scooter",
+   "ru.trimobile"
+  ],
+  "node": "NRS_484B_307_9b"
+ },
+ "(b) a red “x” symbol": {
+  "atoms": [
+   "dev.lane_control_signal"
+  ],
+  "node": "NRS_484B_307_12b"
+ },
+ "(b) a vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_223_3b"
+ },
+ "(b) across any solid white line that separates an entrance or exit lane from a marked traffic lane.": {
+  "atoms": [
+   "drv.lane.enters_neighbour_lane",
+   "rel.occupies",
+   "st.lane",
+   "st.lane_adjacency",
+   "st.lane_marking",
+   "st.ramp_lane"
+  ],
+  "node": "NRS_484B_587_2b"
+ },
+ "(b) any pedestrian": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ],
+  "node": "NRS_484B_287_1b"
+ },
+ "(b) at a location where angle parking is permitted": {
+  "atoms": [
+   "dev.governs_parking_space",
+   "dev.regulatory_sign",
+   "prim.conditions_hold",
+   "rel.occupies",
+   "st.parking_space"
+  ],
+  "node": "LVMC_11_52_130_A4"
+ },
+ "(b) at any other time when, because of insufficient light or unfavorable atmospheric conditions,": {
+  "atoms": [
+   "env.darkness",
+   "env.visibility"
+  ],
+  "node": "NRS_484D_100_1"
+ },
+ "(b) if the highway has two or more clearly marked lanes for traffic traveling in the direction in which the driver or operator is traveling,": {
+  "atoms": [
+   "kin.heading",
+   "rel.occupies",
+   "st.highway",
+   "st.lane",
+   "st.lane_adjacency",
+   "st.lane_direction",
+   "st.lane_marking",
+   "st.on_way"
+  ],
+  "node": "NRS_484B_627_1b"
+ },
+ "(b) if there is only one lane for traffic proceeding in the same direction": {
+  "atoms": [
+   "rel.occupies",
+   "st.lane",
+   "st.lane_adjacency"
+  ],
+  "node": "NRS_484B_270_2b_o3"
+ },
+ "(b) no pedestrian": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ],
+  "node": "LVMC_11_30_070_B"
+ },
+ "(b) no person": {
+  "atoms": [
+   "ru.subject"
+  ],
+  "node": "LVMC_11_52_040_B"
+ },
+ "(b) pedestrians": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ],
+  "node": "NRS_484B_307_4b"
+ },
+ "(b) proceed": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "NRS_484B_267_2b"
+ },
+ "(b) shall not proceed until the highway is clear of all persons": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "rel.occupies",
+   "ru.pedestrian",
+   "st.highway"
+  ],
+  "node": "NRS_484B_350_1b"
+ },
+ "(b) the director of public works is authorized to erect signs": {
+  "atoms": [
+   "dev.regulatory_sign"
+  ],
+  "node": "LVMC_11_40_180_B"
+ },
+ "(b) the driver of any motor truck": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-305::truck"
+  ],
+  "node": "LVMC_11_12_080_B"
+ },
+ "(b) the operator of a vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "LVMC_11_43_010_B_o1"
+ },
+ "(b) the provisions of paragraphs (1) and (7) of subsection (a) of this section do not apply to a united states postal service vehicle": {
+  "atoms": [
+   "ru.official_vehicle"
+  ],
+  "node": "LVMC_11_52_130_A7"
+ },
+ "(b) the provisions of subsection (a) do not apply to: (1) an emergency vehicle": {
+  "atoms": [
+   "ru.emergency_vehicle"
+  ],
+  "node": "LVMC_11_27_010_A"
+ },
+ "(b) to fail to obey": {
+  "atoms": [],
+  "node": "NRS_484B_560_7b_o1"
+ },
+ "(b) upon a highway with unobstructed pavement which is not occupied by parked vehicles": {
+  "atoms": [
+   "drv.motion.standing",
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "st.highway",
+   "st.lane",
+   "st.obstruction",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_210_1"
+ },
+ "(b) when a lane is too narrow for a bicycle and a vehicle to travel safely side by side within the lane.": {
+  "atoms": [
+   "rel.occupies",
+   "st.lane",
+   "st.lane_width"
+  ],
+  "node": "NRS_484B_777_1_o2"
+ },
+ "(b) when approaching within 100 feet or traversing any intersection or railroad grade crossing.": {
+  "atoms": [
+   "kin.position",
+   "kin.velocity",
+   "rel.occupies",
+   "st.intersection",
+   "st.railway_crossing",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_213_2b"
+ },
+ "(b) when operating or parking a disabled vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "ru.disabled"
+  ],
+  "node": "NRS_484B_270_3_o2"
+ },
+ "(b) yellow indicates a zone for": {
+  "atoms": [
+   "rel.occupies",
+   "st.curb_zone"
+  ],
+  "node": "LVMC_11_52_030_B"
+ },
+ "(c) a rate of speed greater than that posted": {
+  "atoms": [
+   "dev.governs",
+   "dev.speed_limit_beacon",
+   "dev.speed_limit_sign",
+   "kin.speed"
+  ],
+  "node": "NRS_484B_600_1c"
+ },
+ "(c) a traffic incident management vehicle;": {
+  "atoms": [
+   "ru.official_vehicle"
+  ],
+  "node": "NRS_484B_587_2b"
+ },
+ "(c) a vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_223_3c"
+ },
+ "(c) between adjacent intersections": {
+  "atoms": [
+   "prim.region_offset_along",
+   "rel.occupies",
+   "st.crosswalk",
+   "st.highway",
+   "st.intersection",
+   "st.lane",
+   "st.on_way"
+  ],
+  "node": "NRS_484B_287_1c"
+ },
+ "(c) if the zone is designated by an operational speed limit beacon": {
+  "atoms": [
+   "dev.governs",
+   "dev.speed_limit_beacon",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_363_4"
+ },
+ "(c) if the zone is designated by an operational speed limit beacon,": {
+  "atoms": [
+   "dev.governs",
+   "dev.speed_limit_beacon",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_363_4"
+ },
+ "(c) may walk or otherwise travel in a lane provided for bicycles, electric bicycles or electric scooters if the area between the lane and the sidewalk is impassable": {
+  "atoms": [
+   "prim.region_lateral_offset",
+   "rel.occupies",
+   "st.bicycle_lane_or_path",
+   "st.impassable_section",
+   "st.on_way",
+   "st.sidewalk"
+  ],
+  "node": "NRS_484B_297_6_o1"
+ },
+ "(c) pedestrians": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ],
+  "node": "NRS_484B_307_9c"
+ },
+ "(c) the foregoing rules in this section shall have no application under the conditions stated in section 11.30.070 when pedestrians are prohibited from crossing at certain designated places": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign"
+  ],
+  "node": "LVMC_11_30_060_A"
+ },
+ "(c) the operator of a vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "LVMC_11_43_010_C1"
+ },
+ "(c) to avoid conflict with other traffic": {
+  "atoms": [
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within",
+   "ru.aggregate=DEF-NRS-484A-285::traffic"
+  ],
+  "node": "NRS_484B_270_3_o2"
+ },
+ "(c) upon a highway with unobstructed pavement which is not marked as a traffic lane and which is not occupied by parked vehicles,": {
+  "atoms": [
+   "drv.motion.standing",
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "st.highway",
+   "st.lane",
+   "st.obstruction",
+   "st.region_geometry",
+   "st.roadway",
+   "st.shoulder"
+  ],
+  "node": "NRS_484B_210_1"
+ },
+ "(c) when compliance with an official traffic control device or the directions given by a peace officer makes it necessary to drive in the extreme left lane.": {
+  "atoms": [
+   "dev.governs",
+   "dev.human_direction",
+   "dev.lane_control_signal",
+   "dev.regulatory_sign",
+   "dev.temporary_traffic_control",
+   "st.lane",
+   "st.lane_adjacency"
+  ],
+  "node": "NRS_484B_208_1"
+ },
+ "(c) whenever any person is riding a bicycle, electric bicycle, or electric scooter": {
+  "atoms": [
+   "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+   "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter",
+   "ru.aggregate=DEF-NRS-484A-025::bicycle"
+  ],
+  "node": "LVMC_11_40_180_C_o2"
+ },
+ "(d) a pedestrian": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ],
+  "node": "NRS_484B_287_1d"
+ },
+ "(d) a tow car;": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-280::tow_car"
+  ],
+  "node": "NRS_484B_587_2b"
+ },
+ "(d) if the authorized emergency vehicle or official vehicle of a regulatory agency is moving in the same direction of travel as the driver": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "rel.same_direction",
+   "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
+   "ru.official_vehicle"
+  ],
+  "node": "NRS_484B_267_2d"
+ },
+ "(d) if the zone is designated by an operational speed limit beacon": {
+  "atoms": [
+   "dev.governs",
+   "dev.speed_limit_beacon"
+  ],
+  "node": "NRS_484B_363_3"
+ },
+ "(d) must return to the sidewalk": {
+  "atoms": [
+   "rel.occupies",
+   "st.sidewalk"
+  ],
+  "node": "NRS_484B_297_6_o2"
+ },
+ "(d) to the driver of an authorized emergency vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle"
+  ],
+  "node": "NRS_484B_208_1"
+ },
+ "(d) upon any highway on which traffic is restricted to one direction of movement,": {
+  "atoms": [
+   "rel.occupies",
+   "st.one_way_roadway"
+  ],
+  "node": "NRS_484B_210_1"
+ },
+ "(e) a coroner vehicle;": {
+  "atoms": [
+   "ru.official_vehicle"
+  ],
+  "node": "NRS_484B_587_2b"
+ },
+ "(e) in any event, a rate of speed greater than 80 miles per hour.": {
+  "atoms": [
+   "kin.speed"
+  ],
+  "node": "NRS_484B_600_1e"
+ },
+ "(e) in compliance with the directions of a police officer": {
+  "atoms": [
+   "dev.governs",
+   "dev.human_direction",
+   "drv.motion.at_rest",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_270_3_o2"
+ },
+ "(e) vehicular traffic": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_307_8e"
+ },
+ "(e) when authorized to cross diagonally": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "drv.motion.moves_across_carrier",
+   "drv.motion.moves_along_carrier",
+   "rel.occupies",
+   "st.crosswalk",
+   "st.intersection",
+   "st.lane",
+   "st.lane_enters"
+  ],
+  "node": "NRS_484B_287_1e"
+ },
+ "(other than a truck route)": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_48_050"
+ },
+ "1. a person": {
+  "atoms": [
+   "ru.subject"
+  ],
+  "node": "NRS_484B_450_1o"
+ },
+ "1. a vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_213_1"
+ },
+ "1. every person operating a bicycle, an electric bicycle or an electric scooter": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+   "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+  ],
+  "node": "NRS_484B_777_1_o2"
+ },
+ "1. every vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_227_1_o1"
+ },
+ "1. except as otherwise provided in an ordinance": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign",
+   "prim.conditions_hold",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_785_1a"
+ },
+ "1. if a highway has two or more clearly marked lanes for traffic traveling in one direction": {
+  "atoms": [
+   "st.lane",
+   "st.lane_adjacency",
+   "st.lane_marking"
+  ],
+  "node": "NRS_484B_223_1b"
+ },
+ "1. if any driver or operator of a motor vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ],
+  "node": "NRS_484B_627_1b"
+ },
+ "1. it is unlawful for a driver of a vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_330_1"
+ },
+ "1. it is unlawful for a person to:": {
+  "atoms": [
+   "ru.subject"
+  ],
+  "node": "NRS_484B_653_1a"
+ },
+ "1. it is unlawful for any person to drive or operate": {
+  "atoms": [
+   "kin.speed"
+  ],
+  "node": "NRS_484B_600_1a"
+ },
+ "1. upon a highway designated and signposted for one-way traffic": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign",
+   "rel.occupies",
+   "st.one_way_roadway"
+  ],
+  "node": "NRS_484B_220_1"
+ },
+ "1. when proper signs have been erected,": {
+  "atoms": [
+   "dev.governs",
+   "dev.stop_sign",
+   "dev.yield_sign",
+   "rel.occupies",
+   "st.lane",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_257_1_o1"
+ },
+ "1. whenever a driver of a vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484D_215_1_o2"
+ },
+ "12. whenever signals are placed over the individual lanes of a highway": {
+  "atoms": [
+   "dev.governs",
+   "dev.lane_control_signal",
+   "rel.occupies",
+   "st.highway",
+   "st.lane",
+   "st.on_way"
+  ],
+  "node": "NRS_484B_307_12b"
+ },
+ "2. a person": {
+  "atoms": [
+   "ru.subject"
+  ],
+  "node": "NRS_484B_477_2"
+ },
+ "2. a signal of intention to turn right or left, or otherwise turn a vehicle from a direct course, shall be given continuously": {
+  "atoms": [
+   "sig.hand_signal",
+   "sig.turn_indicator"
+  ],
+  "node": "NRS_484B_413_2"
+ },
+ "2. a vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_213_2c"
+ },
+ "2. after the establishment of a speed zone and the installation of appropriate signs to control speed,": {
+  "atoms": [
+   "dev.governs",
+   "dev.speed_limit_sign",
+   "dev.zone_sign"
+  ],
+  "node": "NRS_484B_620_2"
+ },
+ "2. every driver of a vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484A_450_2"
+ },
+ "2. for purposes of paragraph (c) of subsection 1, the conditions under which it is not safe to operate a bicycle, an electric bicycle or an electric scooter as near to the right side of the roadway as practicable include, without limitation:": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+   "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+  ],
+  "node": "NRS_484B_777_1_o2"
+ },
+ "2. it is unlawful for any person": {
+  "atoms": [
+   "ru.subject"
+  ],
+  "node": "NRS_484B_633_2"
+ },
+ "2. the driver of a vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_257_2_o2"
+ },
+ "2. upon approaching": {
+  "atoms": [
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within",
+   "rel.longitudinal_overlap"
+  ],
+  "node": "NRS_484B_267_2d"
+ },
+ "2. when overtaking or passing": {
+  "atoms": [
+   "drv.interaction.passes_alongside"
+  ],
+  "node": "NRS_484B_270_2b_o3"
+ },
+ "2. whenever lights are displayed": {
+  "atoms": [
+   "sig.headlamp"
+  ],
+  "node": "NRS_484B_473_2"
+ },
+ "3. a driver": {
+  "atoms": [
+   "ru.subject"
+  ],
+  "node": "NRS_484B_413_3"
+ },
+ "3. a driver may drive across a pavement striping marking such zone": {
+  "atoms": [
+   "rel.occupies",
+   "st.lane",
+   "st.lane_marking"
+  ],
+  "node": "NRS_484B_217_2"
+ },
+ "3. a person driving a vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
+   "ru.aggregate=DEF-NRS-484A-030::bus",
+   "ru.aggregate=DEF-NRS-484A-280::tow_car",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "ru.official_vehicle",
+   "ru.transit_bus"
+  ],
+  "node": "NRS_484B_587_2b"
+ },
+ "3. if a highway has been designed to provide a single center lane to be used only for turning by traffic moving in both directions": {
+  "atoms": [
+   "rel.occupies",
+   "st.centre_turn_lane"
+  ],
+  "node": "NRS_484B_223_3c"
+ },
+ "3. local authorities may by ordinance permit angle parking on any highway,": {
+  "atoms": [
+   "dev.governs_parking_space",
+   "dev.regulatory_sign",
+   "prim.conditions_hold",
+   "rel.occupies",
+   "st.on_way",
+   "st.parking_space"
+  ],
+  "node": "NRS_484B_457_1"
+ },
+ "3. motorcycles and mopeds may": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-486-038::moped",
+   "ru.aggregate=DEF-NRS-486-041::motorcycle"
+  ],
+  "node": "NRS_486_351_2"
+ },
+ "3. motorcycles and mopeds may,": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-486-038::moped",
+   "ru.aggregate=DEF-NRS-486-041::motorcycle"
+  ],
+  "node": "NRS_486_351_2"
+ },
+ "3. persons riding bicycles, electric bicycles or electric scooters": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+   "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+  ],
+  "node": "NRS_484B_777_3"
+ },
+ "3. subsection 2 does not apply upon a one-way highway.": {
+  "atoms": [
+   "rel.occupies",
+   "st.one_way_roadway"
+  ],
+  "node": "NRS_484B_213_2c"
+ },
+ "3. the department of transportation upon request from any local authority shall, or upon its own initiative may, conduct an investigation of any bridge or other elevated structure constituting a part of a highway constructed and maintained under the authority granted by chapter 408 of nrs, and if it thereupon finds that such structure cannot with safety to itself withstand vehicles traveling at the speed otherwise permissible under chapters 484a to 484e, inclusive, of nrs, the department shall determine and declare the maximum speed of vehicles which such structure can safely withstand,": {
+  "atoms": [
+   "dev.speed_limit_sign",
+   "st.elevated_structure"
+  ],
+  "node": "NRS_484B_633_2"
+ },
+ "3. the driver of a vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484A_450_3"
+ },
+ "4. any lighted headlamps": {
+  "atoms": [
+   "sig.headlamp"
+  ],
+  "node": "NRS_484D_165_4"
+ },
+ "4. as used in this section, “preparing to move” means any indication that is visible to an approaching driver that an authorized emergency vehicle or an official vehicle of a regulatory agency is about to move, including, without limitation": {
+  "atoms": [
+   "rel.visible",
+   "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
+   "ru.official_vehicle",
+   "sig.turn_indicator"
+  ],
+  "node": "NRS_484B_267_2e"
+ },
+ "4. as used in this section, “preparing to move” means any indication that is visible to an approaching driver that an authorized emergency vehicle or an official vehicle of a regulatory agency is about to move, including, without limitation:": {
+  "atoms": [
+   "rel.visible",
+   "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
+   "ru.official_vehicle",
+   "sig.turn_indicator"
+  ],
+  "node": "NRS_484B_267_2a"
+ },
+ "4. as used in this section, “school crossing guard” means a volunteer or paid employee of a local authority, local law enforcement agency or school district whose duties include assisting pupils to cross a highway": {
+  "atoms": [
+   "dev.human_direction"
+  ],
+  "node": "NRS_484B_350_1b"
+ },
+ "4. if a highway has been designed to provide a single right lane to be used only for turning": {
+  "atoms": [
+   "st.lane_adjacency",
+   "st.turn_lane"
+  ],
+  "node": "NRS_484B_223_4b"
+ },
+ "4. the driver of a vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_363_4"
+ },
+ "4. the provisions of subparagraph (1) of paragraph (c) of subsection 1 do not apply to:": {
+  "atoms": [
+   "dev.regulatory_sign",
+   "st.shoulder"
+  ],
+  "node": "NRS_484B_267_1b_o2"
+ },
+ "4. when a vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_250_4_o2"
+ },
+ "7. where the signal is a flashing yellow turn arrow": {
+  "atoms": [
+   "dev.traffic_signal"
+  ],
+  "node": "NRS_484B_307_7a_o1"
+ },
+ "8. where the signal is a steady red signal alone": {
+  "atoms": [
+   "dev.traffic_signal"
+  ],
+  "node": "NRS_484B_307_8a_o1"
+ },
+ "8. where the signal is a steady red signal alone:": {
+  "atoms": [
+   "dev.traffic_signal"
+  ],
+  "node": "NRS_484B_307_8b"
+ },
+ "80 inches or more in overall width": {
+  "atoms": [
+   "kin.extent"
+  ],
+  "node": "NRS_484B_127_2"
+ },
+ "9. as used in this section, “speed limit beacon” means a device which is used in conjunction with a sign and equipped with two or more yellow lights that flash alternately to indicate when the speed limit in a school zone or school crossing zone is in effect": {
+  "atoms": [
+   "dev.speed_limit_beacon"
+  ],
+  "node": "NRS_484B_363_3"
+ },
+ "9. as used in this section, “speed limit beacon” means a device which is used in conjunction with a sign and equipped with two or more yellow lights that flash alternately to indicate when the speed limit in a school zone or school crossing zone is in effect.": {
+  "atoms": [
+   "dev.speed_limit_beacon"
+  ],
+  "node": "NRS_484B_363_4"
+ },
+ "9. where the signal is a steady red with a green turn arrow": {
+  "atoms": [
+   "dev.traffic_signal"
+  ],
+  "node": "NRS_484B_307_9b"
+ },
+ "a bicycle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-025::bicycle"
+  ],
+  "node": "LVMC_11_40_130"
+ },
+ "a bicycle, an electric bicycle or an electric scooter": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+   "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+  ],
+  "node": "NRS_484B_270_2b_o3"
+ },
+ "a bicycle, electric bicycle, or electric scooter": {
+  "atoms": [
+   "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+   "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter",
+   "ru.aggregate=DEF-NRS-484A-025::bicycle"
+  ],
+  "node": "LVMC_11_40_180_A"
+ },
+ "a bus stop, bus stand, passenger loading zone": {
+  "atoms": [
+   "st.curb_zone"
+  ],
+  "node": "LVMC_11_60_030_A2"
+ },
+ "a driver": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_603_1"
+ },
+ "a driver may drive across a pavement striping marking such a zone": {
+  "atoms": [
+   "rel.occupies",
+   "st.lane",
+   "st.lane_marking"
+  ],
+  "node": "NRS_484B_217_2"
+ },
+ "a driver may not continue to operate": {
+  "atoms": [
+   "kin.time",
+   "rel.occupies",
+   "st.lane"
+  ],
+  "node": "NRS_484B_208_1"
+ },
+ "a driver of a motor vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ],
+  "node": "NRS_484B_280_1a"
+ },
+ "a motor vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ],
+  "node": "NRS_484B_270_7b"
+ },
+ "a motorcycle or moped": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-486-038::moped",
+   "ru.aggregate=DEF-NRS-486-041::motorcycle"
+  ],
+  "node": "NRS_486_351_1"
+ },
+ "a motorcycle, moped or trimobile": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-486-038::moped",
+   "ru.aggregate=DEF-NRS-486-041::motorcycle",
+   "ru.aggregate=DEF-NRS-486-057::trimobile"
+  ],
+  "node": "NRS_486_351_2"
+ },
+ "a motorized vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "ru.trailer"
+  ],
+  "node": "LVMC_11_27_010_A"
+ },
+ "a pathway or lane provided for bicycles, electric bicycles or electric scooters": {
+  "atoms": [
+   "rel.occupies",
+   "st.bicycle_lane_or_path"
+  ],
+  "node": "NRS_484B_270_3_o2"
+ },
+ "a pedestrian": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ],
+  "node": "NRS_484B_283_1d2"
+ },
+ "a person": {
+  "atoms": [
+   "ru.subject"
+  ],
+  "node": "NRS_484B_627_2"
+ },
+ "a person may stop": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "LVMC_11_52_030_A"
+ },
+ "a person shall": {
+  "atoms": [
+   "ru.subject"
+  ],
+  "node": "LVMC_11_22_010"
+ },
+ "a person shall not drive": {
+  "atoms": [
+   "ru.subject"
+  ],
+  "node": "NRS_486_351_2"
+ },
+ "a person who is blind and who is on foot and using a service animal or carrying a cane or walking stick white in color, or white tipped with red": {
+  "atoms": [
+   "ru.pedestrian_with_white_cane_or_guide_animal"
+  ],
+  "node": "NRS_484B_290_o3"
+ },
+ "a person wholly or partially blind": {
+  "atoms": [
+   "ru.pedestrian_with_white_cane_or_guide_animal"
+  ],
+  "node": "LVMC_11_30_140_B_o2"
+ },
+ "a roundabout": {
+  "atoms": [
+   "rel.occupies",
+   "st.roundabout"
+  ],
+  "node": "LVMC_11_43_010_C1"
+ },
+ "a school bus": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-230::school_bus"
+  ],
+  "node": "NRS_484B_360_1"
+ },
+ "a school pedestrian lane": {
+  "atoms": [
+   "prim.region_offset_along",
+   "rel.occupies",
+   "st.crosswalk",
+   "st.highway",
+   "st.lane",
+   "st.on_way",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_46_030_o1"
+ },
+ "a standing vehicle": {
+  "atoms": [
+   "drv.motion.standing",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_777_1_o2"
+ },
+ "a vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_603_1"
+ },
+ "a vehicle of any description": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "LVMC_11_60_080"
+ },
+ "a vehicle of any kind or character": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_600_1c"
+ },
+ "about to enter or cross a highway": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.highway",
+   "st.on_way",
+   "st.roadway"
+  ],
+  "node": "NRS_484B_260"
+ },
+ "about to enter or exit a controlled-access highway": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.controlled_access",
+   "st.lane",
+   "st.ramp_lane"
+  ],
+  "node": "NRS_484B_263_o2"
+ },
+ "abreast of or overtake or pass another vehicle": {
+  "atoms": [
+   "drv.interaction.abreast",
+   "drv.interaction.draws_ahead_from_behind",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_486_351_2"
+ },
+ "abreast of or overtake or pass another vehicle within the same traffic lane": {
+  "atoms": [
+   "drv.interaction.abreast",
+   "drv.interaction.passes_from_behind",
+   "drv.interaction.wholly_behind",
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "st.lane"
+  ],
+  "node": "NRS_486_351_2"
+ },
+ "across or around which there has been placed a barrier": {
+  "atoms": [
+   "dev.governs",
+   "dev.temporary_traffic_control"
+  ],
+  "node": "LVMC_11_22_100"
+ },
+ "adjacent to a roadway": {
+  "atoms": [
+   "st.highway",
+   "st.on_way",
+   "st.roadway"
+  ],
+  "node": "LVMC_11_40_120"
+ },
+ "after entering the intersection,": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_400_2b"
+ },
+ "after having stopped or, in the event of a yield sign, slowed or stopped,": {
+  "atoms": [
+   "dev.governs",
+   "dev.yield_sign",
+   "drv.motion.at_rest",
+   "drv.position.enters_region",
+   "kin.accel_longitudinal",
+   "rel.occupies",
+   "st.intersection",
+   "st.lane",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_257_1_o2"
+ },
+ "after making a left-hand turn onto the highway": {
+  "atoms": [
+   "drv.motion.heading_change_since_entry_into_kind",
+   "drv.motion.moves_along_carrier",
+   "rel.occupies",
+   "st.centre_turn_lane",
+   "st.lane"
+  ],
+  "node": "NRS_484B_223_3c"
+ },
+ "after making such a stop,": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "prim.region_offset_along",
+   "rel.occupies",
+   "st.crosswalk",
+   "st.entrance_of",
+   "st.intersection",
+   "st.lane_enters",
+   "st.region_geometry",
+   "st.stop_line"
+  ],
+  "node": "NRS_484B_250_4_o2"
+ },
+ "all vehicles approaching on said roadway": {
+  "atoms": [
+   "prim.closest_approach_within",
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "st.roadway"
+  ],
+  "node": "LVMC_11_20_060_o3"
+ },
+ "alley": {
+  "atoms": [
+   "rel.occupies",
+   "st.alley"
+  ],
+  "node": "NRS_484B_477_1b"
+ },
+ "alongside or opposite any highway excavation or obstruction": {
+  "atoms": [
+   "prim.region_gap_along",
+   "rel.occupies",
+   "st.highway",
+   "st.lane",
+   "st.obstruction",
+   "st.on_way",
+   "st.region_geometry",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_450_1k"
+ },
+ "an authorized emergency vehicle or an official vehicle of a regulatory agency": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
+   "ru.official_vehicle"
+  ],
+  "node": "NRS_484B_267_2d"
+ },
+ "an authorized emergency vehicle or an official vehicle of a regulatory agency,": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
+   "ru.official_vehicle"
+  ],
+  "node": "NRS_484B_267_1b_o1"
+ },
+ "an electric scooter": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+  ],
+  "node": "NRS_484B_785_1a"
+ },
+ "an operator of a bicycle, an electric bicycle or an electric scooter": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+   "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+  ],
+  "node": "NRS_484B_769"
+ },
+ "an unobstructed width of the highway opposite a standing vehicle shall be left": {
+  "atoms": [
+   "drv.motion.standing",
+   "kin.extent",
+   "prim.region_lateral_offset",
+   "rel.bearing",
+   "rel.longitudinal_overlap",
+   "rel.surface_gap",
+   "st.on_way",
+   "st.road_edge"
+  ],
+  "node": "NRS_484B_440_1_o2"
+ },
+ "and (2) taxicabs to stop, stand, park": {
+  "atoms": [
+   "ru.aggregate=DEF-LVMC-11-02-140::taxicab"
+  ],
+  "node": "LVMC_11_52_030_B"
+ },
+ "and (3) has been posted with appropriate signs to indicate that motorized vehicles are prohibited": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign",
+   "prim.conditions_hold"
+  ],
+  "node": "LVMC_11_27_010_A"
+ },
+ "and (c) when directed by an official traffic control device": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign",
+   "prim.conditions_hold",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "NRS_484D_100_1"
+ },
+ "and a clear view of such stopped vehicles shall be available from a distance of 200 feet in each direction": {
+  "atoms": [
+   "dev.governs",
+   "dev.human_direction",
+   "dev.stop_sign",
+   "dev.traffic_signal",
+   "drv.interaction.in_path_ahead",
+   "drv.motion.at_rest",
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within",
+   "rel.occupies",
+   "rel.surface_gap",
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "st.crosswalk",
+   "st.entrance_of",
+   "st.intersection",
+   "st.lane_enters",
+   "st.region_geometry",
+   "st.sight_distance",
+   "st.stop_line",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_440_1_o3"
+ },
+ "and a person": {
+  "atoms": [
+   "ru.subject"
+  ],
+  "node": "NRS_486_341"
+ },
+ "and apply to drivers of vehicles": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_307_12b"
+ },
+ "and clear of any intersection.": {
+  "atoms": [
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_267_1b_o1"
+ },
+ "and effectively setting the brake thereon": {
+  "atoms": [
+   "kin.parking_brake"
+  ],
+  "node": "LVMC_11_52_110"
+ },
+ "and erect official traffic-control devices at such crossings directing a stop.": {
+  "atoms": [
+   "dev.governs",
+   "dev.stop_sign",
+   "st.intersection",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_557_o1"
+ },
+ "and having given a signal": {
+  "atoms": [
+   "rel.occupies",
+   "sig.hand_signal",
+   "sig.turn_indicator",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_253_o2"
+ },
+ "and is being overtaken in that lane from the rear": {
+  "atoms": [
+   "drv.interaction.follows",
+   "rel.occupies"
+  ],
+  "node": "NRS_484B_208_1"
+ },
+ "and is posted with signage indicating \"no stopping, standing or parking\"; \"emergency vehicles only\"; or \"armored cars only\"": {
+  "atoms": [
+   "ru.emergency_vehicle",
+   "ru.official_vehicle",
+   "st.curb_zone"
+  ],
+  "node": "LVMC_11_52_130_A3"
+ },
+ "and making use of flashing lights meeting the requirements of": {
+  "atoms": [
+   "sig.warning_lamp"
+  ],
+  "node": "NRS_484B_267_2d"
+ },
+ "and must be given the right-of-way": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within"
+  ],
+  "node": "NRS_484B_283_1d1"
+ },
+ "and not less than the last 300 feet traveled": {
+  "atoms": [
+   "kin.path_length"
+  ],
+  "node": "NRS_484B_413_2"
+ },
+ "and of any traffic on such railway for a distance of four hundred feet in both directions along such railway": {
+  "atoms": [
+   "rel.occupies",
+   "st.railway_track",
+   "st.sight_along_way"
+  ],
+  "node": "LVMC_11_16_030"
+ },
+ "and of any traffic upon all of the streets or highways entering such intersection for a distance of one hundred feet along all such streets or highways": {
+  "atoms": [
+   "st.highway",
+   "st.on_way",
+   "st.sight_along_way"
+  ],
+  "node": "LVMC_11_16_040"
+ },
+ "and overtaking and passing another vehicle proceeding in the same direction,": {
+  "atoms": [
+   "drv.interaction.passes_alongside",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_213_1"
+ },
+ "and shall cause or permit suitable signs stating such maximum speed to be erected and maintained at a distance of 100 feet before each end of such structure.": {
+  "atoms": [
+   "dev.governs",
+   "dev.speed_limit_sign",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_633_2"
+ },
+ "and shall continue to yield the right-of-way to that traffic": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "ru.aggregate=DEF-NRS-484A-285::traffic"
+  ],
+  "node": "NRS_484B_263_o2"
+ },
+ "and shall exercise": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "kin.accel_longitudinal"
+  ],
+  "node": "LVMC_11_30_130_o3"
+ },
+ "and shall give audible signal": {
+  "atoms": [
+   "sig.horn",
+   "sig.siren"
+  ],
+  "node": "LVMC_11_40_180_C_o2"
+ },
+ "and shall give warning by sounding the horn": {
+  "atoms": [
+   "sig.horn"
+  ],
+  "node": "LVMC_11_30_130_o2"
+ },
+ "and shall not move again to the right side of the highway": {
+  "atoms": [
+   "drv.interaction.in_path_ahead",
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.lane"
+  ],
+  "node": "NRS_484B_270_2b_o3"
+ },
+ "and shall provide signage or other markings to indicate where such parking is permitted": {
+  "atoms": [
+   "dev.governs_parking_space",
+   "dev.regulatory_sign",
+   "st.parking_space"
+  ],
+  "node": "LVMC_11_52_070"
+ },
+ "and such vehicular traffic": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_307_6a"
+ },
+ "and take precautions before proceeding": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "NRS_484B_290_o3"
+ },
+ "and take such precautions before proceeding": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "LVMC_11_30_140_B_o2"
+ },
+ "and the drivers of all other vehicles": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_253_o2"
+ },
+ "and the signal does not change because of a malfunction or because the signal failed to detect the presence of the motorcycle, moped, trimobile, bicycle, electric bicycle or electric scooter": {
+  "atoms": [
+   "dev.governs",
+   "dev.traffic_signal",
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-NRS-484A-125::moped",
+   "ru.aggregate=DEF-NRS-484A-135::motorcycle",
+   "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+   "ru.aggregate=DEF-NRS-484B-018::electric_scooter",
+   "ru.trimobile"
+  ],
+  "node": "NRS_484B_307_9b"
+ },
+ "and the yellow lights of the speed limit beacon are not flashing in the manner which indicates that the speed limit is in effect": {
+  "atoms": [
+   "dev.speed_limit_beacon"
+  ],
+  "node": "NRS_484B_363_3"
+ },
+ "and the yellow lights of the speed limit beacon are not flashing in the manner which indicates that the speed limit is in effect;": {
+  "atoms": [
+   "dev.speed_limit_beacon"
+  ],
+  "node": "NRS_484B_363_4"
+ },
+ "and there is insufficient light to reveal any person or object within a distance of 1,000 feet upon such highway or roadway": {
+  "atoms": [
+   "env.darkness",
+   "env.visibility"
+  ],
+  "node": "NRS_484D_165_3"
+ },
+ "and to other traffic": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-285::traffic"
+  ],
+  "node": "NRS_484B_307_4a_o2"
+ },
+ "and to pedestrians": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ],
+  "node": "NRS_484B_307_5a_o2"
+ },
+ "and turning the front wheels to the curb or side of the highway": {
+  "atoms": [
+   "kin.steer_angle",
+   "prim.region_lateral_offset",
+   "rel.occupies",
+   "st.highway",
+   "st.on_way",
+   "st.region_geometry",
+   "st.road_edge"
+  ],
+  "node": "NRS_484B_533"
+ },
+ "and wait": {
+  "atoms": [
+   "drv.position.enters_region"
+  ],
+  "node": "LVMC_11_43_010_B_o2"
+ },
+ "and when such signs are in place": {
+  "atoms": [
+   "prim.conditions_hold"
+  ],
+  "node": "LVMC_11_40_180_B"
+ },
+ "and which are within the intersection": {
+  "atoms": [
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_257_2_o2"
+ },
+ "and which is of sufficient width for two or more lines of moving vehicles in each direction.": {
+  "atoms": [
+   "st.highway",
+   "st.lane",
+   "st.lane_adjacency",
+   "st.lane_direction",
+   "st.on_way"
+  ],
+  "node": "NRS_484B_210_1"
+ },
+ "and yield the right-of-way": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "kin.accel_longitudinal",
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within"
+  ],
+  "node": "NRS_484B_307_7a_o3"
+ },
+ "and, on the side of a highway opposite the entrance to any fire station,": {
+  "atoms": [
+   "prim.region_lateral_offset",
+   "rel.occupies",
+   "st.centre_line",
+   "st.fire_station_entrance",
+   "st.highway",
+   "st.on_way"
+  ],
+  "node": "NRS_484B_450_1j"
+ },
+ "another motor vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ],
+  "node": "NRS_486_341"
+ },
+ "another vehicle traveling in the same direction": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "rel.same_direction",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_363_4"
+ },
+ "any cab": {
+  "atoms": [
+   "ru.taxicab"
+  ],
+  "node": "LVMC_11_60_090"
+ },
+ "any child": {
+  "atoms": [
+   "ru.child"
+  ],
+  "node": "LVMC_11_30_130_o3"
+ },
+ "any driver of a vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_290_o3"
+ },
+ "any lane over which a red signal is shown": {
+  "atoms": [
+   "dev.governs",
+   "dev.lane_control_signal",
+   "st.lane"
+  ],
+  "node": "LVMC_11_32_040"
+ },
+ "any lane over which the green signal is shown.": {
+  "atoms": [
+   "dev.governs",
+   "dev.lane_control_signal",
+   "st.lane"
+  ],
+  "node": "NRS_484B_307_12a"
+ },
+ "any lane over which the red signal is shown.": {
+  "atoms": [
+   "dev.governs",
+   "dev.lane_control_signal",
+   "rel.occupies",
+   "st.lane"
+  ],
+  "node": "NRS_484B_307_12b"
+ },
+ "any nearby traffic;": {
+  "atoms": [
+   "rel.same_direction",
+   "rel.surface_gap",
+   "ru.aggregate=DEF-NRS-484A-285::traffic"
+  ],
+  "node": "NRS_484B_777_1_o2"
+ },
+ "any pedestrian": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ],
+  "node": "LVMC_11_30_100"
+ },
+ "any person": {
+  "atoms": [
+   "ru.subject"
+  ],
+  "node": "NRS_484B_600_1c"
+ },
+ "any person attempting to cross": {
+  "atoms": [
+   "drv.motion.moves_along_carrier",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "LVMC_11_18_020"
+ },
+ "any person operating a bicycle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-025::bicycle"
+  ],
+  "node": "LVMC_11_40_070"
+ },
+ "any stand": {
+  "atoms": [
+   "st.curb_zone"
+  ],
+  "node": "LVMC_11_60_090"
+ },
+ "any unprotected hose": {
+  "atoms": [
+   "st.obstruction",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_913"
+ },
+ "any vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_440_1_o3"
+ },
+ "approaches an oncoming vehicle": {
+  "atoms": [
+   "rel.oncoming",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484D_215_1_o2"
+ },
+ "approaching a stop intersection": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.intersection",
+   "st.lane",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "NRS_484A_450_2"
+ },
+ "approaching a yield sign": {
+  "atoms": [
+   "dev.governs",
+   "dev.yield_sign",
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.intersection",
+   "st.lane",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "NRS_484A_450_3"
+ },
+ "approaching from the opposite direction": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.intersection",
+   "st.lane",
+   "st.lane_direction",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_253_o2"
+ },
+ "approaching from the rear": {
+  "atoms": [
+   "drv.interaction.wholly_behind",
+   "rel.same_direction"
+  ],
+  "node": "NRS_484B_283_1c"
+ },
+ "approaching from the rear shall not overtake and pass such stopped vehicle": {
+  "atoms": [
+   "drv.interaction.passes_from_behind",
+   "drv.interaction.wholly_behind",
+   "rel.same_direction"
+  ],
+  "node": "LVMC_11_30_030"
+ },
+ "approaching from the rear shall not overtake and pass the stopped vehicle": {
+  "atoms": [
+   "drv.interaction.passes_from_behind",
+   "drv.interaction.wholly_behind"
+  ],
+  "node": "NRS_484B_283_1c"
+ },
+ "approaching such a stop sign": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies"
+  ],
+  "node": "LVMC_11_20_040"
+ },
+ "approaching the intersection from the opposite direction": {
+  "atoms": [
+   "rel.occupies",
+   "st.intersection",
+   "st.lane",
+   "st.lane_direction",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_253_o2"
+ },
+ "are in motion": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "LVMC_11_38_120_B"
+ },
+ "as through routes from one truck route to another": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign",
+   "rel.occupies",
+   "st.highway",
+   "st.on_way",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_48_060"
+ },
+ "as used in this section, “half of the highway” means all traffic lanes of a highway which are designated for traffic traveling in one direction, and includes the entire highway in the case of a one-way highway.": {
+  "atoms": [
+   "st.highway",
+   "st.lane",
+   "st.lane_direction",
+   "st.on_way",
+   "st.one_way_roadway"
+  ],
+  "node": "NRS_484B_283_1a"
+ },
+ "at a bus stop": {
+  "atoms": [
+   "rel.occupies",
+   "st.curb_zone",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_60_030_A5"
+ },
+ "at a point where a pedestrian tunnel or overhead pedestrian crossing has been provided": {
+  "atoms": [
+   "rel.occupies",
+   "st.pedestrian_grade_separation"
+  ],
+  "node": "NRS_484B_287_1b"
+ },
+ "at a railroad crossing": {
+  "atoms": [
+   "rel.occupies",
+   "st.railway_crossing",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_560_3_o1"
+ },
+ "at a railroad crossing.": {
+  "atoms": [
+   "rel.occupies",
+   "st.railway_crossing",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_560_7b_o1"
+ },
+ "at a speed of not more than 15 miles per hour;": {
+  "atoms": [
+   "kin.speed"
+  ],
+  "node": "NRS_484B_785_1a"
+ },
+ "at a speed which is greater than the maximum speed which can be maintained with safety to the bridge or structure,": {
+  "atoms": [
+   "dev.governs",
+   "dev.speed_limit_beacon",
+   "dev.speed_limit_sign",
+   "kin.speed",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_633_2"
+ },
+ "at an intersection": {
+  "atoms": [
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_400_2b"
+ },
+ "at an intersection;": {
+  "atoms": [
+   "rel.occupies",
+   "st.intersection",
+   "st.on_way"
+  ],
+  "node": "NRS_484B_208_1"
+ },
+ "at any area designated as a taxistand": {
+  "atoms": [
+   "rel.occupies",
+   "st.curb_zone"
+  ],
+  "node": "LVMC_11_60_080"
+ },
+ "at any place other than a bus stop or taxicab stand, respectively,": {
+  "atoms": [
+   "rel.occupies",
+   "st.curb_zone"
+  ],
+  "node": "NRS_484B_513"
+ },
+ "at any place other than a bus stop, bus stand": {
+  "atoms": [
+   "rel.occupies",
+   "st.curb_zone"
+  ],
+  "node": "LVMC_11_60_030_A1"
+ },
+ "at any place other than in a taxicab stand": {
+  "atoms": [
+   "rel.occupies",
+   "st.curb_zone"
+  ],
+  "node": "LVMC_11_60_040"
+ },
+ "at any place where official signs or the painting of curbs or road surfaces, or any combination thereof prohibit or restrict stopping, standing or parking": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign",
+   "dev.zone_sign",
+   "prim.conditions_hold",
+   "rel.occupies",
+   "st.curb_zone",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_52_130_A1"
+ },
+ "at any place where official traffic-control devices prohibit stopping, standing or parking.": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign",
+   "prim.conditions_hold",
+   "rel.occupies",
+   "st.curb_zone",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_450_1o"
+ },
+ "at any point other than within a marked crosswalk or within an unmarked crosswalk at an intersection": {
+  "atoms": [
+   "rel.occupies",
+   "st.crosswalk"
+  ],
+  "node": "NRS_484B_287_1a"
+ },
+ "at nighttime": {
+  "atoms": [
+   "env.darkness"
+  ],
+  "node": "NRS_484B_473_2"
+ },
+ "at or near the entrance to any intersection": {
+  "atoms": [
+   "st.intersection",
+   "st.lane",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_20_040"
+ },
+ "at the edge of or curb of a highway": {
+  "atoms": [
+   "prim.region_lateral_offset",
+   "rel.occupies",
+   "st.highway",
+   "st.on_way",
+   "st.region_geometry",
+   "st.road_edge"
+  ],
+  "node": "NRS_484B_450_1l"
+ },
+ "at the edge or curb of a highway": {
+  "atoms": [
+   "prim.region_lateral_offset",
+   "rel.occupies",
+   "st.highway",
+   "st.on_way",
+   "st.region_geometry",
+   "st.road_edge"
+  ],
+  "node": "LVMC_11_52_130_A10"
+ },
+ "at the entrance to a through highway": {
+  "atoms": [
+   "drv.road.priority_way_at",
+   "rel.occupies",
+   "st.highway",
+   "st.intersection",
+   "st.lane",
+   "st.lane_enters",
+   "st.on_way",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_12_070_A_o2"
+ },
+ "at the first": {
+  "atoms": [
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "LVMC_11_60_090"
+ },
+ "at the time the signal is exhibited": {
+  "atoms": [
+   "dev.traffic_signal",
+   "rel.occupies"
+  ],
+  "node": "NRS_484B_307_5a_o2"
+ },
+ "at which official traffic-control devices are in operation": {
+  "atoms": [
+   "dev.governs",
+   "dev.traffic_signal",
+   "drv.control.stop_go_signal_operating",
+   "drv.road.yield_controlled_carrier",
+   "st.intersection",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_287_1c"
+ },
+ "at which traffic-control signals are in operation": {
+  "atoms": [
+   "drv.control.stop_go_signal_operating"
+  ],
+  "node": "LVMC_11_30_070_A"
+ },
+ "authorized emergency vehicles excepted": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle"
+  ],
+  "node": "LVMC_11_38_050"
+ },
+ "available to moving traffic": {
+  "atoms": [
+   "sig.door_open"
+  ],
+  "node": "LVMC_11_22_090_o2"
+ },
+ "based upon a determination that such activity is dangerous or would unduly interfere with the free movement of traffic": {
+  "atoms": [
+   "dev.regulatory_sign"
+  ],
+  "node": "LVMC_11_52_130_A3"
+ },
+ "be operated no more than two abreast in a single traffic lane": {
+  "atoms": [
+   "drv.interaction.abreast",
+   "rel.occupies",
+   "st.lane"
+  ],
+  "node": "NRS_486_351_2"
+ },
+ "be operated no more than two abreast in a single traffic lane.": {
+  "atoms": [
+   "drv.interaction.abreast",
+   "rel.occupies",
+   "st.lane"
+  ],
+  "node": "NRS_486_351_2"
+ },
+ "before entering": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies"
+  ],
+  "node": "LVMC_11_43_010_B_o2"
+ },
+ "before entering the crosswalk on the near side of the intersection": {
+  "atoms": [
+   "prim.region_offset_along",
+   "rel.occupies",
+   "st.crosswalk",
+   "st.entrance_of",
+   "st.region_geometry"
+  ],
+  "node": "LVMC_11_20_040"
+ },
+ "before entering the crosswalk on the nearest side of the intersection": {
+  "atoms": [
+   "drv.position.enters_region",
+   "prim.region_offset_along",
+   "rel.occupies",
+   "st.crosswalk",
+   "st.entrance_of",
+   "st.intersection",
+   "st.lane_direction",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_307_8a_o1"
+ },
+ "before entering the nearest crosswalk in an intersection": {
+  "atoms": [
+   "drv.position.enters_region",
+   "prim.region_offset_along",
+   "rel.occupies",
+   "st.crosswalk",
+   "st.entrance_of",
+   "st.intersection",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_310_1"
+ },
+ "before making a left-hand turn from the highway.": {
+  "atoms": [
+   "drv.motion.heading_change_since_entry_into_kind",
+   "drv.motion.moves_along_carrier",
+   "rel.occupies",
+   "st.centre_turn_lane",
+   "st.lane"
+  ],
+  "node": "NRS_484B_223_3b"
+ },
+ "before merging with traffic.": {
+  "atoms": [
+   "rel.occupies",
+   "st.centre_turn_lane",
+   "st.lane"
+  ],
+  "node": "NRS_484B_223_3c"
+ },
+ "before overtaking and passing": {
+  "atoms": [
+   "drv.interaction.draws_ahead_from_behind",
+   "drv.interaction.wholly_behind"
+  ],
+  "node": "LVMC_11_40_180_C_o2"
+ },
+ "being driven upon any highway": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "rel.occupies",
+   "st.highway"
+  ],
+  "node": "NRS_484B_127_3"
+ },
+ "between a safety zone and the adjacent curb": {
+  "atoms": [
+   "prim.region_gap_along",
+   "prim.region_lateral_offset",
+   "rel.occupies",
+   "st.centre_line",
+   "st.highway",
+   "st.lane",
+   "st.on_way",
+   "st.region_geometry",
+   "st.road_edge",
+   "st.safety_zone",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_450_1h"
+ },
+ "between each such vehicle or combination of vehicles": {
+  "atoms": [
+   "drv.interaction.follows",
+   "ru.aggregate=DEF-NRS-484A-050::combination_of_vehicles",
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ],
+  "node": "NRS_484B_127_3"
+ },
+ "between moving or stationary vehicles occupying adjacent traffic lanes": {
+  "atoms": [
+   "rel.bearing",
+   "rel.longitudinal_overlap",
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "st.lane",
+   "st.lane_adjacency"
+  ],
+  "node": "NRS_486_351_1"
+ },
+ "bicycles, electric bicycles, or electric scooters thereon by any person": {
+  "atoms": [
+   "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+   "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter",
+   "ru.aggregate=DEF-NRS-484A-025::bicycle"
+  ],
+  "node": "LVMC_11_40_180_B"
+ },
+ "both intersecting highways are two-directional:": {
+  "atoms": [
+   "st.highway",
+   "st.intersection",
+   "st.median_or_divider",
+   "st.on_way",
+   "st.one_way_roadway"
+  ],
+  "node": "NRS_484B_400_2b"
+ },
+ "both the approach for the right turn and the right turn must be made from the right turn lane": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.lane",
+   "st.lane_direction",
+   "st.lane_enters",
+   "st.turn_lane"
+  ],
+  "node": "NRS_484B_400_1_o1"
+ },
+ "but a pedestrian who entered the highway lawfully pursuant to": {
+  "atoms": [
+   "dev.governs_crossing",
+   "dev.pedestrian_signal",
+   "drv.position.enters_region",
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian",
+   "st.crosswalk"
+  ],
+  "node": "NRS_484B_283_1d4_o2"
+ },
+ "but does not then indicate the immediate approach of a railway train or car": {
+  "atoms": [
+   "dev.railway_signal_or_gate"
+  ],
+  "node": "LVMC_11_16_030"
+ },
+ "but if none, then at a point at the entrance to the intersecting street or highway": {
+  "atoms": [
+   "prim.region_offset_along",
+   "rel.occupies",
+   "st.entrance_of",
+   "st.intersection",
+   "st.region_geometry",
+   "st.stop_line"
+  ],
+  "node": "LVMC_11_20_040"
+ },
+ "but is inoperative at the time the vehicle enters the intersection,": {
+  "atoms": [
+   "dev.inoperative",
+   "drv.position.enters_region"
+  ],
+  "node": "NRS_484B_250_4_o2"
+ },
+ "but must complete the crossing before the countdown timer gets to zero.": {
+  "atoms": [
+   "dev.pedestrian_signal",
+   "rel.occupies",
+   "st.roadway"
+  ],
+  "node": "NRS_484B_283_1d2"
+ },
+ "but must not turn right or left": {
+  "atoms": [
+   "drv.motion.heading_change_since_entry",
+   "drv.position.leaves_region",
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_307_5a_o1"
+ },
+ "but must proceed to a curb, sidewalk, safety zone if one is provided or other place of safety": {
+  "atoms": [
+   "rel.occupies",
+   "st.roadway",
+   "st.safety_zone"
+  ],
+  "node": "NRS_484B_283_1d4_o2"
+ },
+ "but must proceed to a curb, sidewalk, safety zone if one is provided or other place of safety before the “don’t walk” or “wait” indication or an upraised hand symbol is illuminated and steady.": {
+  "atoms": [
+   "dev.pedestrian_signal",
+   "rel.occupies",
+   "st.roadway",
+   "st.safety_zone"
+  ],
+  "node": "NRS_484B_283_1d3_o2"
+ },
+ "but must yield the right-of-way": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "kin.accel_longitudinal",
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within"
+  ],
+  "node": "NRS_484B_307_9a_o2"
+ },
+ "but shall not enter or travel in": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "drv.position.enters_region",
+   "rel.occupies"
+  ],
+  "node": "LVMC_11_32_040"
+ },
+ "but such driver, having so yielded": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "drv.position.enters_region",
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within",
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_253_o2"
+ },
+ "but the traffic": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_307_4a_o2"
+ },
+ "but this shall not prevent a truck or combination of vehicles from overtaking and passing any vehicle or combination of vehicles": {
+  "atoms": [
+   "drv.interaction.passes_alongside",
+   "ru.aggregate=DEF-NRS-484A-050::combination_of_vehicles",
+   "ru.aggregate=DEF-NRS-484A-305::truck",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_127_2"
+ },
+ "by a motor vehicle traveling at a higher rate of speed.": {
+  "atoms": [
+   "kin.speed",
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ],
+  "node": "NRS_484B_208_1"
+ },
+ "by a public authority": {
+  "atoms": [
+   "dev.speed_limit_sign"
+  ],
+  "node": "NRS_484B_600_1c"
+ },
+ "by the drivers of all vehicles.": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_283_1d1"
+ },
+ "carrying a cane or walking stick white in color, or white tipped in red": {
+  "atoms": [
+   "ru.pedestrian_with_white_cane_or_guide_animal"
+  ],
+  "node": "LVMC_11_30_140_B_o2"
+ },
+ "come to a full stop": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "NRS_484B_290_o2"
+ },
+ "controlled by a traffic-control signal": {
+  "atoms": [
+   "dev.governs",
+   "dev.traffic_signal",
+   "st.lane",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_250_4_o2"
+ },
+ "corner": {
+  "atoms": [
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_113_2"
+ },
+ "crossing a highway": {
+  "atoms": [
+   "drv.motion.moves_along_carrier",
+   "rel.occupies",
+   "st.highway",
+   "st.lane",
+   "st.on_way",
+   "st.roadway"
+  ],
+  "node": "NRS_484B_287_1a"
+ },
+ "crossing a roadway": {
+  "atoms": [
+   "rel.occupies",
+   "st.roadway"
+  ],
+  "node": "LVMC_11_30_060_A"
+ },
+ "crossing the roadway upon which the vehicle is traveling": {
+  "atoms": [
+   "rel.occupies",
+   "st.roadway"
+  ],
+  "node": "LVMC_11_30_020_o1"
+ },
+ "do not apply to a united states postal service vehicle": {
+  "atoms": [
+   "ru.official_vehicle"
+  ],
+  "node": "LVMC_11_52_130_A1"
+ },
+ "does not have a clear and unobstructed view of such crossing": {
+  "atoms": [
+   "st.region_geometry",
+   "st.sight_distance"
+  ],
+  "node": "LVMC_11_16_030"
+ },
+ "does not have a clear and unobstructed view of such intersection": {
+  "atoms": [
+   "st.region_geometry",
+   "st.sight_distance"
+  ],
+  "node": "LVMC_11_16_040"
+ },
+ "does not travel more than 200 feet in the section of pavement not marked as a traffic lane;": {
+  "atoms": [
+   "kin.path_length",
+   "rel.occupies",
+   "st.lane",
+   "st.roadway",
+   "st.shoulder"
+  ],
+  "node": "NRS_484B_210_1"
+ },
+ "does not travel through an intersection or past any private way that is used to enter or exit the highway.": {
+  "atoms": [
+   "rel.occupies",
+   "st.driveway_or_alley_entrance",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_210_1"
+ },
+ "drive in a lane that is not adjacent to the lane in which the authorized emergency vehicle or official vehicle of a regulatory agency is moving": {
+  "atoms": [
+   "rel.occupies",
+   "st.centre_turn_lane",
+   "st.highway",
+   "st.lane",
+   "st.lane_adjacency",
+   "st.lane_direction",
+   "st.median_or_divider",
+   "st.on_way"
+  ],
+  "node": "NRS_484B_267_2e"
+ },
+ "drive in the extreme right-hand lane": {
+  "atoms": [
+   "rel.occupies",
+   "st.lane",
+   "st.lane_adjacency"
+  ],
+  "node": "NRS_484B_627_1b"
+ },
+ "drive to a position parallel to,": {
+  "atoms": [
+   "kin.heading",
+   "rel.occupies",
+   "st.lane",
+   "st.lane_direction",
+   "st.shoulder",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_267_1b_o1"
+ },
+ "driven upon a divided highway": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "rel.occupies",
+   "st.highway",
+   "st.median_or_divider",
+   "st.on_way"
+  ],
+  "node": "NRS_484B_227_1_o1"
+ },
+ "drivers of vehicles": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_310_1"
+ },
+ "drives or operates a motor vehicle": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ],
+  "node": "NRS_484B_627_1b"
+ },
+ "due to insufficient light or unfavorable atmospheric conditions": {
+  "atoms": [
+   "env.darkness",
+   "env.visibility"
+  ],
+  "node": "LVMC_11_38_120_B"
+ },
+ "due to insufficient:": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "NRS_484B_560_7a"
+ },
+ "during not less than the last 100 feet traveled": {
+  "atoms": [
+   "kin.path_length"
+  ],
+  "node": "NRS_484B_413_2"
+ },
+ "during the period from one-half hour after sunset to one-half hour before sunrise": {
+  "atoms": [
+   "env.darkness"
+  ],
+  "node": "LVMC_11_38_120_B"
+ },
+ "during the time such driver is moving across or within the intersection.": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_257_1_o2"
+ },
+ "during the times mentioned in": {
+  "atoms": [
+   "env.darkness",
+   "env.visibility"
+  ],
+  "node": "NRS_484D_165_3"
+ },
+ "during the times specified in": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign",
+   "env.darkness",
+   "env.visibility",
+   "prim.conditions_hold",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "NRS_484D_215_1_o1"
+ },
+ "during the times when the sign designating the school zone indicates that the speed limit is not in effect": {
+  "atoms": [
+   "dev.governs",
+   "dev.zone_sign",
+   "prim.conditions_hold"
+  ],
+  "node": "NRS_484B_363_2"
+ },
+ "during the times when the sign designating the school zone or school crossing zone indicates that the speed limit is not in effect": {
+  "atoms": [
+   "dev.governs",
+   "dev.zone_sign",
+   "prim.conditions_hold"
+  ],
+  "node": "NRS_484B_363_3"
+ },
+ "during the times when the sign designating the school zone or school crossing zone indicates that the speed limit is not in effect.": {
+  "atoms": [
+   "dev.governs",
+   "dev.zone_sign",
+   "prim.conditions_hold"
+  ],
+  "node": "NRS_484B_363_4"
+ },
+ "each driver": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_203_1_o2"
+ },
+ "electric bicycle": {
+  "atoms": [
+   "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle"
+  ],
+  "node": "LVMC_11_40_070"
+ },
+ "electrical or mechanical railway crossing signal device is installed": {
+  "atoms": [
+   "dev.governs",
+   "dev.railway_signal_or_gate",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_16_030"
+ },
+ "emerging or entering an alley, driveway or building": {
+  "atoms": [
+   "rel.occupies",
+   "st.driveway_or_alley_entrance"
+  ],
+  "node": "LVMC_11_20_060_o1"
+ },
+ "engaged in unloading passengers": {
+  "atoms": [
+   "sig.door_open"
+  ],
+  "node": "LVMC_11_60_080"
+ },
+ "enter the intersection": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_307_7a_o1"
+ },
+ "entering a roundabout": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.roundabout"
+  ],
+  "node": "LVMC_11_43_010_B_o1"
+ },
+ "entering into or emerging from an alley, driveway or building": {
+  "atoms": [
+   "drv.position.leaves_region",
+   "rel.occupies",
+   "st.driveway_or_alley_entrance"
+  ],
+  "node": "LVMC_11_40_140_o1"
+ },
+ "enters an intersection": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_250_4_o2"
+ },
+ "every driver of a vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "LVMC_11_20_040"
+ },
+ "every motorcycle or moped": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-486-038::moped",
+   "ru.aggregate=DEF-NRS-486-041::motorcycle"
+  ],
+  "node": "NRS_486_341"
+ },
+ "every person operating a bicycle, electric bicycle, or electric scooter": {
+  "atoms": [
+   "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+   "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter",
+   "ru.aggregate=DEF-NRS-484A-025::bicycle"
+  ],
+  "node": "LVMC_11_40_100_o2"
+ },
+ "every vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_457_1"
+ },
+ "except at a permanent or temporary driveway": {
+  "atoms": [
+   "rel.occupies",
+   "st.driveway_or_alley_entrance"
+  ],
+  "node": "LVMC_11_22_040_o1"
+ },
+ "except at a permanent or temporary driveway or alley entrance": {
+  "atoms": [
+   "rel.occupies",
+   "st.driveway_or_alley_entrance"
+  ],
+  "node": "NRS_484B_117_1"
+ },
+ "except at an intersection": {
+  "atoms": [
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_403_3"
+ },
+ "except at such entrances and exits as are established by public authority": {
+  "atoms": [
+   "rel.occupies",
+   "st.controlled_access",
+   "st.lane",
+   "st.lane_connectivity",
+   "st.on_way",
+   "st.ramp_lane"
+  ],
+  "node": "LVMC_11_22_050"
+ },
+ "except at those entrances and exits which are indicated by such devices.": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign",
+   "rel.occupies",
+   "st.on_way",
+   "st.ramp_lane"
+  ],
+  "node": "NRS_484B_587_1"
+ },
+ "except for a motor vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ],
+  "node": "LVMC_11_52_300"
+ },
+ "except for authorized emergency vehicles": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle"
+  ],
+  "node": "LVMC_11_60_080"
+ },
+ "except in a crosswalk": {
+  "atoms": [
+   "rel.occupies",
+   "st.crosswalk"
+  ],
+  "node": "LVMC_11_30_070_A"
+ },
+ "except in a marked crosswalk": {
+  "atoms": [
+   "rel.occupies",
+   "st.crosswalk"
+  ],
+  "node": "NRS_484B_287_1c"
+ },
+ "except on a through street or highway": {
+  "atoms": [
+   "drv.road.priority_way_at",
+   "rel.occupies",
+   "st.highway",
+   "st.lane",
+   "st.lane_enters",
+   "st.on_way",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_16_040"
+ },
+ "except on paths or parts of roadways set aside for the exclusive use of bicycles, electric bicycles and electric scooters.": {
+  "atoms": [
+   "rel.occupies",
+   "st.bicycle_lane_or_path"
+  ],
+  "node": "NRS_484B_777_3"
+ },
+ "except on paths or parts of roadways set aside for the exclusive use of bicycles, electric bicycles, and electric scooters": {
+  "atoms": [
+   "rel.occupies",
+   "st.bicycle_lane_or_path"
+  ],
+  "node": "LVMC_11_40_110"
+ },
+ "except that angle parking must not be permitted on any highway constructed and maintained by the department of transportation under the authority granted by chapter 408 of nrs unless the department has determined that the highway is of sufficient width to permit angle parking without interfering with the free movement of traffic.": {
+  "atoms": [
+   "dev.governs_parking_space",
+   "dev.regulatory_sign",
+   "st.parking_space"
+  ],
+  "node": "NRS_484B_457_1"
+ },
+ "except that the operator may give a signal for a right turn by extending his or her right hand and arm horizontally and to the right side of the bicycle, electric bicycle or electric scooter.": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+   "ru.aggregate=DEF-NRS-484B-018::electric_scooter",
+   "sig.hand_signal"
+  ],
+  "node": "NRS_484B_769"
+ },
+ "except that this provision does not prohibit the driver of any such vehicle from temporarily stopping": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "NRS_484B_513"
+ },
+ "except through an opening in the barrier or dividing section or space or at a crossover or intersection established by a public authority.": {
+  "atoms": [
+   "rel.occupies",
+   "st.intersection",
+   "st.median_or_divider"
+  ],
+  "node": "NRS_484B_227_1_o1"
+ },
+ "except when necessary to avoid conflict with other traffic": {
+  "atoms": [
+   "drv.interaction.in_path_ahead",
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within",
+   "rel.surface_gap",
+   "ru.aggregate=DEF-NRS-484A-285::traffic"
+  ],
+  "node": "NRS_484B_450_1h"
+ },
+ "except when otherwise directed by a law enforcement officer": {
+  "atoms": [
+   "dev.governs",
+   "dev.human_direction",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_267_2d"
+ },
+ "except when otherwise directed by a law enforcement officer:": {
+  "atoms": [
+   "dev.governs",
+   "dev.human_direction",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_267_1b_o1"
+ },
+ "except when stopping, standing or parking where no parking is permitted": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign",
+   "drv.motion.at_rest",
+   "prim.conditions_hold",
+   "rel.occupies",
+   "st.curb_zone",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_410_o2"
+ },
+ "except when traffic is being controlled by a police officer or a traffic-control signal:": {
+  "atoms": [
+   "dev.governs",
+   "dev.human_direction",
+   "drv.control.stop_go_signal_operating",
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "st.intersection",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_257_1_o1"
+ },
+ "except: (a) when there are no children present": {
+  "atoms": [
+   "dev.governs",
+   "prim.region_gap_along",
+   "rel.occupies",
+   "ru.child",
+   "st.highway",
+   "st.on_way",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_363_3"
+ },
+ "exercising": {
+  "atoms": [
+   "rel.surface_gap"
+  ],
+  "node": "NRS_484B_777_1_o2"
+ },
+ "facing such a signal": {
+  "atoms": [
+   "dev.governs_crossing",
+   "dev.traffic_signal",
+   "st.crosswalk"
+  ],
+  "node": "NRS_484B_307_4b"
+ },
+ "facing the signal": {
+  "atoms": [
+   "dev.governs",
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.intersection",
+   "st.lane",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_307_4a_o2"
+ },
+ "fifteen feet": {
+  "atoms": [
+   "st.fire_hydrant",
+   "st.region_geometry"
+  ],
+  "node": "LVMC_11_52_130_A4"
+ },
+ "for a period longer or purpose other than is permitted by such signs or painting": {
+  "atoms": [
+   "dev.regulatory_sign",
+   "dev.zone_sign",
+   "drv.motion.at_rest",
+   "drv.motion.standing",
+   "kin.time",
+   "rel.occupies",
+   "sig.door_open",
+   "st.curb_zone"
+  ],
+  "node": "LVMC_11_52_130_A1"
+ },
+ "for a period of time longer than has been designated for such bus stop or origin or destination point": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign",
+   "dev.zone_sign",
+   "drv.motion.standing",
+   "kin.time",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_60_030_A5"
+ },
+ "for a period of time longer than thirty minutes": {
+  "atoms": [
+   "drv.motion.standing",
+   "kin.time"
+  ],
+  "node": "LVMC_11_52_300"
+ },
+ "for that portion of the controlled-access highway": {
+  "atoms": [
+   "dev.governs",
+   "rel.occupies",
+   "st.lane"
+  ],
+  "node": "NRS_484B_208_1"
+ },
+ "for the loading or unloading of passengers": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "sig.door_open"
+  ],
+  "node": "LVMC_11_52_030_A"
+ },
+ "for the particular portion of highway being traversed.": {
+  "atoms": [
+   "dev.governs",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_600_1c"
+ },
+ "for the purpose of and while engaged in the": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "sig.door_open"
+  ],
+  "node": "NRS_484B_513"
+ },
+ "for the purpose of loading or unloading passengers or their baggage": {
+  "atoms": [
+   "sig.door_open"
+  ],
+  "node": "LVMC_11_60_030_A2"
+ },
+ "for the purpose of loading, unloading or waiting for passengers in accordance with the conditions and times posted on an accompanying sign": {
+  "atoms": [
+   "dev.governs",
+   "dev.zone_sign",
+   "prim.conditions_hold",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_52_030_B"
+ },
+ "for use at any fire or alarm of fire or practice runs": {
+  "atoms": [
+   "st.obstruction"
+  ],
+  "node": "NRS_484B_913"
+ },
+ "from a private way": {
+  "atoms": [
+   "rel.occupies",
+   "st.driveway_or_alley_entrance",
+   "st.on_way"
+  ],
+  "node": "NRS_484B_260"
+ },
+ "from the duty to decrease speed": {
+  "atoms": [
+   "kin.accel_longitudinal"
+  ],
+  "node": "NRS_484B_603_1"
+ },
+ "giving warning that children are about to cross or are crossing": {
+  "atoms": [
+   "dev.crossing_warning_signal",
+   "dev.human_direction"
+  ],
+  "node": "LVMC_11_46_030_o1"
+ },
+ "has the right-of-way when entering or when on a highway, street or road": {
+  "atoms": [
+   "rel.occupies",
+   "st.highway"
+  ],
+  "node": "NRS_484B_290_o3"
+ },
+ "if a laned roadway is restricted to one direction": {
+  "atoms": [
+   "st.highway",
+   "st.lane",
+   "st.lane_adjacency",
+   "st.on_way",
+   "st.one_way_roadway"
+  ],
+  "node": "NRS_484B_497"
+ },
+ "if a stop sign or a yield sign is erected at one or more entrances thereto": {
+  "atoms": [
+   "dev.governs",
+   "dev.stop_sign",
+   "dev.yield_sign",
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.lane",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_257_2_o2"
+ },
+ "if an official traffic-control device indicates that a u-turn is prohibited": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign",
+   "drv.position.enters_region",
+   "prim.conditions_hold",
+   "rel.occupies",
+   "st.intersection",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_403_2"
+ },
+ "if angle parking is permitted": {
+  "atoms": [
+   "dev.governs_parking_space",
+   "dev.regulatory_sign",
+   "prim.conditions_hold",
+   "rel.occupies",
+   "st.parking_space"
+  ],
+  "node": "NRS_484B_450_1d"
+ },
+ "if during the last one hundred feet of his approach to such intersection": {
+  "atoms": [
+   "drv.position.enters_region",
+   "kin.path_length",
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "LVMC_11_16_040"
+ },
+ "if during the last one hundred feet of the approach to such crossing": {
+  "atoms": [
+   "rel.occupies",
+   "st.railway_crossing",
+   "st.region_geometry"
+  ],
+  "node": "LVMC_11_16_030"
+ },
+ "if the driver complies with the requirements to travel in such a lane": {
+  "atoms": [
+   "dev.governs",
+   "dev.zone_sign",
+   "prim.conditions_hold"
+  ],
+  "node": "NRS_484B_208_1"
+ },
+ "if the driver has first given the appropriate turn signal": {
+  "atoms": [
+   "drv.position.enters_region",
+   "sig.hand_signal",
+   "sig.turn_indicator"
+  ],
+  "node": "NRS_484B_217_2"
+ },
+ "if the driver knows, or reasonably should know,": {
+  "atoms": [
+   "drv.interaction.follows",
+   "kin.speed"
+  ],
+  "node": "NRS_484B_208_1"
+ },
+ "if the highway has a right turn lane": {
+  "atoms": [
+   "st.lane_direction",
+   "st.lane_enters",
+   "st.turn_lane"
+  ],
+  "node": "NRS_484B_400_1_o2"
+ },
+ "if the lane is available": {
+  "atoms": [
+   "rel.longitudinal_overlap",
+   "rel.occupies",
+   "st.lane",
+   "st.lane_adjacency"
+  ],
+  "node": "NRS_484B_270_2a_o2"
+ },
+ "immediately prior to driving onto a sidewalk or onto the sidewalk area extending across any alleyway or driveway": {
+  "atoms": [
+   "drv.position.enters_region",
+   "kin.path_length",
+   "rel.occupies",
+   "st.sidewalk"
+  ],
+  "node": "LVMC_11_20_060_o1"
+ },
+ "immediately prior to driving onto a sidewalk or onto the sidewalk area extending across any alleyway, driveway or building": {
+  "atoms": [
+   "drv.position.enters_region",
+   "kin.path_length",
+   "rel.occupies",
+   "st.sidewalk"
+  ],
+  "node": "LVMC_11_40_140_o1"
+ },
+ "in a clearly marked area of highway construction or maintenance": {
+  "atoms": [
+   "dev.governs",
+   "dev.temporary_traffic_control",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_330_1"
+ },
+ "in a place where parallel parking is permitted": {
+  "atoms": [
+   "dev.governs",
+   "dev.governs_parking_space",
+   "dev.regulatory_sign",
+   "prim.conditions_hold",
+   "rel.occupies",
+   "st.curb_zone",
+   "st.parking_space",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_450_1d"
+ },
+ "in a roadway": {
+  "atoms": [
+   "rel.occupies",
+   "st.roadway"
+  ],
+  "node": "LVMC_11_52_040_A"
+ },
+ "in an access aisle": {
+  "atoms": [
+   "rel.occupies",
+   "st.parking_space"
+  ],
+  "node": "LVMC_11_52_136"
+ },
+ "in an area designated as a school crossing zone": {
+  "atoms": [
+   "dev.governs",
+   "dev.zone_sign",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_363_2"
+ },
+ "in an area designated as a school zone": {
+  "atoms": [
+   "dev.governs",
+   "dev.zone_sign",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_363_1"
+ },
+ "in an area designated as a school zone or school crossing zone": {
+  "atoms": [
+   "dev.governs",
+   "dev.zone_sign",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_363_4"
+ },
+ "in any place marked as a passenger curb loading zone": {
+  "atoms": [
+   "rel.occupies",
+   "st.curb_zone"
+  ],
+  "node": "NRS_484B_503"
+ },
+ "in any such designated place.": {
+  "atoms": [
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_500"
+ },
+ "in any such space": {
+  "atoms": [
+   "rel.occupies",
+   "st.parking_space"
+  ],
+  "node": "LVMC_11_52_340"
+ },
+ "in between lanes of traffic traveling in the same direction": {
+  "atoms": [
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "st.lane",
+   "st.lane_adjacency"
+  ],
+  "node": "LVMC_11_38_050"
+ },
+ "in certain zones as set forth in this section": {
+  "atoms": [
+   "rel.occupies",
+   "st.curb_zone"
+  ],
+  "node": "LVMC_11_52_030_B"
+ },
+ "in excess of eight thousand pounds unladen weight": {
+  "atoms": [
+   "ru.unladen_mass"
+  ],
+  "node": "LVMC_11_48_050"
+ },
+ "in excess of the speed therein authorized.": {
+  "atoms": [
+   "dev.governs",
+   "dev.speed_limit_beacon",
+   "dev.speed_limit_sign",
+   "kin.speed"
+  ],
+  "node": "NRS_484B_620_2"
+ },
+ "in front of a public or private driveway": {
+  "atoms": [
+   "prim.region_gap_along",
+   "rel.occupies",
+   "st.driveway_or_alley_entrance",
+   "st.lane",
+   "st.region_geometry",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_450_1b"
+ },
+ "in obedience to the direction or traffic-control signal of a school crossing guard": {
+  "atoms": [
+   "dev.governs",
+   "dev.human_direction",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_350_1a"
+ },
+ "in or near a private driveway": {
+  "atoms": [
+   "st.driveway_or_alley_entrance"
+  ],
+  "node": "LVMC_11_52_130_A7"
+ },
+ "in such a manner or under such conditions as to leave available less than ten feet of the width of the roadway or alley for free movement of vehicular traffic": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "prim.region_lateral_offset",
+   "rel.bearing",
+   "rel.longitudinal_overlap",
+   "rel.surface_gap",
+   "st.region_geometry",
+   "st.road_edge"
+  ],
+  "node": "LVMC_11_52_050"
+ },
+ "in such a manner, or under such conditions as to leave available less than 10 feet of the width of the alley for the free movement of vehicular traffic.": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "drv.position.lateral_intrusion",
+   "prim.region_lateral_offset",
+   "rel.bearing",
+   "rel.longitudinal_overlap",
+   "rel.surface_gap",
+   "st.region_geometry",
+   "st.road_edge"
+  ],
+  "node": "NRS_484B_477_1b"
+ },
+ "in such manner and to such extent that it is impossible to avoid stopping and temporarily leaving such disabled vehicle in such position": {
+  "atoms": [
+   "ru.disabled"
+  ],
+  "node": "NRS_484B_440_1_o3"
+ },
+ "in such position as to block the driveway or entrance to any abutting property.": {
+  "atoms": [
+   "rel.occupies",
+   "st.driveway_or_alley_entrance"
+  ],
+  "node": "NRS_484B_477_2"
+ },
+ "in the event cowl or parking lamps are not used.": {
+  "atoms": [
+   "sig.headlamp"
+  ],
+  "node": "NRS_484B_473_2"
+ },
+ "in the extreme left lane": {
+  "atoms": [
+   "rel.occupies",
+   "st.lane",
+   "st.lane_adjacency"
+  ],
+  "node": "NRS_484B_208_1"
+ },
+ "in the right turn lane": {
+  "atoms": [
+   "rel.occupies",
+   "st.turn_lane"
+  ],
+  "node": "NRS_484B_223_4a"
+ },
+ "in the speed zone": {
+  "atoms": [
+   "dev.governs",
+   "dev.zone_sign",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_620_2"
+ },
+ "in traffic": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-285::traffic"
+  ],
+  "node": "LVMC_11_43_010_B_o2"
+ },
+ "including adjacent to any curb or road surface which is painted red": {
+  "atoms": [
+   "rel.occupies",
+   "st.curb_zone"
+  ],
+  "node": "LVMC_11_52_130_A3"
+ },
+ "including, without limitation, the school crossing guard": {
+  "atoms": [
+   "dev.governs",
+   "dev.human_direction",
+   "rel.occupies",
+   "ru.pedestrian",
+   "st.on_way",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_350_1b"
+ },
+ "indicated by a stop sign": {
+  "atoms": [
+   "dev.governs",
+   "dev.stop_sign"
+  ],
+  "node": "NRS_484A_450_2"
+ },
+ "indicates no stopping, standing or parking": {
+  "atoms": [
+   "dev.governs",
+   "dev.human_direction",
+   "dev.stop_sign",
+   "dev.traffic_signal",
+   "drv.motion.at_rest",
+   "drv.motion.standing",
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_52_030_A"
+ },
+ "indicating that no right turn, left turn or u-turn is permitted": {
+  "atoms": [
+   "dev.regulatory_sign"
+  ],
+  "node": "LVMC_11_40_080"
+ },
+ "intending to turn to the left": {
+  "atoms": [
+   "drv.motion.heading_change_since_entry",
+   "sig.hand_signal",
+   "sig.turn_indicator"
+  ],
+  "node": "NRS_484B_253_o2"
+ },
+ "interfere with the movement": {
+  "atoms": [
+   "kin.accel_longitudinal"
+  ],
+  "node": "NRS_484B_270_7a"
+ },
+ "intersection after it leaves such stand": {
+  "atoms": [
+   "drv.position.enters_region",
+   "drv.position.leaves_region",
+   "rel.occupies",
+   "st.curb_zone",
+   "st.intersection"
+  ],
+  "node": "LVMC_11_60_090"
+ },
+ "into an intersection": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_113_2"
+ },
+ "is being operated": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "NRS_484D_215_1_o1"
+ },
+ "is entitled to full use of the traffic lane it is occupying": {
+  "atoms": [
+   "rel.occupies",
+   "st.lane"
+  ],
+  "node": "NRS_486_341"
+ },
+ "is parked or stopped": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "NRS_484D_165_3"
+ },
+ "is permitted to": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_307_7a_o1"
+ },
+ "it is further declared unlawful to proceed": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "LVMC_11_46_030_o2"
+ },
+ "it is unlawful for any pedestrian": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ],
+  "node": "NRS_484B_297_1"
+ },
+ "it is unlawful for any person": {
+  "atoms": [
+   "ru.subject"
+  ],
+  "node": "NRS_484B_620_2"
+ },
+ "it is unlawful for any person to drive or operate a vehicle of any kind or character": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "LVMC_11_22_020"
+ },
+ "it is unlawful for the driver of any vehicle:": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_560_7a"
+ },
+ "it is unlawful to park": {
+  "atoms": [
+   "drv.motion.standing"
+  ],
+  "node": "LVMC_11_52_340"
+ },
+ "it is unlawful to stop, stand or park": {
+  "atoms": [
+   "dev.governs",
+   "dev.human_direction",
+   "dev.railway_signal_or_gate",
+   "dev.stop_sign",
+   "dev.traffic_signal",
+   "drv.interaction.in_path_ahead",
+   "drv.motion.at_rest",
+   "rel.occupies",
+   "rel.surface_gap",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_60_080"
+ },
+ "it shall be unlawful for any pedestrian": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ],
+  "node": "LVMC_11_30_090"
+ },
+ "it shall be unlawful for any person driving or operating, propelling or causing to be propelled, any vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "LVMC_11_46_030_o1"
+ },
+ "it shall be unlawful for any person operating a bicycle, electric bicycle, or electric scooter": {
+  "atoms": [
+   "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+   "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter",
+   "ru.aggregate=DEF-NRS-484A-025::bicycle"
+  ],
+  "node": "LVMC_11_40_080"
+ },
+ "it shall be unlawful for any person to disobey the same": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "LVMC_11_40_180_B"
+ },
+ "it shall be unlawful for any person to operate": {
+  "atoms": [
+   "kin.speed"
+  ],
+  "node": "LVMC_11_40_130"
+ },
+ "it shall be unlawful for the operator of any vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "LVMC_11_18_020"
+ },
+ "it shall require obedience by vehicular traffic as follows:": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_310_1"
+ },
+ "lawfully riding a bicycle, an electric bicycle or an electric scooter": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+   "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+  ],
+  "node": "NRS_484B_270_1"
+ },
+ "lawfully using the intersection": {
+  "atoms": [
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_307_4a_o2"
+ },
+ "lawfully within an adjacent crosswalk": {
+  "atoms": [
+   "rel.occupies",
+   "st.crosswalk",
+   "st.entrance_of",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_307_9b"
+ },
+ "lawfully within the adjacent crosswalk": {
+  "atoms": [
+   "rel.occupies",
+   "st.crosswalk",
+   "st.entrance_of",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_307_4a_o2"
+ },
+ "lawfully within the intersection or an adjacent crosswalk": {
+  "atoms": [
+   "rel.occupies",
+   "st.crosswalk",
+   "st.entrance_of",
+   "st.intersection",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_307_5a_o2"
+ },
+ "leave a curb or other place of safety and walk or run into the path of a vehicle": {
+  "atoms": [
+   "drv.position.enters_region",
+   "drv.position.leaves_region",
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "st.roadway",
+   "st.safety_zone"
+  ],
+  "node": "LVMC_11_30_020_o2"
+ },
+ "leave a door open": {
+  "atoms": [
+   "sig.door_open"
+  ],
+  "node": "LVMC_11_22_090_o2"
+ },
+ "leave a space of 500 feet so that an overtaking vehicle may enter and occupy such space without danger": {
+  "atoms": [
+   "rel.surface_gap"
+  ],
+  "node": "NRS_484B_127_2"
+ },
+ "loading or unloading of goods.": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "sig.door_open"
+  ],
+  "node": "NRS_484B_477_1a"
+ },
+ "loading or unloading of passengers": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "sig.door_open"
+  ],
+  "node": "NRS_484B_503"
+ },
+ "making use of flashing lights": {
+  "atoms": [
+   "sig.warning_lamp"
+  ],
+  "node": "NRS_484B_267_1b_o1"
+ },
+ "may be driven in the center turn lane": {
+  "atoms": [
+   "rel.occupies",
+   "st.centre_turn_lane"
+  ],
+  "node": "NRS_484B_223_3a"
+ },
+ "may be operated:": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "kin.speed"
+  ],
+  "node": "NRS_484B_785_1a"
+ },
+ "may continue to cross the highway": {
+  "atoms": [
+   "rel.occupies",
+   "st.crosswalk"
+  ],
+  "node": "NRS_484B_283_1d4_o2"
+ },
+ "may drive in": {
+  "atoms": [
+   "rel.occupies",
+   "st.lane"
+  ],
+  "node": "NRS_484B_307_12a"
+ },
+ "may drive that vehicle on a paved shoulder of a controlled-access highway where lawfully placed signage allows that vehicle to use the shoulder in that manner.": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign",
+   "prim.conditions_hold",
+   "rel.occupies",
+   "st.controlled_access",
+   "st.shoulder"
+  ],
+  "node": "NRS_484B_587_2b"
+ },
+ "may enter the intersection": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_307_9a_o2"
+ },
+ "may make such left turn": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "drv.motion.heading_change_since_entry",
+   "kin.yaw_rate",
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_253_o2"
+ },
+ "may not proceed on or through any private or public property to enter the intersecting": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.driveway_or_alley_entrance",
+   "st.highway",
+   "st.intersection",
+   "st.on_way",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_307_8e"
+ },
+ "may not proceed to cross the highway,": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.crosswalk",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_283_1d3_o1"
+ },
+ "may overtake and pass another vehicle upon the right only": {
+  "atoms": [
+   "drv.interaction.passes_alongside",
+   "drv.motion.at_rest",
+   "rel.bearing",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_210_2"
+ },
+ "may overtake and pass upon the right of another vehicle only under the following conditions:": {
+  "atoms": [
+   "drv.interaction.passes_alongside",
+   "drv.motion.at_rest",
+   "rel.bearing",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_210_1"
+ },
+ "may park at such locations": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "rel.occupies",
+   "st.curb_zone"
+  ],
+  "node": "LVMC_11_52_030_A"
+ },
+ "may park for a period up to thirty minutes": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "LVMC_11_52_030_A"
+ },
+ "may proceed": {
+  "atoms": [
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_297_6_o1"
+ },
+ "may proceed across the highway": {
+  "atoms": [
+   "rel.occupies",
+   "st.highway",
+   "st.on_way"
+  ],
+  "node": "NRS_484B_307_2b"
+ },
+ "may proceed across the highway in the direction of the signal,": {
+  "atoms": [
+   "dev.governs_crossing",
+   "rel.occupies",
+   "st.crosswalk"
+  ],
+  "node": "NRS_484B_283_1d2"
+ },
+ "may proceed only in the direction indicated by the arrow signal": {
+  "atoms": [
+   "drv.motion.heading_change_since_entry",
+   "drv.position.leaves_region",
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_307_4a_o1"
+ },
+ "may proceed straight through": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_307_5a_o2"
+ },
+ "may proceed straight through or turn in the direction opposite that indicated by the green turn arrow if": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "drv.motion.heading_change_since_entry",
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_307_9b"
+ },
+ "may proceed straight through or turn right or left": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_307_2a"
+ },
+ "may proceed to make the movement indicated by the green turn arrow or such other movement as is permitted by the circular green signal": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_307_3a"
+ },
+ "may travel in any lane over which a green signal is shown": {
+  "atoms": [
+   "dev.governs",
+   "dev.lane_control_signal",
+   "rel.occupies",
+   "st.lane"
+  ],
+  "node": "LVMC_11_32_040"
+ },
+ "motor vehicles": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ],
+  "node": "NRS_484B_127_3"
+ },
+ "motorists; or": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "LVMC_11_52_130_A15"
+ },
+ "move the vehicle to the lane to the immediate left": {
+  "atoms": [
+   "rel.occupies",
+   "st.lane",
+   "st.lane_adjacency"
+  ],
+  "node": "NRS_484B_270_2a_o2"
+ },
+ "moving vehicular traffic": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "st.highway"
+  ],
+  "node": "NRS_484B_153_2"
+ },
+ "must be driven only upon the right-hand roadway": {
+  "atoms": [
+   "drv.motion.moves_against_carrier",
+   "rel.occupies",
+   "st.lane",
+   "st.roadway"
+  ],
+  "node": "NRS_484B_227_1_o1"
+ },
+ "must be stopped or parked with the right-hand wheels of the vehicle parallel to and within 18 inches of the right-hand curb.": {
+  "atoms": [
+   "kin.heading",
+   "prim.region_lateral_offset",
+   "rel.occupies",
+   "st.lane",
+   "st.lane_direction",
+   "st.on_way",
+   "st.region_geometry",
+   "st.road_edge",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_457_1"
+ },
+ "must display lighted lamps and illuminating devices as respectively required in this chapter for different classes of vehicles": {
+  "atoms": [
+   "sig.headlamp",
+   "sig.position_lamp"
+  ],
+  "node": "NRS_484D_100_1"
+ },
+ "must not be driven over, across or within any dividing space, barrier or section or make any left turn, semicircular turn or u-turn": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "rel.occupies",
+   "st.median_or_divider"
+  ],
+  "node": "NRS_484B_227_1_o2"
+ },
+ "must not be driven to the left side of the center": {
+  "atoms": [
+   "drv.motion.moves_against_carrier",
+   "rel.occupies",
+   "st.lane"
+  ],
+  "node": "NRS_484B_213_1"
+ },
+ "must not be driven to the left side of the highway at any time:": {
+  "atoms": [
+   "drv.motion.moves_against_carrier",
+   "rel.occupies",
+   "st.lane"
+  ],
+  "node": "NRS_484B_213_2c"
+ },
+ "must not enter or drive in": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "rel.occupies"
+  ],
+  "node": "NRS_484B_307_12b"
+ },
+ "must not enter the intersection": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_307_6a"
+ },
+ "must not travel more than 200 feet in a center turn lane": {
+  "atoms": [
+   "kin.path_length",
+   "rel.occupies",
+   "st.centre_turn_lane"
+  ],
+  "node": "NRS_484B_223_3b"
+ },
+ "must not travel more than 50 feet in a center turn lane": {
+  "atoms": [
+   "kin.path_length",
+   "rel.occupies",
+   "st.centre_turn_lane"
+  ],
+  "node": "NRS_484B_223_3c"
+ },
+ "must stop": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "NRS_484B_307_8a_o1"
+ },
+ "must yield the right-of-way": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "kin.accel_longitudinal",
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within"
+  ],
+  "node": "NRS_484B_307_4a_o2"
+ },
+ "must: (a) be driven": {
+  "atoms": [
+   "rel.occupies"
+  ],
+  "node": "NRS_484B_223_4a"
+ },
+ "must: (b) not be moved from that lane until the driver has given the appropriate turn signal and ascertained": {
+  "atoms": [
+   "drv.lane.enters_neighbour_lane",
+   "rel.occupies",
+   "sig.hand_signal",
+   "sig.turn_indicator",
+   "st.lane"
+  ],
+  "node": "NRS_484B_223_1b"
+ },
+ "must: (b) while being driven in the right turn lane, not travel through an intersection": {
+  "atoms": [
+   "drv.motion.heading_change_since_entry",
+   "drv.position.enters_region",
+   "drv.position.leaves_region",
+   "rel.occupies",
+   "st.intersection",
+   "st.lane_enters",
+   "st.turn_lane"
+  ],
+  "node": "NRS_484B_223_4b"
+ },
+ "no driver of a motorcycle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-135::motorcycle"
+  ],
+  "node": "LVMC_11_38_050"
+ },
+ "no motorcycle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-135::motorcycle"
+  ],
+  "node": "LVMC_11_38_030"
+ },
+ "no pedestrian": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ],
+  "node": "LVMC_11_30_050"
+ },
+ "no pedestrian shall": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ],
+  "node": "LVMC_11_30_020_o2"
+ },
+ "no person": {
+  "atoms": [
+   "ru.subject"
+  ],
+  "node": "NRS_484B_440_1_o3"
+ },
+ "no person driving or in charge of a motor vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ],
+  "node": "LVMC_11_52_110"
+ },
+ "no vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_110"
+ },
+ "nor enter upon a highway": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.highway"
+  ],
+  "node": "NRS_484B_410_o2"
+ },
+ "nor shall any person": {
+  "atoms": [
+   "ru.subject"
+  ],
+  "node": "LVMC_11_22_090_o2"
+ },
+ "not drive abreast of or overtake the authorized emergency vehicle or official vehicle of a regulatory agency": {
+  "atoms": [
+   "drv.interaction.draws_ahead_from_behind",
+   "drv.motion.at_rest",
+   "rel.longitudinal_overlap"
+  ],
+  "node": "NRS_484B_267_2d"
+ },
+ "not less than fifty feet from the nearest side of": {
+  "atoms": [
+   "st.region_geometry"
+  ],
+  "node": "LVMC_11_46_030_o1"
+ },
+ "not so obligated to stop or yield": {
+  "atoms": [
+   "dev.governs",
+   "dev.stop_sign",
+   "dev.yield_sign",
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_257_2_o2"
+ },
+ "of a fire department": {
+  "atoms": [
+   "st.obstruction"
+  ],
+  "node": "NRS_484B_913"
+ },
+ "of a motor vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ],
+  "node": "NRS_484B_270_7a"
+ },
+ "of a two-lane, two-directional highway": {
+  "atoms": [
+   "rel.occupies",
+   "st.highway",
+   "st.lane",
+   "st.lane_adjacency",
+   "st.lane_direction",
+   "st.on_way",
+   "st.one_way_roadway"
+  ],
+  "node": "NRS_484B_213_1"
+ },
+ "of a vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_413_3"
+ },
+ "of a vehicle.": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_413_2"
+ },
+ "of an authorized flagger serving in a traffic control capacity": {
+  "atoms": [
+   "dev.governs",
+   "dev.human_direction",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_330_1"
+ },
+ "of traffic": {
+  "atoms": [
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "st.highway"
+  ],
+  "node": "NRS_484B_627_2"
+ },
+ "of traffic proceeding immediately behind the driver or operator,": {
+  "atoms": [
+   "drv.interaction.follows",
+   "drv.motion.at_rest",
+   "ru.aggregate=DEF-NRS-484A-285::traffic"
+  ],
+  "node": "NRS_484B_627_1b"
+ },
+ "on a controlled-access highway": {
+  "atoms": [
+   "rel.occupies",
+   "st.controlled_access",
+   "st.highway",
+   "st.lane",
+   "st.on_way"
+  ],
+  "node": "NRS_484B_208_1"
+ },
+ "on a controlled-access highway:": {
+  "atoms": [
+   "rel.occupies",
+   "st.controlled_access"
+  ],
+  "node": "NRS_484B_587_2b"
+ },
+ "on a crosswalk": {
+  "atoms": [
+   "rel.occupies",
+   "st.crosswalk"
+  ],
+  "node": "NRS_484B_450_1e"
+ },
+ "on a highway": {
+  "atoms": [
+   "rel.occupies",
+   "st.highway"
+  ],
+  "node": "NRS_484B_653_1a"
+ },
+ "on a paved shoulder of a highway": {
+  "atoms": [
+   "rel.occupies",
+   "st.highway",
+   "st.on_way",
+   "st.shoulder"
+  ],
+  "node": "NRS_484B_267_1b_o2"
+ },
+ "on a public": {
+  "atoms": [
+   "rel.occupies",
+   "st.highway",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_60_030_A4"
+ },
+ "on a sidewalk": {
+  "atoms": [
+   "rel.occupies",
+   "st.sidewalk"
+  ],
+  "node": "NRS_484B_450_1a"
+ },
+ "on all streets and highways": {
+  "atoms": [
+   "rel.occupies",
+   "st.highway"
+  ],
+  "node": "LVMC_11_16_060"
+ },
+ "on any": {
+  "atoms": [
+   "rel.occupies",
+   "st.highway"
+  ],
+  "node": "LVMC_11_52_300"
+ },
+ "on any highway": {
+  "atoms": [
+   "rel.occupies",
+   "st.highway"
+  ],
+  "node": "LVMC_11_22_020"
+ },
+ "on any other sidewalk or any roadway": {
+  "atoms": [
+   "dev.governs",
+   "dev.governs_sidewalk",
+   "rel.occupies",
+   "st.lane",
+   "st.roadway",
+   "st.sidewalk"
+  ],
+  "node": "LVMC_11_40_180_B"
+ },
+ "on or over a crosswalk": {
+  "atoms": [
+   "rel.occupies",
+   "st.crosswalk"
+  ],
+  "node": "NRS_484B_113_2"
+ },
+ "on the highway": {
+  "atoms": [
+   "rel.occupies",
+   "st.highway"
+  ],
+  "node": "NRS_486_341"
+ },
+ "on the highway side of any vehicle": {
+  "atoms": [
+   "rel.bearing",
+   "rel.longitudinal_overlap",
+   "rel.surface_gap",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_450_1l"
+ },
+ "on the immediately adjacent highway": {
+  "atoms": [
+   "st.highway",
+   "st.on_way"
+  ],
+  "node": "NRS_484B_297_6_o1"
+ },
+ "on the pathway or lane": {
+  "atoms": [
+   "rel.occupies",
+   "st.bicycle_lane_or_path"
+  ],
+  "node": "NRS_484B_270_3_o1"
+ },
+ "on the side available to moving traffic": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "sig.door_open"
+  ],
+  "node": "LVMC_11_22_090_o1"
+ },
+ "on the traveled portion of the highway, or shoulder adjacent thereto": {
+  "atoms": [
+   "rel.occupies",
+   "st.highway",
+   "st.on_way",
+   "st.roadway",
+   "st.shoulder"
+  ],
+  "node": "NRS_484D_215_1_o1"
+ },
+ "oncoming or following traffic.": {
+  "atoms": [
+   "rel.bearing",
+   "rel.oncoming",
+   "rel.same_direction",
+   "ru.aggregate=DEF-NRS-484A-285::traffic"
+  ],
+  "node": "NRS_484B_217_2"
+ },
+ "only for the purpose of and while actually and": {
+  "atoms": [
+   "sig.door_open"
+  ],
+  "node": "LVMC_11_60_080"
+ },
+ "only for the purpose of making a left-hand turn onto or from the highway.": {
+  "atoms": [
+   "drv.motion.heading_change_since_entry_into_kind"
+  ],
+  "node": "NRS_484B_223_3a"
+ },
+ "only to make the movement indicated by the arrow signal": {
+  "atoms": [
+   "dev.traffic_signal",
+   "drv.motion.heading_change_since_entry",
+   "drv.position.leaves_region",
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_307_7a_o1"
+ },
+ "or (2) while being driven in the section of pavement not marked as a traffic lane,": {
+  "atoms": [
+   "rel.occupies",
+   "st.lane",
+   "st.roadway",
+   "st.shoulder"
+  ],
+  "node": "NRS_484B_210_1"
+ },
+ "or (3) any motorized wheelchair or other device that is designed for and used by a mobility-impaired person": {
+  "atoms": [
+   "ru.pedestrian"
+  ],
+  "node": "LVMC_11_27_010_A"
+ },
+ "or (b) the use of hand signals by the driver of the vehicle": {
+  "atoms": [
+   "sig.hand_signal"
+  ],
+  "node": "NRS_484B_267_2e"
+ },
+ "or (b) the use of hand signals by the driver of the vehicle.": {
+  "atoms": [
+   "sig.hand_signal"
+  ],
+  "node": "NRS_484B_267_2a"
+ },
+ "or (d) if the zone is not designated by an operational speed limit beacon": {
+  "atoms": [
+   "dev.governs",
+   "dev.speed_limit_beacon"
+  ],
+  "node": "NRS_484B_363_4"
+ },
+ "or (d) if the zone is not designated by an operational speed limit beacon,": {
+  "atoms": [
+   "dev.governs",
+   "dev.speed_limit_beacon"
+  ],
+  "node": "NRS_484B_363_4"
+ },
+ "or (e) if the zone is not designated by an operational speed limit beacon": {
+  "atoms": [
+   "dev.governs",
+   "dev.speed_limit_beacon"
+  ],
+  "node": "NRS_484B_363_3"
+ },
+ "or (f) a public transit motor bus,": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-030::bus",
+   "ru.transit_bus"
+  ],
+  "node": "NRS_484B_587_2b"
+ },
+ "or a marked or unmarked crosswalk": {
+  "atoms": [
+   "st.crosswalk",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_280_1c"
+ },
+ "or a pedestrian": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ],
+  "node": "NRS_484B_270_3_o1"
+ },
+ "or a sign stating that the highway is closed": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign"
+  ],
+  "node": "LVMC_11_22_100"
+ },
+ "or a traffic control device": {
+  "atoms": [
+   "dev.governs",
+   "dev.railway_signal_or_gate",
+   "dev.stop_sign",
+   "dev.traffic_signal",
+   "rel.occupies",
+   "st.crosswalk",
+   "st.entrance_of",
+   "st.intersection",
+   "st.lane",
+   "st.lane_enters",
+   "st.railway_crossing",
+   "st.region_geometry",
+   "st.stop_line",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_52_130_A7"
+ },
+ "or any driver of any vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "LVMC_11_30_140_B_o2"
+ },
+ "or any other area which has been designated as a temporary traffic control zone.": {
+  "atoms": [
+   "dev.governs",
+   "dev.zone_sign",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_330_1"
+ },
+ "or approaching so closely": {
+  "atoms": [
+   "rel.occupies",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_257_2_o2"
+ },
+ "or around a": {
+  "atoms": [
+   "kin.yaw_rate"
+  ],
+  "node": "NRS_484B_113_2"
+ },
+ "or as otherwise authorized by subsection 3 [(3) appended below],": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign",
+   "prim.conditions_hold",
+   "rel.occupies",
+   "st.shoulder"
+  ],
+  "node": "NRS_484B_587_2b"
+ },
+ "or at a limit line when marked": {
+  "atoms": [
+   "prim.region_offset_along",
+   "st.entrance_of",
+   "st.region_geometry",
+   "st.stop_line"
+  ],
+  "node": "NRS_484B_310_1"
+ },
+ "or at a traffic-controlled intersection": {
+  "atoms": [
+   "drv.control.stop_go_signal_operating",
+   "drv.road.yield_controlled_carrier",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_16_040"
+ },
+ "or at or near which there is a person or a sign warning persons against riding or driving over such pavement": {
+  "atoms": [
+   "dev.governs",
+   "dev.human_direction",
+   "dev.regulatory_sign",
+   "dev.temporary_traffic_control"
+  ],
+  "node": "LVMC_11_22_100"
+ },
+ "or being assisted by a person": {
+  "atoms": [
+   "ru.pedestrian_with_white_cane_or_guide_animal"
+  ],
+  "node": "LVMC_11_30_140_B_o2"
+ },
+ "or comes in contact with": {
+  "atoms": [
+   "rel.contact"
+  ],
+  "node": "LVMC_11_30_140_B_o2"
+ },
+ "or drive across or on the left side of any pavement striping designed to mark such zone throughout its length.": {
+  "atoms": [
+   "st.lane",
+   "st.lane_marking"
+  ],
+  "node": "NRS_484B_217_2"
+ },
+ "or electric scooter": {
+  "atoms": [
+   "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+  ],
+  "node": "LVMC_11_40_070"
+ },
+ "or has left the locality": {
+  "atoms": [
+   "dev.governs",
+   "dev.human_direction"
+  ],
+  "node": "LVMC_11_46_030_o2"
+ },
+ "or in the absence of any such crosswalk, sign or marking, then before entering the intersection": {
+  "atoms": [
+   "drv.position.enters_region",
+   "prim.region_offset_along",
+   "rel.occupies",
+   "st.intersection",
+   "st.lane_enters",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_307_8a_o1"
+ },
+ "or in the act of boarding a bus or other public transportation vehicle": {
+  "atoms": [
+   "rel.surface_gap",
+   "ru.aggregate=DEF-NRS-484A-030::bus",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "ru.transit_bus",
+   "sig.door_open"
+  ],
+  "node": "NRS_484B_280_1c"
+ },
+ "or motor scooter": {
+  "atoms": [
+   "ru.moped"
+  ],
+  "node": "LVMC_11_38_050"
+ },
+ "or must be made from the extreme right lane": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.lane",
+   "st.lane_adjacency",
+   "st.lane_enters"
+  ],
+  "node": "NRS_484B_400_1_o2"
+ },
+ "or no parking is permitted": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign",
+   "prim.conditions_hold",
+   "rel.occupies",
+   "st.curb_zone",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_52_130_A4"
+ },
+ "or official traffic-control device": {
+  "atoms": [
+   "dev.governs",
+   "dev.stop_sign",
+   "dev.traffic_signal",
+   "rel.occupies",
+   "st.crosswalk",
+   "st.entrance_of",
+   "st.intersection",
+   "st.lane_enters",
+   "st.region_geometry",
+   "st.stop_line",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_450_1h"
+ },
+ "or on a divided highway": {
+  "atoms": [
+   "rel.occupies",
+   "st.highway",
+   "st.median_or_divider",
+   "st.on_way"
+  ],
+  "node": "NRS_484B_403_3"
+ },
+ "or one proceeding in the same direction": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "rel.same_direction",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "LVMC_11_40_100_o2"
+ },
+ "or one proceeding in the same direction.": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "rel.same_direction",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_777_1_o2"
+ },
+ "or other such movement as is permitted by other signal indications displayed at the same time": {
+  "atoms": [
+   "dev.governs",
+   "dev.traffic_signal",
+   "drv.motion.heading_change_since_entry"
+  ],
+  "node": "NRS_484B_307_7a_o1"
+ },
+ "or other than a taxicab": {
+  "atoms": [
+   "ru.aggregate=DEF-LVMC-11-02-140::taxicab"
+  ],
+  "node": "LVMC_11_60_020"
+ },
+ "or other traffic,": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-285::traffic"
+  ],
+  "node": "NRS_484B_603_1"
+ },
+ "or permit such vehicle to stand thereon": {
+  "atoms": [
+   "drv.motion.standing",
+   "rel.occupies",
+   "st.sidewalk"
+  ],
+  "node": "LVMC_11_22_040_o2"
+ },
+ "or the directions of a police officer": {
+  "atoms": [
+   "dev.governs",
+   "dev.human_direction",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_450_1h"
+ },
+ "or the flagman or person stationed at such pedestrian lane has given a signal to go": {
+  "atoms": [
+   "dev.human_direction"
+  ],
+  "node": "LVMC_11_46_030_o2"
+ },
+ "or upon a curve in the highway": {
+  "atoms": [
+   "st.curvature"
+  ],
+  "node": "NRS_484B_213_2a"
+ },
+ "or upon the approach to or near the crest of a grade": {
+  "atoms": [
+   "st.crest",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_407"
+ },
+ "or vehicle drawing another vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "ru.vehicle_combination"
+  ],
+  "node": "LVMC_11_12_080_B"
+ },
+ "or which are approaching so closely on such through highway": {
+  "atoms": [
+   "drv.road.priority_way_at",
+   "rel.occupies",
+   "st.highway",
+   "st.lane_enters",
+   "st.on_way",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_257_1_o2"
+ },
+ "or within 20 feet of a fire hydrant": {
+  "atoms": [
+   "st.fire_hydrant",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_450_1d"
+ },
+ "or within 30 feet of points on the curb immediately opposite the ends of a safety zone": {
+  "atoms": [
+   "prim.region_gap_along",
+   "prim.region_lateral_offset",
+   "rel.occupies",
+   "st.centre_line",
+   "st.highway",
+   "st.lane",
+   "st.on_way",
+   "st.region_geometry",
+   "st.road_edge",
+   "st.safety_zone",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_450_1h"
+ },
+ "or within a highway tunnel": {
+  "atoms": [
+   "rel.occupies",
+   "st.elevated_structure"
+  ],
+  "node": "NRS_484B_450_1m"
+ },
+ "or, if none, then before entering the intersection": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.intersection",
+   "st.lane_enters",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_310_1"
+ },
+ "or, in the absence of any such crosswalk, sign or marking, before entering the intersection": {
+  "atoms": [
+   "rel.occupies",
+   "st.intersection",
+   "st.lane_enters",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_307_9b"
+ },
+ "or, in the event there is no crosswalk,": {
+  "atoms": [
+   "st.crosswalk",
+   "st.entrance_of"
+  ],
+  "node": "LVMC_11_20_040"
+ },
+ "other than a city vehicle": {
+  "atoms": [
+   "ru.official_vehicle"
+  ],
+  "node": "LVMC_11_52_340"
+ },
+ "other than a tour bus": {
+  "atoms": [
+   "ru.aggregate=DEF-LVMC-11-02-150::tour_bus"
+  ],
+  "node": "LVMC_11_60_030_A2"
+ },
+ "other than at": {
+  "atoms": [
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_60_030_A2"
+ },
+ "other than in a marked crosswalk or within an unmarked crosswalk": {
+  "atoms": [
+   "rel.occupies",
+   "st.crosswalk"
+  ],
+  "node": "LVMC_11_30_070_B"
+ },
+ "other than parallel with the edge of the roadway headed in the direction of lawful traffic movement": {
+  "atoms": [
+   "kin.heading",
+   "rel.occupies",
+   "st.highway",
+   "st.lane",
+   "st.lane_direction",
+   "st.on_way",
+   "st.region_geometry"
+  ],
+  "node": "LVMC_11_52_040_A"
+ },
+ "other than truck routes": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign"
+  ],
+  "node": "LVMC_11_48_060"
+ },
+ "over any bridge or other elevated structure constituting a part of a highway": {
+  "atoms": [
+   "rel.occupies",
+   "st.elevated_structure",
+   "st.highway",
+   "st.on_way"
+  ],
+  "node": "NRS_484B_633_2"
+ },
+ "over or across any pavement newly laid or repaired": {
+  "atoms": [
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_22_100"
+ },
+ "parked": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "drv.motion.standing"
+  ],
+  "node": "NRS_484D_165_4"
+ },
+ "parking of vehicles with the left-hand wheels adjacent to and within 18 inches of the left-hand curb of a one-way highway.": {
+  "atoms": [
+   "prim.region_lateral_offset",
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "st.on_way",
+   "st.one_way_roadway",
+   "st.region_geometry",
+   "st.road_edge"
+  ],
+  "node": "NRS_484B_457_1"
+ },
+ "pass to the left of the bicycle, electric bicycle or electric scooter": {
+  "atoms": [
+   "rel.bearing"
+  ],
+  "node": "NRS_484B_270_2b_o2"
+ },
+ "passing around a rotary traffic island": {
+  "atoms": [
+   "rel.occupies",
+   "st.roundabout"
+  ],
+  "node": "NRS_484B_220_2"
+ },
+ "path for bicycles, electric bicycles, or electric scooters has been provided": {
+  "atoms": [
+   "st.bicycle_lane_or_path"
+  ],
+  "node": "LVMC_11_40_120"
+ },
+ "pedestrians": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ],
+  "node": "NRS_484B_603_1"
+ },
+ "pedestrians facing the signal may proceed across the highway in the direction of the signal": {
+  "atoms": [
+   "dev.governs_crossing",
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian",
+   "st.crosswalk"
+  ],
+  "node": "NRS_484B_283_1d1"
+ },
+ "pedestrians shall move": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ],
+  "node": "NRS_484B_293"
+ },
+ "persons and vehicles on the highway are not clearly discernible at a distance of 1,000 feet ahead": {
+  "atoms": [
+   "env.visibility"
+  ],
+  "node": "NRS_484D_100_1"
+ },
+ "persons and vehicles on the streets are not clearly discernible at a distance of at least five hundred feet ahead": {
+  "atoms": [
+   "env.visibility"
+  ],
+  "node": "LVMC_11_38_120_B"
+ },
+ "persons riding bicycles, electric bicycles, or electric scooters": {
+  "atoms": [
+   "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+   "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter",
+   "ru.aggregate=DEF-NRS-484A-025::bicycle"
+  ],
+  "node": "LVMC_11_40_110"
+ },
+ "prior to changing the course": {
+  "atoms": [
+   "drv.lane.enters_neighbour_lane",
+   "drv.motion.heading_change_since_entry",
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.intersection",
+   "st.lane"
+  ],
+  "node": "NRS_484B_413_2"
+ },
+ "prior to entering an intersection": {
+  "atoms": [
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_257_2_o2"
+ },
+ "proceeding in opposite directions": {
+  "atoms": [
+   "drv.interaction.passes_oncoming",
+   "drv.motion.at_rest"
+  ],
+  "node": "NRS_484B_203_1_o2"
+ },
+ "proceeding in the same direction": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "rel.same_direction"
+  ],
+  "node": "NRS_484B_270_2b_o3"
+ },
+ "prohibiting the riding of": {
+  "atoms": [
+   "dev.regulatory_sign"
+  ],
+  "node": "LVMC_11_40_180_B"
+ },
+ "project into the street more than fifteen feet measured on a line at right angles to the curb": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "kin.extent",
+   "kin.heading",
+   "kin.position",
+   "st.highway",
+   "st.lane",
+   "st.lane_direction",
+   "st.on_way",
+   "st.region_geometry",
+   "st.road_edge"
+  ],
+  "node": "LVMC_11_52_060"
+ },
+ "provided, however, that any such other vehicle may temporarily stop thereat": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "LVMC_11_60_080"
+ },
+ "provided, however, that this provision does not apply to the parking of a vehicle": {
+  "atoms": [
+   "drv.motion.standing"
+  ],
+  "node": "LVMC_11_52_130_A7"
+ },
+ "ride as near to the right side of the roadway": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "prim.region_lateral_offset",
+   "rel.occupies",
+   "st.road_edge",
+   "st.roadway"
+  ],
+  "node": "NRS_484B_777_1_o1"
+ },
+ "riders of bicycles, electric bicycles, and electric scooters": {
+  "atoms": [
+   "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+   "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter",
+   "ru.aggregate=DEF-NRS-484A-025::bicycle"
+  ],
+  "node": "LVMC_11_40_120"
+ },
+ "shall any part of any vehicle, part of the load of such vehicle or trailer attached to such vehicle": {
+  "atoms": [
+   "kin.extent",
+   "ru.aggregate=DEF-LVMC-11-02-170::trailer",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "LVMC_11_52_060"
+ },
+ "shall at any time be driven": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "NRS_484B_110"
+ },
+ "shall be burning": {
+  "atoms": [
+   "sig.headlamp",
+   "sig.position_lamp"
+  ],
+  "node": "LVMC_11_38_120_B"
+ },
+ "shall be deemed to avoid glare at all times, regardless of road contour and loading": {
+  "atoms": [
+   "sig.headlamp"
+  ],
+  "node": "NRS_484D_215_1_o2"
+ },
+ "shall be depressed or dimmed": {
+  "atoms": [
+   "sig.headlamp"
+  ],
+  "node": "NRS_484D_165_4"
+ },
+ "shall be driven only in the direction designated.": {
+  "atoms": [
+   "drv.motion.moves_against_carrier"
+  ],
+  "node": "NRS_484B_220_1"
+ },
+ "shall be driven only to the right of such island.": {
+  "atoms": [
+   "drv.motion.circulates_clockwise_about"
+  ],
+  "node": "NRS_484B_220_2"
+ },
+ "shall be in a counterclockwise direction": {
+  "atoms": [
+   "drv.motion.circulates_clockwise_about"
+  ],
+  "node": "LVMC_11_43_010_A"
+ },
+ "shall be in a position with the right-hand front wheel of such vehicle not farther than eighteen inches from the curb and the bus approximately parallel to the curb": {
+  "atoms": [
+   "kin.extent",
+   "kin.heading",
+   "prim.region_lateral_offset",
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "st.lane",
+   "st.lane_direction",
+   "st.on_way",
+   "st.region_geometry",
+   "st.road_edge"
+  ],
+  "node": "LVMC_11_60_030_A4"
+ },
+ "shall be operated or moved": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "LVMC_11_48_050"
+ },
+ "shall be operated to allow": {
+  "atoms": [
+   "rel.surface_gap"
+  ],
+  "node": "NRS_484B_127_3"
+ },
+ "shall be ridden": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "LVMC_11_38_030"
+ },
+ "shall cross a roadway": {
+  "atoms": [
+   "drv.motion.moves_along_carrier",
+   "rel.occupies",
+   "st.lane",
+   "st.roadway"
+  ],
+  "node": "LVMC_11_30_070_B"
+ },
+ "shall cross a roadway at any place other than by a route at right angles to the curb or by the shortest route to the opposite curb": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "drv.motion.moves_across_carrier",
+   "drv.motion.moves_along_carrier",
+   "rel.occupies",
+   "st.lane",
+   "st.roadway"
+  ],
+  "node": "LVMC_11_30_050"
+ },
+ "shall cross only in accordance with the official traffic-control devices pertaining to such crossing movements": {
+  "atoms": [
+   "dev.governs_crossing",
+   "dev.pedestrian_signal",
+   "dev.traffic_signal",
+   "drv.position.enters_region"
+  ],
+  "node": "NRS_484B_287_1e"
+ },
+ "shall display lighted lamps meeting the requirements of": {
+  "atoms": [
+   "sig.position_lamp"
+  ],
+  "node": "NRS_484D_165_3"
+ },
+ "shall drive a vehicle onto or from any controlled-access roadway": {
+  "atoms": [
+   "drv.position.enters_region",
+   "drv.position.leaves_region",
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "st.controlled_access"
+  ],
+  "node": "LVMC_11_22_050"
+ },
+ "shall execute a right-hand turn": {
+  "atoms": [
+   "drv.motion.heading_change_since_entry",
+   "drv.position.leaves_region",
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "LVMC_11_60_090"
+ },
+ "shall exercise": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "kin.accel_longitudinal"
+  ],
+  "node": "LVMC_11_30_130_o1"
+ },
+ "shall give all signals by hand and arm": {
+  "atoms": [
+   "sig.hand_signal",
+   "sig.turn_indicator"
+  ],
+  "node": "NRS_484B_769"
+ },
+ "shall give to the other at least one-half of the paved portion of the highway": {
+  "atoms": [
+   "drv.motion.moves_against_carrier",
+   "drv.position.lateral_intrusion",
+   "rel.occupies",
+   "st.lane"
+  ],
+  "node": "NRS_484B_203_1_o2"
+ },
+ "shall in every case yield": {
+  "atoms": [
+   "drv.motion.reversing"
+  ],
+  "node": "NRS_484B_113_3"
+ },
+ "shall keep as far to the right of the highway": {
+  "atoms": [
+   "rel.occupies",
+   "st.highway",
+   "st.lane",
+   "st.lane_adjacency",
+   "st.on_way"
+  ],
+  "node": "NRS_484B_560_3_o1"
+ },
+ "shall leave sufficient space": {
+  "atoms": [
+   "drv.interaction.follows",
+   "rel.surface_gap"
+  ],
+  "node": "LVMC_11_12_080_B"
+ },
+ "shall not back": {
+  "atoms": [
+   "drv.motion.reversing"
+  ],
+  "node": "NRS_484B_113_2"
+ },
+ "shall not be driven over": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "rel.contact",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_913"
+ },
+ "shall not be permitted to stand": {
+  "atoms": [
+   "drv.motion.standing"
+  ],
+  "node": "NRS_484B_533"
+ },
+ "shall not be turned so as to proceed in the opposite direction": {
+  "atoms": [
+   "drv.motion.turns_to_opposite_direction"
+  ],
+  "node": "NRS_484B_407"
+ },
+ "shall not be used": {
+  "atoms": [
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-305::truck"
+  ],
+  "node": "LVMC_11_48_060"
+ },
+ "shall not bring a vehicle to a complete stop": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_627_2"
+ },
+ "shall not cross an intersection diagonally": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "drv.motion.moves_across_carrier",
+   "drv.motion.moves_along_carrier",
+   "rel.occupies",
+   "st.intersection",
+   "st.lane",
+   "st.lane_enters"
+  ],
+  "node": "NRS_484B_287_1d"
+ },
+ "shall not cross at any place": {
+  "atoms": [
+   "drv.motion.moves_along_carrier",
+   "rel.occupies",
+   "st.roadway"
+  ],
+  "node": "LVMC_11_30_070_A"
+ },
+ "shall not drive": {
+  "atoms": [
+   "rel.occupies",
+   "st.lane"
+  ],
+  "node": "NRS_486_351_1"
+ },
+ "shall not drive a motor vehicle at a speed in excess of 15 miles per hour": {
+  "atoms": [
+   "kin.speed",
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ],
+  "node": "NRS_484B_363_1"
+ },
+ "shall not drive a motor vehicle at a speed in excess of 25 miles per hour": {
+  "atoms": [
+   "kin.speed",
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ],
+  "node": "NRS_484B_363_2"
+ },
+ "shall not drive a vehicle onto or from any controlled-access highway": {
+  "atoms": [
+   "drv.position.enters_region",
+   "drv.position.leaves_region",
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "st.controlled_access"
+  ],
+  "node": "NRS_484B_587_1"
+ },
+ "shall not drive on the left side of the highway": {
+  "atoms": [
+   "drv.motion.moves_against_carrier",
+   "rel.occupies",
+   "st.lane"
+  ],
+  "node": "NRS_484B_217_2"
+ },
+ "shall not drive to and stop in a position": {
+  "atoms": [
+   "dev.governs",
+   "dev.human_direction",
+   "dev.railway_signal_or_gate",
+   "dev.stop_sign",
+   "dev.traffic_signal",
+   "drv.interaction.in_path_ahead",
+   "drv.motion.at_rest",
+   "drv.position.enters_region",
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within",
+   "rel.occupies",
+   "rel.surface_gap",
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_267_1b_o2"
+ },
+ "shall not drive upon or within any sidewalk area": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "rel.occupies",
+   "st.sidewalk"
+  ],
+  "node": "NRS_484B_117_1"
+ },
+ "shall not drive within any sidewalk area": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "rel.occupies",
+   "st.sidewalk"
+  ],
+  "node": "LVMC_11_22_040_o1"
+ },
+ "shall not enter or proceed through an intersection": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_270_4"
+ },
+ "shall not enter the highway": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.crosswalk"
+  ],
+  "node": "NRS_484B_307_4b"
+ },
+ "shall not enter the highway,": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.crosswalk"
+  ],
+  "node": "NRS_484B_307_8b"
+ },
+ "shall not enter, stop, stand, park or drive within": {
+  "atoms": [
+   "dev.governs",
+   "dev.stop_sign",
+   "dev.traffic_signal",
+   "drv.motion.at_rest",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_270_3_o2"
+ },
+ "shall not exceed: 1. a speed of 55 miles per hour": {
+  "atoms": [
+   "kin.speed"
+  ],
+  "node": "NRS_484B_360_1"
+ },
+ "shall not follow another vehicle": {
+  "atoms": [
+   "drv.interaction.follows",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_127_1"
+ },
+ "shall not leave open a door on the side": {
+  "atoms": [
+   "sig.door_open"
+  ],
+  "node": "NRS_484B_153_3"
+ },
+ "shall not make a u-turn": {
+  "atoms": [
+   "drv.motion.turns_to_opposite_direction"
+  ],
+  "node": "NRS_484B_363_3"
+ },
+ "shall not open the door of or board or alight from the side": {
+  "atoms": [
+   "sig.door_open"
+  ],
+  "node": "NRS_484B_153_2"
+ },
+ "shall not overtake and pass": {
+  "atoms": [
+   "drv.interaction.draws_ahead_from_behind"
+  ],
+  "node": "NRS_484B_363_4"
+ },
+ "shall not overtake and pass another vehicle traveling in the same direction": {
+  "atoms": [
+   "drv.interaction.passes_from_behind",
+   "drv.motion.at_rest",
+   "rel.same_direction",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_363_4"
+ },
+ "shall not overtake and pass another vehicle upon the right": {
+  "atoms": [
+   "drv.interaction.passes_alongside",
+   "drv.motion.at_rest",
+   "rel.bearing",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_210_3"
+ },
+ "shall not overtake and pass such stopped vehicle": {
+  "atoms": [
+   "drv.interaction.draws_ahead_from_behind"
+  ],
+  "node": "LVMC_11_30_030"
+ },
+ "shall not overtake and pass the stopped vehicle": {
+  "atoms": [
+   "drv.interaction.draws_ahead_from_behind"
+  ],
+  "node": "NRS_484B_283_1c"
+ },
+ "shall not park": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "sig.door_open"
+  ],
+  "node": "NRS_484B_490"
+ },
+ "shall not ride more than two abreast": {
+  "atoms": [
+   "drv.interaction.abreast",
+   "drv.motion.at_rest",
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+   "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+  ],
+  "node": "NRS_484B_777_3"
+ },
+ "shall not stand or park": {
+  "atoms": [
+   "drv.motion.standing"
+  ],
+  "node": "LVMC_11_60_040"
+ },
+ "shall not start": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "NRS_484B_410_o1"
+ },
+ "shall not stop": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "NRS_484B_413_3"
+ },
+ "shall not stop, stand or park": {
+  "atoms": [
+   "dev.governs",
+   "dev.human_direction",
+   "dev.stop_sign",
+   "dev.traffic_signal",
+   "drv.interaction.in_path_ahead",
+   "drv.motion.at_rest",
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within",
+   "rel.occupies",
+   "rel.surface_gap",
+   "st.crosswalk",
+   "st.entrance_of",
+   "st.intersection",
+   "st.lane_enters",
+   "st.region_geometry",
+   "st.stop_line",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_503"
+ },
+ "shall not suddenly leave a curb or other place of safety and walk or run into the path of a vehicle": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "drv.position.enters_region",
+   "drv.position.leaves_region",
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within",
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "st.roadway",
+   "st.safety_zone"
+  ],
+  "node": "NRS_484B_283_1b"
+ },
+ "shall not: (a) stop, stand or park": {
+  "atoms": [
+   "dev.governs",
+   "dev.human_direction",
+   "dev.stop_sign",
+   "dev.traffic_signal",
+   "drv.interaction.in_path_ahead",
+   "drv.motion.at_rest",
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within",
+   "rel.occupies",
+   "rel.surface_gap",
+   "st.crosswalk",
+   "st.entrance_of",
+   "st.intersection",
+   "st.lane_enters",
+   "st.region_geometry",
+   "st.stop_line",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_477_1a"
+ },
+ "shall not: (b) overtake and pass": {
+  "atoms": [
+   "drv.interaction.draws_ahead_from_behind",
+   "drv.interaction.wholly_behind"
+  ],
+  "node": "NRS_484B_270_7b"
+ },
+ "shall not: (b) stop, stand or park": {
+  "atoms": [
+   "dev.governs",
+   "dev.human_direction",
+   "dev.stop_sign",
+   "dev.traffic_signal",
+   "drv.interaction.in_path_ahead",
+   "drv.motion.at_rest",
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within",
+   "rel.occupies",
+   "rel.surface_gap",
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "st.crosswalk",
+   "st.entrance_of",
+   "st.intersection",
+   "st.lane_enters",
+   "st.region_geometry",
+   "st.stop_line",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_477_1b"
+ },
+ "shall obey the directions of the device": {
+  "atoms": [
+   "drv.motion.turns_to_opposite_direction"
+  ],
+  "node": "NRS_484B_403_2"
+ },
+ "shall obey the instructions of official traffic-control signals, signs and other control devices": {
+  "atoms": [
+   "dev.governs",
+   "dev.lane_control_signal",
+   "dev.regulatory_sign",
+   "dev.stop_sign",
+   "dev.traffic_signal",
+   "dev.yield_sign",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_40_070"
+ },
+ "shall open the door": {
+  "atoms": [
+   "sig.door_open"
+  ],
+  "node": "LVMC_11_22_090_o1"
+ },
+ "shall park": {
+  "atoms": [
+   "drv.motion.standing"
+  ],
+  "node": "LVMC_11_52_300"
+ },
+ "shall pass each other keeping to the right": {
+  "atoms": [
+   "drv.interaction.passes_oncoming",
+   "rel.bearing"
+  ],
+  "node": "NRS_484B_203_1_o1"
+ },
+ "shall pass other vehicles": {
+  "atoms": [
+   "drv.interaction.passes_alongside",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "LVMC_11_38_050"
+ },
+ "shall permit it to stand": {
+  "atoms": [
+   "drv.motion.standing"
+  ],
+  "node": "LVMC_11_52_110"
+ },
+ "shall proceed as if a stop sign had been erected at each entrance to the intersection and shall stop at a clearly marked stop line or, if there is none, before entering the crosswalk on the near side of the intersection or, if there is none, at the point nearest the intersection where the driver has a view of approaching traffic on the through highway.": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "prim.region_offset_along",
+   "rel.occupies",
+   "st.crosswalk",
+   "st.entrance_of",
+   "st.intersection",
+   "st.region_geometry",
+   "st.stop_line"
+  ],
+  "node": "NRS_484B_250_4_o1"
+ },
+ "shall ride as near to the right-hand side of the roadway": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "prim.region_lateral_offset",
+   "st.road_edge"
+  ],
+  "node": "LVMC_11_40_100_o1"
+ },
+ "shall ride or drive": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "LVMC_11_22_100"
+ },
+ "shall stand or park": {
+  "atoms": [
+   "drv.motion.standing"
+  ],
+  "node": "LVMC_11_52_040_A"
+ },
+ "shall stop": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "NRS_484B_310_1"
+ },
+ "shall stop at a clearly marked stop line": {
+  "atoms": [
+   "prim.region_offset_along",
+   "st.entrance_of",
+   "st.region_geometry",
+   "st.stop_line"
+  ],
+  "node": "LVMC_11_20_040"
+ },
+ "shall stop before entering the crosswalk on the near side of the intersection or, if there is no crosswalk, shall stop at a clearly marked stop line, or if none, then at the point nearest the intersecting highway where the driver has a view of approaching traffic on the intersecting highway before entering the intersection.": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "prim.region_offset_along",
+   "rel.occupies",
+   "st.crosswalk",
+   "st.entrance_of",
+   "st.intersection",
+   "st.region_geometry",
+   "st.stop_line"
+  ],
+  "node": "NRS_484A_450_2"
+ },
+ "shall stop before entering the crosswalk on the nearest side of the intersection or, if there is no crosswalk, at a clearly marked stop line, or if none, then at the point nearest the intersecting highway where the driver has a view of approaching traffic on the intersecting highway.": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "prim.region_offset_along",
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "st.crosswalk",
+   "st.entrance_of",
+   "st.intersection",
+   "st.region_geometry",
+   "st.stop_line"
+  ],
+  "node": "NRS_484A_450_3"
+ },
+ "shall stop or yield at a clearly marked stop line or, if there is none, before entering the crosswalk on the near side of the intersection or, if there is none, then at the point nearest the intersection where the driver has a view of approaching traffic on the through highway.": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "drv.position.enters_region",
+   "drv.road.priority_way_at",
+   "kin.accel_longitudinal",
+   "prim.region_offset_along",
+   "rel.occupies",
+   "st.crosswalk",
+   "st.entrance_of",
+   "st.highway",
+   "st.intersection",
+   "st.lane",
+   "st.lane_enters",
+   "st.on_way",
+   "st.region_geometry",
+   "st.stop_line",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_257_1_o1"
+ },
+ "shall stop such vehicle": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "LVMC_11_20_040"
+ },
+ "shall stop within 50 feet but not less than 15 feet from the nearest track of such a grade crossing": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "drv.position.enters_region",
+   "prim.region_offset_along",
+   "rel.occupies",
+   "st.railway_crossing",
+   "st.region_geometry",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_557_o1"
+ },
+ "shall stop, park or leave standing": {
+  "atoms": [
+   "dev.governs",
+   "dev.human_direction",
+   "dev.stop_sign",
+   "dev.traffic_signal",
+   "drv.interaction.in_path_ahead",
+   "drv.motion.at_rest",
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within",
+   "rel.occupies",
+   "rel.surface_gap",
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "st.crosswalk",
+   "st.entrance_of",
+   "st.intersection",
+   "st.lane_enters",
+   "st.region_geometry",
+   "st.stop_line",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_440_1_o1"
+ },
+ "shall stop, stand or park": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "LVMC_11_52_130_A7"
+ },
+ "shall use a distribution of light, or composite beam,": {
+  "atoms": [
+   "sig.headlamp"
+  ],
+  "node": "NRS_484D_215_1_o1"
+ },
+ "shall use such path and shall not use the roadway": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "rel.occupies",
+   "st.bicycle_lane_or_path",
+   "st.intersection",
+   "st.roadway"
+  ],
+  "node": "LVMC_11_40_120"
+ },
+ "shall walk on the left side of those highways facing the approaching traffic": {
+  "atoms": [
+   "drv.motion.moves_against_carrier",
+   "rel.occupies",
+   "st.lane",
+   "st.roadway",
+   "st.shoulder",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_297_2"
+ },
+ "shall yield the right-of-way": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "LVMC_11_12_070_A_o2"
+ },
+ "shall yield the right-of-way to any vehicle": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "kin.accel_longitudinal",
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_253_o1"
+ },
+ "shall yield the right-of-way to the vehicle making the left turn.": {
+  "atoms": [
+   "drv.position.enters_region",
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within",
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_253_o2"
+ },
+ "shall yield the right-of-way,": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within"
+  ],
+  "node": "NRS_484B_283_1a"
+ },
+ "shall: (1) not stand or park": {
+  "atoms": [
+   "drv.motion.standing"
+  ],
+  "node": "LVMC_11_60_030_A1"
+ },
+ "shall: (2) not stop": {
+  "atoms": [
+   "dev.governs",
+   "dev.human_direction",
+   "dev.railway_signal_or_gate",
+   "dev.stop_sign",
+   "dev.traffic_signal",
+   "drv.interaction.in_path_ahead",
+   "drv.motion.at_rest",
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within",
+   "rel.occupies",
+   "rel.surface_gap",
+   "st.crosswalk",
+   "st.entrance_of",
+   "st.region_geometry",
+   "st.stop_line",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_60_030_A2"
+ },
+ "shall: (4) enter": {
+  "atoms": [
+   "rel.occupies"
+  ],
+  "node": "LVMC_11_60_030_A4"
+ },
+ "shall: (5) not stand or park a bus": {
+  "atoms": [
+   "drv.motion.standing",
+   "ru.aggregate=DEF-NRS-484A-030::bus"
+  ],
+  "node": "LVMC_11_60_030_A5"
+ },
+ "shall: (c) exercise": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "kin.accel_longitudinal"
+  ],
+  "node": "NRS_484B_280_1c"
+ },
+ "so designated as provided herein": {
+  "atoms": [
+   "st.curb_zone"
+  ],
+  "node": "LVMC_11_60_040"
+ },
+ "so long as the arrow is illuminated": {
+  "atoms": [
+   "dev.traffic_signal"
+  ],
+  "node": "NRS_484B_307_4a_o1"
+ },
+ "stopped or parked": {
+  "atoms": [
+   "dev.governs",
+   "dev.human_direction",
+   "dev.stop_sign",
+   "dev.traffic_signal",
+   "drv.interaction.in_path_ahead",
+   "drv.motion.at_rest",
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within",
+   "rel.occupies",
+   "rel.surface_gap",
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "st.crosswalk",
+   "st.entrance_of",
+   "st.intersection",
+   "st.lane_enters",
+   "st.region_geometry",
+   "st.stop_line",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_457_1"
+ },
+ "streets": {
+  "atoms": [
+   "rel.occupies",
+   "st.highway",
+   "st.intersection",
+   "st.on_way",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_48_060"
+ },
+ "such a pedestrian:": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ],
+  "node": "NRS_484B_297_6_o1"
+ },
+ "such lights shall be depressed or dimmed": {
+  "atoms": [
+   "sig.headlamp"
+  ],
+  "node": "NRS_484B_473_2"
+ },
+ "such pedestrian": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ],
+  "node": "LVMC_11_40_180_C_o2"
+ },
+ "such person shall yield": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "LVMC_11_40_180_C_o1"
+ },
+ "such vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "LVMC_11_60_030_A2"
+ },
+ "such vehicles": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "LVMC_11_38_120_B"
+ },
+ "such vehicular traffic": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_307_5a_o2"
+ },
+ "such vehicular traffic, including vehicles turning right or left": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_307_2a"
+ },
+ "that has been duly posted or marked": {
+  "atoms": [
+   "st.parking_space"
+  ],
+  "node": "LVMC_11_52_340"
+ },
+ "that he or she is traveling at a rate of speed which is less than the posted speed limit": {
+  "atoms": [
+   "dev.governs",
+   "dev.speed_limit_beacon",
+   "dev.speed_limit_sign",
+   "kin.speed"
+  ],
+  "node": "NRS_484B_208_1"
+ },
+ "that is being driven on the paved shoulder of a highway where lawfully placed signage allows that vehicle to use the shoulder in that manner.": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign",
+   "prim.conditions_hold",
+   "rel.occupies",
+   "st.shoulder"
+  ],
+  "node": "NRS_484B_587_2b"
+ },
+ "the approach for a left turn must be made in that portion of the right half of the highway nearest the centerline thereof": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.lane",
+   "st.lane_adjacency",
+   "st.lane_enters"
+  ],
+  "node": "NRS_484B_400_2a"
+ },
+ "the bus": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-030::bus"
+  ],
+  "node": "LVMC_11_60_030_A4"
+ },
+ "the city council may designate parking spaces upon city streets or in city parking facilities for the parking of city vehicles": {
+  "atoms": [
+   "st.parking_space"
+  ],
+  "node": "LVMC_11_52_340"
+ },
+ "the city traffic engineer shall determine upon what streets angle parking shall be permitted": {
+  "atoms": [
+   "dev.regulatory_sign",
+   "st.parking_space"
+  ],
+  "node": "LVMC_11_52_070"
+ },
+ "the department of transportation, and local authorities with the approval of the department of transportation, may designate dangerous highway grade crossings of railroads": {
+  "atoms": [
+   "st.railway_crossing",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_557_o1"
+ },
+ "the driver": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_560_3_o1"
+ },
+ "the driver of a motor vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ],
+  "node": "NRS_484B_270_1"
+ },
+ "the driver of a vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_253_o2"
+ },
+ "the driver of any other vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_283_1c"
+ },
+ "the driver of any other vehicle shall": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_267_2d"
+ },
+ "the driver of any truck or combination of vehicles": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-050::combination_of_vehicles",
+   "ru.aggregate=DEF-NRS-484A-305::truck"
+  ],
+  "node": "NRS_484B_127_2"
+ },
+ "the driver of any vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_557_o1"
+ },
+ "the driver of every other vehicle shall,": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_267_1b_o1"
+ },
+ "the driver of the vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_250_4_o2"
+ },
+ "the driver or operator shall:": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ],
+  "node": "NRS_484B_627_1b"
+ },
+ "the driver shall use a distribution of light, or composite beam, so aimed that the glaring rays are not projected into the eyes of the oncoming driver": {
+  "atoms": [
+   "sig.headlamp"
+  ],
+  "node": "NRS_484D_215_1_o2"
+ },
+ "the driver shall yield the right-of-way": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "kin.accel_longitudinal",
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within"
+  ],
+  "node": "NRS_484B_257_1_o2"
+ },
+ "the left turn must be made so as to leave the intersection to the right of the centerline of the highway being entered": {
+  "atoms": [
+   "drv.motion.heading_change_since_entry",
+   "drv.position.leaves_region",
+   "rel.occupies",
+   "st.lane",
+   "st.lane_enters"
+  ],
+  "node": "NRS_484B_400_2b"
+ },
+ "the location of such zones shall be established by posting appropriate signage or other durable markings, by painting curbs or the edges of road surfaces in accordance with the colors listed below, or by a combination thereof": {
+  "atoms": [
+   "st.curb_zone"
+  ],
+  "node": "LVMC_11_52_030_B"
+ },
+ "the lowermost distribution of light, or composite beam, specified in": {
+  "atoms": [
+   "sig.headlamp"
+  ],
+  "node": "NRS_484D_215_1_o2"
+ },
+ "the operator of a bicycle, an electric bicycle or an electric scooter": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+   "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+  ],
+  "node": "NRS_484B_270_7b"
+ },
+ "the operator of a bicycle, electric bicycle, or electric scooter": {
+  "atoms": [
+   "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+   "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter",
+   "ru.aggregate=DEF-NRS-484A-025::bicycle"
+  ],
+  "node": "LVMC_11_40_140_o1"
+ },
+ "the operator of a bus or taxicab": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-030::bus",
+   "ru.aggregate=DEF-NRS-484A-270::taxicab"
+  ],
+  "node": "NRS_484B_513"
+ },
+ "the operator of a taxicab": {
+  "atoms": [
+   "ru.aggregate=DEF-LVMC-11-02-140::taxicab"
+  ],
+  "node": "LVMC_11_60_040"
+ },
+ "the parking of vehicles is prohibited or restricted": {
+  "atoms": [
+   "drv.motion.standing",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "LVMC_11_52_030_B"
+ },
+ "the prima facie speed limit is twenty-five miles per hour": {
+  "atoms": [
+   "kin.speed"
+  ],
+  "node": "LVMC_11_16_060"
+ },
+ "the prima facie speed limit shall be fifteen miles per hour": {
+  "atoms": [
+   "kin.speed"
+  ],
+  "node": "LVMC_11_16_040"
+ },
+ "the provisions of paragraph (n) of subsection 1 do not apply to a person operating a vehicle of the united states postal service": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "ru.official_vehicle"
+  ],
+  "node": "NRS_484B_450_1n"
+ },
+ "the right-hand edge or, if applicable, curb of a highway": {
+  "atoms": [
+   "rel.occupies",
+   "st.highway",
+   "st.lane",
+   "st.lane_adjacency",
+   "st.on_way",
+   "st.road_edge"
+  ],
+  "node": "NRS_484B_267_1b_o1"
+ },
+ "this paragraph authorizes the driver": {
+  "atoms": [
+   "drv.interaction.passes_alongside"
+  ],
+  "node": "NRS_484B_270_2b_o2"
+ },
+ "this section shall not apply in the case of any railway grade crossing where a human flagman is on duty": {
+  "atoms": [
+   "dev.governs",
+   "dev.human_direction",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_16_030"
+ },
+ "this section shall not apply to the driver of any vehicle which is disabled while on the paved or main-traveled portion of a highway": {
+  "atoms": [
+   "rel.occupies",
+   "ru.disabled",
+   "st.highway",
+   "st.on_way",
+   "st.roadway"
+  ],
+  "node": "NRS_484B_440_1_o3"
+ },
+ "this subsection does not apply to any vehicle or combination of vehicles while moving on a highway on which there are two or more lanes available for traffic moving in the same direction": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "rel.occupies",
+   "st.lane",
+   "st.lane_adjacency"
+  ],
+  "node": "NRS_484B_127_2"
+ },
+ "those vehicles": {
+  "atoms": [
+   "ru.aggregate=DEF-LVMC-11-02-120::rtc_bus"
+  ],
+  "node": "LVMC_11_52_030_A"
+ },
+ "through or within a safety zone": {
+  "atoms": [
+   "rel.occupies",
+   "st.safety_zone"
+  ],
+  "node": "NRS_484B_110"
+ },
+ "to a pedestrian": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ],
+  "node": "LVMC_11_30_020_o1"
+ },
+ "to a pedestrian crossing the highway within a crosswalk": {
+  "atoms": [
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian",
+   "st.crosswalk",
+   "st.highway",
+   "st.on_way"
+  ],
+  "node": "NRS_484B_283_1a"
+ },
+ "to all vehicles approaching on such highway": {
+  "atoms": [
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "st.highway",
+   "st.on_way",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_260"
+ },
+ "to all vehicles approaching on the highway": {
+  "atoms": [
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "st.controlled_access",
+   "st.lane"
+  ],
+  "node": "NRS_484B_263_o2"
+ },
+ "to all vehicles upon the highway": {
+  "atoms": [
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "st.highway"
+  ],
+  "node": "NRS_484B_287_1a"
+ },
+ "to all vehicles upon the roadway": {
+  "atoms": [
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "st.roadway"
+  ],
+  "node": "LVMC_11_30_060_A"
+ },
+ "to an adjoining highway": {
+  "atoms": [
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_217_2"
+ },
+ "to any pedestrian": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ],
+  "node": "LVMC_11_40_180_C_o1"
+ },
+ "to any person riding a bicycle, an electric bicycle or an electric scooter": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+   "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+  ],
+  "node": "NRS_484B_270_3_o1"
+ },
+ "to avoid a collision": {
+  "atoms": [
+   "rel.contact"
+  ],
+  "node": "NRS_484B_280_1a"
+ },
+ "to avoid the red signal": {
+  "atoms": [
+   "dev.traffic_signal",
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_307_8e"
+ },
+ "to disobey the direction of any such sign": {
+  "atoms": [
+   "drv.motion.heading_change_since_entry",
+   "drv.motion.turns_to_opposite_direction",
+   "kin.yaw_rate",
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "LVMC_11_40_080"
+ },
+ "to drive": {
+  "atoms": [
+   "kin.speed"
+  ],
+  "node": "NRS_484B_633_2"
+ },
+ "to drive into a crosswalk": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.crosswalk"
+  ],
+  "node": "LVMC_11_18_020"
+ },
+ "to drive or operate": {
+  "atoms": [
+   "kin.speed"
+  ],
+  "node": "NRS_484B_600_1c"
+ },
+ "to fail or refuse to comply with any signal": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "kin.accel_longitudinal",
+   "kin.yaw_rate"
+  ],
+  "node": "NRS_484B_330_1"
+ },
+ "to fail to completely cross the track or tracks without stopping": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "prim.region_gap_along",
+   "prim.region_offset_along",
+   "rel.occupies",
+   "st.railway_track",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_560_7a"
+ },
+ "to fail to stop": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "LVMC_11_46_030_o1"
+ },
+ "to load or unload passengers or baggage": {
+  "atoms": [
+   "sig.door_open"
+  ],
+  "node": "LVMC_11_60_030_A4"
+ },
+ "to make a left-hand turn": {
+  "atoms": [
+   "drv.motion.heading_change_since_entry"
+  ],
+  "node": "NRS_484B_217_2"
+ },
+ "to move around such an obstruction": {
+  "atoms": [
+   "drv.position.leaves_region"
+  ],
+  "node": "NRS_484B_297_6_o1"
+ },
+ "to moving traffic and pedestrians": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian",
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "st.highway"
+  ],
+  "node": "NRS_484B_113_3"
+ },
+ "to other traffic lawfully within the intersection": {
+  "atoms": [
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_307_7a_o3"
+ },
+ "to other vehicles": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_307_5a_o2"
+ },
+ "to other vehicles which have entered the intersection from such through highway": {
+  "atoms": [
+   "drv.position.enters_region",
+   "drv.road.priority_way_at",
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "st.highway",
+   "st.intersection",
+   "st.lane_enters",
+   "st.on_way",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_257_1_o2"
+ },
+ "to pass other slowly moving vehicles;": {
+  "atoms": [
+   "drv.interaction.passes_alongside",
+   "drv.motion.at_rest",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_627_1b"
+ },
+ "to pass: (1) to the left of the center of the highway.": {
+  "atoms": [
+   "drv.motion.moves_against_carrier",
+   "rel.occupies",
+   "st.lane"
+  ],
+  "node": "NRS_484B_270_2b_o2"
+ },
+ "to pedestrians": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ],
+  "node": "NRS_484B_307_4a_o2"
+ },
+ "to permit a pedestrian to cross the roadway": {
+  "atoms": [
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian",
+   "st.crosswalk"
+  ],
+  "node": "LVMC_11_30_030"
+ },
+ "to stop": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "NRS_484B_267_2c"
+ },
+ "to the driver of any vehicle immediately to the rear": {
+  "atoms": [
+   "drv.interaction.follows",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_413_3"
+ },
+ "to the person wholly or partially blind": {
+  "atoms": [
+   "ru.pedestrian_with_white_cane_or_guide_animal"
+  ],
+  "node": "LVMC_11_30_140_B_o2"
+ },
+ "to travel across a railroad track or tracks in such a manner that the trailing end of the vehicle is 15 feet or more past the nearest rail of the railroad track or tracks.": {
+  "atoms": [
+   "prim.region_gap_along",
+   "prim.region_offset_along",
+   "st.railway_track"
+  ],
+  "node": "NRS_484B_560_7a"
+ },
+ "to turn left or complete a u-turn": {
+  "atoms": [
+   "drv.motion.heading_change_since_entry",
+   "drv.position.leaves_region",
+   "rel.occupies",
+   "st.roundabout"
+  ],
+  "node": "LVMC_11_43_010_C1"
+ },
+ "to turn right": {
+  "atoms": [
+   "drv.motion.heading_change_since_entry",
+   "drv.position.leaves_region",
+   "rel.occupies",
+   "st.roundabout"
+  ],
+  "node": "LVMC_11_43_010_C2"
+ },
+ "to vehicles already in the roundabout": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "st.roundabout"
+  ],
+  "node": "LVMC_11_43_010_B_o1"
+ },
+ "to walk along and upon an adjacent highway": {
+  "atoms": [
+   "drv.motion.moves_along_carrier",
+   "rel.occupies",
+   "st.highway",
+   "st.lane",
+   "st.on_way",
+   "st.roadway",
+   "st.shoulder",
+   "st.sidewalk",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_297_1"
+ },
+ "to walk along and upon an adjacent roadway": {
+  "atoms": [
+   "drv.motion.moves_along_carrier",
+   "rel.occupies",
+   "st.lane",
+   "st.roadway"
+  ],
+  "node": "LVMC_11_30_090"
+ },
+ "traffic": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-285::traffic"
+  ],
+  "node": "LVMC_11_52_130_A15"
+ },
+ "turning the front wheels to the curb or side of the highway": {
+  "atoms": [
+   "kin.steer_angle",
+   "prim.region_lateral_offset",
+   "rel.occupies",
+   "st.highway",
+   "st.on_way",
+   "st.region_geometry",
+   "st.road_edge"
+  ],
+  "node": "LVMC_11_52_110"
+ },
+ "twenty feet": {
+  "atoms": [
+   "st.fire_hydrant",
+   "st.region_geometry"
+  ],
+  "node": "LVMC_11_52_130_A4"
+ },
+ "unattended": {
+  "atoms": [
+   "ru.occupant_count"
+  ],
+  "node": "LVMC_11_52_110"
+ },
+ "unless a different speed limit is posted as set forth in this title": {
+  "atoms": [
+   "dev.governs",
+   "dev.speed_limit_beacon",
+   "dev.speed_limit_sign",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_16_060"
+ },
+ "unless authorized by official traffic-control devices": {
+  "atoms": [
+   "rel.occupies",
+   "st.crosswalk"
+  ],
+  "node": "NRS_484B_287_1d"
+ },
+ "unless directed otherwise by another device": {
+  "atoms": [
+   "dev.governs_crossing",
+   "dev.pedestrian_signal",
+   "st.crosswalk"
+  ],
+  "node": "NRS_484B_307_2b"
+ },
+ "unless official traffic-control devices are erected permitting such standing or parking": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign",
+   "prim.conditions_hold",
+   "rel.occupies",
+   "st.parking_space",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_497"
+ },
+ "unless otherwise directed by a police officer": {
+  "atoms": [
+   "dev.governs",
+   "dev.human_direction",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_40_070"
+ },
+ "unless permitted to proceed by another device": {
+  "atoms": [
+   "dev.governs_crossing",
+   "dev.pedestrian_signal",
+   "st.crosswalk"
+  ],
+  "node": "NRS_484B_307_8b"
+ },
+ "unless the front of the vehicle is pointed toward the direction of lawful traffic movement": {
+  "atoms": [
+   "kin.heading",
+   "st.lane",
+   "st.lane_direction",
+   "st.region_geometry"
+  ],
+  "node": "LVMC_11_52_070"
+ },
+ "unloading or loading of passengers.": {
+  "atoms": [
+   "sig.door_open"
+  ],
+  "node": "NRS_484B_513"
+ },
+ "until permitted to proceed by another device": {
+  "atoms": [
+   "dev.governs_crossing",
+   "dev.pedestrian_signal",
+   "st.crosswalk"
+  ],
+  "node": "NRS_484B_307_4b"
+ },
+ "until such signal has stopped, raised, or been removed": {
+  "atoms": [
+   "dev.crossing_warning_signal"
+  ],
+  "node": "LVMC_11_46_030_o2"
+ },
+ "until the driver has determined that the vehicle being overtaken was not stopped for the purpose of permitting a pedestrian to cross the highway.": {
+  "atoms": [
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian",
+   "st.crosswalk"
+  ],
+  "node": "NRS_484B_283_1c"
+ },
+ "upon a highway": {
+  "atoms": [
+   "rel.occupies",
+   "st.highway"
+  ],
+  "node": "NRS_484B_457_1"
+ },
+ "upon a narrow highway": {
+  "atoms": [
+   "dev.governs",
+   "dev.zone_sign",
+   "st.highway",
+   "st.on_way",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_490"
+ },
+ "upon a roadway": {
+  "atoms": [
+   "rel.occupies",
+   "st.roadway"
+  ],
+  "node": "NRS_484B_627_2"
+ },
+ "upon a sidewalk": {
+  "atoms": [
+   "rel.occupies",
+   "st.sidewalk"
+  ],
+  "node": "LVMC_11_40_180_C_o2"
+ },
+ "upon a street or alley": {
+  "atoms": [
+   "rel.occupies",
+   "st.alley",
+   "st.highway"
+  ],
+  "node": "LVMC_11_52_050"
+ },
+ "upon a vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_473_2"
+ },
+ "upon any": {
+  "atoms": [
+   "rel.occupies",
+   "st.highway"
+  ],
+  "node": "LVMC_11_60_030_A2"
+ },
+ "upon any bridge or other elevated structure": {
+  "atoms": [
+   "rel.occupies",
+   "st.elevated_structure"
+  ],
+  "node": "NRS_484B_450_1m"
+ },
+ "upon any curve": {
+  "atoms": [
+   "st.curvature"
+  ],
+  "node": "NRS_484B_407"
+ },
+ "upon any highway": {
+  "atoms": [
+   "rel.occupies",
+   "st.highway"
+  ],
+  "node": "NRS_484B_513"
+ },
+ "upon any perceptible grade": {
+  "atoms": [
+   "st.grade"
+  ],
+  "node": "NRS_484B_533"
+ },
+ "upon any roadway": {
+  "atoms": [
+   "rel.occupies",
+   "st.roadway"
+  ],
+  "node": "LVMC_11_30_130_o2"
+ },
+ "upon any sidewalk": {
+  "atoms": [
+   "rel.occupies",
+   "st.sidewalk"
+  ],
+  "node": "LVMC_11_38_030"
+ },
+ "upon any such highway": {
+  "atoms": [
+   "rel.occupies",
+   "st.highway",
+   "st.on_way",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_490"
+ },
+ "upon approaching within 100 feet of any bridge, viaduct or tunnel.": {
+  "atoms": [
+   "kin.position",
+   "kin.velocity",
+   "st.elevated_structure",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_213_2c"
+ },
+ "upon entering the roadway": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.roadway"
+  ],
+  "node": "LVMC_11_20_060_o3"
+ },
+ "upon highways having width for not more than one line of traffic in each direction": {
+  "atoms": [
+   "rel.occupies",
+   "st.lane",
+   "st.lane_adjacency"
+  ],
+  "node": "NRS_484B_203_1_o2"
+ },
+ "upon leaving": {
+  "atoms": [
+   "drv.position.leaves_region",
+   "rel.occupies"
+  ],
+  "node": "LVMC_11_60_090"
+ },
+ "upon observing": {
+  "atoms": [
+   "rel.visible"
+  ],
+  "node": "LVMC_11_30_130_o3"
+ },
+ "upon or within a right-of-way that": {
+  "atoms": [
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_27_010_A"
+ },
+ "upon such highway": {
+  "atoms": [
+   "rel.occupies",
+   "st.highway"
+  ],
+  "node": "NRS_484B_440_1_o3"
+ },
+ "upon the left-hand side of a one-way": {
+  "atoms": [
+   "kin.position",
+   "rel.occupies",
+   "st.highway",
+   "st.lane_direction",
+   "st.on_way",
+   "st.one_way_roadway",
+   "st.region_geometry",
+   "st.road_edge"
+  ],
+  "node": "NRS_484B_493"
+ },
+ "upon the left-hand side of such one-way roadway": {
+  "atoms": [
+   "kin.position",
+   "rel.occupies",
+   "st.lane_direction",
+   "st.on_way",
+   "st.one_way_roadway",
+   "st.region_geometry",
+   "st.road_edge"
+  ],
+  "node": "NRS_484B_497"
+ },
+ "upon the paved or main-traveled part of the highway": {
+  "atoms": [
+   "rel.occupies",
+   "st.on_way",
+   "st.roadway"
+  ],
+  "node": "NRS_484B_440_1_o3"
+ },
+ "upon the right half of crosswalks.": {
+  "atoms": [
+   "kin.heading",
+   "kin.position",
+   "rel.occupies",
+   "st.crosswalk",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_293"
+ },
+ "upon the right one-half of crosswalks": {
+  "atoms": [
+   "kin.heading",
+   "kin.position",
+   "rel.occupies",
+   "st.crosswalk",
+   "st.region_geometry"
+  ],
+  "node": "LVMC_11_30_040"
+ },
+ "upon the side": {
+  "atoms": [
+   "sig.door_open"
+  ],
+  "node": "LVMC_11_22_090_o2"
+ },
+ "upon the side of the roadway on which said vehicle is coming": {
+  "atoms": [
+   "rel.occupies",
+   "st.entrance_of",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_18_020"
+ },
+ "upon the sidewalks": {
+  "atoms": [
+   "rel.occupies",
+   "st.sidewalk"
+  ],
+  "node": "LVMC_11_40_180_A"
+ },
+ "upon the traveled portion of a highway or shoulder adjacent thereto": {
+  "atoms": [
+   "rel.occupies",
+   "st.highway",
+   "st.on_way",
+   "st.roadway",
+   "st.shoulder"
+  ],
+  "node": "NRS_484D_165_3"
+ },
+ "vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484D_165_4"
+ },
+ "vehicles": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_223_1b"
+ },
+ "vehicular traffic": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_307_4a_o2"
+ },
+ "waiting to enter or about to enter upon such stand": {
+  "atoms": [
+   "drv.interaction.in_path_ahead",
+   "rel.occupies",
+   "st.curb_zone"
+  ],
+  "node": "LVMC_11_60_080"
+ },
+ "walk only on the left side of the roadway or its shoulder facing traffic which may approach from the opposite direction": {
+  "atoms": [
+   "drv.motion.moves_against_carrier",
+   "rel.occupies",
+   "st.lane",
+   "st.roadway",
+   "st.shoulder",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_30_100"
+ },
+ "walking along and upon": {
+  "atoms": [
+   "drv.motion.moves_along_carrier",
+   "rel.occupies",
+   "st.lane",
+   "st.roadway",
+   "st.shoulder",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_30_100"
+ },
+ "walking along highways": {
+  "atoms": [
+   "drv.motion.moves_along_carrier",
+   "rel.occupies",
+   "st.highway",
+   "st.lane",
+   "st.on_way",
+   "st.roadway",
+   "st.shoulder",
+   "st.sidewalk",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_297_2"
+ },
+ "walking or otherwise traveling on a sidewalk": {
+  "atoms": [
+   "rel.occupies",
+   "st.sidewalk"
+  ],
+  "node": "NRS_484B_297_6_o1"
+ },
+ "when a red lens is illuminated with rapid intermittent flashes": {
+  "atoms": [
+   "dev.governs",
+   "dev.traffic_signal",
+   "rel.occupies",
+   "st.lane",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_310_1"
+ },
+ "when a sign is posted giving notice of this requirement": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign",
+   "prim.conditions_hold",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_60_090"
+ },
+ "when any such stop or stand has been officially designated and appropriately signed": {
+  "atoms": [
+   "st.curb_zone"
+  ],
+  "node": "LVMC_11_60_020"
+ },
+ "when approaching a hill crest,": {
+  "atoms": [
+   "kin.position",
+   "kin.velocity",
+   "st.crest",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_603_1"
+ },
+ "when approaching and crossing an intersection,": {
+  "atoms": [
+   "rel.occupies",
+   "st.intersection",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_603_1"
+ },
+ "when approaching and going around a curve,": {
+  "atoms": [
+   "kin.path_length",
+   "st.curvature"
+  ],
+  "node": "NRS_484B_603_1"
+ },
+ "when being driven": {
+  "atoms": [
+   "rel.occupies"
+  ],
+  "node": "NRS_486_341"
+ },
+ "when crossing at grade any track or tracks of a railroad,": {
+  "atoms": [
+   "rel.occupies",
+   "st.railway_crossing",
+   "st.railway_track"
+  ],
+  "node": "NRS_484B_560_7a"
+ },
+ "when in a school zone": {
+  "atoms": [
+   "dev.governs",
+   "dev.zone_sign",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_16_020"
+ },
+ "when laid down on any highway or private way or place": {
+  "atoms": [
+   "st.obstruction",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_913"
+ },
+ "when lane-directional-control signals are placed on the individual lanes of a street or highway": {
+  "atoms": [
+   "dev.governs",
+   "dev.lane_control_signal",
+   "st.highway",
+   "st.lane",
+   "st.on_way"
+  ],
+  "node": "LVMC_11_32_040"
+ },
+ "when official traffic-control devices are erected at hazardous or congested places,": {
+  "atoms": [
+   "dev.governs",
+   "dev.zone_sign",
+   "prim.conditions_hold"
+  ],
+  "node": "NRS_484B_500"
+ },
+ "when official traffic-control devices are erected giving notice thereof": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign",
+   "prim.conditions_hold",
+   "rel.occupies",
+   "st.curb_zone",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_493"
+ },
+ "when official traffic-control devices are erected giving notice thereof,": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign",
+   "st.controlled_access",
+   "st.on_way",
+   "st.ramp_lane"
+  ],
+  "node": "NRS_484B_587_1"
+ },
+ "when official traffic-control devices are erected prohibiting parking": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign",
+   "prim.conditions_hold",
+   "rel.occupies",
+   "st.curb_zone",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_490"
+ },
+ "when official traffic-control devices are not in place or not in operation,": {
+  "atoms": [
+   "drv.control.stop_go_signal_operating",
+   "st.crosswalk"
+  ],
+  "node": "NRS_484B_283_1a"
+ },
+ "when operating a vehicle": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "LVMC_11_22_010"
+ },
+ "when passing": {
+  "atoms": [
+   "drv.interaction.passes_alongside"
+  ],
+  "node": "NRS_484B_777_1_o2"
+ },
+ "when passing to the left of a bicycle, electric bicycle or electric scooter": {
+  "atoms": [
+   "rel.bearing",
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+   "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+  ],
+  "node": "NRS_484B_270_2b_o2"
+ },
+ "when standing upon any grade": {
+  "atoms": [
+   "st.grade"
+  ],
+  "node": "LVMC_11_52_110"
+ },
+ "when stop signs are erected as herein authorized": {
+  "atoms": [
+   "dev.governs",
+   "dev.stop_sign"
+  ],
+  "node": "LVMC_11_20_040"
+ },
+ "when stopped": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "LVMC_11_60_030_A4"
+ },
+ "when such movement requires driving off the paved portion of the highway.": {
+  "atoms": [
+   "rel.occupies",
+   "st.highway",
+   "st.roadway",
+   "st.shoulder"
+  ],
+  "node": "NRS_484B_210_3"
+ },
+ "when such stop signs are erected": {
+  "atoms": [
+   "dev.governs",
+   "dev.stop_sign",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_557_o1"
+ },
+ "when such structure is signposted as provided in this section [(3) appended below].": {
+  "atoms": [
+   "dev.governs",
+   "dev.speed_limit_sign",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_633_2"
+ },
+ "when the director after consultation with the city traffic engineer and the las vegas metropolitan police department determines that the use of bicycles, electric bicycles, or electric scooters on the sidewalk or roadway in question will impede or interfere with the flow of pedestrian or vehicular traffic": {
+  "atoms": [
+   "dev.regulatory_sign"
+  ],
+  "node": "LVMC_11_40_180_B"
+ },
+ "when the pedestrian is upon the half of the highway upon which the vehicle is traveling or onto which the vehicle is turning,": {
+  "atoms": [
+   "rel.occupies",
+   "st.highway",
+   "st.lane",
+   "st.lane_connectivity",
+   "st.lane_direction",
+   "st.on_way",
+   "st.one_way_roadway"
+  ],
+  "node": "NRS_484B_283_1a"
+ },
+ "when the red signal is exhibited": {
+  "atoms": [
+   "dev.traffic_signal"
+  ],
+  "node": "NRS_484B_307_6a"
+ },
+ "when the signal is circular green alone": {
+  "atoms": [
+   "dev.traffic_signal"
+  ],
+  "node": "NRS_484B_307_2a"
+ },
+ "when there is in the crosswalk": {
+  "atoms": [
+   "rel.occupies",
+   "st.crosswalk"
+  ],
+  "node": "LVMC_11_18_020"
+ },
+ "when traffic-control signals are not in place or not in operation": {
+  "atoms": [
+   "drv.control.stop_go_signal_operating",
+   "rel.occupies",
+   "st.crosswalk",
+   "st.intersection"
+  ],
+  "node": "LVMC_11_30_020_o1"
+ },
+ "when traveling upon a roadway": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "rel.occupies",
+   "st.roadway"
+  ],
+  "node": "LVMC_11_12_080_B"
+ },
+ "when traversing a grade crossing": {
+  "atoms": [
+   "rel.occupies",
+   "st.railway_crossing"
+  ],
+  "node": "LVMC_11_16_030"
+ },
+ "when traversing any intersection or street or highway": {
+  "atoms": [
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "LVMC_11_16_040"
+ },
+ "whenever a vehicle is stopped at a marked crosswalk or at an unmarked crosswalk at an intersection,": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "st.crosswalk",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_283_1c"
+ },
+ "whenever an illuminated flashing red or yellow signal is used in conjunction with an official traffic-control device": {
+  "atoms": [
+   "dev.governs",
+   "dev.traffic_signal"
+  ],
+  "node": "NRS_484B_310_1"
+ },
+ "whenever any vehicle is stopped at a marked crosswalk or at any unmarked crosswalk at an intersection": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "st.crosswalk",
+   "st.region_geometry"
+  ],
+  "node": "LVMC_11_30_030"
+ },
+ "whenever authorized signs are erected": {
+  "atoms": [
+   "dev.governs",
+   "drv.position.enters_region",
+   "prim.conditions_hold",
+   "rel.occupies",
+   "st.intersection",
+   "st.lane",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_40_080"
+ },
+ "whenever signals exhibiting the words “walk,” “don’t walk,” “wait” or similar symbols are in place,": {
+  "atoms": [
+   "dev.governs_crossing",
+   "dev.pedestrian_signal",
+   "st.crosswalk"
+  ],
+  "node": "NRS_484B_283_1d2"
+ },
+ "where an appropriate opening or crossing place exists": {
+  "atoms": [
+   "rel.occupies",
+   "st.median_or_divider"
+  ],
+  "node": "NRS_484B_403_3"
+ },
+ "where angle parking is permitted": {
+  "atoms": [
+   "dev.governs_parking_space",
+   "dev.regulatory_sign",
+   "rel.occupies",
+   "st.parking_space"
+  ],
+  "node": "LVMC_11_52_070"
+ },
+ "where any signal device, flagman or other person is stationed": {
+  "atoms": [
+   "dev.crossing_warning_signal",
+   "dev.governs",
+   "dev.human_direction"
+  ],
+  "node": "LVMC_11_46_030_o1"
+ },
+ "where lawfully placed signage allows a vehicle described in paragraphs (a) to (f), inclusive, of subsection 4 of nrs 484b.210 [list appended below] to drive on the shoulder.": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign",
+   "st.shoulder"
+  ],
+  "node": "NRS_484B_267_1b_o2"
+ },
+ "where official signs have been posted to prohibit or restrict stopping, standing or parking": {
+  "atoms": [
+   "dev.governs",
+   "dev.regulatory_sign",
+   "prim.conditions_hold",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_52_130_A3"
+ },
+ "where sidewalks are not provided": {
+  "atoms": [
+   "st.highway",
+   "st.on_way",
+   "st.region_geometry",
+   "st.sidewalk"
+  ],
+  "node": "NRS_484B_297_2"
+ },
+ "where sidewalks are provided": {
+  "atoms": [
+   "st.highway",
+   "st.on_way",
+   "st.region_geometry",
+   "st.sidewalk"
+  ],
+  "node": "NRS_484B_297_1"
+ },
+ "where such vehicle cannot be seen by the driver of any other vehicle approaching from either direction within 500 feet": {
+  "atoms": [
+   "rel.occupies",
+   "st.roadway",
+   "st.sight_distance"
+  ],
+  "node": "NRS_484B_407"
+ },
+ "where the highway is free from obstructions and of sufficient width for two or more lines of moving vehicles.": {
+  "atoms": [
+   "rel.occupies",
+   "st.lane",
+   "st.lane_adjacency",
+   "st.obstruction",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_210_1"
+ },
+ "where the sign or pavement marking indicates where the stop must be made": {
+  "atoms": [
+   "prim.region_offset_along",
+   "st.entrance_of",
+   "st.region_geometry",
+   "st.stop_line"
+  ],
+  "node": "NRS_484B_307_9b"
+ },
+ "where the signal is a green straight-through arrow alone": {
+  "atoms": [
+   "dev.traffic_signal"
+  ],
+  "node": "NRS_484B_307_5a_o2"
+ },
+ "where the signal is a green turn arrow alone": {
+  "atoms": [
+   "dev.traffic_signal"
+  ],
+  "node": "NRS_484B_307_4a_o2"
+ },
+ "where the signal is a steady yellow signal alone": {
+  "atoms": [
+   "dev.traffic_signal"
+  ],
+  "node": "NRS_484B_307_6a"
+ },
+ "where the signal is circular green with a green turn arrow": {
+  "atoms": [
+   "dev.traffic_signal"
+  ],
+  "node": "NRS_484B_307_3a"
+ },
+ "where there are adjacent curbs": {
+  "atoms": [
+   "st.on_way",
+   "st.region_geometry",
+   "st.road_edge"
+  ],
+  "node": "NRS_484B_457_1"
+ },
+ "where there is displayed a sign with the words \"school-xing,\"": {
+  "atoms": [
+   "dev.governs",
+   "dev.zone_sign",
+   "rel.occupies",
+   "st.entrance_of",
+   "st.lane",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_18_020"
+ },
+ "where traffic is not facing a red signal": {
+  "atoms": [
+   "dev.governs",
+   "dev.traffic_signal",
+   "st.lane_enters"
+  ],
+  "node": "NRS_484B_307_8e"
+ },
+ "whether or not towing other vehicles": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-050::combination_of_vehicles"
+  ],
+  "node": "NRS_484B_127_3"
+ },
+ "which has two or more clearly marked lanes for traveling in the same direction,": {
+  "atoms": [
+   "st.lane",
+   "st.lane_adjacency",
+   "st.lane_marking"
+  ],
+  "node": "NRS_484B_208_1"
+ },
+ "which have entered the intersection from the through highway": {
+  "atoms": [
+   "rel.occupies",
+   "st.highway",
+   "st.intersection",
+   "st.lane_enters",
+   "st.on_way",
+   "st.travel_region"
+  ],
+  "node": "LVMC_11_12_070_A_o2"
+ },
+ "which is closest to passing traffic": {
+  "atoms": [
+   "sig.door_open"
+  ],
+  "node": "NRS_484B_153_2"
+ },
+ "which is following a truck, or combination of vehicles 80 inches or more in overall width": {
+  "atoms": [
+   "drv.interaction.follows",
+   "kin.extent",
+   "ru.aggregate=DEF-NRS-484A-050::combination_of_vehicles",
+   "ru.aggregate=DEF-NRS-484A-305::truck"
+  ],
+  "node": "NRS_484B_127_2"
+ },
+ "which is installed and has its vehicular signals uncovered,": {
+  "atoms": [
+   "dev.traffic_signal"
+  ],
+  "node": "NRS_484B_250_4_o2"
+ },
+ "which is moving or preparing to move in any direction": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "NRS_484B_267_2d"
+ },
+ "which is stopped, standing or parked": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "LVMC_11_52_130_A10"
+ },
+ "which is stopped, standing or parked on a highway": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "rel.occupies",
+   "st.highway"
+  ],
+  "node": "NRS_484B_410_o1"
+ },
+ "which is within the intersection": {
+  "atoms": [
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_253_o2"
+ },
+ "while driving within a pathway or lane provided for bicycles, electric bicycles or electric scooters": {
+  "atoms": [
+   "rel.occupies",
+   "st.bicycle_lane_or_path"
+  ],
+  "node": "NRS_484B_270_4"
+ },
+ "while the “don’t walk” or “wait” indication or an upraised hand symbol is illuminated and flashing but is not accompanied by a countdown timer,": {
+  "atoms": [
+   "dev.pedestrian_signal"
+  ],
+  "node": "NRS_484B_283_1d3_o1"
+ },
+ "while the “don’t walk” or “wait” indication or an upraised hand symbol is illuminated and steady": {
+  "atoms": [
+   "dev.pedestrian_signal"
+  ],
+  "node": "NRS_484B_283_1d4_o1"
+ },
+ "while the “don’t walk” or “wait” indication or an upraised hand symbol is illuminated, is flashing and is accompanied by a countdown timer,": {
+  "atoms": [
+   "dev.pedestrian_signal"
+  ],
+  "node": "NRS_484B_283_1d2"
+ },
+ "while the “walk” indication or walking person symbol is illuminated,": {
+  "atoms": [
+   "dev.pedestrian_signal"
+  ],
+  "node": "NRS_484B_283_1d1"
+ },
+ "who approaches or encounters such a person": {
+  "atoms": [
+   "prim.closest_approach_within",
+   "rel.surface_gap"
+  ],
+  "node": "NRS_484B_290_o3"
+ },
+ "who encounters an obstruction to his or her mobility on the sidewalk, including, without limitation, a short section of the sidewalk that is missing or impassable": {
+  "atoms": [
+   "st.impassable_section",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_297_6_o1"
+ },
+ "who is not wholly or partially blind": {
+  "atoms": [
+   "ru.pedestrian_with_white_cane_or_guide_animal"
+  ],
+  "node": "LVMC_11_30_140_B_o2"
+ },
+ "with a pedestrian": {
+  "atoms": [
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within",
+   "rel.contact",
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ],
+  "node": "NRS_484B_280_1a"
+ },
+ "with a person riding a bicycle, an electric bicycle or an electric scooter": {
+  "atoms": [
+   "prim.closest_approach_within",
+   "rel.contact",
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+   "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+  ],
+  "node": "NRS_484B_270_5a"
+ },
+ "with any cab lawfully entitled to occupy such stand": {
+  "atoms": [
+   "rel.occupies",
+   "ru.taxicab",
+   "st.curb_zone"
+  ],
+  "node": "LVMC_11_60_080"
+ },
+ "with any pedestrian": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ],
+  "node": "LVMC_11_30_130_o2"
+ },
+ "with the wheels of the vehicle farther than eighteen inches from the curb or edge of the roadway": {
+  "atoms": [
+   "st.region_geometry",
+   "st.road_edge"
+  ],
+  "node": "LVMC_11_52_040_B"
+ },
+ "within 15 feet of a fire hydrant": {
+  "atoms": [
+   "st.fire_hydrant",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_450_1d"
+ },
+ "within 20 feet of a crosswalk": {
+  "atoms": [
+   "st.crosswalk",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_450_1f"
+ },
+ "within 20 feet of a driveway entrance to any fire station": {
+  "atoms": [
+   "st.fire_station_entrance",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_450_1j"
+ },
+ "within 5 feet of a public or private driveway": {
+  "atoms": [
+   "st.driveway_or_alley_entrance",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_450_1n"
+ },
+ "within 50 feet of the nearest rail of a railroad": {
+  "atoms": [
+   "st.railway_track",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_450_1i"
+ },
+ "within 500 feet": {
+  "atoms": [
+   "rel.surface_gap"
+  ],
+  "node": "NRS_484D_215_1_o2"
+ },
+ "within 75 feet of that entrance": {
+  "atoms": [
+   "st.fire_station_entrance",
+   "st.region_geometry"
+  ],
+  "node": "NRS_484B_450_1j"
+ },
+ "within a roundabout": {
+  "atoms": [
+   "rel.occupies",
+   "st.roundabout"
+  ],
+  "node": "LVMC_11_43_010_C1"
+ },
+ "within an alley": {
+  "atoms": [
+   "rel.occupies",
+   "st.alley"
+  ],
+  "node": "NRS_484B_477_1a"
+ },
+ "within an intersection": {
+  "atoms": [
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_253_o2"
+ },
+ "within any marked or unmarked crosswalk,": {
+  "atoms": [
+   "rel.occupies",
+   "st.crosswalk"
+  ],
+  "node": "NRS_484B_307_2b"
+ },
+ "within such zone": {
+  "atoms": [
+   "dev.governs",
+   "dev.zone_sign",
+   "drv.motion.moves_against_carrier",
+   "drv.motion.moves_along_carrier",
+   "prim.region_gap_along",
+   "rel.occupies",
+   "st.highway",
+   "st.lane",
+   "st.on_way"
+  ],
+  "node": "NRS_484B_217_2"
+ },
+ "within the same traffic lane.": {
+  "atoms": [
+   "rel.occupies",
+   "st.lane"
+  ],
+  "node": "NRS_486_351_2"
+ },
+ "without first giving an appropriate signal": {
+  "atoms": [
+   "kin.accel_longitudinal",
+   "sig.brake_lamp",
+   "sig.hand_signal"
+  ],
+  "node": "NRS_484B_413_3"
+ },
+ "without first stopping the engine": {
+  "atoms": [
+   "kin.engine_running"
+  ],
+  "node": "LVMC_11_52_110"
+ },
+ "without stopping the engine": {
+  "atoms": [
+   "kin.engine_running"
+  ],
+  "node": "NRS_484B_533"
+ },
+ "yielding the right-of-way to": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "LVMC_11_40_140_o2"
+ },
+ "yielding to vehicles": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "kin.accel_longitudinal",
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_257_2_o2"
+ },
+ "yielding to vehicles which have previously completed a stop or are within the intersection.": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "drv.position.enters_region",
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within",
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "st.intersection",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_250_4_o2"
+ }
+}

@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "h7",
+   "why": "\"when approaching and crossing an intersection\": the record reads approaching as s occupying a carrier (st.travel_region) whose entrance end is the intersection (st.lane_enters). The rule ranges the carrier over travel_region without the lane-first guard that the st.lane_enters contract asks for when a rule ranges over a kind covering both lanes and other carriers. Inside the existential the guard changes no decided value, but the quantifier also ranges over the intersection region itself, whose st_lane_enters is unknown (it has no lane record). Where s occupies an intersection, the crossing disjunct makes the formula true, so that unknown never decides.",
+   "check": "Confirm that the unguarded existential over travel_region states the record's approach reading, or require the guard / a carrier kind that excludes intersections."},
+  {"span": "h10",
+   "why": "\"winding highway\" (curvature at s's position above p.curvature_resolution) and h8's \"going around a curve\" are the same condition. The rule writes both, together with h8's approach, as one leaf: `within .path p.curve_approach_reach s (st_curvature s > p.curvature_resolution)`. That window includes the judged observation, so the winding condition holds wherever the current curvature exceeds the resolution.",
+   "check": "Confirm that sharing one curvature leaf between h8 and h10 states both spans as the record maps them."}
+]}

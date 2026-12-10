@@ -1,0 +1,213 @@
+{
+ "node_id": "NRS_484B_227_1_o1",
+ "law_refs": [
+  "NRS-484B-227-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "f1",
+   "text": "1. Every vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "f2",
+   "text": "driven upon a divided highway",
+   "role": "trigger"
+  },
+  {
+   "id": "f3",
+   "text": "must be driven only upon the right-hand roadway",
+   "role": "obligation"
+  },
+  {
+   "id": "f4",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "f5",
+   "text": "must not be driven over, across or within any dividing space, barrier or section or make any left turn, semicircular turn or U-turn",
+   "role": "sibling"
+  },
+  {
+   "id": "f6",
+   "text": "except through an opening in the barrier or dividing section or space or at a crossover or intersection established by a public authority.",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "f1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle, claimed as one atom."
+  },
+  {
+   "span": "f2",
+   "atoms": [
+    "rel.occupies",
+    "st.highway",
+    "st.median_or_divider",
+    "st.on_way"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "DEF-NRS-484A-070: 'a highway divided into two or more roadways by means of a physical barrier or dividing section'; st.median_or_divider 'physical barrier or dividing section between roadways' lying on (st.on_way) the highway (st.highway) s's footprint overlaps (rel.occupies). 'Driven' is s not at rest (drv.motion.at_rest negated). Mapping index: 'or on a divided highway' -> rel.occupies, st.highway, st.median_or_divider, st.on_way."
+  },
+  {
+   "span": "f3",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.roadway"
+   ],
+   "derived": [
+    "drv.motion.moves_against_carrier"
+   ],
+   "justification": "The right-hand roadway is the one whose designated direction is s's direction of travel: s violates where it moves against the designated direction of the carrier it occupies (drv.motion.moves_against_carrier 'moves along the carrier c against c's designated direction'), the carrier being each lane (st.lane) s's footprint overlaps on that highway, or the roadway (st.roadway, DEF-NRS-484A-220 'that portion of a highway which is improved and ordinarily used for vehicular traffic') only where it overlaps no lane. Mapping index: 'must not be driven to the left side' -> drv.motion.moves_against_carrier, rel.occupies, st.lane."
+  },
+  {
+   "span": "f6",
+   "atoms": [
+    "rel.occupies",
+    "st.median_or_divider",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "An opening or crossover is a st.median_or_divider region whose 'opening attribute where a crossover exists' holds; an intersection is st.intersection (DEF-NRS-484A-105 (2) makes each crossing of a divided highway's roadway a separate intersection); s's footprint overlaps one (rel.occupies). Its establishment by a public authority is read from its presence."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "f6",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle not at rest (p.halt_speed_tolerance), has its footprint on a highway on which a median or divider lies; its footprint overlaps no intersection and no median or divider region whose opening attribute holds.",
+ "obligation": "s does not move against the designated direction (drv.motion.moves_against_carrier with p.halt_speed_tolerance and p.following_heading_tolerance) of any lane of that highway its footprint overlaps, or, where it overlaps no lane, of the roadway of that highway it overlaps.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.following_heading_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "f2",
+   "why": "'Driven' is read through the vehicle's controlled motion, whoever is at the controls.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "f3",
+   "why": "'The right-hand roadway' is read as the roadway, through its lanes, whose designated direction the vehicle travels: a vehicle on the left-hand roadway of a divided highway travels against that roadway's direction.",
+   "kind": "reading"
+  },
+  {
+   "span": "f6",
+   "why": "That an opening, crossover or intersection is established by a public authority is read from its presence on the map.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car on a lane of a highway with a median moves at 12 m/s against the lane's designated direction."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The car moves at 12 m/s with the lane's designated direction."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The car moves against a lane's direction on a highway with no median or divider."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The car moves on a lane of the divided highway whose designated direction is not recorded.",
+   "masked": [
+    "st.lane_direction"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.moves_against_carrier": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "alignment_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

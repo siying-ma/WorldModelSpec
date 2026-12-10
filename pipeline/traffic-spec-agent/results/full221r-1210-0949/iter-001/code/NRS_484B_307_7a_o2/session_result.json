@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 395607,
+  "stop_reason": "end_turn",
+  "session_id": "608d2a37-ee70-4471-a3a6-b96e7f6e28c7",
+  "total_cost_usd": 2.4191624600000003,
+  "usage": {
+   "input_tokens": 28,
+   "cache_creation_input_tokens": 128658,
+   "cache_read_input_tokens": 1326713,
+   "output_tokens": 45226,
+   "output_tokens_details": {
+    "thinking_tokens": 29517
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 128658,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 825,
+     "cache_read_input_tokens": 130839,
+     "cache_creation_input_tokens": 2573,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2573
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 45226,
+    "cacheReadInputTokens": 1326713,
+    "cacheCreationInputTokens": 128658,
+    "webSearchRequests": 0,
+    "costUSD": 2.4191624600000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 29517,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 128658,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_014oXwERvtvTxz2pVxcXdXUR",
+    "tool_input": {
+     "command": "echo skip",
+     "description": "placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 19,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_307_7a_o2 on the third of 6 runs (13 witnesses, no compositions).\n\n**The rule:**\n- **Applies when** s (both the traffic and vehicle groups) is either:\n  - on an approach lane into intersection x, not yet in x, while a signal head governing that lane shows a flashing yellow arrow in any direction; or\n  - inside x, having entered from such a lane at an observation where the arrow showed, and having stayed in x since.\n\n  Both cases are written as one formula. Another carrier type, such as a roadway segment, counts as the approach only when no lane s occupies enters x.\n- **Duty:** for every pedestrian other than s who is in x, or in a crosswalk marking the entrance of a carrier into x, s must not come within the conflict clearance within the time horizon unless it is at rest or braking at least the conflict response deceleration.\n- The rule declares the device-instruction purpose and no narrowings.\n\n**Gate runs:**\n1. **WITNESS_FAIL:** in branch_5 a crosswalk pointed at a lane that scene doesn't have. I pointed it at the roadway instead.\n2. **VACUOUS:** three parts of the formula changed no witness's result: the \"does this lane enter x\" test inside the lane check, and \"pedestrian inside the intersection itself\". I made s straddle a lane that enters no intersection in branch_5, and added branch_7, where the pedestrian is inside the intersection and outside every crosswalk.\n3. **OK.**\n\n**Witnesses:** besides the 7 planned ones, I added branch_2 to branch_7. Each covers one path through the rule: braking, halted, a conflict before entry, approach on a roadway, the arrow changing before entry, and a pedestrian inside the intersection. Each conflict scene breaks the 3 m / 3 s bound by a wide margin.\n\n**One open doubt**, recorded in `node_report.json`: I check \"entered from such a lane under the arrow\" at the first observation where s's footprint overlaps x, and s must still be on the lane at that moment. With coarse sampling, s could already be clear of the lane at its first observation inside x. The rule would then not apply to the whole passage through the intersection. A reviewer should decide whether the entry can instead be read at the observation just before.\n\nFiles are in `results/full221r-1210-0949/iter-001/code/NRS_484B_307_7a_o2`:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 131328,
+  "type": "result",
+  "duration_ms": 502270,
+  "uuid": "a09a3669-e171-4b18-97af-2a1a8475c1ac",
+  "ttft_stream_ms": 1211,
+  "time_to_request_ms": 344,
+  "first_content_frame_ms": 1211,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 45226,
+    "cacheReadInputTokens": 1326713,
+    "cacheCreationInputTokens": 128658,
+    "webSearchRequests": 0,
+    "costUSD": 2.4191624600000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 29517,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 128658,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:28:23.467Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

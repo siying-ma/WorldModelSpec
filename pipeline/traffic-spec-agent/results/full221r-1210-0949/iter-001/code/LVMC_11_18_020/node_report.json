@@ -1,0 +1,5 @@
+{"doubts": [
+  {"span": "u6",
+   "why": "The record claims st.lane_enters ('c a carrier st.lane_enters admits') but not st.intersection. The atom st_lane_enters takes a carrier and the intersection it enters, so the rule writes 'c enters some intersection' as existsRegion travel_region i (st_lane_enters c i): i ranges over every travel region (an intersection is one of them per the st.travel_region contract), not over intersections by name. Because st_lane_enters is true only for the recorded intersection, this matches 'enters some intersection'. It holds only as long as the source records a carrier entering a region that is an intersection.",
+   "check": "Decide whether the node should claim st.intersection, so that the approach's intersection is quantified by its own kind. Alternatively, confirm that ranging over travel_region is acceptable."}
+]}

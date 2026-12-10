@@ -1,0 +1,14 @@
+{
+  "doubts": [
+    {
+      "span": "s11",
+      "why": "Limb (iv) of the obligation ('for a period longer ... than is permitted by such signs') compares the time since s came to rest with dev_zone_sign_duration_limit of every governing regulatory sign of code no_stopping, no_standing, no_parking or parking_permitted (and parking_restricted zone signs) whose conditions hold, as the record states. The dev.zone_sign contract makes that measure unknown where the legend 'states no duration', and Core gives no atom that decides 'the conditions state no duration limit'. So, wherever s is at rest under a no_stopping / no_standing / no_parking sign whose conditions are empty, limb (iv) is unknown, not false. Limbs (i)-(iii) still decide a violation, but a halt those limbs do not prohibit (for example at rest with a door open under a no_parking sign, i.e. temporary loading) gives unknown, not compliant. The planned 'permit' narrative (no_parking sign with empty conditions, door open 20 s, compliant) cannot be met by the record's formula. The permit witness was therefore built with the no_parking sign's legend stating a two-hour duration limit, which keeps the point of the scene (temporary loading is not parking) and is compliant. Branch_15 (empty conditions) also has unknown instants before its dwell window elapses.",
+      "check": "Decide whether limb (iv) should range only over signs whose legend states a duration. That needs a Core atom or attribute that decides 'states no duration' (or the measure read as undefined rather than unknown there). Or decide whether the record should restrict limb (iv) to parking_permitted signs and parking_restricted zone signs. Also confirm that the permit witness's stated two-hour limit is an acceptable substitute for the planned 'empty conditions'."
+    },
+    {
+      "span": "s10",
+      "why": "The record's applicability selects signs 'whose conditions hold for s and state a duration limit'. 'State a duration limit' is written as dev_zone_sign_duration_limit(d) >= 0 s, which is true where a limit is stated and unknown, never false, where none is stated (same Core limitation as above). Where the only posting is a parking_permitted sign with no stated duration, the applicability is unknown, not false.",
+      "check": "Confirm that this form of 'states a duration limit' is acceptable, or provide an atom that decides it."
+    }
+  ]
+}

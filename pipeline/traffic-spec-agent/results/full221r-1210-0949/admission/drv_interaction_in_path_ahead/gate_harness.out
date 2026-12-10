@@ -1,0 +1,49 @@
+'TrafficSpec.Concepts.interaction.in_path_ahead.concept' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.interaction.in_path_ahead.instances' does not depend on any axioms
+'TrafficSpecWitness.Concepts.interaction.in_path_ahead.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"args":[{"name":"a","sort":{"sort":"track"}},{"name":"b","sort":{"sort":"track"}}],"body":{"and":[{"cmp":"gt","lhs":{"args":[{"var":"a"},{"var":"b"},{"lit":"x"}],"measure":"rel_bearing"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"le","lhs":{"abs":{"args":[{"var":"a"},{"var":"b"},{"lit":"y"}],"measure":"rel_bearing"}},"rhs":{"mul":[{"lit":{"den":2,"num":1},"unit":"ratio"},{"add":[{"args":[{"var":"a"},{"lit":"width"}],"measure":"kin_extent"},{"args":[{"var":"b"},{"lit":"width"}],"measure":"kin_extent"}]}]}}]},"contract":"Road user b lies in road user a's path ahead at the observation: b is in front of a along a's heading and within the width a's body sweeps moving straight on, so that a cannot move straight ahead without coming up to b. Observed as: the bearing of b from a in a's frame (rel.bearing, m) has a positive longitudinal component, and the magnitude of its lateral component is at most half the sum of a's width and b's width (kin.extent, read as full widths). It is a state at the observation: false where b lies beside a, behind a, or farther to the side than that half sum; unknown where the bearing or either width is unobserved. Not denoted: how far ahead b lies or the gap between the bodies, whether either moves or in which direction, the lane or region either occupies, whether a's path bends, or whether the bodies touch.","definition":null,"id":"drv.interaction.in_path_ahead","kind":"formula","narrowings":[],"params":[],"residues":[],"supersedes":null}
+ATOMS	rel_bearing,kin_extent
+READS	rel_bearing,kin_extent
+AGGREGATES	
+HARDAGG	
+BODY	{"and":[{"cmp":"gt","lhs":{"args":[{"var":"a"},{"var":"b"},{"lit":"x"}],"measure":"rel_bearing"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"le","lhs":{"abs":{"args":[{"var":"a"},{"var":"b"},{"lit":"y"}],"measure":"rel_bearing"}},"rhs":{"mul":[{"lit":{"den":2,"num":1},"unit":"ratio"},{"add":[{"args":[{"var":"a"},{"lit":"width"}],"measure":"kin_extent"},{"args":[{"var":"b"},{"lit":"width"}],"measure":"kin_extent"}]}]}}]}
+RAWBODY	{"and":[{"cmp":"gt","lhs":{"args":[{"var":"a"},{"var":"b"},{"lit":"x"}],"measure":"rel_bearing"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"le","lhs":{"abs":{"args":[{"var":"a"},{"var":"b"},{"lit":"y"}],"measure":"rel_bearing"}},"rhs":{"mul":[{"lit":{"den":2,"num":1},"unit":"ratio"},{"add":[{"args":[{"var":"a"},{"lit":"width"}],"measure":"kin_extent"},{"args":[{"var":"b"},{"lit":"width"}],"measure":"kin_extent"}]}]}}]}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+WITNESS	holds	drv.interaction.in_path_ahead@w
+WITNESS	fails	drv.interaction.in_path_ahead@w
+WITNESS	blind	drv.interaction.in_path_ahead@w
+OCC	a
+OCC	b
+OCC	a,b
+OCC	a
+OCC	b
+LITERAL	1/2	TrafficSpec.PUnit'.ratio
+INST	drv.interaction.in_path_ahead@w	ok
+TIME	checks	3
+TIME	lint	24
+SCEN	holds	drv.interaction.in_path_ahead@w	compliant	compliant	ok
+TIME	scenario:drv.interaction.in_path_ahead@w/holds	11
+SCEN	fails	drv.interaction.in_path_ahead@w	violated	violated	ok
+TIME	scenario:drv.interaction.in_path_ahead@w/fails	10
+SCEN	blind	drv.interaction.in_path_ahead@w	unknown	unknown	ok
+TIME	scenario:drv.interaction.in_path_ahead@w/blind	13
+TIME	witnesses	34
+DONE_WITNESSES
+'TrafficSpec.Concepts.interaction.in_path_ahead.concept' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.interaction.in_path_ahead.instances' does not depend on any axioms
+'TrafficSpecWitness.Concepts.interaction.in_path_ahead.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	drv.interaction.in_path_ahead@w	2	2
+TIME	adequacy_start	18
+TIME	adequacy	68
+DONE

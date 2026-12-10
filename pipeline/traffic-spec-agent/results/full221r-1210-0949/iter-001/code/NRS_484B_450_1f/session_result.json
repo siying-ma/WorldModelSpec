@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 268477,
+  "stop_reason": "end_turn",
+  "session_id": "0b059f61-5250-441b-aa07-0a0aba132f46",
+  "total_cost_usd": 2.0502761400000002,
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 127640,
+   "cache_read_input_tokens": 1055897,
+   "output_tokens": 31575,
+   "output_tokens_details": {
+    "thinking_tokens": 17423
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 127640,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1088,
+     "cache_read_input_tokens": 130466,
+     "cache_creation_input_tokens": 1928,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1928
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 31575,
+    "cacheReadInputTokens": 1055897,
+    "cacheCreationInputTokens": 127640,
+    "webSearchRequests": 0,
+    "costUSD": 2.0502761400000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 17423,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 127640,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 19,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returns **OK** on NRS_484B_450_1f: 16 witnesses, all reaching their expected verdicts. One witness is \"not decided with the run's library as the rule-set members\"; the gate reports this but doesn't judge it. It is probably `branch_4`, which relies on a small rule I added to the witness file (see below).\n\n**The rule** (`NRS_484B_450_1f.lean`):\n- **Who it applies to:** the subject, when it is a vehicle under DEF-NRS-484A-320.\n- **When it applies:** some crosswalk, marked or not, is within 20 feet of the vehicle's body.\n- **The duty:** the vehicle is not at rest, unless one of four exceptions holds:\n  - **Conflict (s5):** another road user is directly ahead within the queue gap, or is closing in within the conflict horizon to less than the clearance distance.\n  - **Law (s6):** some rule of the library requires the vehicle to halt here.\n  - **Police (s7):** a police officer's stop direction governs a lane or road area the vehicle is on.\n  - **Device (s8):** a stop sign, or a signal showing circular red, flashing red or a red arrow, governs a lane or road area the vehicle is on. The vehicle is not inside the intersection that area enters, nor on the crosswalk marking its entrance. Its body is within the stop-point tolerance of that stop line, that crosswalk or that intersection.\n\n**Witnesses:** besides the seven the plan named, I added `branch_2` to `branch_10`, so that each exception limb, each device and each place a device can fix decides at least one witness. The \"law\" exception needs a rule for it to read, so the witnesses carry a small one, `W_flagger_stop`: a flagger's stop direction requires a halt. It holds only in `branch_4` and is false everywhere else.\n\n**Gate runs:**\n1. The unchanged skeleton returned DECLARATION_MISMATCH: it was missing the standing-or-parking purpose and the \"required by law\" check. The harness didn't count this run.\n2. With the rule written, the gate returned VACUOUS on the stop-line limb, because the crosswalk limb also held in `branch_1`. I added `branch_10`, which sets the stop line back so the vehicle is 5.5 m from the crosswalk, and only the stop line fixes where it halts.\n3. OK.\n4. OK again, after editing only the header comment.\n\n**Choices the node left open:**\n- The record says \"red_arrow\" with no direction, so all four directions count.\n- The gap to the vehicle ahead is read as the distance between the two bodies, not one component of it.\n\nI declared no narrowings.\n\n**Open doubt (in `node_report.json`):** the record lets the device exception use any governed lane or road area the vehicle is on. The contract for which intersection a lane enters asks for an extra check: take a lane that enters the intersection first, and never pick the one that favours the vehicle. The record doesn't state that check, so I didn't write it. A reviewer should decide whether it belongs in s8, and whether a red arrow excuses the halt whatever its direction.\n\nFiles are in `results/full221r-1210-0949/iter-001/code/NRS_484B_450_1f`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 54344,
+  "type": "result",
+  "duration_ms": 480567,
+  "uuid": "f0bf1029-b879-44e9-a792-0f6981b063ac",
+  "ttft_stream_ms": 1327,
+  "time_to_request_ms": 288,
+  "first_content_frame_ms": 1327,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 31575,
+    "cacheReadInputTokens": 1055897,
+    "cacheCreationInputTokens": 127640,
+    "webSearchRequests": 0,
+    "costUSD": 2.0502761400000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 17423,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 127640,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:38:34.782Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

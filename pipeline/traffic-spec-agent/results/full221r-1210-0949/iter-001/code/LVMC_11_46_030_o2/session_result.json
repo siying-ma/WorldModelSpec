@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 204146,
+  "stop_reason": "end_turn",
+  "session_id": "024c88a4-bca3-4d13-b07c-407c37b68d33",
+  "total_cost_usd": 1.4821188800000002,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 93056,
+   "cache_read_input_tokens": 635304,
+   "output_tokens": 23790,
+   "output_tokens_details": {
+    "thinking_tokens": 12604
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 93056,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 809,
+     "cache_read_input_tokens": 96247,
+     "cache_creation_input_tokens": 1563,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1563
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 23790,
+    "cacheReadInputTokens": 635304,
+    "cacheCreationInputTokens": 93056,
+    "webSearchRequests": 0,
+    "costUSD": 1.4821188800000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 12604,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 93056,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01VXfJ6ZnG3Qh9Mwb3bbwvSC",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221r-1210-0949 --node_id LVMC_11_46_030_o2 2>&1 | head -0; echo skip",
+     "description": "placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 11,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on its first run for `LVMC_11_46_030_o2`: all 13 witnesses gave their expected verdicts. That used one of the six runs. Before it, I also sent one extra command to the shell by mistake; the hook refused it, so it changed nothing and didn't count as a gate run.\n\n**The rule**\n- **When it applies:** the vehicle is within city limits, and for some crosswalk ahead of it, the vehicle was at rest while the warning was given and the warning has been given at every observation since.\n- **\"The warning is given\" at one observation:** the crosswalk lies on the same highway as the carrier the vehicle occupies, is ahead of it along that carrier's direction, and is the nearest such crosswalk on that highway. The carrier is a lane if the vehicle occupies one; otherwise another travel region such as a shoulder. Either an active crossing warning signal or a person showing stop governs that carrier. The person must be a flagger, school crossing guard or police officer.\n- **Obligation:** the vehicle is at rest, within the halt speed tolerance (`p.halt_speed_tolerance`).\n- **When the duty ends:** the signal turns off or is removed, the person shows proceed, or the person no longer governs the carrier. Each of these makes the warning condition false.\n- I also added the node's `warning_still_given` halt case and its `deviceInstruction` purpose, which the skeleton didn't have.\n\n**Choices I made**\n- The crosswalk has to be the same one throughout. That is what the node's \"for k at every observation since\" says.\n- The carrier and the warning device are re-read at each observation. This follows the node's own reading that when a device and a person both warn, the duty lasts while either still warns. I declared no narrowings of my own.\n\n**Witnesses I added**\n- **`branch_2`** (not applicable): the vehicle straddles a lane and a shoulder, and the warning governs only the shoulder.\n- **`branch_3`** (violated): the vehicle is on the shoulder only, a flagger showing stop governs it, and the vehicle moves on.\n- **`branch_4`** (violated): the `forbid` scene plus a crosswalk behind the vehicle and a crosswalk ahead on another highway. This exercises the \"nearest crosswalk ahead on the same highway\" check.\n\nI didn't write `node_report.json` because no doubt about the mapping is left open.\n\nFiles are in the working directory:\n- task_result.md",
+  "ttft_ms": 55805,
+  "type": "result",
+  "duration_ms": 239372,
+  "uuid": "2269fc10-00aa-47c0-bf27-07edf1f2f248",
+  "ttft_stream_ms": 1020,
+  "time_to_request_ms": 238,
+  "first_content_frame_ms": 1020,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 23790,
+    "cacheReadInputTokens": 635304,
+    "cacheCreationInputTokens": 93056,
+    "webSearchRequests": 0,
+    "costUSD": 1.4821188800000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 12604,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 93056,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T21:56:12.762Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

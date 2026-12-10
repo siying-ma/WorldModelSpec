@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 331428,
+  "stop_reason": "end_turn",
+  "session_id": "50907118-f002-4edf-a35f-18b0df51d64d",
+  "total_cost_usd": 2.6369710399999997,
+  "usage": {
+   "input_tokens": 32,
+   "cache_creation_input_tokens": 153993,
+   "cache_read_input_tokens": 1902572,
+   "output_tokens": 39233,
+   "output_tokens_details": {
+    "thinking_tokens": 22526
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 153993,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1162,
+     "cache_read_input_tokens": 155825,
+     "cache_creation_input_tokens": 2922,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2922
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 32,
+    "outputTokens": 39233,
+    "cacheReadInputTokens": 1902572,
+    "cacheCreationInputTokens": 153993,
+    "webSearchRequests": 0,
+    "costUSD": 2.6369710399999997,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 22526,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 153993,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01R4S2BdATbxfBM8gAnrYGJE",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221r-1210-0949 --node_id NRS_484B_450_1d --help 2>&1 | head -0; true",
+     "description": "(no-op placeholder)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 22,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the rule and its witnesses for `NRS_484B_450_1d`: 21 witnesses passed. That took two counted gate runs out of six, plus one uncounted baseline run on the untouched skeletons. After the OK I only added a comment block to the rule file's header. I didn't run the gate again after that, but the harness re-runs it itself.\n\n**The rule** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_450_1d.lean`)\n- **Who it applies to:** the subject is a vehicle, and one of two cases holds:\n  - **Parallel parking:** the vehicle is within 15 ft of a fire hydrant in a place where parallel parking is permitted. That means no applicable no-parking, no-standing or no-stopping sign governs its lane, it is in no no-parking, no-stopping or fire-lane curb zone, and it is not in an angle-parking space.\n  - **Angle parking:** it is within 20 ft of a hydrant, in an angle-parking space governed by a sign whose conditions hold, and the trace declares the local-ordinance assumption.\n- **What it requires:** the vehicle is not at rest, unless the halt is allowed by one of four exceptions in the law:\n  - avoiding a conflict with other traffic (a vehicle just ahead in its path, or one about to come too close);\n  - another rule requiring it to halt (\"in compliance with law\");\n  - a police officer's stop direction;\n  - a stop sign or red signal, with the vehicle halted at the stopping point the device fixes.\n- I added the node's purpose (standing or parking), which the skeleton lacked. The rule uses no reading of my own (no narrowings).\n\n**The witnesses** (`library/TrafficSpecWitness/NRS_484B/NRS_484B_450_1d.lean`): the 8 planned scenarios, plus `branch_3` to `branch_15` so that every condition and every exception decides at least one witness.\n\n**Two run fixes:**\n- **Baseline run:** returned DECLARATION_MISMATCH, because the skeleton had no purpose and no \"required by law\" operator. I added both while writing the rule.\n- **First counted run:** returned WITNESS_FAIL on every witness. The hydrant was a single point with no outline, and the gate rejects that when occupancy is derived from geometry. I made it a 0.4 m square.\n\n**Things to know:**\n- **Stand-in rule:** the \"in compliance with law\" exception needs at least one rule in the witness that can require a halt; otherwise it is always unknown. Each witness therefore carries a small stand-in rule: a flagger's stop direction requires a halt. I chose a flagger so it can't be confused with the police-officer or traffic-device exceptions.\n- **Undecided witness:** the gate noted, without judging it, that one witness is undecided when the run's own library replaces that stand-in. It didn't say which one; it is probably `branch_8`, the only witness where the flagger rule matters.\n- **Choices the node left open:** the gap to a vehicle ahead is read as the straight-line distance between the bodies, and \"red arrow\" covers all four arrow directions.\n\nI found nothing wrong with the node or the concepts it uses, so I wrote no defect report and no doubts file.\n\nFiles are in `results/full221r-1210-0949/iter-001/code/NRS_484B_450_1d/`:\n- task_result.md",
+  "ttft_ms": 90039,
+  "type": "result",
+  "duration_ms": 497672,
+  "uuid": "526c5cbf-3ac0-4956-b99e-edea8f176ab8",
+  "ttft_stream_ms": 1717,
+  "time_to_request_ms": 1043,
+  "first_content_frame_ms": 1717,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 32,
+    "outputTokens": 39233,
+    "cacheReadInputTokens": 1902572,
+    "cacheCreationInputTokens": 153993,
+    "webSearchRequests": 0,
+    "costUSD": 2.6369710399999997,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 22526,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 153993,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:37:37.920Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

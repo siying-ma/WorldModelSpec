@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "s3",
+   "why": "The applicability reads 'within p.curb_standing_reach of s's body' through st_region_geometry_distance. The st.region_geometry contract says 'where the outline is not recorded, every such distance is unknown', but Core (Atoms.st_region_geometry_distance) falls back to the body's reference point when the footprint is undefined, e.g. when kin.heading is unobserved. So the planned blind scene (a 9 m truck at rest with its rear 0.2 m from the curb, heading masked) evaluates not_applicable, not unknown: its centre is 4.7 m from the curb. The blind witness was rebuilt with the truck's centre 0.3 m from the curb (backed over it) so that only the heading decides.",
+   "check": "Decide whether Core's reference-point fallback in st_region_geometry_distance matches the st.region_geometry contract, or whether the blind narrative should be revised. Under the fallback, a vehicle with unobserved heading that stands at the curb but whose centre is beyond p.curb_standing_reach is judged not to stand at the curb (not_applicable) instead of unknown."},
+  {"span": "s3",
+   "why": "The record says 'e the road edge nearest s's body' without saying what happens on ties. The obligation quantifies universally over every road edge that meets the full selection (nearest, within reach, on a highway), so with equally near edges the duty is judged from each. The highway h and lane c are existential, following 'violated where R exceeds 15 ft for every such choice of c'.",
+   "check": "Confirm that judging each of several equally near curbs (universal over e) is the intended reading."}
+]}

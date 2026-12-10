@@ -1,0 +1,320 @@
+{
+ "node_id": "NRS_484B_440_1_o2",
+ "law_refs": [
+  "NRS-484B-440-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "a1",
+   "text": "1.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "a2",
+   "text": "Upon any highway",
+   "role": "condition"
+  },
+  {
+   "id": "a3",
+   "text": "outside of a business or residence district",
+   "role": "condition"
+  },
+  {
+   "id": "a4",
+   "text": "no person",
+   "role": "subject"
+  },
+  {
+   "id": "a5",
+   "text": "shall stop, park or leave standing",
+   "role": "sibling"
+  },
+  {
+   "id": "a6",
+   "text": "any vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "a7",
+   "text": "whether attended or unattended",
+   "role": "sibling"
+  },
+  {
+   "id": "a8",
+   "text": "upon the paved or main-traveled part of the highway",
+   "role": "condition"
+  },
+  {
+   "id": "a9",
+   "text": "when it is practicable to stop, park or so leave such vehicle off such part of the highway",
+   "role": "sibling"
+  },
+  {
+   "id": "a10",
+   "text": "but in every event",
+   "role": "boilerplate"
+  },
+  {
+   "id": "a11",
+   "text": "an unobstructed width of the highway opposite a standing vehicle shall be left",
+   "role": "obligation"
+  },
+  {
+   "id": "a12",
+   "text": "for the free passage of other vehicles",
+   "role": "standard"
+  },
+  {
+   "id": "a13",
+   "text": "and a clear view of such stopped vehicles shall be available from a distance of 200 feet in each direction",
+   "role": "sibling"
+  },
+  {
+   "id": "a14",
+   "text": "upon such highway",
+   "role": "sibling"
+  },
+  {
+   "id": "a15",
+   "text": "2.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "a16",
+   "text": "This section shall not apply to the driver of any vehicle which is disabled while on the paved or main-traveled portion of a highway",
+   "role": "exception"
+  },
+  {
+   "id": "a17",
+   "text": "in such manner and to such extent that it is impossible to avoid stopping and temporarily leaving such disabled vehicle in such position",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "a2",
+   "atoms": [
+    "rel.occupies",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "'any highway' is st.highway ('the entire public way between its boundary lines', DEF-NRS-484A-095), 'upon' it s's footprint overlapping it (rel.occupies, 'a road user's footprint overlaps a lane / region')."
+  },
+  {
+   "span": "a4",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "the person who leaves the vehicle standing; ru.subject, 'the road user whose conduct a rule judges', read through the vehicle's conduct (observable_reading agency)."
+  },
+  {
+   "span": "a6",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'any vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle; ru.aggregate, 'membership of a legal aggregate'."
+  },
+  {
+   "span": "a8",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway",
+    "st.on_way"
+   ],
+   "derived": [],
+   "justification": "'the paved or main-traveled part of the highway' is st.roadway ('the part of a highway improved for vehicular traffic, excluding shoulder') lying on that highway (st.on_way); the standing vehicle the duty concerns stands upon it (rel.occupies): 'in every event' extends the duty beyond practicability, not beyond the vehicles the section speaks of."
+  },
+  {
+   "span": "a11",
+   "atoms": [
+    "prim.region_lateral_offset",
+    "st.road_edge",
+    "st.on_way",
+    "kin.extent",
+    "rel.longitudinal_overlap",
+    "rel.bearing",
+    "rel.surface_gap"
+   ],
+   "derived": [
+    "drv.motion.standing"
+   ],
+   "justification": "'a standing vehicle' is drv.motion.standing, defined on DEF-NRS-484A-250: 'the halting of a vehicle, whether occupied or not, otherwise than for the purpose of and while actually engaged in receiving or discharging passengers'. 'an unobstructed width of the highway opposite' it is the clear width abreast of its body on one side: to the edge of the roadway, st.road_edge ('curb or edge of the roadway') lying on the highway (st.on_way), measured across s's heading by prim.region_lateral_offset ('the signed lateral offset (m, left positive) of a structure region from a road user') less half s's width (kin.extent: 'a formula reads the full length, width and height'), and to any road user abreast of s (rel.longitudinal_overlap above zero: 'the bodies overlap along the subject's heading (side by side)') on that side (rel.bearing, 'direction of b from a in a's frame'), by the lateral component of rel.surface_gap ('distance between the nearest points of two bodies'). The overlap is read only as a projection, as its contract says, not as contact."
+  },
+  {
+   "span": "a16",
+   "atoms": [
+    "ru.disabled",
+    "rel.occupies",
+    "st.roadway",
+    "st.on_way",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "'any vehicle which is disabled' is ru.disabled: 'the vehicle cannot move under its own power (broken down, wrecked, without fuel or charge), as the source records it'; not a stand-in for a halted vehicle or one showing hazard lamps, which are not read. 'while on the paved or main-traveled portion of a highway' is its footprint overlapping a st.roadway lying on a st.highway (rel.occupies, st.on_way)."
+  },
+  {
+   "span": "a17",
+   "atoms": [
+    "ru.disabled"
+   ],
+   "derived": [],
+   "justification": "'impossible to avoid stopping and ... leaving such disabled vehicle in such position' is what ru.disabled's 'cannot move under its own power' records: a vehicle so recorded cannot leave the roadway by itself."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "a12",
+   "standard": "for the free passage of other vehicles",
+   "concepts": [
+    "prim.region_lateral_offset",
+    "st.road_edge",
+    "kin.extent",
+    "rel.longitudinal_overlap",
+    "rel.bearing",
+    "rel.surface_gap"
+   ],
+   "params": [
+    "p.free_passage_width"
+   ],
+   "convention": "The width left is enough for free passage where the clear width on one side of the standing vehicle, measured as the obligation states, is at least p.free_passage_width: the clear width beside a standing vehicle that a passing vehicle needs to pass it freely, a design passenger vehicle's width plus lateral clearances (a narrow lane width). The measured width enters the comparison itself, so the verdict moves with it.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [
+  {
+   "span": "a3",
+   "id": "asm.in_business_or_residence_district",
+   "meaning": "the trace's scene lies within a business district or a residence district"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "a11",
+   "why": "the duty constrains where on the highway a vehicle may stand: only where it leaves a free width beside it"
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "a16",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "a17",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, is standing (drv.motion.standing, p.halt_speed_tolerance) with its footprint on a roadway lying on a highway h (rel.occupies, st.roadway, st.on_way, st.highway); the trace declares the scene not within a business or residence district (asm.in_business_or_residence_district read false); and s is not recorded disabled (ru.disabled) while its footprint overlaps such a roadway.",
+ "obligation": "On at least one side of s the clear width is at least p.free_passage_width. On the left side: every road edge lying on h (st.road_edge, st.on_way) whose lateral offset from s (prim.region_lateral_offset) is positive lies at an offset less half s's width (kin.extent width) of at least p.free_passage_width, and every other road user abreast of s (rel.longitudinal_overlap of s and it above zero) lying on s's left (rel.bearing, lateral component positive) lies at a lateral surface gap (rel.surface_gap, lateral component) of at least p.free_passage_width. On the right side likewise with negative offsets and bearings, magnitudes compared. Unknown where an unobserved edge, width, bearing or gap could change the verdict.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.free_passage_width"
+ ],
+ "narrowings": [
+  {
+   "span": "a4",
+   "why": "who leaves the vehicle standing is read through its conduct",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "a11",
+   "why": "the width is read up to the edge of the roadway and to road users abreast; a shoulder beyond the edge and an object that is no road user are not counted: 'unobstructed' is read through the road users and the roadway edge only",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Outside the districts (declared), s stands in the single lane of a narrow two-lane highway; the road edge on its left lies 2.0 m and on its right 0.3 m beyond its body sides, both below p.free_passage_width; no other road user is present, so the duty binds s alone."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s stands close to the right edge of a wide roadway; the road edge on its left lies 6 m beyond its body and no road user is abreast."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s moves along the narrow highway without halting."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but s's width is unobserved, so the clear width beside its body is unknown.",
+   "masked": [
+    "kin.extent",
+    "rel.longitudinal_overlap",
+    "rel.surface_gap"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "s stands near the right edge of a wide roadway, but another vehicle stands abreast on its left with a lateral surface gap below p.free_passage_width and the right edge lies 0.3 m from s."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but the source records s disabled on the roadway."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "Outside the districts (declared), s comes to rest in the single lane of a narrow highway, the road edges on either side less than p.free_passage_width beyond its body; no other road user is present."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "not_applicable",
+   "narrative": "The same situation, but s keeps moving along the lane without halting: no vehicle stands there."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

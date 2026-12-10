@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 316635,
+  "stop_reason": "end_turn",
+  "session_id": "0936b378-f7b2-49f4-ab1a-de870bfede9b",
+  "total_cost_usd": 2.6848854999999996,
+  "usage": {
+   "input_tokens": 28,
+   "cache_creation_input_tokens": 166256,
+   "cache_read_input_tokens": 1815025,
+   "output_tokens": 37382,
+   "output_tokens_details": {
+    "thinking_tokens": 21077
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 166256,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 723,
+     "cache_read_input_tokens": 169143,
+     "cache_creation_input_tokens": 1867,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1867
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 37382,
+    "cacheReadInputTokens": 1815025,
+    "cacheCreationInputTokens": 166256,
+    "webSearchRequests": 0,
+    "costUSD": 2.6848854999999996,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 21077,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 166256,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_013T6NysCdX6jxNwqTDng4Qi",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221r-1210-0949 --node_id LVMC_11_52_130_A10 --help 2>/dev/null | head -0",
+     "description": "(not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 20,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for LVMC_11_52_130_A10 on the third of six runs. The rule says what the blueprint node says, and all 26 witnesses get their expected verdicts.\n\n**Gate runs:**\n1. **UNUSED_CLAIM:** I hadn't used `ru.subject` (s1). The subject's class is now \"is the judged road user\" and \"is a vehicle\".\n2. **VACUOUS:** no witness exercised three conditions in the traffic-control-device exception (s7). Those were the crosswalk distance under a stop sign, and the stop-line entrance and distance under a red signal. I added two witnesses for them (`branch_19`, `branch_20`).\n3. **OK.** The gate also noted that 9 witnesses aren't checked against the run's actual library of rules. Those are the ones that touch the \"required by law\" exception (s5), which reads other rules. They are checked against the small stand-in rule each witness supplies.\n\n**What the rule says:**\n- **When it applies:** another vehicle is at rest at the curb, with the edge no more than 1.5 m from its centre. The subject is level with it, on the side away from the curb, and the gap between them is 3 m or less.\n- **What it requires:** the subject must not be at rest unless one of these holds:\n  - stopping avoids a conflict with other traffic (s4);\n  - another rule requires the subject to stop (s5);\n  - a police officer governing its roadway shows stop (s6);\n  - it is at the stop line or crosswalk of a stop sign or red signal, or under an active railway signal or gate (s7).\n\n**Choices I made where the node left room:**\n- **\"Other than s\":** I didn't write this as a separate condition in either place it appears. The conditions already exclude the subject itself, because its position relative to itself has no sideways component and it can't approach or be ahead of itself.\n- **\"A red arrow\":** written as a red arrow in any of the four directions.\n- **Gap between bodies:** read as the straight distance between the two vehicles, as the node says.\n\nNo narrowings were declared. I left no open doubts, so there is no `node_report.json`. The per-run details and these choices are in `task_result.md` in the working directory.",
+  "ttft_ms": 24344,
+  "type": "result",
+  "duration_ms": 623135,
+  "uuid": "234654a5-5509-4304-b40d-a93eb2605699",
+  "ttft_stream_ms": 889,
+  "time_to_request_ms": 254,
+  "first_content_frame_ms": 889,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 37382,
+    "cacheReadInputTokens": 1815025,
+    "cacheCreationInputTokens": 166256,
+    "webSearchRequests": 0,
+    "costUSD": 2.6848854999999996,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 21077,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 166256,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:02:56.711Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

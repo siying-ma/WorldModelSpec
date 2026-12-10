@@ -1,0 +1,206 @@
+{
+ "node_id": "LVMC_11_52_040_A",
+ "law_refs": [
+  "LVMC-11-52-040-A"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "Except as otherwise provided in this Chapter",
+   "role": "reference"
+  },
+  {
+   "id": "s2",
+   "text": "(A) No person",
+   "role": "subject"
+  },
+  {
+   "id": "s3",
+   "text": "shall stand or park",
+   "role": "trigger"
+  },
+  {
+   "id": "s4",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s5",
+   "text": "in a roadway",
+   "role": "condition"
+  },
+  {
+   "id": "s6",
+   "text": "other than parallel with the edge of the roadway headed in the direction of lawful traffic movement",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: 'the road user whose conduct a rule judges (the ego)'. 'No person' names whoever stands or parks the vehicle; the duty binds the vehicle's conduct whoever controls it, as the mapping index maps '(B) No person' to ru.subject for LVMC_11_52_040_B."
+  },
+  {
+   "span": "s3",
+   "atoms": [],
+   "derived": [
+    "drv.motion.standing"
+   ],
+   "justification": "'Stand' is DEF-NRS-484A-250, 'the halting of a vehicle, whether occupied or not, otherwise than for the purpose of and while actually engaged in receiving or discharging passengers'; drv.motion.standing is defined on it: 'the road user is at rest ... and none of its doors is open (sig.door_open ...), an open door being the observable conduct of receiving or discharging passengers'. 'Park' is DEF-NRS-484A-155, 'the standing of a vehicle ... otherwise than temporarily for ... loading or unloading', a kind of standing, so 'stand or park' is read as standing; the mapping index maps 'shall not stand or park' to drv.motion.standing (LVMC_11_60_040). The concept's exclusions (duration, place) are not needed here."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "The admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway', with its four exclusions), claimed as one atom and never expanded."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway"
+   ],
+   "derived": [],
+   "justification": "'Roadway' is DEF-NRS-484A-220, 'that portion of a highway which is improved and ordinarily used for vehicular traffic, exclusive of the shoulder'; st.roadway: 'the part of a highway improved for vehicular traffic, excluding shoulder' — its exclusion of the sidewalk is the definition's own. rel.occupies anchors it: 'a road user's footprint overlaps a lane / region (roadway, ...)'. The index maps 'in a roadway' the same way for LVMC_11_52_040_B."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "kin.heading",
+    "st.lane",
+    "st.lane_direction",
+    "st.on_way",
+    "st.highway",
+    "st.region_geometry",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "'headed in the direction of lawful traffic movement': kin.heading, 'direction the body points', against st.lane_direction, 'direction of travel designated for a structure a vehicle travels in — a lane ...', the direction traffic lawfully moves there; 'not a stand-in' clauses of kin.heading do not arise. A roadway whose lanes are written carries no single direction ('its traffic's direction is read through its lanes'), so the carrier is each lane (st.lane) s's footprint overlaps (rel.occupies); where it overlaps no lane (a curb parking strip), the lane lying on the same highway (st.on_way, st.highway) whose ground distance from s's body (st.region_geometry) is least, the lane traffic beside it moves in. 'parallel with the edge of the roadway': the edge runs along the lanes of its roadway, so a heading along the lane direction is parallel to the edge; one cosine bound states both 'parallel' and 'headed in the direction', with p.curb_parallel_heading_tolerance standing for the residual yaw of a curbside halt. 'Traffic' here names no road user: the direction of lawful traffic movement is the designated direction of the carrier, which holds whether or not any road user travels there, so the traffic aggregate is read by no leaf of this rule."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "s1",
+   "rule": "LVMC_11_52_070",
+   "map": {
+    "s": "s"
+   },
+   "as": "exception",
+   "reads": "rule"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "s3",
+   "why": "The rule constrains how a vehicle may stand or be parked in a roadway: its orientation while it stands there."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, is standing (drv.motion.standing with p.halt_speed_tolerance: at rest with no door open) and its footprint overlaps a roadway (rel.occupies, st.roadway); the rule does not apply where LVMC_11_52_070 applies to s (angle parking where it is permitted, which this Chapter provides otherwise).",
+ "obligation": "s's heading (kin.heading, read normalised) has a dot product of at least p.curb_parallel_heading_tolerance with the designated direction (st.lane_direction, read normalised) of every lane s's footprint overlaps; where s's footprint overlaps no lane, with the direction of every lane that lies on the same highway as the roadway s occupies (st.on_way) and whose ground distance from s's body (st.region_geometry) is the least among the lanes of that highway. Violated where that dot product is below the tolerance for one such lane; unknown where a heading, direction or distance it depends on is unobserved.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.curb_parallel_heading_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s6",
+   "why": "'parallel with the edge of the roadway' is read through the lanes of the roadway, whose designated direction runs along its edge (the edge carries no direction of its own); where s occupies no lane, the lane of the same highway nearest its body is the carrier beside it. 'Parallel' and 'headed in the direction' are one cosine bound against that direction, its tolerance standing only for the residual yaw of a halt."
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a car, is at rest with no door open in the right lane of a two-way street, its heading opposite to that lane's designated direction."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s is at rest with no door open in the right lane, its heading along that lane's designated direction."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s moves along the lane at 10 m/s; it is not standing."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s is at rest with no door open in a lane whose direction is observed, but its heading is not observed.",
+   "masked": [
+    "kin.heading"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "s stands at an angle in a parking space governed by an angle_parking sign, its front pointed along the travel lane's direction: LVMC_11_52_070 applies, which provides otherwise."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "s is at rest with no door open in the right lane, its heading opposite to the lane's direction."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "not_applicable",
+   "narrative": "The same scene, s rolling backwards along the lane at 2 m/s with the same heading: it is not standing."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "LVMC_11_52_070": "cfdfddbd84c5d301e4a194ef81d695766b3513ceae7bd1b745750fcb9a367c37"
+ },
+ "planned_on_concepts": {
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

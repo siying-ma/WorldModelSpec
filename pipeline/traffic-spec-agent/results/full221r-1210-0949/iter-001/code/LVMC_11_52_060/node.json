@@ -1,0 +1,178 @@
+{
+ "node_id": "LVMC_11_52_060",
+ "law_refs": [
+  "LVMC-11-52-060"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "ru.aggregate=DEF-LVMC-11-02-170::trailer"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "In no case",
+   "role": "condition"
+  },
+  {
+   "id": "s2",
+   "text": "shall any part of any vehicle, part of the load of such vehicle or trailer attached to such vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s3",
+   "text": "project into the street more than fifteen feet measured on a line at right angles to the curb",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "ru.aggregate=DEF-LVMC-11-02-170::trailer",
+    "kin.extent"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle and 'trailer' the admitted aggregate DEF-LVMC-11-02-170::trailer ('a vehicle ... that is without motor power, is designed and constructed to be drawn by a motor vehicle ...'), each claimed as one atom: the subject is a road user of either. A trailer the source tracks as its own road user is judged as its own subject; one tracked with its drawing vehicle as one body lies within that body's extent. 'any part of any vehicle, part of the load': kin.extent, 'the body's size along its axes about the reference point', the outline of the tracked body, a load carried on it included as part of that tracked outline (the contract excludes nothing carried on the body); ru.unladen_mass, which excludes the load, is not read."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "kin.position",
+    "kin.heading",
+    "kin.extent",
+    "st.road_edge",
+    "st.region_geometry",
+    "st.highway",
+    "st.on_way",
+    "st.lane",
+    "st.lane_direction"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'the curb': st.road_edge, 'curb or edge of the roadway', the one s stands at: the road edge whose ground distance from s's body (st.region_geometry, 'the ground distance from a road user's body outline to it') is least and at most p.curb_standing_reach. 'project into the street': 'Street' is DEF-NRS-484A-265, 'the entire width between the boundary lines of every highway inside the territorial limits of a city' (st.highway, on which the edge lies, st.on_way); a vehicle projects from the curb into it only while it stands at the curb, at rest (drv.motion.at_rest, 'complete cessation from movement', observed on the sampled speed). 'measured on a line at right angles to the curb': the curb's axis is the designated direction (st.lane_direction) of the lane (st.lane) of the same highway nearest s's body, the line of the curb passes through the edge's reference point (st.region_geometry), and the reach is the distance, at right angles to that axis and toward the street side (the side the lane lies on), from that line to the farthest point of s's outline: the cross product of (kin.position − edge reference point) with the axis, signed toward the lane, plus half the full length (kin.extent) times |heading × axis| plus half the full width times |heading · axis| (kin.heading, read normalised). The literal is 'fifteen feet'."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "s3",
+   "why": "The rule constrains how a vehicle may stand or be parked at the curb: how far its body may reach into the street."
+  }
+ ],
+ "residues": [
+  {
+   "span": "s1",
+   "why": "'In no case' states that no exception relieves the duty; the duty is the same with or without these words.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "ru.aggregate=DEF-LVMC-11-02-170::trailer"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle or a trailer, is at rest (drv.motion.at_rest, p.halt_speed_tolerance) and some road edge e lying on a highway h (st.road_edge, st.on_way, st.highway) lies within p.curb_standing_reach of s's body (st.region_geometry ground distance); e is the road edge nearest s's body (no road edge of the scene is nearer).",
+ "obligation": "With e the road edge nearest s's body, h a highway e lies on, and c a lane lying on h whose ground distance from s's body is the least among the lanes of h, u the designated direction of c (st.lane_direction, read normalised), r0 the reference point of e and q the reference point of c (st.region_geometry), and σ = +1 where cross(q − r0, u) > 0 and −1 otherwise: the reach R = σ·cross(kin.position(s) − r0, u) + (length(s)/2)·|cross(heading(s), u)| + (width(s)/2)·|dot(heading(s), u)| (kin.extent full length and width, kin.heading read normalised) is at most the literal fifteen feet. Violated where R exceeds 15 ft for every such choice of c; unknown where a position, heading, extent, direction or geometry it depends on is unobserved.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.curb_standing_reach"
+ ],
+ "narrowings": [
+  {
+   "span": "s3",
+   "why": "A vehicle projects from the curb into the street only where it stands at that curb: the duty is judged of a vehicle at rest whose body lies within p.curb_standing_reach of its nearest road edge, not of one moving or halted in a travel lane away from the curb. The curb's axis is read through the designated direction of the nearest lane of the same highway, and the curb line through the edge region's reference point (the edge carries no direction of its own)."
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a 9 m truck, is at rest perpendicular to the curb with its rear 0.2 m from the curb, so its front reaches about 9.2 m into the street."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s, a 4.5 m car, is at rest parallel to the curb 0.3 m from it, reaching about 2.1 m into the street."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s moves along the curb lane at 8 m/s."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s, a 9 m truck, is at rest 0.2 m from the curb but its heading is not observed.",
+   "masked": [
+    "kin.heading"
+   ]
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "s, a 9 m truck, is at rest perpendicular to the curb, its rear 0.2 m from it."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "not_applicable",
+   "narrative": "The same scene, s backing away from the curb at 1 m/s."
+  }
+ ],
+ "literals": [
+  {
+   "span": "s3",
+   "text": "fifteen feet",
+   "value": 15,
+   "unit": "ft"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.curb_standing_reach",
+   "unit": "m",
+   "value": 0.6,
+   "convention": "largest ground distance between a halted vehicle's body and the curb or roadway edge at which the vehicle stands at that curb: the eighteen-inch wheel-to-curb offset of curbside parking less the body's overhang beyond its wheels, plus positioning noise",
+   "source": "municipal curbside parking ordinances (eighteen-inch wheel offset) and passenger-car body overhang dimensions"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

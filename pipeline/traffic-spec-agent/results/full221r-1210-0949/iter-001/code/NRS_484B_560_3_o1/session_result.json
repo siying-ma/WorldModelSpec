@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 196790,
+  "stop_reason": "end_turn",
+  "session_id": "e8029692-41f1-445f-956c-f54f55f8d761",
+  "total_cost_usd": 1.5161159200000003,
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 94751,
+   "cache_read_input_tokens": 795256,
+   "output_tokens": 23057,
+   "output_tokens_details": {
+    "thinking_tokens": 11287
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 94751,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 989,
+     "cache_read_input_tokens": 97640,
+     "cache_creation_input_tokens": 1865,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1865
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 23057,
+    "cacheReadInputTokens": 795256,
+    "cacheCreationInputTokens": 94751,
+    "webSearchRequests": 0,
+    "costUSD": 1.5161159200000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 11287,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 94751,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 18,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I've written the rule and its witnesses for NRS_484B_560_3_o1, and the gate returned **OK** on the fourth of six runs. It also noted that 6 witnesses were \"reported, not judged\" against the run's library standing in for the rule-set members; that note doesn't block acceptance.\n\n**The rule**\n- **Who it applies to:** `s` is a vehicle (`ru_aggregate` with `DEF-NRS-484A-320::vehicle`).\n- **When it applies:** some rule of the library requires `s` to halt (`requiredBy .halt \"s\"`), and `s` is at a railroad crossing. \"At\" means its body overlaps the crossing or lies within `p.crossing_queue_reach` of it.\n- **What it requires:** `s` is in a lane on the highway it is on, and one of these holds:\n  - **(a)** the lane has no right-hand neighbour, and `s` reaches into the lane on its left by no more than `p.lane_intrusion_tolerance`.\n  - **(b)** another road user abreast of `s` occupies the lane to its right.\n\n  Where `s` is in several lanes, meeting this for one of them is enough.\n- I added no narrowings of my own. The one small choice: I read \"the highway on which it is\" as a highway region that `s` occupies.\n\n**The witnesses:** the four planned scenes (forbid, permit, idle, blind) plus three branch tests:\n- **`branch_1` (violated):** the car is in the right lane but reaches 0.7 m into the left lane.\n- **`branch_2` (compliant):** as forbid, but another car stands abreast in the right lane.\n- **`branch_3` (violated):** the car is stopped on the crossing itself, and the scene's region geometry (`st.region_geometry`) is left unobserved.\n\nEvery witness includes a small stand-in library rule, `member_officer_stop`: a police officer signalling stop for the car's lane requires it to halt.\n\n**Gate runs:**\n1. `WITNESS_FAIL`: my first `branch_3` gave the crossing no outline, and the scene builder rejects that.\n2. `WITNESS_FAIL`: a car with no body outline was rejected too.\n3. `VACUOUS`: without `branch_3`, the gate found the \"overlaps the crossing\" condition did no work in any test.\n4. `OK`: with the geometry hidden, only the overlap condition can place the car at the crossing, so it now decides a verdict.\n\n**One thing to know:** wherever geometry is recorded, \"overlaps the crossing\" adds nothing to \"within reach of it\", because the distance is zero when they overlap. It only matters for a data source that records which regions a vehicle occupies but not the regions' geometry. I recorded this in `task_result.md` but didn't file it as a doubt in `node_report.json`, since it doesn't change what the rule means.\n\nFiles are in `NRS_484B_560_3_o1/` under the run's `iter-001/code/` folder:\n- task_result.md",
+  "ttft_ms": 19057,
+  "type": "result",
+  "duration_ms": 323723,
+  "uuid": "48842f84-8aba-4d05-b6f3-345b790f50d7",
+  "ttft_stream_ms": 1152,
+  "time_to_request_ms": 285,
+  "first_content_frame_ms": 1152,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 23057,
+    "cacheReadInputTokens": 795256,
+    "cacheCreationInputTokens": 94751,
+    "webSearchRequests": 0,
+    "costUSD": 1.5161159200000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 11287,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 94751,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:59:34.582Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,426 @@
+{
+ "verdict": "OK",
+ "details": [
+  "7 witnesses, 11 names, composes nothing",
+  "reported, not judged: 6 witness(es) not decided with the run's library as the rule-set members"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "required_by": "halt",
+      "who": "s"
+     },
+     {
+      "body": {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "c"
+          },
+          {
+           "lit": "railroad"
+          }
+         ],
+         "atom": "st_railway_crossing_kind",
+         "params": []
+        },
+        {
+         "or": [
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "c"
+            }
+           ],
+           "atom": "rel_occupies",
+           "params": []
+          },
+          {
+           "cmp": "le",
+           "lhs": {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "c"
+             }
+            ],
+            "measure": "st_region_geometry_distance"
+           },
+           "rhs": {
+            "param": "p.crossing_queue_reach"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      "exists_region": {
+       "lit": "railway_crossing"
+      },
+      "var": "c"
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_560_3_o1",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-560-3"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "and": [
+      {
+       "args": [
+        {
+         "var": "s"
+        },
+        {
+         "var": "l"
+        }
+       ],
+       "atom": "rel_occupies",
+       "params": []
+      },
+      {
+       "and": [
+        {
+         "body": {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "h"
+             }
+            ],
+            "atom": "rel_occupies",
+            "params": []
+           },
+           {
+            "args": [
+             {
+              "var": "l"
+             },
+             {
+              "var": "h"
+             }
+            ],
+            "atom": "st_on_way",
+            "params": []
+           }
+          ]
+         },
+         "exists_region": {
+          "lit": "highway"
+         },
+         "var": "h"
+        },
+        {
+         "or": [
+          {
+           "and": [
+            {
+             "body": {
+              "not": {
+               "args": [
+                {
+                 "var": "l"
+                },
+                {
+                 "lit": "right"
+                },
+                {
+                 "var": "r"
+                }
+               ],
+               "atom": "st_lane_adjacency",
+               "params": []
+              }
+             },
+             "forall_region": {
+              "lit": "lane"
+             },
+             "var": "r"
+            },
+            {
+             "body": {
+              "implies": [
+               {
+                "args": [
+                 {
+                  "var": "l"
+                 },
+                 {
+                  "lit": "left"
+                 },
+                 {
+                  "var": "ll"
+                 }
+                ],
+                "atom": "st_lane_adjacency",
+                "params": []
+               },
+               {
+                "cmp": "le",
+                "lhs": {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "var": "ll"
+                  }
+                 ],
+                 "params": [],
+                 "quantity": "drv_position_lateral_intrusion"
+                },
+                "rhs": {
+                 "param": "p.lane_intrusion_tolerance"
+                }
+               }
+              ]
+             },
+             "forall_region": {
+              "lit": "lane"
+             },
+             "var": "ll"
+            }
+           ]
+          },
+          {
+           "body": {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "l"
+               },
+               {
+                "lit": "right"
+               },
+               {
+                "var": "rr"
+               }
+              ],
+              "atom": "st_lane_adjacency",
+              "params": []
+             },
+             {
+              "body": {
+               "and": [
+                {
+                 "not": {
+                  "same": [
+                   {
+                    "var": "o"
+                   },
+                   {
+                    "var": "s"
+                   }
+                  ]
+                 }
+                },
+                {
+                 "and": [
+                  {
+                   "args": [
+                    {
+                     "var": "o"
+                    },
+                    {
+                     "var": "rr"
+                    }
+                   ],
+                   "atom": "rel_occupies",
+                   "params": []
+                  },
+                  {
+                   "cmp": "gt",
+                   "lhs": {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "o"
+                     }
+                    ],
+                    "measure": "rel_longitudinal_overlap"
+                   },
+                   "rhs": {
+                    "lit": {
+                     "den": 1,
+                     "num": 0
+                    },
+                    "unit": "metre"
+                   }
+                  }
+                 ]
+                }
+               ]
+              },
+              "exists_user": "o"
+             }
+            ]
+           },
+           "exists_region": {
+            "lit": "lane"
+           },
+           "var": "rr"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "exists_region": {
+     "lit": "lane"
+    },
+    "var": "l"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "real_set_unknown": [
+   {
+    "witness": "forbid",
+    "expected": "violated",
+    "sets": [
+     "#requiredBy:halt"
+    ],
+    "reasons": [
+     "fact_missing:fact.paving_or_repair_work_on_region",
+     "absent_atom:ru_unladen_mass",
+     "assumption_missing:asm.within_city_limits",
+     "assumption_missing:asm.in_residence_district",
+     "assumption_missing:asm.between_seven_pm_and_six_am",
+     "fact_missing:fact.special_movement_permit"
+    ],
+    "cause": "unobserved",
+    "library": "library e2cb249b3442"
+   },
+   {
+    "witness": "permit",
+    "expected": "compliant",
+    "sets": [
+     "#requiredBy:halt"
+    ],
+    "reasons": [
+     "fact_missing:fact.paving_or_repair_work_on_region",
+     "absent_atom:ru_unladen_mass",
+     "assumption_missing:asm.within_city_limits",
+     "assumption_missing:asm.in_residence_district",
+     "assumption_missing:asm.between_seven_pm_and_six_am",
+     "fact_missing:fact.special_movement_permit"
+    ],
+    "cause": "unobserved",
+    "library": "library e2cb249b3442"
+   },
+   {
+    "witness": "idle",
+    "expected": "not_applicable",
+    "sets": [
+     "#requiredBy:halt"
+    ],
+    "reasons": [
+     "absent_atom:ru_unladen_mass",
+     "assumption_missing:asm.within_city_limits",
+     "assumption_missing:asm.in_residence_district",
+     "assumption_missing:asm.between_seven_pm_and_six_am",
+     "fact_missing:fact.special_movement_permit"
+    ],
+    "cause": "unobserved",
+    "library": "library e2cb249b3442"
+   },
+   {
+    "witness": "branch_1",
+    "expected": "violated",
+    "sets": [
+     "#requiredBy:halt"
+    ],
+    "reasons": [
+     "fact_missing:fact.paving_or_repair_work_on_region",
+     "absent_atom:ru_unladen_mass",
+     "assumption_missing:asm.within_city_limits",
+     "assumption_missing:asm.in_residence_district",
+     "assumption_missing:asm.between_seven_pm_and_six_am",
+     "fact_missing:fact.special_movement_permit"
+    ],
+    "cause": "unobserved",
+    "library": "library e2cb249b3442"
+   },
+   {
+    "witness": "branch_2",
+    "expected": "compliant",
+    "sets": [
+     "#requiredBy:halt"
+    ],
+    "reasons": [
+     "fact_missing:fact.paving_or_repair_work_on_region",
+     "absent_atom:ru_unladen_mass",
+     "assumption_missing:asm.within_city_limits",
+     "assumption_missing:asm.in_residence_district",
+     "assumption_missing:asm.between_seven_pm_and_six_am",
+     "fact_missing:fact.special_movement_permit"
+    ],
+    "cause": "unobserved",
+    "library": "library e2cb249b3442"
+   },
+   {
+    "witness": "branch_3",
+    "expected": "violated",
+    "sets": [
+     "#requiredBy:halt"
+    ],
+    "reasons": [
+     "fact_missing:fact.paving_or_repair_work_on_region",
+     "absent_atom:ru_unladen_mass",
+     "assumption_missing:asm.within_city_limits",
+     "assumption_missing:asm.in_residence_district",
+     "assumption_missing:asm.between_seven_pm_and_six_am",
+     "fact_missing:fact.special_movement_permit"
+    ],
+    "cause": "unobserved",
+    "library": "library e2cb249b3442"
+   }
+  ],
+  "context": "59fff8c84ac32510d365aebe",
+  "candidate_digest": "8137a88d2086bdbbe6b4a1649763346b28f8033116fb6d1d5d5926a9ad7ce33e"
+ }
+}

@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 159621,
+  "stop_reason": "end_turn",
+  "session_id": "4e5ee56a-25f1-4946-9326-736b98028585",
+  "total_cost_usd": 1.3390141600000003,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 85733,
+   "cache_read_input_tokens": 831028,
+   "output_tokens": 18256,
+   "output_tokens_details": {
+    "thinking_tokens": 8327
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 85733,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 790,
+     "cache_read_input_tokens": 90030,
+     "cache_creation_input_tokens": 457,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 457
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 18256,
+    "cacheReadInputTokens": 831028,
+    "cacheCreationInputTokens": 85733,
+    "webSearchRequests": 0,
+    "costUSD": 1.3390141600000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 8327,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 85733,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 17,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for `LVMC_11_52_040_A` on the third of six runs, with 10 witnesses and the composition with `LVMC_11_52_070`.\n\n**The rule**\n- **Class:** `s` is a member of the vehicle aggregate `DEF-NRS-484A-320::vehicle`.\n- **When it applies:** `s` is the subject, it is standing (`drv_motion_standing` with `p.halt_speed_tolerance`), and its footprint overlaps a roadway. It does not apply where `LVMC_11_52_070` (angle parking where permitted) applies, which is the \"except as otherwise provided\" exception.\n- **Obligation:** I take the dot product of `s`'s heading with a lane's designated direction, and it must be at least `p.curb_parallel_heading_tolerance`. That must hold for every lane `s` occupies. Where `s` occupies no lane, it must hold for the nearest lanes instead: those on the same highway as the occupied roadway whose distance from `s`'s body is least.\n- **Narrowings:** none. I made no choice beyond what the node records; if several lanes tie for nearest, all of them are held to the bound, as the node states.\n\n**Witnesses:** a two-way street with an eastbound and a westbound lane, plus a curb strip inside the roadway that belongs to no lane. Besides the seven planned scenarios, I added three:\n- **`branch_2` (compliant):** the car stands in the curb strip facing east. This tests the \"nearest lane\" condition, since the farther lane runs west.\n- **`branch_3` (violated):** the car stands in the curb strip facing west.\n- **`branch_4` (compliant):** the car is in a lane whose highway is not recorded. This tests that the lane the car occupies decides, without looking for a nearest lane.\n\n**Gate runs**\n1. `DECLARATION_MISMATCH`: the skeleton was missing the node's purpose, so I added `purposes := [.standingOrParking]`.\n2. `WITNESS_FAIL`: my first `branch_4` recorded the car's occupancy without its outline, which the gate rejects as a trace the adapter can't produce. I rebuilt it as the version above.\n3. `OK`.\n\nI'm not filing a `node_report.json`, because I have no open doubt about the node's mapping. `task_result.md` is in the working directory.",
+  "ttft_ms": 44075,
+  "type": "result",
+  "duration_ms": 205925,
+  "uuid": "b79c4d2c-104b-4cc9-a267-84cab90a3fa3",
+  "ttft_stream_ms": 1017,
+  "time_to_request_ms": 263,
+  "first_content_frame_ms": 1017,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 18256,
+    "cacheReadInputTokens": 831028,
+    "cacheCreationInputTokens": 85733,
+    "webSearchRequests": 0,
+    "costUSD": 1.3390141600000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 8327,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 85733,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T21:55:42.322Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

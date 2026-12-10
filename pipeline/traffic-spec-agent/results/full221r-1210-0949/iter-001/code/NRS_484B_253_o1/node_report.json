@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "j5",
+   "why": "'approaching from the opposite direction' is read, as the record says, through approach carriers taken by the st.lane_enters guard: a lane the road user occupies that enters x, or a travel_region it occupies that enters x while no lane it occupies enters x. The intersection x itself is a travel_region whose st_lane_enters is unrecorded. So where a road user's entry observation shows it wholly inside x (sparse sampling, or an approach with no carrier record), x is left as a possible carrier with an unknown entrance, and the opposite-direction test is unknown. The gate's own run 1 showed this on a witness.",
+   "check": "Decide whether that unknown is the intended reading (the carrier at entry was not observed), or whether the record should exclude the intersection itself from the carrier range, i.e. state the carrier kinds the st.lane_enters contract lists."},
+  {"span": "j5",
+   "why": "For s, the record takes 'the carrier it occupied at its latest entry into x' (drv.position.enters_region), written as since(not enters, enters and carrier). If s entered x before the recording began, there is no entry in the trace, so s has no carrier, the duty never arises, and the instant reads compliant rather than unknown. The same holds for o once it is within x.",
+   "check": "Decide whether the record should state a history boundary for the latest entry (making the verdict unknown or a declared boundary scenario), or accept that the verdict is relative to the recording."}
+]}

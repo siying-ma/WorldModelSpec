@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "s6",
+   "why": "\"or in compliance with law\" is written as the node's rule_sets entry, `.requiredBy .halt \"s\"`, joined to the duty by `.or`. With the witnesses' own member rule (a flagger's stop) every verdict is decided. The gate reports that 5 witnesses are not decided when the run's library supplies the members. The likely reason is that requiredBy is unknown wherever the library declares no case requiring a halt, or a case that could hold is unknown. With the real library, then, a halt at a safety zone with no other exception may read unknown rather than violated.",
+   "check": "Decide whether s6, read through requiredBy, should leave the run's verdicts unknown until the library declares halt-requiring cases that are decided at such places, or whether the plan should restrict or scope this exception differently."},
+  {"span": "s11",
+   "why": "The record says the carrier is a lane, or, where s overlaps no lane, \"another travel region with a designated direction\". `st.lane_direction` is not claimed, so the direction condition is not written as its own test. A travel region with no direction (for example an intersection that s alone occupies) makes `prim_region_gap_along` unknown, so the applicability reads unknown there rather than false.",
+   "check": "Decide whether an unknown applicability is acceptable on a non-lane travel region with no designated direction, or whether the node should claim st.lane_direction so that such carriers can be excluded outright."}
+]}

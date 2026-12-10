@@ -1,0 +1,275 @@
+{
+ "node_id": "LVMC_11_18_020",
+ "law_refs": [
+  "LVMC-11-18-020"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "u1",
+   "text": "The City Traffic Engineer is authorized to mark and maintain with yellow paint or road buttons crosswalks approximately twelve feet in width at intersections in the vicinity of schools where in the opinion of the City Traffic Engineer crossing the roadway by schoolchildren is unsafe.",
+   "role": "condition"
+  },
+  {
+   "id": "u2",
+   "text": "The City Traffic Engineer, if necessary, is further authorized to mark and maintain with a distinguishing color or road buttons upon the pavement or by signs erected along the curb in a conspicuous manner, the words \"School-Xing,\" not less than one hundred feet in advance of each crosswalk established",
+   "role": "condition"
+  },
+  {
+   "id": "u3",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "u4",
+   "text": "it shall be unlawful for the operator of any vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "u5",
+   "text": "to drive into a crosswalk",
+   "role": "obligation"
+  },
+  {
+   "id": "u6",
+   "text": "where there is displayed a sign with the words \"School-Xing,\"",
+   "role": "condition"
+  },
+  {
+   "id": "u7",
+   "text": "when there is in the crosswalk",
+   "role": "condition"
+  },
+  {
+   "id": "u8",
+   "text": "upon the side of the roadway on which said vehicle is coming",
+   "role": "condition"
+  },
+  {
+   "id": "u9",
+   "text": "any person attempting to cross",
+   "role": "condition"
+  },
+  {
+   "id": "u10",
+   "text": "the street",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "u4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway'); ru.aggregate is 'membership of a legal aggregate'; 'the operator' is read through the vehicle's controlled motion."
+  },
+  {
+   "span": "u5",
+   "atoms": [
+    "rel.occupies",
+    "st.crosswalk"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'drive into a crosswalk': the event at which s's footprint first overlaps crosswalk k, drv.position.enters_region s k ('its footprint overlaps the region (rel.occupies) here and did not overlap it at the previous observation'); st.crosswalk 'marked crossing, or the unmarked prolongation of sidewalks at an intersection', as DEF-NRS-484A-065 ('That part of a highway at an intersection included within the connections of the lateral lines of the sidewalks ... or ... Any portion of a highway ... distinctly indicated for pedestrian crossing'). Not a stand-in for occupancy after entry: the words forbid driving into it."
+  },
+  {
+   "span": "u6",
+   "atoms": [
+    "dev.zone_sign",
+    "dev.governs",
+    "st.entrance_of",
+    "st.lane_enters",
+    "st.travel_region",
+    "st.lane",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "'a sign with the words \"School-Xing,\"' is a zone sign of kind school_crossing (dev.zone_sign 'a sign that begins or ends a signed zone along the road; kind ∈ {school, school_crossing, ...}'), its presence evidencing its status. It is tied to crosswalk k through the carrier c s is coming on: the sign governs c (dev.governs 'the travel regions whose traffic the device controls') and k marks c's entrance (st.entrance_of 'the carrier whose entrance into an intersection a stop line or a crosswalk marks'; c a carrier st.lane_enters admits, lanes first, st.lane, else another st.travel_region kind), s's footprint overlapping c (rel.occupies). Not a stand-in: dev.governs is no position, and no distance is read for belonging."
+  },
+  {
+   "span": "u7",
+   "atoms": [
+    "rel.occupies",
+    "st.crosswalk"
+   ],
+   "derived": [],
+   "justification": "'in the crosswalk': the person's footprint overlaps k (rel.occupies 'a road user's footprint overlaps a lane / region'; st.crosswalk)."
+  },
+  {
+   "span": "u8",
+   "atoms": [
+    "rel.occupies",
+    "st.entrance_of",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "'the side of the roadway on which said vehicle is coming': the part of k over the carriers whose entrance k marks, the approach carriers of s's direction (st.entrance_of 'exactly that carrier's entrance, the line or crossing a vehicle approaching through that carrier halts at or before'): the person's footprint overlaps a carrier c' (st.travel_region) that k is recorded as marking (rel.occupies). A carrier leaving the intersection on the other half is not marked by k, so a person there is on the other side."
+  },
+  {
+   "span": "u9",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [
+    "drv.motion.moves_along_carrier"
+   ],
+   "justification": "'any person attempting to cross': a road user p other than s that is not of the vehicle aggregate (ru.aggregate DEF-NRS-484A-320::vehicle false: a person on foot or on a human-powered device, not a vehicle travelling the street) and that is not moving along c' (drv.motion.moves_along_carrier p c' false: 'its direction of motion lies close to the axis of c's designated direction'), so it is at rest in the crosswalk or moving across the street. Another road user's attempt is read through its observable conduct."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "u10",
+   "id": "asm.within_city_limits",
+   "meaning": "the trace's scene lies within the territorial limits of an incorporated city"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "u1",
+   "why": "The City Traffic Engineer's power to mark school crosswalks: the prohibition reads any crosswalk at which a School-Xing sign is displayed, whatever its paint, width or the engineer's opinion; the duty is the same whether or not the crosswalk was marked so, and the sign's presence evidences its status.",
+   "scope": "none"
+  },
+  {
+   "span": "u2",
+   "why": "The engineer's power to display the words in advance of a crosswalk: the prohibition reads the displayed sign (u6) whatever its distance from the crosswalk or the manner of erecting it; the duty is the same whether or not these words hold.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, within city limits (asm.within_city_limits), is coming toward a School-Xing crosswalk: s's footprint overlaps a carrier c (lanes first, another carrier kind only where s occupies no lane whose entrance k marks) whose entrance a crosswalk k marks (st.entrance_of k c) and which a zone sign of kind school_crossing governs (dev.governs).",
+ "obligation": "At each observation at which s enters k (drv.position.enters_region s k) from such a carrier c (k and c re-bound with the whole selection), there is no road user p other than s that is not of the vehicle aggregate, whose footprint overlaps k and overlaps a carrier c' whose entrance k marks (st.entrance_of k c'), and that does not move along c' (drv.motion.moves_along_carrier p c' false, with p.halt_speed_tolerance and p.pedestrian_along_way_tolerance). Entering k while such a p is there violates the duty; where the observation is no entry of s into k the duty is met.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.pedestrian_along_way_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "u4",
+   "why": "'the operator' is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "u6",
+   "why": "The displayed School-Xing sign is read as a school_crossing zone sign present on the road and governing the approach carrier whose entrance the crosswalk marks; the words painted on the pavement are read only where the source records them as such a sign, and a crosswalk away from an intersection entrance is not tied to a sign.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "u9",
+   "why": "Another person's attempt to cross is read through its conduct: present in the crosswalk and not travelling along the street.",
+   "kind": "observable_reading",
+   "category": "intention"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A school_crossing zone sign governs lane c, crosswalk k marks c's entrance; a pedestrian p stands in k over c; s on c enters k."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same scene; s halts short of k until p has left k, then enters k."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "No school_crossing zone sign governs c; s enters k while p is in it."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but what the zone sign governs is not observed, so whether the crosswalk is one where the sign is displayed for s is unknown.",
+   "masked": [
+    "dev.governs"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "p is in k only over a lane of the opposite direction, which k does not mark as an entrance; s enters k."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "No other road user is in the scene; s enters k. The duty binds s alone and is met."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.moves_along_carrier": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "alignment_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

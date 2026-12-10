@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 288473,
+  "stop_reason": "end_turn",
+  "session_id": "8df393aa-77d4-4c88-8820-16e66fb57e72",
+  "total_cost_usd": 2.1178498,
+  "usage": {
+   "input_tokens": 26,
+   "cache_creation_input_tokens": 126548,
+   "cache_read_input_tokens": 1217650,
+   "output_tokens": 33465,
+   "output_tokens_details": {
+    "thinking_tokens": 19818
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 126548,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1045,
+     "cache_read_input_tokens": 129481,
+     "cache_creation_input_tokens": 1821,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1821
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 33465,
+    "cacheReadInputTokens": 1217650,
+    "cacheCreationInputTokens": 126548,
+    "webSearchRequests": 0,
+    "costUSD": 2.1178498,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 19818,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 126548,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_013csqWsNqvC2cnHsJ7oBKPK",
+    "tool_input": {
+     "command": "echo skip",
+     "description": "Placeholder (not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 16,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the second of six runs (11 witnesses, no other rules composed). `task_result.md` is written; there was no doubt to report, so there is no `node_report.json`.\n\n**Gate runs**\n1. **`VACUOUS`.** The obligation repeats a check from the applicability: a roadway counts as the approach only where `s` is in no lane that enters the intersection. No witness exercised the obligation's copy of that check. I added `branch_7`, which expects compliant and has two signal heads:\n   - Head 41 governs `s`'s lane and has shown green alone since before the recording starts, so its green never \"rises\" and protects no one.\n   - Head 40 governs the roadway under that lane and turns green while a pedestrian is in the crosswalk.\n\n   The roadway is not `s`'s approach, so nobody is protected through head 40. Without the check, this witness would come out violated.\n2. **`OK`.**\n\n**How the rule reads**\n- **Who it binds:** `s` must belong to both \"traffic\" and \"vehicle\" as the statute defines them.\n- **When it applies:** some intersection and signal head show circular green and nothing else. Also, either:\n  - `s` is on an approach into the intersection that the head governs (a lane first, another kind of carrier only if `s` is in no such lane), or\n  - `s` is inside the intersection and has been since it entered from such an approach under that green.\n- **The duty:** this selection is written out again in full in the obligation. Then, for every other vehicle or pedestrian who was in the intersection or an adjacent crosswalk when the green came on and is still there, `s` must yield. Yielding means one of:\n  - being at rest,\n  - decelerating at least at the conflict-response level, or\n  - not closing to below the clearance distance within the horizon (pedestrian values for a pedestrian, vehicle values otherwise).\n\n**Choices the node left open**\n- **\"Green alone\":** green shown and none of the 21 other signal states, including `dark` and `unknown`. They are written as one negated \"or\", so the gate counts them as a single condition.\n- **Pedestrian vs vehicle values:** split into two branches, because the distance check only accepts fixed values, not a choice made inside the formula.\n- **Narrowings:** none declared.\n\n**Extra witnesses beyond the plan**\n- `branch_4` (not applicable): green with a left green arrow, so not green alone.\n- `branch_5` (violated): the approach is a roadway recorded as an approach, with no lane.\n- `branch_6` (not applicable): `s` is in a lane the head doesn't govern, on top of a roadway it does.\n- `branch_7` (compliant): described above.\n\nIn `branch_3`, `s` goes straight through the intersection rather than turning. The duty is the same whichever way the vehicle goes, so the verdict doesn't change.\n\n**Files**\n- Rule: `library/TrafficSpec/Rules/NRS_484B/NRS_484B_307_2a.lean`\n- Witnesses: `library/TrafficSpecWitness/NRS_484B/NRS_484B_307_2a.lean`\n- `task_result.md` (in the working directory)",
+  "ttft_ms": 37978,
+  "type": "result",
+  "duration_ms": 415015,
+  "uuid": "579551f6-7f88-49a2-b6c2-64fcbc05b044",
+  "ttft_stream_ms": 1022,
+  "time_to_request_ms": 224,
+  "first_content_frame_ms": 1022,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 33465,
+    "cacheReadInputTokens": 1217650,
+    "cacheCreationInputTokens": 126548,
+    "webSearchRequests": 0,
+    "costUSD": 2.1178498,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 19818,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 126548,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:20:31.722Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

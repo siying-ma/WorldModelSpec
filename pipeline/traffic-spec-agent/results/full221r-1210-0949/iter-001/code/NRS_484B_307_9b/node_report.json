@@ -1,0 +1,11 @@
+{"doubts": [
+  {"span": "k4",
+   "why": "The words are 'turn in the direction opposite that indicated by the green turn arrow'. The record ties the arrow d to the wait: the heads governing c display circular_red with green_arrow(d) throughout. The rule's wait condition accepts a green arrow to the left or to the right at each wait observation, so the arrow may switch during the wait. The turn test reads d as the arrow a head governing c showed at the last wait observation or later (since the movement began). Left and right are written as two implications. This avoids duplicating the whole wait chain per direction, but it does not require one constant d through the wait.",
+   "check": "Decide whether d must be bound once for the whole wait, which would mean writing the applicability per direction, or whether reading the arrow shown at the end of the wait is an acceptable statement of the record."},
+  {"span": "k5",
+   "why": "k5 claims st.lane_direction. The rule reads it only through prim.region_offset_along, whose contract says it reads the carrier's direction. There is no direct st_lane_direction leaf. The gate did not report UNUSED_CLAIM.",
+   "check": "Confirm that the primitive's reading of st.lane_direction counts as the claimed use."},
+  {"span": "k8",
+   "why": "A 'complete cycle' is counted as the number of rises of a green indication (circular_green or any green arrow) on a head governing another carrier that enters x and that s does not occupy. The count runs from the start of s's wait run and must exceed the literal 2, as the record's applicability states. Several cross heads turning green together count as one rise. A cross approach with two phases per cycle would make the count exceed 2 after fewer than two full cycles.",
+   "check": "Decide whether counting rises of 'any cross green' more than two times states 'two complete cycles' as the record intends."}
+]}

@@ -1,0 +1,292 @@
+{
+ "node_id": "LVMC_11_46_030_o2",
+ "law_refs": [
+  "LVMC-11-46-030"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "v1",
+   "text": "It shall be unlawful for any person driving or operating, propelling or causing to be propelled, any vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "v2",
+   "text": "to fail to stop",
+   "role": "sibling"
+  },
+  {
+   "id": "v3",
+   "text": "not less than fifty feet from the nearest side of",
+   "role": "sibling"
+  },
+  {
+   "id": "v4",
+   "text": "a school pedestrian lane",
+   "role": "condition"
+  },
+  {
+   "id": "v5",
+   "text": "where any signal device, flagman or other person is stationed",
+   "role": "condition"
+  },
+  {
+   "id": "v6",
+   "text": "giving warning that children are about to cross or are crossing",
+   "role": "condition"
+  },
+  {
+   "id": "v7",
+   "text": "the street",
+   "role": "condition"
+  },
+  {
+   "id": "v8",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "v9",
+   "text": "it is further declared unlawful to proceed",
+   "role": "obligation"
+  },
+  {
+   "id": "v10",
+   "text": "until such signal has stopped, raised, or been removed",
+   "role": "condition"
+  },
+  {
+   "id": "v11",
+   "text": "or the flagman or person stationed at such pedestrian lane has given a signal to go",
+   "role": "condition"
+  },
+  {
+   "id": "v12",
+   "text": "or has left the locality",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "v1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway'); the person's role is read through the vehicle's controlled motion."
+  },
+  {
+   "span": "v4",
+   "atoms": [
+    "st.crosswalk",
+    "st.on_way",
+    "st.highway",
+    "prim.region_offset_along",
+    "rel.occupies",
+    "st.travel_region",
+    "st.lane"
+   ],
+   "derived": [],
+   "justification": "As in LVMC_11_46_030_o1: crosswalk k (st.crosswalk; DEF-NRS-484A-065 'distinctly indicated for pedestrian crossing') lying on the highway (st.on_way, st.highway) of the carrier c s occupies (rel.occupies; lanes first, st.lane, else st.travel_region kind), the nearest one ahead of s along c's designated direction (prim.region_offset_along positive)."
+  },
+  {
+   "span": "v5",
+   "atoms": [
+    "dev.crossing_warning_signal",
+    "dev.human_direction",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "As in LVMC_11_46_030_o1: dev.crossing_warning_signal 'a signal device at a pedestrian or school crossing that warns of persons crossing', or dev.human_direction 'a person directing traffic' of role flagger, school_crossing_guard or police_officer, governing c (dev.governs 'the travel regions whose traffic the device controls')."
+  },
+  {
+   "span": "v6",
+   "atoms": [
+    "dev.crossing_warning_signal",
+    "dev.human_direction"
+   ],
+   "derived": [],
+   "justification": "The warning given: the device's active attribute true, or the person's indication stop (dev.human_direction 'indication ∈ {stop, proceed, slow, turn(dir)}')."
+  },
+  {
+   "span": "v9",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'proceed' after the stop the warning requires: moving on from a halt made while the warning was given. Forbidding it requires s to remain at rest, drv.motion.at_rest ('The road user is at rest at the observation: \"complete cessation from movement\"'; DEF-NRS-484A-255 '“Stop,” when required, means complete cessation from movement')."
+  },
+  {
+   "span": "v10",
+   "atoms": [
+    "dev.crossing_warning_signal"
+   ],
+   "derived": [],
+   "justification": "'such signal has stopped, raised, or been removed': the crossing warning signal device that gave the warning is no longer active (active attribute false) or no longer present governing c (dev.crossing_warning_signal); the duty lasts until then."
+  },
+  {
+   "span": "v11",
+   "atoms": [
+    "dev.human_direction"
+   ],
+   "derived": [],
+   "justification": "'has given a signal to go': the person's indication is proceed (dev.human_direction 'indication ∈ {stop, proceed, ...}'), so no stop warning is given; the duty lasts until then."
+  },
+  {
+   "span": "v12",
+   "atoms": [
+    "dev.human_direction",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "'has left the locality': the person directing traffic (dev.human_direction) no longer governs the carrier s occupies (dev.governs), so no warning is given for it; the duty lasts until then."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "v7",
+   "id": "asm.within_city_limits",
+   "meaning": "the trace's scene lies within the territorial limits of an incorporated city"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "v9",
+   "name": "warning_still_given",
+   "kind": "requires",
+   "conduct": "halt",
+   "situation": "s, a vehicle within city limits, was at rest at an earlier observation, or is at rest now, while the warning was given for the nearest crosswalk k ahead of it on its carrier (an active crossing warning signal device, or a flagger, school crossing guard or police officer showing stop, governing a carrier s occupies), and at every observation since the warning has been given for k: s is required to be at rest."
+  }
+ ],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "v5",
+   "why": "The rule states the instruction a crossing warning device or person directing traffic, governing the vehicle's carrier, gives it: remain stopped while the warning is given."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, within city limits (asm.within_city_limits). The warning is given for crosswalk k at an observation where a crossing warning signal device whose active attribute is true, or a person directing traffic of role flagger, school_crossing_guard or police_officer showing indication stop, governs (dev.governs) a carrier c s's footprint overlaps (lanes first), and k is the nearest crosswalk ahead of s along c's designated direction lying on the highway c lies on (st.on_way, prim.region_offset_along). The node applies at an observation where s was at rest (drv.motion.at_rest s, p.halt_speed_tolerance) at that observation or an earlier one at which the warning was given for k, and the warning has been given for k at every observation since (Formula.since). It ends when the device is no longer active or present, the person shows proceed, or the person no longer governs s's carrier.",
+ "obligation": "s is at rest (drv.motion.at_rest s, p.halt_speed_tolerance).",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "v1",
+   "why": "The person's driving is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "v4",
+   "why": "The school designation of the pedestrian lane is read through the warning device or person stationed for it; the lane is the nearest crosswalk ahead on the way of the carrier the device or person governs.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "v9",
+   "why": "'proceed' is read as moving at any observation after a halt made while the warning was given and while it is still given; a vehicle that never halted is judged by LVMC_11_46_030_o1. Where a device and a person both warn, the duty lasts while either still warns.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A school crossing guard showing stop governs lane c with crosswalk k ahead; s came to rest on c; while the guard still shows stop, s moves on."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same; s stays at rest until the guard shows proceed, then moves on."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "No warning device or person governs c; s halts and moves on."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but what the guard's direction governs is not observed after the halt, so whether the warning is still given for s is unknown.",
+   "masked": [
+    "dev.governs"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "An active crossing warning signal device governs c; s halts; the device turns inactive and s then moves on."
+  },
+  {
+   "name": "stop_warning_still_given_halt",
+   "expected": "compliant",
+   "narrative": "A school crossing guard showing stop governs lane c with crosswalk k ahead; s came to rest on c while the guard showed stop and the guard still shows stop; s is at rest at the judged observation."
+  },
+  {
+   "name": "stop_warning_still_given_drive",
+   "expected": "violated",
+   "narrative": "The same situation; at the judged observation s moves on at an ordinary driving speed while the guard still shows stop."
+  },
+  {
+   "name": "stop_warning_still_given_creep",
+   "expected": "violated",
+   "narrative": "The same situation; at the judged observation s creeps forward slowly, its speed above p.halt_speed_tolerance, while the guard still shows stop."
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "An active crossing warning signal device governs lane c with crosswalk k ahead; s came to rest on c and moves on while the device is still active."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "The same scene and the same halt and departure of s, with no warning device or person in the scene."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

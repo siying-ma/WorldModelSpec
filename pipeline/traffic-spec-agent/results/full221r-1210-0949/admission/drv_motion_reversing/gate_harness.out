@@ -1,0 +1,47 @@
+'TrafficSpec.Concepts.motion.reversing.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.motion.reversing.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.motion.reversing.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"args":[{"name":"u","sort":{"sort":"track"}}],"body":{"cmp":"lt","lhs":{"add":[{"mul":[{"args":[{"var":"u"},{"lit":"x"}],"measure":"kin_velocity"},{"args":[{"var":"u"},{"lit":"x"}],"measure":"kin_heading"}]},{"mul":[{"args":[{"var":"u"},{"lit":"y"}],"measure":"kin_velocity"},{"args":[{"var":"u"},{"lit":"y"}],"measure":"kin_heading"}]}]},"rhs":{"neg":{"param":"speed_tolerance"}}},"contract":"Road user u moves backwards at the observation: its motion points against the direction its body points. It holds where the component of u's velocity (kin.velocity, m/s) along its heading (kin.heading, read normalised) is negative and its magnitude exceeds speed_tolerance, a magnitude that stands only for the source's speed resolution. It fails where that component is zero, positive or within speed_tolerance of zero (a halt, forward motion, or motion across the heading); it is unknown where u's velocity or heading is unobserved. Not denoted: the gear selected (kin.gear), how far or how long u has moved backwards, where u is, or u's motion relative to a lane's direction.","definition":null,"id":"drv.motion.reversing","kind":"formula","narrowings":[],"params":[{"name":"speed_tolerance","unit":"metre_per_second"}],"residues":[],"supersedes":null}
+ATOMS	kin_velocity,kin_heading
+READS	kin_velocity,kin_heading
+AGGREGATES	
+HARDAGG	
+BODY	{"cmp":"lt","lhs":{"add":[{"mul":[{"args":[{"var":"u"},{"lit":"x"}],"measure":"kin_velocity"},{"args":[{"var":"u"},{"lit":"x"}],"measure":"kin_heading"}]},{"mul":[{"args":[{"var":"u"},{"lit":"y"}],"measure":"kin_velocity"},{"args":[{"var":"u"},{"lit":"y"}],"measure":"kin_heading"}]}]},"rhs":{"neg":{"param":"speed_tolerance"}}}
+RAWBODY	{"cmp":"lt","lhs":{"add":[{"mul":[{"args":[{"var":"u"},{"lit":"x"}],"measure":"kin_velocity"},{"args":[{"var":"u"},{"lit":"x"}],"measure":"kin_heading"}]},{"mul":[{"args":[{"var":"u"},{"lit":"y"}],"measure":"kin_velocity"},{"args":[{"var":"u"},{"lit":"y"}],"measure":"kin_heading"}]}]},"rhs":{"neg":{"param":"speed_tolerance"}}}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+WITNESS	holds	drv.motion.reversing@w
+WITNESS	fails	drv.motion.reversing@w
+WITNESS	blind	drv.motion.reversing@w
+OCC	u
+OCC	u
+OCC	u
+OCC	u
+INST	drv.motion.reversing@w	ok
+TIME	checks	3
+TIME	lint	1
+SCEN	holds	drv.motion.reversing@w	compliant	compliant	ok
+TIME	scenario:drv.motion.reversing@w/holds	11
+SCEN	fails	drv.motion.reversing@w	violated	violated	ok
+TIME	scenario:drv.motion.reversing@w/fails	9
+SCEN	blind	drv.motion.reversing@w	unknown	unknown	ok
+TIME	scenario:drv.motion.reversing@w/blind	13
+TIME	witnesses	34
+DONE_WITNESSES
+'TrafficSpec.Concepts.motion.reversing.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.motion.reversing.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.motion.reversing.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	drv.motion.reversing@w	1	2
+TIME	adequacy_start	6
+TIME	adequacy	37
+DONE

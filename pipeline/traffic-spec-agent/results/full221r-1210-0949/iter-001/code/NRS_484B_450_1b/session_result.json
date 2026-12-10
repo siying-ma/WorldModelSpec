@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 316144,
+  "stop_reason": "end_turn",
+  "session_id": "0ed6e94d-4870-461c-b723-a401adf53a7a",
+  "total_cost_usd": 2.0752039000000004,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 123180,
+   "cache_read_input_tokens": 749925,
+   "output_tokens": 37553,
+   "output_tokens_details": {
+    "thinking_tokens": 22899
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 123180,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1027,
+     "cache_read_input_tokens": 125717,
+     "cache_creation_input_tokens": 2217,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2217
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 37553,
+    "cacheReadInputTokens": 749925,
+    "cacheCreationInputTokens": 123180,
+    "webSearchRequests": 0,
+    "costUSD": 2.0752039000000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 22899,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 123180,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 14,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate accepted NRS_484B_450_1b with **OK** on the second of six runs, with 29 witnesses. It also noted, without judging it, that 2 witnesses are not decided when the run's own library replaces the small member rule each witness carries.\n\n**Run history**\n1. **VACUOUS**: no witness exercised the \"s occupies no lane\" guard. I added `branch_23`. In it, s halts in the curb lane just past the driveway and a roadway with no direction lies under the lane. With the guard the verdict is not applicable; without it, it would be unknown.\n2. **OK**.\n\n**The rule**\n- **Who it applies to (s4, s2):** s must be in the DEF-NRS-484A-320 vehicle aggregate and be the judged road user.\n- **Where (s11):** s must be in front of a driveway entrance of kind driveway, private road or property. Whether the entrance is public or private is not read. \"In front of\" means one of two things:\n  - s's footprint overlaps the entrance; or\n  - s is on a lane, or on another travel region when it is on no lane, and is level with the entrance along that carrier's direction, within `p.curbside_feature_reach` of it.\n- **The duty (s3):** s is not at rest. The four exceptions sit beside it as alternatives:\n  - **Conflict (s5):** another road user from the traffic aggregate is either directly ahead within `p.queue_standstill_gap`, or closing to below `p.conflict_clearance` within `p.conflict_horizon`.\n  - **Law (s6):** some rule requires s to halt (`requiredBy .halt`).\n  - **Police (s7):** a police officer signalling stop controls a region s is on.\n  - **Device (s8):** a stop sign, or a signal showing red, red arrow or flashing red, controls a region s is on. s must also be within `p.stop_point_tolerance` of the stop line, crosswalk or intersection for that region, and not overlapping the crosswalk or intersection.\n- `purposes := [.standingOrParking]`; no narrowings declared.\n\n**Choices the node left open**\n- `rel_surface_gap` is read as the plain distance between the bodies, which its contract allows.\n- The record names \"red arrow\" without a direction, so all four arrow directions count.\n- Each witness carries one small member rule for the law exception: a vehicle must halt where a flagger signalling stop controls its region. This keeps that exception decided (false in most scenes, true in `branch_6`) instead of unknown.\n\n**One doubt, recorded in `node_report.json` (s8)**\nThe record's device exception accepts any travel region s is on. It does not use the lane-first rule the `st.lane_enters` contract prescribes for choosing which region s approaches the intersection through. I followed the record as written. A reviewer should decide whether the record should add that guard: without it, a roadway under the lane can leave the device exception unknown where the lane alone would have decided it.\n\nFiles are in `results/full221r-1210-0949/iter-001/code/NRS_484B_450_1b/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 107563,
+  "type": "result",
+  "duration_ms": 512568,
+  "uuid": "6ae89921-472a-4327-9791-1d079855b1e3",
+  "ttft_stream_ms": 822,
+  "time_to_request_ms": 232,
+  "first_content_frame_ms": 822,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 37553,
+    "cacheReadInputTokens": 749925,
+    "cacheCreationInputTokens": 123180,
+    "webSearchRequests": 0,
+    "costUSD": 2.0752039000000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 22899,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 123180,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:36:58.673Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

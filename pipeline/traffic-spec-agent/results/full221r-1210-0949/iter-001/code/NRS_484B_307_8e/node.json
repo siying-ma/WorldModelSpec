@@ -1,0 +1,208 @@
+{
+ "node_id": "NRS_484B_307_8e",
+ "law_refs": [
+  "NRS-484B-307-8e"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "h1",
+   "text": "8. Where the signal is a steady red signal alone",
+   "role": "trigger"
+  },
+  {
+   "id": "h2",
+   "text": "(e) Vehicular traffic",
+   "role": "subject"
+  },
+  {
+   "id": "h3",
+   "text": "facing the signal",
+   "role": "condition"
+  },
+  {
+   "id": "h4",
+   "text": "may not proceed on or through any private or public property to enter the intersecting",
+   "role": "obligation"
+  },
+  {
+   "id": "h5",
+   "text": "street",
+   "role": "condition"
+  },
+  {
+   "id": "h6",
+   "text": "where traffic is not facing a red signal",
+   "role": "condition"
+  },
+  {
+   "id": "h7",
+   "text": "to avoid the red signal",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "h1",
+   "atoms": [
+    "dev.traffic_signal"
+   ],
+   "derived": [],
+   "justification": "dev.traffic_signal: 'a signal head; state ∈ {... circular_red ...}; several states may be displayed at once'. Steady red alone is circular_red with no other state displayed by the heads governing the approach."
+  },
+  {
+   "span": "h2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'Traffic' (DEF-NRS-484A-285, 'pedestrians, ridden or herded animals, vehicles and other conveyances ... using any highway for purposes of travel') narrowed by 'Vehicular' to vehicles (DEF-NRS-484A-320), both admitted aggregates, as the mapping index maps 'Vehicular traffic'."
+  },
+  {
+   "span": "h3",
+   "atoms": [
+    "dev.governs",
+    "rel.occupies",
+    "st.lane",
+    "st.lane_enters",
+    "st.travel_region",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "dev.governs 'the travel regions whose traffic the device controls'; st.lane_enters 'the intersection region a directed approach carrier runs into at its entrance end'; rel.occupies 'a road user's footprint overlaps a lane / region': s faces the signal on an approach carrier of the intersection."
+  },
+  {
+   "span": "h4",
+   "atoms": [
+    "rel.occupies",
+    "st.highway",
+    "st.driveway_or_alley_entrance",
+    "st.intersection",
+    "st.on_way",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "Property, private or public, is ground off the highway: s's footprint overlaps a st.driveway_or_alley_entrance ('the place where a driveway, a private road, an alley or another entrance to abutting property meets the highway'), or no st.highway region ('the entire public way between its boundary lines'). The intersecting street is a highway the intersection lies on (st.on_way 'an intersection lies on every way that meets there') other than the subject's own; street is DEF-NRS-484A-265, 'the entire width between the boundary lines of every highway inside the territorial limits of a city'. Entering it is drv.position.enters_region of a travel region lying on it. The driveway entrance is 'not a stand-in for' an intersection, and none is read as one."
+  },
+  {
+   "span": "h6",
+   "atoms": [
+    "dev.governs",
+    "dev.traffic_signal",
+    "st.lane_enters"
+   ],
+   "derived": [],
+   "justification": "Traffic on the street is not facing a red signal where no traffic signal head governing (dev.governs) the travel region the subject enters, or a carrier of the street entering the intersection there (st.lane_enters), displays circular_red."
+  },
+  {
+   "span": "h7",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection",
+    "dev.traffic_signal"
+   ],
+   "derived": [],
+   "justification": "The purpose of avoiding the red signal is read through the conduct it explains: s faced steady red alone on its approach (dev.traffic_signal) and reached the intersecting street without its footprint overlapping the intersection (rel.occupies of st.intersection) since."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "h5",
+   "id": "asm.within_city_limits",
+   "meaning": "the trace's scene lies within the territorial limits of an incorporated city"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, of the traffic and vehicle aggregates, occupied at an earlier observation a carrier c that enters an intersection x (st.lane_enters), its footprint not overlapping x, while steady red alone governed c (at least one traffic signal head governing c displays circular_red and none displays another state), and its footprint has overlapped x at no observation since; the trace declares asm.within_city_limits (the intersecting way is a street).",
+ "obligation": "Not the event: at the observation s enters (drv.position.enters_region) a travel region r lying on a highway h that x lies on (st.on_way) and on which c does not lie, while at the observation before s's footprint overlapped a driveway or alley entrance or overlapped no highway region, and no traffic signal head governing r, or a carrier lying on h that enters x, displays circular_red. Violated at such an event; compliant otherwise.",
+ "params": [],
+ "narrowings": [
+  {
+   "span": "h7",
+   "why": "To avoid the red signal is read through the conduct it explains: having faced the red on the approach, the subject reaches the intersecting street through property without passing through the intersection.",
+   "kind": "observable_reading",
+   "category": "purpose"
+  },
+  {
+   "span": "h4",
+   "why": "Proceeding on or through property is read as the subject's footprint being on a driveway or property entrance, or on no highway region, at the observation before it enters the intersecting street.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a car in the rightmost lane under circular_red only, turns into a filling-station driveway before the intersection, crosses the lot off the highway and enters a lane of the cross street whose head displays circular_green, never overlapping the intersection."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s, under circular_red only, turns into the same driveway and parks in the lot, never entering the cross street."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The head governing the lane displays circular_green; s drives through the intersection."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As in forbid, but the state of the head governing the lane is not observed while s is on its approach.",
+   "masked": [
+    "dev.traffic_signal"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

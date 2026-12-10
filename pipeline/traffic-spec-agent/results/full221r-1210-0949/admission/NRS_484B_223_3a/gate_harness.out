@@ -1,0 +1,51 @@
+'TrafficSpec.Rules.NRS_484B_223_3a.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_223_3a.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"NRS_484B_223_3a","intentions":[],"laws":["NRS-484B-223-3a"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":[],"residues":[],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"rises":{"not":{"body":{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"centre_turn_lane"},"var":"r"}}},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_223_3a","intentions":[],"laws":["NRS-484B-223-3a"],"narrowings":[],"obligation":{"body":{"cmp":"ge","lhs":{"args":[{"var":"s"},{"lit":"centre_turn_lane"}],"params":[{"param":"p.heading_since_step_carla_scene_graph"}],"quantity":"drv_motion_heading_change_since_entry_into_kind"},"rhs":{"param":"p.turn_heading_min"}},"length":{"param":"p.left_turn_completion_time"},"subject":"s","within":"time"},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"rises":{"not":{"body":{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"centre_turn_lane"},"var":"r"}}},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_223_3a","intentions":[],"laws":["NRS-484B-223-3a"],"narrowings":[],"obligation":{"body":{"cmp":"ge","lhs":{"heading_since":"s","max_step":{"param":"p.heading_since_step_carla_scene_graph"},"onset":{"body":{"args":[{"var":"s"},{"var":"r#0"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"centre_turn_lane"},"var":"r#0"}},"rhs":{"param":"p.turn_heading_min"}},"length":{"param":"p.left_turn_completion_time"},"subject":"s","within":"time"},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,st_centre_turn_lane,rel_occupies,kin_time,drv_motion_heading_change_since_entry_into_kind
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-320::vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	kin.yaw_rate
+MANIFEST	branch_1	
+OCC	s	class s
+OCC	?r	applicability
+OCC	s,r	applicability
+OCC	s	obligation
+OCC	s	obligation
+TIME	occurrences	0
+TIME	checks	2
+TIME	lint	3321
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	522
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	612
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	126
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	528
+SCEN	branch_1	compliant	compliant	ok
+TIME	scenario:branch_1	762
+TIME	witnesses	2550
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484B_223_3a.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_223_3a.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484B_223_3a	2	4
+TIME	adequacy_start	2711
+TIME	adequacy	3008
+DONE

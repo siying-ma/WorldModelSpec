@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "b2",
+   "why": "The record's obligation lists, among the DEF-NRS-484A-260 exceptions to 'stop', 'a police officer's stop indication ... governing a travel region s occupies'. The a6 exception (lifts_duty) already removes the rule wherever any police officer's direction governs a travel region s occupies, at the same observation. The written obligation therefore omits the police-officer limb; dev.human_direction is carried by a6 alone. Under the applicability the omitted limb is always false, so the rule's verdicts are unchanged, but the obligation formula does not literally list it.",
+   "check": "Confirm that omitting the police-officer stop limb from the obligation is acceptable, given that a6 subsumes it. Otherwise the record should drop that limb from b2 (or keep it with a6 written differently)."},
+  {"span": "b6",
+   "why": "b6 claims ru.aggregate=DEF-NRS-484A-280::tow_car and ru.aggregate=DEF-NRS-484A-030::bus. Its own justification says the rule reads the shoulder_use_permitted sign and that none of the listed vehicles need be present, so the rule writes no membership test for these aggregates. The gate accepted this (no UNUSED_CLAIM).",
+   "check": "Confirm that these aggregate claims are descriptive only, and decide whether the record should drop them."}
+]}

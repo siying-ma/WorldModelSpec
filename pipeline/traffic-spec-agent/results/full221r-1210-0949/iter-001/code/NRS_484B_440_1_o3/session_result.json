@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "16b2cf3faaf44c6fa1c603c1dfffb7c9",
+ "result": {
+  "duration_api_ms": 211946,
+  "stop_reason": "end_turn",
+  "session_id": "66115cd9-aabe-46d6-95e1-222d0a381802",
+  "total_cost_usd": 1.83790222,
+  "usage": {
+   "input_tokens": 20,
+   "cache_creation_input_tokens": 120806,
+   "cache_read_input_tokens": 910061,
+   "output_tokens": 26114,
+   "output_tokens_details": {
+    "thinking_tokens": 11509
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 120806,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 734,
+     "cache_read_input_tokens": 122798,
+     "cache_creation_input_tokens": 2762,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2762
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 26114,
+    "cacheReadInputTokens": 910061,
+    "cacheCreationInputTokens": 120806,
+    "webSearchRequests": 0,
+    "costUSD": 1.83790222,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 11509,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 120806,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01BsNbxkfeAUpQxYC9x5aPo3",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221r-1210-0949 --node_id NRS_484B_440_1_o3 --help 2>/dev/null | head -0; true",
+     "description": "(not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 16,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_440_1_o3 (14 witnesses, 27 names, one narrowing I declared). I used 2 of the 6 gate runs. I also mistakenly sent a non-gate shell command; the hook refused it and it did not count against the budget.\n\n**Gate runs**\n1. **VACUOUS:** no witness exercised the check that s does not overlap a crosswalk marking the lane's entrance. I added `branch_8`, where s halts with its front on that crosswalk, and expects violated.\n2. **OK.**\n\n**The rule**\n- **Applies when:** s, a vehicle, is at rest on a roadway lying on a highway it also stands on, and the scene is declared outside a business or residence district.\n- **Does not apply when:**\n  - s is recorded disabled on that roadway.\n  - The halt is one the definition of \"stop\" excepts:\n    - queued behind traffic, or a closing conflict with it;\n    - a police officer directing it to stop;\n    - halting at the stop point for a stop sign or red signal.\n- **Obligation:** for every such roadway s occupies, the sight distance is at least 200 ft.\n\n**Witnesses:** the 7 planned ones, plus `branch_2`–`branch_8`. These cover traffic closing from behind, the police stop, stop sign at a stop line, red signal near the intersection, stop sign at a crosswalk, a disabled s, and s halted on the crosswalk.\n\n**Choices the node left open**\n- **Where the sight distance is read:** from the roadway s stands on, not the highway as a whole. I declared this as a narrowing on span a13.\n- **Red arrow:** the node names it without a direction, so the rule accepts all four directions.\n- **Lanes-first rule for which lane or roadway leads into the intersection:** I left it out. The node's wording doesn't state it, and the rules forbid adding exclusions the node doesn't state. Without it, a red-light or stop-sign halt can come out unknown rather than decided when that roadway has no intersection record.\n\nThe last two points are recorded as doubts in `node_report.json` for the operator to review.\n\nFiles are in the working directory:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 31005,
+  "type": "result",
+  "duration_ms": 351721,
+  "uuid": "37ea3b29-682e-4880-a833-9998c5f272b1",
+  "ttft_stream_ms": 1074,
+  "time_to_request_ms": 274,
+  "first_content_frame_ms": 1074,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 26114,
+    "cacheReadInputTokens": 910061,
+    "cacheCreationInputTokens": 120806,
+    "webSearchRequests": 0,
+    "costUSD": 1.83790222,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 11509,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 120806,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T22:30:35.134Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}
