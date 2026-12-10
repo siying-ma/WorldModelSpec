@@ -431,8 +431,12 @@ exposes are fixed:
   list with its plan, its nodes and concepts and their files, fences, concept rulings, aggregate
   admissions, declarations and reading entries; it records the previous run's identity and digests
   once, and reads nothing of it afterwards. Only the listed laws are planned. Every law of the corpus,
-  listed or copied, is then reviewed and label-checked in the run's own stages: the previous run's
-  review and label results and its acceptances are never read or counted. A repair may change any
+  listed or copied, is then reviewed and label-checked in the run's own stages. A copied law brings
+  its review evidence (its rows, the calls they rest on and its pointer to its last row), and the
+  run's review carries that judgment where the law's review input is unchanged, as it carries its
+  own, and reviews it afresh where the input changed. The previous run's label results and
+  acceptances are never read or counted: every law is label-checked in the run's own labels stage.
+  A repair may change any
   record of the run, a copied one included; the previous run's directory and committed files are
   never written. A new run id starts a new `rulings.jsonl`. No ruling of a law the subset re-plans
   carries over; the upheld obligations of a copied concept come with it.

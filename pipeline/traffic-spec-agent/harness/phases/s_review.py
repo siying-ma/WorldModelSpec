@@ -30,6 +30,8 @@ check), each on the library in force:
   approved minors, parameter disputes, corpus questions, warnings and presentation clusters
   `s_checks.derive` gives beside them, its count of substantive assessments (`assessed`), and the
   candidate findings of an answer that failed its checks (`s_checks.candidates`).
+Beside them, `kept(call_dir)` reads the answer a settled call of another run kept, settling nothing and
+reading no budget: a subset run's copied review evidence (`behaviour_review.stored_answer`).
 
 A review in the review stage takes `SAMPLES` answers (two): a plain review, then a re-review anchored on
 the first answer's items on the same rules, never shown its ratings; the review's findings and holes are
@@ -197,6 +199,26 @@ class S:
         from ..agents import session
         return session.recover_call(Path(call_dir), opts)
 
+    def kept(self, call_dir: Path):
+        """The answer a settled call kept in `call_dir` (its response record, whole: its text's digest the
+        recorded one), read without settling anything or reading a budget, or None: the answer of a call
+        another run made and settled, which a subset run's entry copied."""
+        from ..agents import session
+        f = Path(call_dir) / session.RESPONSE_FILE
+        if not f.is_file():
+            return None
+        raw = f.read_bytes()
+        try:
+            record = json.loads(raw)
+        except (UnicodeDecodeError, ValueError):
+            return None
+        if not isinstance(record, dict) or not isinstance(record.get("text"), str) \
+                or record.get("text_sha256") != hashlib.sha256(record["text"].encode("utf-8")).hexdigest():
+            return None
+        return SimpleNamespace(state="answered", text=record["text"], served_model=record.get("served_model"), usage=record.get("usage"),
+                               cost_usd=None, response_path=str(f), response_sha=hashlib.sha256(raw).hexdigest(), usage_request=None,
+                               status=record.get("status"))
+
     def judge(self, text: str, rendered, policy: str, status: str | None = None) -> dict:
         """The answer judged by the fixed rules (`s_checks.check_answer`: the response's status is
         `completed`, the answer within its byte bound, a JSON object, valid against the schema, and
@@ -270,6 +292,9 @@ class STest(S):
         t = f.read_text(encoding="utf-8")
         return SimpleNamespace(state="answered", text=t, served_model=NAME + "-test", usage={}, cost_usd=0.0, response_path=str(f),
                                response_sha=hashlib.sha256(t.encode()).hexdigest(), usage_request=None)
+
+    def kept(self, call_dir: Path):
+        return self.recover(call_dir)
 
     def judge(self, text: str, rendered, policy: str, status: str | None = None) -> dict:
         ok = text == self.ANSWER
