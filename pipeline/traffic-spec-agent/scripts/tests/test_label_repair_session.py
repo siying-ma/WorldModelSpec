@@ -33,6 +33,9 @@ from scripts.tests.test_label_repair import L, N, RECS, setting, spec
 
 RULE5 = nodeid.rule_path(N[5])
 DIFF5 = f"--- {RULE5}\n+++ {RULE5}\n@@ -3 +3 @@\n--- v1\n+-- v2\n"
+# a hunk with three lines of leading context and none trailing: patch matches it only at the end of the file
+NO_TRAILING5 = (f"--- {RULE5}\n+++ {RULE5}\n@@ -1,3 +1,4 @@\n import TrafficSpec.Core.Language.Rule\n"
+                f" namespace {nodeid.rule_namespace(N[5])}\n -- v1\n+-- v2\n")
 
 
 def stub_session(outputs: dict[str, str] | None = None, calls: list | None = None):
@@ -123,6 +126,15 @@ class Shapes(unittest.TestCase):
         self.assertEqual(len(bad.errors), 2)
         stranger = self.read({"record.jsonl": json.dumps(node_rec("TEST_OTHER_1"))})
         self.assertIn("withdraw with kind `plan`", stranger.errors[0])
+
+    def test_a_record_without_its_id_is_told_the_id_is_required(self):
+        """A record line with neither `node_id` nor `concept_id` is refused with a defect that states the id as a
+        requirement and asks for the line again with it, never one a session can read as forbidding the id."""
+        rec = {k: v for k, v in node_rec(N[5]).items() if k not in ("segmentation", "node_id")}
+        out = self.read({"record.jsonl": json.dumps(rec)})
+        self.assertEqual(out.errors, ["line 1: every record must carry its own id, `node_id` for a node record and `concept_id` for a "
+                                      "concept record; this line carries neither: write it again with the id of the record it revises"])
+        self.assertEqual(out.records, [])
 
 
 class Repair(Base):
@@ -243,9 +255,76 @@ class Repair(Base):
     def test_a_diff_outside_the_files_shown_is_refused(self):
         other = nodeid.rule_path(N[1])
         diff = f"--- {other}\n+++ {other}\n@@ -3 +3 @@\n--- v1\n+-- v2\n"
-        with repairing(outputs={"lean.diff": diff}) as (run, ledger, training, by_id):
-            self.assertEqual(repair(run, ledger, training, by_id), "rolled_back")
+        calls = []
+        with repairing(outputs={"lean.diff": diff}, calls=calls) as (run, ledger, training, by_id):
+            self.assertEqual(repair(run, ledger, training, by_id), "refused")
+            self.assertEqual([c[1] for c in calls], ["session", "session_again"])
             self.assertIn("not among the files shown", run.label_states[L[5]]["last_repair"]["outcome"])
+
+    def answering(self, answers: dict, calls: list):
+        """A repair session that writes, per attempt (`session`, `session_again`), the files given."""
+        def answer(prompt, cwd=None, out_dir=None, label="session", **_k):
+            calls.append(label)
+            if "label_repair" in Path(cwd).parts:
+                for name, text in answers[label].items():
+                    (Path(cwd) / name).write_text(text, encoding="utf-8")
+        return answer
+
+    def test_a_diff_that_does_not_apply_is_caught_before_the_candidate_and_a_correct_one_passes(self):
+        rec = {k: v for k, v in node_rec(N[5]).items() if k != "segmentation"}
+        with repairing() as (run, ledger, training, by_id):
+            before = tree(label_repair.paths.LIBRARY)
+            with cand.SCHEDULING.pause(timeout=5), cand.Candidate.open(run, hooks=()) as txn, tempfile.TemporaryDirectory() as t:
+                lib = tree(txn.library)
+                for diff, bad in ((DIFF5, False), (NO_TRAILING5, True)):
+                    (Path(t) / "record.jsonl").write_text(json.dumps(rec))
+                    (Path(t) / "lean.diff").write_text(diff)
+                    out = label_repair.read_output(Path(t), txn.view.all_nodes())
+                    e = label_repair.diff_defect(txn, out, L[5])
+                    if not bad:
+                        self.assertIsNone(e)
+                        continue
+                    self.assertIn("lean.diff does not apply to the files shown", str(e))
+                    self.assertIn("Hunk #1 FAILED", str(e))
+                    self.assertIn("+-- v2", e.rejected)
+                    self.assertIn("```diff", label_repair.rejected_block(e))
+                self.assertEqual((tree(txn.library), txn.changed), (lib, {}))   # a dry run: nothing of the candidate changed
+            self.assertEqual(tree(label_repair.paths.LIBRARY), before)
+
+    def test_a_diff_without_trailing_context_is_asked_again_with_the_rejected_hunk(self):
+        rec = {k: v for k, v in node_rec(N[5]).items() if k != "segmentation"}
+        answers = {"session": {"record.jsonl": json.dumps(rec), "lean.diff": NO_TRAILING5},
+                   "session_again": {"record.jsonl": json.dumps(rec), "lean.diff": DIFF5}}
+        calls = []
+        with repairing() as (run, ledger, training, by_id), mock.patch.object(session, "run", self.answering(answers, calls)):
+            set_verdict(training, "r5a", N[5], "compliant")
+            self.assertEqual(repair(run, ledger, training, by_id), "committed")
+            d = run.dir / "iter-001" / "label_repair" / L[5] / "repair-01"
+            self.assertEqual(calls, ["session", "session_again"])
+            self.assertIn("lean.diff does not apply to the files shown", (d / "first" / "validation.txt").read_text())
+            again = (d / "prompt_again.md").read_text()
+            self.assertIn("Hunk #1 FAILED", again)
+            self.assertIn("The hunks of `lean.diff` that did not apply", again)
+            self.assertIn("+-- v2", again.split("did not apply, as patch rejected them")[1])
+            self.assertEqual((d / "validation.txt").read_text(), "accept")
+            self.assertEqual(run.label_states[L[5]]["repairs"], 1)
+            self.assertIn("-- v2", (label_repair.paths.LIBRARY / RULE5).read_text())
+
+    def test_a_diff_that_still_does_not_apply_after_the_reask_is_refused_and_counted(self):
+        rec = {k: v for k, v in node_rec(N[5]).items() if k != "segmentation"}
+        bad = {"record.jsonl": json.dumps(rec), "lean.diff": NO_TRAILING5}
+        calls = []
+        with repairing() as (run, ledger, training, by_id), \
+                mock.patch.object(session, "run", self.answering({"session": bad, "session_again": bad}, calls)), \
+                mock.patch.object(gate, "_toolchain", Gates()) as gates:
+            before = tree(label_repair.paths.LIBRARY)
+            self.assertEqual(repair(run, ledger, training, by_id), "refused")
+            self.assertEqual(calls, ["session", "session_again"])
+            st = run.label_states[L[5]]
+            self.assertEqual(st["repairs"], 1)
+            self.assertIn("does not apply to the files shown", st["last_repair"]["outcome"])
+            self.assertEqual(tree(label_repair.paths.LIBRARY), before)
+            self.assertEqual(gates.calls, [])                                   # neither check of the diff ran a gate
 
     def test_a_law_planned_again_in_the_candidate_keeps_its_repair_count(self):
         new = [f"{N[5]}_o1", f"{N[5]}_o2"]

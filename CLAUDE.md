@@ -225,14 +225,18 @@ feature is not better for being there, and one whose use cannot be stated is rem
   session with one attempt counter. A repair's review is one re-check of the law's decomposition
   against the candidate's rules. It judges only two things:
   - each listed finding: resolved when the re-check no longer finds it;
-  - each rule part the candidate changed: a deviation or hole found there that is not a listed
-    finding, on an item of the law's decomposition that the law's review did not already rate a
-    deviation or a hole, is a regression when a second sample of the re-check also finds it at the
-    same place. Items are compared by their ids, which the anchored re-check keeps; a deviation or
-    hole on an item the review rated so, whether as a finding or as a note (one sample's only
-    included), is pre-existing and a note. One only the first sample finds is a note, and so is a
-    hole the conditional credential may carry (a located cannot_rate or ungrounded hole, under the
-    bounded policy).
+  - each rule part the candidate changed (a part whose rendering differs; an edit of a rule's
+    head alone changes no part): a deviation or hole found there that is not a listed finding and
+    that the law's review did not already rate a deviation or a hole is a regression when a second
+    sample of the re-check also finds it at the same place (a new added condition at the same
+    path). A deviation or hole is pre-existing, and a note, when it stands on an item the review
+    rated so, by the ids the anchored re-check keeps, whether as a finding or as a note (one
+    sample's only included); when it stands on the same words of the law with the same distinction
+    as a difference the review rated or a listed finding the re-check resolves, whatever its id; or
+    when it stands on a condition that an added condition still listed is rated as. A finding a
+    repair resolved is kept as the row's history; flagged again on its item, it is a regression,
+    never pre-existing. One only the first sample finds is a note, and so is a hole the conditional
+    credential may carry (a located cannot_rate or ungrounded hole, under the bounded policy).
 
   Anything else the re-check reports is a note. A candidate may be kept when neither check
   regresses and at least one improves. The law is accepted only when both are clean: every listed
@@ -252,8 +256,9 @@ feature is not better for being there, and one whose use cannot be stated is rem
 
   Every candidate must preserve the established review and label results of every affected
   law before commit. A review is preserved when its re-check, anchored on that law's own review,
-  finds no regression on a rule part the candidate changed: a deviation or hole on an item that
-  review already rated a deviation or a hole is pre-existing, and a hole the conditional credential
+  finds no regression on a rule part the candidate changed: a deviation or hole that review already
+  rated a deviation or a hole (on the same item, or on the same words with the same distinction) is
+  pre-existing, and a hole the conditional credential
   may carry (a located cannot_rate or ungrounded hole, under the bounded policy) is a note there,
   not a regression.
 
@@ -426,8 +431,12 @@ exposes are fixed:
   list with its plan, its nodes and concepts and their files, fences, concept rulings, aggregate
   admissions, declarations and reading entries; it records the previous run's identity and digests
   once, and reads nothing of it afterwards. Only the listed laws are planned. Every law of the corpus,
-  listed or copied, is then reviewed and label-checked in the run's own stages: the previous run's
-  review and label results and its acceptances are never read or counted. A repair may change any
+  listed or copied, is then reviewed and label-checked in the run's own stages. A copied law brings
+  its review evidence (its rows, the calls they rest on and its pointer to its last row), and the
+  run's review carries that judgment where the law's review input is unchanged, as it carries its
+  own, and reviews it afresh where the input changed. The previous run's label results and
+  acceptances are never read or counted: every law is label-checked in the run's own labels stage.
+  A repair may change any
   record of the run, a copied one included; the previous run's directory and committed files are
   never written. A new run id starts a new `rulings.jsonl`. No ruling of a law the subset re-plans
   carries over; the upheld obligations of a copied concept come with it.

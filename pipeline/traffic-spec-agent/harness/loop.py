@@ -2282,6 +2282,12 @@ def _run_loop(opts: Options) -> dict:
     released, _ = concept_ledger.release([law for law, _ in reopened], ledger.paused())   # as an operator's reopen
     for cid in released:
         print(f"[loop] concept `{cid}` released from its gate-cost hold with the laws reopened by a gap decision")
+    from .phases import behaviour_review
+    lifted: list[str] = []                                # a review hold the operator's reconcile settled: back to planned
+    behaviour_review.release_reconciled(run, ledger, lifted)
+    run.pending_notices += [x for x in lifted if x not in run.pending_notices]   # delivered by the next iteration
+    for x in lifted:
+        print(f"[loop] {x}")
     status, stop_reason, stop = "", "", ""
 
     def settle(reason_if_open: str) -> tuple[str, str]:
@@ -3600,7 +3606,8 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
         from .phases import label_repair as label_repair_phase
         persist()
         require_training_table(run, "a label repair")
-        label_repair_phase.run_repairs(run, ledger, training, by_id, defs, onto, gap_ledger, gaps_filed, to_user, prog, persist)
+        repaired = label_repair_phase.run_repairs(run, ledger, training, by_id, defs, onto, gap_ledger, gaps_filed, to_user, prog, persist)
+        sessions_down = sessions_down or repairs_down(repaired)
         coverage_returns(run, ledger, to_user)            # a repair that changed a cited law's nodes: what cites it is planned again
         revalidate_acceptance(run, ledger, to_user)       # a repair that closed or held a law: what composes it is not accepted on it
         scope_dirty = code_phase.scope_unrestored(run)     # a candidate's session may have changed the production tree
@@ -3616,7 +3623,7 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
         return "awaiting_operator", scope_stop_reason(scope_dirty)
     if sessions_down:
         print("[loop] sessions or toolchain unavailable: stopping after this iteration")
-        return "infrastructure_failure", "a session or the toolchain could not be launched"
+        return "infrastructure_failure", SESSIONS_DOWN
     if not kept and not kept_concepts and not gaps_filed and not concept_ledger.repairable() and not run.deferred_nodes \
             and not run.deferred_concepts \
             and not node_ledger.repairable({e.law for e in ledger.entries.values() if e.state == "planned"}) \
@@ -3627,21 +3634,37 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
     return "", ""
 
 
+#: The stop reason of an iteration in which a session or the toolchain could not be launched.
+SESSIONS_DOWN = "a session or the toolchain could not be launched"
+
+
+def repairs_down(results: dict[str, list[str]] | None) -> bool:
+    """Whether a repair of `label_repair.run_repairs` (law -> each repair's result) had a part that did
+    not run (`unavailable`: a session whose launches are spent, the planner, a coder or the toolchain),
+    nothing of its law judged or charged: the iteration's sessions are down."""
+    return any("unavailable" in rs for rs in (results or {}).values())
+
+
 def label_iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, concept_ledger: ConceptLedger, gap_ledger: GapLedger,
                     by_id: dict, defs: list, onto, training) -> tuple[str, str]:
     """An iteration with nothing to plan or code (a `label_stage` launch, or a launch whose only work is
     label work): the laws whose plans are gated are checked and routed (`accept_ready`), then each law
     awaiting its label repair is repaired, and the feedback written. Taken up again on resume: a law
-    already routed is not checked again, and a repair resumes from its own record."""
+    already routed is not checked again, and a repair resumes from its own record. A repair with a part
+    that did not run (`repairs_down`) stops the run after the iteration as `infrastructure_failure`, as
+    a generation iteration does: its law is charged nothing and waits, and the next loop launch (with a
+    new launch allowance for every session) takes its repair up again from its own record."""
     notes, to_user, gaps_filed = prog["notes"], prog["to_user"], prog["gaps_filed"]
     persist()
     accept_ready(run, opts, ledger, training, to_user)
     persist()
+    down = False
     if opts.label_repair and not opts.label_deferred:
         from .phases import behaviour_review, label_repair as label_repair_phase
         # per law one repair on one counter: findings and label mismatches together, or findings alone without training data
         require_training_table(run, "a label repair")
-        label_repair_phase.run_repairs(run, ledger, training, by_id, defs, onto, gap_ledger, gaps_filed, to_user, prog, persist)
+        down = repairs_down(label_repair_phase.run_repairs(run, ledger, training, by_id, defs, onto, gap_ledger, gaps_filed, to_user,
+                                                           prog, persist))
         coverage_returns(run, ledger, to_user)
         revalidate_acceptance(run, ledger, to_user)
         behaviour_review.revoke_unreviewed(run, ledger, to_user)
@@ -3655,6 +3678,9 @@ def label_iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger
     dirty = code_phase.scope_unrestored(run)              # a candidate's session may have changed the production tree
     if dirty:
         return "awaiting_operator", scope_stop_reason(dirty)
+    if down:
+        print("[loop] sessions or toolchain unavailable: stopping after this iteration")
+        return "infrastructure_failure", SESSIONS_DOWN
     return "", ""
 
 

@@ -157,6 +157,22 @@ class LabelRepair(Base):
                 txn.apply([cand.Change("concept", C, {**concept_rec(C), "used_by": ["TEST_CB_1"], "narrowings": []})])
                 self.assertNotIn("used_by", txn.view.accepted_concepts[C])
 
+    def test_a_concept_new_in_a_candidate_lists_its_callers_whatever_the_order(self):
+        """A concept a candidate adds lists the nodes that call it, whether its caller comes before it in the
+        change set, after it, or in an earlier change set of the same candidate."""
+        new = "drv.motion.added"
+        for order in ("node first", "concept first", "earlier change set"):
+            with self.subTest(order=order), world({C: concept_rec(C)}, {"TEST_CB_1": node_rec("TEST_CB_1", [C])}) as (run, _lib):
+                with Txn(run) as txn:
+                    node, concept = cand.Change("node", "TEST_CB_1", node_rec("TEST_CB_1", [C, new])), cand.Change("concept", new, concept_rec(new))
+                    if order == "earlier change set":
+                        txn.apply([node])
+                        txn.apply([concept])
+                    else:
+                        txn.apply([node, concept] if order == "node first" else [concept, node])
+                    self.assertEqual(txn.view.accepted_concepts[new]["callers"], ["TEST_CB_1"])
+                    self.assertEqual(txn.view.accepted_concepts[C]["callers"], ["TEST_CB_1"])
+
 
 class Stop(Exception):
     pass

@@ -17,8 +17,13 @@
   the row already rated a deviation or a hole (a finding, a hole or a note of any sample, read by the ids the
   anchored re-check shares with the row) is pre-existing, a note, even on a changed part; one on an item the
   row rated no deviation, or new in the re-check, or of a re-check not anchored, is judged by its place.
+  Beside the item's ids: an entry on the words and distinction of a difference the row rated (a listed finding
+  the re-check resolves included) is pre-existing under any id; so is one on a condition a still-listed added
+  condition is rated as; one in the item of a finding an earlier re-check resolved (`resolved_findings`) is
+  never pre-existing. A second sample holds a new added condition only at its path.
 - Changed rule parts (`s_render.changed_parts`): a rule edit, a new path, an unchanged rule, a changed head,
-  a concept body, a parameter value, a reference to a changed rule.
+  a concept body, a parameter value, a reference to a changed rule; for a re-check
+  (`behaviour_review.changed_parts`) a changed head alone changes no path.
 - The re-check in a repair: a finding a reader's or the target's re-check reports off the changed part is a
   note and keeps the candidate, on the label line and on the review line.
 - A regression confirmed (`behaviour_review.recheck_second`, `confirm_regressions`): with a reviewer of two
@@ -303,15 +308,16 @@ class Recheck(unittest.TestCase):
                             f("d2", "C2", at=A2),                             # a one-sample note's item
                             x("e1", "x1"),                                    # an added condition the review kept as a note
                             f("d3", "C3", at=A3),                             # an item the review rated no deviation
-                            f("d9", "C9", at=[LAW, 60, 70])])                 # an item new in the re-check
+                            f("d9", "C9", at=[LAW, 60, 70]),                  # not shown again, but the words and distinction of n9
+                            f("d8", "C8", at=[LAW, 60, 70], distinction_changed="place")])   # the same words, another distinction
         rc, notes = br.recheck(old, fresh, answer2(), ctx(), changed, "bounded")
-        self.assertEqual(sorted(r["key"] for r in rc["regressions"]), ["d3", "d9"])
+        self.assertEqual(sorted(r["key"] for r in rc["regressions"]), ["d3", "d8"])
         self.assertEqual(sorted((n["key"], n["why"]) for n in notes),
-                         [("d2", br.RECHECK_RATED), ("e1", br.RECHECK_RATED), ("o1", br.RECHECK_RATED)])
+                         [("d2", br.RECHECK_RATED), ("d9", br.RECHECK_RATED), ("e1", br.RECHECK_RATED), ("o1", br.RECHECK_RATED)])
         self.assertEqual(s_checks.rated_items(old, ctx()), {("condition", "O1", "C1"), ("condition", "O1", "C2"), ("extra", "x1")})
         # a re-check not anchored on the row reads no item: its place alone decides, as before
         rc, notes = br.recheck(old, fresh, answer2(), ctx(sha="B0"), changed, "bounded")
-        self.assertEqual(sorted(r["key"] for r in rc["regressions"]), ["d2", "d3", "d9", "e1", "o1"])
+        self.assertEqual(sorted(r["key"] for r in rc["regressions"]), ["d2", "d3", "d8", "d9", "e1", "o1"])
         self.assertEqual(s_checks.rated_items(old, ctx(sha="B0")), set())
 
     def test_a_hole_on_an_item_the_review_rated_is_pre_existing_and_elsewhere_a_regression(self):
@@ -333,7 +339,7 @@ class Recheck(unittest.TestCase):
     def test_the_row_after_keeps_the_list_minus_the_resolved_and_never_grows(self):
         old = {**self.listed([f("a", "C1"), f("b", "C2", at=A2)], [h("h1", "C3", A3)]), "operation": "stage:R0:L:1|L|s0",
                "samples": [{"sample": 0}, {"sample": 1}], "rendered_rules": "x/rules.md", "s_context": "x/s_context.json"}
-        fresh = {**self.fresh([f("b2", "C2", at=A2), f("y", None, item="combination", rule="Q")]), "check_key": "ck2", "s_input_key": "k",
+        fresh = {**self.fresh([f("b2", "C2", at=A2), f("y", None, item="combination", rule="Q", at=[LAW, 60, 70])]), "check_key": "ck2", "s_input_key": "k",
                  "plain_input_key": "p", "rendered_rules": "y/rules.md", "s_context": "y/s_context.json"}
         run = SimpleNamespace(dir=Path(tempfile.mkdtemp(prefix="s_rc_")))
         (run.dir / "x").mkdir()
@@ -342,6 +348,7 @@ class Recheck(unittest.TestCase):
         rendered = SimpleNamespace(context=ctx(), rules="#### Rule R\n\n```text\nobl  A\n```\n\n#### Rule Q\n\n```text\nobl  B\n```\n")
         row = br.after_recheck(run, old, fresh, answer2({"C2": "major_deviation", "C3": "major_deviation"}), rendered, "bounded")
         self.assertEqual([x["key"] for x in row["findings"]], ["b"])               # "a" resolved: off the list; "y" a note only
+        self.assertEqual([(x["key"], x["resolved_by"]) for x in row["resolved_findings"]], [("a", fresh["operation"])])  # kept as history
         self.assertEqual(row["recheck"]["changed"], {"Q": ["obl"]})
         self.assertEqual([x["key"] for x in row["holes"]], ["h1"])
         self.assertEqual((row["operation"], row["samples"], row["rendered_rules"], row["s_context"]),
@@ -352,6 +359,84 @@ class Recheck(unittest.TestCase):
         self.assertEqual([r["key"] for r in row["recheck"]["regressions"]], ["y"])
         self.assertEqual(row["disposition"], "s_finding")
         self.assertFalse(br.repair_goal({"row": old}, row)[0])
+
+    def test_an_old_difference_rated_again_under_a_new_id_is_pre_existing(self):
+        changed = {"R": ["obl"]}
+        old = {**self.listed([f("a", "C1"), x("b", "x1") | {"at": A2}]),
+               "notes": [{**f("n3", "C3", at=A3, distinction_changed="place"), "why": "no_behaviour_difference"}]}
+        fresh = self.fresh([x("e5", "x5") | {"at": A1},                                  # the words and distinction of "a", resolved here
+                            x("e6", "x6") | {"at": A2},                                  # those of "b", the listed added condition
+                            f("d2", "C2", at=A3, distinction_changed="place"),           # those of the note n3, on another item
+                            x("e7", "x7") | {"at": A1, "distinction_changed": "place"},  # the words of "a", another distinction
+                            f("d9", "C9", at=[LAW, 60, 70])])                            # words the review rated nothing on
+        rc, notes = br.recheck(old, fresh, answer2(), ctx(), changed, "bounded")
+        self.assertEqual(rc["resolved"], ["a", "b"])
+        self.assertEqual(sorted(r["key"] for r in rc["regressions"]), ["d9", "e7"])
+        self.assertEqual(sorted((n["key"], n["why"]) for n in notes), [("d2", br.RECHECK_RATED), ("e5", br.RECHECK_RATED),
+                                                                       ("e6", br.RECHECK_RATED)])
+        self.assertEqual(s_checks.rated_places(old, ctx(sha="B0")), set())             # a re-check not anchored reads no place
+        hole = h("k1", "C9", A3, kind="gap")                                             # a hole: by its kind on the same words
+        self.assertEqual(s_checks.rating_place(hole), (tuple(A3), None, "gap"))
+        rc, _ = br.recheck({**old, "holes": [h("h1", "C3", A3, kind="cannot_rate")]}, self.fresh(holes=[hole]), answer2(), ctx(),
+                           changed, "strict")
+        self.assertEqual([r["key"] for r in rc["regressions"]], ["k1"])
+        rc, _ = br.recheck({**old, "notes": [{**h("n1", "C3", A3, kind="gap"), "why": s_checks.SINGLE_SAMPLE}]},
+                           self.fresh(holes=[hole]), answer2(), ctx(), changed, "strict")
+        self.assertEqual(rc["regressions"], [])
+
+    def test_a_condition_a_still_listed_added_condition_is_rated_as_is_pre_existing(self):
+        changed = {"R": ["obl"]}
+        old = self.listed([x("b", "x1")])
+        rated_as = {**x("b2", "x1"), "rated_as": {"obligation": "O1", "condition": "C3"}}
+        d3 = f("d3", "C3", at=A3)                                                        # an item the review rated no deviation
+        rc, notes = br.recheck(old, self.fresh([rated_as, d3]), answer2(), ctx(), changed, "bounded")
+        self.assertEqual((rc["reviewed"], rc["regressions"]), (["b"], []))
+        self.assertEqual([(n["key"], n["why"]) for n in notes], [("d3", br.RECHECK_RATED)])
+        self.assertEqual(s_checks.rated_as_items(old, self.fresh([rated_as]), ["b"], ctx()), {("condition", "O1", "C3")})
+        # the added condition resolved (no longer flagged): nothing of the row stands on C3
+        rc, notes = br.recheck(old, self.fresh([d3]), answer2(), ctx(), changed, "bounded")
+        self.assertEqual((rc["resolved"], [r["key"] for r in rc["regressions"]]), (["b"], ["d3"]))
+        # a new added condition rated as a condition names no difference of the row
+        new_x = {**x("e9", "x9"), "rated_as": {"obligation": "O1", "condition": "C3"}}
+        rc, notes = br.recheck(old, self.fresh([rated_as | {"key": "b3"}, new_x]), answer2(), ctx(), changed, "bounded")
+        self.assertEqual([r["key"] for r in rc["regressions"]], ["e9"])
+
+    def test_a_finding_an_earlier_recheck_resolved_flagged_again_is_a_regression(self):
+        changed = {"R": ["obl"]}
+        one = {**f("n1", "C1"), "why": s_checks.SINGLE_SAMPLE, "sample": 1, "entry": "finding"}
+        old = {**self.listed([f("a", "C1"), x("b", "x1") | {"at": A2}, f("c", "C2", at=A2)]), "notes": [one],
+               "rendered_rules": "x/rules.md", "s_context": "x/s_context.json"}
+        run = SimpleNamespace(dir=Path(tempfile.mkdtemp(prefix="s_rc_")))
+        (run.dir / "x").mkdir()
+        (run.dir / "x" / "rules.md").write_text("#### Rule R\n\n```text\nobl  A\n```\n")
+        rendered = SimpleNamespace(context=ctx(), rules="#### Rule R\n\n```text\nobl  B\n```\n")
+        first = br.after_recheck(run, old, {**self.fresh([f("c2", "C2", at=A2)]), "rendered_rules": "x/rules.md"},
+                                 answer2({"C2": "major_deviation"}), rendered, "bounded")
+        self.assertEqual(([g["key"] for g in first["findings"]], [g["key"] for g in first["resolved_findings"]]), (["c"], ["a", "b"]))
+        self.assertIn("resolved_findings", br.CARRIED_FIELDS)                           # a carried row keeps the history
+        again = self.fresh([f("c3", "C2", at=A2), f("a2", "C1"), x("b2", "x1") | {"at": A2},   # both resolved items flagged again
+                            f("o2", "C1", item="occasion", distinction_changed="time_or_order")])  # C1 in another item kind
+        rc, notes = br.recheck(first, again, answer2({"C2": "major_deviation"}), ctx(), changed, "bounded")
+        self.assertEqual(sorted(r["key"] for r in rc["regressions"]), ["a2", "b2"])    # rated before (note n1, span of c): come back
+        self.assertEqual([(n["key"], n["why"]) for n in notes], [("o2", br.RECHECK_RATED)])
+        self.assertEqual(s_checks.resolved_items(first, ctx()), {(("condition", "O1", "C1"), "condition"), (("extra", "x1"), "extra")})
+        self.assertEqual(s_checks.resolved_items(first, ctx(sha="B0")), set())
+
+    def test_the_second_sample_holds_a_new_added_condition_only_at_its_path(self):
+        reg = {**x("e9", "x9", path="obl.and[0]"), "entry": "finding"}             # x9: an id of the first sample's own
+        row = {"recheck": {"operation": "op", "regressions": [reg]}, "notes": [], "why": "", "policy": "bounded"}
+        first = self.fresh([x("e9", "x9", path="obl.and[0]")])
+
+        def second(path):
+            return {"findings": [x("g", "x7", path=path)], "holes": []}
+        got = br.confirm_regressions(row, first, second("obl.and[1]"), answer2(extras=("x1", "x7")), ctx())
+        self.assertEqual((got["recheck"]["regressions"], [r["key"] for r in got["recheck"]["single_sample_regressions"]]), ([], ["e9"]))
+        got = br.confirm_regressions(row, first, second("obl.and[0]"), answer2(extras=("x1", "x7")), ctx())
+        self.assertEqual([r["key"] for r in got["recheck"]["regressions"]], ["e9"])
+        shared = {**x("e1", "x1", path="obl.and[0]"), "entry": "finding"}         # an earlier added condition: by its id, wherever
+        got = br.confirm_regressions({**row, "recheck": {"operation": "op", "regressions": [shared]}}, first,
+                                     {"findings": [x("g", "x1", path="obl.and[3]")], "holes": []}, answer2(), ctx())
+        self.assertEqual([r["key"] for r in got["recheck"]["regressions"]], ["e1"])
 
     def test_the_goal_is_every_listed_finding_resolved_and_no_regression(self):
         old = self.listed([f("a", "C1")], [h("h1", "C3", A3)])
@@ -404,6 +489,23 @@ class ChangedParts(unittest.TestCase):
     def test_a_changed_head_changes_every_path_of_its_rule(self):
         got = s_render.changed_parts(block(("R1", ["(root)"], TREE)), block(("R1", ["(root)", "declared facts read: fact.x"], TREE)))
         self.assertEqual(got, {"R1": ["app", "bind[0]", "obl", "obl.and[0]", "obl.and[1]", "obl.and[1].not"]})
+
+    def test_a_recheck_counts_a_path_changed_only_when_its_subtree_differs(self):
+        head = ["(root)", "declared facts read: fact.x"]
+        self.assertEqual(br.changed_parts(block(("R1", ["(root)"], TREE)), block(("R1", head, TREE))), {})   # a head alone
+        new = [l.replace("st.stopped(v)", "st.halted(v)") for l in TREE]
+        self.assertEqual(br.changed_parts(block(("R1", ["(root)"], TREE)), block(("R1", head, new))), {"R1": ["obl", "obl.and[0]"]})
+        got = br.changed_parts(block(("R1", ["(root)"], TREE)), block(("R1", head, TREE), ("R2", ["(composed)"], ["obl  TRUE"])))
+        self.assertEqual(got, {"R2": ["obl"]})                                       # a new rule: every path
+        b = block(("R1", ["(root)"], TREE))
+        self.assertEqual(br.changed_parts(b, block(("R1", head, TREE)), {"params": [{"name": "p.limit", "shown": "1 m/s"}]},
+                                          {"params": [{"name": "p.limit", "shown": "2 m/s"}]}),
+                         {"R1": ["obl", "obl.and[1]", "obl.and[1].not"]})            # a shown value still changes its paths
+        reader = ["obl  rule set #lawful:every: v complies with every member engaged for it"]
+        rs = ["(root)", "Rule sets this rule reads:", "- `#lawful:every`: every rule. Members: R2"]
+        old = block(("R1", rs, reader), ("R2", ["(member)"], ["obl  st.a(v)"]))
+        new = block(("R1", rs + ["purposes: none"], reader), ("R2", ["(member)"], ["obl  st.b(v)"]))
+        self.assertEqual(br.changed_parts(old, new), {"R1": ["obl"], "R2": ["obl"]})  # a reference still reaches the reader
 
     def test_a_changed_concept_body_changes_every_path_of_each_rule_reading_it(self):
         tree = TREE[:-1] + ["    obl.and[1].not  kin.speed(v) > param<p.limit>  [body of concept c.fast]"]
@@ -475,7 +577,7 @@ class InARepair(Base):
     def test_the_review_line_keeps_a_target_whose_new_finding_is_off_the_changed_part(self):
         with closing({L[2]: s_answer(L[2], s_finding(L[2], "f1"))}) as (run, ledger, training, by_id, fake, seen, persist):
             without_data(run, ledger, L[2])
-            elsewhere = {**s_finding(L[2], "y1", condition="C2"), "location": {"rule": N[2], "path": "app"}}
+            elsewhere = {**other(L[2], "y1", condition="C2"), "location": {"rule": N[2], "path": "app"}}
             script(fake, L[2], s_answer(L[2], elsewhere))
             out = repairs(run, ledger, training, by_id, [])
             self.assertEqual(out, {L[2]: ["committed"]})
@@ -484,6 +586,12 @@ class InARepair(Base):
             row = br.own_status(run, ledger, L[2])["row"]
             self.assertEqual((row["disposition"], row["findings"], row["recheck"]["resolved"]), ("s_clear", [], ["f1"]))
             self.assertIn(("y1", br.RECHECK_NOTE), [(n["key"], n["why"]) for n in row["notes"]])
+
+
+def other(law: str, key: str, condition: str = "C1") -> dict:
+    """A deviation on the stand-in's span in another distinction (place) than `s_finding`'s: no difference a
+    review of `s_finding`s rated, rated again under another id."""
+    return {**s_finding(law, key, condition), "distinction_changed": "place"}
 
 
 def two_conditions(law: str, *findings) -> dict:
@@ -520,7 +628,7 @@ class RegressionConfirmed(Base):
 
     def regress(self):
         from scripts.tests.test_review_only_closure import s_finding
-        return two_conditions(L[2], s_finding(L[2], "r1", condition="C2"))
+        return two_conditions(L[2], other(L[2], "r1", condition="C2"))
 
     def ops(self, run):
         mine = br.op_id(f"repair:{L[2]}:review:1", L[2])

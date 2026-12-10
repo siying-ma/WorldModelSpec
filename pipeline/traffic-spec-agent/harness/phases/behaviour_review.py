@@ -65,6 +65,15 @@ and, when that row certifies, at it as its certificate. A row counts only throug
 only while its key equals the key computed now. A candidate stages its rows and pointers in its own
 copies, published with its commit in one journal, or never.
 
+Copied evidence. A subset run's entry (`copy_entry`) brings each copied law's last carryable row from its
+source run, with the row it carries, the operations they rest on and those calls' files, and points the
+law's state at it; each such row, operation and pointer is marked `copied_from` (the source run), the
+operations renamed `copied:<source>:<id>` and their files kept under `COPIED_DIR` at their paths in the
+source. A copied row is never a credential (`own_status` reads it as `not_run`): the run's review stage
+carries its judgment, as it carries the run's own last row, when its input key equals the key computed now
+and it was judged under the run's coverage policy and credential (`carry_fits`), and reviews the law
+afresh otherwise. A copied call's answer is read as kept (`stored_answer`): it was settled in its own run.
+
 Operations. Every call is an operation of the run's operations log (`review_operations.jsonl` of
 each iteration directory, read as one), append only, never rolled back with a candidate, its call's
 files beside it (`review_calls/`): its id names its initiator (`stage:<stage>:<law>:<n>`, or a
@@ -83,15 +92,18 @@ reviewer offers it (`anchoring`), the re-check is anchored on the law's committe
 input changed is decided on the request without those items (`plain_input_key`), which an anchored row
 records beside its own key (`plain_input_key`, read by `input_key_of`). The first sample of a review in
 the review stage is never anchored. The re-check judges only the row's findings (the law's repair list) and the rule
-parts the candidate changed (`recheck`, `changed_since`): a finding or a hole it reports on a changed part
-that the law did not hold is a regression (`non_regression`), unless it stands on an item the law's row
-already rated a deviation or a hole, as a finding, a hole or a note of any sample (by the item's ids in the
-anchored re-check, `s_checks.rated_items`: pre-existing), or it is a hole the run's coverage policy lets an
-`s_conditional` credential carry (under `bounded`, `s_checks.bounded_hole`); anything else it reports is a
-note. A regression
+parts the candidate changed (`recheck`, `changed_since`: the paths whose rendered subtree differs, a head
+alone changing none, `changed_parts`): a finding or a hole it reports on a changed part that the law did not
+hold is a regression (`non_regression`), unless the law's row already rated it a deviation or a hole
+(`pre_existing`: on an item the row rated, as a finding, a hole or a note of any sample, by the item's ids in
+the anchored re-check; at the same span of the law's words with the same distinction as such an entry or a
+listed finding the re-check resolves, whatever its id; or on a condition a still-listed added condition is
+rated as; never in the item of a finding an earlier re-check resolved), or it is a hole the run's coverage
+policy lets an `s_conditional` credential carry (under `bounded`, `s_checks.bounded_hole`); anything else it
+reports is a note. A regression
 must be confirmed as a review's finding is: the second sample, asked on the same request anchored on the same
-row, must hold a finding or a hole at its place (`s_checks.combine_samples`, `confirm_regressions`); one the
-first sample alone holds is a note. The listed findings are resolved by the first sample alone, and no second
+row, must hold a finding or a hole at its place, a new added condition at the same path
+(`s_checks.combine_samples`, `confirm_regressions`); one the first sample alone holds is a note. The listed findings are resolved by the first sample alone, and no second
 sample is asked when the first reports no regression. The second sample's operation is the slot beside the
 first's (`second_op`), its answer stored and adopted like any call's, and the row's re-check records both
 samples (`recheck.samples`) and the regressions of the first sample only (`single_sample_regressions`); a
@@ -100,7 +112,8 @@ fails validation is no re-check and judges nothing of the candidate (`invalid_re
 recorded failed, the failure counted in the law's infrastructure count, and the same request asked again
 from a new slot within that limit. The
 candidate's row of the law (`after_recheck`) keeps the listed findings the re-check did not resolve and
-the law's holes, and appends the re-check's notes: the repair list never grows from a re-check. An
+the law's holes, keeps those it resolved as `resolved_findings`, and appends the re-check's notes: the
+repair list never grows from a re-check. An
 exemption stays. A failed, unknown or unsent review keeps the candidate from committing. A law
 with no prior result is not reviewed there: it becomes stale with the commit and returns to the review
 stage's work.
@@ -150,6 +163,9 @@ EVIDENCE_FILE = "review_evidence.jsonl"
 #: candidate's rollback and no check of the production tree reaches.
 OPERATIONS_FILE = "review_operations.jsonl"
 CALLS_DIR = "review_calls"
+#: Where a subset run keeps the review evidence its entry copied from its source run: the copied operations
+#: (`COPIED_DIR/review_operations.jsonl`) and their calls' files, each at its path in the source under it.
+COPIED_DIR = "copied_review"
 #: Beside each call's files: the rules block of the request as S was shown it, and the context its
 #: answer is judged on (`Rendered.rules`, `Rendered.context`), kept for the repair that answers it.
 RULES_FILE = "rules.md"
@@ -165,6 +181,8 @@ DISPOSITIONS = ("s_clear", "s_conditional", "s_incomplete", "s_finding", "s_fail
 CARRIED = ("s_clear", "s_conditional", "s_finding", "s_incomplete")
 #: The outcomes of an operation whose execution is not known: its law waits for the operator's reconcile.
 UNRESOLVED = ("pending", "unknown")
+#: How a hold for review calls of unknown outcome begins (`hold_reason`), the calls named after it.
+UNKNOWN_HOLD = "a review call has no known outcome"
 #: The ended states of a slot that never ran: never resent under its id, never failed or counted as an answer.
 UNSENT = ("not_executed", "rejected")
 #: The coverage policies a stage's review configuration may hold: `bounded`, and `strict`, kept for the
@@ -649,6 +667,9 @@ def own_status(run, ledger, law: str, base: dict | None = None, reading=None, ro
     row = rows.get(ptr.get("row"))
     if row is None or row.get("kind") not in ("review", "carried", "exempt"):
         return out("not_run", "its committed pointer names no review row")
+    if row.get("copied_from"):
+        return out("not_run", f"its last row was copied from `{row['copied_from']}`: the run's review carries it where the law's "
+                              "review input is unchanged, else reviews the law afresh")
     if row.get("credential") != credential(config(run)):
         return out("not_run", f"its row carries the {row.get('credential')!r} credential, which this run does not accept")
     e = ledger.entries.get(law)
@@ -799,6 +820,11 @@ def candidates(run, ledger, permissions: bool = False) -> list[str]:
                   and permission_only(run, e.law, ledger) == permissions and _generated(run, ledger, e.law, av))
 
 
+def unknown_ops(run, law: str) -> list[str]:
+    """The operations of `law` whose outcome is not known (`UNRESOLVED`): the operator reconciles each."""
+    return sorted(op for op, o in read_ops(run).items() if o.get("law") == law and o.get("state") in UNRESOLVED)
+
+
 def hold_reason(run, law: str, s: dict, run_wide: bool = True) -> str | None:
     """Why a law's review waits for the operator, or None while the review can still move it. With
     `run_wide` False the run's open stops are left out: they pause every send of the run and are
@@ -809,9 +835,9 @@ def hold_reason(run, law: str, s: dict, run_wide: bool = True) -> str | None:
     if stops:
         return ("the reviewer's calls are stopped for the whole run until the operator acknowledges each open stop: "
                 + "; ".join(f"`{x['stop']}` ({x.get('reason')}: {str(x.get('why', ''))[:200]})" for x in stops))
-    open_ = [op for op, o in read_ops(run).items() if o.get("law") == law and o.get("state") in UNRESOLVED]
+    open_ = unknown_ops(run, law)
     if open_ or st.get("pending_call"):
-        return (f"a review call has no known outcome ({', '.join(open_) or st['pending_call'].get('workdir')}): reconcile it; "
+        return (f"{UNKNOWN_HOLD} ({', '.join(open_) or st['pending_call'].get('workdir')}): reconcile it; "
                 "it is never sent again")
     n = infra_failures(run, law)
     if n > cfg.get("infra_attempts", 1):
@@ -855,7 +881,9 @@ def work(run, ledger) -> dict[str, list[str]]:
 
 def route_holds(run, ledger, to_user: list[str]) -> list[str]:
     """Each law whose review waits for the operator on its own account (`hold_reason` without the
-    run's stops, which pause the whole run until acknowledged) is blocked on its decision token.
+    run's stops, which pause the whole run until acknowledged) is blocked on its decision token, the
+    reason kept in its review state (`held`), with the calls of unknown outcome that hold it when
+    those are the reason (`held_calls`, which `release_reconciled` releases once they are reconciled).
     Returns the laws blocked."""
     if not required(run):
         return []
@@ -864,9 +892,61 @@ def route_holds(run, ledger, to_user: list[str]) -> list[str]:
         why = hold_reason(run, law, own_status(run, ledger, law), run_wide=False)
         if why:
             ledger.block(law, [f"decision:{law}"], [f"review: {why}"])
-            run.review_states.setdefault(law, {})["held"] = why
+            st = run.review_states.setdefault(law, {})
+            st["held"] = why
+            calls = unknown_ops(run, law)
+            if calls:
+                st["held_calls"] = calls
+            else:
+                st.pop("held_calls", None)
             to_user.append(f"`{law}`: held for you — {why}")
             out.append(law)
+    return out
+
+
+def held_calls(st: dict, law: str, ops: dict[str, dict]) -> list[str]:
+    """The review calls of unknown outcome a law's hold (`route_holds`) was set for: its `held_calls`,
+    or, for a hold recorded without them, the law's operations its reason names when that reason is
+    the unknown-call one (`UNKNOWN_HOLD`). Empty for a hold of any other kind."""
+    if st.get("held_calls"):
+        return list(st["held_calls"])
+    why = str(st.get("held") or "")
+    if not why.startswith(f"{UNKNOWN_HOLD} (") or "): reconcile it" not in why:
+        return []
+    named = set(why[len(UNKNOWN_HOLD) + 2:why.index("): reconcile it")].split(", "))
+    return sorted(op for op, o in ops.items() if o.get("law") == law and op in named)
+
+
+def release_reconciled(run, ledger, to_user: list[str]) -> list[str]:
+    """Each law `route_holds` blocked for review calls of unknown outcome (`held_calls`), and for
+    nothing else (its ledger entry blocked on its own decision token alone, with that hold's reason
+    alone), whose calls the operator has all reconciled (`review_decide reconcile`) and whose review no
+    longer waits for the operator (`hold_reason` without the run's stops is None) goes back to
+    `planned` (`Ledger.lift`): its plan, attempts and repair counts kept, nothing re-planned or
+    charged. A label repair it holds active is taken up again from its own record, as one whose part
+    did not run is: a reconciled slot is never sent again, and its re-check asks the slot's numbered
+    successor (`RECHECK_ENDED`); what the reconcile recorded (an adopted answer, or a failure counted
+    on the law's review) stands. Every other hold is left as it is. Returns the laws released."""
+    if not required(run):
+        return []
+    out = []
+    ops = read_ops(run)
+    for law, st in sorted((run.review_states or {}).items()):
+        calls, e = held_calls(st, law, ops), ledger.entries.get(law)
+        if not calls or e is None or e.state != "blocked" or e.reasons != [f"review: {st.get('held')}"]:
+            continue
+        if unknown_ops(run, law) or st.get("pending_call") or hold_reason(run, law, own_status(run, ledger, law), run_wide=False):
+            continue
+        settled = ", ".join(f"{op} {(ops.get(op) or {}).get('state', 'unknown')}" for op in calls)
+        if not ledger.lift(law, [f"review: its call(s) of unknown outcome were reconciled ({settled}): released"]):
+            continue
+        st.pop("held", None)
+        st.pop("held_calls", None)
+        repair = ((run.label_states or {}).get(law) or {}).get("active")
+        to_user.append(f"`{law}`: released — the review call(s) that held it were reconciled ({settled}); back to planned with its "
+                       "plan, attempts and repair counts kept, nothing re-planned or charged"
+                       + (f"; its active label repair ({repair.get('dir')}) is taken up again" if repair else ""))
+        out.append(law)
     return out
 
 
@@ -888,10 +968,18 @@ def _on(run, txn):
 
 # -- operations: one persistent identity per call ------------------------------------------------------
 
-def operations_files(run_or_dir) -> list[Path]:
-    """The run's operations logs, in iteration order."""
+def operations_files(run_or_dir, copied: bool = True) -> list[Path]:
+    """The run's operations logs: the one its subset entry copied, when it has one and `copied`, then its
+    own in iteration order."""
     d = Path(run_or_dir if isinstance(run_or_dir, (str, Path)) else run_or_dir.dir)
-    return sorted(d.glob(f"iter-*/{OPERATIONS_FILE}"))
+    mine = [d / COPIED_DIR / OPERATIONS_FILE] if copied and (d / COPIED_DIR / OPERATIONS_FILE).is_file() else []
+    return mine + sorted(d.glob(f"iter-*/{OPERATIONS_FILE}"))
+
+
+def copied_only(st: dict | None) -> bool:
+    """Whether a law's review state holds nothing but the pointers a subset run's entry copied (each
+    marked `copied_from`): nothing of the run's own review."""
+    return bool(st) and set(st) <= {"last", "certificate"} and all(isinstance(st[k], dict) and st[k].get("copied_from") for k in st)
 
 
 def operations_file(run) -> Path:
@@ -943,8 +1031,9 @@ def _keep_request(d: Path, rendered) -> None:
 EVIDENCE_FIELDS = ("call_dir", "response_path", "rendered_rules", "s_context")
 #: The other fields a carried row keeps of the row it carries: the samples of its review (`samples`), the
 #: first answer's count of substantive assessments (`assessed`), and the rules block and context the law's
-#: rules were last rendered with (`current_rules`, `current_context`: a re-check's, else the review's own).
-CARRIED_FIELDS = ("samples", "assessed", "current_rules", "current_context")
+#: rules were last rendered with (`current_rules`, `current_context`: a re-check's, else the review's own), and
+#: the findings re-checks resolved (`resolved_findings`).
+CARRIED_FIELDS = ("samples", "assessed", "current_rules", "current_context", "resolved_findings")
 
 
 def call_files(run, op: str) -> dict:
@@ -1207,8 +1296,7 @@ def earlier_for(run, reviewer, row: dict | None) -> dict | None:
     if not callable(anch) or not anch() or not isinstance(row, dict) or row.get("kind") not in ("review", "carried") \
             or row.get("disposition") not in CARRIED or row.get("problems") or not row.get("operation") or not row.get("answer_sha"):
         return None
-    have = read_ops(run).get(row["operation"]) or {}
-    got = reviewer.recover(Path(run.dir) / str(have.get("call_dir")), run.opts) if have.get("call_dir") else None
+    got = stored_answer(run, reviewer, read_ops(run).get(row["operation"]) or {})
     f = Path(run.dir) / str(row.get("s_context") or "")
     if got is None or getattr(got, "response_sha", None) != row["answer_sha"] or not row.get("s_context") or not f.is_file():
         return None
@@ -1220,6 +1308,30 @@ def earlier_for(run, reviewer, row: dict | None) -> dict | None:
         return None
     from . import s_checks
     return {**s_checks.earlier_items(answer, ctx), "answer_sha": row["answer_sha"]}
+
+
+def stored_answer(run, reviewer, o: dict):
+    """The stored answer of the operation `o` (its record in the operations log), or None: a call of the
+    run recovered by the reviewer (`recover`, which settles what a stopped process left); a call a subset
+    run's entry copied (`copied_from`) read as kept by the reviewer's `kept`, which neither settles nor
+    reads a budget (the call was settled in its own run), and None from a reviewer without one."""
+    if not o.get("call_dir"):
+        return None
+    d = Path(run.dir) / str(o["call_dir"])
+    if not o.get("copied_from"):
+        return reviewer.recover(d, run.opts)
+    kept = getattr(reviewer, "kept", None)
+    try:
+        return kept(d) if callable(kept) else None
+    except (OSError, ValueError):
+        return None
+
+
+def carry_fits(row: dict, cfg: dict) -> bool:
+    """Whether a row's judgment may be carried under the run's review configuration `cfg`, beside its
+    input key: always for a row of the run's own; for a row a subset run's entry copied, only when it was
+    judged under the run's coverage policy and carries the run's credential."""
+    return not row.get("copied_from") or (row.get("policy") == cfg.get("coverage") and row.get("credential") == credential(cfg))
 
 
 def _prev_row(states: dict, law: str, rows: dict) -> tuple[dict | None, str | None]:
@@ -1272,7 +1384,7 @@ def review_law(run, ledger, law: str, reviewer, persist: Callable[[], None], to_
         key = s_input_key(rendered, reviewer, impl["s"], base)
         rows = read_rows(evidence_file(run))
         prev, prev_sha = _prev_row(run.review_states, law, rows)
-        if prev is not None and input_key_of(prev) == key and not rereview_pending(run.review_states, law):
+        if prev is not None and input_key_of(prev) == key and carry_fits(prev, cfg) and not rereview_pending(run.review_states, law):
             row = _carried_row(*common, key, prev, prev_sha)
         else:
             got, op = None, st.get("s_op")
@@ -1986,8 +2098,8 @@ def repair_goal(was: dict, row: dict) -> tuple[bool, str]:
 #: Why a finding or a hole a re-check reports is a note: it is no listed finding, and it lies on no rule part the
 #: candidate changed.
 RECHECK_NOTE = "recheck_unchanged_part"
-#: Why a finding or a hole a re-check reports is a note: it stands on an item the law's review, on which the
-#: re-check is anchored, already rated a deviation or a hole (`s_checks.rated_items`).
+#: Why a finding or a hole a re-check reports is a note: the law's review, on which the re-check is anchored,
+#: already rated it a deviation or a hole (`pre_existing`).
 RECHECK_RATED = "recheck_rated_before"
 
 
@@ -2006,13 +2118,27 @@ def on_changed(entry: dict, changed: dict) -> bool:
     return any(l["path"] in set(changed.get(l["rule"]) or ()) for l in locs)
 
 
+def changed_parts(old_rules: str, new_rules: str, old_ctx: dict | None = None, new_ctx: dict | None = None) -> dict:
+    """{rule id: sorted paths} of the rule parts a re-check counts changed between the rules block `old_rules`
+    and `new_rules` of a law (each with its context): `s_render.changed_parts` with every rule's head (its role
+    line, header fields, binder names, narrowings, standards and the rule sets it reads) taken as the new
+    block's. A path is changed only when its rendered subtree differs or is new, or for `s_render.changed_parts`'
+    other reasons (a concept read whose body changed, a shown parameter value or declaration its subtree names,
+    a reference to a changed rule); a rule new in the block has every path changed. An edit of a head alone (a
+    standard's list of parameters, say) changes no path."""
+    from . import s_render
+    old, new = s_render.rule_parts(old_rules), s_render.rule_parts(new_rules)
+    lines = []
+    for r, part in old.items():
+        lines += [f"#### Rule {r}", *(new.get(r) or part)["head"], *(f"{p}  {t}" for p, t in part["tree"])]
+    return s_render.changed_parts("\n".join(lines), new_rules, old_ctx, new_ctx)
+
+
 def changed_since(run, row: dict, rendered) -> dict:
     """The rule parts of the law's rendering `rendered` (on the candidate) that changed since the rendering
     its committed row records (`current_rules` and `current_context`, else the row's own `rendered_rules` and
-    `s_context`; files relative to the run): `s_render.changed_parts`. When the earlier rules block is not
-    kept, every part is counted changed ({"*": ["*"]})."""
-    from . import s_render
-
+    `s_context`; files relative to the run): `changed_parts`. When the earlier rules block is not kept, every
+    part is counted changed ({"*": ["*"]})."""
     def kept(*names):
         rel = next((row.get(n) for n in names if row.get(n)), None)
         f = Path(run.dir) / str(rel) if rel else None
@@ -2020,8 +2146,8 @@ def changed_since(run, row: dict, rendered) -> dict:
     rules, ctx = kept("current_rules", "rendered_rules"), kept("current_context", "s_context")
     if rules is None:
         return {"*": ["*"]}
-    return s_render.changed_parts(rules, getattr(rendered, "rules", "") or "", json.loads(ctx) if ctx else None,
-                                  getattr(rendered, "context", None))
+    return changed_parts(rules, getattr(rendered, "rules", "") or "", json.loads(ctx) if ctx else None,
+                         getattr(rendered, "context", None))
 
 
 def recheck(listed: dict, fresh: dict, answer, ctx, changed: dict, policy: str) -> tuple[dict, list]:
@@ -2032,11 +2158,8 @@ def recheck(listed: dict, fresh: dict, answer, ctx, changed: dict, policy: str) 
     condition's id), `reviewed` (not fixed) when it still does, `uncovered` when its item is withdrawn,
     dropped, unrated or cannot_rate, `pending` when a correspondence by span cannot choose (a re-check not
     anchored). A finding of the re-check that is no listed finding, and a hole the row does not hold
-    (`s_checks.same_hole`), is a regression when it lies on a changed part (`on_changed`) and on an item the
-    row did not already rate a deviation or a hole, read by the item's ids in a re-check anchored on the row
-    (`s_checks.rated_items`: the items of the row's findings, holes, notes and other unapproved differences,
-    whatever sample gave them). An entry on such an item is pre-existing, a note (`RECHECK_RATED`), wherever
-    it lies; one on an item new in the re-check, or of a re-check not anchored, is judged by its place alone. A conditional
+    (`s_checks.same_hole`), is a regression when it lies on a changed part (`on_changed`) and is not
+    pre-existing (`pre_existing`); a pre-existing entry is a note (`RECHECK_RATED`) wherever it lies. A conditional
     difference's and an inconsistent open premise's holes are excepted, and so, under the coverage `policy`
     `bounded`, is a hole an `s_conditional` credential may carry (`s_checks.bounded_hole`: a located and
     explained cannot_rate or ungrounded hole). Everything else the re-check reports (its other findings and
@@ -2044,12 +2167,9 @@ def recheck(listed: dict, fresh: dict, answer, ctx, changed: dict, policy: str) 
     from . import s_checks
     ch = s_checks.finding_changes(listed, fresh, answer, ctx)
     by_item = s_checks.anchored_on(listed, ctx)
-    rated = s_checks.rated_items(listed, ctx)
+    before = pre_existing(listed, fresh, ch.reviewed, ctx)
     new, held, op = set(ch.new), set(ch.held), fresh.get("operation")
     regressions, notes = [], []
-
-    def before(x):
-        return s_checks.item_of(x) in rated
 
     def note(x, entry):
         return {**x, "why": RECHECK_RATED if before(x) else RECHECK_NOTE, "entry": entry, "recheck": op}
@@ -2077,6 +2197,32 @@ def recheck(listed: dict, fresh: dict, answer, ctx, changed: dict, policy: str) 
     return rc, notes
 
 
+def pre_existing(listed: dict, fresh: dict, reviewed, ctx):
+    """Whether an entry (a finding or a hole) of the re-check `fresh`, judged on `ctx`, is one the law's row
+    `listed` already rated a deviation or a hole; `reviewed` are the keys of the listed findings the re-check
+    flags again. Only a re-check anchored on the row (`s_checks.anchored_on`) has one; an entry is so when:
+    - its item, by the ids the anchored re-check keeps, is an item of the row's findings, holes, notes of any
+      sample (a re-check's included) or other unapproved differences that the context shows again
+      (`s_checks.rated_items`);
+    - its span in the law's words and the distinction it says changed (for a hole, its kind) are those of
+      such an entry of the row, a listed finding the re-check resolves included, whatever item id either
+      carries (`s_checks.rated_places`): an old difference rated again under a new id;
+    - its item is a condition that an added condition the re-check still lists (flagged again under its id)
+      is rated as in the re-check (`s_checks.rated_as_items`).
+    None of these holds for an entry in the item and item kind of a finding an earlier re-check resolved
+    (`s_checks.resolved_items`): flagged again, it is what the repair removed come back."""
+    from . import s_checks
+    ids = s_checks.rated_items(listed, ctx) | s_checks.rated_as_items(listed, fresh, reviewed, ctx)
+    places, gone = s_checks.rated_places(listed, ctx), s_checks.resolved_items(listed, ctx)
+
+    def before(x):
+        i = s_checks.item_of(x)
+        if i is not None and (i, x.get("item")) in gone:
+            return False
+        return (i is not None and i in ids) or s_checks.rating_place(x) in places
+    return before
+
+
 def _assessed(row: dict) -> int:
     """A row's count of substantive assessments (`assessed`); for a row that does not record it, one when it
     stands on findings or is `s_conditional` (both rest on an assessment), else none."""
@@ -2089,8 +2235,10 @@ def _assessed(row: dict) -> int:
 def after_recheck(run, listed: dict, fresh: dict, answer, rendered, policy: str) -> dict:
     """The candidate's row of a law re-checked after a change (`fresh`, its re-check, judged from `answer` on
     `rendered`) against its committed row `listed`: the listed findings the re-check did not resolve, in their
-    listed form (the repair list never grows from a re-check), the row's own holes, its disposition (`s_finding`
-    while a listed finding is left; the row's own when it listed none; once every listed finding is resolved,
+    listed form (the repair list never grows from a re-check), and those it resolved added to the row's
+    `resolved_findings` (each naming the re-check, `resolved_by`: no longer listed, kept so a later re-check
+    reads a finding flagged again on its item as come back, `pre_existing`), the row's own holes, its
+    disposition (`s_finding` while a listed finding is left; the row's own when it listed none; once every listed finding is resolved,
     `s_checks.disposition` of its holes with the review's count of assessments), its notes with the
     re-check's appended (`recheck`), and its judgment (`recheck`). It keeps the review's operation, answer,
     samples, lists and kept evidence, so a later re-check is anchored on the same decomposition and a repair
@@ -2101,6 +2249,8 @@ def after_recheck(run, listed: dict, fresh: dict, answer, rendered, policy: str)
     rc, notes = recheck(listed, fresh, answer, rendered.context, changed_since(run, listed, rendered), policy)
     resolved = set(rc["resolved"])
     findings = [f for f in listed.get("findings") or [] if str(f.get("key")) not in resolved]
+    history = list(listed.get("resolved_findings") or []) + [{**f, "resolved_by": fresh.get("operation")}
+                                                             for f in listed.get("findings") or [] if str(f.get("key")) in resolved]
     holes = list(listed.get("holes") or [])
     left = {str(f.get("key")) for f in findings}
     clusters = [g for g in ([k for k in c if k in left] for c in listed.get("clusters") or [] if isinstance(c, list)) if len(g) > 1]
@@ -2112,6 +2262,7 @@ def after_recheck(run, listed: dict, fresh: dict, answer, rendered, policy: str)
         disp = s_checks.disposition([], {"findings": [], "holes": holes, "assessed": _assessed(listed)}, policy)
     return {**fresh, **keep, "findings": in_cluster_order(findings, clusters), "holes": holes, "clusters": clusters,
             "notes": list(listed.get("notes") or []) + notes, "candidate_findings": [], "assessed": _assessed(listed),
+            "resolved_findings": history,
             "disposition": disp, "current_rules": fresh.get("rendered_rules"), "current_context": fresh.get("s_context"), "recheck": rc,
             "why": (f"re-check: {len(resolved)} of {len(listed.get('findings') or [])} listed finding(s) resolved, "
                     f"{len(rc['regressions'])} regression(s) on changed rule parts, {len(notes)} note(s)")}
@@ -2126,8 +2277,8 @@ def confirm_regressions(row: dict, first: dict, second: dict, second_answer, ctx
     `ctx`'s earlier items, so they share the ids of its items: the regressions are read as the findings and holes
     of an answer with those ids, and an added condition is matched by its id only when that id is one of the
     earlier added conditions' (an id an answer gives a condition of its own names nothing in the other sample);
-    otherwise by its node, distinction and effect. A finding on an item neither sample was shown agrees with
-    nothing, and a re-check not anchored (no earlier items) confirms no finding. Each regression the second
+    otherwise by its node, distinction, effect and the path its location names. A finding on an item neither
+    sample was shown agrees with nothing, and a re-check not anchored (no earlier items) confirms no finding. Each regression the second
     sample does not hold is a note of the first sample only (`s_checks.single_note`). Resolution of the listed
     findings is the first sample's and is not read again. The row's re-check (`recheck`) keeps the confirmed
     regressions (`regressions`), the others (`single_sample_regressions`) and both samples (`samples`); the
@@ -2141,7 +2292,7 @@ def confirm_regressions(row: dict, first: dict, second: dict, second_answer, ctx
     anchor = ((ctx or {}).get("earlier") or {}).get("answer_sha") if isinstance(ctx, dict) else None
     one = {"answer_sha": anchor, "assessed": 0, "findings": [v for x, v in views if x.get("entry") == "finding"],
            "holes": [v for x, v in views if x.get("entry") == "hole"]}
-    comb = s_checks.combine_samples(one, second, second_answer, ctx, row.get("policy") or DEFAULT_COVERAGE)
+    comb = s_checks.combine_samples(one, second, second_answer, ctx, row.get("policy") or DEFAULT_COVERAGE, extra_place=True)
     held = comb["findings"] + comb["holes"]
     confirmed = [x for x, v in views if any(v is k for k in held)]
     alone = [x for x, v in views if not any(v is k for k in held)]

@@ -302,6 +302,11 @@ answer the old problem is the reviewer's assessment, as in any review. The same 
 anchored answer shares with the old row (`item_of`: an added condition by its id, a combination by its
 obligation, any other assessment or term by its condition), and `rated_items` the shared items the old row
 already rated a deviation or a hole, in any of its findings, holes, notes and other unapproved differences.
+The same entries give `rated_places`: where in the law's words each stands (`rating_place`: its span and the
+distinction it says changed), so an anchored answer that rates an old difference again under a new id is
+still read as the old one. `rated_as_items` names the conditions an anchored answer rates the old row's
+still-listed added conditions as, and `resolved_items` the items whose findings earlier re-checks resolved
+(the row's `resolved_findings`).
 
 Two samples (`combine_samples`). A review in the review stage takes two answers on the same rules: the
 first a plain review, the second a re-review anchored on the first (its context's `earlier` taken from
@@ -1282,6 +1287,12 @@ def _extra_ident(f):
     return (loc.get("rule") if isinstance(loc, dict) else None, f.get("distinction_changed"), f.get("effect"))
 
 
+def _extra_place(f):
+    """`_extra_ident` and the path its location names: an added condition placed at the same path."""
+    loc = f.get("location")
+    return _extra_ident(f) + (loc.get("path") if isinstance(loc, dict) else None,)
+
+
 def _ident(f):
     """What makes a new finding the same as an old one, beside its attachment to the partner: its kind,
     item and the distinction it says changed. The rule location is not part of it (a location shifts
@@ -1608,6 +1619,10 @@ def item_of(entry):
     return None
 
 
+#: The lists of a row whose entries the row rated a deviation or a hole (`rated_items`, `rated_places`).
+RATED_LISTS = ("findings", "holes", "notes", "reading_dependent", "parameter_disputes", "corpus_questions")
+
+
 def rated_items(old_row, ctx) -> set:
     """The earlier items an answer judged on `ctx`, anchored on `old_row` (`anchored_on`), is shown again
     (`item_of` ids) that `old_row` already rated a deviation or a hole: those its findings, its holes, its
@@ -1621,9 +1636,60 @@ def rated_items(old_row, ctx) -> set:
     for ob in e.get("obligations") or []:
         shown.add(("obligation", ob.get("id")))
         shown |= {("condition", ob.get("id"), c.get("id")) for c in ob.get("conditions") or []}
-    rows = [x for k in ("findings", "holes", "notes", "reading_dependent", "parameter_disputes", "corpus_questions")
-            for x in old_row.get(k) or []]
+    rows = [x for k in RATED_LISTS for x in old_row.get(k) or []]
     return {i for i in map(item_of, rows) if i in shown}
+
+
+def rating_place(entry):
+    """Where a deviation or a hole stands in the law's words, whatever item id it carries: its span `at`
+    (source, start, end) and the distinction it says changed; a hole, which names no distinction, by its
+    kind instead. None for an entry without a span."""
+    s = _hole_span(entry)
+    if s is None:
+        return None
+    dc = entry.get("distinction_changed")
+    return (s, dc) if dc else (s, None, entry.get("kind"))
+
+
+def rated_places(old_row, ctx) -> set:
+    """The places (`rating_place`) of every deviation and hole `old_row` rated, in the lists `rated_items`
+    reads (its listed findings, those a re-check resolves among them, its holes, its notes of any sample, a
+    re-check's included, and its other unapproved differences), for an answer judged on `ctx` and anchored on
+    the row (`anchored_on`); none otherwise. Unlike `rated_items` it reads no id, so an item of a sample's own
+    that the anchored context does not show again, or an old difference rated again under a new id, is read
+    by the words it stands on."""
+    if not anchored_on(old_row, ctx):
+        return set()
+    return {p for p in (rating_place(x) for k in RATED_LISTS for x in old_row.get(k) or [] if isinstance(x, dict)) if p is not None}
+
+
+def rated_as_items(old_row, new_row, reviewed, ctx) -> set:
+    """The items (`item_of` ids) that `new_row`'s findings, judged on `ctx` and anchored on `old_row`, rate the
+    row's still-listed added conditions as: for each listed added-condition finding whose key is in
+    `reviewed` (flagged again under its id, so still listed), the condition its finding in `new_row` names
+    in its kept `rated_as`. The added condition and that condition are one difference the row already
+    holds. None for an answer not anchored on the row."""
+    if not anchored_on(old_row, ctx):
+        return set()
+    keep = set(reviewed)
+    still = {f.get("extra") for f in old_row.get("findings") or [] if _is_extra(f) and f.get("extra") and _key(f) in keep}
+    out = set()
+    for g in (new_row or {}).get("findings") or []:
+        ra = g.get("rated_as") if isinstance(g, dict) else None
+        if _is_extra(g) and g.get("extra") in still and isinstance(ra, dict) and ra.get("obligation") is not None \
+                and ra.get("condition") is not None:
+            out.add(("condition", ra["obligation"], ra["condition"]))
+    return out
+
+
+def resolved_items(old_row, ctx) -> set:
+    """(item id, item) of each finding an earlier re-check resolved (`old_row`'s `resolved_findings`), for an
+    answer judged on `ctx` and anchored on the row; none otherwise. Flagging such an item again in the same
+    item kind reintroduces what a repair removed."""
+    if not anchored_on(old_row, ctx):
+        return set()
+    return {(i, x.get("item")) for x in old_row.get("resolved_findings") or [] if isinstance(x, dict)
+            for i in [item_of(x)] if i is not None}
 
 
 def _place_of(f):
@@ -1688,7 +1754,7 @@ def correspond_anchored(old_row, new_answer, ctx):
     return out
 
 
-def anchored_changes(old_row, new_row, new_answer, ctx):
+def anchored_changes(old_row, new_row, new_answer, ctx, extra_place: bool = False):
     """`Changes` of `new_row`'s findings against `old_row`'s, for an answer anchored on `old_row`
     (`anchored_on`), read by id through `correspond_anchored`:
     - an old finding whose target is covered is reviewed, not fixed, when a new finding stands on its
@@ -1698,7 +1764,8 @@ def anchored_changes(old_row, new_row, new_answer, ctx):
     - an old added condition carrying its id (`extra`) is reviewed when a new added-condition finding
       carries the same id, matched one to one, and resolved otherwise (the answer withdrew it, or gives
       it again without a finding). An old added condition without an id is matched as `finding_changes`
-      matches one, against the new added-condition findings left;
+      matches one, against the new added-condition findings left, and with `extra_place` only one at the
+      same path of the same node (`_extra_place`);
     - every new finding left unmatched is new."""
     olds = list((old_row or {}).get("findings") or [])
     news = list((new_row or {}).get("findings") or [])
@@ -1736,8 +1803,9 @@ def anchored_changes(old_row, new_row, new_answer, ctx):
             resolved.append(_key(f))
         else:
             left.append(f)
+    ident = _extra_place if extra_place else _extra_ident
     for f in left:
-        same = next((g for g in new_x if _key(g) not in matched and _extra_ident(g) == _extra_ident(f)), None)
+        same = next((g for g in new_x if _key(g) not in matched and ident(g) == ident(f)), None)
         if same is not None:
             matched.add(_key(same))
             reviewed.append(_key(f))
@@ -1785,15 +1853,17 @@ def single_note(row, sample: int, entry: str) -> dict:
     return {**row, "why": SINGLE_SAMPLE, "sample": sample, "entry": entry}
 
 
-def combine_samples(first: dict, second: dict, second_answer, second_ctx, policy: str) -> dict:
+def combine_samples(first: dict, second: dict, second_answer, second_ctx, policy: str, extra_place: bool = False) -> dict:
     """{"findings", "holes", "notes", "clusters", "disposition", "agreed"} of a review of two valid samples
     (module docstring): `first` and `second` their judgments (`findings`, `holes`; the first with its
     `answer_sha` and `assessed`), `second_answer` the second answer and `second_ctx` the context it was
-    judged on. `notes` are the `single_sample` notes only; `agreed` the keys of the first's findings kept."""
+    judged on. `notes` are the `single_sample` notes only; `agreed` the keys of the first's findings kept.
+    `extra_place` matches an added condition of the first that carries no shared id only to one of the
+    second at the same path (`anchored_changes`)."""
     anchored = anchored_on(first, second_ctx)
     f1, f2 = list(first.get("findings") or []), list(second.get("findings") or [])
     if anchored:
-        ch = anchored_changes(first, second, second_answer, second_ctx)
+        ch = anchored_changes(first, second, second_answer, second_ctx, extra_place)
         agreed, alone = set(ch.reviewed), set(ch.new)
     else:
         agreed, alone = set(), {_key(f) for f in f2}

@@ -30,14 +30,27 @@ device) of every scene that does not state the field is given that value; a valu
 kept. An atom the manifest declares otherwise is left as it is, and no field of it is written.
 
 A profile may also name scene assumption aliases: a parser that states a scene's assumptions under its
-own catalogue ids, where an id means, with the same polarity, what an id the rules read means. In
-every scene whose `assumptions` list holds such a data id and not its alias, the alias is added right
-after the data's entry with the same value; the data's entry is kept, an alias the scene already
-states is left as it is, and no entry is added to a scene that does not state the data id.
+own catalogue ids, where an id means, with the same polarity, what an id the rules read means. A data
+id may have several aliases. In every scene whose `assumptions` list holds such a data id and not an
+alias of it, that alias is added after the data's entry with the same value, the aliases in their table
+order; the data's entry is kept, an alias the scene already states is left as it is, and no entry is
+added to a scene that does not state the data id.
 Intention and fact aliases work the same way: in each intent record whose `values` hold a data id and
 not its alias, the alias is added right after the data's value; after each fact record of a data id
 whose subjects the scene states no record of the alias for, a record of the alias with the same
 subjects and value is added; and a manifest whose `facts` list a data id lists its alias too.
+
+A profile may also mark the lanes leaving the map: a parser that writes `enters_intersection` only on
+the lanes that approach an intersection, and whose scene holds the map cut off at its edge. In every
+scene, each structure of kind `lane` or a kind refining it (the package's `kinds.json`, `lane_kinds`)
+whose `lane` states a `direction` and `leads_to` `[]` and no `enters_intersection`, and which has a
+boundary, is given `enters_intersection` `null` when its entrance end (the end it is travelled towards)
+lies farther than the profile's distance from every intersection polygon of the scene (or the scene has
+none) and within its distance of the box around every structure's boundary and position in the scene.
+The end is, for a boundary of an even number of at least four points (a lane strip: one side, then the
+other reversed), the middle of the edge joining the two sides that lies further along the direction;
+for any other boundary, the centre of its points within 0.5 m of the farthest along it. A key the scene
+states is never changed.
 
 The CARLA profile implements the operator's ruling of 2026-11-24 for the CARLA data and the operator's
 decisions of 2026-12-01: a CARLA road user never gives a hand signal (`sig.hand_signal`, given
@@ -48,10 +61,14 @@ empty list); such a state, or the kind `st.ramp_lane` (newer than the CARLA mani
 manifest does not list is treated as one it declares absent; and the aliases
 `asm.way_within_business_or_residential_district` is `asm.business_or_residential_district`,
 `asm.way_outside_business_district` is `asm.outside_business_district`, `int.left_turn` is
-`int.turn_left` and `fact.same_travel_group` is `fact.travelling_in_same_organized_group`. It is the
+`int.turn_left` and `fact.same_travel_group` is `fact.travelling_in_same_organized_group`; the
+operator's decision of 2026-12-08: both `asm.way_within_business_or_residential_district` and
+`asm.business_or_residential_district` are also `asm.inside_business_or_residential_district`; and the
+operator's ruling of 2026-12-09: a lane whose entrance end lies at the map edge (more than 20 m from
+every intersection, within 2 m of the map's extent) enters none of the scene's intersections. It is the
 same rule, lists,
 states and aliases as the pipeline's own intake of training deliveries
-(`pipeline/evaluation/overlays/intake.py`, profile `carla`, version `carla-intake-v7`), which in
+(`pipeline/evaluation/overlays/intake.py`, profile `carla`, version `carla-intake-v8`), which in
 addition admits only the manifest sources of the deliveries it was written for, and derives the
 declared fact `fact.same_travel_group` from each recording's metadata; the verifier receives a trace
 and a manifest and no metadata, so it does not derive that fact.
@@ -59,6 +76,7 @@ and a manifest and no metadata, so it does not derive that fact.
 from __future__ import annotations
 
 import json
+import math
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -73,8 +91,10 @@ class Profile:
     """One parser's post-processing: `name`, `version` (the suffix a taken-in manifest's `source`
     gets), the attributes its rule leaves `absent`, the membership atoms it treats as declared absent
     where a manifest does not list them, the ruling it implements, its states not given (atom, the
-    entity carrying it, its field path in the trace format, the ontology's value for none), and its
-    aliases (data id, alias) of scene assumptions, declared intentions and declared facts."""
+    entity carrying it, its field path in the trace format, the ontology's value for none), its
+    aliases (data id, alias) of scene assumptions, declared intentions and declared facts, and the reach
+    (distance from every intersection, distance to the map's edge, in m) by which a lane leaving the map
+    enters none, if it marks such lanes."""
     name: str
     version: str
     value_attributes: tuple[str, ...]
@@ -84,6 +104,7 @@ class Profile:
     assumption_aliases: tuple[tuple[str, str], ...]
     intent_aliases: tuple[tuple[str, str], ...] = ()
     fact_aliases: tuple[tuple[str, str], ...] = ()
+    offmap_exits: tuple[float, float] | None = None
 
 
 #: the operator's value attributes (2026-11-24): a number, a time, a count, posture fields or a per-user reading
@@ -106,13 +127,19 @@ NOT_GIVEN = (("sig.hand_signal", "user", "sig.hand_signal", "no_signal"),
 ENTITIES = {"user": "users", "device": "devices"}
 #: the generator's scene assumption ids and the ids of the same meaning the rules read (operator, 2026-12-01)
 ASSUMPTION_ALIASES = (("asm.way_within_business_or_residential_district", "asm.business_or_residential_district"),
-                      ("asm.way_outside_business_district", "asm.outside_business_district"))
+                      ("asm.way_outside_business_district", "asm.outside_business_district"),
+                      # operator, 2026-12-08
+                      ("asm.way_within_business_or_residential_district", "asm.inside_business_or_residential_district"),
+                      ("asm.business_or_residential_district", "asm.inside_business_or_residential_district"))
 #: the generator's declared intention ids and the ids of the same meaning the rules read (operator, 2026-12-03)
 INTENT_ALIASES = (("int.left_turn", "int.turn_left"),)
 #: declared fact ids and the ids of the same meaning the rules read (operator, 2026-12-03)
 FACT_ALIASES = (("fact.same_travel_group", "fact.travelling_in_same_organized_group"),)
+#: a lane leaving the map: its entrance end farther than this from every intersection, within this of the
+#: map's extent, in m (operator, 2026-12-09)
+OFFMAP_EXITS = (20.0, 2.0)
 CARLA = Profile(
-    name="carla", version="carla-intake-v7", value_attributes=VALUE_ATTRIBUTES,
+    name="carla", version="carla-intake-v8", value_attributes=VALUE_ATTRIBUTES,
     unlisted_absent=UNLISTED_ABSENT,
     ruling="operator 2026-11-24: in the CARLA training data, each recording's own manifest decides: a road-user class, "
            "structure kind or device kind it declares absent is a thing CARLA does not produce, declared exact and not "
@@ -121,9 +148,11 @@ CARLA = Profile(
            "road user not stating one is given no_signal; the boolean states (horn, siren, compression brake, door "
            "open, warning lamp, disabled, a device's sidewalks, parking spaces and crosswalks) are treated alike, "
            "and a state or a kind newer than the manifests (st.ramp_lane) that the manifest does not list is treated "
-           "as one it declares absent",
+           "as one it declares absent; "
+           "operator 2026-12-09: a lane whose entrance end lies at the map edge enters none of the scene's "
+           "intersections",
     not_given=NOT_GIVEN, assumption_aliases=ASSUMPTION_ALIASES, intent_aliases=INTENT_ALIASES,
-    fact_aliases=FACT_ALIASES)
+    fact_aliases=FACT_ALIASES, offmap_exits=OFFMAP_EXITS)
 PROFILES = {p.name: p for p in (CARLA,)}
 
 #: the per-entity unobserved lists of the trace format: scene key, list key, the entity's positive field
@@ -143,6 +172,64 @@ def _membership(atom: str, kinds: dict) -> str | None:
     if fam == "dev" and name in kinds["devices"]:
         return "device"
     return None
+
+
+def _seg_dist(p, a, b) -> float:
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    n = dx * dx + dy * dy
+    t = 0.0 if n == 0 else max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / n))
+    return math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy))
+
+
+def _poly_dist(p, poly) -> float:
+    """The distance from a point to a polygon (0 inside it)."""
+    n, inside = len(poly), False
+    for i in range(n):
+        (x1, y1), (x2, y2) = poly[i], poly[(i + 1) % n]
+        if (y1 > p[1]) != (y2 > p[1]) and p[0] < x1 + (p[1] - y1) * (x2 - x1) / (y2 - y1):
+            inside = not inside
+    if n >= 3 and inside:
+        return 0.0
+    return min(_seg_dist(p, poly[i], poly[(i + 1) % n]) for i in range(n))
+
+
+def _entrance_end(b: list, d: list) -> tuple[float, float]:
+    """The end of a lane's boundary `b` it is travelled towards along `d`: for a strip (an even number of at
+    least four points, one side then the other reversed) the middle of the joining edge further along `d`,
+    otherwise the centre of the points within 0.5 m of the farthest along it."""
+    along = lambda q: q[0] * d[0] + q[1] * d[1]
+    mid = lambda pts: (sum(q[0] for q in pts) / len(pts), sum(q[1] for q in pts) / len(pts))
+    n = len(b)
+    if n >= 4 and n % 2 == 0:
+        e1, e0 = mid([b[n // 2 - 1], b[n // 2]]), mid([b[n - 1], b[0]])
+        return e1 if along(e1) >= along(e0) else e0
+    top = max(along(q) for q in b)
+    return mid([q for q in b if along(q) >= top - 0.5])
+
+
+def mark_offmap_exits(scene: dict, d_int: float = 20.0, d_edge: float = 2.0, *, lanes: frozenset) -> list:
+    """Give `enters_intersection` null to each structure of a kind in `lanes` whose `lane` states a
+    `direction`, `leads_to` [] and no `enters_intersection`, that has a boundary, and whose entrance end lies
+    more than `d_int` m from every intersection polygon of the scene (or the scene has none) and within
+    `d_edge` m of the box around every structure's boundary and position; the ids given it."""
+    structs = scene.get("structures") or []
+    todo = [x for x in structs if x.get("kind") in lanes and isinstance(x.get("lane"), dict)
+            and "enters_intersection" not in x["lane"] and x["lane"].get("leads_to") == []
+            and x["lane"].get("direction") and len(x.get("boundary") or []) >= 2]
+    if not todo:
+        return []
+    pts = [q for x in structs for q in (x.get("boundary") or [])] + [x["position"] for x in structs if x.get("position")]
+    x0, x1 = min(q[0] for q in pts), max(q[0] for q in pts)
+    y0, y1 = min(q[1] for q in pts), max(q[1] for q in pts)
+    polys = [x["boundary"] for x in structs if x.get("kind") == "intersection" and x.get("boundary")]
+    marked = []
+    for x in todo:
+        e = _entrance_end(x["boundary"], x["lane"]["direction"])
+        if min(e[0] - x0, x1 - e[0], e[1] - y0, y1 - e[1]) <= d_edge \
+                and all(_poly_dist(e, poly) > d_int for poly in polys):
+            x["lane"]["enters_intersection"] = None
+            marked.append(x.get("id"))
+    return marked
 
 
 class Intake:
@@ -192,7 +279,13 @@ class Intake:
         self.states = tuple(s for s in p.not_given if s[0] in not_given)
         self.not_given, self.given, self.stated = not_given, Counter(), Counter()
         self.removed = {k: Counter() for k in LISTS}
-        self.aliases, self.aliased = dict(p.assumption_aliases), Counter()
+        self.aliases, self.aliased = {}, Counter()
+        for data_id, alias in p.assumption_aliases:
+            self.aliases.setdefault(data_id, []).append(alias)
+        self.lanes = frozenset(kinds.get("lane_kinds") or ())
+        if p.offmap_exits and not self.lanes:
+            raise IntakeError(f"profile {p.name}: the package's kinds.json names no lane_kinds")
+        self.exits, self.exit_scenes = Counter(), 0
         self.intent_aliases, self.fact_aliases = dict(p.intent_aliases), dict(p.fact_aliases)
 
     def scene(self, scene: dict) -> None:
@@ -201,10 +294,11 @@ class Intake:
             have, out = {e[0] for e in asm}, []
             for e in asm:
                 out.append(e)
-                alias = self.aliases.get(e[0])
-                if alias and alias not in have:
+                new = [a for a in self.aliases.get(e[0], ()) if a not in have]
+                for alias in new:
                     out.append([alias, e[1]])
                     have.add(alias)
+                if new:
                     self.aliased[e[0]] += 1
             scene["assumptions"] = out
         for rec in scene.get("intents") or []:
@@ -256,6 +350,10 @@ class Intake:
                     self.given[atom] += 1
                 else:
                     self.stated[atom] += 1
+        if self.profile.offmap_exits:
+            hit = mark_offmap_exits(scene, *self.profile.offmap_exits, lanes=self.lanes)
+            self.exits.update(hit)
+            self.exit_scenes += bool(hit)
 
     def record(self) -> dict:
         return {"profile": self.profile.name, "version": self.profile.version, "ruling": self.profile.ruling,
@@ -264,4 +362,6 @@ class Intake:
                 "excepted": self.excepted, "unlisted": self.unlisted,
                 "removed": {f"{k} {LISTS[k][1]}": dict(sorted(c.items())) for k, c in self.removed.items() if c},
                 "aliased": dict(sorted(self.aliased.items())), "not_given_manifest": self.not_given,
-                "not_given": {a: {"given": self.given[a], "stated": self.stated[a]} for a, *_ in self.states}}
+                "not_given": {a: {"given": self.given[a], "stated": self.stated[a]} for a, *_ in self.states},
+                "offmap_exits": {"lanes": sorted(self.exits, key=lambda i: (str(type(i)), i)), "scenes": self.exit_scenes,
+                                 "entries": sum(self.exits.values())}}

@@ -735,16 +735,16 @@ class Approved(Base):
 
     def test_current_ontology_list(self):
         """The tree's training ontology: the smoke34 titles, the distance read along a carrier, the marks of a blind
-        pedestrian, adjacent intersections along a way, why a device shows what it shows and the sign a speed limit
-        beacon belongs to, each heading exactly one entry; the opening, concepts, dataset fields and the catalogue's
+        pedestrian, adjacent intersections along a way, why a device shows what it shows, the sign a speed limit
+        beacon belongs to and animals on a way, each heading exactly one entry; the opening, concepts, dataset fields and the catalogue's
         opening not approved."""
         f = paths.REPO / "ontology" / "ATOMS_train.md"
         onto = s_render.ontology(f)
-        self.assertEqual(onto["sha256"], "ed1e6d490df174328f22618046971b60d239c2d6468c2196202f0a62a6b83157")
+        self.assertEqual(onto["sha256"], "47b944d624c4feef4503575ccc61ec52f970c198f4446ff794ca4fb804973e51")
         self.assertIsNone(s_render.ontology_refusal(f))
         titles = s_render.approved_titles(onto)
         added = ("A distance read along a carrier", "Marks of a blind pedestrian", "Adjacent intersections along a way",
-                 "Why a device shows what it shows", "The sign a speed limit beacon belongs to")
+                 "Why a device shows what it shows", "The sign a speed limit beacon belongs to", "Animals on a way")
         self.assertEqual(titles, s_render.APPROVED_TITLES_BY_ONTOLOGY["8238931521385d6104c91cdc503eb4a777a1bbb7cbc03074c3598fc0db47436d"]
                          + added)
         by_title = {t: i for _n, i, t, _x in s_render.convention_entries(onto)}
@@ -775,7 +775,10 @@ class Approved(Base):
                           "8de9fefa48dd05d38479c35cbf3a41016763f61688462b0ec1fa4cbbe8ce9165",
                           "41223f6f8d853eb4f88cbfee68cef48afa31095371c29b28ecf26bfe80612380",
                           "a1be8ed4d606642ffb6f2c1dada728b77025e0ddca354f75fb3e1558092f9ad7",
-                          "ed1e6d490df174328f22618046971b60d239c2d6468c2196202f0a62a6b83157"])
+                          "ed1e6d490df174328f22618046971b60d239c2d6468c2196202f0a62a6b83157",
+                          "9d342e8631312e67c2772a21de73ac323a13f9de0a6add20ee9afb38fa019630",
+                          "048103d68de4b91d3d381a05e3b66f2300e7619f78493cf600323fb15a3bf5ea",
+                          "47b944d624c4feef4503575ccc61ec52f970c198f4446ff794ca4fb804973e51"])
         self.assertEqual(lists["8238931521385d6104c91cdc503eb4a777a1bbb7cbc03074c3598fc0db47436d"], s_render._APPROVED_SMOKE34)
         self.assertEqual(lists["e6fd31d684700a6cd9c54fce7d800056408e8bd0de8b00e9b0e7fcd8f4ff5bdc"],
                          s_render._APPROVED_SMOKE34 + ("A distance read along a carrier",))

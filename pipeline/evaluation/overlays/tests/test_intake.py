@@ -7,6 +7,7 @@ No delivery is read.
 """
 import hashlib
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -93,6 +94,116 @@ class _Tmp(unittest.TestCase):
 def scenes(p: Path) -> list[dict]:
     return json.loads(p.read_bytes())["scenes"]
 
+
+
+def strip(x0, x1, y0, y1) -> list:
+    """A lane strip from x0 to x1 between y0 and y1: one side, then the other reversed."""
+    return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
+
+
+#: a 100 m by 20 m map with one intersection 40-60 m along it
+EDGE = {"id": 1, "kind": "roadway", "boundary": [[0, -10], [100, -10], [100, 10], [0, 10]]}
+JUNCTION = {"id": 2, "kind": "intersection", "boundary": [[40, -10], [60, -10], [60, 10], [40, 10]]}
+
+
+def lane(i, b, d, kind="lane", **ln) -> dict:
+    return {"id": i, "kind": kind, "boundary": b, "lane": {"direction": d, "leads_to": [], **ln}}
+
+
+def exits_scene(*lanes_, junction=True) -> dict:
+    return {"t": 0, "structures": [EDGE] + ([JUNCTION] if junction else []) + list(lanes_)}
+
+
+LANE_KINDS = frozenset({"lane", "reserved_lane", "centre_turn_lane", "turn_lane", "ramp_lane"})
+
+
+class OffmapExits(unittest.TestCase):
+    def marked(self, scene) -> list:
+        return intake.mark_offmap_exits(scene, *intake.OFFMAP_EXITS, lanes=LANE_KINDS)
+
+    def test_an_exit_lane_at_the_map_edge_enters_none(self):
+        east, west = lane(10, strip(60, 100, 0, 3.5), [1, 0]), lane(11, strip(0, 40, -3.5, 0), [-1, 0])
+        scene = exits_scene(east, west)
+        self.assertEqual(self.marked(scene), [10, 11])
+        self.assertEqual(east["lane"], {"direction": [1, 0], "leads_to": [], "enters_intersection": None})
+        self.assertIsNone(west["lane"]["enters_intersection"])
+        bare = lane(12, strip(60, 100, 0, 3.5), [1, 0], kind="turn_lane")    # a kind refining a lane; no intersection
+        self.assertEqual(self.marked(exits_scene(bare, junction=False)), [12])
+
+    def test_an_exit_lane_ending_inside_the_map_stays_unmarked(self):
+        mid = lane(10, strip(60, 85, 0, 3.5), [1, 0])
+        self.assertEqual(self.marked(exits_scene(mid)), [])
+        self.assertNotIn("enters_intersection", mid["lane"])
+
+    def test_a_one_way_roadway_is_untouched(self):
+        road = lane(10, strip(60, 100, 0, 3.5), [1, 0], kind="one_way_roadway")
+        self.assertEqual(self.marked(exits_scene(road)), [])
+        self.assertNotIn("enters_intersection", road["lane"])
+
+    def test_a_lane_stating_the_key_or_leading_on_is_untouched(self):
+        given = lane(10, strip(60, 100, 0, 3.5), [1, 0], enters_intersection=2)
+        none = lane(11, strip(60, 100, 3.5, 7), [1, 0], enters_intersection=None)
+        on = lane(12, strip(60, 100, -3.5, 0), [1, 0])
+        on["lane"]["leads_to"] = [13]
+        self.assertEqual(self.marked(exits_scene(given, none, on)), [])
+        self.assertEqual((given["lane"]["enters_intersection"], none["lane"]["enters_intersection"]), (2, None))
+        self.assertNotIn("enters_intersection", on["lane"])
+
+    def test_an_approach_lane_ending_near_its_intersection_is_not_marked(self):
+        near = lane(10, strip(0, 33, 8.5, 10), [1, 0])      # at the map's edge, its end 7 m from the intersection
+        self.assertEqual(self.marked(exits_scene(near)), [])
+        self.assertNotIn("enters_intersection", near["lane"])
+
+    def test_the_intake_records_each_lane_it_marks(self):
+        doc = {"scenes": [dict(exits_scene(lane(10, strip(60, 100, 0, 3.5), [1, 0]), lane(11, strip(60, 85, -3.5, 0), [1, 0])),
+                               t=t, subject=1, users=USERS, devices=[]) for t in (0, 50)]}
+        with tempfile.TemporaryDirectory() as t:
+            self.root = Path(t)
+            d = _Tmp.delivery(self, "d", [rec("a", manifest())], json.dumps(doc).encode())
+            block = intake.build(intake.CARLA, [d], LIBRARY, jobs=1, min_free_gb=0)[str(d) + "-carla"]
+            out = Path(str(d) + "-carla")
+            got = scenes(next(out.rglob("trace.json")))
+            self.assertEqual([[x["lane"].get("enters_intersection", "-") for x in s["structures"] if "lane" in x] for s in got],
+                             [[None, "-"], [None, "-"]])
+            self.assertEqual(next(iter(block["recordings"].values()))["offmap_exits"],
+                             {"lanes": [10], "scenes": 2, "entries": 2})
+            self.assertEqual(block["offmap_exit_totals"], {"lanes": 1, "entries": 2, "recordings": 1})
+            self.assertEqual(block["offmap_exits"], {"intersection_beyond_m": 20.0, "edge_within_m": 2.0})
+            again = intake.build(intake.CARLA, [out], LIBRARY, jobs=1, min_free_gb=0)[str(out) + "-carla"]
+            self.assertEqual(again["offmap_exit_totals"], {"lanes": 0, "entries": 0, "recordings": 0})
+
+
+class OffmapExitsOnDatasets(unittest.TestCase):
+    """On the dataset folders under `INTAKE_SCAN_DATASETS` (read only): the lanes marked, one per trace and
+    lane id, and those a key already holds that the geometry alone would mark."""
+
+    def test_the_marked_lanes_of_the_datasets(self):
+        root = os.environ.get("INTAKE_SCAN_DATASETS")
+        if not root:
+            self.skipTest("INTAKE_SCAN_DATASETS names no dataset folder")
+        from concurrent.futures import ProcessPoolExecutor
+        traces = sorted(str(p) for p in Path(root).glob("*/recordings/*/trace.json"))
+        with ProcessPoolExecutor(int(os.environ.get("INTAKE_SCAN_JOBS", "16"))) as pool:
+            done = dict(pool.map(_scan_trace, traces))
+        marked = sum(len(m) for m, _k in done.values())
+        keyed = sum(len(k) for _m, k in done.values())
+        print(f"\n{len(traces)} traces, {len(done)} distinct: {marked} lanes marked, {keyed} keyed lanes the geometry marks")
+        self.assertEqual((marked, keyed), tuple(int(x) for x in os.environ.get("INTAKE_SCAN_EXPECT", "659,0").split(",")))
+
+
+def _scan_trace(path: str) -> tuple[str, tuple[set, set]]:
+    raw = Path(path).read_bytes()
+    marked, keyed = set(), set()
+    lanes = frozenset(intake.Kinds.from_library(LIBRARY / "splits/full").of_kind("lane"))
+    for scene in json.loads(raw)["scenes"]:
+        for x in scene.get("structures") or []:     # the lanes the scene states the key for, their key taken away
+            if x.get("kind") in lanes and "enters_intersection" in (x.get("lane") or {}) and x["lane"].get("leads_to") == []:
+                probe = {**x, "lane": {k: v for k, v in x["lane"].items() if k != "enters_intersection"}}
+                if intake.mark_offmap_exits({**scene, "structures": [probe if y is x else y for y in scene["structures"]]},
+                                            *intake.OFFMAP_EXITS, lanes=lanes):
+                    keyed.add(x.get("id"))
+        marked.update(intake.mark_offmap_exits(scene, *intake.OFFMAP_EXITS, lanes=lanes))
+    return sha(raw), (marked, keyed)
 
 class Conversion(_Tmp):
     def test_each_manifest_converts_by_its_own_declarations(self):
@@ -188,15 +299,42 @@ class Aliases(_Tmp):
                          [[["asm.public_highway", True], ["asm.way_outside_business_district", True],
                            ["asm.outside_business_district", True]],
                           [["asm.way_within_business_or_residential_district", False],
-                           ["asm.business_or_residential_district", False]],
+                           ["asm.business_or_residential_district", False],
+                           ["asm.inside_business_or_residential_district", False]],
                           given[2], given[3], None])
         self.assertEqual(next(iter(block["recordings"].values()))["aliased"],
                          {"asm.way_outside_business_district": 1, "asm.way_within_business_or_residential_district": 1})
         self.assertEqual(block["aliased_totals"], {"scenes": {"asm.way_outside_business_district": 1,
                                                               "asm.way_within_business_or_residential_district": 1},
                                                    "recordings": 1})
-        self.assertEqual(block["assumption_aliases"], dict(intake.ASSUMPTION_ALIASES))
+        self.assertEqual(block["assumption_aliases"], intake.fold_aliases(intake.ASSUMPTION_ALIASES))
         # taken in again, nothing is added
+        again = self.run_intake(out)[str(out) + "-carla"]
+        self.assertEqual(again["aliased_totals"], {"scenes": {}, "recordings": 0})
+
+    def test_a_district_assumption_also_gets_the_inside_district_alias(self):
+        doc = json.loads(trace())
+        given = [[["asm.way_within_business_or_residential_district", True], ["asm.public_highway", True]],
+                 [["asm.business_or_residential_district", False]],
+                 [["asm.business_or_residential_district", True], ["asm.inside_business_or_residential_district", False]],
+                 [["asm.way_within_business_or_residential_district", True],
+                  ["asm.business_or_residential_district", True]]]
+        doc["scenes"] = [dict(doc["scenes"][0], t=10 * i, assumptions=a) for i, a in enumerate(given)]
+        d = self.delivery("d", [rec("a", manifest())], json.dumps(doc).encode())
+        block = self.run_intake(d)[str(d) + "-carla"]
+        out = Path(str(d) + "-carla")
+        inside = "asm.inside_business_or_residential_district"
+        self.assertEqual([s.get("assumptions") for s in scenes(next(out.rglob("trace.json")))],
+                         [[given[0][0], ["asm.business_or_residential_district", True], [inside, True], given[0][1]],
+                          [given[1][0], [inside, False]],
+                          given[2],
+                          [given[3][0], [inside, True], given[3][1]]])
+        self.assertEqual(block["aliased_totals"], {"scenes": {"asm.way_within_business_or_residential_district": 2,
+                                                              "asm.business_or_residential_district": 1},
+                                                   "recordings": 1})
+        self.assertEqual(block["assumption_aliases"]["asm.way_within_business_or_residential_district"],
+                         ["asm.business_or_residential_district", inside])
+        self.assertEqual(block["assumption_aliases"]["asm.business_or_residential_district"], [inside])
         again = self.run_intake(out)[str(out) + "-carla"]
         self.assertEqual(again["aliased_totals"], {"scenes": {}, "recordings": 0})
 

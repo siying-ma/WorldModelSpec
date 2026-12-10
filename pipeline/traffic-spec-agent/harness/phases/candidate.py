@@ -255,6 +255,13 @@ def update_callers(concepts: dict[str, dict], nid: str, old: dict | None, new: d
             rec["callers"] = callers
 
 
+def callers_of(nodes: dict[str, dict], cid: str) -> list[str]:
+    """The nodes of `nodes` that call the concept `cid` (`update_callers`' list of a concept entering
+    with nodes that already call it)."""
+    from ..loop import concept_deps
+    return [nid for nid, rec in nodes.items() if cid in concept_deps(Node(rec))]
+
+
 def stored(old: dict, record: dict) -> dict:
     """A record as a candidate stores it: a copy without what the harness derives for it (`context`,
     `fenced`, `used_by`), keeping what other records wrote onto its previous version `old`
@@ -349,8 +356,8 @@ def production_baseline(run: Run, tree: dict | None = None) -> dict:
 #: The label-state fields only a law's own repair writes while candidates are open (its counts and
 #: attempt rows, its unfinished repair, its reports on a concept, how its last repair ended, the
 #: requests its commit has yet to file): no check, route or commit of another law reads them.
-ATTEMPT_FIELDS = ("repairs", "sessions", "attempts", "grants", "active", "last_repair", "last_outcome", "last_failed", "reports",
-                  "report_history", "unfiled_requests")
+ATTEMPT_FIELDS = ("repairs", "sessions", "attempts", "grants", "active", "last_repair", "last_outcome", "last_failed", "last_coders",
+                  "reports", "report_history", "unfiled_requests")
 
 
 def state_digest(f: Path) -> str | None:
@@ -888,6 +895,8 @@ class Candidate:
                         (self.library / rel).parent.mkdir(parents=True, exist_ok=True)
                         (self.library / rel).write_text(text, encoding="utf-8")
                     rec = stored(old, ch.record)
+                    if ch.kind == "concept" and not old:     # a concept new in the candidate: the nodes already stored that call it
+                        rec["callers"] = callers_of(view.accepted_nodes, ch.ident)
                     records[ch.ident] = rec
                     if ch.kind == "node":
                         enter_proposed(view, view.opts, Node(rec), self.tunes, old.get("param_proposals") or [])
@@ -1543,6 +1552,18 @@ def recover_pending() -> str | None:
     return f"candidate {journal.get('candidate')} of run `{journal.get('run_id')}`: its commit was completed"
 
 
+#: The states of a candidate's area (`status.json`) while its transaction is under way: opened and not yet
+#: ended, or past its commit point and not yet published (`recover` ends either at the next loop start).
+OPEN_STATES = ("open", "committing")
+
+
+def open_areas(run_dir: Path) -> list[str]:
+    """The candidate areas of the run at `run_dir` whose transaction is under way (`OPEN_STATES`), each
+    relative to it."""
+    return sorted(str(f.parent.relative_to(run_dir)) for f in Path(run_dir).glob("iter-*/candidate/*/status.json")
+                  if (jsonl.read_json(f, {}) or {}).get("status") in OPEN_STATES)
+
+
 def recover(run: Run) -> str | None:
     """At a loop's start, after the library's ownership boundary: a journal of this run committed and
     not yet applied is applied (`recover_pending` does it for whichever run left it), and any other
@@ -1557,7 +1578,7 @@ def recover(run: Run) -> str | None:
         done = f"candidate {j.get('candidate')}: its commit was completed"
     for status in run.dir.glob("iter-*/candidate/*/status.json"):
         d = jsonl.read_json(status, {}) or {}
-        if d.get("status") not in ("open", "committing") or run.opts.run_id in _OPEN:
+        if d.get("status") not in OPEN_STATES or run.opts.run_id in _OPEN:
             continue
         shutil.rmtree(status.parent / "tree" / "library" / ".lake", ignore_errors=True)
         state = "committed" if j and Path(j.get("area", "")) == status.parent else "abandoned"

@@ -11,9 +11,17 @@ L-23 (`scripts.subset_laws N S <corpus> L-23`) and is launched in its generation
   `frozen/snapshot/`, whether the library held it or entry wrote it (a fresh clone).
 - The source's directory is never written (every file hashed before and after), and after entry the
   copy run resumes with the source's directory gone.
-- No review or label state of the source is copied (a marker written into every such source file is
-  found in no file of the copy run); a source acceptance enters as `planned`, its counters at zero,
-  with `inherited` naming the source and its state, and is never counted.
+- No label state of the source is copied, nor a review state that points at no review row, nor its
+  bookkeeping (a marker written into every such source file is found in no file of the copy run); a
+  source acceptance enters as `planned`, its counters at zero, with `inherited` naming the source and
+  its state, and is never counted.
+- A copied law whose last review row is a judgment a review carries brings that row, the row it
+  carries, their operations (renamed `copied:S:<id>`) and calls' files (under `copied_review/`, byte for
+  byte) and its pointers, each marked `copied_from`; a listed law brings none. The copied evidence is no
+  credential and not the run's own review (its first review entry may still fix the reviewer); the
+  run's review carries it with no call where the law's input is unchanged and reviews the law afresh,
+  from a slot of its own, where it changed or where the row was judged under another credential. A
+  copied call's answer is read as kept, never recovered through the run's budget.
 - Entry refuses, before anything beyond the subset files is written and without a session: a source
   not at a checkpoint, a source law with no complete plan that is not listed, a kept node that
   composes a listed law's node; each refusal names the cause and the `subset_laws` command.
@@ -35,14 +43,21 @@ import subprocess
 import hashlib
 import json
 import shutil
+import tempfile
 import unittest
+from contextlib import contextmanager
+from pathlib import Path
 from unittest import mock
 
+from harness.phases import behaviour_review as br
 from harness.phases import integrate, label_check
-from harness.store import paths
-from harness.store.state import READABLE_RUN_VERSIONS, RUN_VERSION, record_digest
+from harness.store import paths, stages
+from harness.store.ledger import ConceptLedger, Ledger, NodeLedger
+from harness.store.state import READABLE_RUN_VERSIONS, RUN_VERSION, Run, commit_state, record_digest
 from harness.model import nodeid
 from scripts import subset_laws
+from scripts.tests import fake_reviewer
+from scripts.tests.fake_reviewer import CLEAR, answer, finding
 from scripts.tests.test_recovery import Fixture, World, concept, node
 
 A, B, C, D = "L-20", "L-21", "L-22", "L-23"
@@ -297,6 +312,36 @@ class EntryRefusals(unittest.TestCase):
             sf.write_bytes(sf.read_bytes() + b" ")             # one byte: the snapshot is no longer the frozen one
             self.refused(f, w, copy_laws(f, D), "S")
 
+    def repairing(self, status: str) -> None:
+        """`S` with a label repair of L-22 active and its candidate's area in `status`."""
+        st = json.loads((paths.run_dir("S") / "state.json").read_text())
+        area = "iter-001/candidate/20261210-000000-abcdef"
+        st["label_states"] = {C: {"state": "awaiting_label_repair", "outcome": "mismatch", "nodes": ["L_22"], "repairs": 0,
+                                  "active": {"dir": "iter-001/label_repair/L-22/repair-01", "stage": "coding", "candidate": area}}}
+        rewrite_source(st)
+        f = paths.run_dir("S") / area / "status.json"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps({"id": area.rsplit("/", 1)[1], "run": "S", "status": status}))
+
+    def test_an_active_repair_with_its_candidate_open(self):
+        for status in ("open", "committing"):
+            w = world()
+            with self.subTest(status=status), Fixture(w, staged=True, **OPT) as f:
+                source(f)
+                self.repairing(status)
+                self.refused(f, w, copy_laws(f, D), "S", "label repair(s) active", C, "under way")
+
+    def test_an_active_repair_whose_candidate_is_closed_is_copied_without_it(self):
+        for status in ("closed", "rolled_back"):
+            w = world()
+            with self.subTest(status=status), Fixture(w, staged=True, **OPT) as f:
+                source(f)
+                self.repairing(status)
+                before = tree(paths.run_dir("S"))
+                self.assertEqual(launch_copy(f, copy_laws(f, D)), ["awaiting_review"])
+                self.assertEqual(tree(paths.run_dir("S")), before)
+                self.assertNotIn(C, copy_state().get("label_states") or {})          # no label state, repair or acceptance
+
     def test_a_law_with_no_complete_plan_must_be_listed(self):
         w = world()
         w.gate[("L_23", 1)] = "CHECK_FAIL"                     # L-23 planned, its node unpublished, at the checkpoint
@@ -549,6 +594,167 @@ class FailingCopiedRecordJoins(unittest.TestCase):
                     self.assertEqual(e["attempts"], 0)
                     self.assertFalse(e.get("inherited"))
             self.assertNotIn("copied_from", copy_state()["accepted_concepts"].get("drv.motion.slow", {}))
+
+
+#: The review configuration a review stage would hold: the scripted reviewer fixed, under `bounded`.
+def review_config() -> dict:
+    return br.fix_reviewer(br.config_of({"review_coverage": "bounded"}), fake_reviewer.NAME, model=None)
+
+
+@contextmanager
+def reviewing():
+    """The run's review as its review stage holds it (`review: required`, the scripted reviewer fixed)."""
+    cfg = review_config()
+    with mock.patch.object(br, "config", lambda run: cfg), mock.patch.object(br, "required", lambda run: True):
+        yield
+
+
+def loaded(run_id: str):
+    """The run as a launch loads it, with its law ledger and a persist that commits its snapshot."""
+    run = Run.load(run_id)
+    ledger = Ledger(run.ledger_file, [], 2)
+    run.law_entries = ledger.entries
+    return run, ledger, lambda: commit_state(run, ledger, ConceptLedger(run.concept_ledger_file, 3), NodeLedger(run.node_ledger_file, 2))
+
+
+def reviewed_source(f: Fixture, fake, scripted: dict) -> None:
+    """Run `S` to its checkpoint and review each law of `scripted` with the scripted reviewer, as its
+    review stage would (its stage `G0` standing in), then freeze `S` again so it stays at a checkpoint."""
+    source(f)
+    run, ledger, persist = loaded("S")
+    with reviewing():
+        for law, answers in scripted.items():
+            fake.answers[law] = list(answers)
+            br.review_law(run, ledger, law, fake, persist, [])
+    label_check.freeze(paths.run_dir("S"))
+
+
+class CopiedReviewEvidence(unittest.TestCase):
+    """A copied law brings its review evidence; the run's review carries it where the law's review
+    input is unchanged, and reviews the law afresh where it changed."""
+
+    def test_copied_evidence_is_carried_on_an_unchanged_input_and_reviewed_afresh_on_a_changed_one(self):
+        fake = fake_reviewer.install()
+        with Fixture(world(), staged=True, **OPT) as f:
+            reviewed_source(f, fake, {A: [CLEAR], C: [answer(finding())], D: [CLEAR]})
+            src_rows = br.read_rows(paths.run_dir("S") / br.EVIDENCE_FILE)
+            self.assertEqual(sorted(r["law"] for r in src_rows.values()), [A, C, D])
+            laws = copy_laws(f, D)
+            before = tree(paths.run_dir("S"))
+            self.assertEqual(launch_copy(f, laws), ["awaiting_review"])
+            self.assertEqual(tree(paths.run_dir("S")), before)                       # the source is only read
+            rd = paths.run_dir("N")
+            st = copy_state()
+            # the copied laws' rows, operations, files and pointers, each marked; the listed law brings none (c)
+            self.assertEqual(sorted(st["review_states"]), [A, C])
+            self.assertTrue(all(br.copied_only(s) for s in st["review_states"].values()))
+            self.assertIn("certificate", st["review_states"][A])
+            self.assertNotIn("certificate", st["review_states"][C])                  # a finding certifies nothing
+            rows = br.read_rows(rd / br.EVIDENCE_FILE)
+            self.assertEqual(sorted(r["law"] for r in rows.values()), [A, C])
+            self.assertTrue(all(r.get("copied_from") == "S" for r in rows.values()))
+            ops = br.read_ops(rd)
+            self.assertEqual(sorted(o["law"] for o in ops.values()), [A, C])
+            for op, o in ops.items():
+                with self.subTest(op=op):
+                    self.assertTrue(op.startswith("copied:S:stage:G0:"), op)
+                    self.assertEqual(o.get("copied_from"), "S")
+                    self.assertTrue(o["call_dir"].startswith(br.COPIED_DIR + "/"))
+                    old = op[len("copied:S:"):]
+                    src_dir = paths.run_dir("S") / br.read_ops(paths.run_dir("S"))[old]["call_dir"]
+                    self.assertEqual(tree(rd / o["call_dir"]), tree(src_dir))      # the call's files, byte for byte
+            for law in (A, C):
+                row = rows[st["review_states"][law]["last"]["row"]]
+                self.assertIn(row["operation"], ops)
+                self.assertTrue((rd / row["rendered_rules"]).is_file() and (rd / row["s_context"]).is_file())
+            self.assertEqual(br.integrity_defects(Run.load("N")), [])
+            rec = json.loads((rd / "copy.json").read_text())
+            self.assertEqual(sorted(rec["review"]), [A, C])
+            self.assertEqual(rec["counts"]["review_rows"], 2)
+            # the copied evidence is not the run's own review: its first review entry may still fix the reviewer
+            from harness.tools import stage as stage_tool
+            self.assertEqual(stage_tool.review_held(rd, stages.active_stage(rd)), [])
+            run, ledger, persist = loaded("N")
+            fake.sends.clear()
+            with reviewing():
+                # (d) a copied row is no credential before the run's review carried it
+                for law in (A, C):
+                    with self.subTest(law=law):
+                        self.assertEqual(br.own_status(run, ledger, law)["class"], "not_run")
+                        self.assertFalse(br.status(run, ledger, law)["ok"])
+                        self.assertFalse(br.ready(run, ledger, law))
+                self.assertEqual(br.prior(run, ledger)[A]["class"], "not_run")          # a candidate's review check holds no result for it
+                # (a) an unchanged input: carried in the review stage with no reviewer call
+                self.assertEqual(br.review_law(run, ledger, A, fake, persist, []), "s_clear")
+                self.assertEqual(br.review_law(run, ledger, C, fake, persist, []), "s_finding")
+                self.assertEqual(fake.sends, [])
+                rows = br.read_rows(rd / br.EVIDENCE_FILE)
+                for law in (A, C):
+                    with self.subTest(law=law):
+                        row = rows[run.review_states[law]["last"]["row"]]
+                        self.assertEqual(row["kind"], "carried")
+                        self.assertNotIn("copied_from", row)
+                        self.assertEqual(rows[row["carries"]].get("copied_from"), "S")
+                self.assertTrue(br.status(run, ledger, A)["ok"])
+                self.assertEqual(br.own_status(run, ledger, C)["class"], "s_finding")
+                self.assertTrue(stage_tool.review_held(rd, stages.active_stage(rd)))   # the run's own review exists now
+                # (b) a changed input (a copied law's rule changed): reviewed afresh, one call
+                rule = paths.LIBRARY / nodeid.rule_path("L_20_o1")
+                rule.write_text("-- changed\n" + rule.read_text())
+                run.review_states[A] = json.loads(json.dumps(copy_state()["review_states"][A]))
+                fake.answers[A] = [CLEAR]
+                self.assertEqual(br.review_law(run, ledger, A, fake, persist, []), "s_clear")
+                self.assertEqual([s[0] for s in fake.sends], [A])
+                row = br.read_rows(rd / br.EVIDENCE_FILE)[run.review_states[A]["last"]["row"]]
+                self.assertEqual(row["kind"], "review")
+                self.assertTrue(row["operation"].startswith("stage:G0:"))
+                self.assertEqual(br.read_ops(rd)[row["operation"]]["state"], "answered")   # its own slot, no copied id taken
+                # (c) the listed law, re-planned here, has no evidence: reviewed afresh
+                fake.answers[D] = [CLEAR]
+                self.assertEqual(br.review_law(run, ledger, D, fake, persist, []), "s_clear")
+                self.assertEqual([s[0] for s in fake.sends], [A, D])
+
+    def test_a_copied_row_judged_under_another_credential_is_reviewed_afresh(self):
+        fake = fake_reviewer.install()
+        with Fixture(world(), staged=True, **OPT) as f:
+            reviewed_source(f, fake, {A: [CLEAR]})
+            launch_copy(f, copy_laws(f, D))
+            run, ledger, persist = loaded("N")
+            fake.sends.clear()
+            fake.answers[A] = [CLEAR]
+            with reviewing(), mock.patch.object(br, "credential", lambda cfg: "production"):
+                br.review_law(run, ledger, A, fake, persist, [])
+            self.assertEqual([s[0] for s in fake.sends], [A])
+
+    def test_a_copied_call_is_read_as_kept_never_recovered_through_the_runs_budget(self):
+        fake = fake_reviewer.install()
+        with Fixture(world(), staged=True, **OPT) as f:
+            reviewed_source(f, fake, {A: [CLEAR]})
+            launch_copy(f, copy_laws(f, D))
+            run = Run.load("N")
+            o = next(iter(br.read_ops(run).values()))
+            read = []
+            reviewer = mock.Mock(spec=["recover", "kept"])
+            reviewer.recover.side_effect = AssertionError("a copied call is never recovered through the run's budget")
+            reviewer.kept.side_effect = lambda d: read.append(Path(d)) or "answer"
+            self.assertEqual(br.stored_answer(run, reviewer, o), "answer")
+            self.assertEqual(read, [run.dir / o["call_dir"]])
+            self.assertIsNone(br.stored_answer(run, mock.Mock(spec=["recover"]), o))   # a reviewer that cannot read it as kept
+
+    def test_s_reads_a_kept_answer_whole_or_not_at_all(self):
+        from harness.agents import session
+        from harness.phases import s_review
+        d = Path(tempfile.mkdtemp(prefix="kept-"))
+        try:
+            text = json.dumps({"obligations": []})
+            raw = json.dumps({"text": text, "text_sha256": hashlib.sha256(text.encode()).hexdigest(), "served_model": "m"}).encode()
+            (d / session.RESPONSE_FILE).write_bytes(raw)
+            got = s_review.S().kept(d)
+            self.assertEqual((got.state, got.text, got.response_sha), ("answered", text, hashlib.sha256(raw).hexdigest()))
+            (d / session.RESPONSE_FILE).write_text(json.dumps({"text": text, "text_sha256": "0" * 64}))
+            self.assertIsNone(s_review.S().kept(d))
+        finally:
+            shutil.rmtree(d)
 
 
 if __name__ == "__main__":

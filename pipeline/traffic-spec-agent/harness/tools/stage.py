@@ -19,9 +19,10 @@ latest amendment's, if it was amended) belongs to an allowed class:
   review, the aggregate verifier and the rule reviewer with their prompts; with the run's
   comparison set fixed (`comparison_set.json`), any file that changes the scoring digest (`label_check.scoring_version`);
 - first review entry: the reviewer's files, its billing and its wiring (`FIRST_REVIEW_FILES`), only in
-  the transition that first enters a review stage while nothing of the review exists and the gate,
-  scoring and generated prompt digests, Core and the ontology are unchanged (`first_entry_refusals`);
-  a prompt among them still needs `--prompts-approved`;
+  the transition that first enters a review stage while nothing of the run's own review exists (what a
+  subset run's entry copied from its source is not its own: `review_held`) and the gate, scoring and
+  generated prompt digests, Core and the ontology are unchanged (`first_entry_refusals`); a prompt
+  among them still needs `--prompts-approved`;
 - generated text: `prompts/*.md`, or any harness module while the generated prompt text the code
   renders changed; allowed only with `--prompts-approved` equal to `prompts_digest` of the new
   semantic inputs;
@@ -198,18 +199,27 @@ def _in(path: str, files, dirs) -> bool:
 
 
 def review_held(rd: Path, active: dict) -> list[str]:
-    """What of the run's review exists: a reviewer the closing stage `active` fixed, review rows,
-    review operations, review states in the run's snapshot; [] when nothing does."""
+    """What of the run's own review exists: a reviewer the closing stage `active` fixed, review rows,
+    review operations, review states in the run's snapshot; [] when nothing does. What a subset run's
+    entry copied from its source (rows, operations and pointers marked `copied_from`) is not the run's
+    own review."""
     out = []
     if _review_config(active).get("reviewer") is not None:
         out.append(f"the closing stage fixed the reviewer `{_review_config(active).get('reviewer')}` already")
     from ..phases import behaviour_review
-    for f, what in [(rd / behaviour_review.EVIDENCE_FILE, "review rows")] + [(f, "review operations")
-                                                                             for f in behaviour_review.operations_files(rd)]:
+    f = rd / behaviour_review.EVIDENCE_FILE
+    if f.is_file() and f.read_bytes().strip():
+        try:
+            own = any(not (isinstance(r, dict) and r.get("copied_from")) for r in jsonl.read_strict(f))
+        except jsonl.DataIntegrityError:
+            own = True
+        if own:
+            out.append(f"the run holds review rows ({f.relative_to(rd)})")
+    for f in behaviour_review.operations_files(rd, copied=False):
         if f.is_file() and f.read_bytes().strip():
-            out.append(f"the run holds {what} ({f.relative_to(rd)})")
+            out.append(f"the run holds review operations ({f.relative_to(rd)})")
     snap = jsonl.read_json(rd / "state.json", {}) or {}
-    held = sorted(law for law, st in (snap.get("review_states") or {}).items() if st)
+    held = sorted(law for law, st in (snap.get("review_states") or {}).items() if st and not behaviour_review.copied_only(st))
     if held:
         out.append(f"the run's snapshot holds review states ({', '.join(held[:6])})")
     return out

@@ -19,9 +19,20 @@ source run at the run's first launch, before its first snapshot:
   supersessions kept), the aggregate admissions whose inputs are unchanged now, the mapping rows and
   admission entries of the copied records, and the declared ids and parameters the copied records read
   that the run's readings lack (entered `proposed`, a reviewed value of the operator's reading
-  standing).
-Nothing of the source's review or label results is copied, nothing of its run bookkeeping, and
-nothing of a dropped law: its ledger entry, plan, nodes and fences, and the rulings on them.
+  standing);
+- the review evidence of each copied law whose last review row in the source is a judgment a review
+  carries (`review_evidence`): that row and the row it carries, the operations they rest on, renamed
+  `copied:<source>:<id>`, with their calls' files under the run's `copied_review/` at their paths in the
+  source, and the law's pointers to its last row (and certificate). Each row, operation and pointer is
+  marked `copied_from`, and every path and operation id a row names is rewritten to the copy's. A copied
+  row is no credential: the run's review stage carries its judgment where the law's review input is
+  unchanged, as it carries its own, and reviews the law afresh where it changed
+  (`behaviour_review.own_status`, `review_law`). A law whose evidence is not whole in the source brings
+  none (`review_not_copied` in the record) and is reviewed afresh.
+Nothing else of the source's review is copied (its counters, holds, failures and operator requests),
+nothing of its label results and label states, no acceptance (an accepted law enters `planned`),
+nothing of its run bookkeeping, nothing of the review of a listed law, and nothing of a dropped law: its
+ledger entry, plan, nodes and fences, and the rulings on them.
 
 The source's laws are its rows in the corpus its active stage was built on (`built_corpus`): the
 corpus file as it stands when it still digests as the stage recorded, else as the stage's code
@@ -66,6 +77,25 @@ def _decision_only(e: dict) -> bool:
     one inherited from a law it waits on), no gap among them."""
     gaps = list(e.get("gaps") or [])
     return e.get("state") == "blocked" and bool(gaps) and all(str(g).startswith("decision:") for g in gaps)
+
+
+def repairs_under_way(snap: dict, run_dir: Path) -> list[str]:
+    """Why the label repairs active in a run's snapshot `snap` (its run directory `run_dir`) keep it from
+    a checkpoint: a candidate transaction of the run under way (`candidate.open_areas`: opened and not
+    ended, or committing), while any repair is active (a repair's open candidate may not be named in its
+    record yet). An active repair whose candidates are all ended (closed, rolled back, committed or
+    abandoned) is no refusal: the copy takes no label state, repair or acceptance of the source, so its
+    repair is the source's own, taken up only where the source resumes. A candidate committed and not
+    yet published is the candidate journal's refusal (`handoff.checkpoint_problems`)."""
+    from ..phases import candidate
+    busy = sorted(law for law, st in (snap.get("label_states") or {}).items() if isinstance(st, dict) and st.get("active"))
+    if not busy:
+        return []
+    try:
+        areas = candidate.open_areas(run_dir)
+    except jsonl.DataIntegrityError as e:
+        return [f"label repair(s) active ({', '.join(busy[:8])}) and a candidate status cannot be read ({e})"]
+    return [f"label repair(s) active ({', '.join(busy[:8])}) with candidate(s) under way: {', '.join(areas[:8])}"] if areas else []
 
 
 def result_holds(source: str, ledger: dict[str, dict]) -> dict[str, str]:
@@ -353,6 +383,125 @@ def _reaches(c: str, refs: dict[str, set[str]], targets: set[str]) -> bool:
     return False
 
 
+#: The prefix of a copied operation's id: `copied:<source>:<its id in the source>`.
+COPIED_OP = "copied:"
+
+
+def _strings(x):
+    """Every string value inside `x` (dict values and list items, at any depth)."""
+    if isinstance(x, str):
+        yield x
+    elif isinstance(x, dict):
+        for v in x.values():
+            yield from _strings(v)
+    elif isinstance(x, list):
+        for v in x:
+            yield from _strings(v)
+
+
+def _renamed(x, ops: dict[str, str], dirs: dict[str, str]):
+    """`x` with every string value that is an operation id of `ops` replaced by its new id, and every one
+    that is a call directory of `dirs`, or a path under one, moved under its new directory; keys and every
+    other value as they are."""
+    if isinstance(x, str):
+        if x in ops:
+            return ops[x]
+        for old, new in dirs.items():
+            if x == old or x.startswith(old + "/"):
+                return new + x[len(old):]
+        return x
+    if isinstance(x, dict):
+        return {k: _renamed(v, ops, dirs) for k, v in x.items()}
+    if isinstance(x, list):
+        return [_renamed(v, ops, dirs) for v in x]
+    return x
+
+
+def review_evidence(source: str, snap: dict, laws) -> tuple[dict, dict, dict[str, str]]:
+    """The review evidence the copied laws `laws` bring from `source` (its committed snapshot `snap`):
+    for each law whose last row is a judgment a review carries (a `review` or `carried` row of a disposition
+    of `behaviour_review.CARRIED`, with its input key), that row and the row it carries, the operations of
+    the law either row names (by id, or by a path under the operation's call directory) with their events,
+    and every file of their call directories. Returns (the plan `enter` writes: `rows`, `events`, `files`
+    and `states`; what the entry record keeps of each law: its rows' digests, its operations and its files'
+    digests; {law: why it brings none}, for a law whose evidence is not whole in the source: a row it names
+    missing, an operation of unknown outcome, a kept answer missing or changed). A law whose last row is
+    an exemption, a failed review or a request not sent brings nothing and is not listed: its review
+    runs again as it would in the source. The rows and events are
+    marked `copied_from`, the operations renamed (`COPIED_OP`) and their files placed under the run's
+    `behaviour_review.COPIED_DIR` at their paths in the source, every row's and event's operation ids and
+    paths rewritten to match (`_renamed`), and a carried row's `carries` set to its copied origin's digest.
+    The laws' states hold only `last` and, when that row certifies, `certificate`, each marked
+    `copied_from`: no counter, hold, failure or operator request of the source's review."""
+    from ..phases import behaviour_review as br
+    sd = paths.run_dir(source)
+    plan: dict = {"rows": [], "events": [], "files": {}, "states": {}}
+    kept: dict[str, dict] = {}
+    skipped: dict[str, str] = {}
+    states = snap.get("review_states") or {}
+    laws = sorted(l for l in laws if ((states.get(l) or {}).get("last") or {}).get("row"))
+    if not laws:
+        return plan, kept, skipped
+    try:
+        rows = br.read_rows(sd / br.EVIDENCE_FILE)
+        ops = br.read_ops(sd)
+        events = [r for f in br.operations_files(sd) for r in jsonl.read_strict(f)]
+    except (OSError, jsonl.DataIntegrityError) as e:
+        return plan, kept, {law: f"the source's review evidence cannot be read ({e})" for law in laws}
+    for law in laws:
+        row = rows.get(states[law]["last"]["row"])
+        if row is None:
+            skipped[law] = "its last row is not in the source's evidence"
+            continue
+        if row.get("kind") not in ("review", "carried") or row.get("disposition") not in br.CARRIED or not row.get("s_input_key"):
+            continue                                  # an exemption, a failed or unsent review: nothing a review carries
+        chain = [row]
+        if row["kind"] == "carried":
+            origin = rows.get(str(row.get("carries")))
+            if origin is None or origin.get("kind") != "review":
+                skipped[law] = "the review row its last row carries is not in the source's evidence"
+                continue
+            chain = [origin, row]
+        named = set(_strings(chain))
+        mine = sorted(op for op, o in ops.items() if o.get("law") == law and (
+            op in named or (o.get("call_dir") and any(s == o["call_dir"] or s.startswith(o["call_dir"] + "/") for s in named))))
+        open_ = [op for op in mine if ops[op].get("state") in br.UNRESOLVED]
+        if open_:
+            skipped[law] = f"its operations {open_} have no known outcome"
+            continue
+        ren = {op: f"{COPIED_OP}{source}:{op}" for op in mine}
+        dirs = {ops[op]["call_dir"]: f"{br.COPIED_DIR}/{ops[op]['call_dir']}" for op in mine if ops[op].get("call_dir")}
+        files = {}
+        for old, new in sorted(dirs.items()):
+            d = sd / old
+            for p in sorted(d.rglob("*")) if d.is_dir() else []:
+                if p.is_file():
+                    rel = p.relative_to(d).as_posix()
+                    files[f"{new}/{rel}"] = {"from": f"{old}/{rel}", "sha256": _sha(p)}
+        lost = [op for op in mine if ops[op].get("state") == "answered" and ops[op].get("response_path") and ops[op].get("response_sha")
+                and (files.get(_renamed(ops[op]["response_path"], ren, dirs)) or {}).get("sha256") != ops[op]["response_sha"]]
+        if lost:
+            skipped[law] = f"the kept answers of its operations {lost} are missing or changed"
+            continue
+        copied, carries = [], None
+        for r in chain:
+            n = {**_renamed(r, ren, dirs), "copied_from": source}
+            if n["kind"] == "carried":
+                n["carries"] = carries
+            copied.append(n)
+            carries = br.row_sha(n)
+        last = copied[-1]
+        ptr = {"row": br.row_sha(last), "check_key": last["check_key"], "disposition": last["disposition"],
+               "holes": last.get("holes", []), "where": last["where"], "copied_from": source}
+        plan["rows"] += copied
+        plan["events"] += [{**_renamed(e, ren, dirs), "copied_from": source} for e in events if e.get("op") in ren]
+        plan["files"].update(files)
+        plan["states"][law] = {"last": ptr, **({"certificate": dict(ptr)} if last["disposition"] in br.CERTIFIED else {})}
+        kept[law] = {"rows": [br.row_sha(n) for n in copied], "operations": sorted(ren.values()),
+                     "files": {k: f["sha256"] for k, f in sorted(files.items())}}
+    return plan, kept, skipped
+
+
 def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[str], dict | None]:
     """Hold the source run to the entry refusals and, when it passes, plan the copy; read-only, nothing
     of the source, the run or the library written. Returns (every cause that refuses the copy, the
@@ -362,8 +511,10 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
     - be staged (a stage record) with a whole ledger: every law of its corpus in its ledger;
     - stand at a checkpoint: its last iteration `done`, its projections equal to its snapshot, no
       candidate pending, no coding task without a verdict, a freeze whose recorded state and reading are
-      its present ones, no stage transition in progress, no label repair active, no concept review
-      deferred and no review call of unknown outcome;
+      its present ones, no stage transition in progress, no candidate of an active label repair under
+      way (`repairs_under_way`; a repair whose candidate is closed is no refusal, since a copy takes no
+      label state, repair or acceptance), no concept review deferred and no review call of unknown
+      outcome;
     - give every law it lists and the subset does not a complete plan: accepted, blocked, failed, or
       planned with every node of its plan published and none held (a law a review or labels stage held,
       `result_holds`, as a planned one); an open or returned law, or a planned one with a node
@@ -439,9 +590,7 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
     why = stages.transition_refusal(sd)
     if why:
         bad.append(f"`{source}` is not at a checkpoint: {why}")
-    busy = sorted(law for law, st in (snap.get("label_states") or {}).items() if isinstance(st, dict) and st.get("active"))
-    if busy:
-        bad.append(f"`{source}` is not at a checkpoint: label repair(s) active: {', '.join(busy[:8])}")
+    bad += [f"`{source}` is not at a checkpoint: {x}" for x in repairs_under_way(snap, sd)]
     if snap.get("deferred_concepts"):
         bad.append(f"`{source}` is not at a checkpoint: {len(snap['deferred_concepts'])} concept review(s) deferred")
     from ..phases import behaviour_review
@@ -607,6 +756,7 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
         if law in released:                                   # a review or label result: the law enters planned
             entries[law].update(state="planned", gaps=[], own_gaps=[], reasons=[])
             entries[law]["inherited"]["hold_stage"] = released[law]
+    review, review_kept, review_skipped = review_evidence(source, snap, copied_laws)
     from .state import record_digest
     from ..agents.session import model_identities
     record = {"schema": 1, "run_id": run_id,
@@ -614,7 +764,7 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
                          "stage_id": stage.get("stage_id"), "models": model_identities(sopts, strict=False),
                          "sha256": {"stages.jsonl": _sha(sd / stages.STAGES_FILE), "state.json": _sha(sd / "state.json"),
                                     "frozen/manifest.json": _sha(man_f), "reading.json": _sha(sd / "reading.json"),
-                                    "rulings.jsonl": _sha(sd / "rulings.jsonl"),
+                                    "rulings.jsonl": _sha(sd / "rulings.jsonl"), "review_evidence.jsonl": _sha(sd / "review_evidence.jsonl"),
                                     **{f"corpus/{p.name}": hashlib.sha256(b).hexdigest() for p, b in sfiles.items()}}},
               "listed": sorted(listed),
               **({"dropped": sorted(dropped), "dropped_concepts": sorted(dropped_concepts)} if dropped else {}),
@@ -627,7 +777,11 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
                           for i in sorted(ids)},
               "counts": {"rulings": len(rulings), "fences": len(fenced), "fence_history": len(history),
                          "certificates_offered": len({r.get("aggregate_id") for r in certificates if r.get("admitted")}),
-                         "parameters": len(params), "declarations": len(decls), "admission": len(admission), "mapping": len(mapping)},
+                         "parameters": len(params), "declarations": len(decls), "admission": len(admission), "mapping": len(mapping),
+                         "review_laws": len(review_kept), "review_rows": len(review["rows"]), "review_operations":
+                         len({e.get("op") for e in review["events"]}), "review_files": len(review["files"])},
+              "review": review_kept,
+              **({"review_not_copied": review_skipped} if review_skipped else {}),
               "parameters_not_in_source_reading": lacking,
               "parameters_reviewed_otherwise": reviewed_differ}
     record["digest"] = digest_of(record)
@@ -635,7 +789,7 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
                 "nodes": {k: {**d, "copied_from": source} for k, d in nodes.items()},
                 "concepts": {k: {**d, "copied_from": source} for k, d in concepts.items()},
                 "fenced": fenced, "history": history, "rulings": rulings, "files": files, "params": params,
-                "declarations": list(decls.values()), "mapping": mapping, "admission": admission, "record": record}
+                "declarations": list(decls.values()), "mapping": mapping, "admission": admission, "review": review, "record": record}
 
 
 def refusals(source: str, run_id: str, laws: Path, reading: Path) -> list[str]:
@@ -721,6 +875,25 @@ def enter(run, opts, plan: dict, laws: list, defs: list[dict], onto) -> list[str
     admission = {**(jsonl.read_json(run.admission_file, {}) or {}), **plan["admission"]}
     jsonl.write_atomic(run.admission_file, json.dumps(admission, ensure_ascii=False, indent=1))
     jsonl.write_atomic(run.rulings_file, "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in plan["rulings"]))
+    review = plan.get("review") or {}
+    if review.get("rows"):                                       # the copied laws' review evidence, under the run's own directory
+        from ..phases import behaviour_review as br
+        for rel, f in sorted(review["files"].items()):
+            dest = Path(run.dir) / rel
+            if dest.is_file() and _sha(dest) == f["sha256"]:
+                continue
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            tmp = dest.with_name(dest.name + ".copying")
+            shutil.copyfile(sd / f["from"], tmp)
+            if _sha(tmp) != f["sha256"]:
+                tmp.unlink()
+                raise SystemExit(f"[loop] `{source}`'s review file {f['from']} changed while it was copied — the copy was not made")
+            tmp.replace(dest)
+        (Path(run.dir) / br.COPIED_DIR).mkdir(parents=True, exist_ok=True)
+        jsonl.write_atomic(Path(run.dir) / br.COPIED_DIR / br.OPERATIONS_FILE,
+                           "".join(json.dumps(e, ensure_ascii=False) + "\n" for e in review["events"]))
+        jsonl.write_atomic(Path(run.dir) / br.EVIDENCE_FILE, "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in review["rows"]))
+        run.review_states = json.loads(json.dumps(review["states"]))
     import time
     record = {**plan["record"], "written_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
               "entry": {"aggregates": a_notes, **entered}}
@@ -734,11 +907,14 @@ def enter(run, opts, plan: dict, laws: list, defs: list[dict], onto) -> list[str
     commit_state(run, ledger, ConceptLedger(run.concept_ledger_file, opts.concept_attempts),
                  NodeLedger(run.node_ledger_file, opts.node_attempts))
     notes.append(f"copied from `{source}`: {len(plan['entries'])} law(s), {len(plan['nodes'])} node(s), {len(plan['concepts'])} "
-                 f"concept(s), {len(plan['files'])} library file(s), {len(plan['rulings'])} ruling row(s); re-planned here: "
+                 f"concept(s), {len(plan['files'])} library file(s), {len(plan['rulings'])} ruling row(s), the review evidence of "
+                 f"{len((plan.get('review') or {}).get('states') or {})} law(s); re-planned here: "
                  f"{', '.join(plan['listed']) or 'none'}" + (f"; dropped: {', '.join(plan['dropped'])}" if plan.get("dropped") else ""))
     if plan["record"].get("parameters_reviewed_otherwise"):
         notes.append(f"parameters the copied records read whose reviewed value in the base reading differs from `{source}`'s, the "
                      f"reviewed value standing: {plan['record']['parameters_reviewed_otherwise']}")
+    for law, why in sorted((plan["record"].get("review_not_copied") or {}).items()):
+        notes.append(f"`{law}` brings no review evidence from `{source}` ({why}): the run's review stage reviews it afresh")
     return notes
 
 

@@ -14,17 +14,20 @@
 
   At an observation, the binder classes and the applicability are walked, then the obligation: a
   conjunction descends into the conjuncts that carry its value, a disjunction into its disjuncts, an
-  implication into its consequent, a quantifier into the members that carry its value (with their
-  binding), a comparison prints both sides (exact rationals in JSON) and the parameters it reads.
-  This tree is a diagnosis: a true conjunction or implication is not opened, and members, depth and
-  lines are bounded; every bound that cuts something is reported as `truncated`.
+  implication into its consequent (a true one whose consequent does not hold into its condition,
+  the consequent shown with its value), a quantifier into the members that carry its value (with
+  their binding), a comparison prints both sides (exact rationals in JSON) and the parameters it
+  reads. This tree is a diagnosis: members, depth and lines are bounded; every bound that cuts
+  something is reported as `truncated`.
 
   A temporal operator reports the observations it reads and how the Core decides it there, branch
   for branch: a missing position, a window longer than the recording behind it, a sampling gap, or the
   observation that decides it (the first failure of a window behind, the latest guard of `atLast` —
   or a later unknown guard, the first success ahead, the latest right operand of `since` or where a
   failure or unknown enters, the previous observation of a rise), or the interval that jointly
-  supports it. Where an observation decides it, the operand is walked there.
+  supports it. Where an observation decides it, the operand is walked there, and the window reports
+  the maximal run of consecutive observations around it over which the deciding operand keeps the
+  value it has there (`held_from_ms`, `held_to_ms`, `held_observations`).
 
   `--values` (with `--at`) lists every comparison of the rule at the observation, unpruned: through
   every connective, every member of every quantifier, and the operands of temporal operators at the
@@ -431,12 +434,31 @@ structure Win where
   covered : Option Bool := none
   adequate : Option Bool := none
   decidedAtMs : Option Int := none      -- the observation that decides the value
+  heldFromMs : Option Int := none       -- the run of observations around it with the same operand value
+  heldToMs : Option Int := none
+  heldObservations : Option Nat := none
   supportFromMs : Option Int := none    -- an interval that jointly decides it
   supportToMs : Option Int := none
   how : String := ""
 
 def firstIn (a b : Nat) (p : Nat → Bool) : Option Nat :=
   (List.range (b + 1 - a)).map (· + a) |>.find? p
+
+/-- The maximal run of consecutive observations around `j` at which `A` has the value it has at `j`. -/
+def heldRun (A : Array R) (j : Nat) : Nat × Nat := Id.run do
+  let v := (A[j]?.map (·.v)).getD .u
+  let same (k : Nat) : Bool := (A[k]?.map (·.v == v)).getD false
+  let mut lo := j
+  while lo > 0 && same (lo - 1) do lo := lo - 1
+  let mut hi := j
+  while same (hi + 1) do hi := hi + 1
+  (lo, hi)
+
+/-- `w` decided at observation `j` by the operand values `A`, with the run over which `A` keeps its
+    value there. -/
+def held (c : SemCtx) (A : Array R) (j : Nat) (w : Win) : Win :=
+  let (lo, hi) := heldRun A j
+  { w with decidedAtMs := tAt c j, heldFromMs := tAt c lo, heldToMs := tAt c hi, heldObservations := hi + 1 - lo }
 
 def metricBase (op : String) (m : Measure) (s : String) (dv : Q) : Win :=
   { op, measure := match m with | .time => "time" | .path => "path", subject := s, length := some dv }
@@ -461,14 +483,14 @@ def winOf (c : SemCtx) (i : Nat) (φ : Formula) : EM (Option (Win × Option Nat)
         if w.j0 == 0 then pure ({ b with how := "less than the window has elapsed since the first observation: false" }, none)
         else if v == .f then
           let j := (firstIn w.j0 i fun j => A[j]!.v == .f).getD i
-          pure ({ b with decidedAtMs := tAt c j, how := "the operand fails here, inside the window, which reaches back past positions missing at the start of the recording" }, some j)
+          pure (held c A j { b with how := "the operand fails here, inside the window, which reaches back past positions missing at the start of the recording" }, some j)
         else pure ({ b with how := "the window reaches back past positions missing at the start of the recording, and the operand fails nowhere in it: unknown" }, none)
       else if !w.adequate then pure ({ b with how := "observations in the window are more than half its length apart: sampling gap" }, none)
       else match v with
         | .f => let j := (firstIn w.j0 i fun j => A[j]!.v == .f).getD i
-                pure ({ b with decidedAtMs := tAt c j, how := "the operand fails here" }, some j)
+                pure (held c A j { b with how := "the operand fails here" }, some j)
         | .u => let j := (firstIn w.j0 i fun j => A[j]!.v == .u).getD i
-                pure ({ b with decidedAtMs := tAt c j, how := "the operand is unknown here, and fails nowhere in the window" }, some j)
+                pure (held c A j { b with how := "the operand is unknown here, and fails nowhere in the window" }, some j)
         | .t => pure ({ b with supportFromMs := tAt c w.j0, supportToMs := tAt c i, how := "the operand holds at every observation of the window" }, none)
     | _ => pure ({ b with how := "a position in the window is missing" }, none)
   | .atLast m d s ψ _ => metric "atLast" m d s fun b pos dv => do
@@ -482,9 +504,9 @@ def winOf (c : SemCtx) (i : Nat) (φ : Formula) : EM (Option (Win × Option Nat)
       | some j =>
         if !w.adequate then pure ({ b with how := "observations in the window are more than half its length apart: sampling gap (a later unobserved instant could hold the guard)" }, none)
         else if P[j]!.v == .t then
-          pure ({ b with decidedAtMs := tAt c j, how := "the latest observation in the window where the guard holds: the value is the body's there" }, some j)
+          pure (held c P j { b with how := "the latest observation in the window where the guard holds: the value is the body's there" }, some j)
         else
-          pure ({ b with decidedAtMs := tAt c j, how := "the guard is unknown here, later than any observation where it holds: unknown" }, some j)
+          pure (held c P j { b with how := "the guard is unknown here, later than any observation where it holds: unknown" }, some j)
       | none =>
         if !w.covered && w.j0 != 0 then pure ({ b with how := "the guard holds nowhere in the observed window, which reaches back past positions missing at the start of the recording: unknown" }, none)
         else if !w.adequate then pure ({ b with how := "observations in the window are more than half its length apart: sampling gap" }, none)
@@ -498,7 +520,7 @@ def winOf (c : SemCtx) (i : Nat) (φ : Formula) : EM (Option (Win × Option Nat)
       let b := match win with
         | some (some w) => { b with toMs := tAt c w.jl, covered := w.covered, adequate := w.adequate }
         | _ => b
-      ({ b with fromMs := tAt c i, decidedAtMs := tAt c k, how := "the operand holds here, the first observation known to lie in the window where it does" }, some k)
+      (held c A k { b with fromMs := tAt c i, how := "the operand holds here, the first observation known to lie in the window where it does" }, some k)
     match witness, win with
     | some x, _ => pure x
     | none, some (some w) =>
@@ -506,7 +528,7 @@ def winOf (c : SemCtx) (i : Nat) (φ : Formula) : EM (Option (Win × Option Nat)
       if !w.adequate then pure ({ b with how := "the operand holds nowhere in the window, and observations in it are more than half its length apart: sampling gap" }, none)
       else
           match firstIn i w.jl (fun j => A[j]!.v == .u) with
-          | some j => pure ({ b with decidedAtMs := tAt c j, how := s!"the operand holds nowhere in the window and is unknown here{if w.covered || w.jl + 1 == A.size then "" else "; the window reaches past positions missing at the end of the recording"}" }, some j)
+          | some j => pure (held c A j { b with how := s!"the operand holds nowhere in the window and is unknown here{if w.covered || w.jl + 1 == A.size then "" else "; the window reaches past positions missing at the end of the recording"}" }, some j)
           | none =>
             if w.covered || w.jl + 1 == A.size then pure ({ b with supportFromMs := tAt c i, supportToMs := tAt c w.jl, how := "the operand fails at every observation of the window" }, none)
             else pure ({ b with how := "the operand holds nowhere in the observed window, which reaches past positions missing at the end of the recording: unknown" }, none)
@@ -519,7 +541,7 @@ def winOf (c : SemCtx) (i : Nat) (φ : Formula) : EM (Option (Win × Option Nat)
       let b := match win with
         | some (some w) => { b with fromMs := tAt c w.j0, covered := w.covered, adequate := w.adequate }
         | _ => b
-      ({ b with toMs := tAt c i, decidedAtMs := tAt c k, how := "the operand holds here, the latest observation known to lie in the window where it does" }, some k)
+      (held c A k { b with toMs := tAt c i, how := "the operand holds here, the latest observation known to lie in the window where it does" }, some k)
     match witness, win with
     | some x, _ => pure x
     | none, some (some w) =>
@@ -527,7 +549,7 @@ def winOf (c : SemCtx) (i : Nat) (φ : Formula) : EM (Option (Win × Option Nat)
       let open_ := !w.covered && w.j0 != 0
       if !w.adequate then pure ({ b with how := "the operand holds nowhere in the window, and observations in it are more than half its length apart: sampling gap" }, none)
       else match firstIn w.j0 i (fun j => A[j]!.v == .u) with
-        | some j => pure ({ b with decidedAtMs := tAt c j, how := s!"the operand holds nowhere in the window and is unknown here{if open_ then "; the window reaches back past positions missing at the start of the recording" else ""}" }, some j)
+        | some j => pure (held c A j { b with how := s!"the operand holds nowhere in the window and is unknown here{if open_ then "; the window reaches back past positions missing at the start of the recording" else ""}" }, some j)
         | none =>
           if !open_ then pure ({ b with supportFromMs := tAt c w.j0, supportToMs := tAt c i, how := s!"the operand fails at every observation of the window{if w.covered then "" else " (cut at the first observation)"}" }, none)
           else pure ({ b with how := "the operand holds nowhere in the observed window, which reaches back past positions missing at the start of the recording: unknown" }, none)
@@ -542,7 +564,7 @@ def winOf (c : SemCtx) (i : Nat) (φ : Formula) : EM (Option (Win × Option Nat)
       let b := match win with
         | some (some w) => { b with toMs := tAt c w.jl, covered := w.covered, adequate := w.adequate }
         | _ => b
-      ({ b with fromMs := tAt c i, decidedAtMs := tAt c k, how := "the goal holds here, and the operand at every observation before it, the stretch to here adequately sampled" }, some k)
+      (held c G k { b with fromMs := tAt c i, how := "the goal holds here, and the operand at every observation before it, the stretch to here adequately sampled" }, some k)
     match witness, win with
     | some x, _ => pure x
     | none, some (some w) =>
@@ -553,10 +575,10 @@ def winOf (c : SemCtx) (i : Nat) (φ : Formula) : EM (Option (Win × Option Nat)
         let aFail := (firstIn i (n - 1) fun j => A[j]!.v == .f).getD n
         let hi := min aFail w.jl
         match firstIn i hi (fun j => G[j]!.v == .u) with
-        | some j => pure ({ b with decidedAtMs := tAt c j, how := "the goal is unknown here, before the operand fails or the window ends" }, some j)
+        | some j => pure (held c G j { b with how := "the goal is unknown here, before the operand fails or the window ends" }, some j)
         | none =>
           if v == .f then
-            if aFail ≤ w.jl then pure ({ b with decidedAtMs := tAt c aFail, how := "the operand fails here, before any goal" }, some aFail)
+            if aFail ≤ w.jl then pure (held c A aFail { b with how := "the operand fails here, before any goal" }, some aFail)
             else pure ({ b with supportFromMs := tAt c i, supportToMs := tAt c w.jl, how := "the goal holds nowhere in the window" }, none)
           else pure ({ b with how := s!"no observation of the window decides it{if w.covered || w.jl + 1 == n then "" else ": the window reaches past positions missing at the end of the recording"}" }, none)
     | none, _ => pure ({ b with how := "no goal with the operand true before it over a stretch whose positions are all observed, and a position in the window is missing" }, none)
@@ -570,15 +592,18 @@ def winOf (c : SemCtx) (i : Nat) (φ : Formula) : EM (Option (Win × Option Nat)
       | .u => (firstIn 0 i fun k => B[i - k]!.v == .u || A[i - k]!.v == .u).map fun k =>
                 (i - k, s!"an operand is unknown here (left {triStr A[i - k]!.v}, right {triStr B[i - k]!.v})")
     match pick with
-    | some (j, how) => pure (some ({ op := "since", fromMs := tAt c j, toMs := tAt c i, decidedAtMs := tAt c j, how }, some j))
+    | some (j, how) =>
+      let D := if v == .t || (v == .u && B[j]!.v == .u) then B else A
+      pure (some (held c D j { op := "since", fromMs := tAt c j, toMs := tAt c i, how }, some j))
     | none => pure (some ({ op := "since", fromMs := tAt c 0, toMs := tAt c i,
                             how := "the right operand holds at no observation from the first one: false" }, none))
   | .rises a =>
     let A ← allAt c a
-    if i = 0 then pure (some ({ op := "rises", toMs := tAt c i, decidedAtMs := tAt c i, how := "first observation: no change is observed, false" }, none))
-    else if A[i]!.v == .f then pure (some ({ op := "rises", toMs := tAt c i, decidedAtMs := tAt c i, how := "the operand is false here" }, some i))
-    else pure (some ({ op := "rises", fromMs := tAt c (i - 1), toMs := tAt c i, decidedAtMs := tAt c (i - 1),
-                       how := s!"the operand here: {triStr A[i]!.v}; at the previous observation: {triStr A[i - 1]!.v}" }, some (i - 1)))
+    if i = 0 then pure (some (held c A i { op := "rises", toMs := tAt c i, how := "first observation: no change is observed, false" }, none))
+    else if A[i]!.v == .f then pure (some (held c A i { op := "rises", toMs := tAt c i, how := "the operand is false here" }, some i))
+    else
+      let how := s!"the operand here: {triStr A[i]!.v}; at the previous observation: {triStr A[i - 1]!.v}"
+      pure (some (held c A (i - 1) { op := "rises", fromMs := tAt c (i - 1), toMs := tAt c i, how }, some (i - 1)))
   | _ => pure none
 
 -- ---------------------------------------------------------------------------------------------
@@ -627,14 +652,14 @@ partial def build (c : SemCtx) (i : Nat) (φ : Formula) (d : Nat) : EM Item := d
   let atNote := if atI == i then "(the operator also reads other observations; the operand here:)"
                 else s!"(the operand at the deciding observation t={tAt c atI} ms:)"
   match φ with
-  | .and .. =>
-    let ch ← if v.v == .t then pure [] else into (conj φ) same
-    return .node v head cmp none none [] ch
+  | .and .. => return .node v head cmp none none [] (← into (conj φ) same)
   | .or .. =>
     let ch ← into (disj φ) same
     return .node v head cmp none none (if v.v == .t && ch.length > 40 then ["disjuncts"] else []) (if v.v == .t then ch.take 40 else ch)
   | .implies a b =>
-    if v.v == .t then return .node v head cmp none none [] []
+    let vb ← valAt c i b
+    if v.v == .t && vb.v != .t then
+      return .node v head cmp none none [] [← build c i a (d + 1), .other vb (cut (headStr c.β b)) "consequent"]
     return .node v head cmp none none [] [.other (← valAt c i a) (cut (headStr c.β a)) "condition", ← build c i b (d + 1)]
   | .not a => return .node v head cmp none none [] [← build c i a (d + 1)]
   | .existsUser .. | .forallUser .. | .existsRegion .. | .forallRegion .. | .existsDevice .. | .forallDevice .. =>
@@ -700,7 +725,11 @@ def winLine (w : Win) : String :=
     | some c, some a => s!", {if c then "covered" else "not covered"}, {if a then "adequately sampled" else "sampled too sparsely"}"
     | _, _ => ""
   let dec := match w.decidedAtMs, w.supportFromMs, w.supportToMs with
-    | some t, _, _ => s!"; decided at t={t} ms: {w.how}"
+    | some t, _, _ =>
+      let h := match w.heldFromMs, w.heldToMs, w.heldObservations with
+        | some a, some b, some n => s!"; that value held from t={a} to t={b} ms ({n} observation{if n == 1 then "" else "s"})"
+        | _, _, _ => ""
+      s!"; decided at t={t} ms: {w.how}{h}"
     | none, some a, some b => s!"; decided by t={a}…{b} ms together: {w.how}"
     | _, _, _ => if w.how.isEmpty then "" else s!"; {w.how}"
   s!"window ({w.op}): {span}{len}{cov}{dec}"
@@ -762,7 +791,8 @@ def winJson (w : Win) : Json :=
     ++ (if w.measure.isEmpty then [] else [("measure", toJson w.measure), ("subject", toJson w.subject)])
     ++ (match w.length with | some l => [("length", qJson l)] | none => [])
     ++ opt "from_ms" w.fromMs ++ opt "to_ms" w.toMs ++ opt "covered" w.covered ++ opt "adequate" w.adequate
-    ++ opt "decided_at_ms" w.decidedAtMs ++ opt "support_from_ms" w.supportFromMs ++ opt "support_to_ms" w.supportToMs
+    ++ opt "decided_at_ms" w.decidedAtMs ++ opt "held_from_ms" w.heldFromMs ++ opt "held_to_ms" w.heldToMs
+    ++ opt "held_observations" w.heldObservations ++ opt "support_from_ms" w.supportFromMs ++ opt "support_to_ms" w.supportToMs
     ++ [("how", toJson w.how)])
 
 open Lean (Json toJson) in

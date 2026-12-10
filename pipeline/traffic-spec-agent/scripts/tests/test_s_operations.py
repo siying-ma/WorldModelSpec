@@ -270,6 +270,72 @@ class Reconcile(Base):
                 self.assertEqual(br.acknowledge(run, sid, rec)["open"], [])
 
 
+class Release(Base):
+    """A law the review held for a call of unknown outcome is released by the next launch once the
+    operator has reconciled the call: back to planned with its plan, attempts and repair counts kept and
+    its active label repair taken up again; a hold of any other kind, or one with another cause beside
+    it, stays."""
+
+    def held(self, run, ledger, fake, persist):
+        op, _o = unknown(run, ledger, fake, persist)
+        self.assertEqual(br.route_holds(run, ledger, []), [L[1]])
+        self.assertEqual(run.review_states[L[1]]["held_calls"], [op])
+        e = ledger.entries[L[1]]
+        e.attempts, e.repeats, e.dependency_returns = 2, {"k": 1}, 1
+        run.label_states[L[1]] = {"state": "awaiting_label_repair", "repairs": 1, "sessions": 1,
+                                  "active": {"dir": "iter-001/label_repair/x/repair-02", "stage": "coding"}}
+        return op
+
+    def test_a_reconciled_hold_is_released_with_its_counters_kept(self):
+        with rworld(kind="review") as (run, ledger, fake, persist):
+            op = self.held(run, ledger, fake, persist)
+            nodes = list(ledger.entries[L[1]].nodes)
+            self.assertEqual(br.release_reconciled(run, ledger, []), [])                # still unknown: held
+            self.assertEqual(br.reconcile(run, op, True, 0.2, fake), "failed")
+            said = []
+            self.assertEqual(br.release_reconciled(run, ledger, said), [L[1]])
+            e = ledger.entries[L[1]]
+            self.assertEqual((e.state, e.nodes, e.gaps, e.own_gaps, e.attempts, e.repeats, e.dependency_returns),
+                             ("planned", nodes, [], [], 2, {"k": 1}, 1))
+            ls = run.label_states[L[1]]
+            self.assertEqual((ls["repairs"], ls["sessions"], ls["active"]["dir"]), (1, 1, "iter-001/label_repair/x/repair-02"))
+            st = run.review_states[L[1]]
+            self.assertEqual((st["property_failures"], st.get("held"), st.get("held_calls")), (1, None, None))
+            self.assertEqual(len(said), 1)
+            self.assertIn(op, said[0])
+            self.assertIn("taken up again", said[0])
+            self.assertEqual(br.release_reconciled(run, ledger, []), [])                # once
+            self.assertEqual(br.read_ops(run)[op]["state"], "failed")                   # never resent
+
+    def test_a_hold_recorded_before_its_calls_were_kept_is_released_by_its_reason(self):
+        with rworld(kind="review") as (run, ledger, fake, persist):
+            op = self.held(run, ledger, fake, persist)
+            del run.review_states[L[1]]["held_calls"]
+            br.reconcile(run, op, True, 0.2, fake)
+            self.assertEqual(br.release_reconciled(run, ledger, []), [L[1]])
+
+    def test_holds_of_other_kinds_stay(self):
+        with rworld(kind="review") as (run, ledger, fake, persist):
+            op = self.held(run, ledger, fake, persist)
+            run.review_states.setdefault(L[2], {})["infra_failures"] = 9               # its retries spent: another kind
+            self.assertEqual(br.route_holds(run, ledger, []), [L[2]])
+            self.assertNotIn("held_calls", run.review_states[L[2]])
+            ledger.block(L[1], ["G-9"], ["a gap"])                                       # another cause beside the call
+            br.reconcile(run, op, True, 0.2, fake)
+            self.assertEqual(br.release_reconciled(run, ledger, []), [])
+            self.assertEqual((ledger.entries[L[1]].state, ledger.entries[L[2]].state), ("blocked", "blocked"))
+            self.assertIn("G-9", ledger.entries[L[1]].gaps)
+            self.assertEqual(ledger.entries[L[2]].gaps, [f"decision:{L[2]}"])
+
+    def test_a_law_another_law_waits_on_stays(self):
+        with rworld(kind="review") as (run, ledger, fake, persist):
+            op = self.held(run, ledger, fake, persist)
+            ledger.block(L[2], [f"decision:{L[1]}"], ["waits on it"], inherited=True)
+            br.reconcile(run, op, True, 0.2, fake)
+            self.assertEqual(br.release_reconciled(run, ledger, []), [])
+            self.assertEqual(ledger.entries[L[1]].state, "blocked")
+
+
 class Integrity(Base):
 
     def test_a_stored_answer_changed_is_an_integrity_defect(self):

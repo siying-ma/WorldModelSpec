@@ -7,7 +7,10 @@ against a law. Each task (its directory and label, which belong to one attempt) 
 Every launch is recorded in the task's directory before it starts, with the loop launch's generation
 (the owner's nonce), and the count of failed launches of the current generation is tested before
 launching, so a resume of the same loop launch continues the count, a process ended during a call
-still counts its launch, and a new loop launch (the operator's relaunch) grants a new allowance. A
+still counts its launch, and a new loop launch (the operator's relaunch) grants a new allowance. The
+same task attempted again in a new directory (the coder of a node in a later iteration or another
+candidate) continues the count with the launches that did not run in its other directories since it
+last ran, so an outage never gets a fresh allowance from a new directory. A
 relaunch comes after `retry_wait` seconds and after the caller's `relaunch` (a coding task restores
 its files to its baseline, a plan removes what the launch wrote). When the allowance is spent the
 phase reports `SessionUnavailable`: the task is held and reported, never charged. A deterministic
@@ -30,6 +33,7 @@ disk before its cost is counted;
 `recover_call` settles such a call that a stopped process left.
 """
 from __future__ import annotations
+import glob
 import gzip
 import hashlib
 import json
@@ -298,9 +302,58 @@ def _place(out_dir: Path, opts: Options, label: str) -> str:
     return f"{where}/{label}"
 
 
-def _launches(out_dir: Path, label: str) -> tuple[int, int, set[str]]:
-    """(launch records of this task, those of the current generation that count against its
-    allowance, the digests of the requests the API rejected in any generation)."""
+def _task(out_dir: Path, opts: Optional[Options]) -> Optional[str]:
+    """The task a session directory serves, as it stays from one attempt to the next: the directory
+    under the run without its iteration (`iter-NNN/`) and, inside a candidate, without the candidate's
+    area (`candidate/<id>/`) and the candidate's own iteration (`iter-candidate/`), so the coder of a
+    node is `code/<node>` whichever iteration or candidate it runs in. None for a directory outside
+    an iteration of the run."""
+    if opts is None:
+        return None
+    try:
+        parts = out_dir.resolve().relative_to(paths.run_dir(opts.run_id).resolve()).parts
+    except ValueError:
+        return None
+    if len(parts) < 2 or not parts[0].startswith("iter-") or not parts[0][5:].isdigit():
+        return None
+    rest = parts[1:]
+    if rest[0] == "candidate" and len(rest) > 2:
+        rest = rest[2:]
+        if rest[0] == "iter-candidate" and len(rest) > 1:
+            rest = rest[1:]
+    return "/".join(rest)
+
+
+def _elsewhere(out_dir: Path, label: str, opts: Optional[Options], gen: str) -> int:
+    """The launches of the current generation that did not run (`failure`) in the task's other
+    directories (`_task`: the same task in another iteration or candidate), after the task's last
+    launch of this generation that ran (cut off or not): an outage that went on from one attempt of
+    the task to the next. A launch still recorded as started (under way, or ended with its process)
+    is not counted there."""
+    task = _task(out_dir, opts)
+    if task is None:
+        return 0
+    root, here = paths.run_dir(opts.run_id), out_dir.resolve()
+    tail = f"{glob.escape(task)}/{glob.escape(label)}_result*.json"
+    rows = []
+    for pattern in (f"iter-*/{tail}", f"iter-*/candidate/*/{tail}", f"iter-*/candidate/*/iter-candidate/{tail}"):
+        for f in root.glob(pattern):
+            try:
+                r = json.loads(f.read_text(encoding="utf-8"))
+                rows.append((f.stat().st_mtime, f.parent.resolve() == here, r))
+            except (OSError, json.JSONDecodeError):
+                continue
+    rows = [x for x in rows if x[2].get("generation") == gen and not x[2].get("started") and not x[2].get("stopped")]
+    ran = max((t for t, _, r in rows if not r.get("failure")), default=float("-inf"))
+    return sum(1 for t, own, r in rows if not own and r.get("failure") and t > ran)
+
+
+def _launches(out_dir: Path, label: str, opts: Optional[Options] = None) -> tuple[int, int, set[str]]:
+    """(launch records of this task's directory, the launches of the current generation that count
+    against its allowance, the digests of the requests the API rejected in any generation). The
+    allowance counts every launch of this directory that did not run or was cut off, and the launches
+    that did not run in the task's other directories since it last ran (`_elsewhere`), so an attempt
+    of the same task in a new iteration or candidate continues the count of its loop launch."""
     recs = []
     for f in out_dir.glob(f"{label}_result*.json"):
         try:
@@ -309,6 +362,7 @@ def _launches(out_dir: Path, label: str) -> tuple[int, int, set[str]]:
             recs.append({})
     gen = owner.generation()
     spent = sum(1 for r in recs if r.get("generation") == gen and (r.get("failure") or r.get("cut_off")))
+    spent += _elsewhere(out_dir, label, opts, gen)
     return len(recs), spent, {r["rejected_request"] for r in recs if r.get("rejected_request")}
 
 
@@ -384,7 +438,7 @@ def run(prompt: str, cwd: Path, out_dir: Path, opts: Options, *, max_turns: int,
     if vendor_of(chosen) == "openai" and tools:
         raise RuntimeError(f"{label}: an OpenAI model ({chosen}) runs here only tool-less sessions (readers, judges); a reviewer's "
                            "tool session goes through `run_tools`")
-    launched, spent, rejected = _launches(out_dir, label)
+    launched, spent, rejected = _launches(out_dir, label, opts)
     text = prompt
     while True:
         _stopping(label)
@@ -854,7 +908,7 @@ def run_tools(prompt: str, out_dir: Path, opts: Options, tools, *, label: str, e
         raise RuntimeError(f"{label}: a tool session runs on the second vendor's API, not {chosen}")
     name = chosen.split(":", 1)[1] if chosen.startswith("openai:") else chosen
     cap = opts.reviewer_max_output_tokens
-    launched, spent, rejected = _launches(out_dir, label)
+    launched, spent, rejected = _launches(out_dir, label, opts)
     while True:
         _stopping(label)
         _spent(label, spent, opts)

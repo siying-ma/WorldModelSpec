@@ -467,9 +467,8 @@ class TwoStage(unittest.TestCase):
         with Fixture(w, **SPLIT) as f:
             self.generated(f, w)
             with self.label_stage({A: ("mismatch", 0), B: "accepted", C: "accepted"}, repair) as sessions:
-                status, _reason = self.stage(f, True, 3)
-                self.assertEqual(status, "incomplete")           # its iteration bound, work left: the next launch takes it up
-                self.assertEqual(json.loads((paths.RESULTS / "r" / "summary.json").read_text())["stop"], "iteration_limit")
+                status, reason = self.stage(f, True, 4)
+                self.assertEqual((status, reason), ("infrastructure_failure", loop.SESSIONS_DOWN))   # stops; the next launch takes it up
                 self.assertEqual(self.stage(f, True, 4)[0], "complete")
             self.assertEqual(seen, [{}, {"stage": "coding", "candidate": "iter-003/candidate/c1"}])
             st = json.loads((paths.RESULTS / "r" / "state.json").read_text())["label_states"][A]

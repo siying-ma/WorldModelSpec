@@ -139,11 +139,18 @@ that id means, with the same polarity, what an id the rules read means, every sc
 parser's id and not the rules' one gets the rules' id beside it with the same value. The parser's
 entry is kept, and no value is supplied to a scene that states none. The `carla` profile aliases
 `asm.way_within_business_or_residential_district` to `asm.business_or_residential_district` and
-`asm.way_outside_business_district` to `asm.outside_business_district`.
+`asm.way_outside_business_district` to `asm.outside_business_district`, and both district ids also to
+`asm.inside_business_or_residential_district` (operator, 2026-12-08).
+
+A profile may also mark the lanes leaving the map. The `carla` profile (operator, 2026-12-09): a lane
+(or a kind refining it, `kinds.json` `lane_kinds`) that states a direction, `leads_to` `[]` and no
+`enters_intersection`, whose entrance end lies more than 20 m from every intersection of the scene and
+within 2 m of the map's extent, is given `enters_intersection` `null`: it enters none of the scene's
+intersections. A key the trace states is never changed.
 
 | profile | parser | ruling |
 |---|---|---|
-| `carla` | the CARLA scene-graph generator, any version of its manifest | operator, 2026-11-24: what CARLA does not produce is not present; operator, 2026-12-01: no hand signal, horn, siren, compression brake, open door, warning lamp or disabled vehicle, no device record of sidewalks, parking spaces or crosswalks, `st.ramp_lane` not present, and its two assumption aliases |
+| `carla` | the CARLA scene-graph generator, any version of its manifest | operator, 2026-11-24: what CARLA does not produce is not present; operator, 2026-12-01: no hand signal, horn, siren, compression brake, open door, warning lamp or disabled vehicle, no device record of sidewalks, parking spaces or crosswalks, `st.ramp_lane` not present, and its two assumption aliases; operator, 2026-12-08: the district ids also give `asm.inside_business_or_residential_district`; operator, 2026-12-09: a lane whose entrance end lies at the map edge enters no intersection |
 
 A verdict reached through an intake rests on the profile's ruling, not only on the trace. The
 report's `intake` block and its notes name the profile, so such a verdict can be told apart from one

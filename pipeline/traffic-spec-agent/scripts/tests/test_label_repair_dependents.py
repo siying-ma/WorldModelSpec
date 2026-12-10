@@ -134,7 +134,8 @@ class Scope(Base):
         rule = nodeid.rule_path(N[1])
         with dependents(outputs={"lean.diff": add_line(rule, nodeid.rule_namespace(N[1]))}) as (run, ledger, training, by_id):
             before = (paths.LIBRARY / rule).read_text()
-            self.assertEqual(repair(run, ledger, training, by_id), "rolled_back")
+            self.assertEqual(repair(run, ledger, training, by_id), "refused")          # asked again once, then refused and counted
+            self.assertEqual(run.label_states[L[5]]["repairs"], 1)
             self.assertIn("not among the files shown", run.label_states[L[5]]["last_repair"]["outcome"])
             self.assertEqual((paths.LIBRARY / rule).read_text(), before)
 
@@ -142,11 +143,12 @@ class Scope(Base):
 class CoderFailure(Base):
 
     @contextmanager
-    def failing_coder(self):
+    def failing_coder(self, verdict: str = "WITNESS_FAIL"):
         """A record revised beyond what a Lean change may carry, so the coder codes it in the
         candidate; the coder stands in as one whose own gate refused what it wrote (its note and its
         files kept as `code._restore` keeps them), and the candidate's gate refuses the revised record
-        against the Lean put back with another verdict, the by-product."""
+        against the Lean put back with another verdict, the by-product. With `verdict` `OK` the coder's
+        own gate passed what it wrote and the candidate's gate refuses the record all the same."""
         rec = {k: v for k, v in node_rec(N[5]).items() if k != "segmentation"}
         rec["elements"] = [{"span": "o1", "atoms": ["kin.speed", "rel.occupies"], "derived": []}]
 
@@ -155,8 +157,8 @@ class CoderFailure(Base):
             (task / "final" / "TrafficSpecWitness").mkdir(parents=True, exist_ok=True)
             (task / "task_result.md").write_text(NOTE)
             (task / "final" / "TrafficSpecWitness" / "W.lean").write_text("-- what the coder wrote\n")
-            return {N[5]: {"verdict": "WITNESS_FAIL", "details": ["permit: expected compliant, got unknown"], "task": str(task),
-                           "report": "none", "line": "", "concept": None, "doubts": []}}
+            return {N[5]: {"verdict": verdict, "details": ["permit: expected compliant, got unknown"] if verdict != "OK" else [],
+                           "task": str(task), "report": "none", "line": "", "concept": None, "doubts": []}}
         with repairing(outputs={"record.jsonl": json.dumps(rec)}) as world_, \
                 mock.patch.object(label_repair, "code_in_candidate", coder), \
                 mock.patch.object(gate, "_toolchain", Gates({nodeid.rule_module(N[5]): "UNUSED_CLAIM"})):
@@ -195,18 +197,42 @@ class CoderFailure(Base):
             self.assertIn(f"### `{N[5]}`: WITNESS_FAIL", note)
             self.assertIn("## Gate runs", note)                                               # the whole note
             self.assertIn(str((final / "TrafficSpecWitness" / "W.lean").resolve()), note)
-            self.assertNotIn("(no coding session ran for this repair)", prompt)
+            self.assertNotIn("no coding session", note)
+            self.assertNotIn("passed their own gate", note)                                  # its only coder failed
             self.assertIn(f"Read({label_repair.session._abs(final)}/**)", rules)
+
+    def note_of(self, run, by_id, repairs: int) -> str:
+        with cand.SCHEDULING.pause():
+            txn = open_txn(run)
+            try:
+                prompt = label_repair.prompt_for(run, txn, by_id[L[5]], [], label_repair.ontology.load(run.opts.ontology), repairs)
+            finally:
+                txn.close("test")
+        return prompt[prompt.index("## The coder's note"):prompt.index("## The files the coder left")]
+
+    def test_the_next_repair_is_told_its_coders_ran_and_passed(self):
+        """A candidate rolled back on another check after its coders ran and their own gates passed: the law's
+        next repair is told so, with each coder's verdict, never that no coding session ran."""
+        with self.failing_coder("OK") as (run, ledger, training, by_id):
+            self.assertEqual(repair(run, ledger, training, by_id), "rolled_back")
+            last = run.label_states[L[5]]["last_repair"]
+            self.assertEqual([(c["subject"], c["status"]) for c in last["coders"]], [(N[5], "OK")])
+            self.assertFalse(any(r["check"] == "coder" for r in last["failed"]))
+            self.assertNotIn("last_coders", run.label_states[L[5]])
+            note = self.note_of(run, by_id, 1)
+            self.assertIn(f"The coding sessions of the previous repair's candidate (`{last['candidate']}`) ran, and each one's own "
+                          f"gate passed what it wrote: `{N[5]}` (OK).", note)
+            self.assertNotIn("no coding session", note)
 
     def test_a_repair_with_no_failed_coder_shows_none(self):
         with repairing() as (run, ledger, training, by_id):
-            with cand.SCHEDULING.pause():
-                txn = open_txn(run)
-                try:
-                    prompt = label_repair.prompt_for(run, txn, by_id[L[5]], [], label_repair.ontology.load(run.opts.ontology), 0)
-                finally:
-                    txn.close("test")
-            self.assertIn("(no coding session ran for this repair)", prompt)
+            self.assertIn("(the law has no earlier repair that published nothing, so no coder's note)", self.note_of(run, by_id, 0))
+            st = run.label_states[L[5]]
+            st["last_repair"] = {"iteration": 1, "candidate": "c-1", "outcome": "rolled back", "failed": [], "coders": []}
+            self.assertIn("(the law's previous repair, candidate `c-1`, ran no coding session)", self.note_of(run, by_id, 1))
+            del st["last_repair"]["coders"]                                    # recorded before its coders were kept
+            self.assertIn("(no coding session of the law's previous repair, candidate `c-1`, had its own gate refuse what it wrote)",
+                          self.note_of(run, by_id, 1))
 
 
 if __name__ == "__main__":

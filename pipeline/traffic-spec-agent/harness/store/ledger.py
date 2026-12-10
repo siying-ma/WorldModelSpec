@@ -371,6 +371,19 @@ class Ledger:
         e.reasons = e.reasons + [r for r in reasons if r not in e.reasons]
         return True
 
+    def lift(self, law: str, reasons: list[str]) -> bool:
+        """A law blocked on its own decision token alone (`decision:<law>`, no other token, no dependency
+        wait, and no other law holding that token) goes back to `planned`, its plan, attempts, counts and
+        spend untouched, with `reasons`: what held it was settled without a re-plan. Nothing happens to
+        any other law. Returns whether it was lifted."""
+        e = self.entries[law]
+        token = f"decision:{law}"
+        if e.state != BLOCKED or e.gaps != [token] or e.own_gaps != [token] or e.waits_on \
+                or any(token in x.gaps for x in self.entries.values() if x is not e):
+            return False
+        e.state, e.gaps, e.own_gaps, e.reasons = PLANNED, [], [], list(reasons)
+        return True
+
     @staticmethod
     def _fresh(e: Entry, reasons: list[str], iteration: int = 0) -> None:
         e.state, e.attempts, e.reasons, e.charged_concepts, e.repeats, e.gaps, e.own_gaps = OPEN, 0, reasons, [], {}, [], []

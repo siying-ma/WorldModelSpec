@@ -64,7 +64,7 @@ removed, not kept.
 | `recorded/` | recorded driving data, shared by training and evaluation: the training dataset built from one delivery (`dataset`), the label contract (`labels`), the projection onto the active split (`projection`), verdict joins and scoring (`scoring`), what a manifest lets a rule decide (`decidability`) and the report-only source check (`source_check`); see *The training dataset* | code |
 | `scripts/gen_ontology.py`, `scripts/RegionKinds.lean`, `scripts/diagnostics/`, `scripts/setup_reviewer.sh` | the ontology generator, the exporter of the region kinds Core declares at each region argument, the doctor (`prompts vocabulary-free` holds the templates to injected context only: no vocabulary id, parameter or corpus-defined term in a rule) and the reviewer's one-time key setup | code |
 | `library/TrafficSpec/Gaps/proposals.jsonl`, `decisions.jsonl` | what the frozen vocabulary cannot carry (kinds `atom` and `operator`, proposed by plan and repair sessions, and `scope`, filed by the harness for a duty only laws outside the corpus give), decided by the operator (`retired` when the ontology or Core now carries it, `rejected` when the span is carried as it is); one ledger for every run, each plan shown only the gaps on its own corpus's laws (and its base run's); ids come from `counter.txt` beside it, which only grows | operator-decided |
-| `results/<run>/` | per-run artifacts: `copy.json` (a subset run's source, its digests and what was copied, written once at the run's first launch), `options.json`, `reading.json` (the run's reading, with the admitted aggregates), `definition_resolution.json`, `aggregate_selection.jsonl`, `aggregate_certificates.jsonl`, `rulings.jsonl`, `review_evidence.jsonl` (the rule review's rows: every row is evidence; only a row the run's state points at, whose key equals the key computed now, is a review credential), `training_data.json` (which laws have training data, written once when the labels stage first fixes its comparison set, then only read and verified on every read), `recheck_answers.jsonl` (each valid concept recheck answer, under the digest of its full prompt, model and effort, taken again in any later iteration or restart of the run instead of a new session; never a ruling), the law, concept and node ledgers (`ledger.jsonl`, `concept_ledger.jsonl`, `node_ledger.jsonl`), `accepted_nodes.jsonl`, `accepted_concepts.jsonl`, `state.json` (the run's authoritative state: the current iteration's progress, the ledgers, the accepted and held records, the aggregate failures and the concept versions found defective), `mapping.json`, `AUTO_NOTES.md`, `TO_USER.md`, `coder_doubts.jsonl` (each doubt a node coder left in its task's `node_report.json` on a passing gate, and each defect of such a report's form, also listed in `TO_USER.md`; recorded only, it changes no verdict), `summary.json`, `review_infra.jsonl` (the rule review's infrastructure failures, append only), `usage.jsonl` (each session's spend, a `pending` row before a reviewer request and a `settled` row after it), `validator_fault.txt` (only when the validator itself failed), `handoff/` (a split run's checkpoint manifest and file list, see *Remote generation, review and local label check*), and per iteration `iter-NNN/{plan,repair,validate,review,code,integrate}` (a coding task's directory keeps its `baseline.json` and `toolchain.jsonl`, each lake or Lean call of its gates with the attribution), with the rule review's operations log `iter-NNN/review_operations.jsonl` and each call's files under `iter-NNN/review_calls/` (append only, never rolled back with a candidate) | run output |
+| `results/<run>/` | per-run artifacts: `copy.json` (a subset run's source, its digests and what was copied, written once at the run's first launch), `copied_review/` (a subset run's review evidence copied from its source: the copied operations log and their calls' files), `options.json`, `reading.json` (the run's reading, with the admitted aggregates), `definition_resolution.json`, `aggregate_selection.jsonl`, `aggregate_certificates.jsonl`, `rulings.jsonl`, `review_evidence.jsonl` (the rule review's rows: every row is evidence; only a row the run's state points at, whose key equals the key computed now, is a review credential), `training_data.json` (which laws have training data, written once when the labels stage first fixes its comparison set, then only read and verified on every read), `recheck_answers.jsonl` (each valid concept recheck answer, under the digest of its full prompt, model and effort, taken again in any later iteration or restart of the run instead of a new session; never a ruling), the law, concept and node ledgers (`ledger.jsonl`, `concept_ledger.jsonl`, `node_ledger.jsonl`), `accepted_nodes.jsonl`, `accepted_concepts.jsonl`, `state.json` (the run's authoritative state: the current iteration's progress, the ledgers, the accepted and held records, the aggregate failures and the concept versions found defective), `mapping.json`, `AUTO_NOTES.md`, `TO_USER.md`, `coder_doubts.jsonl` (each doubt a node coder left in its task's `node_report.json` on a passing gate, and each defect of such a report's form, also listed in `TO_USER.md`; recorded only, it changes no verdict), `summary.json`, `review_infra.jsonl` (the rule review's infrastructure failures, append only), `usage.jsonl` (each session's spend, a `pending` row before a reviewer request and a `settled` row after it), `validator_fault.txt` (only when the validator itself failed), `handoff/` (a split run's checkpoint manifest and file list, see *Remote generation, review and local label check*), and per iteration `iter-NNN/{plan,repair,validate,review,code,integrate}` (a coding task's directory keeps its `baseline.json` and `toolchain.jsonl`, each lake or Lean call of its gates with the attribution), with the rule review's operations log `iter-NNN/review_operations.jsonl` and each call's files under `iter-NNN/review_calls/` (append only, never rolled back with a candidate) | run output |
 
 ## Harness structure
 
@@ -187,7 +187,10 @@ its request's reservation (a `cost_usd` given must be that amount), which keeps 
 and is reported apart from verified spend; a call with no unresolved request has no reservation, and
 `cost_source: reservation` is refused for it. Any other value is refused,
 and the record goes to the budget's settlement as it is (a reconciled cost above the reservation
-stops the run's sends, `bound_violated`). No stop is cleared by `reconcile`. With `-` for the law,
+stops the run's sends, `bound_violated`). No stop is cleared by `reconcile`. A law the review held
+for calls of unknown outcome alone is released by the run's next launch once each is reconciled:
+back to `planned` with its plan, attempts and repair counts kept (no re-plan, nothing charged), its
+active label repair taken up again, said in `TO_USER.md`; a hold of any other kind stays. With `-` for the law,
 `reconcile` settles one request of the usage file whose outcome is not known, of any role (a planning,
 coding or repair session, a verifier, a review request no operation slot holds): its record names
 `run_id`, `decision: reconcile`, `request`, `executed`, `reason` (what the cost rests on) and with
@@ -602,7 +605,8 @@ the source laws the named corpus no longer holds, which the run leaves out), and
 active stage was built on: the corpus file as it stands while it digests as the stage recorded, else as
 the stage's code baseline commit holds it (a commit missing from the repository must be fetched first), so
 a source whose corpus was revised since can be copied from. Before anything is written the
-launch refuses a source that is not a staged run at a checkpoint, a source law with no complete plan
+launch refuses a source that is not a staged run at a checkpoint (an active label repair whose
+candidates are all ended is no refusal: nothing of labels or repairs is copied), a source law with no complete plan
 that is not listed, a source node that composes a listed or dropped law's node, a kept node or concept that reaches a listed concept, a
 listed concept the source has not accepted, a source law whose words changed, a source law the run's
 corpus lacks that is not dropped, a dropped law the run's corpus still holds,
@@ -612,8 +616,15 @@ dropped laws use; `copy.json` records both. At
 its first launch the run copies, into its own state and library, every law not listed (an accepted one
 as `planned`), with its records and their files, the fences, the concept rulings, the aggregate
 admissions whose inputs are unchanged, and the declarations and reading entries they read, and records
-the source's identity and digests in `results/<run>/copy.json`; it never copies a review or label
-result, and reads nothing of the source afterwards. Only listed laws, and a copied law whose record
+the source's identity and digests in `results/<run>/copy.json`, and reads nothing of the source
+afterwards. A copied law also brings its review evidence: its last review row when that row is a
+judgment a review carries, the row it carries, the operations they rest on (renamed
+`copied:<source>:<id>`, in `results/<run>/copied_review/review_operations.jsonl`) with their calls' files
+(under `results/<run>/copied_review/`), and its pointer to its last row, each marked `copied_from`. A copied
+row is never a credential: the run's review stage carries its judgment, with no call, where the law's
+review input is unchanged (and it was judged under the run's coverage policy and credential), as it
+carries its own, and reviews the law afresh where the input changed. Nothing of a listed law's review, no
+label result and no acceptance is copied. Only listed laws, and a copied law whose record
 fails today's gates (it joins the subset), are planned; the review and labels stages then review and
 label-check every law. A copied record is the run's own and may be repaired like any other. The
 deliverable is the newest run's library: the source may be kept to compare effects, but is not resumed
@@ -640,7 +651,9 @@ selection, `--repair_budget_usd` ($8) a concept or node repair, `--judge_budget_
 answer (an adjudication, a recheck); a session past its cap is cut off like one
 past its turns; `--session_retries` (2) is each task's operational retry budget within one loop
 launch: at most `session_retries + 1` launches per task, counted from the launch records kept in its
-directory, each recorded before its call starts; a new loop launch grants a fresh allowance. The
+directory, each recorded before its call starts, and from the launches that did not run since the task
+last ran in its directories of other iterations or candidates (a node's coder is one task whichever
+iteration or label-repair candidate it runs in); a new loop launch grants a fresh allowance. The
 relaunches are of a session the account or the API refused (a usage limit, an API error, a
 timeout with no answer), made `--retry_wait` (900 s) apart for the limit or the outage to clear (the
 first relaunch of a reviewer session whose request the API failed comes after a minute), and of a
@@ -649,7 +662,8 @@ candidate the cut-off launch left, its prompt says so with the verdict of that l
 run (`last_gate.json`; the note is kept as `relaunch_note.md`), and it may run the gate at least
 half of `--gate_budget` again. A
 session the account refused holds its task, uncharged, once its relaunches are spent, and the loop
-stops after the iteration. A coding session that ran and was cut off at every launch is no outage:
+stops after the iteration (`infrastructure_failure`), in the labels stage too: a label or review repair
+a part of which did not run waits uncharged, and the next launch takes it up. A coding session that ran and was cut off at every launch is no outage:
 its task is judged by the harness's own gate on what the last launch left (a candidate too slow
 to evaluate is `GATE_TIMEOUT`), and the run goes on. A plan session cut off before it wrote a law's node returns
 that law once uncharged. A request the API rejects as such (400, 404, 422) is a harness defect,
@@ -736,7 +750,8 @@ then waits at its generation stage's checkpoint (`awaiting_review`). The transit
 enters a review stage may bring the reviewer onto a run generated on code without it: the reviewer's
 files, its billing and its wiring into the stages (`FIRST_REVIEW_FILES` of `harness/tools/stage.py`,
 and `harness/phases/review_schemas/`) may change in that one transition, and only while the closing
-stage fixed no reviewer, the run holds no review row, review operation or review state, and the
+stage fixed no reviewer, the run holds no review row, review operation or review state of its own
+(what a subset run's entry copied from its source, marked `copied_from`, is not its own), and the
 gate, scoring and generated-prompt digests, Core and the ontology are unchanged. A changed prompt
 among them still needs `--prompts-approved` equal to the new prompts' digest (`PROMPTS_APPROVED` of
 `scripts/run-generation.sh stage-enter`), so this entry is the operator's, never the launcher's
@@ -868,20 +883,29 @@ credential, an exemption or a finding: one call anchored on the decomposition of
 when that call reports a regression, a second call of the same request under its own operation, budget
 reservation and stored answer (none when the first reports no regression). The re-check judges
 only the law's listed findings (resolved when its first call no longer flags their item; kept on the
-list otherwise) and the rule parts the candidate changed (`s_render.changed_parts`: the indexed
-paths whose rendered subtree differs from the law's committed rendering or that are new, every path of
-a rule whose head changed or that reads a concept whose body changed, and the paths that name a
-parameter or declaration whose shown value changed or refer to a changed rule): a finding or hole
-there that the law did not hold, on an item of the review's decomposition that the review did not
-already rate a deviation or a hole, and that the second call also holds at the same place (the agreement
-rule of a review's two samples), is a regression and rolls the candidate back. The items are read by
-their ids, which the anchored re-check keeps (an obligation's or condition's id, an added condition's
-id): a finding or hole on an item the review rated a deviation or a hole, whether as a finding, a hole
-or a note (one sample's only included), is pre-existing, a note wherever it lies
-(`s_checks.rated_items`); one on an item new in the re-check is judged by its place alone. One only the
+list otherwise; once resolved, kept in the row as `resolved_findings`) and the rule parts the candidate
+changed (`behaviour_review.changed_parts`: the indexed paths whose rendered subtree differs from the law's
+committed rendering or that are new, every path of a new rule or of a rule that reads a concept whose
+body changed, and the paths that name a parameter or declaration whose shown value changed or refer to
+a changed rule; a change of a rule's head alone, such as a standard's list of parameters, changes no
+path): a finding or hole there that the law did not hold and that the review did not already rate a
+deviation or a hole, and that the second call also holds at the same place (the agreement rule of a
+review's two samples; a new added condition only at the same path), is a regression and rolls the
+candidate back. A finding or hole the review already rated is pre-existing, a note wherever it lies
+(`behaviour_review.pre_existing`): one on an item the review rated a deviation or a hole, whether as a
+finding, a hole or a note (one sample's only and a re-check's included), read by the ids the anchored
+re-check keeps (an obligation's or condition's id, an added condition's id: `s_checks.rated_items`);
+one on the same words of the law (span) with the same distinction as such an entry or a listed finding
+the re-check resolves, whatever id it carries (`s_checks.rated_places`); and one on a condition that an
+added condition the re-check still lists is rated as (`s_checks.rated_as_items`). A finding flagged
+again on the item of a finding an earlier re-check resolved is never pre-existing: what a repair
+removed has come back. One only the
 first call holds, a hole there that the run's coverage policy lets an `s_conditional` credential carry (under
 `bounded`, a located and explained cannot_rate or ungrounded hole: `s_checks.bounded_hole`), and
-anything else it reports, is a note, and the repair list never grows from a re-check. An
+anything else it reports, is a note, and the repair list never grows from a re-check. A listed finding
+that the re-check of a kept candidate still found is shown to the law's next repair as that re-check
+describes it (its reason, behaviour difference and rule locations, on the rules that re-check was
+shown), under the listed finding's key (`review_repair.findings_as_rechecked`). An
 exemption must stay, and a failed, unknown or unsent review, the second call's included, rolls the
 candidate back. An answer of either call that fails validation is no re-check and judges nothing of
 the candidate: the same request is asked again from a new slot, within the law's infrastructure
@@ -910,8 +934,8 @@ only the estimate of the work left falls back without it. `summary.json` names t
   `review_findings` and `review_repair_goal` sections), counted against `REVIEW_REPAIR_ATTEMPTS`; a
   candidate whose checks all pass is kept when its re-check resolves at least one listed finding,
   every remaining listed finding is still assessed (neither pending nor uncovered), it finds no
-  regression (a new finding or hole on a rule part the candidate changed, on an item the review did
-  not already rate a deviation or a hole, held by both re-check calls, a hole the conditional credential
+  regression (a new finding or hole on a rule part the candidate changed that the review did not
+  already rate a deviation or a hole, held by both re-check calls, a hole the conditional credential
   may carry excepted), and no law it reaches loses an established review or label result. Keeping such partial progress does not accept the law: the kept review still stands
   on its remaining findings and is the one the next attempt is measured against. Only once its
   review allows it (the complete review goal met) is the law accepted as
