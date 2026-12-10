@@ -1,0 +1,14 @@
+{"doubts": [
+  {"span": "f9",
+   "why": "Words: 'situated on the extreme left of a one-way highway'. Record: 'c is a lane of ordinal one lying on a one_way_roadway (st.on_way)'. st.on_way's contract relates a structure to the highway (a `highway` region) it lies on, so it cannot say that a lane lies on a roadway. The rule writes: c lies on a highway h0 (st_on_way c h0), and a one_way_roadway lies on that same h0 (st_on_way r0 h0). Leftmost is read as no lane being c's left neighbour (st_lane_adjacency side left), which the atom's contract makes false for every lane exactly where the ordinal is 1 and no neighbour is recorded. This is weaker than the record: a highway that carries one one-way roadway (e.g. a frontage road, or one carriageway of a divided highway) and also lanes not on it would qualify.",
+   "check": "Decide whether the plan should state the lane-on-one-way-roadway relation through an atom whose contract carries it (e.g. rel.occupies of s on both c and the one-way roadway at the halt), or accept the shared-highway reading."},
+  {"span": "f14",
+   "why": "Record: other traffic 'occupies a carrier entering x governed by such a head', or occupies x having entered it from such a carrier. The rule ranges that carrier over st.travel_region with st_lane_enters, without the lane-first guard that the st.lane_enters contract describes for a road user's approach carriers (a roadway beneath an occupied lane is taken only where no occupied lane enters x). So a road user on a lane facing red that also overlaps a green-governed roadway segment entering x would count as protected. The entry is read as o occupying the carrier at the observation it entered x, since its footprint straddles both at that observation.",
+   "check": "Decide whether the protected road user's carrier must follow the lane-first selection of st.lane_enters."},
+  {"span": "f13",
+   "why": "Record: a pedestrian 'whose footprint overlaps a crosswalk at x ... or x itself and whose crosswalk is directed by a head ...'. The rule writes: there is a crosswalk w at x that is directed, and the pedestrian overlaps w or x. So a pedestrian in x but on no crosswalk is protected whenever any directed crosswalk at x exists.",
+   "check": "Decide whether a pedestrian in x itself must be tied to a particular directed crosswalk."},
+  {"span": "f1",
+   "why": "'Steady red alone' is written as: a head governing c shows circular_red, and no head governing c shows any other SignalIndication spelling. That list includes 'unknown' and 'dark', so a head whose state the source reports as unknown makes steady-red-alone false (not applicable) rather than unknown.",
+   "check": "Decide whether an 'unknown' indication should leave the trigger undecided instead."}
+]}

@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "010e065e0e8d44f885316af1bc59a0d5",
+ "result": {
+  "duration_api_ms": 411470,
+  "stop_reason": "end_turn",
+  "session_id": "f5b898a3-f406-435e-9746-c426ad26cb59",
+  "total_cost_usd": 2.9638230600000006,
+  "usage": {
+   "input_tokens": 38,
+   "cache_creation_input_tokens": 162002,
+   "cache_read_input_tokens": 2386583,
+   "output_tokens": 46045,
+   "output_tokens_details": {
+    "thinking_tokens": 28122
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 162002,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 940,
+     "cache_read_input_tokens": 166071,
+     "cache_creation_input_tokens": 685,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 685
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 38,
+    "outputTokens": 46045,
+    "cacheReadInputTokens": 2386583,
+    "cacheCreationInputTokens": 162002,
+    "webSearchRequests": 0,
+    "costUSD": 2.9638230600000006,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 28122,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 162002,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01WU2twUQNvhMXSfesYiEyys",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221r-1210-0949 --node_id NRS_484B_450_1g --help 2>&1 | head -0; echo skip",
+     "description": "(no-op placeholder - skipped)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 23,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The rule for NRS_484B_450_1g and its witness file are written, and the gate returned **OK** on 23 witnesses. The gate added one note it does not judge: one witness is not decided when the run's own library is used for the `requiredBy halt` operator.\n\n**Gate runs:**\n1. I ran the gate once by mistake on the untouched skeletons. The harness did not count it. It showed the missing `purposes` and `requiredBy halt` declarations, which I then added.\n2. **GATE_TIMEOUT** (stack overflow). The 30 ft distance used four `cond` terms in one comparison and the evaluator blew up. I rewrote the \"zero inside the body\" part as `e + |e|`, which needs no `cond`. Both sides are scaled by four, so the text's 30 ft is the only figure.\n3. **VACUOUS** on three checks inside the \"lanes first\" carrier rules. I added two witnesses (branch_16 and branch_17) that put a roadway with lanes under s's lane.\n4. **OK**, with 3 of the 6 counted runs used.\n\n**How the rule reads:**\n- **Where it applies:** s is a vehicle on a carrier. The carrier is a lane s occupies, or another travel region only if s is in no lane. A roadside traffic signal head or railway crossing signal governs that carrier and lies ahead of s along its direction. s's body is within 30 ft of the head.\n- **What it requires:** s is not at rest, unless one of four exceptions holds:\n  - other traffic holds s in place directly ahead, or is on a conflicting course with it;\n  - some rule requires s to halt (`requiredBy halt`);\n  - a police officer directs stop;\n  - a stop sign or a red signal governs s's carrier, s is not in the intersection, and s is within the stop-point tolerance of its stop line, its crosswalk or the intersection.\n- **\"A red arrow\"** names no direction, so the device exception accepts a red arrow in all four directions.\n- **`requiredBy` needs a member rule in each witness.** The witnesses carry one small rule: a halt is required when a flagger directing stop governs s's lane. Without it the exception is unknown, and the forbid witness could not be decided.\n- **Witnesses:** I added 13 beyond the planned ten (branch_5 to branch_17), so every part of the rule is tested by at least one.\n\n**Open doubt (in `node_report.json`):** I added a \"lanes first\" rule to the traffic-control-device exception that the node does not state there. The contract for which carrier enters an intersection requires it, but the atom it uses is claimed only on the \"upon the approach\" span. A reviewer should confirm it belongs in that exception. I declared no narrowings.\n\nFiles are in `NRS_484B_450_1g/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 41825,
+  "type": "result",
+  "duration_ms": 973913,
+  "uuid": "3e7b6f27-9515-40cb-8559-4e601c38b12b",
+  "ttft_stream_ms": 1273,
+  "time_to_request_ms": 234,
+  "first_content_frame_ms": 1273,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 38,
+    "outputTokens": 46045,
+    "cacheReadInputTokens": 2386583,
+    "cacheCreationInputTokens": 162002,
+    "webSearchRequests": 0,
+    "costUSD": 2.9638230600000006,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 28122,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 162002,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T23:44:33.183Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

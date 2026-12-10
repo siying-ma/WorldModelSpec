@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "010e065e0e8d44f885316af1bc59a0d5",
+ "result": {
+  "duration_api_ms": 82911,
+  "stop_reason": "end_turn",
+  "session_id": "db7190fd-77e8-4c6a-96a7-5ff7c9310fbe",
+  "total_cost_usd": 2.1663653,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 215028,
+   "cache_read_input_tokens": 209815,
+   "output_tokens": 10361,
+   "output_tokens_details": {
+    "thinking_tokens": 3850
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 215028,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 806,
+     "cache_read_input_tokens": 207561,
+     "cache_creation_input_tokens": 9721,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9721
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 10361,
+    "cacheReadInputTokens": 209815,
+    "cacheCreationInputTokens": 215028,
+    "webSearchRequests": 0,
+    "costUSD": 2.1663653,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3850,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 215028,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I've written a revised node record to `record.jsonl`. It hasn't been through the gate yet; the harness validates it next.\n\n**Why the gate refused it:** in the applicability, the signal head `d` was linked to the vehicle `s` only by comparing positions (the 30 ft distance and \"ahead along the lane\"). The gate only accepts a relation as the link between a device and the subject. A concept can't fill the gap either, because concepts can't take a device as an argument. So `dev.governs` was the only usable relation.\n\n**What I changed:**\n- **s12 (\"upon the approach to\"):** I now read this as the vehicle being on the lane or road whose traffic the signal controls. The head must govern a lane or road `s` occupies (`dev.governs d c`, with `c` tied to `s` through `rel.occupies`). It must also still lie ahead of `s` along that lane's direction. `dev.governs` only says which lane's traffic the head directs. Where `s` stands relative to the head is still worked out from the two positions, so the contract's \"not a stand-in for a position\" clause is respected.\n- **s13 (\"any official traffic-control signal\"):** this now covers traffic signal heads and railway crossing signals only. I dropped pedestrian signal heads. A pedestrian head directs people on a crosswalk, not traffic on a lane, so under the s12 reading no vehicle is ever on the approach to one. The vehicle signal heads at the same crossing still count. The justification says it is s12's wording that leaves pedestrian heads out, not s13's.\n- **Prose and scenarios:** the applicability text now states the link through the governed lane. The forbid and branch_3 descriptions now say the head governs `s`'s lane.\n- **New scenario `branch_4`** (expected not applicable): the head is ahead and within 30 ft, but it governs only a lane going the other way.\n\nNothing else in the record changed.\n\n**Risk:** this is a reading choice. Reviewers may see it as narrowing a condition span in two ways:\n- A roadside head that governs a different lane no longer counts, even if it sits within 30 ft ahead of the vehicle.\n- Pedestrian heads are excluded.\n\nIf that reading is rejected, the fallback is to send the node back to the planner. The coder's earlier test files expect a violation for pedestrian heads (their branch_10, 14 and 15), so those expectations will need updating once this record is coded.",
+  "ttft_ms": 37645,
+  "type": "result",
+  "duration_ms": 83334,
+  "uuid": "b337a855-f087-4b04-8b44-a6ff7a4b496a",
+  "ttft_stream_ms": 1380,
+  "time_to_request_ms": 365,
+  "first_content_frame_ms": 1380,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 10361,
+    "cacheReadInputTokens": 209815,
+    "cacheCreationInputTokens": 215028,
+    "webSearchRequests": 0,
+    "costUSD": 2.1663653,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3850,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 215028,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T23:19:13.080Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

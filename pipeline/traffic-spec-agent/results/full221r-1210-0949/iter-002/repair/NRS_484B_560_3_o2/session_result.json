@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "010e065e0e8d44f885316af1bc59a0d5",
+ "result": {
+  "duration_api_ms": 43528,
+  "stop_reason": "end_turn",
+  "session_id": "7300150f-d5d4-4224-ac96-a6eb75ee3258",
+  "total_cost_usd": 1.91673592,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 201088,
+   "cache_read_input_tokens": 201236,
+   "output_tokens": 4676,
+   "output_tokens_details": {
+    "thinking_tokens": 1915
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 201088,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 484,
+     "cache_read_input_tokens": 198982,
+     "cache_creation_input_tokens": 4360,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4360
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 4676,
+    "cacheReadInputTokens": 201236,
+    "cacheCreationInputTokens": 201088,
+    "webSearchRequests": 0,
+    "costUSD": 1.91673592,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1915,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 201088,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I've written the revised record for `NRS_484B_560_3_o2` to `record.jsonl`. It has not been run through the gate yet.\n\nThe gate refused the earlier version (`BARE_LITERAL`) because the record declared \"four\" (4, count) on span `f8`, but no formula can contain that number as a compared value.\n\n- **Why the number can't be a value:** a faithful reading of \"marked for four or more lanes\" is four separate lanes on the highway, each with a painted marking. That makes the number four the count of lane checks in the formula, not a value compared against one. The formula language cannot count lanes or other regions against a number:\n  - it can only count road users and how many times a condition switches on;\n  - the only lane-count measure counts lanes in one direction, so it would miss two-plus-two lanes on a two-way highway.\n\n  Writing a 4 somewhere it does no work would only be decoration, so I didn't.\n- **What I changed:** I removed the \"four\" literal entry. I also extended the `f8` justification to say the number is carried by the four distinct lane checks, and why no literal term can carry it.\n- **What stayed the same:** every other span mapping, condition, parameter, narrowing and scenario is word for word as before.\n\nThe rule and witnesses the coder already wrote match this revised record, so they should get past this check unchanged. One risk: if the harness separately checks that every number in the law's text is declared as a literal, removing \"four\" could be flagged there instead.",
+  "ttft_ms": 24034,
+  "type": "result",
+  "duration_ms": 44089,
+  "uuid": "026288ad-3912-4b0c-9544-50c08fbffd1f",
+  "ttft_stream_ms": 6191,
+  "time_to_request_ms": 498,
+  "first_content_frame_ms": 6191,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 4676,
+    "cacheReadInputTokens": 201236,
+    "cacheCreationInputTokens": 201088,
+    "webSearchRequests": 0,
+    "costUSD": 1.91673592,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1915,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 201088,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T23:18:33.702Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

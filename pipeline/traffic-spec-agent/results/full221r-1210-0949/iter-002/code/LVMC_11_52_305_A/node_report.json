@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "p17",
+   "why": "The words: subsection (A) does not apply to a commercial vehicle loading or unloading 'but only for that period of time during which goods or passengers are being expeditiously loaded or unloaded'. Once that period is over, standing or parking is forbidden again. The record's obligation is 'not drv.motion.standing', and that concept fails wherever a door is open. The written rule is: exception = at rest ∧ door open ∧ sinceRise(at_rest) ≤ p.commercial_loading_dwell_time; obligation = ¬standing. So a commercial vehicle left at rest with a door open past the dwell time makes the rule apply, but the verdict is compliant, not violated (witness branch_8: 1400 s at rest with the curb door open gives compliant). The dwell bound only moves the verdict between not_applicable and compliant, never to violated.",
+   "check": "Decide whether the obligation should forbid being at rest (drv.motion.at_rest) and not only standing. Standing excludes door-open halts, so as written p17's time limit can never produce a violation."},
+  {"span": "p10",
+   "why": "Under the run's reading, the aggregate DEF-LVMC-11-02-170::trailer includes no class and leaves ru.trailer unresolved. So the trailer limb of the class is never true: a standalone trailer always gets an unknown verdict, never violated. The record states this, and the rule writes it as mapped.",
+   "check": "Confirm that an always-unknown verdict for a standalone trailer is intended, until the reading resolves ru.trailer under the aggregate."}
+]}

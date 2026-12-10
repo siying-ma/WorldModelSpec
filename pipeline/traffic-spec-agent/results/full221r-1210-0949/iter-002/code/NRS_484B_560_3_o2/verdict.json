@@ -1,0 +1,1297 @@
+{
+ "verdict": "OK",
+ "details": [
+  "6 witnesses, 10 names, composes nothing",
+  "reported, not judged: 4 witness(es) not decided with the run's library as the rule-set members"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "required_by": "halt",
+      "who": "s"
+     },
+     {
+      "and": [
+       {
+        "body": {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "c"
+            },
+            {
+             "lit": "railroad"
+            }
+           ],
+           "atom": "st_railway_crossing_kind",
+           "params": []
+          },
+          {
+           "or": [
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "c"
+              }
+             ],
+             "atom": "rel_occupies",
+             "params": []
+            },
+            {
+             "cmp": "le",
+             "lhs": {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "c"
+               }
+              ],
+              "measure": "st_region_geometry_distance"
+             },
+             "rhs": {
+              "param": "p.crossing_queue_reach"
+             }
+            }
+           ]
+          }
+         ]
+        },
+        "exists_region": {
+         "lit": "railway_crossing"
+        },
+        "var": "c"
+       },
+       {
+        "not": {
+         "body": {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "h"
+             }
+            ],
+            "atom": "rel_occupies",
+            "params": []
+           },
+           {
+            "body": {
+             "and": [
+              {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "l1"
+                  },
+                  {
+                   "var": "h"
+                  }
+                 ],
+                 "atom": "st_on_way",
+                 "params": []
+                },
+                {
+                 "or": [
+                  {
+                   "or": [
+                    {
+                     "args": [
+                      {
+                       "var": "l1"
+                      },
+                      {
+                       "lit": "left"
+                      },
+                      {
+                       "lit": "broken"
+                      }
+                     ],
+                     "atom": "st_lane_marking",
+                     "params": []
+                    },
+                    {
+                     "or": [
+                      {
+                       "args": [
+                        {
+                         "var": "l1"
+                        },
+                        {
+                         "lit": "left"
+                        },
+                        {
+                         "lit": "solid"
+                        }
+                       ],
+                       "atom": "st_lane_marking",
+                       "params": []
+                      },
+                      {
+                       "or": [
+                        {
+                         "args": [
+                          {
+                           "var": "l1"
+                          },
+                          {
+                           "lit": "left"
+                          },
+                          {
+                           "lit": "double_solid"
+                          }
+                         ],
+                         "atom": "st_lane_marking",
+                         "params": []
+                        },
+                        {
+                         "or": [
+                          {
+                           "args": [
+                            {
+                             "var": "l1"
+                            },
+                            {
+                             "lit": "left"
+                            },
+                            {
+                             "lit": "solid_broken"
+                            }
+                           ],
+                           "atom": "st_lane_marking",
+                           "params": []
+                          },
+                          {
+                           "args": [
+                            {
+                             "var": "l1"
+                            },
+                            {
+                             "lit": "left"
+                            },
+                            {
+                             "lit": "dotted"
+                            }
+                           ],
+                           "atom": "st_lane_marking",
+                           "params": []
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "or": [
+                    {
+                     "args": [
+                      {
+                       "var": "l1"
+                      },
+                      {
+                       "lit": "right"
+                      },
+                      {
+                       "lit": "broken"
+                      }
+                     ],
+                     "atom": "st_lane_marking",
+                     "params": []
+                    },
+                    {
+                     "or": [
+                      {
+                       "args": [
+                        {
+                         "var": "l1"
+                        },
+                        {
+                         "lit": "right"
+                        },
+                        {
+                         "lit": "solid"
+                        }
+                       ],
+                       "atom": "st_lane_marking",
+                       "params": []
+                      },
+                      {
+                       "or": [
+                        {
+                         "args": [
+                          {
+                           "var": "l1"
+                          },
+                          {
+                           "lit": "right"
+                          },
+                          {
+                           "lit": "double_solid"
+                          }
+                         ],
+                         "atom": "st_lane_marking",
+                         "params": []
+                        },
+                        {
+                         "or": [
+                          {
+                           "args": [
+                            {
+                             "var": "l1"
+                            },
+                            {
+                             "lit": "right"
+                            },
+                            {
+                             "lit": "solid_broken"
+                            }
+                           ],
+                           "atom": "st_lane_marking",
+                           "params": []
+                          },
+                          {
+                           "args": [
+                            {
+                             "var": "l1"
+                            },
+                            {
+                             "lit": "right"
+                            },
+                            {
+                             "lit": "dotted"
+                            }
+                           ],
+                           "atom": "st_lane_marking",
+                           "params": []
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "body": {
+                "and": [
+                 {
+                  "and": [
+                   {
+                    "args": [
+                     {
+                      "var": "l2"
+                     },
+                     {
+                      "var": "h"
+                     }
+                    ],
+                    "atom": "st_on_way",
+                    "params": []
+                   },
+                   {
+                    "or": [
+                     {
+                      "or": [
+                       {
+                        "args": [
+                         {
+                          "var": "l2"
+                         },
+                         {
+                          "lit": "left"
+                         },
+                         {
+                          "lit": "broken"
+                         }
+                        ],
+                        "atom": "st_lane_marking",
+                        "params": []
+                       },
+                       {
+                        "or": [
+                         {
+                          "args": [
+                           {
+                            "var": "l2"
+                           },
+                           {
+                            "lit": "left"
+                           },
+                           {
+                            "lit": "solid"
+                           }
+                          ],
+                          "atom": "st_lane_marking",
+                          "params": []
+                         },
+                         {
+                          "or": [
+                           {
+                            "args": [
+                             {
+                              "var": "l2"
+                             },
+                             {
+                              "lit": "left"
+                             },
+                             {
+                              "lit": "double_solid"
+                             }
+                            ],
+                            "atom": "st_lane_marking",
+                            "params": []
+                           },
+                           {
+                            "or": [
+                             {
+                              "args": [
+                               {
+                                "var": "l2"
+                               },
+                               {
+                                "lit": "left"
+                               },
+                               {
+                                "lit": "solid_broken"
+                               }
+                              ],
+                              "atom": "st_lane_marking",
+                              "params": []
+                             },
+                             {
+                              "args": [
+                               {
+                                "var": "l2"
+                               },
+                               {
+                                "lit": "left"
+                               },
+                               {
+                                "lit": "dotted"
+                               }
+                              ],
+                              "atom": "st_lane_marking",
+                              "params": []
+                             }
+                            ]
+                           }
+                          ]
+                         }
+                        ]
+                       }
+                      ]
+                     },
+                     {
+                      "or": [
+                       {
+                        "args": [
+                         {
+                          "var": "l2"
+                         },
+                         {
+                          "lit": "right"
+                         },
+                         {
+                          "lit": "broken"
+                         }
+                        ],
+                        "atom": "st_lane_marking",
+                        "params": []
+                       },
+                       {
+                        "or": [
+                         {
+                          "args": [
+                           {
+                            "var": "l2"
+                           },
+                           {
+                            "lit": "right"
+                           },
+                           {
+                            "lit": "solid"
+                           }
+                          ],
+                          "atom": "st_lane_marking",
+                          "params": []
+                         },
+                         {
+                          "or": [
+                           {
+                            "args": [
+                             {
+                              "var": "l2"
+                             },
+                             {
+                              "lit": "right"
+                             },
+                             {
+                              "lit": "double_solid"
+                             }
+                            ],
+                            "atom": "st_lane_marking",
+                            "params": []
+                           },
+                           {
+                            "or": [
+                             {
+                              "args": [
+                               {
+                                "var": "l2"
+                               },
+                               {
+                                "lit": "right"
+                               },
+                               {
+                                "lit": "solid_broken"
+                               }
+                              ],
+                              "atom": "st_lane_marking",
+                              "params": []
+                             },
+                             {
+                              "args": [
+                               {
+                                "var": "l2"
+                               },
+                               {
+                                "lit": "right"
+                               },
+                               {
+                                "lit": "dotted"
+                               }
+                              ],
+                              "atom": "st_lane_marking",
+                              "params": []
+                             }
+                            ]
+                           }
+                          ]
+                         }
+                        ]
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 {
+                  "and": [
+                   {
+                    "not": {
+                     "same": [
+                      {
+                       "var": "l1"
+                      },
+                      {
+                       "var": "l2"
+                      }
+                     ]
+                    }
+                   },
+                   {
+                    "body": {
+                     "and": [
+                      {
+                       "and": [
+                        {
+                         "args": [
+                          {
+                           "var": "l3"
+                          },
+                          {
+                           "var": "h"
+                          }
+                         ],
+                         "atom": "st_on_way",
+                         "params": []
+                        },
+                        {
+                         "or": [
+                          {
+                           "or": [
+                            {
+                             "args": [
+                              {
+                               "var": "l3"
+                              },
+                              {
+                               "lit": "left"
+                              },
+                              {
+                               "lit": "broken"
+                              }
+                             ],
+                             "atom": "st_lane_marking",
+                             "params": []
+                            },
+                            {
+                             "or": [
+                              {
+                               "args": [
+                                {
+                                 "var": "l3"
+                                },
+                                {
+                                 "lit": "left"
+                                },
+                                {
+                                 "lit": "solid"
+                                }
+                               ],
+                               "atom": "st_lane_marking",
+                               "params": []
+                              },
+                              {
+                               "or": [
+                                {
+                                 "args": [
+                                  {
+                                   "var": "l3"
+                                  },
+                                  {
+                                   "lit": "left"
+                                  },
+                                  {
+                                   "lit": "double_solid"
+                                  }
+                                 ],
+                                 "atom": "st_lane_marking",
+                                 "params": []
+                                },
+                                {
+                                 "or": [
+                                  {
+                                   "args": [
+                                    {
+                                     "var": "l3"
+                                    },
+                                    {
+                                     "lit": "left"
+                                    },
+                                    {
+                                     "lit": "solid_broken"
+                                    }
+                                   ],
+                                   "atom": "st_lane_marking",
+                                   "params": []
+                                  },
+                                  {
+                                   "args": [
+                                    {
+                                     "var": "l3"
+                                    },
+                                    {
+                                     "lit": "left"
+                                    },
+                                    {
+                                     "lit": "dotted"
+                                    }
+                                   ],
+                                   "atom": "st_lane_marking",
+                                   "params": []
+                                  }
+                                 ]
+                                }
+                               ]
+                              }
+                             ]
+                            }
+                           ]
+                          },
+                          {
+                           "or": [
+                            {
+                             "args": [
+                              {
+                               "var": "l3"
+                              },
+                              {
+                               "lit": "right"
+                              },
+                              {
+                               "lit": "broken"
+                              }
+                             ],
+                             "atom": "st_lane_marking",
+                             "params": []
+                            },
+                            {
+                             "or": [
+                              {
+                               "args": [
+                                {
+                                 "var": "l3"
+                                },
+                                {
+                                 "lit": "right"
+                                },
+                                {
+                                 "lit": "solid"
+                                }
+                               ],
+                               "atom": "st_lane_marking",
+                               "params": []
+                              },
+                              {
+                               "or": [
+                                {
+                                 "args": [
+                                  {
+                                   "var": "l3"
+                                  },
+                                  {
+                                   "lit": "right"
+                                  },
+                                  {
+                                   "lit": "double_solid"
+                                  }
+                                 ],
+                                 "atom": "st_lane_marking",
+                                 "params": []
+                                },
+                                {
+                                 "or": [
+                                  {
+                                   "args": [
+                                    {
+                                     "var": "l3"
+                                    },
+                                    {
+                                     "lit": "right"
+                                    },
+                                    {
+                                     "lit": "solid_broken"
+                                    }
+                                   ],
+                                   "atom": "st_lane_marking",
+                                   "params": []
+                                  },
+                                  {
+                                   "args": [
+                                    {
+                                     "var": "l3"
+                                    },
+                                    {
+                                     "lit": "right"
+                                    },
+                                    {
+                                     "lit": "dotted"
+                                    }
+                                   ],
+                                   "atom": "st_lane_marking",
+                                   "params": []
+                                  }
+                                 ]
+                                }
+                               ]
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "and": [
+                        {
+                         "and": [
+                          {
+                           "not": {
+                            "same": [
+                             {
+                              "var": "l1"
+                             },
+                             {
+                              "var": "l3"
+                             }
+                            ]
+                           }
+                          },
+                          {
+                           "not": {
+                            "same": [
+                             {
+                              "var": "l2"
+                             },
+                             {
+                              "var": "l3"
+                             }
+                            ]
+                           }
+                          }
+                         ]
+                        },
+                        {
+                         "body": {
+                          "and": [
+                           {
+                            "and": [
+                             {
+                              "args": [
+                               {
+                                "var": "l4"
+                               },
+                               {
+                                "var": "h"
+                               }
+                              ],
+                              "atom": "st_on_way",
+                              "params": []
+                             },
+                             {
+                              "or": [
+                               {
+                                "or": [
+                                 {
+                                  "args": [
+                                   {
+                                    "var": "l4"
+                                   },
+                                   {
+                                    "lit": "left"
+                                   },
+                                   {
+                                    "lit": "broken"
+                                   }
+                                  ],
+                                  "atom": "st_lane_marking",
+                                  "params": []
+                                 },
+                                 {
+                                  "or": [
+                                   {
+                                    "args": [
+                                     {
+                                      "var": "l4"
+                                     },
+                                     {
+                                      "lit": "left"
+                                     },
+                                     {
+                                      "lit": "solid"
+                                     }
+                                    ],
+                                    "atom": "st_lane_marking",
+                                    "params": []
+                                   },
+                                   {
+                                    "or": [
+                                     {
+                                      "args": [
+                                       {
+                                        "var": "l4"
+                                       },
+                                       {
+                                        "lit": "left"
+                                       },
+                                       {
+                                        "lit": "double_solid"
+                                       }
+                                      ],
+                                      "atom": "st_lane_marking",
+                                      "params": []
+                                     },
+                                     {
+                                      "or": [
+                                       {
+                                        "args": [
+                                         {
+                                          "var": "l4"
+                                         },
+                                         {
+                                          "lit": "left"
+                                         },
+                                         {
+                                          "lit": "solid_broken"
+                                         }
+                                        ],
+                                        "atom": "st_lane_marking",
+                                        "params": []
+                                       },
+                                       {
+                                        "args": [
+                                         {
+                                          "var": "l4"
+                                         },
+                                         {
+                                          "lit": "left"
+                                         },
+                                         {
+                                          "lit": "dotted"
+                                         }
+                                        ],
+                                        "atom": "st_lane_marking",
+                                        "params": []
+                                       }
+                                      ]
+                                     }
+                                    ]
+                                   }
+                                  ]
+                                 }
+                                ]
+                               },
+                               {
+                                "or": [
+                                 {
+                                  "args": [
+                                   {
+                                    "var": "l4"
+                                   },
+                                   {
+                                    "lit": "right"
+                                   },
+                                   {
+                                    "lit": "broken"
+                                   }
+                                  ],
+                                  "atom": "st_lane_marking",
+                                  "params": []
+                                 },
+                                 {
+                                  "or": [
+                                   {
+                                    "args": [
+                                     {
+                                      "var": "l4"
+                                     },
+                                     {
+                                      "lit": "right"
+                                     },
+                                     {
+                                      "lit": "solid"
+                                     }
+                                    ],
+                                    "atom": "st_lane_marking",
+                                    "params": []
+                                   },
+                                   {
+                                    "or": [
+                                     {
+                                      "args": [
+                                       {
+                                        "var": "l4"
+                                       },
+                                       {
+                                        "lit": "right"
+                                       },
+                                       {
+                                        "lit": "double_solid"
+                                       }
+                                      ],
+                                      "atom": "st_lane_marking",
+                                      "params": []
+                                     },
+                                     {
+                                      "or": [
+                                       {
+                                        "args": [
+                                         {
+                                          "var": "l4"
+                                         },
+                                         {
+                                          "lit": "right"
+                                         },
+                                         {
+                                          "lit": "solid_broken"
+                                         }
+                                        ],
+                                        "atom": "st_lane_marking",
+                                        "params": []
+                                       },
+                                       {
+                                        "args": [
+                                         {
+                                          "var": "l4"
+                                         },
+                                         {
+                                          "lit": "right"
+                                         },
+                                         {
+                                          "lit": "dotted"
+                                         }
+                                        ],
+                                        "atom": "st_lane_marking",
+                                        "params": []
+                                       }
+                                      ]
+                                     }
+                                    ]
+                                   }
+                                  ]
+                                 }
+                                ]
+                               }
+                              ]
+                             }
+                            ]
+                           },
+                           {
+                            "and": [
+                             {
+                              "not": {
+                               "same": [
+                                {
+                                 "var": "l1"
+                                },
+                                {
+                                 "var": "l4"
+                                }
+                               ]
+                              }
+                             },
+                             {
+                              "and": [
+                               {
+                                "not": {
+                                 "same": [
+                                  {
+                                   "var": "l2"
+                                  },
+                                  {
+                                   "var": "l4"
+                                  }
+                                 ]
+                                }
+                               },
+                               {
+                                "not": {
+                                 "same": [
+                                  {
+                                   "var": "l3"
+                                  },
+                                  {
+                                   "var": "l4"
+                                  }
+                                 ]
+                                }
+                               }
+                              ]
+                             }
+                            ]
+                           }
+                          ]
+                         },
+                         "exists_region": {
+                          "lit": "lane"
+                         },
+                         "var": "l4"
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    "exists_region": {
+                     "lit": "lane"
+                    },
+                    "var": "l3"
+                   }
+                  ]
+                 }
+                ]
+               },
+               "exists_region": {
+                "lit": "lane"
+               },
+               "var": "l2"
+              }
+             ]
+            },
+            "exists_region": {
+             "lit": "lane"
+            },
+            "var": "l1"
+           }
+          ]
+         },
+         "exists_region": {
+          "lit": "highway"
+         },
+         "var": "h"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_560_3_o2",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-560-3"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "implies": [
+      {
+       "and": [
+        {
+         "not": {
+          "same": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "v"
+           }
+          ]
+         }
+        },
+        {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "v"
+            },
+            {
+             "lit": "DEF-NRS-484A-285::traffic"
+            }
+           ],
+           "atom": "ru_aggregate",
+           "params": []
+          },
+          {
+           "body": {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "c"
+               },
+               {
+                "lit": "railroad"
+               }
+              ],
+              "atom": "st_railway_crossing_kind",
+              "params": []
+             },
+             {
+              "and": [
+               {
+                "or": [
+                 {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "var": "c"
+                   }
+                  ],
+                  "atom": "rel_occupies",
+                  "params": []
+                 },
+                 {
+                  "cmp": "le",
+                  "lhs": {
+                   "args": [
+                    {
+                     "var": "s"
+                    },
+                    {
+                     "var": "c"
+                    }
+                   ],
+                   "measure": "st_region_geometry_distance"
+                  },
+                  "rhs": {
+                   "param": "p.crossing_queue_reach"
+                  }
+                 }
+                ]
+               },
+               {
+                "or": [
+                 {
+                  "args": [
+                   {
+                    "var": "v"
+                   },
+                   {
+                    "var": "c"
+                   }
+                  ],
+                  "atom": "rel_occupies",
+                  "params": []
+                 },
+                 {
+                  "cmp": "le",
+                  "lhs": {
+                   "args": [
+                    {
+                     "var": "v"
+                    },
+                    {
+                     "var": "c"
+                    }
+                   ],
+                   "measure": "st_region_geometry_distance"
+                  },
+                  "rhs": {
+                   "param": "p.crossing_queue_reach"
+                  }
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           "exists_region": {
+            "lit": "railway_crossing"
+           },
+           "var": "c"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "not": {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "var": "v"
+         }
+        ],
+        "derived": "drv_interaction_abreast",
+        "params": [
+         {
+          "param": "p.following_heading_tolerance"
+         },
+         {
+          "param": "p.in_lane_abreast_lateral_gap"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "forall_user": "v"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "real_set_unknown": [
+   {
+    "witness": "forbid",
+    "expected": "violated",
+    "sets": [
+     "#requiredBy:halt"
+    ],
+    "reasons": [
+     "fact_missing:fact.paving_or_repair_work_on_region",
+     "absent_atom:ru_unladen_mass",
+     "assumption_missing:asm.within_city_limits",
+     "assumption_missing:asm.in_residence_district",
+     "assumption_missing:asm.between_seven_pm_and_six_am",
+     "fact_missing:fact.special_movement_permit"
+    ],
+    "cause": "unobserved",
+    "library": "library 37de4ba31bb0"
+   },
+   {
+    "witness": "permit",
+    "expected": "compliant",
+    "sets": [
+     "#requiredBy:halt"
+    ],
+    "reasons": [
+     "fact_missing:fact.paving_or_repair_work_on_region",
+     "absent_atom:ru_unladen_mass",
+     "assumption_missing:asm.within_city_limits",
+     "assumption_missing:asm.in_residence_district",
+     "assumption_missing:asm.between_seven_pm_and_six_am",
+     "fact_missing:fact.special_movement_permit"
+    ],
+    "cause": "unobserved",
+    "library": "library 37de4ba31bb0"
+   },
+   {
+    "witness": "idle",
+    "expected": "not_applicable",
+    "sets": [
+     "#requiredBy:halt"
+    ],
+    "reasons": [
+     "absent_atom:ru_unladen_mass",
+     "assumption_missing:asm.within_city_limits",
+     "assumption_missing:asm.in_residence_district",
+     "assumption_missing:asm.between_seven_pm_and_six_am",
+     "fact_missing:fact.special_movement_permit"
+    ],
+    "cause": "unobserved",
+    "library": "library 37de4ba31bb0"
+   },
+   {
+    "witness": "branch_2",
+    "expected": "violated",
+    "sets": [
+     "#requiredBy:halt"
+    ],
+    "reasons": [
+     "fact_missing:fact.paving_or_repair_work_on_region",
+     "absent_atom:ru_unladen_mass",
+     "assumption_missing:asm.within_city_limits",
+     "assumption_missing:asm.in_residence_district",
+     "assumption_missing:asm.between_seven_pm_and_six_am",
+     "fact_missing:fact.special_movement_permit"
+    ],
+    "cause": "unobserved",
+    "library": "library 37de4ba31bb0"
+   }
+  ],
+  "context": "c9ccfb3d6ea49b4196dd888a",
+  "candidate_digest": "4cb75996fedd64a9333fbb0e71d61c5816872a714a3184cf7b4670504428366f"
+ }
+}

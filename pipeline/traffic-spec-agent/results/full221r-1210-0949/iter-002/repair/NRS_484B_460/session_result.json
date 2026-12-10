@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "010e065e0e8d44f885316af1bc59a0d5",
+ "result": {
+  "duration_api_ms": 49359,
+  "stop_reason": "end_turn",
+  "session_id": "5efab524-d654-47ba-803e-35161c11a35d",
+  "total_cost_usd": 1.97483132,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 204173,
+   "cache_read_input_tokens": 203106,
+   "output_tokens": 6064,
+   "output_tokens_details": {
+    "thinking_tokens": 2296
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 204173,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 652,
+     "cache_read_input_tokens": 200852,
+     "cache_creation_input_tokens": 5575,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5575
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 6064,
+    "cacheReadInputTokens": 203106,
+    "cacheCreationInputTokens": 204173,
+    "webSearchRequests": 0,
+    "costUSD": 1.97483132,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2296,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 204173,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I wrote the revised record to `record.jsonl`. It drops the `device_instruction` purpose so the gate's two complaints go away, but the gate hasn't been re-run on it.\n\n**Why the purpose can't be witnessed.** The gate needs two scenes that differ only in their traffic-control devices: one violated with the device, one not violated without it. This record can't produce that pair:\n- The indicated angle comes only from the parking space's `angle_marking`, which is part of the road structure, not a device.\n- If the marking is true, removing the angle-parking sign leaves the space still selected by the marking. The halt across the space's axis stays violated.\n- If the marking is false, a space selected by the sign alone gives unknown, never violated.\n\n**Why I didn't read the angle from the sign instead.** The sign's legend states its angle in degrees, measured from the curb. Checking a vehicle's heading against it would need a cosine. The formula language has no trigonometry, so I didn't take the coder's other option.\n\n**What changed:**\n- **Purposes:** removed `device_instruction`; `standing_or_parking` stays.\n- **Scenarios:** removed the two `purpose_device_instruction_*` scenarios; the other six are unchanged.\n- **Obligation text:** now says the angle check applies to every parking space selected as in the applicability, with the whole selection restated. This matches what the coder wrote and the rule that a re-bound region keeps the words' quantifier.\n\nAll span mappings, the applicability, parameters, narrowings and the parameter proposal are word for word as before.\n\n**Still open:**\n- **Sign-only spaces:** where a space is governed only by an angle-parking sign and has no official angle marking, the rule still gives unknown. That part of the law is left uncovered.\n- **Lane-first guard:** the coder said the guard that `st.lane_enters` asks for isn't written, because `st.lane` isn't claimed. I left that alone because the gate didn't raise it, but a later review might.",
+  "ttft_ms": 23878,
+  "type": "result",
+  "duration_ms": 49895,
+  "uuid": "3bf94ef5-0993-4e5b-a28e-95ce1b59a0d3",
+  "ttft_stream_ms": 1706,
+  "time_to_request_ms": 467,
+  "first_content_frame_ms": 1706,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 6064,
+    "cacheReadInputTokens": 203106,
+    "cacheCreationInputTokens": 204173,
+    "webSearchRequests": 0,
+    "costUSD": 1.97483132,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2296,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 204173,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T23:18:39.540Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

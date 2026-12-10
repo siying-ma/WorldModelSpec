@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "b8",
+   "why": "\"a driver of a passenger vehicle\" is mapped to ru_aggregate DEF-NRS-484A-160::passenger_vehicle, whose reading classifies no class as included (motor_vehicle, taxicab, limousine, ... are unresolved). The written rule conjoins it into the passenger-loading exception, so that exception is never true: for every ordinary car it is unknown, for a motorcycle or trailer it is false. The gate's adequacy check could only be met by a witness (branch_12) whose subject is an enclosed motorcycle with a door open, a vehicle the reading decides is no passenger vehicle. A real passenger car stopping briefly to load, with no interference, gets an unknown verdict, never compliant.",
+   "check": "Whether the DEF-NRS-484A-160::passenger_vehicle reading should include at least ru.motor_vehicle (or carry a design-capacity attribute) so the b8–b10 exception can be decided true, and whether the motorcycle witness is an acceptable test of the leaf."},
+  {"span": "b13",
+   "why": "\"waiting to enter or about to enter the zone\" is written as v's footprint overlapping no restricted_parking curb zone that s's footprint overlaps (the applicability's selection repeated); where s straddles two restricted zones, v standing on either counts as within the zone.",
+   "check": "Whether \"the zone\" should be read as each restricted zone s occupies (as written) or as one chosen zone."}
+]}

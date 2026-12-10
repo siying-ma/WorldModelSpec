@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "010e065e0e8d44f885316af1bc59a0d5",
+ "result": {
+  "duration_api_ms": 257360,
+  "stop_reason": "end_turn",
+  "session_id": "b09eca16-2d42-4083-b2e8-57613cac11ae",
+  "total_cost_usd": 2.08359514,
+  "usage": {
+   "input_tokens": 20,
+   "cache_creation_input_tokens": 136031,
+   "cache_read_input_tokens": 1024347,
+   "output_tokens": 30049,
+   "output_tokens_details": {
+    "thinking_tokens": 15936
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 136031,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 942,
+     "cache_read_input_tokens": 138211,
+     "cache_creation_input_tokens": 2574,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2574
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 30049,
+    "cacheReadInputTokens": 1024347,
+    "cacheCreationInputTokens": 136031,
+    "webSearchRequests": 0,
+    "costUSD": 2.08359514,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 15936,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 136031,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 16,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_460 on the third of six runs, with 16 witnesses passing.\n\n**The rule** (`NRS_484B_460.lean`):\n- **Who it applies to:** a vehicle (the `DEF-NRS-484A-320::vehicle` aggregate) that is the subject and whose footprint overlaps a parking space lying on a highway it also overlaps. The space must either have a true `angle_marking`, or be governed by an angle_parking regulatory sign whose conditions hold for the vehicle.\n- **What it requires:** the vehicle is either not at rest, or one of three halt exceptions holds, or it stands at the marked angle.\n  - **Conflict with other traffic:** another road user is in its path ahead within `p.queue_standstill_gap`, or approaches it to within `p.conflict_clearance` inside `p.conflict_horizon`.\n  - **Police direction:** a police officer's stop direction governs a travel region it occupies.\n  - **Halting device:** a stop sign or red signal governs its carrier into an intersection, and it is within `p.stop_point_tolerance` of the stop line, the crosswalk or the intersection.\n  - **Standing at the angle:** for every selected space, the absolute dot product of its heading and the space's axis is at least `p.stall_axis_heading_tolerance`. This is defined only where `angle_marking` is true.\n- I added `purposes := [.standingOrParking]`, which the node declares but the skeleton had left out.\n\n**The witnesses**: besides the six planned ones there are ten `branch_N` witnesses, one for each exception limb and for the sign route into the selection.\n\n**Gate runs:**\n1. **VACUOUS:** the sign check inside the angle test moved no witness. I added `branch_8` to `branch_10` for it.\n2. **WITNESS_FAIL:** `branch_9` gave a list of governed parking spaces to a no_parking sign, which the trace check rejects because only an angle_parking sign may carry one. I removed the list.\n3. **OK.**\n\n**Choices and doubts.** `node_report.json` records two doubts for the reviewer, both kept to the node as mapped:\n- **b3:** the node doesn't claim `st.lane`, so I couldn't add the guard the `st.lane_enters` contract asks for: a roadway counts as the carrier only where no lane the vehicle occupies enters the intersection. In some layouts the device exception may therefore read unknown instead of being decided. The record says \"red_arrow\" with no direction, so I wrote it for all four arrow directions.\n- **b5:** as the record defines it, a space selected only by an angle_parking sign (no angle marking) always makes the verdict unknown. The angle the sign's legend states is never read.\n\nI wrote the run log and these choices to `task_result.md`.",
+  "ttft_ms": 62669,
+  "type": "result",
+  "duration_ms": 575535,
+  "uuid": "01b4514f-d193-4349-8d6d-10abe0b32d34",
+  "ttft_stream_ms": 1315,
+  "time_to_request_ms": 259,
+  "first_content_frame_ms": 1316,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 30049,
+    "cacheReadInputTokens": 1024347,
+    "cacheCreationInputTokens": 136031,
+    "webSearchRequests": 0,
+    "costUSD": 2.08359514,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 15936,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 136031,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T23:33:52.005Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

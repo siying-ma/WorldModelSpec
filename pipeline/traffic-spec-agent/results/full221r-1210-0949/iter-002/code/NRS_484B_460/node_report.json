@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "b3",
+   "why": "The record has the device exception read on 'a carrier c s occupies that enters an intersection', ranging c over st.travel_region. The st.lane_enters contract asks a rule that ranges over st.travel_region to add a guard: a non-lane carrier counts only where no lane s occupies enters the intersection. The node does not claim st.lane, so I wrote the carrier as any travel region s occupies that a halting device governs and that enters an intersection, with no lane guard. Where s occupies a roadway with no lane_enters record beneath a lane that does enter the intersection, the exception may read unknown rather than being decided through the lane. The record names 'red_arrow' with no direction, and I wrote it for every arrow direction.",
+   "check": "Decide whether the record should claim st.lane, so the rule can carry the carrier guard of the st.lane_enters contract, and whether a red arrow of any direction is the intended reading."},
+  {"span": "b5",
+   "why": "The obligation re-binds the whole b1 selection, sign limb included, inside the definedWhen(angle_marking) reading. So a space selected only by an angle_parking sign (angle_marking false) always makes the verdict unknown, never decided. Its sign leaves can only move a decided witness to unknown (branch_8 to branch_10), and the angle a sign's legend states is never read.",
+   "check": "Decide whether a space selected only by an angle_parking sign should stay unknown, as the record states, or be judged by an angle its legend gives."}
+]}

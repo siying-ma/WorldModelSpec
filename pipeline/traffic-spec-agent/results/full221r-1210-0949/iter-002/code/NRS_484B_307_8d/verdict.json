@@ -1,0 +1,2243 @@
+{
+ "verdict": "OK",
+ "details": [
+  "17 witnesses, 24 names, composes NRS_484B_307_8a_o1"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "body": {
+      "and": [
+       {
+        "args": [
+         {
+          "var": "c"
+         },
+         {
+          "var": "x"
+         }
+        ],
+        "atom": "st_lane_enters",
+        "params": []
+       },
+       {
+        "and": [
+         {
+          "since": [
+           {
+            "and": [
+             {
+              "or": [
+               {
+                "and": [
+                 {
+                  "not": {
+                   "args": [
+                    {
+                     "var": "s"
+                    }
+                   ],
+                   "derived": "drv_motion_at_rest",
+                   "params": [
+                    {
+                     "param": "p.halt_speed_tolerance"
+                    }
+                   ]
+                  }
+                 },
+                 {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "var": "c"
+                   }
+                  ],
+                  "atom": "rel_occupies",
+                  "params": []
+                 }
+                ]
+               },
+               {
+                "since": [
+                 {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "var": "x"
+                   }
+                  ],
+                  "atom": "rel_occupies",
+                  "params": []
+                 },
+                 {
+                  "and": [
+                   {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "x"
+                     }
+                    ],
+                    "derived": "drv_position_enters_region",
+                    "params": []
+                   },
+                   {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "c"
+                     }
+                    ],
+                    "atom": "rel_occupies",
+                    "params": []
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "map": {
+               "s": "s"
+              },
+              "rule": "NRS_484B_307_8a_o1"
+             }
+            ]
+           },
+           {
+            "and": [
+             {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 }
+                ],
+                "derived": "drv_motion_at_rest",
+                "params": [
+                 {
+                  "param": "p.halt_speed_tolerance"
+                 }
+                ]
+               },
+               {
+                "and": [
+                 {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "var": "c"
+                   }
+                  ],
+                  "atom": "rel_occupies",
+                  "params": []
+                 },
+                 {
+                  "and": [
+                   {
+                    "not": {
+                     "args": [
+                      {
+                       "var": "s"
+                      },
+                      {
+                       "var": "x"
+                      }
+                     ],
+                     "atom": "rel_occupies",
+                     "params": []
+                    }
+                   },
+                   {
+                    "and": [
+                     {
+                      "and": [
+                       {
+                        "body": {
+                         "and": [
+                          {
+                           "args": [
+                            {
+                             "var": "d1"
+                            },
+                            {
+                             "var": "c"
+                            }
+                           ],
+                           "atom": "dev_governs",
+                           "params": []
+                          },
+                          {
+                           "args": [
+                            {
+                             "var": "d1"
+                            },
+                            {
+                             "lit": "circular_red"
+                            }
+                           ],
+                           "atom": "dev_traffic_signal_shows",
+                           "params": []
+                          }
+                         ]
+                        },
+                        "exists_device": {
+                         "lit": "traffic_signal"
+                        },
+                        "var": "d1"
+                       },
+                       {
+                        "body": {
+                         "implies": [
+                          {
+                           "args": [
+                            {
+                             "var": "d0"
+                            },
+                            {
+                             "var": "c"
+                            }
+                           ],
+                           "atom": "dev_governs",
+                           "params": []
+                          },
+                          {
+                           "not": {
+                            "or": [
+                             {
+                              "args": [
+                               {
+                                "var": "d0"
+                               },
+                               {
+                                "lit": "circular_green"
+                               }
+                              ],
+                              "atom": "dev_traffic_signal_shows",
+                              "params": []
+                             },
+                             {
+                              "or": [
+                               {
+                                "args": [
+                                 {
+                                  "var": "d0"
+                                 },
+                                 {
+                                  "lit": "circular_yellow"
+                                 }
+                                ],
+                                "atom": "dev_traffic_signal_shows",
+                                "params": []
+                               },
+                               {
+                                "or": [
+                                 {
+                                  "args": [
+                                   {
+                                    "var": "d0"
+                                   },
+                                   {
+                                    "lit": "flashing_red"
+                                   }
+                                  ],
+                                  "atom": "dev_traffic_signal_shows",
+                                  "params": []
+                                 },
+                                 {
+                                  "or": [
+                                   {
+                                    "args": [
+                                     {
+                                      "var": "d0"
+                                     },
+                                     {
+                                      "lit": "flashing_yellow"
+                                     }
+                                    ],
+                                    "atom": "dev_traffic_signal_shows",
+                                    "params": []
+                                   },
+                                   {
+                                    "or": [
+                                     {
+                                      "args": [
+                                       {
+                                        "var": "d0"
+                                       },
+                                       {
+                                        "lit": "dark"
+                                       }
+                                      ],
+                                      "atom": "dev_traffic_signal_shows",
+                                      "params": []
+                                     },
+                                     {
+                                      "or": [
+                                       {
+                                        "args": [
+                                         {
+                                          "var": "d0"
+                                         },
+                                         {
+                                          "lit": "unknown"
+                                         }
+                                        ],
+                                        "atom": "dev_traffic_signal_shows",
+                                        "params": []
+                                       },
+                                       {
+                                        "or": [
+                                         {
+                                          "args": [
+                                           {
+                                            "var": "d0"
+                                           },
+                                           {
+                                            "lit": "green_arrow(left)"
+                                           }
+                                          ],
+                                          "atom": "dev_traffic_signal_shows",
+                                          "params": []
+                                         },
+                                         {
+                                          "or": [
+                                           {
+                                            "args": [
+                                             {
+                                              "var": "d0"
+                                             },
+                                             {
+                                              "lit": "green_arrow(right)"
+                                             }
+                                            ],
+                                            "atom": "dev_traffic_signal_shows",
+                                            "params": []
+                                           },
+                                           {
+                                            "or": [
+                                             {
+                                              "args": [
+                                               {
+                                                "var": "d0"
+                                               },
+                                               {
+                                                "lit": "green_arrow(straight)"
+                                               }
+                                              ],
+                                              "atom": "dev_traffic_signal_shows",
+                                              "params": []
+                                             },
+                                             {
+                                              "or": [
+                                               {
+                                                "args": [
+                                                 {
+                                                  "var": "d0"
+                                                 },
+                                                 {
+                                                  "lit": "green_arrow(u_turn)"
+                                                 }
+                                                ],
+                                                "atom": "dev_traffic_signal_shows",
+                                                "params": []
+                                               },
+                                               {
+                                                "or": [
+                                                 {
+                                                  "args": [
+                                                   {
+                                                    "var": "d0"
+                                                   },
+                                                   {
+                                                    "lit": "yellow_arrow(left)"
+                                                   }
+                                                  ],
+                                                  "atom": "dev_traffic_signal_shows",
+                                                  "params": []
+                                                 },
+                                                 {
+                                                  "or": [
+                                                   {
+                                                    "args": [
+                                                     {
+                                                      "var": "d0"
+                                                     },
+                                                     {
+                                                      "lit": "yellow_arrow(right)"
+                                                     }
+                                                    ],
+                                                    "atom": "dev_traffic_signal_shows",
+                                                    "params": []
+                                                   },
+                                                   {
+                                                    "or": [
+                                                     {
+                                                      "args": [
+                                                       {
+                                                        "var": "d0"
+                                                       },
+                                                       {
+                                                        "lit": "yellow_arrow(straight)"
+                                                       }
+                                                      ],
+                                                      "atom": "dev_traffic_signal_shows",
+                                                      "params": []
+                                                     },
+                                                     {
+                                                      "or": [
+                                                       {
+                                                        "args": [
+                                                         {
+                                                          "var": "d0"
+                                                         },
+                                                         {
+                                                          "lit": "yellow_arrow(u_turn)"
+                                                         }
+                                                        ],
+                                                        "atom": "dev_traffic_signal_shows",
+                                                        "params": []
+                                                       },
+                                                       {
+                                                        "or": [
+                                                         {
+                                                          "args": [
+                                                           {
+                                                            "var": "d0"
+                                                           },
+                                                           {
+                                                            "lit": "red_arrow(left)"
+                                                           }
+                                                          ],
+                                                          "atom": "dev_traffic_signal_shows",
+                                                          "params": []
+                                                         },
+                                                         {
+                                                          "or": [
+                                                           {
+                                                            "args": [
+                                                             {
+                                                              "var": "d0"
+                                                             },
+                                                             {
+                                                              "lit": "red_arrow(right)"
+                                                             }
+                                                            ],
+                                                            "atom": "dev_traffic_signal_shows",
+                                                            "params": []
+                                                           },
+                                                           {
+                                                            "or": [
+                                                             {
+                                                              "args": [
+                                                               {
+                                                                "var": "d0"
+                                                               },
+                                                               {
+                                                                "lit": "red_arrow(straight)"
+                                                               }
+                                                              ],
+                                                              "atom": "dev_traffic_signal_shows",
+                                                              "params": []
+                                                             },
+                                                             {
+                                                              "or": [
+                                                               {
+                                                                "args": [
+                                                                 {
+                                                                  "var": "d0"
+                                                                 },
+                                                                 {
+                                                                  "lit": "red_arrow(u_turn)"
+                                                                 }
+                                                                ],
+                                                                "atom": "dev_traffic_signal_shows",
+                                                                "params": []
+                                                               },
+                                                               {
+                                                                "or": [
+                                                                 {
+                                                                  "args": [
+                                                                   {
+                                                                    "var": "d0"
+                                                                   },
+                                                                   {
+                                                                    "lit": "flashing_yellow_arrow(left)"
+                                                                   }
+                                                                  ],
+                                                                  "atom": "dev_traffic_signal_shows",
+                                                                  "params": []
+                                                                 },
+                                                                 {
+                                                                  "or": [
+                                                                   {
+                                                                    "args": [
+                                                                     {
+                                                                      "var": "d0"
+                                                                     },
+                                                                     {
+                                                                      "lit": "flashing_yellow_arrow(right)"
+                                                                     }
+                                                                    ],
+                                                                    "atom": "dev_traffic_signal_shows",
+                                                                    "params": []
+                                                                   },
+                                                                   {
+                                                                    "or": [
+                                                                     {
+                                                                      "args": [
+                                                                       {
+                                                                        "var": "d0"
+                                                                       },
+                                                                       {
+                                                                        "lit": "flashing_yellow_arrow(straight)"
+                                                                       }
+                                                                      ],
+                                                                      "atom": "dev_traffic_signal_shows",
+                                                                      "params": []
+                                                                     },
+                                                                     {
+                                                                      "args": [
+                                                                       {
+                                                                        "var": "d0"
+                                                                       },
+                                                                       {
+                                                                        "lit": "flashing_yellow_arrow(u_turn)"
+                                                                       }
+                                                                      ],
+                                                                      "atom": "dev_traffic_signal_shows",
+                                                                      "params": []
+                                                                     }
+                                                                    ]
+                                                                   }
+                                                                  ]
+                                                                 }
+                                                                ]
+                                                               }
+                                                              ]
+                                                             }
+                                                            ]
+                                                           }
+                                                          ]
+                                                         }
+                                                        ]
+                                                       }
+                                                      ]
+                                                     }
+                                                    ]
+                                                   }
+                                                  ]
+                                                 }
+                                                ]
+                                               }
+                                              ]
+                                             }
+                                            ]
+                                           }
+                                          ]
+                                         }
+                                        ]
+                                       }
+                                      ]
+                                     }
+                                    ]
+                                   }
+                                  ]
+                                 }
+                                ]
+                               }
+                              ]
+                             }
+                            ]
+                           }
+                          }
+                         ]
+                        },
+                        "forall_device": {
+                         "lit": "traffic_signal"
+                        },
+                        "var": "d0"
+                       }
+                      ]
+                     },
+                     {
+                      "and": [
+                       {
+                        "or": [
+                         {
+                          "body": {
+                           "and": [
+                            {
+                             "args": [
+                              {
+                               "var": "s"
+                              },
+                              {
+                               "var": "l1"
+                              }
+                             ],
+                             "atom": "rel_occupies",
+                             "params": []
+                            },
+                            {
+                             "same": [
+                              {
+                               "var": "l1"
+                              },
+                              {
+                               "var": "c"
+                              }
+                             ]
+                            }
+                           ]
+                          },
+                          "exists_region": {
+                           "lit": "lane"
+                          },
+                          "var": "l1"
+                         },
+                         {
+                          "not": {
+                           "body": {
+                            "and": [
+                             {
+                              "args": [
+                               {
+                                "var": "s"
+                               },
+                               {
+                                "var": "l2"
+                               }
+                              ],
+                              "atom": "rel_occupies",
+                              "params": []
+                             },
+                             {
+                              "args": [
+                               {
+                                "var": "l2"
+                               },
+                               {
+                                "var": "x"
+                               }
+                              ],
+                              "atom": "st_lane_enters",
+                              "params": []
+                             }
+                            ]
+                           },
+                           "exists_region": {
+                            "lit": "lane"
+                           },
+                           "var": "l2"
+                          }
+                         }
+                        ]
+                       },
+                       {
+                        "map": {
+                         "s": "s"
+                        },
+                        "rule": "NRS_484B_307_8a_o1"
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "count": {
+               "body": {
+                "and": [
+                 {
+                  "args": [
+                   {
+                    "var": "c2"
+                   },
+                   {
+                    "var": "x"
+                   }
+                  ],
+                  "atom": "st_lane_enters",
+                  "params": []
+                 },
+                 {
+                  "and": [
+                   {
+                    "not": {
+                     "args": [
+                      {
+                       "var": "s"
+                      },
+                      {
+                       "var": "c2"
+                      }
+                     ],
+                     "atom": "rel_occupies",
+                     "params": []
+                    }
+                   },
+                   {
+                    "body": {
+                     "and": [
+                      {
+                       "args": [
+                        {
+                         "var": "d2"
+                        },
+                        {
+                         "var": "c2"
+                        }
+                       ],
+                       "atom": "dev_governs",
+                       "params": []
+                      },
+                      {
+                       "or": [
+                        {
+                         "args": [
+                          {
+                           "var": "d2"
+                          },
+                          {
+                           "lit": "circular_green"
+                          }
+                         ],
+                         "atom": "dev_traffic_signal_shows",
+                         "params": []
+                        },
+                        {
+                         "or": [
+                          {
+                           "args": [
+                            {
+                             "var": "d2"
+                            },
+                            {
+                             "lit": "green_arrow(left)"
+                            }
+                           ],
+                           "atom": "dev_traffic_signal_shows",
+                           "params": []
+                          },
+                          {
+                           "or": [
+                            {
+                             "args": [
+                              {
+                               "var": "d2"
+                              },
+                              {
+                               "lit": "green_arrow(right)"
+                              }
+                             ],
+                             "atom": "dev_traffic_signal_shows",
+                             "params": []
+                            },
+                            {
+                             "or": [
+                              {
+                               "args": [
+                                {
+                                 "var": "d2"
+                                },
+                                {
+                                 "lit": "green_arrow(straight)"
+                                }
+                               ],
+                               "atom": "dev_traffic_signal_shows",
+                               "params": []
+                              },
+                              {
+                               "args": [
+                                {
+                                 "var": "d2"
+                                },
+                                {
+                                 "lit": "green_arrow(u_turn)"
+                                }
+                               ],
+                               "atom": "dev_traffic_signal_shows",
+                               "params": []
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    "exists_device": {
+                     "lit": "traffic_signal"
+                    },
+                    "var": "d2"
+                   }
+                  ]
+                 }
+                ]
+               },
+               "exists_region": {
+                "lit": "travel_region"
+               },
+               "var": "c2"
+              },
+              "n": 2,
+              "op": "gt",
+              "since": {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "s"
+                  }
+                 ],
+                 "derived": "drv_motion_at_rest",
+                 "params": [
+                  {
+                   "param": "p.halt_speed_tolerance"
+                  }
+                 ]
+                },
+                {
+                 "and": [
+                  {
+                   "args": [
+                    {
+                     "var": "s"
+                    },
+                    {
+                     "var": "c"
+                    }
+                   ],
+                   "atom": "rel_occupies",
+                   "params": []
+                  },
+                  {
+                   "and": [
+                    {
+                     "not": {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "var": "x"
+                       }
+                      ],
+                      "atom": "rel_occupies",
+                      "params": []
+                     }
+                    },
+                    {
+                     "and": [
+                      {
+                       "and": [
+                        {
+                         "body": {
+                          "and": [
+                           {
+                            "args": [
+                             {
+                              "var": "d1"
+                             },
+                             {
+                              "var": "c"
+                             }
+                            ],
+                            "atom": "dev_governs",
+                            "params": []
+                           },
+                           {
+                            "args": [
+                             {
+                              "var": "d1"
+                             },
+                             {
+                              "lit": "circular_red"
+                             }
+                            ],
+                            "atom": "dev_traffic_signal_shows",
+                            "params": []
+                           }
+                          ]
+                         },
+                         "exists_device": {
+                          "lit": "traffic_signal"
+                         },
+                         "var": "d1"
+                        },
+                        {
+                         "body": {
+                          "implies": [
+                           {
+                            "args": [
+                             {
+                              "var": "d0"
+                             },
+                             {
+                              "var": "c"
+                             }
+                            ],
+                            "atom": "dev_governs",
+                            "params": []
+                           },
+                           {
+                            "not": {
+                             "or": [
+                              {
+                               "args": [
+                                {
+                                 "var": "d0"
+                                },
+                                {
+                                 "lit": "circular_green"
+                                }
+                               ],
+                               "atom": "dev_traffic_signal_shows",
+                               "params": []
+                              },
+                              {
+                               "or": [
+                                {
+                                 "args": [
+                                  {
+                                   "var": "d0"
+                                  },
+                                  {
+                                   "lit": "circular_yellow"
+                                  }
+                                 ],
+                                 "atom": "dev_traffic_signal_shows",
+                                 "params": []
+                                },
+                                {
+                                 "or": [
+                                  {
+                                   "args": [
+                                    {
+                                     "var": "d0"
+                                    },
+                                    {
+                                     "lit": "flashing_red"
+                                    }
+                                   ],
+                                   "atom": "dev_traffic_signal_shows",
+                                   "params": []
+                                  },
+                                  {
+                                   "or": [
+                                    {
+                                     "args": [
+                                      {
+                                       "var": "d0"
+                                      },
+                                      {
+                                       "lit": "flashing_yellow"
+                                      }
+                                     ],
+                                     "atom": "dev_traffic_signal_shows",
+                                     "params": []
+                                    },
+                                    {
+                                     "or": [
+                                      {
+                                       "args": [
+                                        {
+                                         "var": "d0"
+                                        },
+                                        {
+                                         "lit": "dark"
+                                        }
+                                       ],
+                                       "atom": "dev_traffic_signal_shows",
+                                       "params": []
+                                      },
+                                      {
+                                       "or": [
+                                        {
+                                         "args": [
+                                          {
+                                           "var": "d0"
+                                          },
+                                          {
+                                           "lit": "unknown"
+                                          }
+                                         ],
+                                         "atom": "dev_traffic_signal_shows",
+                                         "params": []
+                                        },
+                                        {
+                                         "or": [
+                                          {
+                                           "args": [
+                                            {
+                                             "var": "d0"
+                                            },
+                                            {
+                                             "lit": "green_arrow(left)"
+                                            }
+                                           ],
+                                           "atom": "dev_traffic_signal_shows",
+                                           "params": []
+                                          },
+                                          {
+                                           "or": [
+                                            {
+                                             "args": [
+                                              {
+                                               "var": "d0"
+                                              },
+                                              {
+                                               "lit": "green_arrow(right)"
+                                              }
+                                             ],
+                                             "atom": "dev_traffic_signal_shows",
+                                             "params": []
+                                            },
+                                            {
+                                             "or": [
+                                              {
+                                               "args": [
+                                                {
+                                                 "var": "d0"
+                                                },
+                                                {
+                                                 "lit": "green_arrow(straight)"
+                                                }
+                                               ],
+                                               "atom": "dev_traffic_signal_shows",
+                                               "params": []
+                                              },
+                                              {
+                                               "or": [
+                                                {
+                                                 "args": [
+                                                  {
+                                                   "var": "d0"
+                                                  },
+                                                  {
+                                                   "lit": "green_arrow(u_turn)"
+                                                  }
+                                                 ],
+                                                 "atom": "dev_traffic_signal_shows",
+                                                 "params": []
+                                                },
+                                                {
+                                                 "or": [
+                                                  {
+                                                   "args": [
+                                                    {
+                                                     "var": "d0"
+                                                    },
+                                                    {
+                                                     "lit": "yellow_arrow(left)"
+                                                    }
+                                                   ],
+                                                   "atom": "dev_traffic_signal_shows",
+                                                   "params": []
+                                                  },
+                                                  {
+                                                   "or": [
+                                                    {
+                                                     "args": [
+                                                      {
+                                                       "var": "d0"
+                                                      },
+                                                      {
+                                                       "lit": "yellow_arrow(right)"
+                                                      }
+                                                     ],
+                                                     "atom": "dev_traffic_signal_shows",
+                                                     "params": []
+                                                    },
+                                                    {
+                                                     "or": [
+                                                      {
+                                                       "args": [
+                                                        {
+                                                         "var": "d0"
+                                                        },
+                                                        {
+                                                         "lit": "yellow_arrow(straight)"
+                                                        }
+                                                       ],
+                                                       "atom": "dev_traffic_signal_shows",
+                                                       "params": []
+                                                      },
+                                                      {
+                                                       "or": [
+                                                        {
+                                                         "args": [
+                                                          {
+                                                           "var": "d0"
+                                                          },
+                                                          {
+                                                           "lit": "yellow_arrow(u_turn)"
+                                                          }
+                                                         ],
+                                                         "atom": "dev_traffic_signal_shows",
+                                                         "params": []
+                                                        },
+                                                        {
+                                                         "or": [
+                                                          {
+                                                           "args": [
+                                                            {
+                                                             "var": "d0"
+                                                            },
+                                                            {
+                                                             "lit": "red_arrow(left)"
+                                                            }
+                                                           ],
+                                                           "atom": "dev_traffic_signal_shows",
+                                                           "params": []
+                                                          },
+                                                          {
+                                                           "or": [
+                                                            {
+                                                             "args": [
+                                                              {
+                                                               "var": "d0"
+                                                              },
+                                                              {
+                                                               "lit": "red_arrow(right)"
+                                                              }
+                                                             ],
+                                                             "atom": "dev_traffic_signal_shows",
+                                                             "params": []
+                                                            },
+                                                            {
+                                                             "or": [
+                                                              {
+                                                               "args": [
+                                                                {
+                                                                 "var": "d0"
+                                                                },
+                                                                {
+                                                                 "lit": "red_arrow(straight)"
+                                                                }
+                                                               ],
+                                                               "atom": "dev_traffic_signal_shows",
+                                                               "params": []
+                                                              },
+                                                              {
+                                                               "or": [
+                                                                {
+                                                                 "args": [
+                                                                  {
+                                                                   "var": "d0"
+                                                                  },
+                                                                  {
+                                                                   "lit": "red_arrow(u_turn)"
+                                                                  }
+                                                                 ],
+                                                                 "atom": "dev_traffic_signal_shows",
+                                                                 "params": []
+                                                                },
+                                                                {
+                                                                 "or": [
+                                                                  {
+                                                                   "args": [
+                                                                    {
+                                                                     "var": "d0"
+                                                                    },
+                                                                    {
+                                                                     "lit": "flashing_yellow_arrow(left)"
+                                                                    }
+                                                                   ],
+                                                                   "atom": "dev_traffic_signal_shows",
+                                                                   "params": []
+                                                                  },
+                                                                  {
+                                                                   "or": [
+                                                                    {
+                                                                     "args": [
+                                                                      {
+                                                                       "var": "d0"
+                                                                      },
+                                                                      {
+                                                                       "lit": "flashing_yellow_arrow(right)"
+                                                                      }
+                                                                     ],
+                                                                     "atom": "dev_traffic_signal_shows",
+                                                                     "params": []
+                                                                    },
+                                                                    {
+                                                                     "or": [
+                                                                      {
+                                                                       "args": [
+                                                                        {
+                                                                         "var": "d0"
+                                                                        },
+                                                                        {
+                                                                         "lit": "flashing_yellow_arrow(straight)"
+                                                                        }
+                                                                       ],
+                                                                       "atom": "dev_traffic_signal_shows",
+                                                                       "params": []
+                                                                      },
+                                                                      {
+                                                                       "args": [
+                                                                        {
+                                                                         "var": "d0"
+                                                                        },
+                                                                        {
+                                                                         "lit": "flashing_yellow_arrow(u_turn)"
+                                                                        }
+                                                                       ],
+                                                                       "atom": "dev_traffic_signal_shows",
+                                                                       "params": []
+                                                                      }
+                                                                     ]
+                                                                    }
+                                                                   ]
+                                                                  }
+                                                                 ]
+                                                                }
+                                                               ]
+                                                              }
+                                                             ]
+                                                            }
+                                                           ]
+                                                          }
+                                                         ]
+                                                        }
+                                                       ]
+                                                      }
+                                                     ]
+                                                    }
+                                                   ]
+                                                  }
+                                                 ]
+                                                }
+                                               ]
+                                              }
+                                             ]
+                                            }
+                                           ]
+                                          }
+                                         ]
+                                        }
+                                       ]
+                                      }
+                                     ]
+                                    }
+                                   ]
+                                  }
+                                 ]
+                                }
+                               ]
+                              }
+                             ]
+                            }
+                           }
+                          ]
+                         },
+                         "forall_device": {
+                          "lit": "traffic_signal"
+                         },
+                         "var": "d0"
+                        }
+                       ]
+                      },
+                      {
+                       "and": [
+                        {
+                         "or": [
+                          {
+                           "body": {
+                            "and": [
+                             {
+                              "args": [
+                               {
+                                "var": "s"
+                               },
+                               {
+                                "var": "l1"
+                               }
+                              ],
+                              "atom": "rel_occupies",
+                              "params": []
+                             },
+                             {
+                              "same": [
+                               {
+                                "var": "l1"
+                               },
+                               {
+                                "var": "c"
+                               }
+                              ]
+                             }
+                            ]
+                           },
+                           "exists_region": {
+                            "lit": "lane"
+                           },
+                           "var": "l1"
+                          },
+                          {
+                           "not": {
+                            "body": {
+                             "and": [
+                              {
+                               "args": [
+                                {
+                                 "var": "s"
+                                },
+                                {
+                                 "var": "l2"
+                                }
+                               ],
+                               "atom": "rel_occupies",
+                               "params": []
+                              },
+                              {
+                               "args": [
+                                {
+                                 "var": "l2"
+                                },
+                                {
+                                 "var": "x"
+                                }
+                               ],
+                               "atom": "st_lane_enters",
+                               "params": []
+                              }
+                             ]
+                            },
+                            "exists_region": {
+                             "lit": "lane"
+                            },
+                            "var": "l2"
+                           }
+                          }
+                         ]
+                        },
+                        {
+                         "map": {
+                          "s": "s"
+                         },
+                         "rule": "NRS_484B_307_8a_o1"
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "or": [
+             {
+              "not": {
+               "args": [
+                {
+                 "var": "s"
+                }
+               ],
+               "derived": "drv_motion_at_rest",
+               "params": [
+                {
+                 "param": "p.halt_speed_tolerance"
+                }
+               ]
+              }
+             },
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "x"
+               }
+              ],
+              "atom": "rel_occupies",
+              "params": []
+             }
+            ]
+           },
+           {
+            "and": [
+             {
+              "implies": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "x"
+                 }
+                ],
+                "atom": "rel_occupies",
+                "params": []
+               },
+               {
+                "and": [
+                 {
+                  "implies": [
+                   {
+                    "body": {
+                     "and": [
+                      {
+                       "args": [
+                        {
+                         "var": "g1"
+                        },
+                        {
+                         "var": "c"
+                        }
+                       ],
+                       "atom": "dev_governs",
+                       "params": []
+                      },
+                      {
+                       "and": [
+                        {
+                         "args": [
+                          {
+                           "var": "g1"
+                          },
+                          {
+                           "lit": "no_left_turn"
+                          }
+                         ],
+                         "atom": "dev_regulatory_sign_code",
+                         "params": []
+                        },
+                        {
+                         "args": [
+                          {
+                           "var": "g1"
+                          },
+                          {
+                           "var": "s"
+                          }
+                         ],
+                         "derived": "prim_conditions_hold",
+                         "params": []
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    "exists_device": {
+                     "lit": "regulatory_sign"
+                    },
+                    "var": "g1"
+                   },
+                   {
+                    "not": {
+                     "cmp": "ge",
+                     "lhs": {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "var": "x"
+                       }
+                      ],
+                      "params": [
+                       {
+                        "param": "p.heading_since_step_carla_scene_graph"
+                       }
+                      ],
+                      "quantity": "drv_motion_heading_change_since_entry"
+                     },
+                     "rhs": {
+                      "param": "p.turn_heading_min"
+                     }
+                    }
+                   }
+                  ]
+                 },
+                 {
+                  "implies": [
+                   {
+                    "body": {
+                     "and": [
+                      {
+                       "args": [
+                        {
+                         "var": "g2"
+                        },
+                        {
+                         "var": "c"
+                        }
+                       ],
+                       "atom": "dev_governs",
+                       "params": []
+                      },
+                      {
+                       "and": [
+                        {
+                         "args": [
+                          {
+                           "var": "g2"
+                          },
+                          {
+                           "lit": "no_right_turn"
+                          }
+                         ],
+                         "atom": "dev_regulatory_sign_code",
+                         "params": []
+                        },
+                        {
+                         "args": [
+                          {
+                           "var": "g2"
+                          },
+                          {
+                           "var": "s"
+                          }
+                         ],
+                         "derived": "prim_conditions_hold",
+                         "params": []
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    "exists_device": {
+                     "lit": "regulatory_sign"
+                    },
+                    "var": "g2"
+                   },
+                   {
+                    "not": {
+                     "cmp": "le",
+                     "lhs": {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "var": "x"
+                       }
+                      ],
+                      "params": [
+                       {
+                        "param": "p.heading_since_step_carla_scene_graph"
+                       }
+                      ],
+                      "quantity": "drv_motion_heading_change_since_entry"
+                     },
+                     "rhs": {
+                      "neg": {
+                       "param": "p.turn_heading_min"
+                      }
+                     }
+                    }
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "or": [
+               {
+                "or": [
+                 {
+                  "args": [
+                   {
+                    "var": "s"
+                   }
+                  ],
+                  "derived": "drv_motion_at_rest",
+                  "params": [
+                   {
+                    "param": "p.halt_speed_tolerance"
+                   }
+                  ]
+                 },
+                 {
+                  "cmp": "le",
+                  "lhs": {
+                   "args": [
+                    {
+                     "var": "s"
+                    }
+                   ],
+                   "measure": "kin_accel_longitudinal"
+                  },
+                  "rhs": {
+                   "neg": {
+                    "param": "p.conflict_response_deceleration"
+                   }
+                  }
+                 }
+                ]
+               },
+               {
+                "body": {
+                 "implies": [
+                  {
+                   "not": {
+                    "same": [
+                     {
+                      "var": "u"
+                     },
+                     {
+                      "var": "s"
+                     }
+                    ]
+                   }
+                  },
+                  {
+                   "not": {
+                    "or": [
+                     {
+                      "and": [
+                       {
+                        "and": [
+                         {
+                          "args": [
+                           {
+                            "var": "u"
+                           },
+                           {
+                            "lit": "DEF-NRS-484A-165::pedestrian"
+                           }
+                          ],
+                          "atom": "ru_aggregate",
+                          "params": []
+                         },
+                         {
+                          "body": {
+                           "and": [
+                            {
+                             "args": [
+                              {
+                               "var": "u"
+                              },
+                              {
+                               "var": "w"
+                              }
+                             ],
+                             "atom": "rel_occupies",
+                             "params": []
+                            },
+                            {
+                             "and": [
+                              {
+                               "body": {
+                                "and": [
+                                 {
+                                  "args": [
+                                   {
+                                    "var": "w"
+                                   },
+                                   {
+                                    "var": "c3"
+                                   }
+                                  ],
+                                  "atom": "st_entrance_of",
+                                  "params": []
+                                 },
+                                 {
+                                  "args": [
+                                   {
+                                    "var": "c3"
+                                   },
+                                   {
+                                    "var": "x"
+                                   }
+                                  ],
+                                  "atom": "st_lane_enters",
+                                  "params": []
+                                 }
+                                ]
+                               },
+                               "exists_region": {
+                                "lit": "travel_region"
+                               },
+                               "var": "c3"
+                              },
+                              {
+                               "or": [
+                                {
+                                 "body": {
+                                  "and": [
+                                   {
+                                    "args": [
+                                     {
+                                      "var": "p"
+                                     },
+                                     {
+                                      "var": "w"
+                                     }
+                                    ],
+                                    "atom": "dev_governs_crossing",
+                                    "params": []
+                                   },
+                                   {
+                                    "or": [
+                                     {
+                                      "args": [
+                                       {
+                                        "var": "p"
+                                       },
+                                       {
+                                        "lit": "walk"
+                                       }
+                                      ],
+                                      "atom": "dev_pedestrian_signal_state",
+                                      "params": []
+                                     },
+                                     {
+                                      "args": [
+                                       {
+                                        "var": "p"
+                                       },
+                                       {
+                                        "lit": "dont_walk_flashing"
+                                       }
+                                      ],
+                                      "atom": "dev_pedestrian_signal_state",
+                                      "params": []
+                                     }
+                                    ]
+                                   }
+                                  ]
+                                 },
+                                 "exists_device": {
+                                  "lit": "pedestrian_signal"
+                                 },
+                                 "var": "p"
+                                },
+                                {
+                                 "body": {
+                                  "and": [
+                                   {
+                                    "args": [
+                                     {
+                                      "var": "q"
+                                     },
+                                     {
+                                      "var": "w"
+                                     }
+                                    ],
+                                    "atom": "dev_governs_crossing",
+                                    "params": []
+                                   },
+                                   {
+                                    "args": [
+                                     {
+                                      "var": "q"
+                                     },
+                                     {
+                                      "lit": "circular_green"
+                                     }
+                                    ],
+                                    "atom": "dev_traffic_signal_shows",
+                                    "params": []
+                                   }
+                                  ]
+                                 },
+                                 "exists_device": {
+                                  "lit": "traffic_signal"
+                                 },
+                                 "var": "q"
+                                }
+                               ]
+                              }
+                             ]
+                            }
+                           ]
+                          },
+                          "exists_region": {
+                           "lit": "crosswalk"
+                          },
+                          "var": "w"
+                         }
+                        ]
+                       },
+                       {
+                        "and": [
+                         {
+                          "args": [
+                           {
+                            "var": "s"
+                           },
+                           {
+                            "var": "u"
+                           }
+                          ],
+                          "derived": "prim_closest_approach_within",
+                          "params": [
+                           {
+                            "param": "p.pedestrian_crossing_conflict_horizon"
+                           }
+                          ]
+                         },
+                         {
+                          "cmp": "lt",
+                          "lhs": {
+                           "args": [
+                            {
+                             "var": "s"
+                            },
+                            {
+                             "var": "u"
+                            }
+                           ],
+                           "params": [
+                            {
+                             "param": "p.pedestrian_crossing_conflict_horizon"
+                            }
+                           ],
+                           "quantity": "prim_closest_approach_distance"
+                          },
+                          "rhs": {
+                           "param": "p.pedestrian_crossing_conflict_clearance"
+                          }
+                         }
+                        ]
+                       }
+                      ]
+                     },
+                     {
+                      "and": [
+                       {
+                        "and": [
+                         {
+                          "args": [
+                           {
+                            "var": "u"
+                           },
+                           {
+                            "lit": "DEF-NRS-484A-285::traffic"
+                           }
+                          ],
+                          "atom": "ru_aggregate",
+                          "params": []
+                         },
+                         {
+                          "body": {
+                           "and": [
+                            {
+                             "args": [
+                              {
+                               "var": "c4"
+                              },
+                              {
+                               "var": "x"
+                              }
+                             ],
+                             "atom": "st_lane_enters",
+                             "params": []
+                            },
+                            {
+                             "and": [
+                              {
+                               "or": [
+                                {
+                                 "args": [
+                                  {
+                                   "var": "u"
+                                  },
+                                  {
+                                   "var": "c4"
+                                  }
+                                 ],
+                                 "atom": "rel_occupies",
+                                 "params": []
+                                },
+                                {
+                                 "since": [
+                                  {
+                                   "args": [
+                                    {
+                                     "var": "u"
+                                    },
+                                    {
+                                     "var": "x"
+                                    }
+                                   ],
+                                   "atom": "rel_occupies",
+                                   "params": []
+                                  },
+                                  {
+                                   "and": [
+                                    {
+                                     "args": [
+                                      {
+                                       "var": "u"
+                                      },
+                                      {
+                                       "var": "x"
+                                      }
+                                     ],
+                                     "derived": "drv_position_enters_region",
+                                     "params": []
+                                    },
+                                    {
+                                     "args": [
+                                      {
+                                       "var": "u"
+                                      },
+                                      {
+                                       "var": "c4"
+                                      }
+                                     ],
+                                     "atom": "rel_occupies",
+                                     "params": []
+                                    }
+                                   ]
+                                  }
+                                 ]
+                                }
+                               ]
+                              },
+                              {
+                               "body": {
+                                "and": [
+                                 {
+                                  "args": [
+                                   {
+                                    "var": "d4"
+                                   },
+                                   {
+                                    "var": "c4"
+                                   }
+                                  ],
+                                  "atom": "dev_governs",
+                                  "params": []
+                                 },
+                                 {
+                                  "or": [
+                                   {
+                                    "args": [
+                                     {
+                                      "var": "d4"
+                                     },
+                                     {
+                                      "lit": "circular_green"
+                                     }
+                                    ],
+                                    "atom": "dev_traffic_signal_shows",
+                                    "params": []
+                                   },
+                                   {
+                                    "or": [
+                                     {
+                                      "args": [
+                                       {
+                                        "var": "d4"
+                                       },
+                                       {
+                                        "lit": "green_arrow(left)"
+                                       }
+                                      ],
+                                      "atom": "dev_traffic_signal_shows",
+                                      "params": []
+                                     },
+                                     {
+                                      "or": [
+                                       {
+                                        "args": [
+                                         {
+                                          "var": "d4"
+                                         },
+                                         {
+                                          "lit": "green_arrow(right)"
+                                         }
+                                        ],
+                                        "atom": "dev_traffic_signal_shows",
+                                        "params": []
+                                       },
+                                       {
+                                        "or": [
+                                         {
+                                          "args": [
+                                           {
+                                            "var": "d4"
+                                           },
+                                           {
+                                            "lit": "green_arrow(straight)"
+                                           }
+                                          ],
+                                          "atom": "dev_traffic_signal_shows",
+                                          "params": []
+                                         },
+                                         {
+                                          "args": [
+                                           {
+                                            "var": "d4"
+                                           },
+                                           {
+                                            "lit": "green_arrow(u_turn)"
+                                           }
+                                          ],
+                                          "atom": "dev_traffic_signal_shows",
+                                          "params": []
+                                         }
+                                        ]
+                                       }
+                                      ]
+                                     }
+                                    ]
+                                   }
+                                  ]
+                                 }
+                                ]
+                               },
+                               "exists_device": {
+                                "lit": "traffic_signal"
+                               },
+                               "var": "d4"
+                              }
+                             ]
+                            }
+                           ]
+                          },
+                          "exists_region": {
+                           "lit": "travel_region"
+                          },
+                          "var": "c4"
+                         }
+                        ]
+                       },
+                       {
+                        "and": [
+                         {
+                          "args": [
+                           {
+                            "var": "s"
+                           },
+                           {
+                            "var": "u"
+                           }
+                          ],
+                          "derived": "prim_closest_approach_within",
+                          "params": [
+                           {
+                            "param": "p.conflict_horizon"
+                           }
+                          ]
+                         },
+                         {
+                          "cmp": "lt",
+                          "lhs": {
+                           "args": [
+                            {
+                             "var": "s"
+                            },
+                            {
+                             "var": "u"
+                            }
+                           ],
+                           "params": [
+                            {
+                             "param": "p.conflict_horizon"
+                            }
+                           ],
+                           "quantity": "prim_closest_approach_distance"
+                          },
+                          "rhs": {
+                           "param": "p.conflict_clearance"
+                          }
+                         }
+                        ]
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  }
+                 ]
+                },
+                "forall_user": "u"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "exists_region": {
+      "lit": "travel_region"
+     },
+     "var": "c"
+    },
+    "exists_region": {
+     "lit": "intersection"
+    },
+    "var": "x"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "or": [
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "lit": "DEF-NRS-484A-135::motorcycle"
+         }
+        ],
+        "atom": "ru_aggregate",
+        "params": []
+       },
+       {
+        "or": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "lit": "DEF-NRS-484A-125::moped"
+           }
+          ],
+          "atom": "ru_aggregate",
+          "params": []
+         },
+         {
+          "or": [
+           {
+            "args": [
+             {
+              "var": "s"
+             }
+            ],
+            "atom": "ru_trimobile",
+            "params": []
+           },
+           {
+            "or": [
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "lit": "DEF-NRS-484A-025::bicycle"
+               }
+              ],
+              "atom": "ru_aggregate",
+              "params": []
+             },
+             {
+              "or": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "lit": "DEF-NRS-484B-017::electric_bicycle"
+                 }
+                ],
+                "atom": "ru_aggregate",
+                "params": []
+               },
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "lit": "DEF-NRS-484B-018::electric_scooter"
+                 }
+                ],
+                "atom": "ru_aggregate",
+                "params": []
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [
+    {
+     "kind": "permits",
+     "name": "proceed_after_two_cycles",
+     "shown": {
+      "not": {
+       "args": [
+        {
+         "var": "s"
+        }
+       ],
+       "derived": "drv_motion_at_rest",
+       "params": [
+        {
+         "param": "p.halt_speed_tolerance"
+        }
+       ]
+      }
+     },
+     "when": "tt"
+    }
+   ],
+   "facts": [],
+   "id": "NRS_484B_307_8d",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-307-8d"
+   ],
+   "narrowings": [],
+   "obligation": "tt",
+   "permission": true,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "da3b073b4c2f0743fd1c4f97",
+  "candidate_digest": "eeaaba5b35333ad0d060755d3318972e78ea6d0f3c1a589e1b33d3642b819152"
+ }
+}

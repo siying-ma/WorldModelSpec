@@ -1,0 +1,245 @@
+{
+ "node_id": "NRS_484B_557_o2",
+ "law_refs": [
+  "NRS-484B-557"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "e1",
+   "text": "The Department of Transportation, and local authorities with the approval of the Department of Transportation, may designate dangerous highway grade crossings of railroads",
+   "role": "condition"
+  },
+  {
+   "id": "e2",
+   "text": "and erect official traffic-control devices at such crossings directing a stop.",
+   "role": "condition"
+  },
+  {
+   "id": "e3",
+   "text": "When such stop signs are erected",
+   "role": "trigger"
+  },
+  {
+   "id": "e4",
+   "text": "the driver of any vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "e5",
+   "text": "shall stop within 50 feet but not less than 15 feet from the nearest track of such a grade crossing",
+   "role": "sibling"
+  },
+  {
+   "id": "e6",
+   "text": "and afterward",
+   "role": "condition"
+  },
+  {
+   "id": "e7",
+   "text": "may proceed only upon",
+   "role": "obligation"
+  },
+  {
+   "id": "e8",
+   "text": "exercising due care.",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "e1",
+   "atoms": [
+    "st.railway_crossing",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "st.railway_crossing \"level crossing of a railway with the roadway, and its nearest rail; kind in {railroad, streetcar}\": a highway grade crossing of a railroad (DEF-NRS-484A-200, \"other than streetcars\") is of kind railroad; st.region_geometry gives its outline. Its designation is read through the stop sign erected for it."
+  },
+  {
+   "span": "e2",
+   "atoms": [
+    "dev.stop_sign",
+    "dev.governs",
+    "st.travel_region",
+    "st.lane_enters",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "As in NRS_484B_557_o1: a stop sign (dev.stop_sign) governing the carrier c from which s enters the crossing (dev.governs, st.travel_region), c recorded as entering no intersection (st.lane_enters, st.intersection), is the crossing's sign."
+  },
+  {
+   "span": "e3",
+   "atoms": [
+    "dev.stop_sign",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "A stop sign governs the travel region c s's footprint overlaps (dev.stop_sign, dev.governs, rel.occupies, st.travel_region)."
+  },
+  {
+   "span": "e4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "\"the driver of any vehicle\": the admitted aggregate DEF-NRS-484A-320::vehicle."
+  },
+  {
+   "span": "e6",
+   "atoms": [
+    "st.region_geometry",
+    "prim.region_offset_along"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "\"afterward\" refers to the stop the preceding words require, with all their qualifications: since its approach start, s has been at rest (drv.motion.at_rest, DEF-NRS-484A-255 \"complete cessation from movement\") on c with its body within 50 feet and not less than 15 feet of the crossing (st.region_geometry), the crossing ahead along c (prim.region_offset_along). The figures are the law's own, stated in span e5 and carried there by NRS_484B_557_o1; this node reads the same band."
+  },
+  {
+   "span": "e7",
+   "atoms": [
+    "rel.occupies",
+    "st.railway_crossing"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "\"may proceed only upon\": proceeding onto the crossing is the entry of s's footprint into the crossing x (drv.position.enters_region, rel.occupies, st.railway_crossing); the duty judges that entry."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "e8",
+   "standard": "due care",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "ru.rail_vehicle"
+   ],
+   "params": [
+    "p.conflict_horizon",
+    "p.conflict_clearance"
+   ],
+   "convention": "traffic-conflict technique: proceeding onto the crossing with due care is read as entering it while no rail vehicle (ru.rail_vehicle) approaches s within the time-to-collision horizon p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance",
+   "surrogate": true
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "At the observation s, a vehicle, enters a railway crossing x of kind railroad (drv.position.enters_region s x) from a travel region c it overlapped at the observation before, governed by a stop sign and recorded as entering no intersection; and since the approach start (the last observation at which s on c had x ahead with its body more than 50 ft from x) s has been at rest on c with its body at most 50 ft and at least 15 ft from x, x ahead along c.",
+ "obligation": "Surrogate of due care: at that entry, no road user r of class ru.rail_vehicle approaches s within p.conflict_horizon (prim.closest_approach_within) to a closest-approach centre distance below p.conflict_clearance (prim.closest_approach_distance).",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.conflict_horizon",
+  "p.conflict_clearance"
+ ],
+ "narrowings": [
+  {
+   "span": "e8",
+   "why": "due care is a standard about the driver's state of mind; it is read only as entering the crossing with no rail vehicle in conflict, a surrogate",
+   "kind": "reading"
+  },
+  {
+   "span": "e4",
+   "why": "the driver is read through the vehicle's controlled motion",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "e1",
+   "why": "the designation of the crossing as dangerous is read through the stop sign erected for it",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car halts 8 m from a stop-sign railroad crossing, then enters it while a train approaches the crossing within the conflict horizon to below the clearance."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The car halts 8 m from the crossing and enters it with no rail vehicle in the scene: decided with s alone."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A car enters a railroad crossing from a lane no stop sign governs."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the class of the approaching road user is not observed, so whether it is a rail vehicle is unknown.",
+   "masked": [
+    "ru.rail_vehicle"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

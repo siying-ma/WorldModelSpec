@@ -1,0 +1,353 @@
+{
+ "node_id": "NRS_484B_250_1",
+ "law_refs": [
+  "NRS-484B-250-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "1. The driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "approaching an intersection",
+   "role": "trigger"
+  },
+  {
+   "id": "s3",
+   "text": "shall yield the right-of-way",
+   "role": "obligation"
+  },
+  {
+   "id": "s4",
+   "text": "to a vehicle which has entered the intersection from a different highway.",
+   "role": "condition"
+  },
+  {
+   "id": "s5",
+   "text": "5. Except as otherwise provided in subsection 4 [NRS-484B-250-4],",
+   "role": "reference"
+  },
+  {
+   "id": "s6",
+   "text": "this section does not apply at intersections controlled by official traffic-control devices",
+   "role": "exception"
+  },
+  {
+   "id": "s7",
+   "text": "or to vehicles approaching each other from opposite directions,",
+   "role": "exception"
+  },
+  {
+   "id": "s8",
+   "text": "when the driver of one of the vehicles",
+   "role": "exception"
+  },
+  {
+   "id": "s9",
+   "text": "is intending to",
+   "role": "exception"
+  },
+  {
+   "id": "s10",
+   "text": "or is making a left turn.",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway'); claimed whole, never expanded. 'driver' is no aggregate: the duty binds the vehicle's controlled motion (agency reading)."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection",
+    "st.lane",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "Approaching the intersection is read through the approach carrier: st.lane_enters 'the intersection region a directed approach carrier runs into at its entrance end', the carrier being one s occupies (rel.occupies 'a road user's footprint overlaps a lane / region'), lanes first, other carriers only where s occupies no lane entering x, as st.lane_enters states. st.intersection is the kind of x ('the region where two roadways meet'), matching DEF-NRS-484A-105's area where vehicles on different highways may come in conflict; an alley junction is no intersection, as both the definition and the atom say. Not a stand-in for: the carrier is not read as presence in x."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "Right-of-way (DEF-NRS-484A-210) is the right to proceed in preference to another vehicle 'approaching under such circumstances of direction, speed and proximity as to give rise to the danger of a crash unless one grants precedence'. An approaching driver yields by not entering the intersection ahead of the protected vehicle while that danger exists: the act judged is s's entry, drv.position.enters_region ('its footprint overlaps the region here and did not overlap it at the previous observation'), and the danger is bounded by prim.closest_approach_within / prim.closest_approach_distance (centres approaching within p.conflict_horizon to below p.conflict_clearance). Not a stand-in for: the closest approach is computed from centres under constant velocities and alone shows no contact; the bound only operationalizes the definition's danger of a crash."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "rel.occupies",
+    "st.intersection",
+    "st.lane_enters",
+    "st.travel_region",
+    "st.on_way",
+    "st.highway"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'a vehicle' is the admitted vehicle aggregate. 'has entered the intersection' is o occupying x since its latest entry (drv.position.enters_region, rel.occupies). 'from a different highway': the carrier c2 o occupied at its entry enters x (st.lane_enters) and lies on a highway (st.on_way 'the public way (a highway region) a structure region lies on'; st.highway 'the entire public way between its boundary lines') on which s's approach carrier does not lie. Not a stand-in for: st.on_way is lying on a way, not nearness, and the intersection lies on both ways, so the carriers decide."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "dev.governs",
+    "dev.traffic_signal",
+    "dev.stop_sign",
+    "dev.yield_sign",
+    "st.lane_enters",
+    "st.travel_region",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "Official traffic-control devices (DEF-NRS-484A-145: 'every sign, signal, marking and device ... for the purpose of regulating, warning or guiding traffic') control the intersection where an uncovered traffic signal head (dev.traffic_signal, 'uncovered attribute for an installed head'), a stop sign or a yield sign governs x or a carrier that enters x (dev.governs 'the travel regions whose traffic the device controls', read through st.lane_enters as its contract directs). Not a stand-in for: dev.governs is not a position; the region governed is what decides control."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "st.lane_direction",
+    "st.lane_enters",
+    "st.travel_region",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "Vehicles 'approaching each other from opposite directions' are read through the carriers they approach through, as rel.oncoming's exclusion directs: the direction approached from is 'read through the carrier it approaches through ... and through that carrier's direction (st.lane_direction)'. The two approach carriers into x (st.lane_enters, occupied by rel.occupies) have designated directions whose dot product is below minus p.oncoming_heading_tolerance. Not a stand-in for: current headings, which a turn changes."
+  },
+  {
+   "span": "s8",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'one of the vehicles' is either of the two vehicles, both members of the vehicle aggregate; which one is decided by the spans that follow (s's declared intention, o's signal or turn)."
+  },
+  {
+   "span": "s10",
+   "atoms": [
+    "sig.turn_indicator",
+    "sig.hand_signal"
+   ],
+   "derived": [
+    "drv.motion.heading_change_since_entry"
+   ],
+   "justification": "For the other vehicle o, its intending to turn left is read through the signal it gives (sig.turn_indicator state left, 'the signal that precedes a manoeuvre'; sig.hand_signal meaning left) and its making a left turn through the turn under way: drv.motion.heading_change_since_entry of o and x ('the signed heading change ... since its footprint last entered region r'), to the left and at least p.turn_heading_min. Not a stand-in for: the indicator is not the turn; it is read only as the evidence the ontology names for another road user's intention."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [
+  {
+   "span": "s9",
+   "id": "int.left_turn",
+   "meaning": "the road user plans, or is preparing, to make a left turn at the target region"
+  }
+ ],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [
+  {
+   "span": "s5",
+   "rule": "NRS_484B_250_4_o1",
+   "map": {
+    "s": "s"
+   },
+   "reason": "disjoint",
+   "why": "NRS_484B_250_4_o1 applies only where the vehicle enters an intersection 'controlled by a traffic-control signal which is installed and has its vehicular signals uncovered'; such an intersection is 'controlled by official traffic-control devices', where this section 'does not apply'. The carve-out keeps subsection 4's own duty in force; it never makes subsection 1 apply there."
+  },
+  {
+   "span": "s5",
+   "rule": "NRS_484B_250_4_o2",
+   "map": {
+    "s": "s"
+   },
+   "reason": "disjoint",
+   "why": "NRS_484B_250_4_o2 likewise applies only at an intersection controlled by an installed, uncovered but inoperative traffic-control signal, where this node does not apply ('this section does not apply at intersections controlled by official traffic-control devices')."
+  }
+ ],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s6",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s7",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s8",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s9",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s10",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, occupies an approach carrier c into an intersection x (c a lane, or a kind refining a lane, that s occupies and that enters x by st.lane_enters; a roadway or other carrier entering x only where s occupies no lane entering x), and x is not controlled by official traffic-control devices: no uncovered traffic signal head, stop sign or yield sign governs x or any carrier that enters x.",
+ "obligation": "At the observation at which s enters x (drv.position.enters_region s x) while occupying c, no vehicle o other than s occupies x having entered it at an earlier observation (o has occupied x at every observation since its latest entry into x, at which entry it occupied a carrier c2 that enters x) where c2 lies on a highway on which c does not lie (st.on_way), and approaches s within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance. An o is excepted (the duty does not apply toward it) where c2's designated direction is opposed to c's (dot product of the two st.lane_direction vectors below minus p.oncoming_heading_tolerance) and either s's declared intention int.left_turn at x holds, or o shows a left turn indicator or a left hand signal, or o's heading change since its entry into x (drv.motion.heading_change_since_entry, step p.heading_since_step_carla_scene_graph) is to the left and at least p.turn_heading_min. Where s occupies several approach carriers entering x the duty is owed through each. With no such o in the scene s complies.",
+ "params": [
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.oncoming_heading_tolerance",
+  "p.turn_heading_min",
+  "p.heading_since_step_carla_scene_graph"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'The driver' is read through the vehicle's controlled motion, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s3",
+   "why": "Yielding by an approaching driver is judged at its entry into the intersection: entering while the protected vehicle would come within p.conflict_clearance within p.conflict_horizon fails to grant it precedence; slowing or waiting short of the intersection meets the duty.",
+   "kind": "reading"
+  },
+  {
+   "span": "s6",
+   "why": "'controlled by official traffic-control devices' is read as an uncovered traffic signal head (whatever it displays, dark included), a stop sign or a yield sign governing the intersection or a carrier entering it; device kinds that assign no priority at the junction (speed, lane-use, turn-prohibition signs, markings) do not make it controlled. Official status is presumed from the device's presence.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "s10",
+   "why": "Another road user's intention to turn left is not observable: it is read through the left signal it gives or the left turn under way, as the words join them.",
+   "kind": "observable_reading",
+   "category": "intention"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Intersection x, no signal head, stop sign or yield sign governs x or its approaches. s occupies lane c1 (st.on_way highway H1, st.lane_enters x); vehicle o occupied lane c2 (st.on_way H2 only, enters x) and entered x at t=0 ms. At t=1000 ms s enters x while o still occupies x crossing ahead; o approaches s within p.conflict_horizon to a closest-approach distance below p.conflict_clearance."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same scene; s halts short of x on c1 while o crosses, and enters x only after o has left x; at s's entry no vehicle in x approaches it below p.conflict_clearance."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "Same as forbid but a stop sign governs c1 (dev.governs): x is controlled by an official traffic-control device."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but whether c2 lies on H1 or only on H2 is unobserved (st.on_way absent for c2): whether o came from a different highway is unknown.",
+   "masked": [
+    "st.on_way"
+   ]
+  },
+  {
+   "name": "no_effect_1_target",
+   "expected": "not_applicable",
+   "narrative": "An installed, uncovered traffic signal head governing c1 shows dark (dev.inoperative) as s enters x: NRS_484B_250_4_o1 applies to s; x is controlled by the signal head, so this node does not apply."
+  },
+  {
+   "name": "no_effect_1_node",
+   "expected": "compliant",
+   "narrative": "Uncontrolled x, no signal head in the scene, no other vehicle: s enters x from c1; this node applies and is complied with, NRS_484B_250_4_o1 does not apply."
+  },
+  {
+   "name": "no_effect_2_target",
+   "expected": "not_applicable",
+   "narrative": "As no_effect_1_target, with s proceeding into x after halting: NRS_484B_250_4_o2 applies; this node does not (controlled intersection)."
+  },
+  {
+   "name": "no_effect_2_node",
+   "expected": "compliant",
+   "narrative": "As no_effect_1_node: this node applies with no vehicle in x; NRS_484B_250_4_o2 does not apply (no signal head)."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "NRS_484B_250_4_o1": "676558d538ba5c652eb152fee1a3cddb3677731febcf621ca450d72ec790247f",
+  "NRS_484B_250_4_o2": "2115ee3c6fadc2012b7d0c4bc5a218f01d751be0e7421526d462ff8e70e8a48c"
+ },
+ "planned_on_concepts": {
+  "drv.motion.heading_change_since_entry": {
+   "kind": "quantity",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "step",
+     "ms"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "010e065e0e8d44f885316af1bc59a0d5",
+ "result": {
+  "duration_api_ms": 170634,
+  "stop_reason": "end_turn",
+  "session_id": "ad712cc9-2d18-4eea-8926-9c2d7e9f4aa6",
+  "total_cost_usd": 1.4737652600000004,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 93740,
+   "cache_read_input_tokens": 902153,
+   "output_tokens": 20467,
+   "output_tokens_details": {
+    "thinking_tokens": 8731
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 93740,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 724,
+     "cache_read_input_tokens": 96316,
+     "cache_creation_input_tokens": 2178,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2178
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 20467,
+    "cacheReadInputTokens": 902153,
+    "cacheCreationInputTokens": 93740,
+    "webSearchRequests": 0,
+    "costUSD": 1.4737652600000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 8731,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 93740,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01UBTGZDx44JLQJRJo6nP7Gv",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221r-1210-0949 --node_id LVMC_11_52_305_A --help 2>/dev/null | head -0; true",
+     "description": "placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 18,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for LVMC_11_52_305_A on the first run (14 witnesses). I re-ran it after adding span-by-span notes to the rule's header comment, and it still returned OK. That used 2 of the 6 gate runs. I also mistakenly tried one extra shell command; the hook refused it, so it ran nothing and cost no gate run.\n\n**The rule**\n- **Who it covers:** a commercial vehicle, a trailer, or a vehicle combination tracked as one body.\n- **When it applies:**\n  - the vehicle is 24 ft or longer, or weighs more than 8000 lb unladen;\n  - it is on a highway;\n  - the scene is declared within city limits, and either in a residence district or next to a public school or park;\n  - no \"parking permitted\" sign whose conditions hold for it governs a lane it occupies.\n- **Exceptions, for commercial vehicles only:**\n  - it is at rest with a door open, for no longer than the loading dwell time (1200 s in this run's values);\n  - or the source declares it in use for essential work nearby.\n- **What it requires:** the vehicle is not standing.\n\n**Witnesses:** the nine planned ones plus `branch_4`–`branch_8`, which cover the school-or-park case, weight alone deciding, a permitting sign, a truck outside the covered classes, and an overstayed loading dwell.\n\nI left two doubts in `node_report.json` for review:\n- **The loading time limit (p17) can never produce a violation.** \"Standing\" excludes any halt with a door open. So a commercial vehicle left at rest with a door open past the dwell time is judged compliant, not violated (`branch_8` shows this). The law forbids parking once loading stops. Fixing this would mean the obligation forbids being at rest rather than standing.\n- **A standalone trailer always gets \"unknown\".** This run's values leave the trailer class unresolved under the trailer definition. The node already says so, and the rule follows it.\n\nFiles are in the working directory:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 60792,
+  "type": "result",
+  "duration_ms": 295315,
+  "uuid": "82aaa638-93d1-49df-b9bb-caa4dd5bbf65",
+  "ttft_stream_ms": 1128,
+  "time_to_request_ms": 251,
+  "first_content_frame_ms": 1128,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 20467,
+    "cacheReadInputTokens": 902153,
+    "cacheCreationInputTokens": 93740,
+    "webSearchRequests": 0,
+    "costUSD": 1.4737652600000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 8731,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 93740,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T23:29:08.843Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

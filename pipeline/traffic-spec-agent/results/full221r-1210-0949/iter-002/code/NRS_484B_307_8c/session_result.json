@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "010e065e0e8d44f885316af1bc59a0d5",
+ "result": {
+  "duration_api_ms": 815197,
+  "stop_reason": "end_turn",
+  "session_id": "52080157-1417-47c3-8bfa-f890a89ba2a4",
+  "total_cost_usd": 4.80389756,
+  "usage": {
+   "input_tokens": 46,
+   "cache_creation_input_tokens": 225404,
+   "cache_read_input_tokens": 3577918,
+   "output_tokens": 92409,
+   "output_tokens_details": {
+    "thinking_tokens": 69702
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 225404,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 927,
+     "cache_read_input_tokens": 227802,
+     "cache_creation_input_tokens": 2356,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2356
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 46,
+    "outputTokens": 92409,
+    "cacheReadInputTokens": 3577918,
+    "cacheCreationInputTokens": 225404,
+    "webSearchRequests": 0,
+    "costUSD": 4.80389756,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 69702,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 225404,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01THKVQCp67e6JEspNPNaWGF",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221r-1210-0949 --node_id NRS_484B_307_8c --help 2>/dev/null | head -0; true",
+     "description": "(skipped)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 27,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_307_8c on the first counted run (13 witnesses, composes `NRS_484B_307_8a_o1`). That used 1 of the 6 runs; the earlier run on the unchanged skeletons wasn't counted.\n\n**The rule:**\n- **When it applies:** the vehicle halted on a lane entering the intersection while that lane had a steady red and nothing else. Since that halt it has complied with the stop rule (8a_o1) and stayed on that lane or in the intersection. It is now moving, or is inside the intersection.\n- **Which turns qualify:**\n  - **Right turn:** from the rightmost lane onto a cross street that is two-way, or one-way to the right.\n  - **Left turn:** from the leftmost lane of a one-way highway onto a cross street that is one-way to the left.\n- **What it must do:** yield to pedestrians on a crosswalk with a walk signal, or standing in the intersection, and to traffic that has a green. \"Yield\" means not closing to within the clearance distance in the time horizon unless it is stopped or braking hard enough.\n- **Declared:** the case `turn_on_red` and the purpose of following the signal's instruction.\n\n**Witnesses:** besides the six planned ones, I added seven branch scenarios. They cover:\n- a pedestrian inside the intersection;\n- a car that already entered from a green approach, and one still on its green approach;\n- the signal turning green after the vehicle entered on red;\n- the vehicle stopped inside the intersection (which complies);\n- a one-way-to-the-right cross street;\n- the left-turn case.\n\n**Four doubts left open**, recorded in `node_report.json` for review:\n- **f9, the one-way highway:** the blueprint says the lane lies on a one-way roadway, but the atom it names (`st.on_way`) only links a lane to a highway. I wrote \"the lane's highway carries a one-way roadway\". That is weaker than the blueprint: a highway with one one-way carriageway would also qualify.\n- **f14, other traffic's lane:** when checking whether another road user is on a green approach, I didn't apply the \"lanes first, roadway only if no lane\" rule. So a vehicle on a red lane that also overlaps a green roadway segment would count as protected.\n- **f13, pedestrian inside the intersection:** such a pedestrian counts as protected whenever any crosswalk at the intersection has a walk signal, not one tied to them.\n- **f1, unknown signal state:** a signal reported as \"unknown\" or \"dark\" makes \"steady red alone\" false (rule doesn't apply) rather than undecided.\n\nFiles are in `results/full221r-1210-0949/iter-002/code/NRS_484B_307_8c/`:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 249301,
+  "type": "result",
+  "duration_ms": 1238259,
+  "uuid": "395a4f5a-1577-4cd1-bc57-cb168c07e8bc",
+  "ttft_stream_ms": 2200,
+  "time_to_request_ms": 1041,
+  "first_content_frame_ms": 2200,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 46,
+    "outputTokens": 92409,
+    "cacheReadInputTokens": 3577918,
+    "cacheCreationInputTokens": 225404,
+    "webSearchRequests": 0,
+    "costUSD": 4.80389756,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 69702,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 225404,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T23:44:16.205Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,1924 @@
+{
+ "verdict": "OK",
+ "details": [
+  "19 witnesses, 20 names, composes nothing",
+  "no_effect 1 of `NRS_484B_250_4_o1` checked on no_effect_1_target and no_effect_1_node",
+  "no_effect 2 of `NRS_484B_250_4_o2` checked on no_effect_2_target and no_effect_2_node"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "and": [
+      {
+       "or": [
+        {
+         "body": {
+          "and": [
+           {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "c"
+               }
+              ],
+              "atom": "rel_occupies",
+              "params": []
+             },
+             {
+              "args": [
+               {
+                "var": "c"
+               },
+               {
+                "var": "x"
+               }
+              ],
+              "atom": "st_lane_enters",
+              "params": []
+             }
+            ]
+           },
+           "tt"
+          ]
+         },
+         "exists_region": {
+          "lit": "lane"
+         },
+         "var": "c"
+        },
+        {
+         "and": [
+          {
+           "not": {
+            "body": {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "cLane"
+                }
+               ],
+               "atom": "rel_occupies",
+               "params": []
+              },
+              {
+               "args": [
+                {
+                 "var": "cLane"
+                },
+                {
+                 "var": "x"
+                }
+               ],
+               "atom": "st_lane_enters",
+               "params": []
+              }
+             ]
+            },
+            "exists_region": {
+             "lit": "lane"
+            },
+            "var": "cLane"
+           }
+          },
+          {
+           "body": {
+            "and": [
+             {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "c"
+                 }
+                ],
+                "atom": "rel_occupies",
+                "params": []
+               },
+               {
+                "args": [
+                 {
+                  "var": "c"
+                 },
+                 {
+                  "var": "x"
+                 }
+                ],
+                "atom": "st_lane_enters",
+                "params": []
+               }
+              ]
+             },
+             "tt"
+            ]
+           },
+           "exists_region": {
+            "lit": "travel_region"
+           },
+           "var": "c"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "not": {
+        "body": {
+         "and": [
+          {
+           "or": [
+            {
+             "same": [
+              {
+               "var": "g"
+              },
+              {
+               "var": "x"
+              }
+             ]
+            },
+            {
+             "and": [
+              {
+               "not": {
+                "body": {
+                 "same": [
+                  {
+                   "var": "gi"
+                  },
+                  {
+                   "var": "g"
+                  }
+                 ]
+                },
+                "exists_region": {
+                 "lit": "intersection"
+                },
+                "var": "gi"
+               }
+              },
+              {
+               "args": [
+                {
+                 "var": "g"
+                },
+                {
+                 "var": "x"
+                }
+               ],
+               "atom": "st_lane_enters",
+               "params": []
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "or": [
+            {
+             "body": {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "dSig"
+                 }
+                ],
+                "atom": "dev_traffic_signal_uncovered",
+                "params": []
+               },
+               {
+                "args": [
+                 {
+                  "var": "dSig"
+                 },
+                 {
+                  "var": "g"
+                 }
+                ],
+                "atom": "dev_governs",
+                "params": []
+               }
+              ]
+             },
+             "exists_device": {
+              "lit": "traffic_signal"
+             },
+             "var": "dSig"
+            },
+            {
+             "or": [
+              {
+               "body": {
+                "args": [
+                 {
+                  "var": "dStop"
+                 },
+                 {
+                  "var": "g"
+                 }
+                ],
+                "atom": "dev_governs",
+                "params": []
+               },
+               "exists_device": {
+                "lit": "stop_sign"
+               },
+               "var": "dStop"
+              },
+              {
+               "body": {
+                "args": [
+                 {
+                  "var": "dYield"
+                 },
+                 {
+                  "var": "g"
+                 }
+                ],
+                "atom": "dev_governs",
+                "params": []
+               },
+               "exists_device": {
+                "lit": "yield_sign"
+               },
+               "var": "dYield"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        "exists_region": {
+         "lit": "travel_region"
+        },
+        "var": "g"
+       }
+      }
+     ]
+    },
+    "exists_region": {
+     "lit": "intersection"
+    },
+    "var": "x"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_250_1",
+   "intentions": [
+    "int.left_turn"
+   ],
+   "laws": [
+    "NRS-484B-250-1"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "implies": [
+      {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "x"
+          }
+         ],
+         "derived": "drv_position_enters_region",
+         "params": []
+        },
+        {
+         "not": {
+          "body": {
+           "and": [
+            {
+             "or": [
+              {
+               "same": [
+                {
+                 "var": "g"
+                },
+                {
+                 "var": "x"
+                }
+               ]
+              },
+              {
+               "and": [
+                {
+                 "not": {
+                  "body": {
+                   "same": [
+                    {
+                     "var": "gi"
+                    },
+                    {
+                     "var": "g"
+                    }
+                   ]
+                  },
+                  "exists_region": {
+                   "lit": "intersection"
+                  },
+                  "var": "gi"
+                 }
+                },
+                {
+                 "args": [
+                  {
+                   "var": "g"
+                  },
+                  {
+                   "var": "x"
+                  }
+                 ],
+                 "atom": "st_lane_enters",
+                 "params": []
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "or": [
+              {
+               "body": {
+                "and": [
+                 {
+                  "args": [
+                   {
+                    "var": "dSig"
+                   }
+                  ],
+                  "atom": "dev_traffic_signal_uncovered",
+                  "params": []
+                 },
+                 {
+                  "args": [
+                   {
+                    "var": "dSig"
+                   },
+                   {
+                    "var": "g"
+                   }
+                  ],
+                  "atom": "dev_governs",
+                  "params": []
+                 }
+                ]
+               },
+               "exists_device": {
+                "lit": "traffic_signal"
+               },
+               "var": "dSig"
+              },
+              {
+               "or": [
+                {
+                 "body": {
+                  "args": [
+                   {
+                    "var": "dStop"
+                   },
+                   {
+                    "var": "g"
+                   }
+                  ],
+                  "atom": "dev_governs",
+                  "params": []
+                 },
+                 "exists_device": {
+                  "lit": "stop_sign"
+                 },
+                 "var": "dStop"
+                },
+                {
+                 "body": {
+                  "args": [
+                   {
+                    "var": "dYield"
+                   },
+                   {
+                    "var": "g"
+                   }
+                  ],
+                  "atom": "dev_governs",
+                  "params": []
+                 },
+                 "exists_device": {
+                  "lit": "yield_sign"
+                 },
+                 "var": "dYield"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          "exists_region": {
+           "lit": "travel_region"
+          },
+          "var": "g"
+         }
+        }
+       ]
+      },
+      {
+       "and": [
+        {
+         "body": {
+          "implies": [
+           {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "c"
+               }
+              ],
+              "atom": "rel_occupies",
+              "params": []
+             },
+             {
+              "args": [
+               {
+                "var": "c"
+               },
+               {
+                "var": "x"
+               }
+              ],
+              "atom": "st_lane_enters",
+              "params": []
+             }
+            ]
+           },
+           {
+            "not": {
+             "body": {
+              "and": [
+               {
+                "not": {
+                 "same": [
+                  {
+                   "var": "o"
+                  },
+                  {
+                   "var": "s"
+                  }
+                 ]
+                }
+               },
+               {
+                "and": [
+                 {
+                  "args": [
+                   {
+                    "var": "o"
+                   },
+                   {
+                    "lit": "DEF-NRS-484A-320::vehicle"
+                   }
+                  ],
+                  "atom": "ru_aggregate",
+                  "params": []
+                 },
+                 {
+                  "and": [
+                   {
+                    "args": [
+                     {
+                      "var": "o"
+                     },
+                     {
+                      "var": "x"
+                     }
+                    ],
+                    "atom": "rel_occupies",
+                    "params": []
+                   },
+                   {
+                    "and": [
+                     {
+                      "not": {
+                       "args": [
+                        {
+                         "var": "o"
+                        },
+                        {
+                         "var": "x"
+                        }
+                       ],
+                       "derived": "drv_position_enters_region",
+                       "params": []
+                      }
+                     },
+                     {
+                      "and": [
+                       {
+                        "or": [
+                         {
+                          "body": {
+                           "and": [
+                            {
+                             "since": [
+                              {
+                               "args": [
+                                {
+                                 "var": "o"
+                                },
+                                {
+                                 "var": "x"
+                                }
+                               ],
+                               "atom": "rel_occupies",
+                               "params": []
+                              },
+                              {
+                               "and": [
+                                {
+                                 "and": [
+                                  {
+                                   "args": [
+                                    {
+                                     "var": "o"
+                                    },
+                                    {
+                                     "var": "x"
+                                    }
+                                   ],
+                                   "derived": "drv_position_enters_region",
+                                   "params": []
+                                  },
+                                  {
+                                   "args": [
+                                    {
+                                     "var": "o"
+                                    },
+                                    {
+                                     "var": "c2"
+                                    }
+                                   ],
+                                   "atom": "rel_occupies",
+                                   "params": []
+                                  }
+                                 ]
+                                },
+                                "tt"
+                               ]
+                              }
+                             ]
+                            },
+                            {
+                             "and": [
+                              {
+                               "args": [
+                                {
+                                 "var": "c2"
+                                },
+                                {
+                                 "var": "x"
+                                }
+                               ],
+                               "atom": "st_lane_enters",
+                               "params": []
+                              },
+                              {
+                               "and": [
+                                {
+                                 "body": {
+                                  "and": [
+                                   {
+                                    "args": [
+                                     {
+                                      "var": "c2"
+                                     },
+                                     {
+                                      "var": "h"
+                                     }
+                                    ],
+                                    "atom": "st_on_way",
+                                    "params": []
+                                   },
+                                   {
+                                    "not": {
+                                     "args": [
+                                      {
+                                       "var": "c"
+                                      },
+                                      {
+                                       "var": "h"
+                                      }
+                                     ],
+                                     "atom": "st_on_way",
+                                     "params": []
+                                    }
+                                   }
+                                  ]
+                                 },
+                                 "exists_region": {
+                                  "lit": "highway"
+                                 },
+                                 "var": "h"
+                                },
+                                {
+                                 "not": {
+                                  "and": [
+                                   {
+                                    "cmp": "lt",
+                                    "lhs": {
+                                     "add": [
+                                      {
+                                       "mul": [
+                                        {
+                                         "args": [
+                                          {
+                                           "var": "c"
+                                          },
+                                          {
+                                           "lit": "x"
+                                          }
+                                         ],
+                                         "measure": "st_lane_direction"
+                                        },
+                                        {
+                                         "args": [
+                                          {
+                                           "var": "c2"
+                                          },
+                                          {
+                                           "lit": "x"
+                                          }
+                                         ],
+                                         "measure": "st_lane_direction"
+                                        }
+                                       ]
+                                      },
+                                      {
+                                       "mul": [
+                                        {
+                                         "args": [
+                                          {
+                                           "var": "c"
+                                          },
+                                          {
+                                           "lit": "y"
+                                          }
+                                         ],
+                                         "measure": "st_lane_direction"
+                                        },
+                                        {
+                                         "args": [
+                                          {
+                                           "var": "c2"
+                                          },
+                                          {
+                                           "lit": "y"
+                                          }
+                                         ],
+                                         "measure": "st_lane_direction"
+                                        }
+                                       ]
+                                      }
+                                     ]
+                                    },
+                                    "rhs": {
+                                     "neg": {
+                                      "param": "p.oncoming_heading_tolerance"
+                                     }
+                                    }
+                                   },
+                                   {
+                                    "or": [
+                                     {
+                                      "args": [
+                                       {
+                                        "var": "s"
+                                       },
+                                       {
+                                        "var": "x"
+                                       }
+                                      ],
+                                      "int": "int.left_turn"
+                                     },
+                                     {
+                                      "or": [
+                                       {
+                                        "args": [
+                                         {
+                                          "var": "o"
+                                         },
+                                         {
+                                          "lit": "left"
+                                         }
+                                        ],
+                                        "atom": "sig_turn_indicator",
+                                        "params": []
+                                       },
+                                       {
+                                        "or": [
+                                         {
+                                          "args": [
+                                           {
+                                            "var": "o"
+                                           },
+                                           {
+                                            "lit": "left"
+                                           }
+                                          ],
+                                          "atom": "sig_hand_signal",
+                                          "params": []
+                                         },
+                                         {
+                                          "cmp": "ge",
+                                          "lhs": {
+                                           "args": [
+                                            {
+                                             "var": "o"
+                                            },
+                                            {
+                                             "var": "x"
+                                            }
+                                           ],
+                                           "params": [
+                                            {
+                                             "param": "p.heading_since_step_carla_scene_graph"
+                                            }
+                                           ],
+                                           "quantity": "drv_motion_heading_change_since_entry"
+                                          },
+                                          "rhs": {
+                                           "param": "p.turn_heading_min"
+                                          }
+                                         }
+                                        ]
+                                       }
+                                      ]
+                                     }
+                                    ]
+                                   }
+                                  ]
+                                 }
+                                }
+                               ]
+                              }
+                             ]
+                            }
+                           ]
+                          },
+                          "exists_region": {
+                           "lit": "lane"
+                          },
+                          "var": "c2"
+                         },
+                         {
+                          "body": {
+                           "and": [
+                            {
+                             "since": [
+                              {
+                               "args": [
+                                {
+                                 "var": "o"
+                                },
+                                {
+                                 "var": "x"
+                                }
+                               ],
+                               "atom": "rel_occupies",
+                               "params": []
+                              },
+                              {
+                               "and": [
+                                {
+                                 "and": [
+                                  {
+                                   "args": [
+                                    {
+                                     "var": "o"
+                                    },
+                                    {
+                                     "var": "x"
+                                    }
+                                   ],
+                                   "derived": "drv_position_enters_region",
+                                   "params": []
+                                  },
+                                  {
+                                   "args": [
+                                    {
+                                     "var": "o"
+                                    },
+                                    {
+                                     "var": "c2"
+                                    }
+                                   ],
+                                   "atom": "rel_occupies",
+                                   "params": []
+                                  }
+                                 ]
+                                },
+                                {
+                                 "not": {
+                                  "body": {
+                                   "and": [
+                                    {
+                                     "args": [
+                                      {
+                                       "var": "o"
+                                      },
+                                      {
+                                       "var": "c2Lane"
+                                      }
+                                     ],
+                                     "atom": "rel_occupies",
+                                     "params": []
+                                    },
+                                    {
+                                     "args": [
+                                      {
+                                       "var": "c2Lane"
+                                      },
+                                      {
+                                       "var": "x"
+                                      }
+                                     ],
+                                     "atom": "st_lane_enters",
+                                     "params": []
+                                    }
+                                   ]
+                                  },
+                                  "exists_region": {
+                                   "lit": "lane"
+                                  },
+                                  "var": "c2Lane"
+                                 }
+                                }
+                               ]
+                              }
+                             ]
+                            },
+                            {
+                             "and": [
+                              {
+                               "args": [
+                                {
+                                 "var": "c2"
+                                },
+                                {
+                                 "var": "x"
+                                }
+                               ],
+                               "atom": "st_lane_enters",
+                               "params": []
+                              },
+                              {
+                               "and": [
+                                {
+                                 "body": {
+                                  "and": [
+                                   {
+                                    "args": [
+                                     {
+                                      "var": "c2"
+                                     },
+                                     {
+                                      "var": "h"
+                                     }
+                                    ],
+                                    "atom": "st_on_way",
+                                    "params": []
+                                   },
+                                   {
+                                    "not": {
+                                     "args": [
+                                      {
+                                       "var": "c"
+                                      },
+                                      {
+                                       "var": "h"
+                                      }
+                                     ],
+                                     "atom": "st_on_way",
+                                     "params": []
+                                    }
+                                   }
+                                  ]
+                                 },
+                                 "exists_region": {
+                                  "lit": "highway"
+                                 },
+                                 "var": "h"
+                                },
+                                {
+                                 "not": {
+                                  "and": [
+                                   {
+                                    "cmp": "lt",
+                                    "lhs": {
+                                     "add": [
+                                      {
+                                       "mul": [
+                                        {
+                                         "args": [
+                                          {
+                                           "var": "c"
+                                          },
+                                          {
+                                           "lit": "x"
+                                          }
+                                         ],
+                                         "measure": "st_lane_direction"
+                                        },
+                                        {
+                                         "args": [
+                                          {
+                                           "var": "c2"
+                                          },
+                                          {
+                                           "lit": "x"
+                                          }
+                                         ],
+                                         "measure": "st_lane_direction"
+                                        }
+                                       ]
+                                      },
+                                      {
+                                       "mul": [
+                                        {
+                                         "args": [
+                                          {
+                                           "var": "c"
+                                          },
+                                          {
+                                           "lit": "y"
+                                          }
+                                         ],
+                                         "measure": "st_lane_direction"
+                                        },
+                                        {
+                                         "args": [
+                                          {
+                                           "var": "c2"
+                                          },
+                                          {
+                                           "lit": "y"
+                                          }
+                                         ],
+                                         "measure": "st_lane_direction"
+                                        }
+                                       ]
+                                      }
+                                     ]
+                                    },
+                                    "rhs": {
+                                     "neg": {
+                                      "param": "p.oncoming_heading_tolerance"
+                                     }
+                                    }
+                                   },
+                                   {
+                                    "or": [
+                                     {
+                                      "args": [
+                                       {
+                                        "var": "s"
+                                       },
+                                       {
+                                        "var": "x"
+                                       }
+                                      ],
+                                      "int": "int.left_turn"
+                                     },
+                                     {
+                                      "or": [
+                                       {
+                                        "args": [
+                                         {
+                                          "var": "o"
+                                         },
+                                         {
+                                          "lit": "left"
+                                         }
+                                        ],
+                                        "atom": "sig_turn_indicator",
+                                        "params": []
+                                       },
+                                       {
+                                        "or": [
+                                         {
+                                          "args": [
+                                           {
+                                            "var": "o"
+                                           },
+                                           {
+                                            "lit": "left"
+                                           }
+                                          ],
+                                          "atom": "sig_hand_signal",
+                                          "params": []
+                                         },
+                                         {
+                                          "cmp": "ge",
+                                          "lhs": {
+                                           "args": [
+                                            {
+                                             "var": "o"
+                                            },
+                                            {
+                                             "var": "x"
+                                            }
+                                           ],
+                                           "params": [
+                                            {
+                                             "param": "p.heading_since_step_carla_scene_graph"
+                                            }
+                                           ],
+                                           "quantity": "drv_motion_heading_change_since_entry"
+                                          },
+                                          "rhs": {
+                                           "param": "p.turn_heading_min"
+                                          }
+                                         }
+                                        ]
+                                       }
+                                      ]
+                                     }
+                                    ]
+                                   }
+                                  ]
+                                 }
+                                }
+                               ]
+                              }
+                             ]
+                            }
+                           ]
+                          },
+                          "exists_region": {
+                           "lit": "travel_region"
+                          },
+                          "var": "c2"
+                         }
+                        ]
+                       },
+                       {
+                        "and": [
+                         {
+                          "args": [
+                           {
+                            "var": "s"
+                           },
+                           {
+                            "var": "o"
+                           }
+                          ],
+                          "derived": "prim_closest_approach_within",
+                          "params": [
+                           {
+                            "param": "p.conflict_horizon"
+                           }
+                          ]
+                         },
+                         {
+                          "cmp": "lt",
+                          "lhs": {
+                           "args": [
+                            {
+                             "var": "s"
+                            },
+                            {
+                             "var": "o"
+                            }
+                           ],
+                           "params": [
+                            {
+                             "param": "p.conflict_horizon"
+                            }
+                           ],
+                           "quantity": "prim_closest_approach_distance"
+                          },
+                          "rhs": {
+                           "param": "p.conflict_clearance"
+                          }
+                         }
+                        ]
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             },
+             "exists_user": "o"
+            }
+           }
+          ]
+         },
+         "forall_region": {
+          "lit": "lane"
+         },
+         "var": "c"
+        },
+        {
+         "implies": [
+          {
+           "not": {
+            "body": {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "cLane"
+                }
+               ],
+               "atom": "rel_occupies",
+               "params": []
+              },
+              {
+               "args": [
+                {
+                 "var": "cLane"
+                },
+                {
+                 "var": "x"
+                }
+               ],
+               "atom": "st_lane_enters",
+               "params": []
+              }
+             ]
+            },
+            "exists_region": {
+             "lit": "lane"
+            },
+            "var": "cLane"
+           }
+          },
+          {
+           "body": {
+            "implies": [
+             {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "c"
+                 }
+                ],
+                "atom": "rel_occupies",
+                "params": []
+               },
+               {
+                "args": [
+                 {
+                  "var": "c"
+                 },
+                 {
+                  "var": "x"
+                 }
+                ],
+                "atom": "st_lane_enters",
+                "params": []
+               }
+              ]
+             },
+             {
+              "not": {
+               "body": {
+                "and": [
+                 {
+                  "not": {
+                   "same": [
+                    {
+                     "var": "o"
+                    },
+                    {
+                     "var": "s"
+                    }
+                   ]
+                  }
+                 },
+                 {
+                  "and": [
+                   {
+                    "args": [
+                     {
+                      "var": "o"
+                     },
+                     {
+                      "lit": "DEF-NRS-484A-320::vehicle"
+                     }
+                    ],
+                    "atom": "ru_aggregate",
+                    "params": []
+                   },
+                   {
+                    "and": [
+                     {
+                      "args": [
+                       {
+                        "var": "o"
+                       },
+                       {
+                        "var": "x"
+                       }
+                      ],
+                      "atom": "rel_occupies",
+                      "params": []
+                     },
+                     {
+                      "and": [
+                       {
+                        "not": {
+                         "args": [
+                          {
+                           "var": "o"
+                          },
+                          {
+                           "var": "x"
+                          }
+                         ],
+                         "derived": "drv_position_enters_region",
+                         "params": []
+                        }
+                       },
+                       {
+                        "and": [
+                         {
+                          "or": [
+                           {
+                            "body": {
+                             "and": [
+                              {
+                               "since": [
+                                {
+                                 "args": [
+                                  {
+                                   "var": "o"
+                                  },
+                                  {
+                                   "var": "x"
+                                  }
+                                 ],
+                                 "atom": "rel_occupies",
+                                 "params": []
+                                },
+                                {
+                                 "and": [
+                                  {
+                                   "and": [
+                                    {
+                                     "args": [
+                                      {
+                                       "var": "o"
+                                      },
+                                      {
+                                       "var": "x"
+                                      }
+                                     ],
+                                     "derived": "drv_position_enters_region",
+                                     "params": []
+                                    },
+                                    {
+                                     "args": [
+                                      {
+                                       "var": "o"
+                                      },
+                                      {
+                                       "var": "c2"
+                                      }
+                                     ],
+                                     "atom": "rel_occupies",
+                                     "params": []
+                                    }
+                                   ]
+                                  },
+                                  "tt"
+                                 ]
+                                }
+                               ]
+                              },
+                              {
+                               "and": [
+                                {
+                                 "args": [
+                                  {
+                                   "var": "c2"
+                                  },
+                                  {
+                                   "var": "x"
+                                  }
+                                 ],
+                                 "atom": "st_lane_enters",
+                                 "params": []
+                                },
+                                {
+                                 "and": [
+                                  {
+                                   "body": {
+                                    "and": [
+                                     {
+                                      "args": [
+                                       {
+                                        "var": "c2"
+                                       },
+                                       {
+                                        "var": "h"
+                                       }
+                                      ],
+                                      "atom": "st_on_way",
+                                      "params": []
+                                     },
+                                     {
+                                      "not": {
+                                       "args": [
+                                        {
+                                         "var": "c"
+                                        },
+                                        {
+                                         "var": "h"
+                                        }
+                                       ],
+                                       "atom": "st_on_way",
+                                       "params": []
+                                      }
+                                     }
+                                    ]
+                                   },
+                                   "exists_region": {
+                                    "lit": "highway"
+                                   },
+                                   "var": "h"
+                                  },
+                                  {
+                                   "not": {
+                                    "and": [
+                                     {
+                                      "cmp": "lt",
+                                      "lhs": {
+                                       "add": [
+                                        {
+                                         "mul": [
+                                          {
+                                           "args": [
+                                            {
+                                             "var": "c"
+                                            },
+                                            {
+                                             "lit": "x"
+                                            }
+                                           ],
+                                           "measure": "st_lane_direction"
+                                          },
+                                          {
+                                           "args": [
+                                            {
+                                             "var": "c2"
+                                            },
+                                            {
+                                             "lit": "x"
+                                            }
+                                           ],
+                                           "measure": "st_lane_direction"
+                                          }
+                                         ]
+                                        },
+                                        {
+                                         "mul": [
+                                          {
+                                           "args": [
+                                            {
+                                             "var": "c"
+                                            },
+                                            {
+                                             "lit": "y"
+                                            }
+                                           ],
+                                           "measure": "st_lane_direction"
+                                          },
+                                          {
+                                           "args": [
+                                            {
+                                             "var": "c2"
+                                            },
+                                            {
+                                             "lit": "y"
+                                            }
+                                           ],
+                                           "measure": "st_lane_direction"
+                                          }
+                                         ]
+                                        }
+                                       ]
+                                      },
+                                      "rhs": {
+                                       "neg": {
+                                        "param": "p.oncoming_heading_tolerance"
+                                       }
+                                      }
+                                     },
+                                     {
+                                      "or": [
+                                       {
+                                        "args": [
+                                         {
+                                          "var": "s"
+                                         },
+                                         {
+                                          "var": "x"
+                                         }
+                                        ],
+                                        "int": "int.left_turn"
+                                       },
+                                       {
+                                        "or": [
+                                         {
+                                          "args": [
+                                           {
+                                            "var": "o"
+                                           },
+                                           {
+                                            "lit": "left"
+                                           }
+                                          ],
+                                          "atom": "sig_turn_indicator",
+                                          "params": []
+                                         },
+                                         {
+                                          "or": [
+                                           {
+                                            "args": [
+                                             {
+                                              "var": "o"
+                                             },
+                                             {
+                                              "lit": "left"
+                                             }
+                                            ],
+                                            "atom": "sig_hand_signal",
+                                            "params": []
+                                           },
+                                           {
+                                            "cmp": "ge",
+                                            "lhs": {
+                                             "args": [
+                                              {
+                                               "var": "o"
+                                              },
+                                              {
+                                               "var": "x"
+                                              }
+                                             ],
+                                             "params": [
+                                              {
+                                               "param": "p.heading_since_step_carla_scene_graph"
+                                              }
+                                             ],
+                                             "quantity": "drv_motion_heading_change_since_entry"
+                                            },
+                                            "rhs": {
+                                             "param": "p.turn_heading_min"
+                                            }
+                                           }
+                                          ]
+                                         }
+                                        ]
+                                       }
+                                      ]
+                                     }
+                                    ]
+                                   }
+                                  }
+                                 ]
+                                }
+                               ]
+                              }
+                             ]
+                            },
+                            "exists_region": {
+                             "lit": "lane"
+                            },
+                            "var": "c2"
+                           },
+                           {
+                            "body": {
+                             "and": [
+                              {
+                               "since": [
+                                {
+                                 "args": [
+                                  {
+                                   "var": "o"
+                                  },
+                                  {
+                                   "var": "x"
+                                  }
+                                 ],
+                                 "atom": "rel_occupies",
+                                 "params": []
+                                },
+                                {
+                                 "and": [
+                                  {
+                                   "and": [
+                                    {
+                                     "args": [
+                                      {
+                                       "var": "o"
+                                      },
+                                      {
+                                       "var": "x"
+                                      }
+                                     ],
+                                     "derived": "drv_position_enters_region",
+                                     "params": []
+                                    },
+                                    {
+                                     "args": [
+                                      {
+                                       "var": "o"
+                                      },
+                                      {
+                                       "var": "c2"
+                                      }
+                                     ],
+                                     "atom": "rel_occupies",
+                                     "params": []
+                                    }
+                                   ]
+                                  },
+                                  {
+                                   "not": {
+                                    "body": {
+                                     "and": [
+                                      {
+                                       "args": [
+                                        {
+                                         "var": "o"
+                                        },
+                                        {
+                                         "var": "c2Lane"
+                                        }
+                                       ],
+                                       "atom": "rel_occupies",
+                                       "params": []
+                                      },
+                                      {
+                                       "args": [
+                                        {
+                                         "var": "c2Lane"
+                                        },
+                                        {
+                                         "var": "x"
+                                        }
+                                       ],
+                                       "atom": "st_lane_enters",
+                                       "params": []
+                                      }
+                                     ]
+                                    },
+                                    "exists_region": {
+                                     "lit": "lane"
+                                    },
+                                    "var": "c2Lane"
+                                   }
+                                  }
+                                 ]
+                                }
+                               ]
+                              },
+                              {
+                               "and": [
+                                {
+                                 "args": [
+                                  {
+                                   "var": "c2"
+                                  },
+                                  {
+                                   "var": "x"
+                                  }
+                                 ],
+                                 "atom": "st_lane_enters",
+                                 "params": []
+                                },
+                                {
+                                 "and": [
+                                  {
+                                   "body": {
+                                    "and": [
+                                     {
+                                      "args": [
+                                       {
+                                        "var": "c2"
+                                       },
+                                       {
+                                        "var": "h"
+                                       }
+                                      ],
+                                      "atom": "st_on_way",
+                                      "params": []
+                                     },
+                                     {
+                                      "not": {
+                                       "args": [
+                                        {
+                                         "var": "c"
+                                        },
+                                        {
+                                         "var": "h"
+                                        }
+                                       ],
+                                       "atom": "st_on_way",
+                                       "params": []
+                                      }
+                                     }
+                                    ]
+                                   },
+                                   "exists_region": {
+                                    "lit": "highway"
+                                   },
+                                   "var": "h"
+                                  },
+                                  {
+                                   "not": {
+                                    "and": [
+                                     {
+                                      "cmp": "lt",
+                                      "lhs": {
+                                       "add": [
+                                        {
+                                         "mul": [
+                                          {
+                                           "args": [
+                                            {
+                                             "var": "c"
+                                            },
+                                            {
+                                             "lit": "x"
+                                            }
+                                           ],
+                                           "measure": "st_lane_direction"
+                                          },
+                                          {
+                                           "args": [
+                                            {
+                                             "var": "c2"
+                                            },
+                                            {
+                                             "lit": "x"
+                                            }
+                                           ],
+                                           "measure": "st_lane_direction"
+                                          }
+                                         ]
+                                        },
+                                        {
+                                         "mul": [
+                                          {
+                                           "args": [
+                                            {
+                                             "var": "c"
+                                            },
+                                            {
+                                             "lit": "y"
+                                            }
+                                           ],
+                                           "measure": "st_lane_direction"
+                                          },
+                                          {
+                                           "args": [
+                                            {
+                                             "var": "c2"
+                                            },
+                                            {
+                                             "lit": "y"
+                                            }
+                                           ],
+                                           "measure": "st_lane_direction"
+                                          }
+                                         ]
+                                        }
+                                       ]
+                                      },
+                                      "rhs": {
+                                       "neg": {
+                                        "param": "p.oncoming_heading_tolerance"
+                                       }
+                                      }
+                                     },
+                                     {
+                                      "or": [
+                                       {
+                                        "args": [
+                                         {
+                                          "var": "s"
+                                         },
+                                         {
+                                          "var": "x"
+                                         }
+                                        ],
+                                        "int": "int.left_turn"
+                                       },
+                                       {
+                                        "or": [
+                                         {
+                                          "args": [
+                                           {
+                                            "var": "o"
+                                           },
+                                           {
+                                            "lit": "left"
+                                           }
+                                          ],
+                                          "atom": "sig_turn_indicator",
+                                          "params": []
+                                         },
+                                         {
+                                          "or": [
+                                           {
+                                            "args": [
+                                             {
+                                              "var": "o"
+                                             },
+                                             {
+                                              "lit": "left"
+                                             }
+                                            ],
+                                            "atom": "sig_hand_signal",
+                                            "params": []
+                                           },
+                                           {
+                                            "cmp": "ge",
+                                            "lhs": {
+                                             "args": [
+                                              {
+                                               "var": "o"
+                                              },
+                                              {
+                                               "var": "x"
+                                              }
+                                             ],
+                                             "params": [
+                                              {
+                                               "param": "p.heading_since_step_carla_scene_graph"
+                                              }
+                                             ],
+                                             "quantity": "drv_motion_heading_change_since_entry"
+                                            },
+                                            "rhs": {
+                                             "param": "p.turn_heading_min"
+                                            }
+                                           }
+                                          ]
+                                         }
+                                        ]
+                                       }
+                                      ]
+                                     }
+                                    ]
+                                   }
+                                  }
+                                 ]
+                                }
+                               ]
+                              }
+                             ]
+                            },
+                            "exists_region": {
+                             "lit": "travel_region"
+                            },
+                            "var": "c2"
+                           }
+                          ]
+                         },
+                         {
+                          "and": [
+                           {
+                            "args": [
+                             {
+                              "var": "s"
+                             },
+                             {
+                              "var": "o"
+                             }
+                            ],
+                            "derived": "prim_closest_approach_within",
+                            "params": [
+                             {
+                              "param": "p.conflict_horizon"
+                             }
+                            ]
+                           },
+                           {
+                            "cmp": "lt",
+                            "lhs": {
+                             "args": [
+                              {
+                               "var": "s"
+                              },
+                              {
+                               "var": "o"
+                              }
+                             ],
+                             "params": [
+                              {
+                               "param": "p.conflict_horizon"
+                              }
+                             ],
+                             "quantity": "prim_closest_approach_distance"
+                            },
+                            "rhs": {
+                             "param": "p.conflict_clearance"
+                            }
+                           }
+                          ]
+                         }
+                        ]
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               },
+               "exists_user": "o"
+              }
+             }
+            ]
+           },
+           "forall_region": {
+            "lit": "travel_region"
+           },
+           "var": "c"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "forall_region": {
+     "lit": "intersection"
+    },
+    "var": "x"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "eaff1bed4eb7839a979145de",
+  "candidate_digest": "24ad9b7f4e9a3d98298f2d8ecff7357341d20a64eaa3dde87e2ee10030db04e9"
+ }
+}

@@ -1,0 +1,444 @@
+{
+ "node_id": "NRS_484B_507_1",
+ "law_refs": [
+  "NRS-484B-507-1"
+ ],
+ "segmentation": [
+  {
+   "id": "a1",
+   "text": "1.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "a2",
+   "text": "A person",
+   "role": "subject"
+  },
+  {
+   "id": "a3",
+   "text": "shall not stop, stand or park",
+   "role": "obligation"
+  },
+  {
+   "id": "a4",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "a5",
+   "text": "for any purpose or length of time",
+   "role": "condition"
+  },
+  {
+   "id": "a6",
+   "text": "other than for the",
+   "role": "boilerplate"
+  },
+  {
+   "id": "a7",
+   "text": "expeditious",
+   "role": "standard"
+  },
+  {
+   "id": "a8",
+   "text": "unloading and delivery or pickup and loading of materials",
+   "role": "exception"
+  },
+  {
+   "id": "a9",
+   "text": "in any place marked as a freight curb loading zone",
+   "role": "trigger"
+  },
+  {
+   "id": "a10",
+   "text": "during hours when the provisions applicable to such zones are in effect.",
+   "role": "condition"
+  },
+  {
+   "id": "a11",
+   "text": "2.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "a12",
+   "text": "The driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "a13",
+   "text": "may stop temporarily",
+   "role": "exception"
+  },
+  {
+   "id": "a14",
+   "text": "at a place marked as a freight curb loading zone",
+   "role": "condition"
+  },
+  {
+   "id": "a15",
+   "text": "for the purpose of and while actually engaged in loading or unloading passengers,",
+   "role": "exception"
+  },
+  {
+   "id": "a16",
+   "text": "when such stopping does not interfere with",
+   "role": "condition"
+  },
+  {
+   "id": "a17",
+   "text": "any motor vehicle",
+   "role": "condition"
+  },
+  {
+   "id": "a18",
+   "text": "used for the transportation of materials",
+   "role": "condition"
+  },
+  {
+   "id": "a19",
+   "text": "which is waiting to enter or about to enter such zone.",
+   "role": "condition"
+  }
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "elements": [
+  {
+   "span": "a2",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: \"the road user whose conduct a rule judges (the ego)\"; the person is read through the vehicle the duty concerns (\"A person shall not stop ... a vehicle\"), whoever or whatever controls it."
+  },
+  {
+   "span": "a3",
+   "atoms": [
+    "rel.occupies",
+    "st.travel_region",
+    "dev.governs",
+    "dev.human_direction",
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "dev.railway_signal_or_gate",
+    "rel.surface_gap",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.interaction.in_path_ahead"
+   ],
+   "justification": "\"Stop\" or \"stopping\" means, when prohibited, \"any halting, even momentarily, of a vehicle, whether occupied or not\" (DEF-NRS-484A-260): drv.motion.at_rest denotes the halt (\"complete cessation from movement, observed on the sampled speed\"); standing and parking (DEF-NRS-484A-250 \"the halting of a vehicle\", DEF-NRS-484A-155 \"the standing of a vehicle\") are halts too, so the prohibition of stopping covers them. The definition's exceptions are carried with the word, whole: \"except when necessary to avoid conflict with other traffic\" is read through the conflict between s and another road user of any lane: a road user in s's path ahead (drv.interaction.in_path_ahead: \"b lies in road user a's path ahead\") at a surface gap within the queue standstill spacing (rel.surface_gap: \"distance between the nearest points of two bodies\"), or another road user approaching s within the conflict horizon to below the conflict clearance (prim.closest_approach_within, prim.closest_approach_distance: computed from the centres under constant velocities, read only as the conflict the exception names, never as contact or a clearance); \"in compliance with the directions of a police officer or official traffic-control device\" is read from the device that directs a halt and governs a travel region s's footprint overlaps (dev.governs \"the travel regions whose traffic the device controls\", rel.occupies, st.travel_region): a police officer's direction with indication stop (dev.human_direction), a stop sign (dev.stop_sign), a traffic signal head displaying circular_red, red_arrow or flashing_red (dev.traffic_signal), a railway signal or gate with lights flashing or gate lowering or down (dev.railway_signal_or_gate). dev.governs is not a position: it ties the device to s's region, it does not say where the halt is."
+  },
+  {
+   "span": "a4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "\"vehicle\" is the admitted aggregate DEF-NRS-484A-320::vehicle; claimed as one atom, never expanded into classes."
+  },
+  {
+   "span": "a9",
+   "atoms": [
+    "rel.occupies",
+    "st.curb_zone"
+   ],
+   "derived": [],
+   "justification": "st.curb_zone \"a signed or marked length of curb; kind in {passenger_loading, freight_loading, ...}\": the freight curb loading zone (DEF-NRS-484B-023 \"a space adjacent to a curb for the exclusive use of vehicles during the loading or unloading of freight\") is a curb zone of kind freight_loading; rel.occupies \"a road user's footprint overlaps a lane / region (... curb zone ...)\" anchors s on it. \"marked as\" is read through the zone's presence on the map (status)."
+  },
+  {
+   "span": "a12",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "\"The driver of a vehicle\": the driver (DEF-NRS-484A-080 \"every person who drives or is in actual physical control of a vehicle\") is read through the vehicle's controlled motion; the vehicle is the admitted aggregate, the same road user s."
+  },
+  {
+   "span": "a13",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "\"may stop temporarily\": the halt the permission covers is drv.motion.at_rest (\"complete cessation from movement\"); its temporariness is bounded by the passenger-loading reading of span a15."
+  },
+  {
+   "span": "a14",
+   "atoms": [
+    "rel.occupies",
+    "st.curb_zone"
+   ],
+   "derived": [],
+   "justification": "The same freight curb loading zone (st.curb_zone kind freight_loading), s's footprint on it (rel.occupies)."
+  },
+  {
+   "span": "a15",
+   "atoms": [
+    "sig.door_open",
+    "kin.time"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "\"while actually engaged in loading or unloading passengers\" is read through the conduct: a door of s open (sig.door_open \"a door open; side in {traffic, curb}\") at some observation of the window of length p.door_open_passenger_time behind the observation, and s not at rest throughout that window (drv.motion.at_rest, kin.time), so that the halt lasts no longer than a passenger needs to board or alight."
+  },
+  {
+   "span": "a16",
+   "atoms": [
+    "rel.surface_gap"
+   ],
+   "derived": [
+    "drv.interaction.in_path_ahead"
+   ],
+   "justification": "Interference with a vehicle waiting to enter the zone is read as s blocking it: s lies in that vehicle's path ahead (drv.interaction.in_path_ahead of the waiting vehicle and s: \"a cannot move straight ahead without coming up to b\") with the gap between their bodies (rel.surface_gap) at most p.curb_zone_approach_reach."
+  },
+  {
+   "span": "a17",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "\"motor vehicle\" is the admitted aggregate DEF-NRS-484A-130::motor_vehicle, claimed as one atom."
+  },
+  {
+   "span": "a19",
+   "atoms": [
+    "rel.occupies",
+    "st.curb_zone"
+   ],
+   "derived": [],
+   "justification": "A vehicle waiting to enter or about to enter the zone is one whose footprint does not overlap the freight curb zone s is on (rel.occupies, st.curb_zone) and which has s in its path ahead within the reach (span a16): its imminent entry is read through its position behind the zone and s, not through an intention."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "a7",
+   "standard": "expeditious",
+   "concepts": [
+    "drv.motion.at_rest",
+    "kin.time",
+    "sig.door_open"
+   ],
+   "params": [
+    "p.commercial_loading_dwell_time"
+   ],
+   "convention": "urban curbside delivery dwell times: a halt of a vehicle declared on a delivery or pickup of materials, with a door open, counts as expeditious unloading or loading until s has been at rest throughout a window of length p.commercial_loading_dwell_time, the upper end of observed delivery dwells; a halt that long, or one with no door open within that window, is no longer expeditious",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [
+  {
+   "span": "a10",
+   "id": "asm.freight_loading_zone_hours_in_effect",
+   "meaning": "the trace's observations fall within the hours during which the regulations of the freight curb loading zones the trace's map contains are in effect"
+  }
+ ],
+ "intentions": [],
+ "facts": [
+  {
+   "span": "a8",
+   "id": "fact.transporting_materials",
+   "meaning": "the road user is in use carrying goods or materials on a delivery or a pickup",
+   "kind": "duty",
+   "subjects": "user",
+   "true_when": "the source holds a delivery, dispatch or trip record placing the road user in use carrying goods or materials on a delivery or pickup under way at the scene",
+   "false_when": "the source holds a record that at the scene the road user carries no goods or materials for delivery or pickup (a private trip, out of service, empty return)"
+  },
+  {
+   "span": "a18",
+   "id": "fact.transporting_materials",
+   "meaning": "the road user is in use carrying goods or materials on a delivery or a pickup",
+   "kind": "duty",
+   "subjects": "user",
+   "true_when": "the source holds a delivery, dispatch or trip record placing the road user in use carrying goods or materials on a delivery or pickup under way at the scene",
+   "false_when": "the source holds a record that at the scene the road user carries no goods or materials for delivery or pickup (a private trip, out of service, empty return)"
+  }
+ ],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "a3",
+   "why": "the words constrain where and for how long a vehicle may halt, stand or park: not in a freight curb loading zone during its hours, except for expeditious loading of materials or a temporary passenger stop"
+  }
+ ],
+ "residues": [
+  {
+   "span": "a5",
+   "why": "\"for any purpose or length of time\" only stresses that every halt is caught; the duty is the same with or without these words, the excepted purposes being stated by the exception spans",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [
+  {
+   "span": "a8",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "a13",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "a15",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle), has its footprint on a curb zone of kind freight_loading (rel.occupies, st.curb_zone), and the trace declares asm.freight_loading_zone_hours_in_effect.",
+ "obligation": "s is not at rest (drv.motion.at_rest, p.halt_speed_tolerance), except where one of these holds at the observation: (i) the exceptions of the defined word stop (DEF-NRS-484A-260): some road user other than s lies in s's path ahead (drv.interaction.in_path_ahead s r) with rel.surface_gap at most p.queue_standstill_gap, or some road user other than s approaches s within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance; or a police officer's direction with indication stop, a stop sign, a traffic signal head displaying circular_red, red_arrow or flashing_red, or a railway signal or gate with lights flashing or gate lowering or down governs a travel region s's footprint overlaps; (ii) expeditious unloading and delivery or pickup and loading of materials (subsection 1): the source declares fact.transporting_materials true for s, a door of s is open (sig.door_open) at some observation of the window of length p.commercial_loading_dwell_time behind, and s has not been at rest at every observation of that window; (iii) passenger loading (subsection 2): a door of s is open at some observation of the window of length p.door_open_passenger_time behind, s has not been at rest at every observation of that window, and no motor vehicle m (ru.aggregate DEF-NRS-484A-130::motor_vehicle) other than s, declared fact.transporting_materials, whose footprint does not overlap any freight_loading curb zone s's footprint overlaps, has s in its path ahead (drv.interaction.in_path_ahead m s) with rel.surface_gap at most p.curb_zone_approach_reach. The rule is unknown where fact.transporting_materials is absent for s, or for such an m, and the absent declaration could change the verdict.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.queue_standstill_gap",
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.commercial_loading_dwell_time",
+  "p.door_open_passenger_time",
+  "p.curb_zone_approach_reach"
+ ],
+ "narrowings": [
+  {
+   "span": "a9",
+   "why": "\"marked as\" a freight curb loading zone: the zone's marking is read through its presence on the map as a curb zone of kind freight_loading",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "a15",
+   "why": "being engaged in loading or unloading passengers is read through a door open during a short halt; who or what passes through the door is not observed",
+   "kind": "observable_reading",
+   "category": "purpose"
+  },
+  {
+   "span": "a12",
+   "why": "the driver is read through the vehicle's controlled motion, whoever or whatever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "a19",
+   "why": "a motor vehicle waiting or about to enter the zone is read through its position: off the zone, with s in its path ahead within the reach",
+   "kind": "observable_reading",
+   "category": "intention"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car comes to rest on a freight_loading curb zone with every door closed and stays there; no other road user is in the scene, no device governs its region, and the trace declares the zone's hours in effect: it is halted where the rule forbids, with no exception, so the rule is decided with s alone."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A delivery van, declared fact.transporting_materials, comes to rest on the freight_loading curb zone, opens its curb-side door at once and leaves after a few minutes; hours declared; no other road user: the halt is an expeditious delivery halt."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A car comes to rest at a curb with no curb zone; hours declared: the rule does not apply."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but whether the car's footprint overlaps the curb zone is not observed.",
+   "masked": [
+    "rel.occupies"
+   ]
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "A car on the freight_loading curb zone, hours declared, comes to rest there with every door closed and stays; no other road user, no directing device: the halt is the standing the words forbid."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "In the same situation the car drives along the freight_loading curb zone without coming to rest: it does not stand or park there."
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "A car declared not transporting materials (fact.transporting_materials false) comes to rest on the freight_loading curb zone, opens its curb-side door for half a minute to let a passenger alight and drives off; no other road user; hours declared: a temporary passenger stop that interferes with no one."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "As branch_1, but a halted truck declared fact.transporting_materials stands in the lane just behind the zone, off it, with the car in its path ahead a few metres away: the passenger stop interferes with a materials vehicle waiting to enter the zone, and the car itself is not on a delivery."
+  },
+  {
+   "name": "branch_3",
+   "expected": "compliant",
+   "narrative": "As branch_2, but the truck behind is declared not transporting materials (fact.transporting_materials false): it is no vehicle used for the transportation of materials, so the passenger stop interferes with none."
+  },
+  {
+   "name": "branch_4",
+   "expected": "compliant",
+   "narrative": "As branch_2, but the car on the zone is itself declared fact.transporting_materials and unloads through its open door within the dwell: its halt is an expeditious delivery under subsection 1, whatever waits behind."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.curb_zone_approach_reach",
+   "unit": "m",
+   "value": 15.0,
+   "convention": "largest gap between the bodies of a vehicle and a vehicle halted in a curb zone ahead of it at which the first is waiting to enter the zone or about to enter it: about two curbside vehicle spaces",
+   "source": "curbside parking stall lengths of parking design guides (about 6 to 7.5 m per parallel space)"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

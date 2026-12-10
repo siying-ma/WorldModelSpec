@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "010e065e0e8d44f885316af1bc59a0d5",
+ "result": {
+  "duration_api_ms": 735056,
+  "stop_reason": "end_turn",
+  "session_id": "6abcf618-b65b-4ca2-8595-b2121e44bc9a",
+  "total_cost_usd": 4.10592974,
+  "usage": {
+   "input_tokens": 36,
+   "cache_creation_input_tokens": 200135,
+   "cache_read_input_tokens": 2488397,
+   "output_tokens": 81688,
+   "output_tokens_details": {
+    "thinking_tokens": 60060
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 200135,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 972,
+     "cache_read_input_tokens": 201446,
+     "cache_creation_input_tokens": 3443,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3443
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 36,
+    "outputTokens": 81688,
+    "cacheReadInputTokens": 2488397,
+    "cacheCreationInputTokens": 200135,
+    "webSearchRequests": 0,
+    "costUSD": 4.10592974,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 60060,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 200135,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01JS5ue6LxSY62VJrKBgbPB1",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221r-1210-0949 --node_id NRS_484B_250_2 --help 2>/dev/null | head -0; echo skip",
+     "description": "(placeholder, not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 27,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "NRS_484B_250_2 passes the gate (verdict OK) on run 4 of 6, with 22 witnesses. The gate also checked both no_effect rules (`NRS_484B_250_4_o1` and `_o2`) on their target and node witnesses.\n\n**The rule:**\n- **Applies when:** s is a vehicle on an approach lane or segment into an intersection x, and no uncovered signal head, stop sign or yield sign governs x or an approach into it.\n- **Violated when:** at the moment s enters x, some other vehicle o meets all of these:\n  - o is on s's right.\n  - o enters x within `p.simultaneous_entry_time` before or after s.\n  - o comes from an approach on a highway that s's approach is not on.\n  - o would come within `p.conflict_clearance` of s within `p.conflict_horizon`.\n- **Exception:** o does not count where its approach runs opposite to s's and a left turn is in play: s declared it intends one, o is signalling left, or o has turned at least `p.turn_heading_min` left since entering x.\n\n**Gate runs:**\n1. **WITNESS_FAIL:** the highway regions had no outline. I gave them rectangles.\n2. **WITNESS_FAIL:** in `branch_6`, o's yaw rate didn't match its heading. I rebuilt it so o drives straight through x and then turns 50° left in two steps just before s enters.\n3. **VACUOUS:** 11 leaves did no work in any witness.\n   - The lanes-first check on s's carrier changes nothing inside the applicability's \"some carrier\" test, so I removed it there and kept it in the obligation.\n   - I added `branch_11` for that check, and `branch_12`–`branch_14`: a stop sign, a yield sign and a signal head that each govern only a departure lane, so x stays uncontrolled.\n4. **OK.**\n\nI added no narrowings, because the record already decided every span. The choices I made, all within the record's wording, are listed in `task_result.md`.\n\nI finished on OK with two open doubts, recorded in `node_report.json`:\n- **Where the opposite-direction exception sits:** the record's obligation applies it to each other vehicle o, so I wrote it inside the obligation rather than as a negated condition in the applicability. Because o must also be \"the vehicle on the right\", it can only apply to an oncoming vehicle on s's right. In right-hand traffic that is the wrong side of the road, so the exception may almost never apply in practice. `branch_3`–`branch_7` needed contrived geometry to exercise it.\n- **When o's left turn is read:** the record doesn't say, so I read o's signals and heading change at s's entry. If o enters x after s, only the signals or s's declared intention can trigger the exception.\n\nFiles are in `results/full221r-1210-0949/iter-002/code/NRS_484B_250_2`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 196957,
+  "type": "result",
+  "duration_ms": 1288271,
+  "uuid": "8d50e570-c35e-4e3d-902d-75d762036396",
+  "ttft_stream_ms": 1249,
+  "time_to_request_ms": 536,
+  "first_content_frame_ms": 1249,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 36,
+    "outputTokens": 81688,
+    "cacheReadInputTokens": 2488397,
+    "cacheCreationInputTokens": 200135,
+    "webSearchRequests": 0,
+    "costUSD": 4.10592974,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 60060,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 200135,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T23:44:39.448Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

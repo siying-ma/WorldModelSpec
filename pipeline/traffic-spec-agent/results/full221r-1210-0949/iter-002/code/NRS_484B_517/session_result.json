@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "010e065e0e8d44f885316af1bc59a0d5",
+ "result": {
+  "duration_api_ms": 237928,
+  "stop_reason": "end_turn",
+  "session_id": "64ecdfc2-7569-4a06-85b8-7b2802dae661",
+  "total_cost_usd": 1.69123922,
+  "usage": {
+   "input_tokens": 20,
+   "cache_creation_input_tokens": 100205,
+   "cache_read_input_tokens": 804051,
+   "output_tokens": 28748,
+   "output_tokens_details": {
+    "thinking_tokens": 13527
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 100205,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 899,
+     "cache_read_input_tokens": 102503,
+     "cache_creation_input_tokens": 2456,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2456
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 28748,
+    "cacheReadInputTokens": 804051,
+    "cacheCreationInputTokens": 100205,
+    "webSearchRequests": 0,
+    "costUSD": 1.69123922,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 13527,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 100205,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "NRS_484B_517 passed the gate with **OK** (13 witnesses) on the second of 6 allowed runs.\n\n**What the rule says:**\n- **Who it covers:** s is the subject and a vehicle.\n- **When it applies:** s's footprint is on a curb zone that is either a `bus_stop` while s is not a bus, or a `taxicab_stand` while s is not a taxicab.\n- **What it requires:** for every such zone s is on, s must not be at rest, unless one of these holds:\n  - **Avoiding conflict (part of the defined word \"stop\"):** a road user is directly ahead within the queue standstill gap, or another road user's centre will come within the conflict clearance inside the conflict horizon.\n  - **A device directs the halt:** a police officer's stop, a stop sign, a red or flashing-red signal or red arrow, or an active railway signal or gate. The device must govern a lane s is in.\n  - **Passenger loading:** s is a passenger vehicle, and a door was open within the last 60 s. s has not been at rest for that whole 60 s. No bus or taxicab outside the zone has s ahead of it within 15 m.\n\n**Gate runs:**\n1. `WITNESS_FAIL`: in branch_6 I changed which lane the stop sign governs from scene to scene, and the gate only lets a device's state change. I moved the stop sign into its own witness, `branch_7`.\n2. `OK`.\n\n**Choices the node left open:**\n- **Red arrow:** the node says \"red arrow\" without a direction, so I wrote it for all four directions.\n- **Gap:** I read it as the straight distance between the bodies, not a forward or sideways component.\n\nNeither narrows a span, so I declared no narrowings.\n\n**Extra witnesses:** besides the seven the node planned, I added `branch_2` to `branch_7` so that every condition changes the verdict in at least one scene. They cover:\n- a trailer, which is not a passenger vehicle, with a door open;\n- a door open longer than the 60 s passenger time;\n- a taxicab stand with a taxicab waiting behind;\n- a vehicle approaching from behind;\n- the officer, signal and railway devices;\n- the stop sign.\n\n**One open doubt:** the node says the \"stop\" exceptions should read as they do in NRS_484B_507_1, but I couldn't read that rule. I wrote them from the node's own atoms, so details may differ: argument order, `<` versus `≤`, and which arrow directions count. I recorded this in `node_report.json` for the reviewer.\n\nFiles are in `results/full221r-1210-0949/iter-002/code/NRS_484B_517/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 88813,
+  "type": "result",
+  "duration_ms": 341569,
+  "uuid": "9d094ec3-0c40-41f0-83e9-a98451493cda",
+  "ttft_stream_ms": 4699,
+  "time_to_request_ms": 3763,
+  "first_content_frame_ms": 4700,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 28748,
+    "cacheReadInputTokens": 804051,
+    "cacheCreationInputTokens": 100205,
+    "webSearchRequests": 0,
+    "costUSD": 1.69123922,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 13527,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 100205,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T23:30:02.510Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "010e065e0e8d44f885316af1bc59a0d5",
+ "result": {
+  "duration_api_ms": 230413,
+  "stop_reason": "end_turn",
+  "session_id": "38eddc6d-927b-4c4a-9a5d-a37586804e80",
+  "total_cost_usd": 1.7344241200000003,
+  "usage": {
+   "input_tokens": 14,
+   "cache_creation_input_tokens": 115856,
+   "cache_read_input_tokens": 635526,
+   "output_tokens": 26137,
+   "output_tokens_details": {
+    "thinking_tokens": 17268
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 115856,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 858,
+     "cache_read_input_tokens": 118471,
+     "cache_creation_input_tokens": 2139,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2139
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 26137,
+    "cacheReadInputTokens": 635526,
+    "cacheCreationInputTokens": 115856,
+    "webSearchRequests": 0,
+    "costUSD": 1.7344241200000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 17268,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 115856,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 10,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I wrote the rule and its witnesses for NRS_484B_557_o2, and the gate returned **OK** on the first run (1 of 6): `OK — 7 witnesses, 17 names, composes nothing`.\n\n**The rule.**\n- **Who it applies to:** any vehicle, under the \"DEF-NRS-484A-320::vehicle\" aggregate.\n- **When it applies:** at the moment the vehicle enters a railroad crossing, if all of these hold:\n  - It comes from a lane or other travel region it was on just before.\n  - A stop sign governs that lane.\n  - The lane is recorded as entering no intersection.\n  - Since it was last more than 50 ft from the crossing (with the crossing ahead on that lane), it has come to rest on the lane with its body between 15 and 50 ft from the crossing. Both distances are the law's own figures.\n- **What it requires (the due-care stand-in):** at that entry, no rail vehicle is closing on the car so that their centres come closer than `p.conflict_clearance` within `p.conflict_horizon`.\n\nI added no readings of my own beyond the record's, so I declared no narrowings.\n\n**Witnesses.** I built the four planned ones and three extra `branch_*` ones, so that every part of the condition is tested by at least one scene:\n\n| Witness | Scene | Expected |\n|---|---|---|\n| forbid | Car stops 8 m from the crossing, enters with a train closing in | violated |\n| permit | Same, with no train in the scene | compliant |\n| idle | Same as forbid, but no stop sign anywhere | not applicable |\n| blind | Same as forbid, but whether the other road user is a rail vehicle is unknown | unknown |\n| branch_1 | Lane runs on through the crossing (the car is still on it at entry) | violated |\n| branch_2 | Car stops, rolls back past 50 ft, then enters without stopping again | not applicable |\n| branch_3 | The lane leads to an intersection beyond the crossing, so the sign belongs to the intersection | not applicable |\n\n**One open doubt, sent to the operator in `node_report.json`.** \"The lane enters no intersection\" is checked as \"no intersection in the scene that this lane enters.\" If a scene contains no intersection at all, that check passes even when the source never recorded where the lane leads. A reviewer should decide whether this is the intended reading or whether the record needs a check that doesn't depend on an intersection being present.\n\nFiles are in `.../iter-002/code/NRS_484B_557_o2/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 106424,
+  "type": "result",
+  "duration_ms": 264985,
+  "uuid": "cfcc7490-317f-4f60-a9f8-57935f597024",
+  "ttft_stream_ms": 2699,
+  "time_to_request_ms": 1772,
+  "first_content_frame_ms": 2699,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 26137,
+    "cacheReadInputTokens": 635526,
+    "cacheCreationInputTokens": 115856,
+    "webSearchRequests": 0,
+    "costUSD": 1.7344241200000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 17268,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 115856,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T23:28:15.139Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

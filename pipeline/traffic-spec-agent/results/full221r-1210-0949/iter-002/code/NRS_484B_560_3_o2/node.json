@@ -1,0 +1,222 @@
+{
+ "node_id": "NRS_484B_560_3_o2",
+ "law_refs": [
+  "NRS-484B-560-3"
+ ],
+ "segmentation": [
+  {
+   "id": "f1",
+   "text": "3.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "f2",
+   "text": "When stopping is required",
+   "role": "trigger"
+  },
+  {
+   "id": "f3",
+   "text": "at a railroad crossing",
+   "role": "trigger"
+  },
+  {
+   "id": "f4",
+   "text": "the driver",
+   "role": "subject"
+  },
+  {
+   "id": "f5",
+   "text": "shall keep as far to the right of the highway",
+   "role": "sibling"
+  },
+  {
+   "id": "f6",
+   "text": "as possible",
+   "role": "sibling"
+  },
+  {
+   "id": "f7",
+   "text": "and shall not form two lanes of traffic",
+   "role": "obligation"
+  },
+  {
+   "id": "f8",
+   "text": "unless the highway is marked for four or more lanes of traffic.",
+   "role": "exception"
+  }
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "elements": [
+  {
+   "span": "f3",
+   "atoms": [
+    "rel.occupies",
+    "st.railway_crossing",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "Reused mapping of \"at a railroad crossing.\" (NRS_484B_560_7b_o1): s's footprint overlaps a railway crossing of kind railroad, or its body lies within p.crossing_queue_reach of it (st.region_geometry)."
+  },
+  {
+   "span": "f4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "\"the driver\": DEF-NRS-484A-080 \"every person who drives or is in actual physical control of a vehicle\", read through the vehicle, the admitted aggregate DEF-NRS-484A-320::vehicle."
+  },
+  {
+   "span": "f7",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "rel.occupies",
+    "st.region_geometry",
+    "st.railway_crossing"
+   ],
+   "derived": [
+    "drv.interaction.abreast"
+   ],
+   "justification": "Forming two lanes of traffic is s taking a place side by side with another member of the traffic (the admitted aggregate DEF-NRS-484A-285::traffic) travelling the same way at the crossing: drv.interaction.abreast (\"the two are side by side in one rank, travelling the same way\"), with the other road user's footprint on the crossing or its body within p.crossing_queue_reach of it (rel.occupies, st.region_geometry, st.railway_crossing)."
+  },
+  {
+   "span": "f8",
+   "atoms": [
+    "st.lane",
+    "st.lane_marking",
+    "st.on_way",
+    "st.highway",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "\"marked for four or more lanes\": four pairwise distinct lanes (st.lane) lying on the highway s is on (st.on_way, st.highway, rel.occupies), each with a painted marking on a side (st.lane_marking of type broken, solid, double_solid, solid_broken or dotted; a curb or none is no painted marking), as the ontology reads clearly marked lanes. The figure \"four\" is carried by the structure of the formula, four nested lane quantifiers with pairwise distinctness (\"four or more\" holds exactly where four distinct such lanes exist), not by a compared quantity: the formula language counts no regions against a literal (Term.aggregate ranges over road users, Formula.count over rising edges, and st.lane_adjacency's count covers one direction only), so no literal term is declared for it."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [
+  {
+   "span": "f2",
+   "op": "required_by",
+   "who": "s",
+   "conduct": "halt",
+   "why": "\"When stopping is required\" names no rule: whatever rule of the corpus requires s to halt at the crossing, read as some rule's case requiring s to be at rest."
+  }
+ ],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "f8",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, is required by some rule of the library to be at rest (requiredBy halt s); its footprint overlaps a railway crossing of kind railroad or its body lies within p.crossing_queue_reach of one; and the highway s is on does not carry four pairwise distinct lanes lying on it each with a painted lane marking.",
+ "obligation": "No road user v other than s, of ru.aggregate DEF-NRS-484A-285::traffic, whose footprint overlaps that crossing or whose body lies within p.crossing_queue_reach of it, is abreast of s (drv.interaction.abreast s v with p.following_heading_tolerance and p.in_lane_abreast_lateral_gap).",
+ "params": [
+  "p.crossing_queue_reach",
+  "p.following_heading_tolerance",
+  "p.in_lane_abreast_lateral_gap"
+ ],
+ "narrowings": [
+  {
+   "span": "f7",
+   "why": "forming two lanes of traffic is read as s standing or moving abreast of another member of the traffic travelling the same way at the crossing",
+   "kind": "reading"
+  },
+  {
+   "span": "f8",
+   "why": "\"marked for four or more lanes\" is read as four lanes on the highway each with a recorded painted lane marking",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "f4",
+   "why": "the driver is read through the vehicle's controlled motion",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "On a highway with three marked lanes, two in the car's direction, a police officer directs vehicles to stop at a railroad crossing; the car pulls up abreast of a truck already waiting at the crossing."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "As forbid, but the car is the only road user waiting: decided with s alone."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The car drives over the crossing; no rule requires it to halt there."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the overlap of the two bodies along the car's heading is not observed.",
+   "masked": [
+    "rel.longitudinal_overlap",
+    "kin.extent",
+    "rel.surface_gap"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but the highway carries four marked lanes: the duty does not apply."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.abreast": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ],
+    [
+     "lateral_gap",
+     "m"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

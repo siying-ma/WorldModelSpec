@@ -1,0 +1,238 @@
+{
+ "node_id": "LVMC_11_12_070_B",
+ "law_refs": [
+  "LVMC-11-12-070-B"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "b1",
+   "text": "(B) Said driver having so yielded",
+   "role": "condition"
+  },
+  {
+   "id": "b2",
+   "text": "may proceed",
+   "role": "condition"
+  },
+  {
+   "id": "b3",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "b4",
+   "text": "the drivers of all other vehicles",
+   "role": "subject"
+  },
+  {
+   "id": "b5",
+   "text": "approaching the intersection on the through highway",
+   "role": "trigger"
+  },
+  {
+   "id": "b6",
+   "text": "shall yield right-of-way",
+   "role": "obligation"
+  },
+  {
+   "id": "b7",
+   "text": "to the vehicle about to enter or cross the through highway",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "b2",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'may proceed' grants the entering vehicle w the movement into the intersection; no duty forbidding anything outside it is derived. It fixes the vehicle the duty of s concerns: w proceeds by entering x, read by drv.position.enters_region w x ('its footprint overlaps the region (rel.occupies) here and did not overlap it at the previous observation'), st.intersection 'the region where two roadways meet'."
+  },
+  {
+   "span": "b4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicles' is the admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway'); 'all other' makes s a vehicle other than the vehicle w the words of b1 name; the drivers' role is read through the vehicle's controlled motion (DEF-NRS-484A-080 'every person who drives or is in actual physical control of a vehicle')."
+  },
+  {
+   "span": "b5",
+   "atoms": [
+    "rel.occupies",
+    "st.travel_region",
+    "st.lane",
+    "st.lane_enters",
+    "st.intersection",
+    "st.highway",
+    "st.on_way"
+   ],
+   "derived": [
+    "drv.road.priority_way_at"
+   ],
+   "justification": "s's footprint overlaps (rel.occupies) a carrier c (lanes first, st.lane; else another st.travel_region kind) lying on highway h (st.on_way, st.highway) that enters intersection x (st.lane_enters 'the intersection region a directed approach carrier runs into at its entrance end'): approaching the intersection on h. 'the through highway' (DEF-NRS-484A-275 'every highway or portion thereof on which vehicular traffic is given the right-of-way, and at the entrances to which vehicular traffic from intersecting highways is required by law to yield') is h with drv.road.priority_way_at x h ('the way with priority at the intersection x as the devices show it'). st.intersection excludes alley junctions as DEF-NRS-484A-105 does."
+  },
+  {
+   "span": "b6",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'yield right-of-way' (DEF-NRS-484A-210 'the right of one vehicle or pedestrian to proceed in a lawful manner in preference to another vehicle ... unless one grants precedence to the other'): s grants w precedence by not entering x while w is in it. Read by drv.position.enters_region s x ('its footprint overlaps the region (rel.occupies) here and did not overlap it at the previous observation')."
+  },
+  {
+   "span": "b7",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "rel.occupies",
+    "st.intersection",
+    "st.lane_enters",
+    "st.on_way",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "'the vehicle' w is of the admitted aggregate DEF-NRS-484A-320::vehicle; 'about to enter or cross the through highway' is w's movement into and across x from an intersecting way: w's footprint overlaps x (rel.occupies) and has at every observation since it entered x while overlapping a carrier c' (st.travel_region) that enters x (st.lane_enters) and does not lie on h (st.on_way). The imminent entry is read by the entry itself (observable reading)."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "b1",
+   "rule": "LVMC_11_12_070_A_o2",
+   "map": {
+    "s": "w"
+   },
+   "as": "compliance"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, approaches intersection x on the through highway h: s's footprint overlaps a carrier c lying on h (st.on_way) that enters x (st.lane_enters; lanes first, another carrier kind only where no lane s occupies enters x), x lies on h, and drv.road.priority_way_at x h holds.",
+ "obligation": "At each observation at which s enters x (drv.position.enters_region s x) from such a carrier c (x, h and c re-bound with the whole selection), there is no road user w other than s, of the aggregate DEF-NRS-484A-320::vehicle, whose footprint overlaps x and has overlapped x at every observation since an observation j (Formula.since) at which w entered x (drv.position.enters_region w x) while its footprint overlapped a carrier c' that enters x and does not lie on h, and at which w complied with LVMC_11_12_070_A_o2 (rule composition, that rule's binder s mapped to w): w, having so yielded, proceeds to enter or cross. Entering x while such a w occupies it violates the duty; where the observation is no entry of s into x the duty is met.",
+ "params": [],
+ "narrowings": [
+  {
+   "span": "b4",
+   "why": "'the drivers' are read through the vehicles' controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "b7",
+   "why": "'about to enter' is an imminent movement, read by the movement it leads to: w is read from its entry into x onwards; w waiting at the entrance before its entry is not read.",
+   "kind": "observable_reading",
+   "category": "intention"
+  },
+  {
+   "span": "b6",
+   "why": "Yielding is read as not entering x while w occupies it; the speed of s on the approach is not judged by this node.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A stop sign governs minor lane c' entering x; h is the priority way. w entered x from c' when no vehicle on h was within its speed times p.yield_critical_gap of x (LVMC_11_12_070_A_o2 complied with); w is still in x crossing; s, on a lane of h, enters x."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same, but s slows on its lane of h and enters x only after w has left x."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s is on the minor lane c' itself, not on the through highway."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but which intersection the carrier w came from enters is not recorded, so whether w came from an intersecting way and engaged LVMC_11_12_070_A_o2 is unknown.",
+   "masked": [
+    "st.lane_enters"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "w entered x from c' while s on h was already within its speed times p.yield_critical_gap of x, violating LVMC_11_12_070_A_o2; w is in x and s enters x: w has not so yielded, so the duty does not concern it."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "No other road user is in the scene; s enters x from its lane of h. The duty binds s alone and is met."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "LVMC_11_12_070_A_o2": "9e36769380d0963871e2c080e393e726aef40cc2b8428239bd91faefa96a49bd"
+ },
+ "planned_on_concepts": {
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.road.priority_way_at": {
+   "kind": "formula",
+   "args": [
+    [
+     "x",
+     "region",
+     []
+    ],
+    [
+     "h",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "010e065e0e8d44f885316af1bc59a0d5",
+ "result": {
+  "duration_api_ms": 735703,
+  "stop_reason": "end_turn",
+  "session_id": "e71c4d1b-0635-4336-9fc9-e73de4cae128",
+  "total_cost_usd": 4.581370860000001,
+  "usage": {
+   "input_tokens": 48,
+   "cache_creation_input_tokens": 233534,
+   "cache_read_input_tokens": 3273493,
+   "output_tokens": 82086,
+   "output_tokens_details": {
+    "thinking_tokens": 61792
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 233534,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 914,
+     "cache_read_input_tokens": 234862,
+     "cache_creation_input_tokens": 3426,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3426
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 48,
+    "outputTokens": 82086,
+    "cacheReadInputTokens": 3273493,
+    "cacheCreationInputTokens": 233534,
+    "webSearchRequests": 0,
+    "costUSD": 4.581370860000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 61792,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 233534,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 27,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "NRS_484B_307_8d passes the gate with `OK` on the first counted run (17 witnesses, 24 names). The first run used the unchanged skeletons, failed with `CHECK_FAIL` and wasn't counted, so 5 runs are left.\n\n**How the rule reads it** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_307_8d.lean`):\n- **Subject:** the five listed aggregates or `ru_trimobile`.\n- **The wait:** the rider is at rest on a lane entering the intersection, still short of it, under steady red alone. It must also be complying with NRS_484B_307_8a_o1 (the stop requirement). Steady red alone means some head governing the lane shows circular_red and no head governing it shows anything else.\n- **Two cycles:** while waiting, a green or green arrow on another approach must rise more than two times. The count starts at the halt.\n- **Proceeding:** the rule applies only once the rider has moved off, either moving on its lane or in the intersection having entered from that lane. The composed stop rule must hold at every observation from the halt on.\n- **No-turn signs:** inside the intersection, a left turn past `p.turn_heading_min` is excluded if a no_left_turn sign governs the lane and its conditions hold. Right turns are handled the same way with no_right_turn.\n- **Yield:** the rider is at rest or braking, or no one is about to conflict with it. That means no pedestrian directed onto a crosswalk at the intersection and no other traffic moving under a green.\n- It is a permission (`obligation := .tt`) with one case, `proceed_after_two_cycles`. I declared no narrowings; the formulas follow the record's applicability text.\n\n**Witnesses** (`library/TrafficSpecWitness/NRS_484B/NRS_484B_307_8d.lean`): permit, idle and blind are as planned. I added 14 branch witnesses so every part of the formula changes some verdict:\n- still waiting;\n- a green arrow shown beside the red;\n- a roadway approach instead of a lane;\n- a left and a right turn against no-turn signs;\n- a pedestrian under walk, and one directed by a traffic head's green;\n- a car on the cross lane, and one already in the intersection;\n- one permit variant for each of the other five classes.\n\n**One doubt for review** (in `node_report.json`): the record treats \"two complete cycles\" as \"more than two rises of any green on another approach\". At a signal with several phases per cycle, that can count two cycles before they have really passed, so the permission could start too early. It can also undercount when greens overlap. Someone needs to decide whether that stand-in is acceptable.\n\nFiles are in the working directory:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 2379,
+  "type": "result",
+  "duration_ms": 1258860,
+  "uuid": "1717abf5-3a3d-4748-9bcb-b87dc6173756",
+  "ttft_stream_ms": 1651,
+  "time_to_request_ms": 732,
+  "first_content_frame_ms": 1651,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 48,
+    "outputTokens": 82086,
+    "cacheReadInputTokens": 3273493,
+    "cacheCreationInputTokens": 233534,
+    "webSearchRequests": 0,
+    "costUSD": 4.581370860000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 61792,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 233534,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T23:44:28.644Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

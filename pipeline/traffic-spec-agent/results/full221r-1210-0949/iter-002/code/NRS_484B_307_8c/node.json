@@ -1,0 +1,372 @@
+{
+ "node_id": "NRS_484B_307_8c",
+ "law_refs": [
+  "NRS-484B-307-8c"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "f1",
+   "text": "8. Where the signal is a steady red signal alone",
+   "role": "trigger"
+  },
+  {
+   "id": "f2",
+   "text": "(c) After complying with the requirement to stop",
+   "role": "condition"
+  },
+  {
+   "id": "f3",
+   "text": "vehicular traffic",
+   "role": "subject"
+  },
+  {
+   "id": "f4",
+   "text": "facing such a signal",
+   "role": "condition"
+  },
+  {
+   "id": "f5",
+   "text": "and situated on the extreme right of the highway",
+   "role": "condition"
+  },
+  {
+   "id": "f6",
+   "text": "may proceed into the intersection",
+   "role": "condition"
+  },
+  {
+   "id": "f7",
+   "text": "for a right turn",
+   "role": "condition"
+  },
+  {
+   "id": "f8",
+   "text": "only when the intersecting highway is two-directional or one-way to the right",
+   "role": "condition"
+  },
+  {
+   "id": "f9",
+   "text": "or vehicular traffic facing such a signal and situated on the extreme left of a one-way highway may proceed into the intersection",
+   "role": "condition"
+  },
+  {
+   "id": "f10",
+   "text": "for a left turn",
+   "role": "condition"
+  },
+  {
+   "id": "f11",
+   "text": "only when the intersecting highway is one-way to the left",
+   "role": "condition"
+  },
+  {
+   "id": "f12",
+   "text": "but must yield the right-of-way",
+   "role": "obligation"
+  },
+  {
+   "id": "f13",
+   "text": "to pedestrians and other traffic",
+   "role": "condition"
+  },
+  {
+   "id": "f14",
+   "text": "proceeding as directed by the signal at the intersection",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "f1",
+   "atoms": [
+    "dev.traffic_signal"
+   ],
+   "derived": [],
+   "justification": "dev.traffic_signal: 'a signal head; state ∈ {... circular_red ...}; several states may be displayed at once'. Steady red alone is circular_red with no other state displayed by the heads governing the approach."
+  },
+  {
+   "span": "f3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'Traffic' (DEF-NRS-484A-285) narrowed by 'vehicular' to vehicles (DEF-NRS-484A-320), both admitted aggregates, as the mapping index maps 'Vehicular traffic'."
+  },
+  {
+   "span": "f4",
+   "atoms": [
+    "dev.governs",
+    "rel.occupies",
+    "st.lane",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "dev.governs 'the travel regions whose traffic the device controls'; st.lane_enters 'the intersection region a directed approach carrier runs into at its entrance end'; rel.occupies 'a road user's footprint overlaps a lane / region'."
+  },
+  {
+   "span": "f5",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.lane_adjacency",
+    "st.highway",
+    "st.on_way"
+   ],
+   "derived": [],
+   "justification": "The extreme right of the highway is the rightmost lane of the subject's direction on the highway it approaches on: st.lane_adjacency 'lane ordinal within the carriageway and the count of lanes in that direction; ordinal 1 is the leftmost lane', so the lane whose ordinal is its count, occupied by s (rel.occupies) and lying on that highway (st.on_way, st.highway)."
+  },
+  {
+   "span": "f6",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.position.enters_region"
+   ],
+   "justification": "To proceed is to move on, after the halt, into the intersection: s not at rest (drv.motion.at_rest 'complete cessation from movement' negated) on the approach, or entering (drv.position.enters_region 'its footprint overlaps the region here and did not ... at the previous observation') and within st.intersection (rel.occupies)."
+  },
+  {
+   "span": "f8",
+   "atoms": [
+    "st.highway",
+    "st.intersection",
+    "st.on_way",
+    "st.one_way_roadway",
+    "st.median_or_divider",
+    "st.lane_direction"
+   ],
+   "derived": [],
+   "justification": "The intersecting highway is the st.highway the intersection lies on (st.on_way 'an intersection lies on every way that meets there') other than the subject's own. Two-directional is DEF-NRS-484B-073, 'an undivided highway upon which vehicles are allowed to proceed in opposite directions': no st.one_way_roadway ('roadway on which traffic is restricted to one direction') and no st.median_or_divider ('physical barrier or dividing section between roadways') lies on it. One-way to the right: a one_way_roadway lying on it whose st.lane_direction points to the right of the subject's carrier's direction."
+  },
+  {
+   "span": "f9",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "dev.governs",
+    "rel.occupies",
+    "st.lane",
+    "st.lane_adjacency",
+    "st.lane_enters",
+    "st.one_way_roadway",
+    "st.on_way",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.position.enters_region"
+   ],
+   "justification": "The second alternative: the same road user (vehicular traffic, the admitted traffic and vehicle aggregates) facing the same signal (dev.governs of a carrier entering the intersection, st.lane_enters), situated on the extreme left of a one-way highway: the lane of ordinal one (st.lane_adjacency 'ordinal 1 is the leftmost lane') lying on a st.one_way_roadway (st.on_way); proceeding into the intersection as in f6."
+  },
+  {
+   "span": "f11",
+   "atoms": [
+    "st.highway",
+    "st.on_way",
+    "st.one_way_roadway",
+    "st.lane_direction"
+   ],
+   "derived": [],
+   "justification": "One-way to the left: a st.one_way_roadway lying on the intersecting highway (st.on_way) whose st.lane_direction points to the left of the subject's carrier's direction."
+  },
+  {
+   "span": "f12",
+   "atoms": [
+    "drv.motion.at_rest",
+    "kin.accel_longitudinal",
+    "prim.closest_approach_distance",
+    "prim.closest_approach_within"
+   ],
+   "derived": [],
+   "justification": "DEF-NRS-484A-210 'approaching under such circumstances of direction, speed and proximity as to give rise to the danger of a crash unless one grants precedence to the other': read by prim.closest_approach_within and prim.closest_approach_distance bounded by the conflict clearance and horizon conventions (the primitive is 'not a stand-in for ... the danger of a crash' and is not taken as one); precedence granted by drv.motion.at_rest or a slowing at kin.accel_longitudinal ('not a stand-in for speed')."
+  },
+  {
+   "span": "f13",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian",
+    "ru.aggregate=DEF-NRS-484A-285::traffic"
+   ],
+   "derived": [],
+   "justification": "'Pedestrians' (DEF-NRS-484A-165, 'a person afoot, a person in a manual or motorized wheelchair ...') and 'other traffic' (DEF-NRS-484A-285), each claimed as its admitted aggregate, other than s."
+  },
+  {
+   "span": "f14",
+   "atoms": [
+    "dev.governs",
+    "dev.governs_crossing",
+    "dev.pedestrian_signal",
+    "dev.traffic_signal",
+    "rel.occupies",
+    "st.crosswalk",
+    "st.entrance_of",
+    "st.intersection",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "Proceeding as directed by the signal is read through the indication governing the other road user's place: for traffic, a head governing (dev.governs) the carrier it occupies entering the intersection (st.lane_enters), or the carrier from which it entered it (drv.position.enters_region), displays circular_green or a green_arrow; for a pedestrian, a head that 'directs' crossing on the crosswalk it occupies (dev.governs_crossing, 'the crosswalks whose pedestrian crossing a signal head directs') displays walk, dont_walk_flashing or, for a traffic signal head, circular_green; the crosswalk is one at the intersection (st.entrance_of)."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [
+  {
+   "span": "f7",
+   "id": "int.right_turn",
+   "meaning": "the road user plans, or is preparing, to make a right turn at the target region, at its end where the target region is a lane it travels in"
+  },
+  {
+   "span": "f10",
+   "id": "int.left_turn",
+   "meaning": "the road user plans, or is preparing, to make a left turn at the target region"
+  }
+ ],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "f2",
+   "rule": "NRS_484B_307_8a_o1",
+   "map": {
+    "s": "s"
+   },
+   "as": "compliance"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "f6",
+   "name": "turn_on_red",
+   "kind": "permits",
+   "situation": "The node applies to s (it halted on an approach carrier c of an intersection x under steady red alone, NRS_484B_307_8a_o1 is complied with at every observation since that halt, it is on the rightmost lane declaring int.right_turn at x with the intersecting highway two-directional or one-way to the right, or on the leftmost lane of a one-way roadway declaring int.left_turn at x with the intersecting highway one-way to the left), and s yields: no protected pedestrian or traffic member approaches it within the horizon to below the clearance unless s is at rest or slowing. s may proceed into and through x."
+  }
+ ],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "f12",
+   "why": "The words state what a steady red signal governing the subject's approach instructs it when it turns on red: yield to those the signal directs to proceed."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, of the traffic and vehicle aggregates, halted (drv.motion.at_rest, p.halt_speed_tolerance) at an earlier observation on a carrier c that enters an intersection x (st.lane_enters), its footprint not overlapping x, while steady red alone governed c (at least one traffic signal head governing c displays circular_red and none displays another state); at every observation since that halt NRS_484B_307_8a_o1 is complied with (s mapped to s) and s has occupied c or x; at the observation s is not at rest or occupies x, and steady red alone governs c or governed it at the observation at which s entered x; and either (right) c is the lane of s's direction whose st.lane_adjacency ordinal equals its count, s declares int.right_turn at x, and the highway h on which x lies other than every highway c lies on carries no one_way_roadway and no median_or_divider, or carries a one_way_roadway whose direction points to the right of c's direction (cross product of c's direction and that direction negative); or (left) c is a lane of ordinal one lying on a one_way_roadway, s declares int.left_turn at x, and h carries a one_way_roadway whose direction points to the left of c's direction.",
+ "obligation": "For every road user o other than s that is a pedestrian whose footprint overlaps a crosswalk at x (st.entrance_of a carrier entering x) or x itself and whose crosswalk is directed (dev.governs_crossing) by a head displaying walk, dont_walk_flashing or circular_green, or that is of the traffic aggregate and occupies x having entered it from a carrier governed by a head displaying circular_green or a green_arrow at its entry, or occupies a carrier entering x governed by such a head: it is not the case that s and o approach each other within the horizon (p.pedestrian_crossing_conflict_horizon for a pedestrian, p.conflict_horizon otherwise; prim.closest_approach_within) to a closest-approach centre distance below the clearance (p.pedestrian_crossing_conflict_clearance, p.conflict_clearance; prim.closest_approach_distance) while s is neither at rest (drv.motion.at_rest, p.halt_speed_tolerance) nor slowing at a deceleration of at least p.conflict_response_deceleration (kin.accel_longitudinal).",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.pedestrian_crossing_conflict_clearance",
+  "p.pedestrian_crossing_conflict_horizon",
+  "p.conflict_response_deceleration"
+ ],
+ "narrowings": [
+  {
+   "span": "f14",
+   "why": "Proceeding as directed by the signal is read through the indication governing the other road user's place (a green indication for its carrier, a walk or flashing don't-walk or circular green for its crosswalk), not by composing the rules binding it.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s halts at the stop line of the rightmost lane under circular_red only, declares a right turn, the cross street is two-way; it proceeds into the intersection while a pedestrian walks under a walk indication in the crosswalk of its exit leg, and its closest approach to the pedestrian, within the horizon, is below the clearance."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same approach and declaration; no pedestrian or other road user is near; s turns right on red."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The head governing the lane displays circular_green; s turns right without halting."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As in forbid, but the state of the head governing the lane is not observed.",
+   "masked": [
+    "dev.traffic_signal"
+   ]
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "A head displaying circular_red only governs s's rightmost lane; s halts, declares a right turn onto a two-way street and turns right close in front of a pedestrian walking under a walk indication, without slowing."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "The same conduct, but no signal head governs s's lane: there is no red to turn on and no device instruction to yield under."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "NRS_484B_307_8a_o1": "4d74003c7f4e8341a029a22f1793e8896075028f6467fc433fd3ee6e4a1ebf9f"
+ },
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

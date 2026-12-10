@@ -1,0 +1,95 @@
+'TrafficSpec.Rules.NRS_484B_267_1c.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_267_1c.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":["equipment_specification_of_observed_use"],"assumptions":[],"binders":["s"],"cases":[{"kind":{"requires":"halt"},"name":"until_passed"}],"facts":[],"id":"NRS_484B_267_1c","intentions":[],"laws":["NRS-484B-267-1c"],"narrowings":[],"operationalizations":[{"concepts":["prim.closest_approach_distance","prim.closest_approach_within"],"params":["p.siren_warning_horizon","p.siren_warning_clearance"],"standard":"immediate approach","surrogate":false}],"permission":false,"purposes":["device_instruction"],"residues":[],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":["equipment_specification_of_observed_use"],"applicability":{"and":[{"body":{"and":[{"not":{"same":[{"var":"e"},{"var":"s"}]}},{"body":{"and":[{"or":[{"args":[{"var":"e"},{"lit":"DEF-NRS-484A-020::authorized_emergency_vehicle"}],"atom":"ru_aggregate","params":[]},{"and":[{"args":[{"var":"e"}],"atom":"ru_official_vehicle","params":[]},{"args":[{"var":"e"},{"lit":"regulatory_agency"}],"atom":"ru_official_vehicle_kind","params":[]}]}]},{"and":[{"args":[{"var":"e"},{"lit":"red"},{"lit":"flashing"},{"lit":"front"}],"atom":"sig_warning_lamp","params":[]},{"and":[{"args":[{"var":"e"},{"var":"s"}],"derived":"prim_closest_approach_within","params":[{"param":"p.siren_warning_horizon"}]},{"cmp":"lt","lhs":{"args":[{"var":"e"},{"var":"s"}],"params":[{"param":"p.siren_warning_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.siren_warning_clearance"}}]}]}]},"holds_for":"time","length":{"param":"p.pull_over_time"},"subject":"s"}]},"exists_user":"e"},{"not":{"body":{"and":[{"args":[{"var":"d"},{"lit":"police_officer"}],"atom":"dev_human_direction_role","params":[]},{"body":{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"}]},"exists_device":{"lit":"human_direction"},"var":"d"}}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[{"kind":{"requires":"halt"},"name":"until_passed","shown":{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},"when":"tt"}],"facts":[],"id":"NRS_484B_267_1c","intentions":[],"laws":["NRS-484B-267-1c"],"narrowings":[],"obligation":{"and":[{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},{"map":{"s":"s"},"rule":"NRS_484B_267_1b_o1"}]},"permission":false,"purposes":["device_instruction"],"residues":[],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":["equipment_specification_of_observed_use"],"applicability":{"and":[{"body":{"and":[{"not":{"same":[{"var":"e"},{"var":"s"}]}},{"body":{"and":[{"or":[{"args":[{"var":"e"},{"lit":"DEF-NRS-484A-020::authorized_emergency_vehicle"}],"atom":"ru_aggregate","params":[]},{"and":[{"args":[{"var":"e"}],"atom":"ru_official_vehicle","params":[]},{"args":[{"var":"e"},{"lit":"regulatory_agency"}],"atom":"ru_official_vehicle_kind","params":[]}]}]},{"and":[{"args":[{"var":"e"},{"lit":"red"},{"lit":"flashing"},{"lit":"front"}],"atom":"sig_warning_lamp","params":[]},{"and":[{"args":[{"var":"e"},{"var":"s"}],"derived":"prim_closest_approach_within","params":[{"param":"p.siren_warning_horizon"}]},{"cmp":"lt","lhs":{"args":[{"var":"e"},{"var":"s"}],"params":[{"param":"p.siren_warning_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.siren_warning_clearance"}}]}]}]},"holds_for":"time","length":{"param":"p.pull_over_time"},"subject":"s"}]},"exists_user":"e"},{"not":{"body":{"and":[{"args":[{"var":"d"},{"lit":"police_officer"}],"atom":"dev_human_direction_role","params":[]},{"body":{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"}]},"exists_device":{"lit":"human_direction"},"var":"d"}}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[{"kind":{"requires":"halt"},"name":"until_passed","shown":{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},"when":"tt"}],"facts":[],"id":"NRS_484B_267_1c","intentions":[],"laws":["NRS-484B-267-1c"],"narrowings":[],"obligation":{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"map":{"s":"s"},"rule":"NRS_484B_267_1b_o1"}]},"permission":false,"purposes":["device_instruction"],"residues":[],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,kin_time,ru_official_vehicle,ru_official_vehicle_kind,sig_warning_lamp,prim_closest_approach_within,prim_closest_approach_distance,dev_human_direction,dev_human_direction_role,st_travel_region,rel_occupies,dev_governs,drv_motion_at_rest
+COMPOSES	NRS_484B_267_1b_o1
+AGGREGATES	DEF-NRS-484A-320::vehicle	DEF-NRS-484A-020::authorized_emergency_vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	sig.warning_lamp
+MANIFEST	stop_until_passed_halt	
+MANIFEST	stop_until_passed_drive	
+MANIFEST	stop_until_passed_creep	
+MANIFEST	purpose_device_instruction_on	
+MANIFEST	purpose_device_instruction_off	
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+MANIFEST	branch_4	
+OCC	s	class s
+OCC	?e	applicability
+OCC	s	applicability
+OCC	e	applicability
+OCC	e	applicability
+OCC	e	applicability
+OCC	e	applicability
+OCC	e,s	applicability
+OCC	e,s	applicability
+OCC	?d	applicability
+OCC	d	applicability
+OCC	?r	applicability
+OCC	s,r	applicability
+OCC	d,r	applicability
+OCC	s	obligation
+OCC	$,s	obligation
+OCC	s	case until_passed shown
+TIME	occurrences	0
+TIME	checks	175
+TIME	lint	615
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	214
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	212
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	210
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	217
+SCEN	stop_until_passed_halt	compliant	compliant	ok
+TIME	scenario:stop_until_passed_halt	211
+SCEN	stop_until_passed_drive	violated	violated	ok
+TIME	scenario:stop_until_passed_drive	212
+SCEN	stop_until_passed_creep	violated	violated	ok
+TIME	scenario:stop_until_passed_creep	211
+SCEN	purpose_device_instruction_on	violated	violated	ok
+TIME	scenario:purpose_device_instruction_on	212
+SCEN	purpose_device_instruction_off	not_applicable	not_applicable	ok
+TIME	scenario:purpose_device_instruction_off	210
+SCEN	branch_1	violated	violated	ok
+TIME	scenario:branch_1	213
+SCEN	branch_2	not_applicable	not_applicable	ok
+TIME	scenario:branch_2	216
+SCEN	branch_3	not_applicable	not_applicable	ok
+TIME	scenario:branch_3	212
+SCEN	branch_4	not_applicable	not_applicable	ok
+TIME	scenario:branch_4	211
+CASE	forbid	0	positive
+CASE	permit	0	met
+CASE	idle	0	outside
+CASE	stop_until_passed_halt	0	met
+CASE	stop_until_passed_drive	0	positive
+CASE	stop_until_passed_creep	0	positive
+CASE	purpose_device_instruction_on	0	positive
+CASE	purpose_device_instruction_off	0	outside
+CASE	branch_1	0	positive
+CASE	branch_2	0	outside
+CASE	branch_3	0	outside
+CASE	branch_4	0	outside
+PAIRDEFECT	purpose device_instruction	the two witnesses differ in more than their devices
+PAIRDEFECT	purpose device_instruction	the first witness holds no device
+TIME	witnesses	6820
+DONE_WITNESSES

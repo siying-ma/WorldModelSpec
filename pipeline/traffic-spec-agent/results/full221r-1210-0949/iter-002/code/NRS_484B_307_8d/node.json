@@ -1,0 +1,346 @@
+{
+ "node_id": "NRS_484B_307_8d",
+ "law_refs": [
+  "NRS-484B-307-8d"
+ ],
+ "permission": true,
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-135::motorcycle",
+   "ru.aggregate=DEF-NRS-484A-125::moped",
+   "ru.trimobile",
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+   "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "g1",
+   "text": "8. Where the signal is a steady red signal alone",
+   "role": "trigger"
+  },
+  {
+   "id": "g2",
+   "text": "(d) After complying with the requirement to stop",
+   "role": "condition"
+  },
+  {
+   "id": "g3",
+   "text": "a person driving a motorcycle, moped or trimobile or riding a bicycle, an electric bicycle or an electric scooter",
+   "role": "subject"
+  },
+  {
+   "id": "g4",
+   "text": "may proceed straight through or turn right or left if",
+   "role": "permission"
+  },
+  {
+   "id": "g5",
+   "text": "(1) The person waits for two complete cycles of the lights or lighted arrows of the applicable official traffic-control device",
+   "role": "condition"
+  },
+  {
+   "id": "g6",
+   "text": "and the signal does not change because of a malfunction or because the signal failed to detect the presence of the motorcycle, moped, trimobile, bicycle, electric bicycle or electric scooter",
+   "role": "condition"
+  },
+  {
+   "id": "g7",
+   "text": "(2) No other device at the place prohibits either or both such turns, if applicable; and",
+   "role": "condition"
+  },
+  {
+   "id": "g8",
+   "text": "(3) The person yields the right-of-way",
+   "role": "condition"
+  },
+  {
+   "id": "g9",
+   "text": "to pedestrians and other traffic",
+   "role": "condition"
+  },
+  {
+   "id": "g10",
+   "text": "proceeding as directed by the signal at the intersection",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "g1",
+   "atoms": [
+    "dev.traffic_signal"
+   ],
+   "derived": [],
+   "justification": "dev.traffic_signal: 'a signal head; state ∈ {... circular_red ...}; several states may be displayed at once'. Steady red alone is circular_red with no other state displayed by the heads governing the approach."
+  },
+  {
+   "span": "g3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-135::motorcycle",
+    "ru.aggregate=DEF-NRS-484A-125::moped",
+    "ru.trimobile",
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+    "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+   ],
+   "derived": [],
+   "justification": "Each class word is claimed as its admitted aggregate (DEF-NRS-484A-135 motorcycle, DEF-NRS-484A-125 moped, DEF-NRS-484A-025 bicycle, DEF-NRS-484B-017 electric bicycle, DEF-NRS-484B-018 electric scooter); 'trimobile', to which no posted definition applies, by its class atom ru.trimobile, 'a motor vehicle with handlebars and a saddle seat, designed to travel with three wheels in contact with the ground', not 'a motorcycle with a sidecar'. The person driving or riding is read through the road user's controlled motion."
+  },
+  {
+   "span": "g4",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.position.enters_region",
+    "drv.motion.heading_change_since_entry"
+   ],
+   "justification": "Proceeding is moving on after the halt (drv.motion.at_rest negated) into (drv.position.enters_region) and through the intersection (rel.occupies of st.intersection); straight through or a turn to either side is any heading change since entry (drv.motion.heading_change_since_entry), the words permitting every one of them."
+  },
+  {
+   "span": "g5",
+   "atoms": [
+    "drv.motion.at_rest",
+    "dev.traffic_signal",
+    "dev.governs",
+    "rel.occupies",
+    "st.lane",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "Waiting is remaining at rest (drv.motion.at_rest) on the approach carrier. A complete cycle of the device is read on its heads' states (dev.traffic_signal 'several states may be displayed at once'): each rise of a green indication on a head governing (dev.governs) another carrier entering the intersection (st.lane_enters) marks a phase of a cycle, and two complete cycles are complete between more rises than the stated number."
+  },
+  {
+   "span": "g6",
+   "atoms": [
+    "dev.traffic_signal",
+    "dev.governs",
+    "ru.aggregate=DEF-NRS-484A-135::motorcycle",
+    "ru.aggregate=DEF-NRS-484A-125::moped",
+    "ru.trimobile",
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+    "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+   ],
+   "derived": [],
+   "justification": "Why a device shows what it shows is not observable; the words are read through the outcome they explain: the heads governing the subject's carrier keep displaying steady red alone throughout the wait (dev.traffic_signal, dev.governs). The road user whose presence is not detected is s itself, of the classes the words list, claimed as in g3."
+  },
+  {
+   "span": "g7",
+   "atoms": [
+    "dev.regulatory_sign",
+    "dev.governs",
+    "prim.conditions_hold",
+    "rel.occupies",
+    "st.lane"
+   ],
+   "derived": [
+    "drv.motion.heading_change_since_entry"
+   ],
+   "justification": "Another device prohibiting a turn is a dev.regulatory_sign of code no_left_turn or no_right_turn governing the subject's carrier (dev.governs) whose conditions hold (prim.conditions_hold); it applies only where the movement made is a turn to that side, read from drv.motion.heading_change_since_entry against p.turn_heading_min."
+  },
+  {
+   "span": "g8",
+   "atoms": [
+    "drv.motion.at_rest",
+    "kin.accel_longitudinal",
+    "prim.closest_approach_distance",
+    "prim.closest_approach_within"
+   ],
+   "derived": [],
+   "justification": "DEF-NRS-484A-210 'approaching under such circumstances of direction, speed and proximity as to give rise to the danger of a crash unless one grants precedence to the other': read by prim.closest_approach_within and prim.closest_approach_distance bounded by the conflict clearance and horizon conventions (not taken as a crash); precedence granted by drv.motion.at_rest or a slowing at kin.accel_longitudinal."
+  },
+  {
+   "span": "g9",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian",
+    "ru.aggregate=DEF-NRS-484A-285::traffic"
+   ],
+   "derived": [],
+   "justification": "'Pedestrians' (DEF-NRS-484A-165) and 'other traffic' (DEF-NRS-484A-285), each claimed as its admitted aggregate."
+  },
+  {
+   "span": "g10",
+   "atoms": [
+    "dev.governs",
+    "dev.governs_crossing",
+    "dev.pedestrian_signal",
+    "dev.traffic_signal",
+    "rel.occupies",
+    "st.crosswalk",
+    "st.entrance_of",
+    "st.intersection",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "Proceeding as directed by the signal is read through the indication governing the other road user's place: a head governing its carrier entering the intersection (dev.governs, st.lane_enters), or the carrier from which it entered (drv.position.enters_region), displaying circular_green or a green_arrow; for a pedestrian, a head directing its crosswalk at the intersection (dev.governs_crossing, st.entrance_of) displaying walk, dont_walk_flashing or circular_green."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "g2",
+   "rule": "NRS_484B_307_8a_o1",
+   "map": {
+    "s": "s"
+   },
+   "as": "compliance"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "g4",
+   "name": "proceed_after_two_cycles",
+   "kind": "permits",
+   "situation": "s, of the listed classes, halted on a carrier c entering an intersection x, short of x, under steady red alone; it remained at rest on c, with steady red alone governing c throughout, while a green indication rose on heads governing other carriers entering x more times than the stated number of cycles; NRS_484B_307_8a_o1 is complied with at every observation since the halt; it now moves on c or within x; once in x its heading change since entry is no turn to a side whose turn a no-turn sign with conditions holding forbids on c; and no pedestrian or traffic member proceeding as directed by the signal approaches it within the horizon to below the clearance unless s is at rest or slowing. s may proceed straight through or turn right or left."
+  }
+ ],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-135::motorcycle",
+    "ru.aggregate=DEF-NRS-484A-125::moped",
+    "ru.trimobile",
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+    "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+   ]
+  }
+ ],
+ "applicability": "s, a road user of one of the motorcycle, moped, bicycle, electric bicycle or electric scooter aggregates or of class ru.trimobile, halted (drv.motion.at_rest, p.halt_speed_tolerance) at an earlier observation on a carrier c entering an intersection x (st.lane_enters), its footprint not overlapping x, while steady red alone governed c; it remained at rest on c from that halt to the last observation before it moved off, steady red alone governing c at every one of them (the signal did not change); over that wait the number of rises of the condition 'a traffic signal head governing a carrier entering x that s does not occupy displays circular_green or a green_arrow' exceeds the literal two (two complete cycles); NRS_484B_307_8a_o1 is complied with at every observation since the halt; at the observation s is not at rest on c, or occupies x having entered it from c; where s occupies x, its heading change since entry (drv.motion.heading_change_since_entry, step p.heading_since_step_carla_scene_graph) is not at least p.turn_heading_min while a no_left_turn regulatory sign whose conditions hold governs c, nor at most minus p.turn_heading_min while a no_right_turn one does; and s yields: no pedestrian on a crosswalk at x directed by a head displaying walk, dont_walk_flashing or circular_green, and no traffic member in x or on a carrier entering x under a green indication, approaches s within the horizon (p.pedestrian_crossing_conflict_horizon, p.conflict_horizon) to a closest-approach distance below the clearance (p.pedestrian_crossing_conflict_clearance, p.conflict_clearance) while s is neither at rest nor slowing at least p.conflict_response_deceleration.",
+ "obligation": "None: a permission, never violated; it permits s to proceed straight through or turn right or left where the applicability holds.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.heading_since_step_carla_scene_graph",
+  "p.turn_heading_min",
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.pedestrian_crossing_conflict_clearance",
+  "p.pedestrian_crossing_conflict_horizon",
+  "p.conflict_response_deceleration"
+ ],
+ "narrowings": [
+  {
+   "span": "g3",
+   "why": "A person driving or riding is read through the road user's controlled motion: the subject is the vehicle or cycle, whoever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "g10",
+   "why": "Proceeding as directed by the signal is read through the indication governing the other road user's place, not by composing the rules binding it.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A motorcycle halts at the stop line of a lane under circular_red only; while it waits at rest the cross street's head turns green three times and its own head stays red alone; it then proceeds straight through with no other road user near."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The head governing the lane displays circular_green; the motorcycle proceeds without halting."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As in permit, but the states of the heads during the wait are not observed.",
+   "masked": [
+    "dev.traffic_signal"
+   ]
+  }
+ ],
+ "literals": [
+  {
+   "span": "g5",
+   "text": "two",
+   "value": 2,
+   "unit": "count"
+  }
+ ],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "NRS_484B_307_8a_o1": "4d74003c7f4e8341a029a22f1793e8896075028f6467fc433fd3ee6e4a1ebf9f"
+ },
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.heading_change_since_entry": {
+   "kind": "quantity",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "step",
+     "ms"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

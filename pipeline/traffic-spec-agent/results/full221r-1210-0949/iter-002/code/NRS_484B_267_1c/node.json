@@ -1,0 +1,300 @@
+{
+ "node_id": "NRS_484B_267_1c",
+ "law_refs": [
+  "NRS-484B-267-1c"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "c1",
+   "text": "1. Upon the immediate approach of",
+   "role": "standard"
+  },
+  {
+   "id": "c2",
+   "text": "an authorized emergency vehicle or an official vehicle of a regulatory agency,",
+   "role": "trigger"
+  },
+  {
+   "id": "c3",
+   "text": "making use of flashing lights",
+   "role": "trigger"
+  },
+  {
+   "id": "c4",
+   "text": "meeting the requirements of subsection 3 of NRS 484A.480 [DEF-NRS-484A-480-3],",
+   "role": "reference"
+  },
+  {
+   "id": "c5",
+   "text": "the driver of every other vehicle shall,",
+   "role": "subject"
+  },
+  {
+   "id": "c6",
+   "text": "except when otherwise directed by a law enforcement officer:",
+   "role": "exception"
+  },
+  {
+   "id": "c7",
+   "text": "(c) Stop and remain",
+   "role": "obligation"
+  },
+  {
+   "id": "c8",
+   "text": "in such position",
+   "role": "reference"
+  },
+  {
+   "id": "c9",
+   "text": "until the authorized emergency vehicle or official vehicle has passed.",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "c2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
+    "ru.official_vehicle"
+   ],
+   "derived": [],
+   "justification": "Admitted aggregate DEF-NRS-484A-020::authorized_emergency_vehicle; ru.official_vehicle of kind regulatory_agency. The class shows no lamp in use."
+  },
+  {
+   "span": "c3",
+   "atoms": [
+    "sig.warning_lamp"
+   ],
+   "derived": [],
+   "source_spans": [
+    "c4"
+   ],
+   "justification": "Flashing lights meeting subsection 3 of NRS 484A.480, 'at least one flashing red warning lamp visible from the front': sig.warning_lamp colour red, mode flashing, facing front."
+  },
+  {
+   "span": "c5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "Admitted vehicle aggregate, s distinct from e."
+  },
+  {
+   "span": "c6",
+   "atoms": [
+    "dev.human_direction",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "dev.human_direction role police_officer governing a travel region s occupies."
+  },
+  {
+   "span": "c7",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'Stop' is required, so DEF-NRS-484A-255 applies: 'complete cessation from movement', drv.motion.at_rest (whose contract quotes it), within p.halt_speed_tolerance; 'remain' is at rest at every observation of the duty."
+  },
+  {
+   "span": "c9",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
+    "ru.official_vehicle",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "derived": [],
+   "justification": "The emergency vehicle has passed when its immediate approach to s ends: their centres no longer approach each other within p.siren_warning_horizon to below p.siren_warning_clearance (prim.closest_approach_within / _distance)."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "c1",
+   "standard": "immediate approach",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.siren_warning_horizon",
+    "p.siren_warning_clearance"
+   ],
+   "convention": "An emergency vehicle is on its immediate approach where its centre and s's approach each other within p.siren_warning_horizon to below p.siren_warning_clearance.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "c4",
+   "as": "definition",
+   "source": "DEF-NRS-484A-480-3",
+   "quote": "at least one flashing red warning lamp visible from the front"
+  },
+  {
+   "span": "c8",
+   "rule": "NRS_484B_267_1b_o1",
+   "map": {
+    "s": "s"
+   },
+   "as": "compliance"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "c7",
+   "name": "until_passed",
+   "kind": "requires",
+   "conduct": "halt",
+   "situation": "The immediate approach of an emergency vehicle e (authorized emergency vehicle aggregate, or official vehicle of kind regulatory_agency, showing a lit red flashing front warning lamp, e and s approaching within p.siren_warning_horizon to below p.siren_warning_clearance) has held at every observation of the window p.pull_over_time behind the observation, and no police officer's direction governs a travel region s occupies: s is required to be at rest."
+  }
+ ],
+ "purposes": [
+  {
+   "span": "c7",
+   "case": "until_passed",
+   "pair": [
+    "stop_until_passed_halt",
+    "stop_until_passed_creep"
+   ],
+   "purpose": "device_instruction",
+   "why": "The stop is required by an instruction, the emergency vehicle's flashing warning lamps, and a required stop is 'complete cessation from movement' (DEF-NRS-484A-255). It clears the emergency vehicle's path: a vehicle still creeping forward may move into the path the emergency vehicle is taking past it, which a vehicle at rest at the edge cannot."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "c6",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, at an observation at which the immediate approach of some road user e other than s (authorized emergency vehicle aggregate or official vehicle of kind regulatory_agency; lit warning lamp red, flashing, facing front; e and s approaching each other within p.siren_warning_horizon to below p.siren_warning_clearance) has held at every observation of the window p.pull_over_time behind it; no police officer's direction governs a travel region s occupies. The duty ends at the first observation at which that approach no longer holds (e has passed).",
+ "obligation": "s is at rest (drv.motion.at_rest, p.halt_speed_tolerance), and NRS_484B_267_1b_o1 (its subject mapped to s: the position the stop is made in) is complied with.",
+ "params": [
+  "p.siren_warning_horizon",
+  "p.siren_warning_clearance",
+  "p.pull_over_time",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "c4",
+   "why": "The flashing red front lamp in use is checked; its compliance with the Department of Public Safety standards is omitted.",
+   "kind": "abstraction",
+   "abstraction": "equipment_specification_of_observed_use"
+  },
+  {
+   "span": "c5",
+   "why": "'the driver' read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "c7",
+   "why": "The stop is owed once the time to reach the position of paragraph (b) (p.pull_over_time) has passed under a continuing immediate approach, and holds while that approach lasts.",
+   "kind": "reading"
+  },
+  {
+   "span": "c7",
+   "why": "'has passed' is read as the end of the immediate approach: the centres no longer approach within the horizon below the clearance; the stop is owed until then.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Emergency vehicle e with a red flashing front lamp approaches s from behind; the immediate approach holds from t=0 for longer than p.pull_over_time; s, having moved to the right edge, keeps rolling at 5 m/s after p.pull_over_time while e still approaches."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same; s moves to the right edge, parallel, clear of intersections, comes to rest before p.pull_over_time has elapsed and stays at rest until e passes it."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "No emergency vehicle shows a lit warning lamp."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but e's warning lamps are unobserved.",
+   "masked": [
+    "sig.warning_lamp"
+   ]
+  },
+  {
+   "name": "stop_until_passed_halt",
+   "expected": "compliant",
+   "narrative": "Emergency vehicle e with a red flashing front lamp approaches s from behind, its immediate approach holding throughout; s reaches the right-hand edge, parallel and clear of intersections, within p.pull_over_time and is at rest (speed within p.halt_speed_tolerance) at every observation from then until the approach ends."
+  },
+  {
+   "name": "stop_until_passed_drive",
+   "expected": "violated",
+   "narrative": "Same situation; s reaches the edge within p.pull_over_time but continues along it at 10 m/s after p.pull_over_time while e still approaches."
+  },
+  {
+   "name": "stop_until_passed_creep",
+   "expected": "violated",
+   "narrative": "Same situation; s reaches the edge within p.pull_over_time but creeps along it at a speed just above p.halt_speed_tolerance after p.pull_over_time while e still approaches."
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "The instruction is given: e's red flashing front warning lamp is lit throughout its immediate approach, and s creeps along the edge just above p.halt_speed_tolerance after p.pull_over_time while e still approaches."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "Same motion of e and s, but e shows no lit warning lamp: no instruction is given and the creep is not judged."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "NRS_484B_267_1b_o1": "cd33545082d4e86c5c50fabb6b2c9ef6a69c97fd4ec9754f6371f819e53cf6bc"
+ },
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

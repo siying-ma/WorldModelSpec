@@ -1,4 +1,4 @@
-# Observable readings and identity-class carriers (as of iteration 1)
+# Observable readings and identity-class carriers (as of iteration 2)
 
 Rebuilt in full from the latest record of each node of the run each time it is written. A report: nothing here files a gap, returns a record, holds a law or grants a change.
 
@@ -938,6 +938,7 @@ Parts (e) and (f) are leads for the operator's review, a grouping only, not esta
 
 ## (e) The run's gaps by the atom or operator they propose
 
+- `dev.position`: G19 (atom) · laws `LVMC-11-52-130-A13`
 - `st.fire_station`: G17 (atom) · laws `LVMC-11-52-130-A9`
 - (no name proposed): G18 (scope) · laws `NRS-484B-267-2f`
 

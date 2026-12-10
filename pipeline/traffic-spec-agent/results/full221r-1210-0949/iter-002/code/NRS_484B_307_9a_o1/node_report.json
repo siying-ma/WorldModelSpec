@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "i1",
+   "why": "'a steady red with a green turn arrow'; the record says the carrier is 'governed by traffic signal heads displaying circular_red together with green_arrow(d)'. The rule requires one head h governing c to show both circular_red and green_arrow(d). A cluster where one head governing c shows circular_red and a separate head governing c shows the green arrow would not engage the rule.",
+   "check": "Decide whether red and arrow must be on one head (as written) or may be split across heads that govern the same carrier."},
+  {"span": "i6",
+   "why": "The record reads the heading change 'at the observation before s leaves x'. The language has no previous-observation operator. This is written as since(leaves s x, occupies s x ∧ movement), which at a leaving observation holds exactly when movement held at the immediately preceding observation. The display direction d is matched at the entry observation through a second since over the stay in x.",
+   "check": "Confirm that this since-encoding states the record's 'read at the observation before s leaves x' and 'some d displayed at the entry'."}
+]}

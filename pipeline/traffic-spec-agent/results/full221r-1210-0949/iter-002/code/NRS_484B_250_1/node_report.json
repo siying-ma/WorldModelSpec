@@ -1,0 +1,11 @@
+{"doubts": [
+  {"span": "s7",
+   "why": "The words except 'vehicles approaching each other from opposite directions' when one turns left. The record's obligation writes this per protected vehicle o, as an exception toward o (exception_kinds lifts_duty), and I placed it inside the obligation rather than negated in the applicability. Because s4 requires o to come from a different highway than s's carrier, the exception can only matter where the opposed approach lies on another highway (for example, a road whose name changes at the junction). Opposed approaches on one highway are already outside the duty through s4.",
+   "check": "Is the per-o placement of the lifts_duty exceptions s7-s10 in the obligation the intended reading? Is it intended that their effect is limited to opposed approaches lying on different highways?"},
+  {"span": "s6",
+   "why": "The record reads control as a device governing x or 'a carrier that enters x'. I quantify that carrier over st.travel_region, as claimed, and exclude intersections through an intersection-kind quantifier with `same`. Reason: an intersection carries no entrance record, so st_lane_enters on it is unknown, and a device governing another intersection in the scene would otherwise leave the control test unknown.",
+   "check": "Is excluding intersections from the carrier limb (they are travel regions, but not approach carriers) faithful to the record's reading of 'a carrier that enters x'?"},
+  {"span": "s4",
+   "why": "The record says o entered x while occupying 'a carrier c2 that enters x'. I take c2 lanes first (a non-lane carrier only where no lane o occupies at its entry enters x), following the st.lane_enters contract for rules that range a carrier over st.travel_region. The record states that guard only for s's carrier.",
+   "check": "Should the lanes-first guard apply to o's carrier c2 as written?"}
+]}

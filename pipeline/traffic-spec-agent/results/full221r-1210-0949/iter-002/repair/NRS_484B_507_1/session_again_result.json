@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "010e065e0e8d44f885316af1bc59a0d5",
+ "result": {
+  "duration_api_ms": 69862,
+  "stop_reason": "end_turn",
+  "session_id": "776a1698-9b4c-44cb-91ad-ef5626fec7a2",
+  "total_cost_usd": 2.0971863,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 210392,
+   "cache_read_input_tokens": 208605,
+   "output_tokens": 9083,
+   "output_tokens_details": {
+    "thinking_tokens": 2962
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 210392,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 835,
+     "cache_read_input_tokens": 205289,
+     "cache_creation_input_tokens": 8419,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8419
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 9083,
+    "cacheReadInputTokens": 208605,
+    "cacheCreationInputTokens": 210392,
+    "webSearchRequests": 0,
+    "costUSD": 2.0971863,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2962,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 210392,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I rewrote `record.jsonl` for NRS_484B_507_1 and fixed both defects the validator returned. Nothing has been checked yet; the validator and the gate still have to run on it.\n\n**What was wrong before:** the passenger exception (subsection 2) could never change a verdict. Both exceptions were read the same way, as a halt with a door open, and the passenger window (60 s) sits inside the materials window (1200 s). So whenever the passenger exception held, the materials exception held too. That left the \"does not interfere with a waiting materials vehicle\" condition (spans a16–a19) with no effect, which is why the gate returned VACUOUS.\n\n**What changed:**\n- **Span a8 now has one carrier.** It is carried only by the declared fact `fact.transporting_materials`, applied to the vehicle being judged. I removed its door-open element and its purpose narrowing, which fixes both validator defects.\n- **\"Expeditious\" still sets the dwell limit.** The door-open and time-limit reading now sits only in the operationalization on span a7. So the materials exception (ii) requires the vehicle to be declared transporting materials, a door open within the dwell window, and not at rest for the whole window.\n- **The passenger exception (iii) is now independent.** A vehicle that is not declared as carrying materials can only rely on (iii). That means the interference condition now decides cases: another motor vehicle declared as carrying materials, off the zone, with our vehicle in its path ahead within `p.curb_zone_approach_reach`.\n- **Obligation text updated to match.** It now also says the rule is unknown where the materials declaration is missing (for the vehicle or the waiting one) and that could change the verdict.\n- **Scenarios.** \"permit\" now uses a delivery van declared as carrying materials. I added four branches:\n  - a short passenger stop with no one waiting: compliant;\n  - the same stop with a waiting materials truck behind: violated;\n  - the same, but the truck is declared not carrying materials: compliant (this pair differs only in that declaration);\n  - the vehicle on the zone is itself on a delivery: compliant whatever waits behind.\n\nEverything else is unchanged, including the spans and their atoms, the parameters, and the `p.curb_zone_approach_reach` proposal.\n\nThe Lean rule and witnesses the coder left no longer match this record. The materials exception needs the fact on the judged vehicle, and the \"permit\" witness needs that fact declared. The coder will need to update both.",
+  "ttft_ms": 28586,
+  "type": "result",
+  "duration_ms": 70530,
+  "uuid": "01cb4c78-27c4-4f01-9302-5efc706849eb",
+  "ttft_stream_ms": 1461,
+  "time_to_request_ms": 569,
+  "first_content_frame_ms": 1462,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 9083,
+    "cacheReadInputTokens": 208605,
+    "cacheCreationInputTokens": 210392,
+    "webSearchRequests": 0,
+    "costUSD": 2.0971863,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2962,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 210392,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T23:20:11.226Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

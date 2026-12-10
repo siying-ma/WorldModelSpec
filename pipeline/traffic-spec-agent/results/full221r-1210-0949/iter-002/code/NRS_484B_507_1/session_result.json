@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "010e065e0e8d44f885316af1bc59a0d5",
+ "result": {
+  "duration_api_ms": 271167,
+  "stop_reason": "end_turn",
+  "session_id": "a176d01a-7cfd-42b8-b32a-babf89f583d7",
+  "total_cost_usd": 2.32118304,
+  "usage": {
+   "input_tokens": 28,
+   "cache_creation_input_tokens": 143305,
+   "cache_read_input_tokens": 1614472,
+   "output_tokens": 32036,
+   "output_tokens_details": {
+    "thinking_tokens": 17576
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 143305,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 807,
+     "cache_read_input_tokens": 146134,
+     "cache_creation_input_tokens": 1925,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1925
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 32036,
+    "cacheReadInputTokens": 1614472,
+    "cacheCreationInputTokens": 143305,
+    "webSearchRequests": 0,
+    "costUSD": 2.32118304,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 17576,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 143305,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01CZdjnKbZ5fQ7d3SVhQFpH5",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221r-1210-0949 --node_id NRS_484B_507_1 --help 2>/dev/null | head -0; true",
+     "description": "(no-op placeholder avoided)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 20,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "NRS_484B_507_1 passes the gate with `OK` (18 witnesses), using 3 of the 6 gate runs. I wrote `task_result.md`. I wrote no `node_report.json` because no doubt about the node's mapping is left open.\n\n**The rule:**\n- **Who it covers:** the judged road user, if it is a vehicle.\n- **When it applies:** the vehicle overlaps a freight-loading curb zone, and the trace declares that the zone's hours are in effect.\n- **The duty:** the vehicle must not be at rest. It complies anyway if one of these exceptions holds:\n  - **Avoiding conflict with traffic:** a road user stopped close ahead in its path, or another road user approaching it closely within the conflict horizon.\n  - **Directed to stop:** a police officer's stop direction, a stop sign, a red signal, or an active railway signal or gate controls the lane it is in.\n  - **Loading materials:** the vehicle is declared to be carrying materials, a door has been open recently, and it has not yet been at rest for the whole delivery dwell time.\n  - **Passenger stop:** a door has been open recently, it has not been at rest for the whole passenger window, and it isn't blocking a materials-carrying motor vehicle waiting behind the zone.\n\n**Gate runs:**\n1. `DECLARATION_MISMATCH`: the skeleton left out the node's purpose (standing or parking), so I added it.\n2. `VACUOUS`: no witness tested the check that the waiting vehicle is off the zone. I added `branch_12`, where the materials truck is already on the zone behind the car, so it isn't waiting to enter and the passenger stop is compliant.\n3. `OK`.\n\n**What I added beyond the 10 planned witnesses:** besides `branch_12`, seven compliant witnesses (`branch_5` to `branch_11`). Each tests one stop exception: a vehicle stopped just ahead, a cyclist's close approach, a police officer, a stop sign, a red signal, flashing railway lights, and a lowered railway gate. Every witness covers its whole trace, and the time windows are sampled closely enough to be evaluated.\n\n**Two readings to note:**\n- \"A door open\" is read as any door, as the record states it, so I declared no narrowing.\n- The node claims `kin.time`, but no formula names it directly; it is used only through the time-based lookback windows. The gate accepted this.",
+  "ttft_ms": 70843,
+  "type": "result",
+  "duration_ms": 634702,
+  "uuid": "e9a23c1e-b1d0-4dfe-bf77-62e8aa178888",
+  "ttft_stream_ms": 1090,
+  "time_to_request_ms": 298,
+  "first_content_frame_ms": 1090,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 32036,
+    "cacheReadInputTokens": 1614472,
+    "cacheCreationInputTokens": 143305,
+    "webSearchRequests": 0,
+    "costUSD": 2.32118304,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 17576,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 143305,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T23:38:50.646Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

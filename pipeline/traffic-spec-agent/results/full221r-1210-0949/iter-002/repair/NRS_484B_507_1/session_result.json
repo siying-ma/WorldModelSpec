@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "010e065e0e8d44f885316af1bc59a0d5",
+ "result": {
+  "duration_api_ms": 68897,
+  "stop_reason": "end_turn",
+  "session_id": "e3fb9946-cb5e-40b9-8025-e1b64a57028b",
+  "total_cost_usd": 2.10508584,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 211318,
+   "cache_read_input_tokens": 207372,
+   "output_tokens": 9084,
+   "output_tokens_details": {
+    "thinking_tokens": 2232
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 211318,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 795,
+     "cache_read_input_tokens": 205118,
+     "cache_creation_input_tokens": 8454,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8454
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 9084,
+    "cacheReadInputTokens": 207372,
+    "cacheCreationInputTokens": 211318,
+    "webSearchRequests": 0,
+    "costUSD": 2.10508584,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2232,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 211318,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I wrote the revised record to `record.jsonl`; it has not been through the gate yet, so the fix is unverified.\n\n**Why the gate returned VACUOUS:** the passenger exception from subsection 2 could never change a verdict. Both exceptions read the same thing: a door open during a halt. The passenger window (60 s) sits inside the materials window (1200 s). So wherever the passenger exception held, the materials exception held too. That made the interference condition (spans `a16`–`a19`) dead code: a passenger halt blocking a waiting freight vehicle still came out compliant through the materials exception.\n\n**What I changed:** the materials exception (`a8`) now also requires that the halted vehicle itself is declared `fact.transporting_materials`. This is the existing fact, already declared on `a18`, so it's an added use, not a new fact. The ontology carries a road user's own task, like being on a delivery run, as a declared fact. The door-open reading stays as the visible sign of loading.\n- A vehicle on a delivery that halts briefly with a door open is excepted under subsection 1, whatever waits behind it.\n- A vehicle not on a delivery is excepted only as a passenger halt, and only if it doesn't block a freight vehicle waiting to enter the zone.\n- Where the fact isn't recorded for the halted vehicle, the materials exception is unknown. The verdict is unknown only if that could change it.\n\n**Other edits:**\n- The obligation text and the `a8` justification now state the fact condition.\n- The `a8` and `a15` narrowings are reworded to match.\n- The `permit` scenario now declares the halted van as on a delivery.\n\n**New scenarios** (`branch_1`–`branch_6`) exercise the interference condition:\n\n| Scenario | Situation | Expected |\n|---|---|---|\n| `branch_1` | Passenger halt, nobody else present | compliant |\n| `branch_2` | Passenger halt blocking a waiting freight truck off the zone | violated |\n| `branch_3` | Same, but the truck isn't carrying materials | compliant |\n| `branch_4` | Same, but the truck is already on the zone | compliant |\n| `branch_5` | The halted vehicle is itself on a delivery, so the materials exception covers it | compliant |\n| `branch_6` | Long door-open halt by a non-delivery car | violated |\n\nAll other spans and parameters are unchanged.",
+  "ttft_ms": 22632,
+  "type": "result",
+  "duration_ms": 69225,
+  "uuid": "7aa20648-aeb0-4091-8c27-ffc4b03c43ec",
+  "ttft_stream_ms": 913,
+  "time_to_request_ms": 259,
+  "first_content_frame_ms": 914,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 9084,
+    "cacheReadInputTokens": 207372,
+    "cacheCreationInputTokens": 211318,
+    "webSearchRequests": 0,
+    "costUSD": 2.10508584,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2232,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 211318,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T23:18:59.080Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}
