@@ -536,7 +536,11 @@ has, or when it is given relative to the manoeuvre it announces.
 
 **Lawfulness of another road user's conduct** ("pedestrians lawfully within the crosswalk", "a
 person lawfully riding") — a reference to another rule's verdict, expressed by rule composition in
-Core, not by an atom.
+Core, not by an atom. Where that composition would range over a rule that reads a declared
+intention, which only the subject carries, so that it cannot be checked of another road user, the
+lawfulness is read through that road user's observable conduct the words concern (its place and its
+movement there), and disclosed on the span as an `observable_reading` narrowing of category
+`status`. This reading never relaxes the subject's own duty.
 
 **The exceptions a defined act carries** — where a rule uses a word the corpus defines for coming
 to rest or remaining at rest (to stop, to stand, to park, and the like), the exceptions that
