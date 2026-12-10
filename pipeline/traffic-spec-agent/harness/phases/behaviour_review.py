@@ -65,6 +65,15 @@ and, when that row certifies, at it as its certificate. A row counts only throug
 only while its key equals the key computed now. A candidate stages its rows and pointers in its own
 copies, published with its commit in one journal, or never.
 
+Copied evidence. A subset run's entry (`copy_entry`) brings each copied law's last carryable row from its
+source run, with the row it carries, the operations they rest on and those calls' files, and points the
+law's state at it; each such row, operation and pointer is marked `copied_from` (the source run), the
+operations renamed `copied:<source>:<id>` and their files kept under `COPIED_DIR` at their paths in the
+source. A copied row is never a credential (`own_status` reads it as `not_run`): the run's review stage
+carries its judgment, as it carries the run's own last row, when its input key equals the key computed now
+and it was judged under the run's coverage policy and credential (`carry_fits`), and reviews the law
+afresh otherwise. A copied call's answer is read as kept (`stored_answer`): it was settled in its own run.
+
 Operations. Every call is an operation of the run's operations log (`review_operations.jsonl` of
 each iteration directory, read as one), append only, never rolled back with a candidate, its call's
 files beside it (`review_calls/`): its id names its initiator (`stage:<stage>:<law>:<n>`, or a
@@ -154,6 +163,9 @@ EVIDENCE_FILE = "review_evidence.jsonl"
 #: candidate's rollback and no check of the production tree reaches.
 OPERATIONS_FILE = "review_operations.jsonl"
 CALLS_DIR = "review_calls"
+#: Where a subset run keeps the review evidence its entry copied from its source run: the copied operations
+#: (`COPIED_DIR/review_operations.jsonl`) and their calls' files, each at its path in the source under it.
+COPIED_DIR = "copied_review"
 #: Beside each call's files: the rules block of the request as S was shown it, and the context its
 #: answer is judged on (`Rendered.rules`, `Rendered.context`), kept for the repair that answers it.
 RULES_FILE = "rules.md"
@@ -653,6 +665,9 @@ def own_status(run, ledger, law: str, base: dict | None = None, reading=None, ro
     row = rows.get(ptr.get("row"))
     if row is None or row.get("kind") not in ("review", "carried", "exempt"):
         return out("not_run", "its committed pointer names no review row")
+    if row.get("copied_from"):
+        return out("not_run", f"its last row was copied from `{row['copied_from']}`: the run's review carries it where the law's "
+                              "review input is unchanged, else reviews the law afresh")
     if row.get("credential") != credential(config(run)):
         return out("not_run", f"its row carries the {row.get('credential')!r} credential, which this run does not accept")
     e = ledger.entries.get(law)
@@ -892,10 +907,18 @@ def _on(run, txn):
 
 # -- operations: one persistent identity per call ------------------------------------------------------
 
-def operations_files(run_or_dir) -> list[Path]:
-    """The run's operations logs, in iteration order."""
+def operations_files(run_or_dir, copied: bool = True) -> list[Path]:
+    """The run's operations logs: the one its subset entry copied, when it has one and `copied`, then its
+    own in iteration order."""
     d = Path(run_or_dir if isinstance(run_or_dir, (str, Path)) else run_or_dir.dir)
-    return sorted(d.glob(f"iter-*/{OPERATIONS_FILE}"))
+    mine = [d / COPIED_DIR / OPERATIONS_FILE] if copied and (d / COPIED_DIR / OPERATIONS_FILE).is_file() else []
+    return mine + sorted(d.glob(f"iter-*/{OPERATIONS_FILE}"))
+
+
+def copied_only(st: dict | None) -> bool:
+    """Whether a law's review state holds nothing but the pointers a subset run's entry copied (each
+    marked `copied_from`): nothing of the run's own review."""
+    return bool(st) and set(st) <= {"last", "certificate"} and all(isinstance(st[k], dict) and st[k].get("copied_from") for k in st)
 
 
 def operations_file(run) -> Path:
@@ -1212,8 +1235,7 @@ def earlier_for(run, reviewer, row: dict | None) -> dict | None:
     if not callable(anch) or not anch() or not isinstance(row, dict) or row.get("kind") not in ("review", "carried") \
             or row.get("disposition") not in CARRIED or row.get("problems") or not row.get("operation") or not row.get("answer_sha"):
         return None
-    have = read_ops(run).get(row["operation"]) or {}
-    got = reviewer.recover(Path(run.dir) / str(have.get("call_dir")), run.opts) if have.get("call_dir") else None
+    got = stored_answer(run, reviewer, read_ops(run).get(row["operation"]) or {})
     f = Path(run.dir) / str(row.get("s_context") or "")
     if got is None or getattr(got, "response_sha", None) != row["answer_sha"] or not row.get("s_context") or not f.is_file():
         return None
@@ -1225,6 +1247,30 @@ def earlier_for(run, reviewer, row: dict | None) -> dict | None:
         return None
     from . import s_checks
     return {**s_checks.earlier_items(answer, ctx), "answer_sha": row["answer_sha"]}
+
+
+def stored_answer(run, reviewer, o: dict):
+    """The stored answer of the operation `o` (its record in the operations log), or None: a call of the
+    run recovered by the reviewer (`recover`, which settles what a stopped process left); a call a subset
+    run's entry copied (`copied_from`) read as kept by the reviewer's `kept`, which neither settles nor
+    reads a budget (the call was settled in its own run), and None from a reviewer without one."""
+    if not o.get("call_dir"):
+        return None
+    d = Path(run.dir) / str(o["call_dir"])
+    if not o.get("copied_from"):
+        return reviewer.recover(d, run.opts)
+    kept = getattr(reviewer, "kept", None)
+    try:
+        return kept(d) if callable(kept) else None
+    except (OSError, ValueError):
+        return None
+
+
+def carry_fits(row: dict, cfg: dict) -> bool:
+    """Whether a row's judgment may be carried under the run's review configuration `cfg`, beside its
+    input key: always for a row of the run's own; for a row a subset run's entry copied, only when it was
+    judged under the run's coverage policy and carries the run's credential."""
+    return not row.get("copied_from") or (row.get("policy") == cfg.get("coverage") and row.get("credential") == credential(cfg))
 
 
 def _prev_row(states: dict, law: str, rows: dict) -> tuple[dict | None, str | None]:
@@ -1277,7 +1323,7 @@ def review_law(run, ledger, law: str, reviewer, persist: Callable[[], None], to_
         key = s_input_key(rendered, reviewer, impl["s"], base)
         rows = read_rows(evidence_file(run))
         prev, prev_sha = _prev_row(run.review_states, law, rows)
-        if prev is not None and input_key_of(prev) == key and not rereview_pending(run.review_states, law):
+        if prev is not None and input_key_of(prev) == key and carry_fits(prev, cfg) and not rereview_pending(run.review_states, law):
             row = _carried_row(*common, key, prev, prev_sha)
         else:
             got, op = None, st.get("s_op")
