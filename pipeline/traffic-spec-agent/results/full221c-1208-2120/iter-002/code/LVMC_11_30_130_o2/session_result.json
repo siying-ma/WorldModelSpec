@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "a5eee02666de4f718049d19d40ab4e80",
+ "result": {
+  "duration_api_ms": 207965,
+  "stop_reason": "end_turn",
+  "session_id": "71a9605e-dc74-4bd9-b8eb-cb56882ccd84",
+  "total_cost_usd": 1.3698995200000001,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 82587,
+   "cache_read_input_tokens": 595776,
+   "output_tokens": 23272,
+   "output_tokens_details": {
+    "thinking_tokens": 14575
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 82587,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 916,
+     "cache_read_input_tokens": 86025,
+     "cache_creation_input_tokens": 1273,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1273
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 23272,
+    "cacheReadInputTokens": 595776,
+    "cacheCreationInputTokens": 82587,
+    "webSearchRequests": 0,
+    "costUSD": 1.3698995200000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 14575,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 82587,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01CUcgE59s6GfHMx12mJotdn",
+    "tool_input": {
+     "command": "python -m harness gate --help 2>&1 | head -0; true",
+     "description": "(no-op placeholder, skipped)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 11,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on its first run (6 witnesses, 8 names, composes nothing), so I stopped there with 5 of the 6 runs unused. Before that run I also typed one other shell command by mistake; the hook refused it and it didn't count as a gate run.\n\n**The rule** (`LVMC_11_30_130_o2.lean`):\n- **Who it covers:** `s` must be in the vehicle aggregate (`ru_aggregate s \"DEF-NRS-484A-320::vehicle\"`).\n- **What a \"conflict\" is, at one observation:** `s` is not at rest (`drv_motion_at_rest` with `p.halt_speed_tolerance`), and some road user `p` in the pedestrian aggregate meets all three of these:\n  - Its footprint overlaps a roadway region (`rel_occupies`).\n  - It and `s` approach each other within the horizon (`prim_closest_approach_within`).\n  - Their closest centre distance is below the clearance parameter (`prim_closest_approach_distance`).\n- **When it applies (the horn is \"necessary\"):** the conflict has held for the whole of the last `p.perception_reaction_time` (`holdsFor .time`).\n- **What it requires:** `since conflict (conflict ∧ sig_horn s)`, meaning the horn sounded at some point during the conflict that is still going on.\n- **Choices:** span a1 is the record's residue and adds nothing to the formulas. I declared no narrowings of my own. The only open choice was the argument order (s, p) for the closest-approach primitives, and it makes no difference because they are symmetric.\n\n**The witnesses** (`LVMC_11_30_130_o2.lean` in the witness folder):\n\n| Witness | Scene | Expected verdict |\n|---|---|---|\n| forbid | A pedestrian steps onto the roadway edge 15 m ahead of `s`, which is doing 10 m/s and then brakes at 4 m/s². The conflict lasts 2 s, longer than the 1.5 s reaction time, and the horn never sounds. | violated |\n| permit | Same scene; the horn sounds 0.5 s into the conflict. | compliant |\n| idle | `s` alone on the roadway. | not applicable |\n| blind | The forbid scene with `sig.horn` masked. | unknown |\n| branch_1 | A pedestrian on the sidewalk passes 2.5 m from `s` but is never on the roadway. | not applicable |\n| branch_2 | `s` is at rest at a crosswalk while a pedestrian crosses 2.6 m ahead. | not applicable |\n\nI wrote `task_result.md` in the working directory. I left no open doubts about the record's mapping, so there is no `node_report.json`.",
+  "ttft_ms": 110334,
+  "type": "result",
+  "duration_ms": 237409,
+  "uuid": "d93027d9-4689-4db6-886b-4a12473aecf1",
+  "ttft_stream_ms": 2301,
+  "time_to_request_ms": 257,
+  "first_content_frame_ms": 2301,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 23272,
+    "cacheReadInputTokens": 595776,
+    "cacheCreationInputTokens": 82587,
+    "webSearchRequests": 0,
+    "costUSD": 1.3698995200000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 14575,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 82587,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-10T06:36:37.263Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

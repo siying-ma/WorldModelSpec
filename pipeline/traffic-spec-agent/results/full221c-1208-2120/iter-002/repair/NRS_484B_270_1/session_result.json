@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "a5eee02666de4f718049d19d40ab4e80",
+ "result": {
+  "duration_api_ms": 45545,
+  "stop_reason": "end_turn",
+  "session_id": "f84e1eb4-9df8-49fb-b3b5-3347784f88da",
+  "total_cost_usd": 1.9273381600000001,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 203314,
+   "cache_read_input_tokens": 204088,
+   "output_tokens": 4239,
+   "output_tokens_details": {
+    "thinking_tokens": 2441
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 203314,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 673,
+     "cache_read_input_tokens": 201834,
+     "cache_creation_input_tokens": 3734,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3734
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 4239,
+    "cacheReadInputTokens": 204088,
+    "cacheCreationInputTokens": 203314,
+    "webSearchRequests": 0,
+    "costUSD": 1.9273381600000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2441,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 203314,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I couldn't repair this node. \"Lawfully\" (span f5) can't be written in the current formula language, so I withdrew the record as an operator gap on f5 instead of revising it. The harness will file the gap and the law stays blocked until the operator decides it.\n\n**Why it can't be written:**\n- The only operator for another road user's lawfulness is `lawful`. Core refuses it when it names someone other than the subject and any rule it ranges over reads a declared intention, because intentions are read of the subject only.\n- Scope `every` contains such a rule; that is what the gate rejected.\n- I believe the narrower scopes fail too. Those are the bicycle, electric bicycle and electric scooter scopes, by subject class or as a class. Each takes in the rider rules of NRS-484B-777-1, whose \"when preparing to turn left\" is the rider's own intention to turn. I inferred this from the library table and the plan's rules; I couldn't see those rules' code, so it is not confirmed.\n- Dropping \"lawfully\", carrying it as a residue, or reading only some of the rider's rules would change which riders the driver owes the duty to. The plan's rules forbid each of those.\n\n**What the gap asks for:** a form of `lawful` for another road user that treats that road user's declared intentions as unobserved (so those rules read unknown) and reads the other rules as `lawful` does. The alternative is a scope that leaves those rules out and says so in the verdict.\n\nNearest alternatives considered and rejected:\n- `lawful` itself is the right operator, but Core refuses it here.\n- `ru.aggregate` gives the rider's class (span f6), not whether the rider is complying.\n- The `asm.lawful_*` assumptions other nodes use for \"lawfully\" don't fit. An assumption may only carry a legal region class or a time condition, and those ids cover road users within an intersection only.\n\nThe rest of the node (f1, f3, f6 and the \"intentionally\" reading) was written without problems, as the coder reported.\n\nThe withdrawal is in `record.jsonl`.",
+  "ttft_ms": 28650,
+  "type": "result",
+  "duration_ms": 45847,
+  "uuid": "3adf5601-6b04-48b2-93b5-0c10f362b8f3",
+  "ttft_stream_ms": 6746,
+  "time_to_request_ms": 240,
+  "first_content_frame_ms": 6746,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 4239,
+    "cacheReadInputTokens": 204088,
+    "cacheCreationInputTokens": 203314,
+    "webSearchRequests": 0,
+    "costUSD": 1.9273381600000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2441,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 203314,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-10T06:26:19.791Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

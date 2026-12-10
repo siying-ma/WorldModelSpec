@@ -1,0 +1,376 @@
+{
+ "verdict": "OK",
+ "details": [
+  "6 witnesses, 8 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "and": [
+      {
+       "not": {
+        "args": [
+         {
+          "var": "s"
+         }
+        ],
+        "derived": "drv_motion_at_rest",
+        "params": [
+         {
+          "param": "p.halt_speed_tolerance"
+         }
+        ]
+       }
+      },
+      {
+       "body": {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "p"
+           },
+           {
+            "lit": "DEF-NRS-484A-165::pedestrian"
+           }
+          ],
+          "atom": "ru_aggregate",
+          "params": []
+         },
+         {
+          "and": [
+           {
+            "body": {
+             "args": [
+              {
+               "var": "p"
+              },
+              {
+               "var": "r"
+              }
+             ],
+             "atom": "rel_occupies",
+             "params": []
+            },
+            "exists_region": {
+             "lit": "roadway"
+            },
+            "var": "r"
+           },
+           {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "p"
+               }
+              ],
+              "derived": "prim_closest_approach_within",
+              "params": [
+               {
+                "param": "p.pedestrian_crossing_conflict_horizon"
+               }
+              ]
+             },
+             {
+              "cmp": "lt",
+              "lhs": {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "p"
+                }
+               ],
+               "params": [
+                {
+                 "param": "p.pedestrian_crossing_conflict_horizon"
+                }
+               ],
+               "quantity": "prim_closest_approach_distance"
+              },
+              "rhs": {
+               "param": "p.pedestrian_crossing_conflict_clearance"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       "exists_user": "p"
+      }
+     ]
+    },
+    "holds_for": "time",
+    "length": {
+     "param": "p.perception_reaction_time"
+    },
+    "subject": "s"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_30_130_o2",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-30-130"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "since": [
+     {
+      "and": [
+       {
+        "not": {
+         "args": [
+          {
+           "var": "s"
+          }
+         ],
+         "derived": "drv_motion_at_rest",
+         "params": [
+          {
+           "param": "p.halt_speed_tolerance"
+          }
+         ]
+        }
+       },
+       {
+        "body": {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "p"
+            },
+            {
+             "lit": "DEF-NRS-484A-165::pedestrian"
+            }
+           ],
+           "atom": "ru_aggregate",
+           "params": []
+          },
+          {
+           "and": [
+            {
+             "body": {
+              "args": [
+               {
+                "var": "p"
+               },
+               {
+                "var": "r"
+               }
+              ],
+              "atom": "rel_occupies",
+              "params": []
+             },
+             "exists_region": {
+              "lit": "roadway"
+             },
+             "var": "r"
+            },
+            {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "p"
+                }
+               ],
+               "derived": "prim_closest_approach_within",
+               "params": [
+                {
+                 "param": "p.pedestrian_crossing_conflict_horizon"
+                }
+               ]
+              },
+              {
+               "cmp": "lt",
+               "lhs": {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "p"
+                 }
+                ],
+                "params": [
+                 {
+                  "param": "p.pedestrian_crossing_conflict_horizon"
+                 }
+                ],
+                "quantity": "prim_closest_approach_distance"
+               },
+               "rhs": {
+                "param": "p.pedestrian_crossing_conflict_clearance"
+               }
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        "exists_user": "p"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "and": [
+         {
+          "not": {
+           "args": [
+            {
+             "var": "s"
+            }
+           ],
+           "derived": "drv_motion_at_rest",
+           "params": [
+            {
+             "param": "p.halt_speed_tolerance"
+            }
+           ]
+          }
+         },
+         {
+          "body": {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "p"
+              },
+              {
+               "lit": "DEF-NRS-484A-165::pedestrian"
+              }
+             ],
+             "atom": "ru_aggregate",
+             "params": []
+            },
+            {
+             "and": [
+              {
+               "body": {
+                "args": [
+                 {
+                  "var": "p"
+                 },
+                 {
+                  "var": "r"
+                 }
+                ],
+                "atom": "rel_occupies",
+                "params": []
+               },
+               "exists_region": {
+                "lit": "roadway"
+               },
+               "var": "r"
+              },
+              {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "var": "p"
+                  }
+                 ],
+                 "derived": "prim_closest_approach_within",
+                 "params": [
+                  {
+                   "param": "p.pedestrian_crossing_conflict_horizon"
+                  }
+                 ]
+                },
+                {
+                 "cmp": "lt",
+                 "lhs": {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "var": "p"
+                   }
+                  ],
+                  "params": [
+                   {
+                    "param": "p.pedestrian_crossing_conflict_horizon"
+                   }
+                  ],
+                  "quantity": "prim_closest_approach_distance"
+                 },
+                 "rhs": {
+                  "param": "p.pedestrian_crossing_conflict_clearance"
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          "exists_user": "p"
+         }
+        ]
+       },
+       {
+        "args": [
+         {
+          "var": "s"
+         }
+        ],
+        "atom": "sig_horn",
+        "params": []
+       }
+      ]
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [
+    "'Notwithstanding the foregoing provisions of this Chapter' makes the duty stand whatever those provisions provide; it neither adds a condition to this duty nor removes one, so the duty is the same with or without the words."
+   ],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "c09d0aa0e1172b0e4425b496",
+  "candidate_digest": "b7d2a770c375750df9bdb5fb1704652990e26561e864c5e24f86b78b24c0372c"
+ }
+}

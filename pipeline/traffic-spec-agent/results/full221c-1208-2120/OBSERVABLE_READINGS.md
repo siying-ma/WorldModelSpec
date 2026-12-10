@@ -1,4 +1,4 @@
-# Observable readings and identity-class carriers (as of iteration 1)
+# Observable readings and identity-class carriers (as of iteration 2)
 
 Rebuilt in full from the latest record of each node of the run each time it is written. A report: nothing here files a gap, returns a record, holds a law or grants a change.
 
@@ -58,7 +58,7 @@ Rebuilt in full from the latest record of each node of the run each time it is w
 - `LVMC_11_30_060_B` span s3 "at a point where a pedestrian tunnel or overhead pedestrian crossing has been provided" · `status` · carried by `st.pedestrian_grade_separation`, `rel.occupies` · from `accepted_nodes.jsonl`
 - `LVMC_11_30_060_B` span s7 "(C) The foregoing rules in this Section shall have no application under the conditions stated in Section 11.30.070 when pedestrians are prohibited from crossing at certain designated places" · `status` · carried by `dev.regulatory_sign`, `dev.governs` · from `accepted_nodes.jsonl`
 - `LVMC_11_30_130_o1` span a2 "every driver of a vehicle" · `agency` · carried by `ru.aggregate=DEF-NRS-484A-320::vehicle` · from `iter-001/plan/blueprint.jsonl` — carried by identity classes only
-- `LVMC_11_30_130_o2` span a2 "every driver of a vehicle" · `agency` · carried by `ru.aggregate=DEF-NRS-484A-320::vehicle` · from `iter-001/plan/blueprint.jsonl` — carried by identity classes only
+- `LVMC_11_30_130_o2` span a2 "every driver of a vehicle" · `agency` · carried by `ru.aggregate=DEF-NRS-484A-320::vehicle` · from `iter-002/plan/blueprint.jsonl` — carried by identity classes only
 - `LVMC_11_30_130_o3` span a2 "every driver of a vehicle" · `agency` · carried by `ru.aggregate=DEF-NRS-484A-320::vehicle` · from `iter-001/plan/blueprint.jsonl` — carried by identity classes only
 - `LVMC_11_30_130_o3` span c6 "upon observing" · `perception` · carried by `rel.visible` · from `iter-001/plan/blueprint.jsonl`
 - `LVMC_11_30_140_B_o1` span b4 "or any driver of any vehicle" · `agency` · carried by `ru.aggregate=DEF-NRS-484A-320::vehicle` · from `accepted_nodes.jsonl` — carried by identity classes only
@@ -701,7 +701,7 @@ Rebuilt in full from the latest record of each node of the run each time it is w
 - `LVMC_11_30_020_o1` span t2 (subject) "the driver of a vehicle" · `agency` · carried by `ru.aggregate=DEF-NRS-484A-320::vehicle` · why: "“the driver” is read through the vehicle's controlled motion: the duty binds the vehicle whoever or whatever controls it." · from `accepted_nodes.jsonl` (accepted)
 - `LVMC_11_30_030` span t3 (subject) "the driver of any other vehicle" · `agency` · carried by `ru.aggregate=DEF-NRS-484A-320::vehicle` · why: "'the driver' is read through the vehicle's controlled motion; the duty binds the vehicle's conduct whoever or whatever controls it." · from `iter-001/plan/blueprint.jsonl` (plan)
 - `LVMC_11_30_130_o1` span a2 (subject) "every driver of a vehicle" · `agency` · carried by `ru.aggregate=DEF-NRS-484A-320::vehicle` · why: "'driver' is read through the vehicle's controlled motion." · from `iter-001/plan/blueprint.jsonl` (plan)
-- `LVMC_11_30_130_o2` span a2 (subject) "every driver of a vehicle" · `agency` · carried by `ru.aggregate=DEF-NRS-484A-320::vehicle` · why: "'driver' is read through the vehicle's controlled motion." · from `iter-001/plan/blueprint.jsonl` (plan)
+- `LVMC_11_30_130_o2` span a2 (subject) "every driver of a vehicle" · `agency` · carried by `ru.aggregate=DEF-NRS-484A-320::vehicle` · why: "'driver' is read through the vehicle's controlled motion." · from `iter-002/plan/blueprint.jsonl` (plan)
 - `LVMC_11_30_130_o3` span a2 (subject) "every driver of a vehicle" · `agency` · carried by `ru.aggregate=DEF-NRS-484A-320::vehicle` · why: "'driver' is read through the vehicle's controlled motion." · from `iter-001/plan/blueprint.jsonl` (plan)
 - `LVMC_11_30_140_B_o1` span b4 (subject) "or any driver of any vehicle" · `agency` · carried by `ru.aggregate=DEF-NRS-484A-320::vehicle` · why: "'driver' is read through the vehicle's controlled motion." · from `accepted_nodes.jsonl` (accepted)
 - `LVMC_11_30_140_B_o2` span b4 (subject) "or any driver of any vehicle" · `agency` · carried by `ru.aggregate=DEF-NRS-484A-320::vehicle` · why: "'driver' is read through the vehicle's controlled motion." · from `accepted_nodes.jsonl` (accepted)
@@ -918,6 +918,8 @@ Parts (e) and (f) are leads for the operator's review, a grouping only, not esta
 
 ## (e) The run's gaps by the atom or operator they propose
 
+- `dev.governs`: G19 (atom) · laws `LVMC-11-52-130-A13`
+- `lawful`: G20 (operator) · laws `NRS-484B-270-1`
 - `ru.recreational_vehicle`: G18 (atom) · laws `LVMC-11-52-305-A`
 - `ru.rider_mounted`: G17 (atom) · laws `LVMC-11-40-080`
 
@@ -1014,6 +1016,10 @@ Parts (e) and (f) are leads for the operator's review, a grouping only, not esta
 - "it is unlawful for the driver of any vehicle"
   - atoms: `NRS_484B_560_7b_o1` c2 (subject), `NRS_484B_560_7b_o2` c2 (subject)
   - narrowing: `NRS_484B_560_7a` z2 (subject)
+- "lawfully"
+  - atoms: `NRS_484B_270_1` f5 (condition; G20), `NRS_484B_283_1d3_o2` s10 (subject), `NRS_484B_283_1d4_o2` s10 (subject), `NRS_484B_307_2a` l1 (condition), `NRS_484B_307_3a` l1 (condition), `NRS_484B_307_3a` l2 (condition), `NRS_484B_307_4a_o2` l1 (condition), `NRS_484B_307_4a_o2` l2 (condition), `NRS_484B_307_5a_o2` l1 (condition), `NRS_484B_307_7a_o2` l1 (condition), `NRS_484B_307_7a_o2` l2 (condition), `NRS_484B_307_9a_o2` l1 (condition), `NRS_484B_307_9a_o2` l2 (condition), `NRS_484B_307_9b` b15 (condition), `NRS_484B_307_9b` b17 (condition), `NRS_484B_473_2` s3 (condition)
+  - narrowing: `LVMC_11_60_080` u13 (condition), `NRS_484B_210_1` t21 (exception), `NRS_484B_267_1b_o2` b8 (condition), `NRS_484B_587_2a` s11 (exception), `NRS_484B_587_2a` s19 (exception), `NRS_484B_587_2b` s11 (exception), `NRS_484B_587_2b` s19 (exception)
+  - residue: `NRS_484B_267_1b_o2` sup (definitional)
 - "loading or unloading of passengers"
   - atoms: `NRS_484B_517` v14 (exception)
   - narrowing: `LVMC_11_52_030_A` g13 (exception), `LVMC_11_52_030_A` g17 (exception), `NRS_484B_153_3` s6 (standard), `NRS_484B_503` z6 (exception), `NRS_484B_510` t9 (exception)
@@ -1083,7 +1089,7 @@ Parts (e) and (f) are leads for the operator's review, a grouping only, not esta
   - narrowing: `LVMC_11_43_010_B_o2` b7 (obligation), `NRS_484B_283_1d3_o2` s13 (obligation)
 - "when necessary"
   - atoms: `LVMC_11_52_130_A1` s4 (exception), `LVMC_11_52_130_A10` s4 (exception), `LVMC_11_52_130_A11` s4 (exception), `LVMC_11_52_130_A12` s4 (exception), `LVMC_11_52_130_A13` h4 (exception), `LVMC_11_52_130_A14` s4 (exception), `LVMC_11_52_130_A15` s4 (exception), `LVMC_11_52_130_A16` s4 (exception), `LVMC_11_52_130_A2` a4 (exception), `LVMC_11_52_130_A3` s4 (exception), `LVMC_11_52_130_A4` a4 (exception), `LVMC_11_52_130_A5` a4 (exception), `LVMC_11_52_130_A6` a4 (exception), `LVMC_11_52_130_A7` a4 (exception), `LVMC_11_52_130_A8` a4 (exception), `LVMC_11_52_130_A9` a4 (exception), `NRS_484B_450_1a` s4 (exception), `NRS_484B_450_1b` s4 (exception), `NRS_484B_450_1c` s4 (exception), `NRS_484B_450_1d` s4 (exception), `NRS_484B_450_1e` s4 (exception), `NRS_484B_450_1f` s4 (exception), `NRS_484B_450_1g` g4 (exception), `NRS_484B_450_1h` s4 (exception), `NRS_484B_450_1i` s4 (exception), `NRS_484B_450_1j` s4 (exception), `NRS_484B_450_1k` s4 (exception), `NRS_484B_450_1l` s4 (exception), `NRS_484B_450_1m` s4 (exception), `NRS_484B_450_1n` s4 (exception), `NRS_484B_450_1o` s4 (exception)
-  - narrowing: `LVMC_11_30_130_o2` b5 (standard), `NRS_484B_627_1b` s8 (standard)
+  - narrowing: `LVMC_11_30_130_o2` b7 (standard), `NRS_484B_627_1b` s8 (standard)
 - "when such stopping does not interfere"
   - atoms: `NRS_484B_507_1` b6 (standard), `NRS_484B_510` t10 (standard), `NRS_484B_517` v15 (standard)
   - narrowing: `LVMC_11_60_080` u12 (standard)

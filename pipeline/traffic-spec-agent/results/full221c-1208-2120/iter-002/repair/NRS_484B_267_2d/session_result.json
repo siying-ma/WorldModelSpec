@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "a5eee02666de4f718049d19d40ab4e80",
+ "result": {
+  "duration_api_ms": 44105,
+  "stop_reason": "end_turn",
+  "session_id": "e21ed1ed-b257-478c-af46-2bdefe468c90",
+  "total_cost_usd": 2.04862812,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 214096,
+   "cache_read_input_tokens": 213726,
+   "output_tokens": 5343,
+   "output_tokens_details": {
+    "thinking_tokens": 1122
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 214096,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 631,
+     "cache_read_input_tokens": 211472,
+     "cache_creation_input_tokens": 4878,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4878
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 5343,
+    "cacheReadInputTokens": 213726,
+    "cacheCreationInputTokens": 214096,
+    "webSearchRequests": 0,
+    "costUSD": 2.04862812,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1122,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 214096,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I wrote the revised record for `NRS_484B_267_2d` to `record.jsonl`. It hasn't been checked by the gate yet, which happens when the harness validates and recodes it.\n\n**Why the gate refused the node:** span d9 requires the emergency or regulatory vehicle e to be moving. The applicability therefore read \"(moving or preparing to move) and moving\", which reduces to \"moving\" in three-valued logic as well. As a result, the preparing-to-move atoms could never change a verdict: `rel.visible`, `sig.turn_indicator` and `sig.hand_signal`. The gate's VACUOUS verdict was correct.\n\n**What I changed (the coder's option (a)):**\n- **d11 and d13 are now scope-`none` residues.** Their justification is that the definition of \"preparing to move\" only widens d3 for a vehicle not yet moving. Paragraph (d) only applies once d9 makes the vehicle moving, so the duty is the same either way. This follows the same pattern as the existing d4 residue.\n- **d3 keeps its \"moving\" mapping (not at rest).** Its justification now says why the preparing-to-move alternative changes nothing under (d).\n- **d12 (\"a movement of the vehicle\") still maps to not-at-rest.**\n- **Dropped atoms:** `rel.visible`, `sig.turn_indicator` and `sig.hand_signal` are removed from the elements.\n- **Dropped narrowing:** the d3 narrowing (observable reading, category intention) is gone, since nothing reads that span that way any more.\n- **Applicability prose** now lists only the moving condition. Every other span, parameter, scenario and the obligation are unchanged.\n\nWhen it recodes, the coder needs to remove the preparing-to-move part from `eMovingOrPreparing` in the rule file. The coder's extra `branch_3` witness is unaffected and can stay.",
+  "ttft_ms": 15312,
+  "type": "result",
+  "duration_ms": 44703,
+  "uuid": "d85da273-3038-4d14-88ba-14f3b8d46bf6",
+  "ttft_stream_ms": 5185,
+  "time_to_request_ms": 532,
+  "first_content_frame_ms": 5185,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 5343,
+    "cacheReadInputTokens": 213726,
+    "cacheCreationInputTokens": 214096,
+    "webSearchRequests": 0,
+    "costUSD": 2.04862812,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1122,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 214096,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-10T06:26:18.358Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

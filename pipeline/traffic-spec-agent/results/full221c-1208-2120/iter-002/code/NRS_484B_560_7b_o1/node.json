@@ -1,0 +1,146 @@
+{
+ "node_id": "NRS_484B_560_7b_o1",
+ "law_refs": [
+  "NRS-484B-560-7b"
+ ],
+ "segmentation": [
+  {
+   "id": "c1",
+   "text": "7.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "c2",
+   "text": "It is unlawful for the driver of any vehicle:",
+   "role": "subject"
+  },
+  {
+   "id": "c3",
+   "text": "(b) To fail to obey",
+   "role": "obligation"
+  },
+  {
+   "id": "c4",
+   "text": "an official traffic-control device",
+   "role": "condition"
+  },
+  {
+   "id": "c5",
+   "text": "or the directions of a police officer",
+   "role": "sibling"
+  },
+  {
+   "id": "c6",
+   "text": "at a railroad crossing.",
+   "role": "trigger"
+  }
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "elements": [
+  {
+   "span": "c3",
+   "atoms": [],
+   "derived": [],
+   "justification": "To fail to obey an official traffic-control device is to break an instruction such a device gives the road user. No atom of this rule carries it: the obligation reads it whole through the rule-set operator on span c4, lawful(purpose deviceInstruction, s). That operator ranges over the rules of the library that state an instruction a device governing the road user gives it. Which travel regions a device governs, and whether s occupies them, belongs to each member rule's own content; this rule does not restate it. The governance atoms (dev.governs, st.travel_region) that the earlier record claimed here are dropped, because no faithful rule over this obligation reads them. rel.occupies is claimed on c6, where the rule reads it."
+  },
+  {
+   "span": "c2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "Reused from the mapping index (NRS_484B_560_7a): 'vehicle' is admitted as DEF-NRS-484A-320::vehicle. 'Driver' (DEF-NRS-484A-080, \"every person who drives or is in actual physical control of a vehicle\") is a role read through the vehicle's controlled motion."
+  },
+  {
+   "span": "c6",
+   "atoms": [
+    "st.railway_crossing",
+    "rel.occupies",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "st.railway_crossing: 'level crossing of a railway with the roadway ... kind ∈ {railroad, streetcar}', read with kind railroad. 'Railroad' is DEF-NRS-484A-200, \"a carrier of persons or property upon cars, other than streetcars, operated upon stationary rails\", which excludes a streetcar crossing. s is at the crossing where its footprint overlaps it (rel.occupies), or where the ground distance between its body and the crossing (st.region_geometry, 'the ground distance from a road user's body outline to it') is at most p.crossing_queue_reach, the catalogued reach 'within which a vehicle on the approach is at the crossing'."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [
+  {
+   "span": "c4",
+   "op": "lawful",
+   "who": "s",
+   "scope": "purpose",
+   "purpose": "device_instruction",
+   "why": "Obeying an official traffic-control device names no rule. The rules that state an instruction a device governing the road user gives it make up the device-instruction purpose, read for s at the judged observation while it is at the crossing. That the device is official is its legal status, presumed from its presence as those rules read it. This node declares no purpose itself."
+  }
+ ],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, has its footprint on a level crossing of kind railroad, or its body lies within p.crossing_queue_reach (ground distance) of such a crossing.",
+ "obligation": "lawful(purpose deviceInstruction, s): s complies at the observation with every rule of the run that declares the device-instruction purpose and is engaged for s.",
+ "params": [
+  "p.crossing_queue_reach"
+ ],
+ "narrowings": [
+  {
+   "span": "c3",
+   "why": "The devices whose instructions are read are those that the device-instruction rules engaged for s at the crossing state. A device governing s there that no such rule reads is not judged.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a vehicle alone in the scene, approaches a railroad crossing governed by a stop sign and crosses the track without halting. The stop-sign rule stating that device's instruction is violated for s."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same crossing. s halts at the stopping place before the track, then crosses. Every device-instruction rule engaged for s is complied with."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s runs a stop sign at an ordinary intersection far from any railway crossing."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s crosses without halting as in forbid, but the source does not observe the level crossing, so whether s is at a railroad crossing is unknown.",
+   "masked": [
+    "st.railway_crossing"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "s runs a stop sign at a level crossing of kind streetcar, so there is no railroad crossing."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {}
+}

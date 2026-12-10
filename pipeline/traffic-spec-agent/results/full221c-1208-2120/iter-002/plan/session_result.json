@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "a5eee02666de4f718049d19d40ab4e80",
+ "result": {
+  "duration_api_ms": 214754,
+  "stop_reason": "end_turn",
+  "session_id": "09086e84-fe8d-40e1-92d1-d027d79d8090",
+  "total_cost_usd": 3.7319763800000008,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 339201,
+   "cache_read_input_tokens": 1008529,
+   "output_tokens": 23868,
+   "output_tokens_details": {
+    "thinking_tokens": 13526
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 339201,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1073,
+     "cache_read_input_tokens": 341781,
+     "cache_creation_input_tokens": 2126,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2126
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 8,
+    "outputTokens": 23868,
+    "cacheReadInputTokens": 1008529,
+    "cacheCreationInputTokens": 339201,
+    "webSearchRequests": 0,
+    "costUSD": 3.7319763800000008,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 13526,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 339201,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 5,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I've re-planned the two returned nodes, `LVMC_11_30_130_o2` and `NRS_484B_307_7a_o1`, and the validator accepts both. The three accepted nodes of these laws (`LVMC_11_30_130_o1`, `_o3` and `NRS_484B_307_7a_o2`) are left out of the blueprint, as allowed. `aggregates.jsonl` is empty, and `PLAN.md` gives the reasoning and what would reverse each decision.\n\nThe gate output didn't say why the coder left those claims unused. The fixes below target my best reading of the cause.\n\n**`LVMC_11_30_130_o2` (sound the horn \"when necessary\")**\n- **Likely cause:** the old record's applicability talked about pedestrians on a roadway, but no span claimed the pedestrian aggregate or the roadway. Those words had all been put in the sibling span, so the coder couldn't write the conflict.\n- **New cut:** \"with any pedestrian\" and \"upon any roadway\" are now condition spans of this node. They claim the pedestrian aggregate, `rel.occupies` and `st.roadway`. Only \"shall exercise due care to avoid colliding\" stays a sibling.\n- **Dropped claim:** `kin.time`, since the gate showed the time window doesn't read it.\n- **Timing change:** the duty applies once a pedestrian conflict has lasted one perception-reaction time. One horn at any point during that conflict satisfies it. The old version would have required a fresh honk in every reaction-time window of a long conflict.\n\n**`NRS_484B_307_7a_o1` (\"only to make the movement indicated by the arrow\")**\n- **New cut:** the old span \"is permitted to cautiously enter the intersection\" mixed the act with the standard, which is why the repair needed two carriers on it. It is now three spans:\n  - \"is permitted to\" is a residue that adds no condition.\n  - \"cautiously\" is the standard on its own.\n  - \"enter the intersection\" is its own element.\n- **Assumption dropped:** the old record used `asm.no_red_permission_beside_flashing_yellow_arrow`, which isn't a legal region class or calendar condition, so it wasn't a proper assumption. \"As is permitted by other signal indications\" is now read from the signal states themselves:\n  - Green, steady yellow and flashing yellow permit any movement.\n  - An arrow permits its own direction.\n  - Red permits nothing here, because the corpus's red permissions are written for red alone or red with a green arrow.\n  - Flashing red permits a movement only after a stop under NRS 484B.310.\n- **Caution parameters:** the old record switched to pedestrian parameters for pedestrians without ever claiming the pedestrian aggregate. It now uses `p.conflict_horizon` and `p.conflict_clearance` for every road user.\n- **New scenario:** `branch_3` (flashing yellow arrow plus steady red, vehicle goes straight) expects a violation and checks the red reading.\n\n**For you:** no node in this plan uses `asm.no_red_permission_beside_flashing_yellow_arrow` any more, so it can be retired. No new gaps, parameters, facts or concepts are proposed.",
+  "ttft_ms": 132712,
+  "type": "result",
+  "duration_ms": 218534,
+  "uuid": "bea0210c-8254-4aa5-bd1b-cb374a22cc26",
+  "ttft_stream_ms": 9048,
+  "time_to_request_ms": 519,
+  "first_content_frame_ms": 9048,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 8,
+    "outputTokens": 23868,
+    "cacheReadInputTokens": 1008529,
+    "cacheCreationInputTokens": 339201,
+    "webSearchRequests": 0,
+    "costUSD": 3.7319763800000008,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 13526,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 339201,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-10T06:31:38.502Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "a5eee02666de4f718049d19d40ab4e80",
+ "result": {
+  "duration_api_ms": 161537,
+  "stop_reason": "end_turn",
+  "session_id": "1333cbff-b55b-4ffc-82a4-dbe0aa9920d7",
+  "total_cost_usd": 1.2344277,
+  "usage": {
+   "input_tokens": 30,
+   "cache_creation_input_tokens": 71033,
+   "cache_read_input_tokens": 912215,
+   "output_tokens": 18569,
+   "output_tokens_details": {
+    "thinking_tokens": 7221
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 71033,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 968,
+     "cache_read_input_tokens": 73600,
+     "cache_creation_input_tokens": 2144,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2144
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 18569,
+    "cacheReadInputTokens": 912215,
+    "cacheCreationInputTokens": 71033,
+    "webSearchRequests": 0,
+    "costUSD": 1.2344277,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 7221,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 71033,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 21,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the fourth of six runs, with 7 witnesses. It added one note: \"2 witness(es) not decided with the run's library as the rule-set members\". That is reported but not judged.\n\n**The rule** (`NRS_484B_560_7b_o1.lean`):\n- **Who it applies to (c2):** `s` is in the `DEF-NRS-484A-320::vehicle` aggregate.\n- **When it applies (c6):** there is a railway crossing of kind railroad that `s` either overlaps, or is within `p.crossing_queue_reach` of (ground distance from its body).\n- **What it requires (c3/c4):** `lawful (purpose deviceInstruction) s`, meaning every device-instruction rule that applies to `s` is complied with.\n- **Left out:** c5 (the police officer's directions) is a sibling span and isn't carried here.\n- I added no narrowings and left the record's declarations unchanged.\n\n**Witnesses:** each one includes a small stop-sign rule as the rule-set member. It says that a vehicle on a roadway governed by a stop sign, while on a railway crossing, must have come to a stop at some earlier observation.\n\n| Witness | Scene | Expected |\n|---|---|---|\n| forbid | drives through the crossing without stopping | violated |\n| permit | stops 2 m short, then crosses | compliant |\n| idle | runs a stop sign at an intersection, no crossing | not applicable |\n| blind | as forbid, with `st.railway_crossing` masked | unknown |\n| branch_1 | the crossing is a streetcar crossing | not applicable |\n| branch_2 | stops 2 m short and stays, so it is at the crossing only through the distance limit | compliant |\n| branch_3 | as forbid, with `st.region_geometry` masked, so it is at the crossing only by overlapping it | violated |\n\n**Gate runs:**\n1. WITNESS_FAIL. I ran it before writing any scenes, so that run was wasted.\n2. WITNESS_FAIL. A stop sign can't govern a crossing region, only travel regions or intersections. I added a roadway for the sign to govern. Every structure also needs a boundary once occupancy is observed.\n3. WITNESS_FAIL. A track whose occupancy is observed needs a footprint, so a vehicle with no recorded size wasn't allowed. I rewrote branch_3 to mask the geometry atom instead.\n4. OK.\n\n**Doubt for the reviewer** (in `node_report.json`): whenever geometry is observed, overlapping the crossing already puts the distance at zero, so the `rel.occupies` part adds nothing. It only matters when the source reports occupancy but no geometry, which is the only case branch_3 can test. The reviewer should decide whether that atom belongs in the mapping.\n\nFiles are in the working directory:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 37761,
+  "type": "result",
+  "duration_ms": 234483,
+  "uuid": "4139a836-efa7-4946-96e6-522d6f4b0833",
+  "ttft_stream_ms": 2187,
+  "time_to_request_ms": 278,
+  "first_content_frame_ms": 2187,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 18569,
+    "cacheReadInputTokens": 912215,
+    "cacheCreationInputTokens": 71033,
+    "webSearchRequests": 0,
+    "costUSD": 1.2344277,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 7221,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 71033,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-10T06:36:15.749Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

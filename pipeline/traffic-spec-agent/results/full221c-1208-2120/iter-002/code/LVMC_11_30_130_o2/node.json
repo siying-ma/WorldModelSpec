@@ -1,0 +1,212 @@
+{
+ "node_id": "LVMC_11_30_130_o2",
+ "law_refs": [
+  "LVMC-11-30-130"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "a1",
+   "text": "Notwithstanding the foregoing provisions of this Chapter",
+   "role": "condition"
+  },
+  {
+   "id": "a2",
+   "text": "every driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "b3",
+   "text": "shall exercise due care to avoid colliding",
+   "role": "sibling"
+  },
+  {
+   "id": "b4",
+   "text": "with any pedestrian",
+   "role": "condition"
+  },
+  {
+   "id": "b5",
+   "text": "upon any roadway",
+   "role": "condition"
+  },
+  {
+   "id": "b6",
+   "text": "and shall give warning by sounding the horn",
+   "role": "obligation"
+  },
+  {
+   "id": "b7",
+   "text": "when necessary",
+   "role": "standard"
+  },
+  {
+   "id": "b8",
+   "text": "and shall exercise proper precaution upon observing any child upon a roadway",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "a2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'a vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle; 'every driver' is read through the vehicle's controlled motion (the ontology: 'the driver' is read through the vehicle's controlled motion)."
+  },
+  {
+   "span": "b4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "'any pedestrian' is the admitted aggregate DEF-NRS-484A-165::pedestrian ('a person afoot, a person in a manual or motorized wheelchair ...'), quantified: any such road user p in the scene. The warning the sentence requires is given to the pedestrians on a roadway it is about."
+  },
+  {
+   "span": "b5",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway"
+   ],
+   "derived": [],
+   "justification": "st.roadway 'the part of a highway improved for vehicular traffic, excluding shoulder' (DEF-NRS-484A-220 'that portion of a highway which is improved and ordinarily used for vehicular traffic, exclusive of the shoulder'); the pedestrian's footprint overlaps it (rel.occupies 'a road user's footprint overlaps a lane / region'). Not a stand-in for the sidewalk: a pedestrian on a sidewalk or shoulder is not upon the roadway."
+  },
+  {
+   "span": "b6",
+   "atoms": [
+    "sig.horn"
+   ],
+   "derived": [],
+   "justification": "sig.horn 'an ordinary horn or a rail vehicle's horn or bell sounding (audible; no visible state stands in for it)': the warning the words name is the sounding of the horn; 'Not a stand-in for: a siren' does not apply, the words name the horn."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "b7",
+   "standard": "when necessary",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "drv.motion.at_rest"
+   ],
+   "params": [
+    "p.pedestrian_crossing_conflict_horizon",
+    "p.pedestrian_crossing_conflict_clearance",
+    "p.perception_reaction_time",
+    "p.halt_speed_tolerance"
+   ],
+   "convention": "traffic-conflict technique: a warning is necessary while a pedestrian on a roadway is in conflict with the moving vehicle (its centre approaches the vehicle's within the pedestrian time-to-collision horizon to below the pedestrian conflict clearance, the vehicle not at rest); a conflict that has lasted one driver perception-reaction time without a warning given during it is a warning omitted.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "a1",
+   "why": "'Notwithstanding the foregoing provisions of this Chapter' makes the duty stand whatever those provisions provide; it neither adds a condition to this duty nor removes one, so the duty is the same with or without the words.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "A warning is necessary: the conflict has held at every observation of the time window of length p.perception_reaction_time behind the observation (holdsFor, time). The conflict, at an observation: s is not at rest (drv.motion.at_rest of s, p.halt_speed_tolerance), and some road user p of the pedestrian aggregate whose footprint overlaps a roadway (rel.occupies, st.roadway) approaches s within p.pedestrian_crossing_conflict_horizon to a closest-approach centre distance below p.pedestrian_crossing_conflict_clearance (prim.closest_approach_within, prim.closest_approach_distance).",
+ "obligation": "s's horn has sounded (sig.horn of s) during the current conflict: at some observation, at or before this one, at which the conflict (as the applicability defines it) held and the horn sounded, the conflict having held at every observation from that one to this one (since: the conflict since the horn sounded under the conflict).",
+ "params": [
+  "p.pedestrian_crossing_conflict_horizon",
+  "p.pedestrian_crossing_conflict_clearance",
+  "p.perception_reaction_time",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "a2",
+   "why": "'driver' is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "b7",
+   "why": "necessity is read only for the pedestrians on a roadway the sentence is about, in conflict with the moving vehicle for at least one perception-reaction time; a warning needed for any other reason is not read.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "a pedestrian steps onto the roadway 15 m ahead of s moving at 10 m/s toward it; the conflict lasts longer than p.perception_reaction_time and s's horn never sounds."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "as forbid, s sounds the horn 0.5 s after the conflict begins, within the reaction time."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s drives along the roadway with no pedestrian in the scene."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "as forbid, the horn state of s is not observed.",
+   "masked": [
+    "sig.horn"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "a pedestrian walks on the sidewalk beside the roadway on a line that brings its centre close to s's path; no part of its footprint is on the roadway, and s's horn never sounds."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "s is at rest at a crosswalk while a pedestrian crosses the roadway in front of it; the horn never sounds."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

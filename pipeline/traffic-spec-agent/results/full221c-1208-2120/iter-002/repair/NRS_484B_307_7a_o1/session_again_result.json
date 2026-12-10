@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "a5eee02666de4f718049d19d40ab4e80",
+ "result": {
+  "duration_api_ms": 50590,
+  "stop_reason": "end_turn",
+  "session_id": "53cb15b6-2f65-4bc3-8b86-464b2831fe74",
+  "total_cost_usd": 1.9999388200000001,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 208227,
+   "cache_read_input_tokens": 209871,
+   "output_tokens": 5516,
+   "output_tokens_details": {
+    "thinking_tokens": 1047
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 208227,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 703,
+     "cache_read_input_tokens": 206555,
+     "cache_creation_input_tokens": 4988,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4988
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 5516,
+    "cacheReadInputTokens": 209871,
+    "cacheCreationInputTokens": 208227,
+    "webSearchRequests": 0,
+    "costUSD": 1.9999388200000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1047,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 208227,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I rewrote `record.jsonl` for `NRS_484B_307_7a_o1` so the pedestrian class is a valid claim. It hasn't been validated or run through the gate yet.\n\n**The defect:** the previous record listed `ru.aggregate=DEF-NRS-484A-165::pedestrian` as an operationalization concept. The validator refused it because it is not a concept, primitive or atom name.\n\n**The fix:** the pedestrian aggregate is now claimed in a new element on span `st1`, and the operationalization's concepts are back to what they were. This is the gap the coder reported: the rule uses the pedestrian conflict horizon and clearance when the other road user is a pedestrian, but nothing let it test for one. The traffic and vehicle aggregates can't do that job, because \"traffic but not vehicle\" also covers cyclists and scooter riders. The sibling node `NRS_484B_307_7a_o2` claims the same aggregate (on its span `c2`), so the run has already admitted it.\n\n**Other changes:**\n- The obligation text now names `ru.aggregate=DEF-NRS-484A-165::pedestrian` as the switch between the two sets of conflict thresholds. The convention now says the pedestrian thresholds apply to \"a road user of the pedestrian aggregate\".\n- I added a `branch_3` scenario: a pedestrian closes on `s` within the pedestrian thresholds while `s` neither stops nor slows. The expected verdict is violated.\n- The reused assumption `asm.no_red_permission_beside_flashing_yellow_arrow` now gives only its span and id, since it already exists in the catalogue.\n\nEverything else is unchanged.\n\n**Open risk:** I couldn't confirm that the schema allows an element and an operationalization on the same span. If the validator refuses that, the fallback is to name the plain `ru.aggregate` atom among the operationalization's concepts.\n\nThe other names the gate reported as unused, such as `dev_governs` and `drv_motion_at_rest`, were unused only because the coder stopped before writing the rule. They should be used once the rule is coded against this record.",
+  "ttft_ms": 19381,
+  "type": "result",
+  "duration_ms": 50955,
+  "uuid": "dc2e94a3-0c5e-494c-95a9-20ad822b652a",
+  "ttft_stream_ms": 9553,
+  "time_to_request_ms": 254,
+  "first_content_frame_ms": 9553,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 5516,
+    "cacheReadInputTokens": 209871,
+    "cacheCreationInputTokens": 208227,
+    "webSearchRequests": 0,
+    "costUSD": 1.9999388200000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1047,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 208227,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-10T06:27:12.178Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

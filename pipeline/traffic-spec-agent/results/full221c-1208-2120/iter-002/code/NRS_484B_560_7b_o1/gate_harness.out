@@ -1,0 +1,68 @@
+'TrafficSpec.Rules.NRS_484B_560_7b_o1.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_560_7b_o1.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"NRS_484B_560_7b_o1","intentions":[],"laws":["NRS-484B-560-7b"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":[],"residues":[],"rule_sets":["#lawful:purpose:device_instruction"],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"body":{"and":[{"args":[{"var":"x"},{"lit":"railroad"}],"atom":"st_railway_crossing_kind","params":[]},{"or":[{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"x"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.crossing_queue_reach"}}]}]},"exists_region":{"lit":"railway_crossing"},"var":"x"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_560_7b_o1","intentions":[],"laws":["NRS-484B-560-7b"],"narrowings":[],"obligation":{"lawful":{"purpose":"device_instruction"},"who":"s"},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"body":{"and":[{"args":[{"var":"x"},{"lit":"railroad"}],"atom":"st_railway_crossing_kind","params":[]},{"or":[{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"x"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.crossing_queue_reach"}}]}]},"exists_region":{"lit":"railway_crossing"},"var":"x"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_560_7b_o1","intentions":[],"laws":["NRS-484B-560-7b"],"narrowings":[],"obligation":{"lawful":{"purpose":"device_instruction"},"who":"s"},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,st_railway_crossing,st_railway_crossing_kind,rel_occupies,st_region_geometry_distance
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-320::vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	st.railway_crossing
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	st.region_geometry
+OCC	s	class s
+OCC	?x	applicability
+OCC	x	applicability
+OCC	s,x	applicability
+OCC	s,x	applicability
+OCC	$,s	obligation
+TIME	occurrences	0
+TIME	checks	213
+TIME	lint	37
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	238
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	244
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	229
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	241
+SCEN	branch_1	not_applicable	not_applicable	ok
+TIME	scenario:branch_1	230
+SCEN	branch_2	compliant	compliant	ok
+TIME	scenario:branch_2	233
+SCEN	branch_3	violated	violated	ok
+TIME	scenario:branch_3	230
+TIME	witnesses	1645
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484B_560_7b_o1.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_560_7b_o1.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484B_560_7b_o1	4	6
+TIME	adequacy_start	143
+TIME	adequacy	7877
+DONE
+'TrafficSpec.Rules.NRS_484B_560_7b_o1.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_560_7b_o1.scenarios' depends on axioms: [propext, Quot.sound]
+REALSET	forbid	violated	compliant	
+REALSET	permit	compliant	compliant	
+REALSET	idle	not_applicable	not_applicable	
+REALSET	branch_1	not_applicable	not_applicable	
+REALSET	branch_2	compliant	compliant	
+REALSET	branch_3	violated	unknown	branch_3: expected violated, got unknown [absent_atom:st_region_geometry_distance]
+TIME	realset	11207
+DONE_REALSET

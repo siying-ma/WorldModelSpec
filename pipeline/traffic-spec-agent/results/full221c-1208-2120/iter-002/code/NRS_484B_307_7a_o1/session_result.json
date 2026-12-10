@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "a5eee02666de4f718049d19d40ab4e80",
+ "result": {
+  "duration_api_ms": 278352,
+  "stop_reason": "end_turn",
+  "session_id": "ccd37f7b-fde7-436c-b558-aa096e93da98",
+  "total_cost_usd": 1.6998797200000002,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 99765,
+   "cache_read_input_tokens": 673966,
+   "output_tokens": 30618,
+   "output_tokens_details": {
+    "thinking_tokens": 19669
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 99765,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 922,
+     "cache_read_input_tokens": 102222,
+     "cache_creation_input_tokens": 2254,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2254
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 30618,
+    "cacheReadInputTokens": 673966,
+    "cacheCreationInputTokens": 99765,
+    "webSearchRequests": 0,
+    "costUSD": 1.6998797200000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 19669,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 99765,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01WeVyy8LdUMnhFAjYV68J9X",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221c-1208-2120 --node_id NRS_484B_307_7a_o1 --help 2>/dev/null | head -0; echo",
+     "description": "(no-op check denied likely)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the first of the six allowed runs (10 witnesses, 15 names, composes nothing). The rule and witness files are written, along with `task_result.md` and `node_report.json`.\n\n**What the rule says**\n- **Who it applies to:** road users that are both \"traffic\" and \"vehicle\" under the two definitions the node claims.\n- **When it applies:** the vehicle enters or leaves an intersection x. At its most recent entry into x, it occupied a lane or other travel region c (not an intersection) whose entrance end is x. A signal head governing c was showing a flashing yellow left, right or U-turn arrow at that moment.\n- **What it requires**, for every intersection and region selected that way:\n  - **Entering x (caution):** if any other road user would come within 2.5 m of it within 3 s, the vehicle must be stopped or braking at 1.5 m/s² or more.\n  - **Leaving x (allowed movement):** its heading change since entry must match something a head governing c showed at entry. A circular green, circular yellow or flashing yellow allows any movement. Otherwise it needs a green, yellow or flashing yellow arrow of a direction, plus the matching heading change:\n    - left: at least 45°\n    - right: at most −45°\n    - U-turn: at least 135°\n    - straight: less than 45° either way\n\n**Choices I made that the node left open**\n- **Arrow movement folded into the \"other indications\" part.** The flashing yellow arrow that triggers the rule is itself a head governing c. So \"the movement the arrow shows\" is already one of the arrow cases in the allowed-movement test. I therefore didn't re-bind the specific head and direction in the requirement. The two forms agree whenever the signal states are observed, so I declared no narrowing. This is the one doubt I put in `node_report.json` for review: the forms could differ in how unobserved values propagate.\n- **\"Not an intersection\"** is written as \"no intersection region is c\".\n- **Three extra test scenarios**, so the right-turn, U-turn and straight-through checks each change some verdict:\n  - `branch_4`: flashing yellow right arrow, vehicle goes straight → violated.\n  - `branch_5`: flashing yellow U-turn arrow, vehicle turns left → violated.\n  - `branch_6`: flashing yellow left arrow plus a green straight arrow, vehicle goes straight → compliant.\n\n**Test scenes**\n- Scenes are 50 ms apart, the acquisition step, so the heading change can be computed.\n- In the left-turn scenes, the turn rate and the direction the car points are set separately; the gate accepted them without complaint. The computed heading change is 72–90°, depending on how the samples are summed. Either way it is well clear of the 45° and 135° thresholds.",
+  "ttft_ms": 68308,
+  "type": "result",
+  "duration_ms": 362643,
+  "uuid": "89ab8e84-c15e-4153-9aae-616bfbe3428a",
+  "ttft_stream_ms": 3350,
+  "time_to_request_ms": 290,
+  "first_content_frame_ms": 3350,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 30618,
+    "cacheReadInputTokens": 673966,
+    "cacheCreationInputTokens": 99765,
+    "webSearchRequests": 0,
+    "costUSD": 1.6998797200000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 19669,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 99765,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-10T06:38:06.015Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

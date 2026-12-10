@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "a5eee02666de4f718049d19d40ab4e80",
+ "result": {
+  "duration_api_ms": 32970,
+  "stop_reason": "end_turn",
+  "session_id": "b805f6a0-2c34-4c30-a6af-ec984445176d",
+  "total_cost_usd": 1.9186202200000002,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 204284,
+   "cache_read_input_tokens": 205661,
+   "output_tokens": 3439,
+   "output_tokens_details": {
+    "thinking_tokens": 1130
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 204284,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 480,
+     "cache_read_input_tokens": 203407,
+     "cache_creation_input_tokens": 3131,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3131
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 3439,
+    "cacheReadInputTokens": 205661,
+    "cacheCreationInputTokens": 204284,
+    "webSearchRequests": 0,
+    "costUSD": 1.9186202200000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1130,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 204284,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I rewrote `record.jsonl` to clear the gate's `UNUSED_CLAIM`. It hasn't been put back through the gate yet, so I don't know if it passes.\n\n- **What changed:** span c3 (\"To fail to obey\") now claims no atoms. I dropped `dev.governs` and `st.travel_region`, which the obligation never reads. I also dropped `rel.occupies` from c3; it is still claimed on c6, where the rule uses it.\n- **Why:** the obligation `lawful(purpose deviceInstruction, s)` already covers c3 through the rule-set operator on c4. Which regions a device governs belongs inside each device-instruction rule. Adding a governance condition here would copy those rules' content. It would also excuse a violation once the vehicle has left the governed lane. The coder's note says the same.\n- **What stays the same:** everything else is word for word as planned: the subject, c2, c6 with its use of `p.crossing_queue_reach`, the `rule_sets` entry on c4, the applicability, the obligation, the c3 narrowing, and the five scenarios.\n\n**Risk:** c3 is now an element with an empty atom list. I don't know whether the harness accepts that. The alternative was to remove the c3 element outright. But then the narrowing on c3 might count as sitting on a span the record doesn't carry. If the harness rejects the empty element, its follow-up will name the defect.",
+  "ttft_ms": 15151,
+  "type": "result",
+  "duration_ms": 33557,
+  "uuid": "485ae479-fe54-4c27-9fe8-e4f11d9186aa",
+  "ttft_stream_ms": 5171,
+  "time_to_request_ms": 519,
+  "first_content_frame_ms": 5172,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 3439,
+    "cacheReadInputTokens": 205661,
+    "cacheCreationInputTokens": 204284,
+    "webSearchRequests": 0,
+    "costUSD": 1.9186202200000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1130,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 204284,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-10T06:26:07.222Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

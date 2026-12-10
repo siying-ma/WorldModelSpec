@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "a5eee02666de4f718049d19d40ab4e80",
+ "result": {
+  "duration_api_ms": 188248,
+  "stop_reason": "end_turn",
+  "session_id": "8f83da9b-1ace-4bd6-8a3c-5070fd74c2cc",
+  "total_cost_usd": 1.3920728800000002,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 85170,
+   "cache_read_input_tokens": 857724,
+   "output_tokens": 20626,
+   "output_tokens_details": {
+    "thinking_tokens": 11314
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 85170,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 670,
+     "cache_read_input_tokens": 88487,
+     "cache_creation_input_tokens": 1394,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1394
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 20626,
+    "cacheReadInputTokens": 857724,
+    "cacheCreationInputTokens": 85170,
+    "webSearchRequests": 0,
+    "costUSD": 1.3920728800000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 11314,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 85170,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_015xsLiLDb1Q5h6eyMcB1iUi",
+    "tool_input": {
+     "command": "echo",
+     "description": "No-op placeholder (will not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The rule for `NRS_484B_267_2d` and its witnesses pass the gate: it returned **OK** with 7 witnesses, on 1 of the 6 counted runs. I also ran the gate twice before editing anything (once by mistake); both runs were on the untouched skeletons, so neither counted.\n\n**How the rule reads:**\n- **Who it applies to:** s is a vehicle (the `DEF-NRS-484A-320::vehicle` aggregate).\n- **Applicability:** no police officer's direction governs a lane or other travel region s overlaps, and there is some other road user e such that:\n  - e is an authorized emergency vehicle, or an official vehicle of kind `regulatory_agency`;\n  - e shows a lit red, flashing, front-facing warning lamp;\n  - e is moving, with its heading aligned with s's;\n  - s has approached it, meaning either:\n    - within the last 8 s their centres were predicted to come within 5 m, or\n    - that approach happened earlier and the two bodies have been side by side at every observation since.\n- **Obligation:** for every such e, s must not move while side by side with it, and must not overtake it (`drv_interaction_draws_ahead_from_behind`). The obligation repeats e's full definition so it covers every vehicle that qualifies.\n\n**Choices and additions:**\n- The node claims `ru.official_vehicle`, but that name can't be used as a true/false test in a formula. I used its kind check (`ru_official_vehicle_kind`) instead, and the gate accepted the claim as used.\n- The officer exception doesn't check what the officer is signalling, so any direction counts, as the record says.\n- I added a seventh witness, `branch_3` (expected violated). It is judged more than 8 s after the last approach while s is still side by side with e, so it tests the \"side by side ever since\" part of the approach condition.\n- I declared no narrowings and left no doubts, so there is no `node_report.json`.\n\nThe run history and the reading of each span are in `task_result.md` in the working directory.",
+  "ttft_ms": 60045,
+  "type": "result",
+  "duration_ms": 265196,
+  "uuid": "2181fc30-eb87-4766-9ccc-62800d02387c",
+  "ttft_stream_ms": 3021,
+  "time_to_request_ms": 257,
+  "first_content_frame_ms": 3021,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 20626,
+    "cacheReadInputTokens": 857724,
+    "cacheCreationInputTokens": 85170,
+    "webSearchRequests": 0,
+    "costUSD": 1.3920728800000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 11314,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 85170,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-10T06:36:56.213Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,192 @@
+{
+ "node_id": "NRS_484B_270_1",
+ "law_refs": [
+  "NRS-484B-270-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "f1",
+   "text": "1. The driver of a motor vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "f2",
+   "text": "shall not intentionally",
+   "role": "standard"
+  },
+  {
+   "id": "f3",
+   "text": "interfere with the movement",
+   "role": "obligation"
+  },
+  {
+   "id": "f4",
+   "text": "of a person",
+   "role": "boilerplate"
+  },
+  {
+   "id": "f5",
+   "text": "lawfully",
+   "role": "condition"
+  },
+  {
+   "id": "f6",
+   "text": "riding a bicycle, an electric bicycle or an electric scooter",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "f1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "\"motor vehicle\" is an admitted aggregate (DEF-NRS-484A-130::motor_vehicle); the driver is read through the vehicle's controlled motion (observable_reading agency)."
+  },
+  {
+   "span": "f3",
+   "atoms": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "kin.accel_longitudinal",
+    "rel.contact"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "Interfering with the rider's movement is read through the conflict s imposes on it, as NRS_484B_270_7a reads the same words: s and the rider b approach within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance (prim.closest_approach_within, prim.closest_approach_distance: used as the conflict reading, not as a clearance) while s is neither at rest (drv.motion.at_rest) nor decelerating at least p.conflict_response_deceleration (kin.accel_longitudinal \"acceleration along heading, signed\"), or the bodies touch (rel.contact \"the bodies of two road users ... touch or overlap\")."
+  },
+  {
+   "span": "f6",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+    "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+   ],
+   "derived": [],
+   "justification": "\"bicycle\", \"electric bicycle\" and \"electric scooter\" are admitted aggregates for this law; the person riding is read as the road user of one of them, as the source tracks a ridden cycle or scooter."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "f2",
+   "standard": "intentionally",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "kin.accel_longitudinal",
+    "drv.motion.at_rest"
+   ],
+   "params": [
+    "p.conflict_clearance",
+    "p.conflict_horizon",
+    "p.conflict_response_deceleration"
+   ],
+   "convention": "traffic-conflict technique: a driver who, in a serious conflict with the rider (closest approach within the conflict horizon below the conflict clearance), neither halts nor decelerates at a response level shows the conduct an intention to interfere would produce; intent is a state of mind and is read only through that conduct",
+   "surrogate": true
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [
+  {
+   "span": "f5",
+   "op": "lawful",
+   "who": "b",
+   "scope": "every",
+   "why": "\"lawfully\" names no rule: it requires that the rider b complies now with the rules engaged for it"
+  }
+ ],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a motor vehicle, and some other road user b of the bicycle, electric bicycle or electric scooter aggregate is in the scene that complies with every rule engaged for it (lawful, scope every, who b).",
+ "obligation": "For every such b: s and b are not in contact (rel.contact), and where s and b approach within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance, s is at rest (drv.motion.at_rest, p.halt_speed_tolerance) or its longitudinal acceleration is at most minus p.conflict_response_deceleration.",
+ "params": [
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.conflict_response_deceleration",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "f1",
+   "why": "the driver is read through the vehicle's controlled motion",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "f3",
+   "why": "interference with the rider's movement is read through a serious conflict s imposes without giving way, or contact",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a car, moves at 12 m/s toward b, a bicycle riding lawfully at 5 m/s, on a crossing path; their closest approach within p.conflict_horizon is 0.5 m and s keeps its speed."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same conflict, but s decelerates at 4 m/s^2."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "No bicycle, electric bicycle or electric scooter is in the scene."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but s's longitudinal acceleration and speed changes are not observed.",
+   "masked": [
+    "kin.accel_longitudinal"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

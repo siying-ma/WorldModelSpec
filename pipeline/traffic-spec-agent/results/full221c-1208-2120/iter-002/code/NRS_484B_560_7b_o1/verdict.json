@@ -1,0 +1,131 @@
+{
+ "verdict": "OK",
+ "details": [
+  "7 witnesses, 5 names, composes nothing",
+  "reported, not judged: 2 witness(es) not decided with the run's library as the rule-set members"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "and": [
+      {
+       "args": [
+        {
+         "var": "x"
+        },
+        {
+         "lit": "railroad"
+        }
+       ],
+       "atom": "st_railway_crossing_kind",
+       "params": []
+      },
+      {
+       "or": [
+        {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "x"
+          }
+         ],
+         "atom": "rel_occupies",
+         "params": []
+        },
+        {
+         "cmp": "le",
+         "lhs": {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "x"
+           }
+          ],
+          "measure": "st_region_geometry_distance"
+         },
+         "rhs": {
+          "param": "p.crossing_queue_reach"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "exists_region": {
+     "lit": "railway_crossing"
+    },
+    "var": "x"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_560_7b_o1",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-560-7b"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "lawful": {
+     "purpose": "device_instruction"
+    },
+    "who": "s"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "real_set_unknown": [
+   {
+    "witness": "forbid",
+    "expected": "violated",
+    "got": "compliant",
+    "sets": [
+     "#lawful:purpose:device_instruction"
+    ],
+    "reasons": [],
+    "cause": "decided_other",
+    "library": "library d3332dcde719"
+   },
+   {
+    "witness": "branch_3",
+    "expected": "violated",
+    "sets": [
+     "#lawful:purpose:device_instruction"
+    ],
+    "reasons": [
+     "absent_atom:st_region_geometry_distance"
+    ],
+    "cause": "unobserved",
+    "library": "library d3332dcde719"
+   }
+  ],
+  "context": "d1877cd34c37eb187a0cb428",
+  "candidate_digest": "254ab353ca96833d19a86f4146b6fb3a10400e47c53f448d7bed4a58484348f0"
+ }
+}

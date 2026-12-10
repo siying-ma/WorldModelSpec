@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "r1",
+   "why": "The composition is declared `as: exception`, which the coding rules place as a negated `ruleCase` in the applicability. The record's obligation, however, says the case 'meets the duty' ('The duty is also met at an observation at which the case ... holds'). The rule writes it as `.or <yield duty> (.ruleCase \"NRS_484B_307_9b\" \"proceed_on_unchanging_red_arrow\" [(s,s)])` in the obligation, and the gate accepted that. Where the case holds, the verdict is compliant instead of not_applicable.",
+   "check": "Decide whether the exception belongs in the obligation (meets_duty, as the record's obligation text says) or in the applicability (lifts the duty)."},
+  {"span": "c1",
+   "why": "The applicability says 'a travel region c, other than an intersection'. No explicit exclusion is written. It holds through the scene: an intersection carries no st_lane_enters record, so the relation is unknown for it, and a head governing only a carrier does not govern x. If a source recorded a device governing x itself together with an st_lane_enters record on an intersection, c could be an intersection.",
+   "check": "Confirm that leaving the exclusion to the st_lane_enters record is acceptable."}
+]}

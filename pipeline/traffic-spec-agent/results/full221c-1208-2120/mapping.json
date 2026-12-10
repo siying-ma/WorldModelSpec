@@ -323,7 +323,7 @@
   "atoms": [
    "drv.motion.at_rest"
   ],
-  "node": "NRS_484B_267_2e"
+  "node": "NRS_484B_267_2d"
  },
  "(a) a movement of the vehicle;": {
   "atoms": [
@@ -493,7 +493,7 @@
    "ru.aggregate=DEF-NRS-484A-285::traffic",
    "ru.aggregate=DEF-NRS-484A-320::vehicle"
   ],
-  "node": "NRS_484B_307_5a_o2"
+  "node": "NRS_484B_307_7a_o1"
  },
  "(a) when approaching the crest of a grade": {
   "atoms": [
@@ -708,6 +708,10 @@
    "ru.emergency_vehicle"
   ],
   "node": "LVMC_11_27_010_A"
+ },
+ "(b) to fail to obey": {
+  "atoms": [],
+  "node": "NRS_484B_560_7b_o1"
  },
  "(b) upon a highway with unobstructed pavement which is not occupied by parked vehicles": {
   "atoms": [
@@ -1293,9 +1297,10 @@
  "2. upon approaching": {
   "atoms": [
    "prim.closest_approach_distance",
-   "prim.closest_approach_within"
+   "prim.closest_approach_within",
+   "rel.longitudinal_overlap"
   ],
-  "node": "NRS_484B_267_2e"
+  "node": "NRS_484B_267_2d"
  },
  "2. when overtaking or passing": {
   "atoms": [
@@ -1469,7 +1474,7 @@
   "atoms": [
    "dev.traffic_signal"
   ],
-  "node": "NRS_484B_307_7a_o2"
+  "node": "NRS_484B_307_7a_o1"
  },
  "8. as used in this section, “completely cross” means to travel across a railroad track or tracks in such a manner that the trailing end of the vehicle is 15 feet or more past the nearest rail of the railroad track or tracks.": {
   "atoms": [
@@ -1506,7 +1511,7 @@
   "atoms": [
    "dev.traffic_signal"
   ],
-  "node": "NRS_484B_307_9a_o1"
+  "node": "NRS_484B_307_9a_o2"
  },
  "a bicycle": {
   "atoms": [
@@ -1836,7 +1841,7 @@
    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
    "ru.official_vehicle"
   ],
-  "node": "NRS_484B_267_2e"
+  "node": "NRS_484B_267_2d"
  },
  "an electric scooter": {
   "atoms": [
@@ -1994,7 +1999,7 @@
   "atoms": [
    "sig.warning_lamp"
   ],
-  "node": "NRS_484B_267_2e"
+  "node": "NRS_484B_267_2d"
  },
  "and must be given the right-of-way": {
   "atoms": [
@@ -2082,6 +2087,12 @@
    "sig.siren"
   ],
   "node": "LVMC_11_40_180_C_o2"
+ },
+ "and shall give warning by sounding the horn": {
+  "atoms": [
+   "sig.horn"
+  ],
+  "node": "LVMC_11_30_130_o2"
  },
  "and shall not move again to the right side of the highway": {
   "atoms": [
@@ -2180,7 +2191,7 @@
   "atoms": [
    "ru.aggregate=DEF-NRS-484A-285::traffic"
   ],
-  "node": "NRS_484B_307_4a_o2"
+  "node": "NRS_484B_307_9a_o2"
  },
  "and to pedestrians": {
   "atoms": [
@@ -2472,6 +2483,13 @@
   ],
   "node": "LVMC_11_38_120_B"
  },
+ "as is permitted by other signal indications displayed at the same time.": {
+  "atoms": [
+   "dev.governs",
+   "dev.traffic_signal"
+  ],
+  "node": "NRS_484B_307_7a_o1"
+ },
  "as through routes from one truck route to another": {
   "atoms": [
    "dev.governs",
@@ -2531,7 +2549,7 @@
    "st.railway_crossing",
    "st.region_geometry"
   ],
-  "node": "NRS_484B_560_7b_o2"
+  "node": "NRS_484B_560_7b_o1"
  },
  "at a speed of not more than 15 miles per hour;": {
   "atoms": [
@@ -2874,7 +2892,7 @@
    "prim.closest_approach_distance",
    "prim.closest_approach_within"
   ],
-  "node": "NRS_484B_307_8c"
+  "node": "NRS_484B_307_9a_o2"
  },
  "but shall not enter or travel in": {
   "atoms": [
@@ -3192,6 +3210,14 @@
   ],
   "node": "LVMC_11_60_080"
  },
+ "enter the intersection": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_307_7a_o1"
+ },
  "entering a roundabout": {
   "atoms": [
    "drv.position.enters_region",
@@ -3222,7 +3248,7 @@
   "atoms": [
    "ru.aggregate=DEF-NRS-484A-320::vehicle"
   ],
-  "node": "LVMC_11_30_130_o3"
+  "node": "LVMC_11_30_130_o2"
  },
  "every motorcycle or moped": {
   "atoms": [
@@ -3400,7 +3426,7 @@
    "rel.occupies",
    "st.travel_region"
   ],
-  "node": "NRS_484B_267_2e"
+  "node": "NRS_484B_267_2d"
  },
  "except when stopping, standing or parking where no parking is permitted": {
   "atoms": [
@@ -3462,7 +3488,7 @@
    "st.lane_enters",
    "st.travel_region"
   ],
-  "node": "NRS_484B_307_9a_o1"
+  "node": "NRS_484B_307_9a_o2"
  },
  "fifteen feet": {
   "atoms": [
@@ -4136,7 +4162,7 @@
   "atoms": [
    "ru.aggregate=DEF-NRS-484A-320::vehicle"
   ],
-  "node": "NRS_484B_560_7b_o2"
+  "node": "NRS_484B_560_7b_o1"
  },
  "it is unlawful to park": {
   "atoms": [
@@ -4691,7 +4717,7 @@
  },
  "not drive abreast of or overtake the authorized emergency vehicle or official vehicle of a regulatory agency": {
   "atoms": [
-   "drv.interaction.passes_from_behind",
+   "drv.interaction.draws_ahead_from_behind",
    "drv.motion.at_rest",
    "rel.longitudinal_overlap"
   ],
@@ -4900,6 +4926,15 @@
    "drv.motion.heading_change_since_entry_into_kind"
   ],
   "node": "NRS_484B_223_3a"
+ },
+ "only to make the movement indicated by the arrow signal,": {
+  "atoms": [
+   "drv.motion.heading_change_since_entry",
+   "drv.position.leaves_region",
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_307_7a_o1"
  },
  "only when the intersecting highway is one-way to the left,": {
   "atoms": [
@@ -5197,6 +5232,15 @@
    "ru.aggregate=DEF-NRS-484A-320::vehicle"
   ],
   "node": "NRS_484B_777_1_o2"
+ },
+ "or other such movement": {
+  "atoms": [
+   "drv.motion.heading_change_since_entry",
+   "drv.position.leaves_region",
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_307_7a_o1"
  },
  "or other than a taxicab": {
   "atoms": [
@@ -6744,7 +6788,7 @@
   "atoms": [
    "ru.aggregate=DEF-NRS-484A-320::vehicle"
   ],
-  "node": "NRS_484B_267_2e"
+  "node": "NRS_484B_267_2d"
  },
  "the driver of any truck or combination of vehicles": {
   "atoms": [
@@ -7206,7 +7250,7 @@
   "atoms": [
    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
   ],
-  "node": "NRS_484B_307_7a_o2"
+  "node": "NRS_484B_307_9a_o2"
  },
  "to permit a pedestrian to cross the roadway": {
   "atoms": [
@@ -7555,7 +7599,7 @@
    "rel.occupies",
    "st.roadway"
   ],
-  "node": "LVMC_11_30_130_o1"
+  "node": "LVMC_11_30_130_o2"
  },
  "upon any sidewalk": {
   "atoms": [
@@ -7718,7 +7762,7 @@
    "rel.occupies",
    "st.intersection"
   ],
-  "node": "NRS_484B_307_4a_o2"
+  "node": "NRS_484B_307_9a_o2"
  },
  "vehicle": {
   "atoms": [
@@ -7737,7 +7781,7 @@
    "ru.aggregate=DEF-NRS-484A-285::traffic",
    "ru.aggregate=DEF-NRS-484A-320::vehicle"
   ],
-  "node": "NRS_484B_307_9a_o1"
+  "node": "NRS_484B_307_9a_o2"
  },
  "waiting to enter or about to enter such zone": {
   "atoms": [
@@ -8245,7 +8289,7 @@
   "atoms": [
    "drv.motion.at_rest"
   ],
-  "node": "NRS_484B_267_2e"
+  "node": "NRS_484B_267_2d"
  },
  "which is stopped, standing or parked": {
   "atoms": [
@@ -8370,7 +8414,7 @@
   "atoms": [
    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
   ],
-  "node": "LVMC_11_30_130_o1"
+  "node": "LVMC_11_30_130_o2"
  },
  "with the wheels of the vehicle farther than eighteen inches from the curb or edge of the roadway": {
   "atoms": [
@@ -8414,7 +8458,7 @@
    "st.lane_enters",
    "st.travel_region"
   ],
-  "node": "NRS_484B_307_3a"
+  "node": "NRS_484B_307_9a_o2"
  },
  "within an alley": {
   "atoms": [
