@@ -120,6 +120,31 @@ class Sessions(Base):
             self.assertEqual(repair(run, ledger, training, by_id), "unavailable")
             self.assertEqual(run.label_states[L[5]].get("repairs", 0), 0)
 
+    def test_a_labels_iteration_whose_sessions_are_down_stops_the_run_uncharged(self):
+        """A labels-stage iteration in which a repair's coder could not be launched ends the loop as
+        `infrastructure_failure` with the generation's stop reason, its law charged nothing and still
+        awaiting its repair, so the next launch takes it up; an iteration whose repairs all ran goes on."""
+        from dataclasses import replace
+        rec = json.loads(REC5)
+        rec["elements"] = [{"span": "o1", "atoms": ["kin.speed", "rel.occupies"], "derived": []}]
+        prog = {"notes": [], "to_user": [], "gaps_filed": [], "coder_narrowings": {}, "stage": "start"}
+        with repairing(outputs={"record.jsonl": json.dumps(rec)}) as (run, ledger, training, by_id), \
+                mock.patch.object(lr, "code_in_candidate", lambda txn, recs, law=None, earlier=None, replanned=frozenset(): {i: {"verdict": code_phase.SESSION_FAILED} for _k, i in recs}), \
+                mock.patch.object(loop, "accept_ready", lambda *a, **k: None), \
+                mock.patch.object(loop.feedback_phase, "write_feedback", lambda *a, **k: None):
+            opts = replace(run.opts, label_repair=True, label_deferred=False, label_stage=True)
+            persist = lambda: commit_state(run, ledger, ConceptLedger(run.concept_ledger_file, 3), NodeLedger(run.node_ledger_file, 2), prog)
+            onto = lr.ontology.load(run.opts.ontology)
+            status = loop.label_iteration(run, opts, prog, persist, ledger, None, GapLedger.for_run(lr.paths.GAPS_DIR, run), by_id, [], onto,
+                                          training)
+            self.assertEqual(status, ("infrastructure_failure", loop.SESSIONS_DOWN))
+            self.assertEqual((run.label_states[L[5]].get("repairs", 0), lr.used(run)), (0, 0))
+            self.assertIn(L[5], lr.awaiting(run, ledger))                        # taken up by the next launch
+            self.assertEqual(prog["stage"], "done")
+        self.assertFalse(loop.repairs_down({L[5]: ["committed"], L[1]: ["rolled_back", "waiting"]}))
+        self.assertFalse(loop.repairs_down(None))
+        self.assertTrue(loop.repairs_down({L[1]: ["committed"], L[5]: ["unavailable"]}))
+
 
 class Collateral(Base):
 

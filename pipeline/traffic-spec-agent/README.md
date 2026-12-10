@@ -640,7 +640,9 @@ selection, `--repair_budget_usd` ($8) a concept or node repair, `--judge_budget_
 answer (an adjudication, a recheck); a session past its cap is cut off like one
 past its turns; `--session_retries` (2) is each task's operational retry budget within one loop
 launch: at most `session_retries + 1` launches per task, counted from the launch records kept in its
-directory, each recorded before its call starts; a new loop launch grants a fresh allowance. The
+directory, each recorded before its call starts, and from the launches that did not run since the task
+last ran in its directories of other iterations or candidates (a node's coder is one task whichever
+iteration or label-repair candidate it runs in); a new loop launch grants a fresh allowance. The
 relaunches are of a session the account or the API refused (a usage limit, an API error, a
 timeout with no answer), made `--retry_wait` (900 s) apart for the limit or the outage to clear (the
 first relaunch of a reviewer session whose request the API failed comes after a minute), and of a
@@ -649,7 +651,8 @@ candidate the cut-off launch left, its prompt says so with the verdict of that l
 run (`last_gate.json`; the note is kept as `relaunch_note.md`), and it may run the gate at least
 half of `--gate_budget` again. A
 session the account refused holds its task, uncharged, once its relaunches are spent, and the loop
-stops after the iteration. A coding session that ran and was cut off at every launch is no outage:
+stops after the iteration (`infrastructure_failure`), in the labels stage too: a label or review repair
+a part of which did not run waits uncharged, and the next launch takes it up. A coding session that ran and was cut off at every launch is no outage:
 its task is judged by the harness's own gate on what the last launch left (a candidate too slow
 to evaluate is `GATE_TIMEOUT`), and the run goes on. A plan session cut off before it wrote a law's node returns
 that law once uncharged. A request the API rejects as such (400, 404, 422) is a harness defect,

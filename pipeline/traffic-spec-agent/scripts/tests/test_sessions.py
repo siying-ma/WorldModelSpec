@@ -93,6 +93,42 @@ class Launches(unittest.TestCase):
                          ["session_result.json", "session_result.retry1.json", "session_result.retry2.json",
                           "session_result.retry3.json"])
 
+    def test_a_new_candidate_directory_does_not_renew_the_allowance_within_a_loop_launch(self):
+        """The coder of a node attempted again in a new iteration's candidate is the same task: the
+        launches that did not run in its earlier directory count, so an outage launches nothing more
+        in this loop launch; a task that ran since starts afresh, another task is not touched, and a
+        new loop launch grants a new allowance."""
+        run = paths.run_dir("t")
+
+        def cand(it: int, cid: str, node: str = "NODE_1") -> Path:
+            d = run / f"iter-{it:03d}" / "candidate" / cid / "iter-candidate" / "code" / node
+            d.mkdir(parents=True)
+            return d
+
+        def go(d: Path):
+            return session.run("p", d, d, self.opts, max_turns=10, effort=None)
+        self.claude(self.REFUSED, self.REFUSED)
+        with self.assertRaises(session.SessionUnavailable):
+            go(cand(7, "a"))                               # its two launches did not run
+        self.assertEqual(session._task(cand(8, "b"), self.opts), "code/NODE_1")
+        with self.assertRaises(session.SessionUnavailable):
+            go(run / "iter-008/candidate/b/iter-candidate/code/NODE_1")   # the same task, a new candidate: nothing launched
+        self.assertEqual(self.launches, 2)
+        self.claude(self.OK)
+        go(cand(8, "c", "NODE_2"))                         # another task keeps its own allowance
+        self.assertEqual(self.launches, 3)
+        saved = owner._RECORD
+        owner._RECORD = {"nonce": "next-loop-launch"}       # the operator's relaunch: a new generation
+        try:
+            self.claude(self.REFUSED, self.OK)
+            self.assertEqual(go(cand(9, "d"))["attempt"], 2)    # a new allowance
+            self.assertEqual(self.launches, 5)
+            time.sleep(0.02)
+            self.claude(self.REFUSED, self.OK)             # it ran since its failure: the next attempt starts afresh
+            self.assertEqual(go(cand(10, "e"))["attempt"], 2)
+        finally:
+            owner._RECORD = saved
+
     def test_a_cut_off_is_returned_without_relaunch_and_relaunched_with_one(self):
         self.claude(self.CUT)
         self.assertEqual(self.go()["cut_off"], "the session stopped at its turn cap")
