@@ -1,0 +1,65 @@
+'TrafficSpec.Rules.LVMC_11_52_340.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_52_340.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"LVMC_11_52_340","intentions":[],"laws":["LVMC-11-52-340"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":["standing_or_parking"],"residues":[],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"and":[{"not":{"and":[{"args":[{"var":"s"}],"atom":"ru_official_vehicle","params":[]},{"args":[{"var":"s"},{"lit":"municipal"}],"atom":"ru_official_vehicle_kind","params":[]}]}},{"body":{"and":[{"args":[{"var":"s"},{"var":"p"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"p"},{"lit":"municipal"}],"atom":"st_parking_space_designation","params":[]}]},"exists_region":{"lit":"parking_space"},"var":"p"}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_52_340","intentions":[],"laws":["LVMC-11-52-340"],"narrowings":[],"obligation":{"not":{"args":[{"var":"s"}],"derived":"drv_motion_standing","params":[{"param":"p.halt_speed_tolerance"}]}},"permission":false,"purposes":["standing_or_parking"],"residues":[],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"and":[{"not":{"and":[{"args":[{"var":"s"}],"atom":"ru_official_vehicle","params":[]},{"args":[{"var":"s"},{"lit":"municipal"}],"atom":"ru_official_vehicle_kind","params":[]}]}},{"body":{"and":[{"args":[{"var":"s"},{"var":"p"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"p"},{"lit":"municipal"}],"atom":"st_parking_space_designation","params":[]}]},"exists_region":{"lit":"parking_space"},"var":"p"}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_52_340","intentions":[],"laws":["LVMC-11-52-340"],"narrowings":[],"obligation":{"not":{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"not":{"args":[{"var":"s"}],"atom":"sig_door_open","params":[]}}]}},"permission":false,"purposes":["standing_or_parking"],"residues":[],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,ru_official_vehicle,ru_official_vehicle_kind,st_parking_space,rel_occupies,st_parking_space_designation,drv_motion_standing
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-320::vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	rel.occupies
+MANIFEST	purpose_standing_or_parking_halt	
+MANIFEST	purpose_standing_or_parking_move	
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+OCC	s	class s
+OCC	s	applicability
+OCC	s	applicability
+OCC	?p	applicability
+OCC	s,p	applicability
+OCC	p	applicability
+OCC	s	obligation
+TIME	occurrences	0
+TIME	checks	3
+TIME	lint	38
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	13
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	14
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	10
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	15
+SCEN	purpose_standing_or_parking_halt	violated	violated	ok
+TIME	scenario:purpose_standing_or_parking_halt	10
+SCEN	purpose_standing_or_parking_move	compliant	compliant	ok
+TIME	scenario:purpose_standing_or_parking_move	11
+SCEN	branch_1	not_applicable	not_applicable	ok
+TIME	scenario:branch_1	11
+SCEN	branch_2	violated	violated	ok
+TIME	scenario:branch_2	11
+SCEN	branch_3	compliant	compliant	ok
+TIME	scenario:branch_3	11
+TIME	witnesses	130
+DONE_WITNESSES
+'TrafficSpec.Rules.LVMC_11_52_340.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_52_340.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	LVMC_11_52_340	5	8
+TIME	adequacy_start	26
+TIME	adequacy	326
+DONE

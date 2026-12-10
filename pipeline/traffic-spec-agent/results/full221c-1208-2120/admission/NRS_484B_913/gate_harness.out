@@ -1,0 +1,87 @@
+'TrafficSpec.Rules.NRS_484B_913.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_913.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[{"kind":{"requires":"halt"},"name":"on_unprotected_hose"}],"facts":["fact.consent_to_drive_over_hose"],"id":"NRS_484B_913","intentions":[],"laws":["NRS-484B-913"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":[],"residues":[],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"body":{"and":[{"and":[{"args":[{"var":"h"},{"lit":"hose"}],"atom":"st_obstruction_kind","params":[]},{"not":{"args":[{"var":"h"}],"atom":"st_obstruction_protected","params":[]}}]},{"body":{"args":[{"var":"s"},{"var":"h"}],"atom":"rel_contact_structure","params":[]},"defined_when":{"cmp":"ge","lhs":{"args":[{"var":"s"},{"var":"h"}],"measure":"st_region_geometry_distance"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}}]},"exists_region":{"lit":"obstruction"},"var":"h"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[{"kind":{"requires":"halt"},"name":"on_unprotected_hose","shown":{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},"when":{"body":{"and":[{"and":[{"and":[{"args":[{"var":"h"},{"lit":"hose"}],"atom":"st_obstruction_kind","params":[]},{"not":{"args":[{"var":"h"}],"atom":"st_obstruction_protected","params":[]}}]},{"body":{"args":[{"var":"s"},{"var":"h"}],"atom":"rel_contact_structure","params":[]},"defined_when":{"cmp":"ge","lhs":{"args":[{"var":"s"},{"var":"h"}],"measure":"st_region_geometry_distance"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}}]},{"not":{"args":[{"var":"s"},{"var":"h"}],"fact":"fact.consent_to_drive_over_hose"}}]},"exists_region":{"lit":"obstruction"},"var":"h"}}],"facts":["fact.consent_to_drive_over_hose"],"id":"NRS_484B_913","intentions":[],"laws":["NRS-484B-913"],"narrowings":[],"obligation":{"body":{"implies":[{"and":[{"and":[{"args":[{"var":"h"},{"lit":"hose"}],"atom":"st_obstruction_kind","params":[]},{"not":{"args":[{"var":"h"}],"atom":"st_obstruction_protected","params":[]}}]},{"body":{"args":[{"var":"s"},{"var":"h"}],"atom":"rel_contact_structure","params":[]},"defined_when":{"cmp":"ge","lhs":{"args":[{"var":"s"},{"var":"h"}],"measure":"st_region_geometry_distance"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}}]},{"or":[{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},{"args":[{"var":"s"},{"var":"h"}],"fact":"fact.consent_to_drive_over_hose"}]}]},"forall_region":{"lit":"obstruction"},"var":"h"},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"body":{"and":[{"and":[{"args":[{"var":"h"},{"lit":"hose"}],"atom":"st_obstruction_kind","params":[]},{"not":{"args":[{"var":"h"}],"atom":"st_obstruction_protected","params":[]}}]},{"body":{"args":[{"var":"s"},{"var":"h"}],"atom":"rel_contact_structure","params":[]},"defined_when":{"cmp":"ge","lhs":{"args":[{"var":"s"},{"var":"h"}],"measure":"st_region_geometry_distance"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}}]},"exists_region":{"lit":"obstruction"},"var":"h"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[{"kind":{"requires":"halt"},"name":"on_unprotected_hose","shown":{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},"when":{"body":{"and":[{"and":[{"and":[{"args":[{"var":"h"},{"lit":"hose"}],"atom":"st_obstruction_kind","params":[]},{"not":{"args":[{"var":"h"}],"atom":"st_obstruction_protected","params":[]}}]},{"body":{"args":[{"var":"s"},{"var":"h"}],"atom":"rel_contact_structure","params":[]},"defined_when":{"cmp":"ge","lhs":{"args":[{"var":"s"},{"var":"h"}],"measure":"st_region_geometry_distance"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}}]},{"not":{"args":[{"var":"s"},{"var":"h"}],"fact":"fact.consent_to_drive_over_hose"}}]},"exists_region":{"lit":"obstruction"},"var":"h"}}],"facts":["fact.consent_to_drive_over_hose"],"id":"NRS_484B_913","intentions":[],"laws":["NRS-484B-913"],"narrowings":[],"obligation":{"body":{"implies":[{"and":[{"and":[{"args":[{"var":"h"},{"lit":"hose"}],"atom":"st_obstruction_kind","params":[]},{"not":{"args":[{"var":"h"}],"atom":"st_obstruction_protected","params":[]}}]},{"body":{"args":[{"var":"s"},{"var":"h"}],"atom":"rel_contact_structure","params":[]},"defined_when":{"cmp":"ge","lhs":{"args":[{"var":"s"},{"var":"h"}],"measure":"st_region_geometry_distance"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}}]},{"or":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"args":[{"var":"s"},{"var":"h"}],"fact":"fact.consent_to_drive_over_hose"}]}]},"forall_region":{"lit":"obstruction"},"var":"h"},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,st_obstruction,st_obstruction_kind,st_obstruction_protected,st_region_geometry_distance,rel_contact_structure,drv_motion_at_rest
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-320::vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	st.region_geometry
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	stop_on_unprotected_hose_halt	
+MANIFEST	stop_on_unprotected_hose_drive	
+MANIFEST	stop_on_unprotected_hose_creep	
+OCC	s	class s
+OCC	?h	applicability
+OCC	h	applicability
+OCC	h	applicability
+OCC	s	applicability
+OCC	h	applicability
+OCC	s,h	applicability
+OCC	?h	obligation
+OCC	h	obligation
+OCC	h	obligation
+OCC	s	obligation
+OCC	h	obligation
+OCC	s,h	obligation
+OCC	s	obligation
+OCC	?h	case on_unprotected_hose when
+OCC	h	case on_unprotected_hose when
+OCC	h	case on_unprotected_hose when
+OCC	s	case on_unprotected_hose when
+OCC	h	case on_unprotected_hose when
+OCC	s,h	case on_unprotected_hose when
+OCC	s	case on_unprotected_hose shown
+TIME	occurrences	0
+TIME	checks	4
+TIME	lint	47
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	14
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	12
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	15
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	15
+SCEN	branch_1	not_applicable	not_applicable	ok
+TIME	scenario:branch_1	10
+SCEN	branch_2	compliant	compliant	ok
+TIME	scenario:branch_2	12
+SCEN	stop_on_unprotected_hose_halt	compliant	compliant	ok
+TIME	scenario:stop_on_unprotected_hose_halt	12
+SCEN	stop_on_unprotected_hose_drive	violated	violated	ok
+TIME	scenario:stop_on_unprotected_hose_drive	12
+SCEN	stop_on_unprotected_hose_creep	violated	violated	ok
+TIME	scenario:stop_on_unprotected_hose_creep	12
+CASE	forbid	0	positive
+CASE	permit	0	exception
+CASE	idle	0	outside
+CASE	branch_1	0	outside
+CASE	branch_2	0	met
+CASE	stop_on_unprotected_hose_halt	0	met
+CASE	stop_on_unprotected_hose_drive	0	positive
+CASE	stop_on_unprotected_hose_creep	0	positive
+TIME	witnesses	325
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484B_913.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_913.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484B_913	10	8
+TIME	adequacy_start	29
+TIME	adequacy	762
+DONE

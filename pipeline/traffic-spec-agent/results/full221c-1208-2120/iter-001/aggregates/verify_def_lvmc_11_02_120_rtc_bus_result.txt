@@ -1,0 +1,130 @@
+{
+  "aggregate_id": "DEF-LVMC-11-02-120::rtc_bus",
+  "classifications": [
+    {
+      "class": "ru.bicycle",
+      "verdict": "supported",
+      "reason": "The class describes human-powered devices, which the vehicle definition expressly excludes."
+    },
+    {
+      "class": "ru.bus",
+      "verdict": "supported",
+      "reason": "The specified 40-passenger RTC-owned and RTC-marked transit coach is an admitted bus, and the quoted exhaustive ru.transit_bus contract covers every admitted member."
+    },
+    {
+      "class": "ru.child",
+      "verdict": "supported",
+      "reason": "The admitting words require a vehicle, whereas this class describes a pedestrian person."
+    },
+    {
+      "class": "ru.commercial_motor_vehicle",
+      "verdict": "supported",
+      "reason": "The contract does not rule out RTC-bus qualification, and the included ru.transit_bus class exhaustively records qualification under this exact definition, marking it unobserved when undecidable."
+    },
+    {
+      "class": "ru.electric_bicycle",
+      "verdict": "supported",
+      "reason": "Every member meets the applicable electric-bicycle definition and therefore falls within the express exception from vehicle."
+    },
+    {
+      "class": "ru.electric_scooter",
+      "verdict": "supported",
+      "reason": "The contract establishes membership in the NRS 484A.082 electric-scooter kind, which the vehicle definition expressly excludes."
+    },
+    {
+      "class": "ru.emergency_vehicle",
+      "verdict": "supported",
+      "reason": "Emergency-vehicle authorization does not rule out RTC-bus qualification, and the quoted exhaustive classification under this exact definition supplies coverage through the included ru.transit_bus class."
+    },
+    {
+      "class": "ru.fire_apparatus",
+      "verdict": "supported",
+      "reason": "The firefighting-kind contract does not rule out RTC-bus qualification, and the quoted ru.transit_bus contract exhaustively records that exact legal kind or marks it unobserved."
+    },
+    {
+      "class": "ru.limousine",
+      "verdict": "supported",
+      "reason": "The limousine contract carries a limit of ten persons including the driver, below the RTC-bus requirement of at least eleven."
+    },
+    {
+      "class": "ru.moped",
+      "verdict": "supported",
+      "reason": "The moped conditions establish no conflicting passenger limit, and the included ru.transit_bus class exhaustively records any qualification under the definition under review."
+    },
+    {
+      "class": "ru.motor_vehicle",
+      "verdict": "supported",
+      "reason": "The admitting words reach a self-propelled transit coach satisfying the stated RTC-bus conditions, and the quoted exhaustive ru.transit_bus contract covers every such admitted member."
+    },
+    {
+      "class": "ru.motorcycle",
+      "verdict": "supported",
+      "reason": "The motorcycle contract does not rule out the RTC-bus conditions, and the quoted exhaustive classification under this exact definition supplies coverage through the included ru.transit_bus class."
+    },
+    {
+      "class": "ru.official_vehicle",
+      "verdict": "supported",
+      "reason": "Official or contracted road service does not rule out RTC-bus qualification, and the quoted ru.transit_bus contract exhaustively records that qualification or marks it unobserved."
+    },
+    {
+      "class": "ru.pedestrian",
+      "verdict": "supported",
+      "reason": "The tracked road user is a person rather than a vehicle, and using a wheelchair or device does not bring that person within the admitting words."
+    },
+    {
+      "class": "ru.pedestrian_with_white_cane_or_guide_animal",
+      "verdict": "supported",
+      "reason": "This class describes a pedestrian person, whom the vehicle-only admitting words do not reach."
+    },
+    {
+      "class": "ru.rail_vehicle",
+      "verdict": "supported",
+      "reason": "Devices used only on fixed rails fall within the express exception for devices used exclusively upon stationary rails."
+    },
+    {
+      "class": "ru.school_bus",
+      "verdict": "supported",
+      "reason": "The school-bus contract does not rule out RTC-bus qualification, and the included ru.transit_bus class exhaustively records qualification under this exact definition or marks it unobserved."
+    },
+    {
+      "class": "ru.taxicab",
+      "verdict": "supported",
+      "reason": "Every member carries the statutory limit of six passengers including the driver, which conflicts with the RTC-bus minimum of eleven persons."
+    },
+    {
+      "class": "ru.tour_or_shuttle_bus",
+      "verdict": "supported",
+      "reason": "The tour-or-shuttle conditions do not rule out RTC-bus qualification, and the quoted exhaustive ru.transit_bus contract supplies coverage under the definition under review."
+    },
+    {
+      "class": "ru.tow_car",
+      "verdict": "supported",
+      "reason": "The towing-or-assistance restriction does not expressly preclude providing the required transportation as assistance, and the quoted exhaustive ru.transit_bus contract covers any potentially admitted member."
+    },
+    {
+      "class": "ru.trailer",
+      "verdict": "supported",
+      "reason": "The definition requires a vehicle rather than a motor vehicle and does not expressly exclude drawn vehicles, while the quoted exhaustive ru.transit_bus contract covers any potentially admitted trailer."
+    },
+    {
+      "class": "ru.transit_bus",
+      "verdict": "supported",
+      "reason": "The quoted basis states legal classification under the very definition under review, so every class member carries its RTC-bus conditions."
+    },
+    {
+      "class": "ru.trimobile",
+      "verdict": "supported",
+      "reason": "The trimobile conditions impose no conflicting passenger limit, and the included ru.transit_bus class exhaustively records any qualification under this exact definition."
+    },
+    {
+      "class": "ru.truck",
+      "verdict": "supported",
+      "reason": "The goods-carrying contract does not require exclusive goods carriage or otherwise rule out RTC-bus qualification, which the quoted ru.transit_bus contract exhaustively records."
+    },
+    {
+      "class": "ru.vehicle_combination",
+      "verdict": "supported",
+      "reason": "The words and contract do not decide whether a tracked combination qualifies, but the included ru.transit_bus class exhaustively records qualification under this exact definition or marks it unobserved."
+    }
+  ]
+}

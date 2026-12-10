@@ -1,0 +1,154 @@
+'TrafficSpec.Rules.NRS_484B_270_2b_o2.rule' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.NRS_484B_270_2b_o2.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[{"kind":"permits","name":"pass_rider_left_of_centre_or_in_no_passing_zone"}],"facts":[],"id":"NRS_484B_270_2b_o2","intentions":[],"laws":["NRS-484B-270-2b"],"narrowings":[],"operationalizations":[{"concepts":["kin.speed","rel.surface_gap"],"params":["p.bicycle_passing_clearance_per_speed"],"standard":"at a safe distance, which must be not less than 3 feet","surrogate":false},{"concepts":["kin.speed","rel.surface_gap"],"params":["p.bicycle_passing_clearance_per_speed"],"standard":"at a safe distance of not less than 3 feet","surrogate":false},{"concepts":["prim.closest_approach_distance","prim.closest_approach_within"],"params":["p.passing_completion_time","p.conflict_clearance"],"standard":"if it is safe","surrogate":false}],"permission":false,"purposes":[],"residues":[],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"body":{"and":[{"not":{"same":[{"var":"b"},{"var":"s"}]}},{"and":[{"or":[{"args":[{"var":"b"},{"lit":"DEF-NRS-484A-025::bicycle"}],"atom":"ru_aggregate","params":[]},{"or":[{"args":[{"var":"b"},{"lit":"DEF-NRS-484B-017::electric_bicycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"b"},{"lit":"DEF-NRS-484B-018::electric_scooter"}],"atom":"ru_aggregate","params":[]}]}]},{"and":[{"not":{"args":[{"var":"b"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]}},{"and":[{"args":[{"var":"s"},{"var":"b"}],"atom":"rel_same_direction","params":[{"param":"p.following_heading_tolerance"}]},{"and":[{"args":[{"var":"s"},{"var":"b"}],"derived":"drv_interaction_passes_alongside","params":[{"param":"p.following_heading_tolerance"},{"param":"p.halt_speed_tolerance"}]},{"or":[{"body":{"and":[{"args":[{"var":"b"},{"var":"L"}],"atom":"rel_occupies","params":[]},{"cmp":"eq","lhs":{"args":[{"var":"L"},{"lit":"count"}],"measure":"st_lane_adjacency"},"rhs":{"lit":{"den":1,"num":1},"unit":"count"}}]},"exists_region":{"lit":"lane"},"var":"L"},{"and":[{"not":{"body":{"args":[{"var":"b"},{"var":"L"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"lane"},"var":"L"}},{"body":{"and":[{"args":[{"var":"s"},{"var":"L"}],"atom":"rel_occupies","params":[]},{"cmp":"eq","lhs":{"args":[{"var":"L"},{"lit":"count"}],"measure":"st_lane_adjacency"},"rhs":{"lit":{"den":1,"num":1},"unit":"count"}}]},"exists_region":{"lit":"lane"},"var":"L"}]}]}]}]}]}]}]},"exists_user":"b"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-130::motor_vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[{"kind":"permits","name":"pass_rider_left_of_centre_or_in_no_passing_zone","shown":{"or":[{"body":{"and":[{"args":[{"var":"s"},{"var":"L"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"s"},{"var":"L"}],"derived":"drv_motion_moves_against_carrier","params":[{"param":"p.halt_speed_tolerance"},{"param":"p.following_heading_tolerance"}]}]},"exists_region":{"lit":"lane"},"var":"L"},{"body":{"and":[{"args":[{"var":"s"},{"var":"R"}],"atom":"rel_occupies","params":[]},{"body":{"and":[{"args":[{"var":"d"},{"lit":"no_passing"}],"atom":"dev_zone_sign_kind","params":[]},{"args":[{"var":"d"},{"var":"R"}],"atom":"dev_governs","params":[]}]},"exists_device":{"lit":"zone_sign"},"var":"d"}]},"exists_region":{"lit":"travel_region"},"var":"R"}]},"when":{"and":[{"body":{"and":[{"and":[{"not":{"same":[{"var":"b"},{"var":"s"}]}},{"and":[{"or":[{"args":[{"var":"b"},{"lit":"DEF-NRS-484A-025::bicycle"}],"atom":"ru_aggregate","params":[]},{"or":[{"args":[{"var":"b"},{"lit":"DEF-NRS-484B-017::electric_bicycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"b"},{"lit":"DEF-NRS-484B-018::electric_scooter"}],"atom":"ru_aggregate","params":[]}]}]},{"and":[{"not":{"args":[{"var":"b"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]}},{"and":[{"args":[{"var":"s"},{"var":"b"}],"atom":"rel_same_direction","params":[{"param":"p.following_heading_tolerance"}]},{"and":[{"args":[{"var":"s"},{"var":"b"}],"derived":"drv_interaction_passes_alongside","params":[{"param":"p.following_heading_tolerance"},{"param":"p.halt_speed_tolerance"}]},{"or":[{"body":{"and":[{"args":[{"var":"b"},{"var":"L"}],"atom":"rel_occupies","params":[]},{"cmp":"eq","lhs":{"args":[{"var":"L"},{"lit":"count"}],"measure":"st_lane_adjacency"},"rhs":{"lit":{"den":1,"num":1},"unit":"count"}}]},"exists_region":{"lit":"lane"},"var":"L"},{"and":[{"not":{"body":{"args":[{"var":"b"},{"var":"L"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"lane"},"var":"L"}},{"body":{"and":[{"args":[{"var":"s"},{"var":"L"}],"atom":"rel_occupies","params":[]},{"cmp":"eq","lhs":{"args":[{"var":"L"},{"lit":"count"}],"measure":"st_lane_adjacency"},"rhs":{"lit":{"den":1,"num":1},"unit":"count"}}]},"exists_region":{"lit":"lane"},"var":"L"}]}]}]}]}]}]}]},{"and":[{"args":[{"var":"s"},{"var":"b"},{"lit":"right"}],"atom":"rel_bearing","params":[]},{"and":[{"cmp":"ge","lhs":{"args":[{"var":"s"},{"var":"b"}],"measure":"rel_surface_gap"},"rhs":{"cond":{"cmp":"gt","lhs":{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.bicycle_passing_clearance_per_speed"}]},"rhs":{"lit":{"den":1250,"num":1143},"unit":"metre"}},"else":{"lit":{"den":1250,"num":1143},"unit":"metre"},"then":{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.bicycle_passing_clearance_per_speed"}]}}},{"body":{"implies":[{"and":[{"not":{"same":[{"var":"w"},{"var":"s"}]}},{"not":{"same":[{"var":"w"},{"var":"b"}]}}]},{"not":{"and":[{"args":[{"var":"s"},{"var":"w"}],"derived":"prim_closest_approach_within","params":[{"param":"p.passing_completion_time"}]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"w"}],"params":[{"param":"p.passing_completion_time"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.conflict_clearance"}}]}}]},"forall_user":"w"}]}]}]},"exists_user":"b"},{"and":[{"map":{"s":"s"},"rule":"NRS_484B_213_1"},{"and":[{"map":{"s":"s"},"rule":"NRS_484B_213_2a"},{"and":[{"map":{"s":"s"},"rule":"NRS_484B_213_2b"},{"and":[{"map":{"s":"s"},"rule":"NRS_484B_213_2c"},{"map":{"s":"s"},"rule":"NRS_484B_217_2"}]}]}]}]}]}}],"facts":[],"id":"NRS_484B_270_2b_o2","intentions":[],"laws":["NRS-484B-270-2b"],"narrowings":[],"obligation":{"body":{"implies":[{"and":[{"not":{"same":[{"var":"b"},{"var":"s"}]}},{"and":[{"or":[{"args":[{"var":"b"},{"lit":"DEF-NRS-484A-025::bicycle"}],"atom":"ru_aggregate","params":[]},{"or":[{"args":[{"var":"b"},{"lit":"DEF-NRS-484B-017::electric_bicycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"b"},{"lit":"DEF-NRS-484B-018::electric_scooter"}],"atom":"ru_aggregate","params":[]}]}]},{"and":[{"not":{"args":[{"var":"b"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]}},{"and":[{"args":[{"var":"s"},{"var":"b"}],"atom":"rel_same_direction","params":[{"param":"p.following_heading_tolerance"}]},{"and":[{"args":[{"var":"s"},{"var":"b"}],"derived":"drv_interaction_passes_alongside","params":[{"param":"p.following_heading_tolerance"},{"param":"p.halt_speed_tolerance"}]},{"or":[{"body":{"and":[{"args":[{"var":"b"},{"var":"L"}],"atom":"rel_occupies","params":[]},{"cmp":"eq","lhs":{"args":[{"var":"L"},{"lit":"count"}],"measure":"st_lane_adjacency"},"rhs":{"lit":{"den":1,"num":1},"unit":"count"}}]},"exists_region":{"lit":"lane"},"var":"L"},{"and":[{"not":{"body":{"args":[{"var":"b"},{"var":"L"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"lane"},"var":"L"}},{"body":{"and":[{"args":[{"var":"s"},{"var":"L"}],"atom":"rel_occupies","params":[]},{"cmp":"eq","lhs":{"args":[{"var":"L"},{"lit":"count"}],"measure":"st_lane_adjacency"},"rhs":{"lit":{"den":1,"num":1},"unit":"count"}}]},"exists_region":{"lit":"lane"},"var":"L"}]}]}]}]}]}]}]},{"and":[{"args":[{"var":"s"},{"var":"b"},{"lit":"right"}],"atom":"rel_bearing","params":[]},{"cmp":"ge","lhs":{"args":[{"var":"s"},{"var":"b"}],"measure":"rel_surface_gap"},"rhs":{"cond":{"cmp":"gt","lhs":{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.bicycle_passing_clearance_per_speed"}]},"rhs":{"lit":{"den":1250,"num":1143},"unit":"metre"}},"else":{"lit":{"den":1250,"num":1143},"unit":"metre"},"then":{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.bicycle_passing_clearance_per_speed"}]}}}]}]},"forall_user":"b"},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"body":{"and":[{"not":{"same":[{"var":"b"},{"var":"s"}]}},{"and":[{"or":[{"args":[{"var":"b"},{"lit":"DEF-NRS-484A-025::bicycle"}],"atom":"ru_aggregate","params":[]},{"or":[{"args":[{"var":"b"},{"lit":"DEF-NRS-484B-017::electric_bicycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"b"},{"lit":"DEF-NRS-484B-018::electric_scooter"}],"atom":"ru_aggregate","params":[]}]}]},{"and":[{"not":{"cmp":"le","lhs":{"args":[{"var":"b"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}}},{"and":[{"args":[{"var":"s"},{"var":"b"}],"atom":"rel_same_direction","params":[{"param":"p.following_heading_tolerance"}]},{"and":[{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"b"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"args":[{"var":"s"},{"var":"b"}],"atom":"rel_same_direction","params":[{"param":"p.following_heading_tolerance"}]},{"cmp":"gt","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"add":[{"args":[{"var":"b"}],"measure":"kin_speed"},{"param":"p.halt_speed_tolerance"}]}}]}]},{"or":[{"body":{"and":[{"args":[{"var":"b"},{"var":"L"}],"atom":"rel_occupies","params":[]},{"cmp":"eq","lhs":{"args":[{"var":"L"},{"lit":"count"}],"measure":"st_lane_adjacency"},"rhs":{"lit":{"den":1,"num":1},"unit":"count"}}]},"exists_region":{"lit":"lane"},"var":"L"},{"and":[{"not":{"body":{"args":[{"var":"b"},{"var":"L"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"lane"},"var":"L"}},{"body":{"and":[{"args":[{"var":"s"},{"var":"L"}],"atom":"rel_occupies","params":[]},{"cmp":"eq","lhs":{"args":[{"var":"L"},{"lit":"count"}],"measure":"st_lane_adjacency"},"rhs":{"lit":{"den":1,"num":1},"unit":"count"}}]},"exists_region":{"lit":"lane"},"var":"L"}]}]}]}]}]}]}]},"exists_user":"b"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-130::motor_vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[{"kind":"permits","name":"pass_rider_left_of_centre_or_in_no_passing_zone","shown":{"or":[{"body":{"and":[{"args":[{"var":"s"},{"var":"L"}],"atom":"rel_occupies","params":[]},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"and":[{"cmp":"lt","lhs":{"add":[{"mul":[{"args":[{"var":"s"},{"lit":"x"}],"measure":"kin_velocity"},{"args":[{"var":"L"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"s"},{"lit":"y"}],"measure":"kin_velocity"},{"args":[{"var":"L"},{"lit":"y"}],"measure":"st_lane_direction"}]}]},"rhs":{"lit":{"den":1,"num":0},"unit":"metre_per_second"}},{"cmp":"ge","lhs":{"abs":{"add":[{"mul":[{"args":[{"var":"s"},{"lit":"x"}],"measure":"kin_velocity"},{"args":[{"var":"L"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"s"},{"lit":"y"}],"measure":"kin_velocity"},{"args":[{"var":"L"},{"lit":"y"}],"measure":"st_lane_direction"}]}]}},"rhs":{"mul":[{"param":"p.following_heading_tolerance"},{"args":[{"var":"s"}],"measure":"kin_speed"}]}}]}]}]},"exists_region":{"lit":"lane"},"var":"L"},{"body":{"and":[{"args":[{"var":"s"},{"var":"R"}],"atom":"rel_occupies","params":[]},{"body":{"and":[{"args":[{"var":"d"},{"lit":"no_passing"}],"atom":"dev_zone_sign_kind","params":[]},{"args":[{"var":"d"},{"var":"R"}],"atom":"dev_governs","params":[]}]},"exists_device":{"lit":"zone_sign"},"var":"d"}]},"exists_region":{"lit":"travel_region"},"var":"R"}]},"when":{"and":[{"body":{"and":[{"and":[{"not":{"same":[{"var":"b"},{"var":"s"}]}},{"and":[{"or":[{"args":[{"var":"b"},{"lit":"DEF-NRS-484A-025::bicycle"}],"atom":"ru_aggregate","params":[]},{"or":[{"args":[{"var":"b"},{"lit":"DEF-NRS-484B-017::electric_bicycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"b"},{"lit":"DEF-NRS-484B-018::electric_scooter"}],"atom":"ru_aggregate","params":[]}]}]},{"and":[{"not":{"cmp":"le","lhs":{"args":[{"var":"b"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}}},{"and":[{"args":[{"var":"s"},{"var":"b"}],"atom":"rel_same_direction","params":[{"param":"p.following_heading_tolerance"}]},{"and":[{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"b"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"args":[{"var":"s"},{"var":"b"}],"atom":"rel_same_direction","params":[{"param":"p.following_heading_tolerance"}]},{"cmp":"gt","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"add":[{"args":[{"var":"b"}],"measure":"kin_speed"},{"param":"p.halt_speed_tolerance"}]}}]}]},{"or":[{"body":{"and":[{"args":[{"var":"b"},{"var":"L"}],"atom":"rel_occupies","params":[]},{"cmp":"eq","lhs":{"args":[{"var":"L"},{"lit":"count"}],"measure":"st_lane_adjacency"},"rhs":{"lit":{"den":1,"num":1},"unit":"count"}}]},"exists_region":{"lit":"lane"},"var":"L"},{"and":[{"not":{"body":{"args":[{"var":"b"},{"var":"L"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"lane"},"var":"L"}},{"body":{"and":[{"args":[{"var":"s"},{"var":"L"}],"atom":"rel_occupies","params":[]},{"cmp":"eq","lhs":{"args":[{"var":"L"},{"lit":"count"}],"measure":"st_lane_adjacency"},"rhs":{"lit":{"den":1,"num":1},"unit":"count"}}]},"exists_region":{"lit":"lane"},"var":"L"}]}]}]}]}]}]}]},{"and":[{"args":[{"var":"s"},{"var":"b"},{"lit":"right"}],"atom":"rel_bearing","params":[]},{"and":[{"cmp":"ge","lhs":{"args":[{"var":"s"},{"var":"b"}],"measure":"rel_surface_gap"},"rhs":{"cond":{"cmp":"gt","lhs":{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.bicycle_passing_clearance_per_speed"}]},"rhs":{"lit":{"den":1250,"num":1143},"unit":"metre"}},"else":{"lit":{"den":1250,"num":1143},"unit":"metre"},"then":{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.bicycle_passing_clearance_per_speed"}]}}},{"body":{"implies":[{"and":[{"not":{"same":[{"var":"w"},{"var":"s"}]}},{"not":{"same":[{"var":"w"},{"var":"b"}]}}]},{"not":{"and":[{"args":[{"var":"s"},{"var":"w"}],"derived":"prim_closest_approach_within","params":[{"param":"p.passing_completion_time"}]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"w"}],"params":[{"param":"p.passing_completion_time"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.conflict_clearance"}}]}}]},"forall_user":"w"}]}]}]},"exists_user":"b"},{"and":[{"map":{"s":"s"},"rule":"NRS_484B_213_1"},{"and":[{"map":{"s":"s"},"rule":"NRS_484B_213_2a"},{"and":[{"map":{"s":"s"},"rule":"NRS_484B_213_2b"},{"and":[{"map":{"s":"s"},"rule":"NRS_484B_213_2c"},{"map":{"s":"s"},"rule":"NRS_484B_217_2"}]}]}]}]}]}}],"facts":[],"id":"NRS_484B_270_2b_o2","intentions":[],"laws":["NRS-484B-270-2b"],"narrowings":[],"obligation":{"body":{"implies":[{"and":[{"not":{"same":[{"var":"b"},{"var":"s"}]}},{"and":[{"or":[{"args":[{"var":"b"},{"lit":"DEF-NRS-484A-025::bicycle"}],"atom":"ru_aggregate","params":[]},{"or":[{"args":[{"var":"b"},{"lit":"DEF-NRS-484B-017::electric_bicycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"b"},{"lit":"DEF-NRS-484B-018::electric_scooter"}],"atom":"ru_aggregate","params":[]}]}]},{"and":[{"not":{"cmp":"le","lhs":{"args":[{"var":"b"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}}},{"and":[{"args":[{"var":"s"},{"var":"b"}],"atom":"rel_same_direction","params":[{"param":"p.following_heading_tolerance"}]},{"and":[{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"b"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"args":[{"var":"s"},{"var":"b"}],"atom":"rel_same_direction","params":[{"param":"p.following_heading_tolerance"}]},{"cmp":"gt","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"add":[{"args":[{"var":"b"}],"measure":"kin_speed"},{"param":"p.halt_speed_tolerance"}]}}]}]},{"or":[{"body":{"and":[{"args":[{"var":"b"},{"var":"L"}],"atom":"rel_occupies","params":[]},{"cmp":"eq","lhs":{"args":[{"var":"L"},{"lit":"count"}],"measure":"st_lane_adjacency"},"rhs":{"lit":{"den":1,"num":1},"unit":"count"}}]},"exists_region":{"lit":"lane"},"var":"L"},{"and":[{"not":{"body":{"args":[{"var":"b"},{"var":"L"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"lane"},"var":"L"}},{"body":{"and":[{"args":[{"var":"s"},{"var":"L"}],"atom":"rel_occupies","params":[]},{"cmp":"eq","lhs":{"args":[{"var":"L"},{"lit":"count"}],"measure":"st_lane_adjacency"},"rhs":{"lit":{"den":1,"num":1},"unit":"count"}}]},"exists_region":{"lit":"lane"},"var":"L"}]}]}]}]}]}]}]},{"and":[{"args":[{"var":"s"},{"var":"b"},{"lit":"right"}],"atom":"rel_bearing","params":[]},{"cmp":"ge","lhs":{"args":[{"var":"s"},{"var":"b"}],"measure":"rel_surface_gap"},"rhs":{"cond":{"cmp":"gt","lhs":{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.bicycle_passing_clearance_per_speed"}]},"rhs":{"lit":{"den":1250,"num":1143},"unit":"metre"}},"else":{"lit":{"den":1250,"num":1143},"unit":"metre"},"then":{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.bicycle_passing_clearance_per_speed"}]}}}]}]},"forall_user":"b"},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,drv_motion_at_rest,rel_same_direction,drv_interaction_passes_alongside,st_lane,rel_occupies,st_lane_adjacency,rel_bearing,rel_surface_gap,kin_speed,drv_motion_moves_against_carrier,st_travel_region,dev_zone_sign,dev_zone_sign_kind,dev_governs,prim_closest_approach_within,prim_closest_approach_distance
+COMPOSES	NRS_484B_213_1,NRS_484B_213_2a,NRS_484B_213_2b,NRS_484B_213_2c,NRS_484B_217_2
+AGGREGATES	DEF-NRS-484A-130::motor_vehicle	DEF-NRS-484A-025::bicycle	DEF-NRS-484B-017::electric_bicycle	DEF-NRS-484B-018::electric_scooter
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	kin.extent,rel.surface_gap,rel.longitudinal_overlap
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+MANIFEST	branch_4	
+MANIFEST	branch_5	
+MANIFEST	branch_6	
+MANIFEST	branch_7	
+MANIFEST	branch_8	
+OCC	s	class s
+OCC	?b	applicability
+OCC	b	applicability
+OCC	b	applicability
+OCC	b	applicability
+OCC	b	applicability
+OCC	s,b	applicability
+OCC	s,b	applicability
+OCC	?L	applicability
+OCC	b,L	applicability
+OCC	L	applicability
+OCC	?L	applicability
+OCC	b,L	applicability
+OCC	?L	applicability
+OCC	s,L	applicability
+OCC	L	applicability
+OCC	?b	obligation
+OCC	b,s	obligation
+OCC	b	obligation
+OCC	b	obligation
+OCC	b	obligation
+OCC	b	obligation
+OCC	s,b	obligation
+OCC	s,b	obligation
+OCC	?L	obligation
+OCC	b,L	obligation
+OCC	L	obligation
+OCC	?L	obligation
+OCC	b,L	obligation
+OCC	?L	obligation
+OCC	s,L	obligation
+OCC	L	obligation
+OCC	s,b	obligation
+OCC	s,b	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	?b	case pass_rider_left_of_centre_or_in_no_passing_zone when
+OCC	b	case pass_rider_left_of_centre_or_in_no_passing_zone when
+OCC	b	case pass_rider_left_of_centre_or_in_no_passing_zone when
+OCC	b	case pass_rider_left_of_centre_or_in_no_passing_zone when
+OCC	b	case pass_rider_left_of_centre_or_in_no_passing_zone when
+OCC	s,b	case pass_rider_left_of_centre_or_in_no_passing_zone when
+OCC	s,b	case pass_rider_left_of_centre_or_in_no_passing_zone when
+OCC	?L	case pass_rider_left_of_centre_or_in_no_passing_zone when
+OCC	b,L	case pass_rider_left_of_centre_or_in_no_passing_zone when
+OCC	L	case pass_rider_left_of_centre_or_in_no_passing_zone when
+OCC	?L	case pass_rider_left_of_centre_or_in_no_passing_zone when
+OCC	b,L	case pass_rider_left_of_centre_or_in_no_passing_zone when
+OCC	?L	case pass_rider_left_of_centre_or_in_no_passing_zone when
+OCC	s,L	case pass_rider_left_of_centre_or_in_no_passing_zone when
+OCC	L	case pass_rider_left_of_centre_or_in_no_passing_zone when
+OCC	s,b	case pass_rider_left_of_centre_or_in_no_passing_zone when
+OCC	s,b	case pass_rider_left_of_centre_or_in_no_passing_zone when
+OCC	s	case pass_rider_left_of_centre_or_in_no_passing_zone when
+OCC	s	case pass_rider_left_of_centre_or_in_no_passing_zone when
+OCC	?w	case pass_rider_left_of_centre_or_in_no_passing_zone when
+OCC	w,s	case pass_rider_left_of_centre_or_in_no_passing_zone when
+OCC	w,b	case pass_rider_left_of_centre_or_in_no_passing_zone when
+OCC	s,w	case pass_rider_left_of_centre_or_in_no_passing_zone when
+OCC	s,w	case pass_rider_left_of_centre_or_in_no_passing_zone when
+OCC	$,s	case pass_rider_left_of_centre_or_in_no_passing_zone when
+OCC	$,s	case pass_rider_left_of_centre_or_in_no_passing_zone when
+OCC	$,s	case pass_rider_left_of_centre_or_in_no_passing_zone when
+OCC	$,s	case pass_rider_left_of_centre_or_in_no_passing_zone when
+OCC	$,s	case pass_rider_left_of_centre_or_in_no_passing_zone when
+OCC	?L	case pass_rider_left_of_centre_or_in_no_passing_zone shown
+OCC	s,L	case pass_rider_left_of_centre_or_in_no_passing_zone shown
+OCC	s,L	case pass_rider_left_of_centre_or_in_no_passing_zone shown
+OCC	?R	case pass_rider_left_of_centre_or_in_no_passing_zone shown
+OCC	s,R	case pass_rider_left_of_centre_or_in_no_passing_zone shown
+OCC	?d	case pass_rider_left_of_centre_or_in_no_passing_zone shown
+OCC	d	case pass_rider_left_of_centre_or_in_no_passing_zone shown
+OCC	d,R	case pass_rider_left_of_centre_or_in_no_passing_zone shown
+LITERAL	1/1	TrafficSpec.PUnit'.count
+LITERAL	1/1	TrafficSpec.PUnit'.count
+LITERAL	1/1	TrafficSpec.PUnit'.count
+LITERAL	1/1	TrafficSpec.PUnit'.count
+LITERAL	1143/1250	TrafficSpec.PUnit'.metre
+LITERAL	1143/1250	TrafficSpec.PUnit'.metre
+LITERAL	1/1	TrafficSpec.PUnit'.count
+LITERAL	1/1	TrafficSpec.PUnit'.count
+LITERAL	1143/1250	TrafficSpec.PUnit'.metre
+LITERAL	1143/1250	TrafficSpec.PUnit'.metre
+TIME	occurrences	1
+TIME	checks	11
+TIME	lint	125
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	27
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	23
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	13
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	24
+SCEN	branch_1	violated	violated	ok
+TIME	scenario:branch_1	22
+SCEN	branch_2	violated	violated	ok
+TIME	scenario:branch_2	18
+SCEN	branch_3	violated	violated	ok
+TIME	scenario:branch_3	23
+SCEN	branch_4	violated	violated	ok
+TIME	scenario:branch_4	23
+SCEN	branch_5	violated	violated	ok
+TIME	scenario:branch_5	24
+SCEN	branch_6	not_applicable	not_applicable	ok
+TIME	scenario:branch_6	17
+SCEN	branch_7	compliant	compliant	ok
+TIME	scenario:branch_7	23
+SCEN	branch_8	compliant	compliant	ok
+TIME	scenario:branch_8	24
+CASE	permit	0	positive
+CASE	idle	0	outside
+CASE	branch_6	0	outside
+CASE	branch_7	0	positive
+TIME	witnesses	875
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484B_270_2b_o2.rule' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.NRS_484B_270_2b_o2.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484B_270_2b_o2	24	11
+TIME	adequacy_start	99
+TIME	adequacy	3873
+DONE

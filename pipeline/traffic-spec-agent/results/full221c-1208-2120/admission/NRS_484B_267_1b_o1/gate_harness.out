@@ -1,0 +1,128 @@
+'TrafficSpec.Rules.NRS_484B_267_1b_o1.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_267_1b_o1.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":["equipment_specification_of_observed_use"],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"NRS_484B_267_1b_o1","intentions":[],"laws":["NRS-484B-267-1b"],"narrowings":[],"operationalizations":[{"concepts":["prim.closest_approach_distance","prim.closest_approach_within"],"params":["p.siren_warning_horizon","p.siren_warning_clearance"],"standard":"immediate approach","surrogate":false},{"concepts":["kin.time"],"params":["p.pull_over_time"],"standard":"immediately","surrogate":false},{"concepts":["kin.heading","prim.region_lateral_offset","rel.occupies","st.highway","st.intersection","st.lane","st.lane_direction","st.on_way","st.road_edge","st.roadway","st.shoulder"],"params":["p.pull_over_edge_offset","p.curb_parallel_heading_tolerance"],"standard":"as close as possible to","surrogate":false}],"permission":false,"purposes":[],"residues":["What this paragraph otherwise provides is its second sentence, the prohibition of driving to and stopping on a paved shoulder where signage allows the listed vehicles to drive on it, planned as NRS_484B_267_1b_o2. This node's position 'as close as possible to, the right-hand edge or, if applicable, curb of a highway' is met at the right edge of the roadway as well as beyond it on the shoulder, so a subject that keeps off a signed shoulder still meets this duty at the roadway edge: the duty is the same whether or not the exception's words hold."],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":["equipment_specification_of_observed_use"],"applicability":{"and":[{"body":{"args":[{"var":"s"},{"var":"h0"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"highway"},"var":"h0"},{"and":[{"body":{"and":[{"not":{"same":[{"var":"e"},{"var":"s"}]}},{"and":[{"or":[{"args":[{"var":"e"},{"lit":"DEF-NRS-484A-020::authorized_emergency_vehicle"}],"atom":"ru_aggregate","params":[]},{"and":[{"args":[{"var":"e"}],"atom":"ru_official_vehicle","params":[]},{"args":[{"var":"e"},{"lit":"regulatory_agency"}],"atom":"ru_official_vehicle_kind","params":[]}]}]},{"and":[{"args":[{"var":"e"},{"lit":"red"},{"lit":"flashing"},{"lit":"front"}],"atom":"sig_warning_lamp","params":[]},{"and":[{"args":[{"var":"e"},{"var":"s"}],"derived":"prim_closest_approach_within","params":[{"param":"p.siren_warning_horizon"}]},{"cmp":"le","lhs":{"args":[{"var":"e"},{"var":"s"}],"params":[{"param":"p.siren_warning_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.siren_warning_clearance"}}]}]}]}]},"exists_user":"e"},{"not":{"body":{"and":[{"args":[{"var":"d"},{"lit":"police_officer"}],"atom":"dev_human_direction_role","params":[]},{"and":[{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"},{"or":[{"args":[{"var":"d"},{"lit":"stop"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"proceed"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"slow"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"turn(left)"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"turn(right)"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"turn(straight)"}],"atom":"dev_human_direction_indication","params":[]},{"args":[{"var":"d"},{"lit":"turn(u_turn)"}],"atom":"dev_human_direction_indication","params":[]}]}]}]}]}]}]}]}]},"exists_device":{"lit":"human_direction"},"var":"d"}}]}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_267_1b_o1","intentions":[],"laws":["NRS-484B-267-1b"],"narrowings":[],"obligation":{"implies":[{"body":{"and":[{"not":{"same":[{"var":"e"},{"var":"s"}]}},{"and":[{"or":[{"args":[{"var":"e"},{"lit":"DEF-NRS-484A-020::authorized_emergency_vehicle"}],"atom":"ru_aggregate","params":[]},{"and":[{"args":[{"var":"e"}],"atom":"ru_official_vehicle","params":[]},{"args":[{"var":"e"},{"lit":"regulatory_agency"}],"atom":"ru_official_vehicle_kind","params":[]}]}]},{"body":{"and":[{"args":[{"var":"e"},{"lit":"red"},{"lit":"flashing"},{"lit":"front"}],"atom":"sig_warning_lamp","params":[]},{"and":[{"args":[{"var":"e"},{"var":"s"}],"derived":"prim_closest_approach_within","params":[{"param":"p.siren_warning_horizon"}]},{"cmp":"le","lhs":{"args":[{"var":"e"},{"var":"s"}],"params":[{"param":"p.siren_warning_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.siren_warning_clearance"}}]}]},"holds_for":"time","length":{"param":"p.pull_over_time"},"subject":"s"}]}]},"exists_user":"e"},{"and":[{"or":[{"body":{"and":[{"args":[{"var":"s"},{"var":"l1"}],"atom":"rel_occupies","params":[]},{"cmp":"ge","lhs":{"add":[{"mul":[{"args":[{"var":"s"},{"lit":"x"}],"measure":"kin_heading"},{"args":[{"var":"l1"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"s"},{"lit":"y"}],"measure":"kin_heading"},{"args":[{"var":"l1"},{"lit":"y"}],"measure":"st_lane_direction"}]}]},"rhs":{"param":"p.curb_parallel_heading_tolerance"}}]},"exists_region":{"lit":"lane"},"var":"l1"},{"or":[{"body":{"and":[{"args":[{"var":"s"},{"var":"l2"}],"atom":"rel_occupies","params":[]},{"cmp":"ge","lhs":{"add":[{"mul":[{"args":[{"var":"s"},{"lit":"x"}],"measure":"kin_heading"},{"args":[{"var":"l2"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"s"},{"lit":"y"}],"measure":"kin_heading"},{"args":[{"var":"l2"},{"lit":"y"}],"measure":"st_lane_direction"}]}]},"rhs":{"param":"p.curb_parallel_heading_tolerance"}}]},"exists_region":{"lit":"roadway"},"var":"l2"},{"body":{"and":[{"args":[{"var":"s"},{"var":"l3"}],"atom":"rel_occupies","params":[]},{"cmp":"ge","lhs":{"add":[{"mul":[{"args":[{"var":"s"},{"lit":"x"}],"measure":"kin_heading"},{"args":[{"var":"l3"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"s"},{"lit":"y"}],"measure":"kin_heading"},{"args":[{"var":"l3"},{"lit":"y"}],"measure":"st_lane_direction"}]}]},"rhs":{"param":"p.curb_parallel_heading_tolerance"}}]},"exists_region":{"lit":"shoulder"},"var":"l3"}]}]},{"and":[{"body":{"and":[{"args":[{"var":"s"},{"var":"h"}],"atom":"rel_occupies","params":[]},{"or":[{"body":{"and":[{"args":[{"var":"s"},{"var":"sh"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"sh"},{"var":"h"}],"atom":"st_on_way","params":[]},{"body":{"and":[{"args":[{"var":"g1"},{"var":"h"}],"atom":"st_on_way","params":[]},{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"g1"}],"params":[],"quantity":"prim_region_lateral_offset"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}]},"exists_region":{"lit":"road_edge"},"var":"g1"}]}]},"exists_region":{"lit":"shoulder"},"var":"sh"},{"body":{"and":[{"args":[{"var":"s"},{"var":"rw"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"rw"},{"var":"h"}],"atom":"st_on_way","params":[]},{"body":{"and":[{"args":[{"var":"g2"},{"var":"h"}],"atom":"st_on_way","params":[]},{"and":[{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"g2"}],"params":[],"quantity":"prim_region_lateral_offset"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"ge","lhs":{"args":[{"var":"s"},{"var":"g2"}],"params":[],"quantity":"prim_region_lateral_offset"},"rhs":{"neg":{"param":"p.pull_over_edge_offset"}}}]}]},"exists_region":{"lit":"road_edge"},"var":"g2"}]}]},"exists_region":{"lit":"roadway"},"var":"rw"}]}]},"exists_region":{"lit":"highway"},"var":"h"},{"not":{"body":{"args":[{"var":"s"},{"var":"i"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"intersection"},"var":"i"}}]}]}]},"permission":false,"purposes":[],"residues":["What this paragraph otherwise provides is its second sentence, the prohibition of driving to and stopping on a paved shoulder where signage allows the listed vehicles to drive on it, planned as NRS_484B_267_1b_o2. This node's position 'as close as possible to, the right-hand edge or, if applicable, curb of a highway' is met at the right edge of the roadway as well as beyond it on the shoulder, so a subject that keeps off a signed shoulder still meets this duty at the roadway edge: the duty is the same whether or not the exception's words hold."],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":["equipment_specification_of_observed_use"],"applicability":{"and":[{"body":{"args":[{"var":"s"},{"var":"h0"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"highway"},"var":"h0"},{"and":[{"body":{"and":[{"not":{"same":[{"var":"e"},{"var":"s"}]}},{"and":[{"or":[{"args":[{"var":"e"},{"lit":"DEF-NRS-484A-020::authorized_emergency_vehicle"}],"atom":"ru_aggregate","params":[]},{"and":[{"args":[{"var":"e"}],"atom":"ru_official_vehicle","params":[]},{"args":[{"var":"e"},{"lit":"regulatory_agency"}],"atom":"ru_official_vehicle_kind","params":[]}]}]},{"and":[{"args":[{"var":"e"},{"lit":"red"},{"lit":"flashing"},{"lit":"front"}],"atom":"sig_warning_lamp","params":[]},{"and":[{"args":[{"var":"e"},{"var":"s"}],"derived":"prim_closest_approach_within","params":[{"param":"p.siren_warning_horizon"}]},{"cmp":"le","lhs":{"args":[{"var":"e"},{"var":"s"}],"params":[{"param":"p.siren_warning_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.siren_warning_clearance"}}]}]}]}]},"exists_user":"e"},{"not":{"body":{"and":[{"args":[{"var":"d"},{"lit":"police_officer"}],"atom":"dev_human_direction_role","params":[]},{"and":[{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"},{"or":[{"args":[{"var":"d"},{"lit":"stop"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"proceed"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"slow"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"turn(left)"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"turn(right)"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"turn(straight)"}],"atom":"dev_human_direction_indication","params":[]},{"args":[{"var":"d"},{"lit":"turn(u_turn)"}],"atom":"dev_human_direction_indication","params":[]}]}]}]}]}]}]}]}]},"exists_device":{"lit":"human_direction"},"var":"d"}}]}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_267_1b_o1","intentions":[],"laws":["NRS-484B-267-1b"],"narrowings":[],"obligation":{"implies":[{"body":{"and":[{"not":{"same":[{"var":"e"},{"var":"s"}]}},{"and":[{"or":[{"args":[{"var":"e"},{"lit":"DEF-NRS-484A-020::authorized_emergency_vehicle"}],"atom":"ru_aggregate","params":[]},{"and":[{"args":[{"var":"e"}],"atom":"ru_official_vehicle","params":[]},{"args":[{"var":"e"},{"lit":"regulatory_agency"}],"atom":"ru_official_vehicle_kind","params":[]}]}]},{"body":{"and":[{"args":[{"var":"e"},{"lit":"red"},{"lit":"flashing"},{"lit":"front"}],"atom":"sig_warning_lamp","params":[]},{"and":[{"args":[{"var":"e"},{"var":"s"}],"derived":"prim_closest_approach_within","params":[{"param":"p.siren_warning_horizon"}]},{"cmp":"le","lhs":{"args":[{"var":"e"},{"var":"s"}],"params":[{"param":"p.siren_warning_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.siren_warning_clearance"}}]}]},"holds_for":"time","length":{"param":"p.pull_over_time"},"subject":"s"}]}]},"exists_user":"e"},{"and":[{"or":[{"body":{"and":[{"args":[{"var":"s"},{"var":"l1"}],"atom":"rel_occupies","params":[]},{"cmp":"ge","lhs":{"add":[{"mul":[{"args":[{"var":"s"},{"lit":"x"}],"measure":"kin_heading"},{"args":[{"var":"l1"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"s"},{"lit":"y"}],"measure":"kin_heading"},{"args":[{"var":"l1"},{"lit":"y"}],"measure":"st_lane_direction"}]}]},"rhs":{"param":"p.curb_parallel_heading_tolerance"}}]},"exists_region":{"lit":"lane"},"var":"l1"},{"or":[{"body":{"and":[{"args":[{"var":"s"},{"var":"l2"}],"atom":"rel_occupies","params":[]},{"cmp":"ge","lhs":{"add":[{"mul":[{"args":[{"var":"s"},{"lit":"x"}],"measure":"kin_heading"},{"args":[{"var":"l2"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"s"},{"lit":"y"}],"measure":"kin_heading"},{"args":[{"var":"l2"},{"lit":"y"}],"measure":"st_lane_direction"}]}]},"rhs":{"param":"p.curb_parallel_heading_tolerance"}}]},"exists_region":{"lit":"roadway"},"var":"l2"},{"body":{"and":[{"args":[{"var":"s"},{"var":"l3"}],"atom":"rel_occupies","params":[]},{"cmp":"ge","lhs":{"add":[{"mul":[{"args":[{"var":"s"},{"lit":"x"}],"measure":"kin_heading"},{"args":[{"var":"l3"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"s"},{"lit":"y"}],"measure":"kin_heading"},{"args":[{"var":"l3"},{"lit":"y"}],"measure":"st_lane_direction"}]}]},"rhs":{"param":"p.curb_parallel_heading_tolerance"}}]},"exists_region":{"lit":"shoulder"},"var":"l3"}]}]},{"and":[{"body":{"and":[{"args":[{"var":"s"},{"var":"h"}],"atom":"rel_occupies","params":[]},{"or":[{"body":{"and":[{"args":[{"var":"s"},{"var":"sh"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"sh"},{"var":"h"}],"atom":"st_on_way","params":[]},{"body":{"and":[{"args":[{"var":"g1"},{"var":"h"}],"atom":"st_on_way","params":[]},{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"g1"}],"params":[],"quantity":"prim_region_lateral_offset"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}]},"exists_region":{"lit":"road_edge"},"var":"g1"}]}]},"exists_region":{"lit":"shoulder"},"var":"sh"},{"body":{"and":[{"args":[{"var":"s"},{"var":"rw"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"rw"},{"var":"h"}],"atom":"st_on_way","params":[]},{"body":{"and":[{"args":[{"var":"g2"},{"var":"h"}],"atom":"st_on_way","params":[]},{"and":[{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"g2"}],"params":[],"quantity":"prim_region_lateral_offset"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"ge","lhs":{"args":[{"var":"s"},{"var":"g2"}],"params":[],"quantity":"prim_region_lateral_offset"},"rhs":{"neg":{"param":"p.pull_over_edge_offset"}}}]}]},"exists_region":{"lit":"road_edge"},"var":"g2"}]}]},"exists_region":{"lit":"roadway"},"var":"rw"}]}]},"exists_region":{"lit":"highway"},"var":"h"},{"not":{"body":{"args":[{"var":"s"},{"var":"i"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"intersection"},"var":"i"}}]}]}]},"permission":false,"purposes":[],"residues":["What this paragraph otherwise provides is its second sentence, the prohibition of driving to and stopping on a paved shoulder where signage allows the listed vehicles to drive on it, planned as NRS_484B_267_1b_o2. This node's position 'as close as possible to, the right-hand edge or, if applicable, curb of a highway' is met at the right edge of the roadway as well as beyond it on the shoulder, so a subject that keeps off a signed shoulder still meets this duty at the roadway edge: the duty is the same whether or not the exception's words hold."],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,st_highway,rel_occupies,ru_official_vehicle,ru_official_vehicle_kind,sig_warning_lamp,prim_closest_approach_within,prim_closest_approach_distance,dev_human_direction,dev_human_direction_role,st_travel_region,dev_governs,dev_human_direction_indication,kin_time,st_lane,kin_heading,st_lane_direction,st_roadway,st_shoulder,st_on_way,st_road_edge,prim_region_lateral_offset,st_intersection
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-320::vehicle	DEF-NRS-484A-020::authorized_emergency_vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	st.road_edge
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+MANIFEST	branch_4	
+MANIFEST	branch_5	
+MANIFEST	branch_6	
+OCC	s	class s
+OCC	?h0	applicability
+OCC	s,h0	applicability
+OCC	?e	applicability
+OCC	e	applicability
+OCC	e	applicability
+OCC	e	applicability
+OCC	e	applicability
+OCC	e,s	applicability
+OCC	e,s	applicability
+OCC	?d	applicability
+OCC	d	applicability
+OCC	?r	applicability
+OCC	d,r	applicability
+OCC	s,r	applicability
+OCC	d	applicability
+OCC	d	applicability
+OCC	d	applicability
+OCC	d	applicability
+OCC	d	applicability
+OCC	d	applicability
+OCC	d	applicability
+OCC	?e	obligation
+OCC	e	obligation
+OCC	e	obligation
+OCC	e	obligation
+OCC	s	obligation
+OCC	e	obligation
+OCC	e,s	obligation
+OCC	e,s	obligation
+OCC	?l1	obligation
+OCC	s,l1	obligation
+OCC	s	obligation
+OCC	l1	obligation
+OCC	s	obligation
+OCC	l1	obligation
+OCC	?l2	obligation
+OCC	s,l2	obligation
+OCC	s	obligation
+OCC	l2	obligation
+OCC	s	obligation
+OCC	l2	obligation
+OCC	?l3	obligation
+OCC	s,l3	obligation
+OCC	s	obligation
+OCC	l3	obligation
+OCC	s	obligation
+OCC	l3	obligation
+OCC	?h	obligation
+OCC	s,h	obligation
+OCC	?sh	obligation
+OCC	s,sh	obligation
+OCC	sh,h	obligation
+OCC	?g1	obligation
+OCC	g1,h	obligation
+OCC	s	obligation
+OCC	g1	obligation
+OCC	?rw	obligation
+OCC	s,rw	obligation
+OCC	rw,h	obligation
+OCC	?g2	obligation
+OCC	g2,h	obligation
+OCC	s	obligation
+OCC	g2	obligation
+OCC	s,g2	obligation
+OCC	?i	obligation
+OCC	s,i	obligation
+TIME	occurrences	1
+TIME	checks	6
+TIME	lint	1080
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	63
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	61
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	44
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	82
+SCEN	branch_1	violated	violated	ok
+TIME	scenario:branch_1	61
+SCEN	branch_2	not_applicable	not_applicable	ok
+TIME	scenario:branch_2	66
+SCEN	branch_3	compliant	compliant	ok
+TIME	scenario:branch_3	60
+SCEN	branch_4	compliant	compliant	ok
+TIME	scenario:branch_4	57
+SCEN	branch_5	violated	violated	ok
+TIME	scenario:branch_5	60
+SCEN	branch_6	compliant	compliant	ok
+TIME	scenario:branch_6	60
+TIME	witnesses	614
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484B_267_1b_o1.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_267_1b_o1.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484B_267_1b_o1	40	9
+TIME	adequacy_start	818
+TIME	adequacy	24536
+DONE

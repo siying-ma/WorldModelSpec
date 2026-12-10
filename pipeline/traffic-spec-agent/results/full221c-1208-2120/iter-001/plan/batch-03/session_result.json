@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "193c5f373b1447cfa4222a86acd95ba9",
+ "result": {
+  "duration_api_ms": 957621,
+  "stop_reason": "end_turn",
+  "session_id": "4e1dd451-7a47-4035-9229-c510465e8edf",
+  "total_cost_usd": 7.202313139999999,
+  "usage": {
+   "input_tokens": 36,
+   "cache_creation_input_tokens": 436026,
+   "cache_read_input_tokens": 1386245,
+   "output_tokens": 115592,
+   "output_tokens_details": {
+    "thinking_tokens": 55736
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 436026,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 954,
+     "cache_read_input_tokens": 92493,
+     "cache_creation_input_tokens": 1972,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1972
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 2196,
+    "outputTokens": 123553,
+    "cacheReadInputTokens": 1688702,
+    "cacheCreationInputTokens": 484379,
+    "webSearchRequests": 0,
+    "costUSD": 7.202313139999999,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 55736,
+    "cacheCreationEphemeral5mInputTokens": 48353,
+    "cacheCreationEphemeral1hInputTokens": 436026,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 54,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The batch-03 blueprint passes: on the last validator run all 12 nodes for the 8 law lines came back `accept`, and so did the reused concept `drv.interaction.draws_ahead_from_behind`. After that run I only edited `PLAN.md`, not the blueprint.\n\nIt took four validator runs. These fixes changed the design:\n\n- **\"Lawfully\" is now assumed, not narrowed.** The validator rejects narrowings on condition spans. In every 307 node \"lawfully\" is now its own span. It is carried by one of three new assumptions:\n  - `asm.lawful_presence_in_intersection_or_adjacent_crosswalk`\n  - `asm.lawful_presence_in_adjacent_crosswalk`\n  - `asm.lawful_use_of_intersection`\n\n  The words after it (\"within the intersection…\") are still carried by the presence atoms. These assumption ids are new and haven't been reviewed by anyone yet.\n- **7a_o1 exception split three ways.** The span \"or other such movement as is permitted by other signal indications displayed at the same time.\" is now three spans. \"As is permitted\" carries a fourth new assumption, `asm.no_red_permission_beside_flashing_yellow_arrow`. That is how the node still reads only green and yellow indications.\n- **Witness scenarios for the cross-references.** Every cross-reference marked as having no effect needed a pair of scenarios. That added 20 to NRS_484B_283_1c and 2 to NRS_484B_307_9a_o2. In each pair the other rule being obeyed still gives `violated` here, and it being broken still gives `compliant`.\n\nThe other fixes were mechanical:\n\n- **270_7b blind scenario.** Masking `rel.bearing` alone wasn't enough, because it can be recomputed. I added `kin.heading`, `rel.contact`, `rel.longitudinal_overlap` and `rel.surface_gap` to the mask.\n- **283_1c \"stopped at\".** I dropped the narrowing on the trigger span. The element mapping already carries those words.\n- **Assumption format.** Assumption ids had to take the `asm.<name>` form and give a `meaning`.\n\n`PLAN.md` now describes the assumptions instead of the old narrowings, and its \"For the operator\" section notes that these four assumptions are what to replace if the `lawful` rule-set operator becomes usable. `aggregates.jsonl` is empty because no law-local aggregates were needed.\n\nFiles are in `iter-001/plan/batch-03`:\n- `blueprint.jsonl`\n- `PLAN.md`\n- `aggregates.jsonl`",
+  "ttft_ms": 417900,
+  "type": "result",
+  "duration_ms": 1002872,
+  "uuid": "c5710330-a924-4f0f-88b2-bf04a0f49379",
+  "ttft_stream_ms": 2002,
+  "time_to_request_ms": 497,
+  "first_content_frame_ms": 2002,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 2196,
+    "outputTokens": 123553,
+    "cacheReadInputTokens": 1688702,
+    "cacheCreationInputTokens": 484379,
+    "webSearchRequests": 0,
+    "costUSD": 7.202313139999999,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 55736,
+    "cacheCreationEphemeral5mInputTokens": 48353,
+    "cacheCreationEphemeral1hInputTokens": 436026,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-10T05:26:21.056Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

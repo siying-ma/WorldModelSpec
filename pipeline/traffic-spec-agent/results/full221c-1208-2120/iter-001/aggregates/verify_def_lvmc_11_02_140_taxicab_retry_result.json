@@ -1,0 +1,47 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "193c5f373b1447cfa4222a86acd95ba9",
+ "result": {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "result": "{\n  \"aggregate_id\": \"DEF-LVMC-11-02-140::taxicab\",\n  \"classifications\": [\n    {\n      \"class\": \"ru.taxicab\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quoted legal-classification contract expressly carries LVMC 11.02.140, including its motor-vehicle and taxicab-licensing requirements.\"\n    },\n    {\n      \"class\": \"ru.motor_vehicle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The licensed sedan is an admitted example, but the quoted covering contract guarantees completeness only for the joint NRS/LVMC kind, not every motor vehicle qualifying under LVMC 11.02.140 alone.\"\n    },\n    {\n      \"class\": \"ru.commercial_motor_vehicle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The licensed commercial motor vehicle is an admitted example, but completeness for the joint NRS/LVMC taxicab kind does not establish completeness for the reviewed LVMC kind alone.\"\n    },\n    {\n      \"class\": \"ru.bus\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"No admitted bus is identified, and the quoted covering contract promises exhaustive listing only upon confirmation under both taxicab definitions rather than the reviewed definition alone.\"\n    },\n    {\n      \"class\": \"ru.school_bus\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"No admitted school bus is identified, and the covering contract's completeness guarantee concerns the joint NRS/LVMC kind rather than every road user qualifying under LVMC 11.02.140.\"\n    },\n    {\n      \"class\": \"ru.tour_or_shuttle_bus\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"No admitted tour or shuttle bus is identified, and the quoted basis does not guarantee exhaustive listing for the LVMC-defined taxicab kind independently of the additional NRS classification.\"\n    },\n    {\n      \"class\": \"ru.transit_bus\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"No admitted RTC bus is identified, and completeness for road users confirmed under both taxicab definitions does not supply the required completeness under the reviewed definition alone.\"\n    },\n    {\n      \"class\": \"ru.limousine\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"No admitted limousine is identified, and the covering class is exhaustive only for the joint NRS/LVMC kind rather than the LVMC licensing kind alone.\"\n    },\n    {\n      \"class\": \"ru.emergency_vehicle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"No admitted authorized emergency vehicle is identified, and the quoted covering contract does not state exhaustive listing for every road user confirmed under LVMC 11.02.140 alone.\"\n    },\n    {\n      \"class\": \"ru.fire_apparatus\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"No admitted fire apparatus is identified, and marking disagreements unobserved does not supply the missing completeness guarantee for the reviewed LVMC kind alone.\"\n    },\n    {\n      \"class\": \"ru.official_vehicle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"No admitted official vehicle is identified, and the quoted basis guarantees completeness for confirmation under both taxicab definitions rather than under LVMC 11.02.140 alone.\"\n    },\n    {\n      \"class\": \"ru.tow_car\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"No admitted tow car is identified, and the covering contract's joint-definition completeness does not establish exhaustive coverage of the reviewed LVMC licensing kind.\"\n    },\n    {\n      \"class\": \"ru.truck\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"No admitted truck is identified, and the quoted covering contract does not promise listing for every road user confirmed to satisfy LVMC 11.02.140 independently of NRS 484A.270.\"\n    },\n    {\n      \"class\": \"ru.motorcycle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"No admitted motorcycle is identified, and the covering class's completeness guarantee applies to the joint NRS/LVMC kind rather than the reviewed LVMC kind alone.\"\n    },\n    {\n      \"class\": \"ru.trimobile\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"No admitted trimobile is identified, and exhaustive listing upon confirmation under both taxicab definitions does not establish the required completeness under LVMC 11.02.140 alone.\"\n    },\n    {\n      \"class\": \"ru.moped\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"Although the motor-vehicle definition does not exclude mopeds, no admitted moped is identified and the covering contract guarantees completeness only for the joint NRS/LVMC taxicab kind.\"\n    },\n    {\n      \"class\": \"ru.bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a human-powered device, which the vehicle definition excludes and the self-propelled motor-vehicle requirement does not admit.\"\n    },\n    {\n      \"class\": \"ru.electric_bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class carries the referenced state electric-bicycle classification, which the motor-vehicle definition expressly excludes.\"\n    },\n    {\n      \"class\": \"ru.electric_scooter\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract confirms the state electric-scooter kind expressly excluded from motor vehicles.\"\n    },\n    {\n      \"class\": \"ru.rail_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract limits this class to devices used only on fixed rails, outside the quoted vehicle and motor-vehicle admitting words.\"\n    },\n    {\n      \"class\": \"ru.trailer\",\n      \"verdict\": \"supported\",\n      \"reason\": \"A separately tracked vehicle without motor power does not satisfy the requirement that a motor vehicle be self-propelled.\"\n    },\n    {\n      \"class\": \"ru.vehicle_combination\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The admitting words concern the motor vehicle itself, whereas this contract describes that vehicle together with its drawn units as a distinct tracked road user.\"\n    },\n    {\n      \"class\": \"ru.pedestrian\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes the pedestrian person rather than a transport device, so the vehicle-based admitting words reach no member.\"\n    },\n    {\n      \"class\": \"ru.child\",\n      \"verdict\": \"supported\",\n      \"reason\": \"This class describes a pedestrian person, not a device capable of qualifying as the required motor vehicle.\"\n    },\n    {\n      \"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract expressly describes a pedestrian person rather than a vehicle or device, placing every member outside the admitting words.\"\n    }\n  ]\n}",
+  "num_turns": 1,
+  "duration_ms": 181491,
+  "total_cost_usd": null,
+  "usage": {
+   "input_tokens": 17240,
+   "input_tokens_details": {
+    "cache_write_tokens": 17237,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 17237
+    },
+    "audio_tokens": null,
+    "cached_tokens_details": null,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": null
+   },
+   "output_tokens": 8363,
+   "output_tokens_details": {
+    "reasoning_tokens": 6870,
+    "audio_tokens": null,
+    "text_tokens": null
+   },
+   "total_tokens": 25603,
+   "cost": null
+  },
+  "vendor": "openai",
+  "model": "openai/openai/gpt-6.1-sol",
+  "response_id": "resp_lRzxg_81tL3woDfUm3pdSu-W7xohou_Syde9hBOF-Pf1HLpNymaASnQeyyaUcvvDzGjrOnKisSGZj2MlcM5IeoLARnwSeSY--0BRE36AOYJigL6zdNaqvgQdJSqapguPQl4yaUNEYQ5TOoQjhhK5XO6IWLm-eA3Wy0iuPpKh9DFDkgH96jhicyupLypBldwdLZt-rooJkfWhkEPpRXhLw1hfvpx4IQ2q7xyagAhnVbZW4ZP2c5qbU6vFCdeI9gSd1cYd3b_NsQBue_zy8KSqsUL95j5xGwOT7YtHVKpMTVblu0y2YLNCKXcT-FaRChxLhr0LgI95sIzsjUoQ4xTihBOyOeXqN4zK5OCbkpkkRViDbSeoBDsXvX3TCyfpOCWVO6LTCxCVsfWWwX9uxf1VPgH2ad4VKfIgn9hDJrJ1QveQubs=",
+  "status": "completed",
+  "incomplete_details": null
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

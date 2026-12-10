@@ -1,0 +1,144 @@
+{
+ "verdict": "OK",
+ "details": [
+  "7 witnesses, 6 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     {
+      "and": [
+       {
+        "body": {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "h"
+          }
+         ],
+         "atom": "rel_occupies",
+         "params": []
+        },
+        "exists_region": {
+         "lit": "highway"
+        },
+        "var": "h"
+       },
+       {
+        "asm": "asm.within_city_limits"
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [
+    "asm.within_city_limits"
+   ],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-LVMC-11-02-140::taxicab"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_60_040",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-60-040"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "or": [
+     {
+      "not": {
+       "args": [
+        {
+         "var": "s"
+        }
+       ],
+       "derived": "drv_motion_standing",
+       "params": [
+        {
+         "param": "p.halt_speed_tolerance"
+        }
+       ]
+      }
+     },
+     {
+      "body": {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "c"
+          }
+         ],
+         "atom": "rel_occupies",
+         "params": []
+        },
+        {
+         "args": [
+          {
+           "var": "c"
+          },
+          {
+           "lit": "taxicab_stand"
+          }
+         ],
+         "atom": "st_curb_zone_kind",
+         "params": []
+        }
+       ]
+      },
+      "exists_region": {
+       "lit": "curb_zone"
+      },
+      "var": "c"
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [
+    "standing_or_parking"
+   ],
+   "residues": [
+    "the sentence protects a temporary halt while actually engaged in loading or unloading passengers; the prohibited conduct, standing or parking, already excludes by its definitions a halt while actually engaged in receiving or discharging passengers (read through an open door), so no halt the duty reaches is one the sentence would protect, and the duty is the same whether or not its words hold"
+   ],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "9343524815cf1af1a6330199",
+  "candidate_digest": "c0cbf368e1931d040115c89483fdf28412d8664879548b81d58bbe00ce9fe84e"
+ }
+}

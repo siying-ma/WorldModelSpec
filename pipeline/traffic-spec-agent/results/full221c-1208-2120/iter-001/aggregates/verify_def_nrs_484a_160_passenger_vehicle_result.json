@@ -1,0 +1,47 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "193c5f373b1447cfa4222a86acd95ba9",
+ "result": {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "result": "{\n  \"aggregate_id\": \"DEF-NRS-484A-160::passenger_vehicle\",\n  \"classifications\": [\n    {\n      \"class\": \"ru.bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The bicycle contract describes a human-powered device, which the nested vehicle definition excludes and therefore cannot be a motor vehicle.\"\n    },\n    {\n      \"class\": \"ru.bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The compensation branch of the bus definition does not settle passenger capacity, self-propulsion or applicability of the motorcycle and motor-driven-cycle exceptions.\"\n    },\n    {\n      \"class\": \"ru.child\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a pedestrian person, whereas the admitting words require a motor vehicle.\"\n    },\n    {\n      \"class\": \"ru.commercial_motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Commercial-vehicle classification does not establish the required passenger capacity or use for transporting persons.\"\n    },\n    {\n      \"class\": \"ru.electric_bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member carries the electric-bicycle classification expressly excluded from the controlling meaning of motor vehicle.\"\n    },\n    {\n      \"class\": \"ru.electric_scooter\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract confirms the electric-scooter kind expressly excluded from the controlling meaning of motor vehicle.\"\n    },\n    {\n      \"class\": \"ru.emergency_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Authorized-emergency-vehicle classification establishes neither self-propulsion nor the required capacity, transport use and freedom from the stated exceptions.\"\n    },\n    {\n      \"class\": \"ru.fire_apparatus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The fire-apparatus contract establishes a motor vehicle but leaves passenger capacity and use for transporting persons unsettled.\"\n    },\n    {\n      \"class\": \"ru.limousine\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The limousine definition supplies motor-vehicle status, capacity and transport use but does not rule out the expressly excepted motorcycle or motor-driven-cycle kinds.\"\n    },\n    {\n      \"class\": \"ru.moped\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The moped definition joins expressly excepted motor-driven cycles with scooters and similar vehicles without settling the latter kinds' exception status, passenger capacity or transport use.\"\n    },\n    {\n      \"class\": \"ru.motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The general motor-vehicle contract does not establish the required passenger capacity or use for transporting persons.\"\n    },\n    {\n      \"class\": \"ru.motorcycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member is confirmed as a motorcycle under NRS 484A.135, the motorcycle kind expressly excepted by the controlling definition.\"\n    },\n    {\n      \"class\": \"ru.official_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Official or contracted road service does not establish the required passenger capacity or use for transporting persons.\"\n    },\n    {\n      \"class\": \"ru.pedestrian\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tracked road user is a person rather than a motor vehicle, regardless of the wheelchair or mobility device the person uses.\"\n    },\n    {\n      \"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a pedestrian person rather than a motor vehicle admitted by the definition.\"\n    },\n    {\n      \"class\": \"ru.rail_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"A device used only on fixed rails cannot satisfy the requirement that a motor vehicle not be operated upon rails.\"\n    },\n    {\n      \"class\": \"ru.school_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Because school-bus classification can rest on use rather than design for more than ten passengers, it does not establish that every member exceeds the passenger-car design limit.\"\n    },\n    {\n      \"class\": \"ru.taxicab\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The taxicab definitions establish a motor vehicle with limited accommodation and paid passenger transport but do not rule out the motorcycle or motor-driven-cycle exceptions.\"\n    },\n    {\n      \"class\": \"ru.tour_or_shuttle_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Design and use for more than six persons including the driver supply no upper capacity limit that settles the passenger-car requirement.\"\n    },\n    {\n      \"class\": \"ru.tow_car\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Exclusive towing or vehicle-assistance business does not settle passenger capacity or whether persons are also transported in that business.\"\n    },\n    {\n      \"class\": \"ru.trailer\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The separately tracked trailer has no motor power and therefore cannot satisfy the self-propulsion requirement for a motor vehicle.\"\n    },\n    {\n      \"class\": \"ru.transit_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Transportation for at least eleven persons including the driver can mean ten passengers, while the RTC-bus definition settles neither design capacity nor self-propulsion.\"\n    },\n    {\n      \"class\": \"ru.trimobile\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The motorcycle definition's moped exclusion prevents the trimobile's wheel-and-seat description from establishing categorical exclusion, while passenger capacity and transport use remain unspecified.\"\n    },\n    {\n      \"class\": \"ru.truck\",\n      \"verdict\": \"supported\",\n      \"reason\": \"A goods-carrying body and use do not decide passenger capacity or preclude additional use for transporting persons.\"\n    },\n    {\n      \"class\": \"ru.vehicle_combination\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract identifies a drawing motor vehicle and drawn vehicles tracked together but does not establish that the aggregate itself meets the motor-vehicle, capacity and transport-use requirements.\"\n    }\n  ]\n}",
+  "num_turns": 1,
+  "duration_ms": 183906,
+  "total_cost_usd": null,
+  "usage": {
+   "input_tokens": 15063,
+   "input_tokens_details": {
+    "cache_write_tokens": 15060,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 15060
+    },
+    "audio_tokens": null,
+    "cached_tokens_details": null,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": null
+   },
+   "output_tokens": 7011,
+   "output_tokens_details": {
+    "reasoning_tokens": 5696,
+    "audio_tokens": null,
+    "text_tokens": null
+   },
+   "total_tokens": 22074,
+   "cost": null
+  },
+  "vendor": "openai",
+  "model": "openai/openai/gpt-6.1-sol",
+  "response_id": "resp_-tLxoEUz3LxU1Cwj8YIWWISvIU5csBbaIUBtGcOR_6vMjonDDUp4PLJsX1SwGtx0_nS9f_-wUnMThYnbfLkkoDXI2pXGMEVoiGspe8oDxeKandlaS3J2pZdVW3_4N3ncu2aSg5BZK_8xAv1RW5wBj3CnTGErPq8WiLoTNfMaXQ5KDwhgr1hv-v0MICRjj29Pp96Y8f1JTfifn6SeIpuBvXtjWF81k-Hv-V0_E6Rxvmf0QFQwqKcSKowjxWggims6Mx0aqeHQYaIS2g7wr22DKGsWiu6cH8sDbm1rQDHAsdMa05G5Jvm9EmPbW58TXMTC-1mXGaC_BiPqGEl9eqkfuKFpchnhqoVteTz_9KLyFogUtZkKOr8Q2K9OG_ohkZ00KodlpEOkSSL5Iz-Yd8VcLSDTYJnIZTDjee0NSkWZBdJZtUw=",
+  "status": "completed",
+  "incomplete_details": null
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

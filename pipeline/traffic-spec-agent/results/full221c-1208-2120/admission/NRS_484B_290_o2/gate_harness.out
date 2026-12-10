@@ -1,0 +1,75 @@
+'TrafficSpec.Rules.NRS_484B_290_o2.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_290_o2.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s","p"],"cases":[{"kind":{"requires":"halt"},"name":"blind_pedestrian_in_path_ahead"}],"facts":[],"id":"NRS_484B_290_o2","intentions":[],"laws":["NRS-484B-290"],"narrowings":[],"operationalizations":[{"concepts":["drv.interaction.in_path_ahead","rel.surface_gap"],"params":["p.pedestrian_encounter_reach"],"standard":"if necessary: a full stop is owed where the driver cannot otherwise avoid coming upon the blind person","surrogate":false}],"permission":false,"purposes":[],"residues":["The words name the State whose law this is; every rule of this corpus is Nevada law applied to the ways it governs, so the driver's duty is the same whether or not a scene states it."],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"and":[{"body":{"and":[{"args":[{"var":"h"}],"atom":"st_highway","params":[]},{"args":[{"var":"p"},{"var":"h"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"highway"},"var":"h"},{"or":[{"args":[{"var":"s"},{"var":"p"}],"derived":"prim_closest_approach_within","params":[{"param":"p.pedestrian_crossing_conflict_horizon"}]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"p"}],"measure":"rel_surface_gap"},"rhs":{"param":"p.pedestrian_encounter_reach"}}]}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"},{"cls":{"args":[{"var":"p"}],"atom":"ru_pedestrian_with_white_cane_or_guide_animal","params":[]},"name":"p"}],"cases":[{"kind":{"requires":"halt"},"name":"blind_pedestrian_in_path_ahead","shown":{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},"when":{"and":[{"args":[{"var":"s"},{"var":"p"}],"derived":"drv_interaction_in_path_ahead","params":[]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"p"}],"measure":"rel_surface_gap"},"rhs":{"param":"p.pedestrian_encounter_reach"}}]}}],"facts":[],"id":"NRS_484B_290_o2","intentions":[],"laws":["NRS-484B-290"],"narrowings":[],"obligation":{"implies":[{"and":[{"args":[{"var":"s"},{"var":"p"}],"derived":"drv_interaction_in_path_ahead","params":[]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"p"}],"measure":"rel_surface_gap"},"rhs":{"param":"p.pedestrian_encounter_reach"}}]},{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]}]},"permission":false,"purposes":[],"residues":["The words name the State whose law this is; every rule of this corpus is Nevada law applied to the ways it governs, so the driver's duty is the same whether or not a scene states it."],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"and":[{"body":{"and":[{"args":[{"var":"h"}],"atom":"st_highway","params":[]},{"args":[{"var":"p"},{"var":"h"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"highway"},"var":"h"},{"or":[{"args":[{"var":"s"},{"var":"p"}],"derived":"prim_closest_approach_within","params":[{"param":"p.pedestrian_crossing_conflict_horizon"}]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"p"}],"measure":"rel_surface_gap"},"rhs":{"param":"p.pedestrian_encounter_reach"}}]}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"},{"cls":{"args":[{"var":"p"}],"atom":"ru_pedestrian_with_white_cane_or_guide_animal","params":[]},"name":"p"}],"cases":[{"kind":{"requires":"halt"},"name":"blind_pedestrian_in_path_ahead","shown":{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},"when":{"and":[{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"p"},{"lit":"x"}],"measure":"rel_bearing"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"le","lhs":{"abs":{"args":[{"var":"s"},{"var":"p"},{"lit":"y"}],"measure":"rel_bearing"}},"rhs":{"mul":[{"lit":{"den":2,"num":1},"unit":"ratio"},{"add":[{"args":[{"var":"s"},{"lit":"width"}],"measure":"kin_extent"},{"args":[{"var":"p"},{"lit":"width"}],"measure":"kin_extent"}]}]}}]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"p"}],"measure":"rel_surface_gap"},"rhs":{"param":"p.pedestrian_encounter_reach"}}]}}],"facts":[],"id":"NRS_484B_290_o2","intentions":[],"laws":["NRS-484B-290"],"narrowings":[],"obligation":{"implies":[{"and":[{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"p"},{"lit":"x"}],"measure":"rel_bearing"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"le","lhs":{"abs":{"args":[{"var":"s"},{"var":"p"},{"lit":"y"}],"measure":"rel_bearing"}},"rhs":{"mul":[{"lit":{"den":2,"num":1},"unit":"ratio"},{"add":[{"args":[{"var":"s"},{"lit":"width"}],"measure":"kin_extent"},{"args":[{"var":"p"},{"lit":"width"}],"measure":"kin_extent"}]}]}}]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"p"}],"measure":"rel_surface_gap"},"rhs":{"param":"p.pedestrian_encounter_reach"}}]},{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}}]},"permission":false,"purposes":[],"residues":["The words name the State whose law this is; every rule of this corpus is Nevada law applied to the ways it governs, so the driver's duty is the same whether or not a scene states it."],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,ru_pedestrian_with_white_cane_or_guide_animal,st_highway,rel_occupies,prim_closest_approach_within,rel_surface_gap,drv_interaction_in_path_ahead,drv_motion_at_rest
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-320::vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	kin.heading,rel.surface_gap,rel.bearing
+MANIFEST	branch_1	
+MANIFEST	stop_blind_pedestrian_in_path_ahead_halt	
+MANIFEST	stop_blind_pedestrian_in_path_ahead_drive	
+MANIFEST	stop_blind_pedestrian_in_path_ahead_creep	
+OCC	s	class s
+OCC	p	class p
+OCC	?h	applicability
+OCC	h	applicability
+OCC	p,h	applicability
+OCC	s,p	applicability
+OCC	s,p	applicability
+OCC	s,p	obligation
+OCC	s,p	obligation
+OCC	s	obligation
+OCC	s,p	case blind_pedestrian_in_path_ahead when
+OCC	s,p	case blind_pedestrian_in_path_ahead when
+OCC	s	case blind_pedestrian_in_path_ahead shown
+TIME	occurrences	0
+TIME	checks	4
+TIME	lint	57
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	17
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	15
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	13
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	17
+SCEN	branch_1	compliant	compliant	ok
+TIME	scenario:branch_1	15
+SCEN	stop_blind_pedestrian_in_path_ahead_halt	compliant	compliant	ok
+TIME	scenario:stop_blind_pedestrian_in_path_ahead_halt	15
+SCEN	stop_blind_pedestrian_in_path_ahead_drive	violated	violated	ok
+TIME	scenario:stop_blind_pedestrian_in_path_ahead_drive	14
+SCEN	stop_blind_pedestrian_in_path_ahead_creep	violated	violated	ok
+TIME	scenario:stop_blind_pedestrian_in_path_ahead_creep	15
+CASE	forbid	0	positive
+CASE	permit	0	met
+CASE	idle	0	outside
+CASE	branch_1	0	exception
+CASE	stop_blind_pedestrian_in_path_ahead_halt	0	met
+CASE	stop_blind_pedestrian_in_path_ahead_drive	0	positive
+CASE	stop_blind_pedestrian_in_path_ahead_creep	0	positive
+TIME	witnesses	372
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484B_290_o2.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_290_o2.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484B_290_o2	7	7
+TIME	adequacy_start	47
+TIME	adequacy	597
+DONE

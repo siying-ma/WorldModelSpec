@@ -1,0 +1,93 @@
+'TrafficSpec.Rules.LVMC_11_27_010_A.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_27_010_A.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":["asm.trails_dedicated_to_city"],"binders":["s"],"cases":[{"kind":{"requires":"halt"},"name":"on_posted_trail"}],"facts":["fact.maintenance_work_on_region"],"id":"LVMC_11_27_010_A","intentions":[],"laws":["LVMC-11-27-010-A"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":["device_instruction"],"residues":[],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"and":[{"not":{"args":[{"var":"s"}],"atom":"ru_emergency_vehicle","params":[]}},{"and":[{"not":{"args":[{"var":"s"}],"atom":"ru_pedestrian","params":[]}},{"and":[{"asm":"asm.trails_dedicated_to_city"},{"body":{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"and":[{"body":{"and":[{"args":[{"var":"z"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"z"},{"lit":"trail"}],"atom":"dev_zone_sign_kind","params":[]}]},"exists_device":{"lit":"zone_sign"},"var":"z"},{"and":[{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"d"},{"lit":"motor_vehicles_prohibited"}],"atom":"dev_regulatory_sign_code","params":[]},{"args":[{"var":"d"},{"var":"s"}],"derived":"prim_conditions_hold","params":[]}]}]},"exists_device":{"lit":"regulatory_sign"},"var":"d"},{"not":{"args":[{"var":"s"},{"var":"r"}],"fact":"fact.maintenance_work_on_region"}}]}]}]},"exists_region":{"lit":"travel_region"},"var":"r"}]}]}]},"assumptions":["asm.trails_dedicated_to_city"],"binders":[{"cls":{"and":[{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},{"not":{"args":[{"var":"s"}],"atom":"ru_trailer","params":[]}}]},"name":"s"}],"cases":[{"kind":{"requires":"halt"},"name":"on_posted_trail","shown":{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},"when":"tt"}],"facts":["fact.maintenance_work_on_region"],"id":"LVMC_11_27_010_A","intentions":[],"laws":["LVMC-11-27-010-A"],"narrowings":[],"obligation":{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},"permission":false,"purposes":["device_instruction"],"residues":[],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"and":[{"not":{"args":[{"var":"s"}],"atom":"ru_emergency_vehicle","params":[]}},{"and":[{"not":{"args":[{"var":"s"}],"atom":"ru_pedestrian","params":[]}},{"and":[{"asm":"asm.trails_dedicated_to_city"},{"body":{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"and":[{"body":{"and":[{"args":[{"var":"z"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"z"},{"lit":"trail"}],"atom":"dev_zone_sign_kind","params":[]}]},"exists_device":{"lit":"zone_sign"},"var":"z"},{"and":[{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"d"},{"lit":"motor_vehicles_prohibited"}],"atom":"dev_regulatory_sign_code","params":[]},{"args":[{"var":"d"},{"var":"s"}],"derived":"prim_conditions_hold","params":[]}]}]},"exists_device":{"lit":"regulatory_sign"},"var":"d"},{"not":{"args":[{"var":"s"},{"var":"r"}],"fact":"fact.maintenance_work_on_region"}}]}]}]},"exists_region":{"lit":"travel_region"},"var":"r"}]}]}]},"assumptions":["asm.trails_dedicated_to_city"],"binders":[{"cls":{"and":[{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},{"not":{"args":[{"var":"s"}],"atom":"ru_trailer","params":[]}}]},"name":"s"}],"cases":[{"kind":{"requires":"halt"},"name":"on_posted_trail","shown":{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},"when":"tt"}],"facts":["fact.maintenance_work_on_region"],"id":"LVMC_11_27_010_A","intentions":[],"laws":["LVMC-11-27-010-A"],"narrowings":[],"obligation":{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},"permission":false,"purposes":["device_instruction"],"residues":[],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,ru_trailer,ru_emergency_vehicle,ru_pedestrian,st_travel_region,rel_occupies,dev_zone_sign,dev_governs,dev_zone_sign_kind,dev_regulatory_sign,dev_regulatory_sign_code,prim_conditions_hold,drv_motion_at_rest
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-320::vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	rel.occupies
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+MANIFEST	stop_on_posted_trail_halt	
+MANIFEST	stop_on_posted_trail_drive	
+MANIFEST	stop_on_posted_trail_creep	
+MANIFEST	purpose_device_instruction_on	
+MANIFEST	purpose_device_instruction_off	
+OCC	s	class s
+OCC	s	class s
+OCC	s	applicability
+OCC	s	applicability
+OCC	?r	applicability
+OCC	s,r	applicability
+OCC	?z	applicability
+OCC	z,r	applicability
+OCC	z	applicability
+OCC	?d	applicability
+OCC	d,r	applicability
+OCC	d	applicability
+OCC	d,s	applicability
+OCC	s	obligation
+OCC	s	case on_posted_trail shown
+TIME	occurrences	0
+TIME	checks	4
+TIME	lint	57
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	16
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	13
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	12
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	17
+SCEN	branch_1	not_applicable	not_applicable	ok
+TIME	scenario:branch_1	10
+SCEN	branch_2	not_applicable	not_applicable	ok
+TIME	scenario:branch_2	12
+SCEN	branch_3	not_applicable	not_applicable	ok
+TIME	scenario:branch_3	12
+SCEN	stop_on_posted_trail_halt	compliant	compliant	ok
+TIME	scenario:stop_on_posted_trail_halt	13
+SCEN	stop_on_posted_trail_drive	violated	violated	ok
+TIME	scenario:stop_on_posted_trail_drive	13
+SCEN	stop_on_posted_trail_creep	violated	violated	ok
+TIME	scenario:stop_on_posted_trail_creep	12
+SCEN	purpose_device_instruction_on	violated	violated	ok
+TIME	scenario:purpose_device_instruction_on	13
+SCEN	purpose_device_instruction_off	not_applicable	not_applicable	ok
+TIME	scenario:purpose_device_instruction_off	12
+CASE	forbid	0	positive
+CASE	permit	0	met
+CASE	idle	0	outside
+CASE	branch_1	0	outside
+CASE	branch_2	0	outside
+CASE	branch_3	0	outside
+CASE	stop_on_posted_trail_halt	0	met
+CASE	stop_on_posted_trail_drive	0	positive
+CASE	stop_on_posted_trail_creep	0	positive
+CASE	purpose_device_instruction_on	0	positive
+CASE	purpose_device_instruction_off	0	outside
+TIME	witnesses	454
+DONE_WITNESSES
+'TrafficSpec.Rules.LVMC_11_27_010_A.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_27_010_A.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	LVMC_11_27_010_A	11	11
+TIME	adequacy_start	29
+TIME	adequacy	1064
+DONE

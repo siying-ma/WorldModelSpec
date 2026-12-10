@@ -1,0 +1,52 @@
+'TrafficSpec.Concepts.road.yield_controlled_carrier.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.road.yield_controlled_carrier.instances' does not depend on any axioms
+'TrafficSpecWitness.Concepts.road.yield_controlled_carrier.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"args":[{"name":"c","sort":{"sort":"region"}}],"body":{"and":[{"body":{"same":[{"var":"r"},{"var":"c"}]},"exists_region":{"lit":"travel_region"},"var":"r"},{"or":[{"body":{"args":[{"var":"d"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"stop_sign"},"var":"d"},{"or":[{"body":{"args":[{"var":"e"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"yield_sign"},"var":"e"},{"body":{"and":[{"args":[{"var":"h"},{"var":"c"}],"atom":"dev_governs","params":[]},{"args":[{"var":"h"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]}]},"exists_device":{"lit":"traffic_signal"},"var":"h"}]}]}]},"contract":"The travel region c is a carrier whose traffic a device directs to halt or to give way before going on, at the observation: a stop sign (dev.stop_sign), a yield sign (dev.yield_sign), or a traffic signal head (dev.traffic_signal) displaying the state flashing_red governs c (dev.governs). False where no device of these kinds, in that state, is recorded as governing c and what each device present governs is observed; unknown where what a device present governs, or a governing head's state, is unobserved. Not denoted: where a halt is to be made, whether a road user on c halted or gave way, a steady red or any other signal indication, or which intersection c enters.","definition":null,"id":"drv.road.yield_controlled_carrier","kind":"formula","narrowings":[],"params":[],"residues":[],"supersedes":null}
+ATOMS	st_travel_region,dev_stop_sign,dev_governs,dev_yield_sign,dev_traffic_signal,dev_traffic_signal_shows
+READS	st_travel_region,dev_stop_sign,dev_governs,dev_yield_sign,dev_traffic_signal,dev_traffic_signal_shows
+AGGREGATES	
+HARDAGG	
+BODY	{"and":[{"body":{"same":[{"var":"r"},{"var":"c"}]},"exists_region":{"lit":"travel_region"},"var":"r"},{"or":[{"body":{"args":[{"var":"d"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"stop_sign"},"var":"d"},{"or":[{"body":{"args":[{"var":"e"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"yield_sign"},"var":"e"},{"body":{"and":[{"args":[{"var":"h"},{"var":"c"}],"atom":"dev_governs","params":[]},{"args":[{"var":"h"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]}]},"exists_device":{"lit":"traffic_signal"},"var":"h"}]}]}]}
+RAWBODY	{"and":[{"body":{"same":[{"var":"r"},{"var":"c"}]},"exists_region":{"lit":"travel_region"},"var":"r"},{"or":[{"body":{"args":[{"var":"d"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"stop_sign"},"var":"d"},{"or":[{"body":{"args":[{"var":"e"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"yield_sign"},"var":"e"},{"body":{"and":[{"args":[{"var":"h"},{"var":"c"}],"atom":"dev_governs","params":[]},{"args":[{"var":"h"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]}]},"exists_device":{"lit":"traffic_signal"},"var":"h"}]}]}]}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+WITNESS	holds	drv.road.yield_controlled_carrier@w
+WITNESS	fails	drv.road.yield_controlled_carrier@w
+WITNESS	blind	drv.road.yield_controlled_carrier@w
+OCC	?r
+OCC	r,c
+OCC	?d
+OCC	d,c
+OCC	?e
+OCC	e,c
+OCC	?h
+OCC	h,c
+OCC	h
+INST	drv.road.yield_controlled_carrier@w	ok
+TIME	checks	2
+TIME	lint	16
+SCEN	holds	drv.road.yield_controlled_carrier@w	compliant	compliant	ok
+TIME	scenario:drv.road.yield_controlled_carrier@w/holds	11
+SCEN	fails	drv.road.yield_controlled_carrier@w	violated	violated	ok
+TIME	scenario:drv.road.yield_controlled_carrier@w/fails	11
+SCEN	blind	drv.road.yield_controlled_carrier@w	unknown	unknown	ok
+TIME	scenario:drv.road.yield_controlled_carrier@w/blind	14
+TIME	witnesses	36
+DONE_WITNESSES
+'TrafficSpec.Concepts.road.yield_controlled_carrier.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.road.yield_controlled_carrier.instances' does not depend on any axioms
+'TrafficSpecWitness.Concepts.road.yield_controlled_carrier.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	drv.road.yield_controlled_carrier@w	4	2
+TIME	adequacy_start	14
+TIME	adequacy	103
+DONE

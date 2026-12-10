@@ -1,0 +1,154 @@
+{
+ "verdict": "OK",
+ "details": [
+  "3 witnesses, 1 names, reads 2 atom(s)"
+ ],
+ "extras": {
+  "reads": [
+   "rel.bearing",
+   "rel.longitudinal_overlap"
+  ],
+  "refs": [
+   "drv.interaction.wholly_behind"
+  ],
+  "canonical_body": "{\"rises\":{\"not\":{\"since\":[{\"not\":{\"and\":[{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$a1\"},{\"lit\":\"behind\"}],\"atom\":\"rel_bearing\",\"params\":[]},{\"cmp\":\"lt\",\"lhs\":{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$a1\"}],\"measure\":\"rel_longitudinal_overlap\"},\"rhs\":{\"lit\":{\"den\":1,\"num\":0},\"unit\":\"metre\"}}]}},{\"and\":[{\"and\":[{\"args\":[{\"var\":\"$a1\"},{\"var\":\"$a0\"},{\"lit\":\"behind\"}],\"atom\":\"rel_bearing\",\"params\":[]},{\"cmp\":\"lt\",\"lhs\":{\"args\":[{\"var\":\"$a1\"},{\"var\":\"$a0\"}],\"measure\":\"rel_longitudinal_overlap\"},\"rhs\":{\"lit\":{\"den\":1,\"num\":0},\"unit\":\"metre\"}}]},{\"not\":{\"and\":[{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$a1\"},{\"lit\":\"behind\"}],\"atom\":\"rel_bearing\",\"params\":[]},{\"cmp\":\"lt\",\"lhs\":{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$a1\"}],\"measure\":\"rel_longitudinal_overlap\"},\"rhs\":{\"lit\":{\"den\":1,\"num\":0},\"unit\":\"metre\"}}]}}]}]}}}",
+  "body_json": {
+   "rises": {
+    "not": {
+     "since": [
+      {
+       "not": {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "a"
+           },
+           {
+            "var": "b"
+           },
+           {
+            "lit": "behind"
+           }
+          ],
+          "atom": "rel_bearing",
+          "params": []
+         },
+         {
+          "cmp": "lt",
+          "lhs": {
+           "args": [
+            {
+             "var": "a"
+            },
+            {
+             "var": "b"
+            }
+           ],
+           "measure": "rel_longitudinal_overlap"
+          },
+          "rhs": {
+           "lit": {
+            "den": 1,
+            "num": 0
+           },
+           "unit": "metre"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "and": [
+        {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "b"
+            },
+            {
+             "var": "a"
+            },
+            {
+             "lit": "behind"
+            }
+           ],
+           "atom": "rel_bearing",
+           "params": []
+          },
+          {
+           "cmp": "lt",
+           "lhs": {
+            "args": [
+             {
+              "var": "b"
+             },
+             {
+              "var": "a"
+             }
+            ],
+            "measure": "rel_longitudinal_overlap"
+           },
+           "rhs": {
+            "lit": {
+             "den": 1,
+             "num": 0
+            },
+            "unit": "metre"
+           }
+          }
+         ]
+        },
+        {
+         "not": {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "a"
+             },
+             {
+              "var": "b"
+             },
+             {
+              "lit": "behind"
+             }
+            ],
+            "atom": "rel_bearing",
+            "params": []
+           },
+           {
+            "cmp": "lt",
+            "lhs": {
+             "args": [
+              {
+               "var": "a"
+              },
+              {
+               "var": "b"
+              }
+             ],
+             "measure": "rel_longitudinal_overlap"
+            },
+            "rhs": {
+             "lit": {
+              "den": 1,
+              "num": 0
+             },
+             "unit": "metre"
+            }
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "context": "b0b0d6ed677c596f5f89cce2",
+  "candidate_digest": "f5ce1006b81ffdb74123de629b07753e35704ea10c4eea005527b3d0ccda606e"
+ }
+}

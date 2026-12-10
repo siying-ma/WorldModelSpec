@@ -1,0 +1,60 @@
+'TrafficSpec.Rules.LVMC_11_60_040.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_60_040.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":["asm.within_city_limits"],"binders":["s"],"cases":[],"facts":[],"id":"LVMC_11_60_040","intentions":[],"laws":["LVMC-11-60-040"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":["standing_or_parking"],"residues":["the sentence protects a temporary halt while actually engaged in loading or unloading passengers; the prohibited conduct, standing or parking, already excludes by its definitions a halt while actually engaged in receiving or discharging passengers (read through an open door), so no halt the duty reaches is one the sentence would protect, and the duty is the same whether or not its words hold"],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"and":[{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},{"and":[{"body":{"args":[{"var":"s"},{"var":"h"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"highway"},"var":"h"},{"asm":"asm.within_city_limits"}]}]},"assumptions":["asm.within_city_limits"],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-LVMC-11-02-140::taxicab"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_60_040","intentions":[],"laws":["LVMC-11-60-040"],"narrowings":[],"obligation":{"or":[{"not":{"args":[{"var":"s"}],"derived":"drv_motion_standing","params":[{"param":"p.halt_speed_tolerance"}]}},{"body":{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"c"},{"lit":"taxicab_stand"}],"atom":"st_curb_zone_kind","params":[]}]},"exists_region":{"lit":"curb_zone"},"var":"c"}]},"permission":false,"purposes":["standing_or_parking"],"residues":["the sentence protects a temporary halt while actually engaged in loading or unloading passengers; the prohibited conduct, standing or parking, already excludes by its definitions a halt while actually engaged in receiving or discharging passengers (read through an open door), so no halt the duty reaches is one the sentence would protect, and the duty is the same whether or not its words hold"],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"and":[{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},{"and":[{"body":{"args":[{"var":"s"},{"var":"h"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"highway"},"var":"h"},{"asm":"asm.within_city_limits"}]}]},"assumptions":["asm.within_city_limits"],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-LVMC-11-02-140::taxicab"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_60_040","intentions":[],"laws":["LVMC-11-60-040"],"narrowings":[],"obligation":{"or":[{"not":{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"not":{"args":[{"var":"s"}],"atom":"sig_door_open","params":[]}}]}},{"body":{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"c"},{"lit":"taxicab_stand"}],"atom":"st_curb_zone_kind","params":[]}]},"exists_region":{"lit":"curb_zone"},"var":"c"}]},"permission":false,"purposes":["standing_or_parking"],"residues":["the sentence protects a temporary halt while actually engaged in loading or unloading passengers; the prohibited conduct, standing or parking, already excludes by its definitions a halt while actually engaged in receiving or discharging passengers (read through an open door), so no halt the duty reaches is one the sentence would protect, and the duty is the same whether or not its words hold"],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,st_highway,rel_occupies,drv_motion_standing,st_curb_zone,st_curb_zone_kind
+COMPOSES	
+AGGREGATES	DEF-LVMC-11-02-140::taxicab	DEF-NRS-484A-320::vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	sig.door_open
+MANIFEST	branch_1	
+MANIFEST	purpose_standing_or_parking_halt	
+MANIFEST	purpose_standing_or_parking_move	
+OCC	s	class s
+OCC	s	applicability
+OCC	?h	applicability
+OCC	s,h	applicability
+OCC	s	obligation
+OCC	?c	obligation
+OCC	s,c	obligation
+OCC	c	obligation
+TIME	occurrences	0
+TIME	checks	160
+TIME	lint	42
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	174
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	171
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	172
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	175
+SCEN	branch_1	compliant	compliant	ok
+TIME	scenario:branch_1	171
+SCEN	purpose_standing_or_parking_halt	violated	violated	ok
+TIME	scenario:purpose_standing_or_parking_halt	173
+SCEN	purpose_standing_or_parking_move	compliant	compliant	ok
+TIME	scenario:purpose_standing_or_parking_move	171
+TIME	witnesses	1551
+DONE_WITNESSES
+'TrafficSpec.Rules.LVMC_11_60_040.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_60_040.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	LVMC_11_60_040	6	6
+TIME	adequacy_start	113
+TIME	adequacy	6913
+DONE

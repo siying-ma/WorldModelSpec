@@ -1,0 +1,85 @@
+'TrafficSpec.Rules.NRS_484B_633_2.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_633_2.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"NRS_484B_633_2","intentions":[],"laws":["NRS-484B-633-2"],"narrowings":[{"kind":"reading","span":"t5","why":"The structure_maximum sign's limit is read as in effect at a travel region where every speed limit beacon governing that region is flashing, and in effect where no beacon governs it: no atom ties a beacon to one sign, so the beacon is the one governing the same region."}],"operationalizations":[],"permission":false,"purposes":[],"residues":[],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"and":[{"args":[{"var":"s"}],"atom":"ru_subject","params":[]},{"and":[{"body":{"and":[{"args":[{"var":"s"},{"var":"e"}],"atom":"rel_occupies","params":[]},{"body":{"args":[{"var":"e"},{"var":"h"}],"atom":"st_on_way","params":[]},"exists_region":{"lit":"highway"},"var":"h"}]},"exists_region":{"lit":"elevated_structure"},"var":"e"},{"body":{"body":{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"d"},{"lit":"structure_maximum"}],"atom":"dev_speed_limit_sign_kind","params":[]},{"body":{"implies":[{"args":[{"var":"b"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"b"}],"atom":"dev_speed_limit_beacon_flashing","params":[]}]},"forall_device":{"lit":"speed_limit_beacon"},"var":"b"}]}]}]},"exists_device":{"lit":"speed_limit_sign"},"var":"d"},"exists_region":{"lit":"travel_region"},"var":"r"}]}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_633_2","intentions":[],"laws":["NRS-484B-633-2"],"narrowings":[{"kind":"reading","span":"t5","why":"The structure_maximum sign's limit is read as in effect at a travel region where every speed limit beacon governing that region is flashing, and in effect where no beacon governs it: no atom ties a beacon to one sign, so the beacon is the one governing the same region."}],"obligation":{"body":{"body":{"implies":[{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"d"},{"lit":"structure_maximum"}],"atom":"dev_speed_limit_sign_kind","params":[]},{"body":{"implies":[{"args":[{"var":"b"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"b"}],"atom":"dev_speed_limit_beacon_flashing","params":[]}]},"forall_device":{"lit":"speed_limit_beacon"},"var":"b"}]}]}]},{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"args":[{"var":"d"}],"measure":"dev_speed_limit_sign_value"}}]},"forall_device":{"lit":"speed_limit_sign"},"var":"d"},"forall_region":{"lit":"travel_region"},"var":"r"},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"and":[{"args":[{"var":"s"}],"atom":"ru_subject","params":[]},{"and":[{"body":{"and":[{"args":[{"var":"s"},{"var":"e"}],"atom":"rel_occupies","params":[]},{"body":{"args":[{"var":"e"},{"var":"h"}],"atom":"st_on_way","params":[]},"exists_region":{"lit":"highway"},"var":"h"}]},"exists_region":{"lit":"elevated_structure"},"var":"e"},{"body":{"body":{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"d"},{"lit":"structure_maximum"}],"atom":"dev_speed_limit_sign_kind","params":[]},{"body":{"implies":[{"args":[{"var":"b"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"b"}],"atom":"dev_speed_limit_beacon_flashing","params":[]}]},"forall_device":{"lit":"speed_limit_beacon"},"var":"b"}]}]}]},"exists_device":{"lit":"speed_limit_sign"},"var":"d"},"exists_region":{"lit":"travel_region"},"var":"r"}]}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_633_2","intentions":[],"laws":["NRS-484B-633-2"],"narrowings":[{"kind":"reading","span":"t5","why":"The structure_maximum sign's limit is read as in effect at a travel region where every speed limit beacon governing that region is flashing, and in effect where no beacon governs it: no atom ties a beacon to one sign, so the beacon is the one governing the same region."}],"obligation":{"body":{"body":{"implies":[{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"d"},{"lit":"structure_maximum"}],"atom":"dev_speed_limit_sign_kind","params":[]},{"body":{"implies":[{"args":[{"var":"b"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"b"}],"atom":"dev_speed_limit_beacon_flashing","params":[]}]},"forall_device":{"lit":"speed_limit_beacon"},"var":"b"}]}]}]},{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"args":[{"var":"d"}],"measure":"dev_speed_limit_sign_value"}}]},"forall_device":{"lit":"speed_limit_sign"},"var":"d"},"forall_region":{"lit":"travel_region"},"var":"r"},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,ru_subject,st_elevated_structure,rel_occupies,st_highway,st_on_way,st_travel_region,dev_speed_limit_sign,dev_governs,dev_speed_limit_sign_kind,dev_speed_limit_beacon,dev_speed_limit_beacon_flashing,kin_speed,dev_speed_limit_sign_value
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-320::vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	kin.speed
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+MANIFEST	branch_4	
+MANIFEST	branch_5	
+MANIFEST	branch_6	
+OCC	s	class s
+OCC	s	applicability
+OCC	?e	applicability
+OCC	s,e	applicability
+OCC	?h	applicability
+OCC	e,h	applicability
+OCC	?r	applicability
+OCC	?d	applicability
+OCC	s,r	applicability
+OCC	d,r	applicability
+OCC	d	applicability
+OCC	?b	applicability
+OCC	b,r	applicability
+OCC	b	applicability
+OCC	?r	obligation
+OCC	?d	obligation
+OCC	s,r	obligation
+OCC	d,r	obligation
+OCC	d	obligation
+OCC	?b	obligation
+OCC	b,r	obligation
+OCC	b	obligation
+OCC	s	obligation
+OCC	d	obligation
+TIME	occurrences	0
+TIME	checks	4
+TIME	lint	62
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	15
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	12
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	13
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	16
+SCEN	branch_1	not_applicable	not_applicable	ok
+TIME	scenario:branch_1	12
+SCEN	branch_2	not_applicable	not_applicable	ok
+TIME	scenario:branch_2	11
+SCEN	branch_3	not_applicable	not_applicable	ok
+TIME	scenario:branch_3	12
+SCEN	branch_4	not_applicable	not_applicable	ok
+TIME	scenario:branch_4	13
+SCEN	branch_5	compliant	compliant	ok
+TIME	scenario:branch_5	14
+SCEN	branch_6	violated	violated	ok
+TIME	scenario:branch_6	15
+TIME	witnesses	133
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484B_633_2.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_633_2.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484B_633_2	14	9
+TIME	adequacy_start	43
+TIME	adequacy	1473
+DONE

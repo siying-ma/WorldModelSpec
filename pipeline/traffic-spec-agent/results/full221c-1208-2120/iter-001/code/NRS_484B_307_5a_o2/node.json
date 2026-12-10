@@ -1,0 +1,282 @@
+{
+ "node_id": "NRS_484B_307_5a_o2",
+ "law_refs": [
+  "NRS-484B-307-5a"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "t1",
+   "text": "5. Where the signal is a green straight-through arrow alone:",
+   "role": "trigger"
+  },
+  {
+   "id": "s1",
+   "text": "(a) Vehicular traffic",
+   "role": "subject"
+  },
+  {
+   "id": "c1",
+   "text": "facing the signal",
+   "role": "condition"
+  },
+  {
+   "id": "p1",
+   "text": "may proceed straight through,",
+   "role": "permission"
+  },
+  {
+   "id": "x1",
+   "text": "but must not turn right or left.",
+   "role": "sibling"
+  },
+  {
+   "id": "s2",
+   "text": "Such vehicular traffic",
+   "role": "subject"
+  },
+  {
+   "id": "o1",
+   "text": "must yield the right-of-way",
+   "role": "obligation"
+  },
+  {
+   "id": "c2",
+   "text": "to other vehicles",
+   "role": "condition"
+  },
+  {
+   "id": "c3",
+   "text": "and to pedestrians",
+   "role": "condition"
+  },
+  {
+   "id": "l1",
+   "text": "lawfully",
+   "role": "condition"
+  },
+  {
+   "id": "c4",
+   "text": "within the intersection or an adjacent crosswalk",
+   "role": "condition"
+  },
+  {
+   "id": "c5",
+   "text": "at the time the signal is exhibited.",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "t1",
+   "atoms": [
+    "dev.traffic_signal"
+   ],
+   "derived": [],
+   "justification": "dev.traffic_signal: 'several states may be displayed at once'; 'a green straight-through arrow alone' is a head displaying green_arrow(straight) and no other state."
+  },
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'Vehicular traffic': the admitted aggregates DEF-NRS-484A-285::traffic and DEF-NRS-484A-320::vehicle, as the index maps '(a) vehicular traffic'."
+  },
+  {
+   "span": "c1",
+   "atoms": [
+    "dev.governs",
+    "rel.occupies",
+    "st.intersection",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'facing the signal': footprint overlapping (rel.occupies) a travel region c (st.travel_region) entering x (st.lane_enters) governed by the head (dev.governs, 'Not a stand-in for' a position); within x, the carrier occupied at the latest entry (drv.position.enters_region). Index mapping."
+  },
+  {
+   "span": "p1",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "The permission to proceed straight through is the entry into and passage through x (drv.position.enters_region, rel.occupies on st.intersection); it marks the traffic that proceeds into x as bound by the yield."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'Such vehicular traffic' is the traffic of span s1: the same aggregates."
+  },
+  {
+   "span": "o1",
+   "atoms": [
+    "kin.accel_longitudinal",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'yield the right-of-way' by DEF-NRS-484A-210 ('approaching under such circumstances of direction, speed and proximity as to give rise to the danger of a crash unless one grants precedence'): danger by the traffic-conflict primitives, precedence by being at rest (drv.motion.at_rest) or decelerating (kin.accel_longitudinal)."
+  },
+  {
+   "span": "c2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'other vehicles' is the admitted aggregate DEF-NRS-484A-320::vehicle, other than the subject."
+  },
+  {
+   "span": "c3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "'pedestrians' is the admitted aggregate DEF-NRS-484A-165::pedestrian."
+  },
+  {
+   "span": "c4",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection",
+    "st.crosswalk",
+    "st.entrance_of",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "'within the intersection' is footprint overlapping x (rel.occupies, st.intersection); 'an adjacent crosswalk' is a crosswalk (st.crosswalk) marking the entrance (st.entrance_of) of a travel region entering x (st.lane_enters), tied by relations, never by distance."
+  },
+  {
+   "span": "c5",
+   "atoms": [
+    "dev.traffic_signal",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "'at the time the signal is exhibited' is the latest onset (a rise) of the head h's display of the green straight-through arrow alone (dev.traffic_signal, dev.governs): the protected road users are those there at that onset."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "id": "asm.lawful_presence_in_intersection_or_adjacent_crosswalk",
+   "span": "l1",
+   "meaning": "Every road user within the intersection or within a crosswalk marking the entrance of a carrier that enters it is there lawfully, and every crosswalk adjacent to the intersection is recorded as marking such an entrance.",
+   "why": "Lawfulness of another road user's presence is not observable apart from a rule set whose every-scope is incomplete in this iteration; the words are carried by presence and the lawfulness is assumed."
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, of the traffic and vehicle aggregates, faces a head displaying a green straight-through arrow alone at an intersection x: either (approach) s's footprint overlaps a travel region c, other than an intersection, that enters x (st.lane_enters), and does not overlap x, and a traffic signal head h governing c (dev.governs) displays green_arrow(straight) and no other state; or (within) s's footprint overlaps x and, at its latest entry into x (drv.position.enters_region, or the observation before it), it overlapped such a carrier c whose governing head h displayed that arrow alone.",
+ "obligation": "Rebinding x, c and h with the whole selection of the applicability: for every road user u other than s that, at the latest observation at which h began to display green_arrow(straight) and no other state (a rise of that display, with no later rise up to this observation), had its footprint within x or within a crosswalk k marking the entrance (st.entrance_of) of a travel region entering x (st.lane_enters), and that is either of the vehicle aggregate and approaches s within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance, or of the pedestrian aggregate and approaches s within p.pedestrian_crossing_conflict_horizon to below p.pedestrian_crossing_conflict_clearance (prim.closest_approach_within, prim.closest_approach_distance): s is at rest (drv.motion.at_rest, p.halt_speed_tolerance) or its longitudinal acceleration is at most minus p.conflict_response_deceleration (kin.accel_longitudinal).",
+ "params": [
+  "p.conflict_horizon",
+  "p.conflict_clearance",
+  "p.pedestrian_crossing_conflict_horizon",
+  "p.pedestrian_crossing_conflict_clearance",
+  "p.conflict_response_deceleration",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "When the head governing car s's lane begins to show a green straight-through arrow alone, a car of the cross street is still within the intersection; s drives in and closes on it within p.conflict_horizon to below p.conflict_clearance without slowing."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same scene, but s brakes at more than p.conflict_response_deceleration and halts until the clearing car has left."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The head governing s's lane displays circular_red alone; s waits on its lane."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the state of the traffic signal head is unobserved.",
+   "masked": [
+    "dev.traffic_signal"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

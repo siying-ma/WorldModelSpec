@@ -1,0 +1,67 @@
+'TrafficSpec.Rules.NRS_484B_270_1.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_270_1.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"NRS_484B_270_1","intentions":[],"laws":["NRS-484B-270-1"],"narrowings":[],"operationalizations":[{"concepts":["drv.motion.at_rest","kin.accel_longitudinal","prim.closest_approach_distance","prim.closest_approach_within"],"params":["p.conflict_clearance","p.conflict_horizon","p.conflict_response_deceleration"],"standard":"intentionally","surrogate":true}],"permission":false,"purposes":[],"residues":[],"rule_sets":["#lawful:every"],"surrogate":true}
+RULEJSON	{"abstractions":[],"applicability":{"body":{"and":[{"and":[{"not":{"same":[{"var":"s"},{"var":"b"}]}},{"or":[{"args":[{"var":"b"},{"lit":"DEF-NRS-484A-025::bicycle"}],"atom":"ru_aggregate","params":[]},{"or":[{"args":[{"var":"b"},{"lit":"DEF-NRS-484B-017::electric_bicycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"b"},{"lit":"DEF-NRS-484B-018::electric_scooter"}],"atom":"ru_aggregate","params":[]}]}]}]},{"lawful":"every","who":"b"}]},"exists_user":"b"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-130::motor_vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_270_1","intentions":[],"laws":["NRS-484B-270-1"],"narrowings":[],"obligation":{"body":{"implies":[{"and":[{"and":[{"not":{"same":[{"var":"s"},{"var":"b"}]}},{"or":[{"args":[{"var":"b"},{"lit":"DEF-NRS-484A-025::bicycle"}],"atom":"ru_aggregate","params":[]},{"or":[{"args":[{"var":"b"},{"lit":"DEF-NRS-484B-017::electric_bicycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"b"},{"lit":"DEF-NRS-484B-018::electric_scooter"}],"atom":"ru_aggregate","params":[]}]}]}]},{"lawful":"every","who":"b"}]},{"and":[{"not":{"args":[{"var":"s"},{"var":"b"}],"atom":"rel_contact","params":[]}},{"implies":[{"and":[{"args":[{"var":"s"},{"var":"b"}],"derived":"prim_closest_approach_within","params":[{"param":"p.conflict_horizon"}]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"b"}],"params":[{"param":"p.conflict_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.conflict_clearance"}}]},{"or":[{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_accel_longitudinal"},"rhs":{"neg":{"param":"p.conflict_response_deceleration"}}}]}]}]}]},"forall_user":"b"},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":true}
+RULEXJSON	{"abstractions":[],"applicability":{"body":{"and":[{"and":[{"not":{"same":[{"var":"s"},{"var":"b"}]}},{"or":[{"args":[{"var":"b"},{"lit":"DEF-NRS-484A-025::bicycle"}],"atom":"ru_aggregate","params":[]},{"or":[{"args":[{"var":"b"},{"lit":"DEF-NRS-484B-017::electric_bicycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"b"},{"lit":"DEF-NRS-484B-018::electric_scooter"}],"atom":"ru_aggregate","params":[]}]}]}]},{"lawful":"every","who":"b"}]},"exists_user":"b"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-130::motor_vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_270_1","intentions":[],"laws":["NRS-484B-270-1"],"narrowings":[],"obligation":{"body":{"implies":[{"and":[{"and":[{"not":{"same":[{"var":"s"},{"var":"b"}]}},{"or":[{"args":[{"var":"b"},{"lit":"DEF-NRS-484A-025::bicycle"}],"atom":"ru_aggregate","params":[]},{"or":[{"args":[{"var":"b"},{"lit":"DEF-NRS-484B-017::electric_bicycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"b"},{"lit":"DEF-NRS-484B-018::electric_scooter"}],"atom":"ru_aggregate","params":[]}]}]}]},{"lawful":"every","who":"b"}]},{"and":[{"not":{"args":[{"var":"s"},{"var":"b"}],"atom":"rel_contact","params":[]}},{"implies":[{"and":[{"args":[{"var":"s"},{"var":"b"}],"derived":"prim_closest_approach_within","params":[{"param":"p.conflict_horizon"}]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"b"}],"params":[{"param":"p.conflict_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.conflict_clearance"}}]},{"or":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_accel_longitudinal"},"rhs":{"neg":{"param":"p.conflict_response_deceleration"}}}]}]}]}]},"forall_user":"b"},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":true}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,rel_contact,prim_closest_approach_within,prim_closest_approach_distance,drv_motion_at_rest,kin_accel_longitudinal
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-130::motor_vehicle	DEF-NRS-484A-025::bicycle	DEF-NRS-484B-017::electric_bicycle	DEF-NRS-484B-018::electric_scooter
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	kin.accel_longitudinal
+OCC	s	class s
+OCC	?b	applicability
+OCC	b	applicability
+OCC	b	applicability
+OCC	b	applicability
+OCC	$,b	applicability
+OCC	?b	obligation
+OCC	s,b	obligation
+OCC	b	obligation
+OCC	b	obligation
+OCC	b	obligation
+OCC	$,b	obligation
+OCC	s,b	obligation
+OCC	s,b	obligation
+OCC	s,b	obligation
+OCC	s	obligation
+OCC	s	obligation
+TIME	occurrences	1
+CHECK	NRS_484B_270_1: a rule-set operator a rule of whose set reads a declared intention names `b`, not the subject `s`
+TIME	checks	350
+REF	forbid	scene t=0: subject names track 1, which is not in this scene
+REF	forbid	scene t=1000: subject names track 1, which is not in this scene
+REF	forbid	scene t=2000: subject names track 1, which is not in this scene
+REF	permit	scene t=0: subject names track 1, which is not in this scene
+REF	permit	scene t=1000: subject names track 1, which is not in this scene
+REF	permit	scene t=2000: subject names track 1, which is not in this scene
+REF	idle	scene t=0: subject names track 1, which is not in this scene
+REF	idle	scene t=1000: subject names track 1, which is not in this scene
+REF	idle	scene t=2000: subject names track 1, which is not in this scene
+REF	blind	scene t=0: subject names track 1, which is not in this scene
+REF	blind	scene t=1000: subject names track 1, which is not in this scene
+REF	blind	scene t=2000: subject names track 1, which is not in this scene
+TIME	lint	1
+SCEN	forbid	violated	?	forbid: expected violated, got not_applicable []
+TIME	scenario:forbid	203
+SCEN	permit	compliant	?	permit: expected compliant, got not_applicable []
+TIME	scenario:permit	201
+SCEN	idle	not_applicable	?	idle: not applicable, but no instant has every bound track present
+TIME	scenario:idle	203
+SCEN	blind	unknown	?	blind: expected unknown, got not_applicable []
+TIME	scenario:blind	201
+TIME	witnesses	810
+DONE_WITNESSES

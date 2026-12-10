@@ -1,0 +1,5 @@
+{"doubts": [
+  {"span": "g8",
+   "why": "Words: 'If there is only one lane for traffic proceeding in the same direction'. Record: 'a lane b's footprint overlaps whose count of lanes in its direction (st.lane_adjacency) is one'. The node declares no literal for 'one', so the rule cannot compare the count field with 1 without a bare literal. It writes instead: for every lane l2, b's lane has no left and no right neighbour of the same direction (st_lane_adjacency l left/right l2, negated). This matches the count on consistent map records, because Core reads ordinal 1 as having no left neighbour and ordinal = count as having no right one. Where the count is recorded but the ordinal and neighbours are not, the written form is unknown rather than decided.",
+   "check": "Decide whether the neighbour form is an acceptable statement of 'count is one', or whether the node should declare the literal 1 (count) so that the count can be compared directly."}
+]}

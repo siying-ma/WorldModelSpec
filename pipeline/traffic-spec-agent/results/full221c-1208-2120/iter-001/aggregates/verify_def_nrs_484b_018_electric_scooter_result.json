@@ -1,0 +1,47 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "193c5f373b1447cfa4222a86acd95ba9",
+ "result": {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "result": "{\n  \"aggregate_id\": \"DEF-NRS-484B-018::electric_scooter\",\n  \"classifications\": [\n    {\n      \"class\": \"ru.bicycle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"This member-unspecified coverage claim requires completeness under NRS 484B.018, but the quoted contract guarantees listing only for joint state-and-local confirmations.\"\n    },\n    {\n      \"class\": \"ru.bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member is a statutory bus whose supplied meaning of vehicle excludes electric scooters under a state definition expressly equated with this one.\"\n    },\n    {\n      \"class\": \"ru.child\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a pedestrian person, whereas the admitting words require a vehicle with handlebars and an electric motor.\"\n    },\n    {\n      \"class\": \"ru.commercial_motor_vehicle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The class also includes tracked combinations, and excluding the drawing motor vehicle from electric scooters does not exclude the combination as a whole.\"\n    },\n    {\n      \"class\": \"ru.electric_bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member satisfies NRS 484B.017, which expressly excludes electric scooters as defined by the definition under review.\"\n    },\n    {\n      \"class\": \"ru.electric_scooter\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quoted legal-classification contract confirms every member under this definition or an expressly stipulated equivalent, carrying its full conditions.\"\n    },\n    {\n      \"class\": \"ru.emergency_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The statutory kind requires a vehicle whose supplied definition excludes electric scooters under a state definition expressly equated with this one.\"\n    },\n    {\n      \"class\": \"ru.fire_apparatus\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The statutory motor-vehicle exception is not assigned to the wording of this contract, which does not otherwise settle the scooter requirements.\"\n    },\n    {\n      \"class\": \"ru.limousine\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member is a limousine under a definition requiring a motor vehicle whose supplied meaning expressly excludes the equivalent state electric-scooter kind.\"\n    },\n    {\n      \"class\": \"ru.moped\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Both statutory moped kinds exclude electric scooters under state definitions expressly equated with the definition under review.\"\n    },\n    {\n      \"class\": \"ru.motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class contract expressly leaves out electric scooters classed apart from motor vehicles.\"\n    },\n    {\n      \"class\": \"ru.motorcycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member satisfies NRS 486.041, which expressly excludes electric scooters under NRS 482.0295, stipulated to admit the same road users as this definition.\"\n    },\n    {\n      \"class\": \"ru.official_vehicle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The contract does not adopt the cited statutory meaning of motor vehicle, and official-service identity neither establishes nor rules out the scooter conditions.\"\n    },\n    {\n      \"class\": \"ru.pedestrian\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract makes the tracked road user a person and expressly denies admission through a vehicle or device used by that person.\"\n    },\n    {\n      \"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class describes a pedestrian person rather than the vehicle required by the admitting words.\"\n    },\n    {\n      \"class\": \"ru.rail_vehicle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"No supplied meaning excludes rails here, but the member-unspecified coverage claim lacks a contract guaranteeing listing for every confirmation under this definition rather than under both state and local definitions.\"\n    },\n    {\n      \"class\": \"ru.school_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every statutory school bus must be a motor vehicle, whose supplied meaning excludes the equivalent state electric-scooter kind.\"\n    },\n    {\n      \"class\": \"ru.taxicab\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class's statutory taxicab classification requires a motor vehicle whose supplied meaning excludes the equivalent state electric-scooter kind.\"\n    },\n    {\n      \"class\": \"ru.tour_or_shuttle_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited tour-or-shuttle-bus definition requires a motor vehicle whose supplied meaning excludes the equivalent state electric-scooter kind.\"\n    },\n    {\n      \"class\": \"ru.tow_car\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every statutory tow car must be a motor vehicle, whose supplied meaning excludes the equivalent state electric-scooter kind.\"\n    },\n    {\n      \"class\": \"ru.trailer\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a drawn vehicle without motor power, which does not meet the electric-motor requirement.\"\n    },\n    {\n      \"class\": \"ru.transit_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"An RTC bus must be a vehicle under the supplied definition that expressly excludes the equivalent state electric-scooter kind.\"\n    },\n    {\n      \"class\": \"ru.trimobile\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The statutory trimobile definition requires a motor vehicle whose supplied meaning excludes the equivalent state electric-scooter kind.\"\n    },\n    {\n      \"class\": \"ru.truck\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The statutory truck definition requires a motor vehicle whose supplied meaning excludes the equivalent state electric-scooter kind.\"\n    },\n    {\n      \"class\": \"ru.vehicle_combination\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The motor-vehicle exception concerns the drawing unit rather than the combination tracked as one road user, whose compliance with the scooter conditions is not decided.\"\n    }\n  ]\n}",
+  "num_turns": 1,
+  "duration_ms": 293749,
+  "total_cost_usd": null,
+  "usage": {
+   "input_tokens": 15200,
+   "input_tokens_details": {
+    "cache_write_tokens": 15197,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 15197
+    },
+    "audio_tokens": null,
+    "cached_tokens_details": null,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": null
+   },
+   "output_tokens": 11693,
+   "output_tokens_details": {
+    "reasoning_tokens": 10358,
+    "audio_tokens": null,
+    "text_tokens": null
+   },
+   "total_tokens": 26893,
+   "cost": null
+  },
+  "vendor": "openai",
+  "model": "openai/openai/gpt-6.1-sol",
+  "response_id": "resp_avFRHxbfqs85_zvRpu8n6pOEB0r-Aoa0oSxpUww3ItWgjnpqxyeChSuDCsDW_R_9jYqFIvq0pO7cXyo5lFsPwt867AXH8PoP04ulWBDpTMAWTNijYKdR-F2sHpjiMSFTXPrW8YRNrtQUR2TUZ4aDyS2eFTC3qSwH6unpVMMBIiRDSIi8G4loW9wwwrdWSSorJU9038zJZKH-z3UV5LIJIR74tN65zZk3ud7Wrwmrpdk2EXAnaTblk0NN1xaw6OGYhgt3MNfRxAJ4WBe0jfO_SMtUQsG7kLRgvjnVjEtH9fmEvARE6a1qYWVUSFJWhHiK0Dk71IEIdo2a7bkDYLywZ5Bz78D5xc6_nGocPi72IcA1NIDO2CsSmT6rmjsj1mDTkVYxkRs37utn50U0KR-srK3nzATCi_QaooS4G3ZNysCRDw0=",
+  "status": "completed",
+  "incomplete_details": null
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

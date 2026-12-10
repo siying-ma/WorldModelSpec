@@ -1,0 +1,130 @@
+{
+  "aggregate_id": "DEF-NRS-484A-230::school_bus",
+  "classifications": [
+    {
+      "class": "ru.school_bus",
+      "verdict": "supported",
+      "reason": "The quoted legal-classification contract carries NRS 484A.230 in full, including its conditions and exclusions."
+    },
+    {
+      "class": "ru.bicycle",
+      "verdict": "supported",
+      "reason": "The contract describes a human-powered device, which the vehicle definition excludes and therefore cannot be a motor vehicle."
+    },
+    {
+      "class": "ru.child",
+      "verdict": "supported",
+      "reason": "The class describes a pedestrian person rather than a device or motor vehicle, so the admitting words reach no member."
+    },
+    {
+      "class": "ru.pedestrian",
+      "verdict": "supported",
+      "reason": "The contract identifies the person as the road user, not any mobility device they use, whereas the definition admits only motor vehicles."
+    },
+    {
+      "class": "ru.pedestrian_with_white_cane_or_guide_animal",
+      "verdict": "supported",
+      "reason": "The class describes pedestrian persons rather than devices or motor vehicles, so none meets the admitting words."
+    },
+    {
+      "class": "ru.electric_bicycle",
+      "verdict": "supported",
+      "reason": "Every member carries the electric-bicycle classification used by the motor-vehicle definition's express exclusion."
+    },
+    {
+      "class": "ru.electric_scooter",
+      "verdict": "supported",
+      "reason": "The contract establishes that every member satisfies NRS 484A.082, whose electric scooters the motor-vehicle definition expressly excludes."
+    },
+    {
+      "class": "ru.rail_vehicle",
+      "verdict": "supported",
+      "reason": "Exclusive use on fixed rails conflicts with the motor-vehicle definition's requirement that the vehicle not be operated upon rails."
+    },
+    {
+      "class": "ru.trailer",
+      "verdict": "supported",
+      "reason": "A separately tracked vehicle without motor power does not meet the requirement that a motor vehicle be self-propelled."
+    },
+    {
+      "class": "ru.limousine",
+      "verdict": "supported",
+      "reason": "The carried limousine definition limits both design and use to ten persons including the driver, ruling out both alternatives of the school-bus capacity requirement."
+    },
+    {
+      "class": "ru.taxicab",
+      "verdict": "contradicted",
+      "reason": "The taxicab definition limits design or construction rather than actual use, so qualifying school-transport use remains possible and is captured by the exhaustive ru.school_bus contract."
+    },
+    {
+      "class": "ru.tow_car",
+      "verdict": "contradicted",
+      "reason": "Exclusive towing or vehicle-assistance use does not itself prohibit transporting children within that service, so qualifying members remain possible and are captured by the exhaustive ru.school_bus contract."
+    },
+    {
+      "class": "ru.bus",
+      "verdict": "supported",
+      "reason": "The school-district bus example can satisfy the admitting conditions, and the quoted exhaustive ru.school_bus contract accounts for every admitted bus."
+    },
+    {
+      "class": "ru.motor_vehicle",
+      "verdict": "supported",
+      "reason": "The self-propelled school-district bus example satisfies the relevant admitting conditions, and every qualifying member receives ru.school_bus or has that class marked unobserved."
+    },
+    {
+      "class": "ru.commercial_motor_vehicle",
+      "verdict": "supported",
+      "reason": "The compensated contractor-operated school-transport example can satisfy both definitions, and the quoted exhaustive ru.school_bus contract accounts for every qualifying member."
+    },
+    {
+      "class": "ru.emergency_vehicle",
+      "verdict": "supported",
+      "reason": "The contract does not settle school-bus eligibility, and the quoted covering contract exhaustively records the reviewed legal classification as included or unobserved."
+    },
+    {
+      "class": "ru.fire_apparatus",
+      "verdict": "supported",
+      "reason": "The firefighting-kind contract does not settle school-bus eligibility, while the quoted exhaustive ru.school_bus contract supplies coverage for any qualifying member."
+    },
+    {
+      "class": "ru.moped",
+      "verdict": "supported",
+      "reason": "The moped conditions do not establish a passenger-capacity exclusion, and the quoted exhaustive ru.school_bus contract supplies coverage despite undecided admission."
+    },
+    {
+      "class": "ru.motorcycle",
+      "verdict": "supported",
+      "reason": "The motorcycle contract does not impose a passenger-capacity ceiling, and the quoted exhaustive ru.school_bus contract accounts for any member satisfying the reviewed definition."
+    },
+    {
+      "class": "ru.official_vehicle",
+      "verdict": "supported",
+      "reason": "Official-service identity does not settle the school-bus conditions, and the quoted exhaustive ru.school_bus contract supplies coverage for any qualifying member."
+    },
+    {
+      "class": "ru.tour_or_shuttle_bus",
+      "verdict": "supported",
+      "reason": "The tour-or-shuttle contract does not rule out the required capacity and school-activity transportation, and the quoted exhaustive ru.school_bus contract accounts for any admitted member."
+    },
+    {
+      "class": "ru.transit_bus",
+      "verdict": "supported",
+      "reason": "The RTC-bus contract does not settle school-bus admission, while the quoted exhaustive classification under the reviewed definition supplies the required coverage."
+    },
+    {
+      "class": "ru.trimobile",
+      "verdict": "supported",
+      "reason": "The trimobile contract sets no passenger-capacity ceiling, and the quoted exhaustive ru.school_bus contract accounts for any member meeting the school-bus conditions."
+    },
+    {
+      "class": "ru.truck",
+      "verdict": "supported",
+      "reason": "Goods-transport use is not stated to be exclusive and does not settle school-bus eligibility, while the quoted exhaustive ru.school_bus contract supplies coverage."
+    },
+    {
+      "class": "ru.vehicle_combination",
+      "verdict": "supported",
+      "reason": "The contract does not settle whether the tracked combination meets the school-bus definition, and the quoted exhaustive ru.school_bus contract accounts for any member that does."
+    }
+  ]
+}

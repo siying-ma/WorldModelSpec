@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "193c5f373b1447cfa4222a86acd95ba9",
+ "result": {
+  "duration_api_ms": 627852,
+  "stop_reason": "end_turn",
+  "session_id": "3656a8e6-7d3f-4f60-89a4-b509cb8dd9b5",
+  "total_cost_usd": 3.5594713000000007,
+  "usage": {
+   "input_tokens": 30,
+   "cache_creation_input_tokens": 182535,
+   "cache_read_input_tokens": 2084515,
+   "output_tokens": 67929,
+   "output_tokens_details": {
+    "thinking_tokens": 48449
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 182535,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 975,
+     "cache_read_input_tokens": 184623,
+     "cache_creation_input_tokens": 2623,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2623
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 67929,
+    "cacheReadInputTokens": 2084515,
+    "cacheCreationInputTokens": 182535,
+    "webSearchRequests": 0,
+    "costUSD": 3.5594713000000007,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 48449,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 182535,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 21,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "NRS_484B_267_2e passes the gate: **OK** on the third of six runs, with 17 witnesses and one narrowing I declared.\n\n**The rule:**\n- **Applicability:**\n  - The subject s is a vehicle in a lane.\n  - No police officer's direction governs a travel region s is in.\n  - Some other road user e qualifies:\n    - it is an authorized emergency vehicle, or an official vehicle of a regulatory agency;\n    - it shows a lit red flashing front lamp;\n    - it is moving, or visible to s showing a lit turn indicator or a hand signal;\n    - it is in a lane;\n    - s and e approached each other closely within the warning horizon.\n- **Obligation:** s is in violation only if all of the following held at every observation of the 8 s pull-over window:\n  - s was in a lane adjacent to a lane e was in, read either as same-direction neighbours or as the two leftmost lanes on either side of the centre with no median or centre turn lane;\n  - a lane next to s was neither e's lane nor adjacent to it;\n  - moving into that lane was safe. \"Safe\" means no other road user in that lane was within the required distance of s, and visibility (in darkness, also headlamp range) covered it. The required distance is the larger of the critical-gap distance and the stopping distance for ice, wet or dry.\n\n**Gate runs:**\n1. **VACUOUS.** The second adjacency check, on the lane s would move into, had six parts no witness exercised. In a normal road layout the across-the-centre case only matters in an unusual case. I added `branch_13`: s straddles two lanes beside an oncoming e, with a car just ahead making one lane unsafe. The only other lane is then ruled out by across-the-centre adjacency alone.\n2. **VACUOUS.** That check's median and centre-turn-lane parts were still unexercised. I added a separate road to `branch_13` with its own median and centre turn lane.\n3. **OK.**\n\n**Choices I made:**\n- **Leftmost lane (declared narrowing on e10):** the record says \"ordinal 1\", but the node declares no literal 1. I wrote it as \"no lane is its left neighbour of the same direction\", which the lane-adjacency contract makes equivalent.\n- **\"Such an e\":** one e stays fixed across the whole window, and its qualification is restated in the obligation at the judged moment only. A reviewer could read it as requiring the qualification at every moment of the window. This is the one doubt I recorded in `node_report.json`.\n- **\"Other than s and e\":** the safety check only excludes s. The target lane is by construction one e is not in, so excluding e as well would change nothing.\n- **Witness window:** every witness is judged at 8–11 s, so the full 8 s look-back lies inside the recording.\n\nNothing in the node looked wrong, so there is no defect to report. Both files are in place, and `task_result.md` and `node_report.json` are in the working directory.",
+  "ttft_ms": 228622,
+  "type": "result",
+  "duration_ms": 1698556,
+  "uuid": "6ed1fdd2-03ed-404d-baa0-b67b71384afc",
+  "ttft_stream_ms": 17840,
+  "time_to_request_ms": 277,
+  "first_content_frame_ms": 17841,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 67929,
+    "cacheReadInputTokens": 2084515,
+    "cacheCreationInputTokens": 182535,
+    "webSearchRequests": 0,
+    "costUSD": 3.5594713000000007,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 48449,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 182535,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-10T06:13:24.531Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

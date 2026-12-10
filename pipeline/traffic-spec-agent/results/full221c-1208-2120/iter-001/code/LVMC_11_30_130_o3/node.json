@@ -1,0 +1,220 @@
+{
+ "node_id": "LVMC_11_30_130_o3",
+ "law_refs": [
+  "LVMC-11-30-130"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "a1",
+   "text": "Notwithstanding the foregoing provisions of this Chapter",
+   "role": "condition"
+  },
+  {
+   "id": "a2",
+   "text": "every driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "c3",
+   "text": "shall exercise due care to avoid colliding with any pedestrian upon any roadway and shall give warning by sounding the horn when necessary",
+   "role": "sibling"
+  },
+  {
+   "id": "c4",
+   "text": "and shall exercise",
+   "role": "obligation"
+  },
+  {
+   "id": "c5",
+   "text": "proper precaution",
+   "role": "standard"
+  },
+  {
+   "id": "c6",
+   "text": "upon observing",
+   "role": "condition"
+  },
+  {
+   "id": "c7",
+   "text": "any child",
+   "role": "condition"
+  },
+  {
+   "id": "c8",
+   "text": "upon a roadway",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "a2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'a vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle; 'every driver' is read through the vehicle's controlled motion."
+  },
+  {
+   "span": "c4",
+   "atoms": [
+    "kin.accel_longitudinal"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "the conduct the precaution is exercised through: at rest (drv.motion.at_rest) or slowing (kin.accel_longitudinal), as NRS_484B_280_1c reads 'shall: (c) Exercise'."
+  },
+  {
+   "span": "c6",
+   "atoms": [
+    "rel.visible"
+   ],
+   "derived": [],
+   "justification": "'upon observing': rel.visible 'b is visible from a: an unobstructed line of sight from a's reference point to b's body', the observable evidence of what was in the subject's line of sight (as NRS_484B_280_1c maps 'upon observing'); not a stand-in for a distance or the sight distance of a place."
+  },
+  {
+   "span": "c7",
+   "atoms": [
+    "ru.child"
+   ],
+   "derived": [],
+   "justification": "ru.child 'pedestrian who is visibly a child'; 'child' has no posted definition, and the class names it directly."
+  },
+  {
+   "span": "c8",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway"
+   ],
+   "derived": [],
+   "justification": "st.roadway 'the part of a highway improved for vehicular traffic, excluding shoulder'; the child's footprint overlaps it (rel.occupies)."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "c5",
+   "standard": "proper precaution",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "drv.motion.at_rest",
+    "kin.accel_longitudinal",
+    "rel.contact"
+   ],
+   "params": [
+    "p.pedestrian_crossing_conflict_horizon",
+    "p.pedestrian_crossing_conflict_clearance",
+    "p.conflict_response_deceleration",
+    "p.halt_speed_tolerance"
+   ],
+   "convention": "traffic-conflict technique: a visible child on the roadway whose centre approaches the vehicle's within the conflict horizon to below the conflict clearance calls for the vehicle to be at rest or braking at least the conflict-response deceleration; a contact is a failure of precaution.",
+   "surrogate": true
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "a1",
+   "why": "'Notwithstanding the foregoing provisions of this Chapter' makes the duty stand whatever those provisions provide; it neither adds a condition to this duty nor removes one.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "Some road user k of class ru.child whose footprint overlaps a roadway is visible from s (rel.visible) at the observation, and approaches s within p.pedestrian_crossing_conflict_horizon to a closest-approach centre distance below p.pedestrian_crossing_conflict_clearance, or is in contact with s (rel.contact).",
+ "obligation": "s is in contact with no such child, and s is at rest (drv.motion.at_rest, p.halt_speed_tolerance) or its longitudinal acceleration is at most minus p.conflict_response_deceleration. Surrogate.",
+ "params": [
+  "p.pedestrian_crossing_conflict_horizon",
+  "p.pedestrian_crossing_conflict_clearance",
+  "p.conflict_response_deceleration",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "a2",
+   "why": "'driver' is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "c6",
+   "why": "what the driver observed is read through the child being visible from the vehicle.",
+   "kind": "observable_reading",
+   "category": "perception"
+  },
+  {
+   "span": "c5",
+   "why": "proper precaution is read only through the vehicle's braking response to a visible child in conflict with it on a roadway; precautions toward a child not in conflict are not read.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "a visible child runs onto the roadway 12 m ahead of s at 9 m/s; s keeps its speed, closest approach within the horizon below the clearance."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "as forbid, s brakes at 4 m/s^2."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "an adult pedestrian, no child, crosses ahead of s."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "as forbid, whether the child is visible from s is not observed.",
+   "masked": [
+    "rel.visible"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

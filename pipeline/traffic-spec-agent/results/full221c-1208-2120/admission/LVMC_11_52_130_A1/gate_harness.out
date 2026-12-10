@@ -1,0 +1,71 @@
+'TrafficSpec.Rules.LVMC_11_52_130_A1.rule' depends on axioms: [propext]
+'TrafficSpecWitness.LVMC_11_52_130_A1.scenarios' depends on axioms: [propext, Quot.sound]
+EXPECT	forbid	violated
+EXPECT	permit	compliant
+EXPECT	idle	not_applicable
+EXPECT	blind	unknown
+EXPECT	branch_1	violated
+EXPECT	branch_2	compliant
+EXPECT	branch_3	not_applicable
+EXPECT	branch_4	violated
+EXPECT	branch_5	compliant
+EXPECT	purpose_standing_or_parking_halt	violated
+EXPECT	purpose_standing_or_parking_move	compliant
+EXPECT	branch_6	violated
+EXPECT	branch_7	violated
+EXPECT	branch_8	violated
+EXPECT	branch_9	violated
+EXPECT	branch_10	compliant
+EXPECT	branch_11	violated
+EXPECT	branch_12	violated
+EXPECT	branch_13	compliant
+EXPECT	branch_14	violated
+EXPECT	branch_15	compliant
+EXPECT	branch_16	compliant
+EXPECT	branch_17	compliant
+EXPECT	branch_18	not_applicable
+EXPECT	branch_19	not_applicable
+EXPECT	branch_20	not_applicable
+EXPECT	branch_21	not_applicable
+EXPECT	branch_22	not_applicable
+EXPECT	branch_23	not_applicable
+EXPECT	branch_24	not_applicable
+EXPECT	branch_25	not_applicable
+EXPECT	branch_26	not_applicable
+TIME	library	222
+DONE_LIBRARY
+'TrafficSpec.Rules.LVMC_11_52_130_A1.rule' depends on axioms: [propext]
+'TrafficSpecWitness.LVMC_11_52_130_A1.scenarios' depends on axioms: [propext, Quot.sound]
+REALSET	forbid	violated	violated	
+REALSET	permit	compliant	compliant	
+REALSET	idle	not_applicable	not_applicable	
+REALSET	branch_1	violated	violated	
+REALSET	branch_2	compliant	compliant	
+REALSET	branch_3	not_applicable	not_applicable	
+REALSET	branch_4	violated	violated	
+REALSET	branch_5	compliant	compliant	
+REALSET	purpose_standing_or_parking_halt	violated	violated	
+REALSET	purpose_standing_or_parking_move	compliant	compliant	
+REALSET	branch_6	violated	violated	
+REALSET	branch_7	violated	violated	
+REALSET	branch_8	violated	violated	
+REALSET	branch_9	violated	violated	
+REALSET	branch_10	compliant	compliant	
+REALSET	branch_11	violated	violated	
+REALSET	branch_12	violated	violated	
+REALSET	branch_13	compliant	compliant	
+REALSET	branch_14	violated	violated	
+REALSET	branch_15	compliant	compliant	
+REALSET	branch_16	compliant	compliant	
+REALSET	branch_17	compliant	compliant	
+REALSET	branch_18	not_applicable	not_applicable	
+REALSET	branch_19	not_applicable	unknown	branch_19: expected not_applicable, got unknown [fact_missing:fact.paving_or_repair_work_on_region]
+REALSET	branch_20	not_applicable	not_applicable	
+REALSET	branch_21	not_applicable	not_applicable	
+REALSET	branch_22	not_applicable	not_applicable	
+REALSET	branch_23	not_applicable	not_applicable	
+REALSET	branch_24	not_applicable	not_applicable	
+REALSET	branch_25	not_applicable	not_applicable	
+REALSET	branch_26	not_applicable	not_applicable	
+TIME	realset	16971
+DONE_REALSET

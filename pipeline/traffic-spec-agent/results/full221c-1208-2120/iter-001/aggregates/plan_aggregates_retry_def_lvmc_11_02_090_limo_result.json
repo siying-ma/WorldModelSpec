@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "193c5f373b1447cfa4222a86acd95ba9",
+ "result": {
+  "duration_api_ms": 84998,
+  "stop_reason": "end_turn",
+  "session_id": "59dee082-d599-4aab-8763-8e7fc7c68695",
+  "total_cost_usd": 0.43932922,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 20900,
+   "cache_read_input_tokens": 1711,
+   "output_tokens": 11592,
+   "output_tokens_details": {
+    "thinking_tokens": 5282
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 20900,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 11592,
+     "cache_read_input_tokens": 1711,
+     "cache_creation_input_tokens": 20900,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 20900
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 11592,
+    "cacheReadInputTokens": 1711,
+    "cacheCreationInputTokens": 20900,
+    "webSearchRequests": 0,
+    "costUSD": 0.43932922,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 5282,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 20900,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```json\n{\"selection\": [{\"definition\": \"DEF-LVMC-11-02-090\", \"term\": \"limo\", \"representation\": \"aggregate\", \"target\": \"DEF-LVMC-11-02-090::limo\", \"quote\": \"a lengthened motor vehicle which is designed, maintained and used on a commercial basis to accommodate and transport up to ten persons, including the driver, and which is properly licensed to provide limousine service\", \"reason\": \"The definition denotes a set of tracked motor vehicles identified by design, use, capacity and licence, which the ru.* classes can classify.\"}],\n \"aggregates\": [{\"aggregate_id\": \"DEF-LVMC-11-02-090::limo\", \"term\": \"limo\", \"definition\": \"DEF-LVMC-11-02-090\",\n  \"classifications\": [\n   {\"class\": \"ru.limousine\", \"status\": \"included\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-090\", \"words\": \"\\\"Limousine\\\" or \\\"limo\\\" means a lengthened motor vehicle which is designed, maintained and used on a commercial basis to accommodate and transport up to ten persons, including the driver, and which is properly licensed to provide limousine service.\"}],\n    \"reason\": \"The class's contract states a legal classification under LVMC 11.02.090, the very definition classified, so every member carries the definition in full.\",\n    \"basis\": [{\"class\": \"ru.limousine\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a limousine under LVMC 11.02.090, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n   {\"class\": \"ru.bicycle\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-090\", \"words\": \"a lengthened motor vehicle\"},\n               {\"definition\": \"DEF-NRS-484A-130\", \"words\": \"“Motor vehicle” means every vehicle which is self-propelled but not operated upon rails.\"},\n               {\"definition\": \"DEF-NRS-484A-320\", \"words\": \"Devices moved by human power or used exclusively upon stationary rails\"}],\n    \"reason\": \"A bicycle is propelled by human power, so it is neither a vehicle nor self-propelled, hence never a motor vehicle.\"},\n   {\"class\": \"ru.bus\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-090\", \"words\": \"a lengthened motor vehicle which is designed, maintained and used on a commercial basis to accommodate and transport up to ten persons, including the driver, and which is properly licensed to provide limousine service\"}],\n    \"reason\": \"The words admit a bus only as a limousine: a lengthened motor vehicle licensed for limousine service and used to carry up to ten persons for compensation is a bus under the second branch of NRS 484A.030 and meets these words, and every such admitted member carries ru.limousine.\",\n    \"covered_by\": [\"ru.limousine\"],\n    \"basis\": [{\"class\": \"ru.limousine\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a limousine under LVMC 11.02.090, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"},\n              {\"class\": \"ru.bus\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a bus under NRS 484A.030\"}]},\n   {\"class\": \"ru.child\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-090\", \"words\": \"a lengthened motor vehicle\"},\n               {\"definition\": \"DEF-NRS-484A-320\", \"words\": \"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"}],\n    \"reason\": \"A child pedestrian is a person, not a device or motor vehicle.\"},\n   {\"class\": \"ru.commercial_motor_vehicle\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-090\", \"words\": \"designed, maintained and used on a commercial basis to accommodate and transport up to ten persons, including the driver, and which is properly licensed to provide limousine service\"}],\n    \"reason\": \"The words admit a commercial vehicle only as a limousine: a licensed limousine tracked on its own and used primarily for its operator's commercial enterprise is a commercial vehicle under LVMC 11.02.070 and meets these words, and every such admitted member carries ru.limousine.\",\n    \"covered_by\": [\"ru.limousine\"],\n    \"basis\": [{\"class\": \"ru.limousine\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a limousine under LVMC 11.02.090, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"},\n              {\"class\": \"ru.commercial_motor_vehicle\", \"words\": \"A motor vehicle tracked on its own carries the class only where the source confirms that the motor vehicle by itself is a commercial vehicle under that definition.\"}]},\n   {\"class\": \"ru.electric_bicycle\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-090\", \"words\": \"a lengthened motor vehicle\"},\n               {\"definition\": \"DEF-NRS-484A-130\", \"words\": \"The term does not include an electric bicycle or an electric scooter.\"}],\n    \"reason\": \"The motor vehicle definition expressly excludes an electric bicycle.\"},\n   {\"class\": \"ru.electric_scooter\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-090\", \"words\": \"a lengthened motor vehicle\"},\n               {\"definition\": \"DEF-NRS-484A-130\", \"words\": \"The term does not include an electric bicycle or an electric scooter.\"}],\n    \"reason\": \"Every member is confirmed an electric scooter under definitions admitting the same road users as NRS 484A.082, which the motor vehicle definition expressly excludes.\"},\n   {\"class\": \"ru.emergency_vehicle\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-090\", \"words\": \"a lengthened motor vehicle which is designed, maintained and used on a commercial basis to accommodate and transport up to ten persons, including the driver, and which is properly licensed to provide limousine service\"}],\n    \"reason\": \"The words do not decide whether an authorized emergency vehicle can be a limousine, and any member they admit would carry ru.limousine, which is included under this very definition.\",\n    \"covered_by\": [\"ru.limousine\"],\n    \"basis\": [{\"class\": \"ru.limousine\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a limousine under LVMC 11.02.090, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n   {\"class\": \"ru.fire_apparatus\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-090\", \"words\": \"a lengthened motor vehicle which is designed, maintained and used on a commercial basis to accommodate and transport up to ten persons, including the driver, and which is properly licensed to provide limousine service\"}],\n    \"reason\": \"The words do not decide whether fire apparatus can be a limousine, and any member they admit would carry ru.limousine, which is included under this very definition.\",\n    \"covered_by\": [\"ru.limousine\"],\n    \"basis\": [{\"class\": \"ru.limousine\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a limousine under LVMC 11.02.090, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n   {\"class\": \"ru.moped\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-090\", \"words\": \"a lengthened motor vehicle which is designed, maintained and used on a commercial basis to accommodate and transport up to ten persons, including the driver, and which is properly licensed to provide limousine service\"}],\n    \"reason\": \"The words do not decide whether a moped can be a limousine, and any member they admit would carry ru.limousine, which is included under this very definition.\",\n    \"covered_by\": [\"ru.limousine\"],\n    \"basis\": [{\"class\": \"ru.limousine\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a limousine under LVMC 11.02.090, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n   {\"class\": \"ru.motor_vehicle\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-090\", \"words\": \"a lengthened motor vehicle which is designed, maintained and used on a commercial basis to accommodate and transport up to ten persons, including the driver, and which is properly licensed to provide limousine service\"}],\n    \"reason\": \"The words admit a motor vehicle only as a limousine: a lengthened self-propelled passenger car licensed for limousine service and carrying up to ten persons meets these words, and every such admitted member carries ru.limousine.\",\n    \"covered_by\": [\"ru.limousine\"],\n    \"basis\": [{\"class\": \"ru.limousine\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a limousine under LVMC 11.02.090, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"},\n              {\"class\": \"ru.motor_vehicle\", \"words\": \"a self-propelled vehicle other than a rail vehicle\"}]},\n   {\"class\": \"ru.motorcycle\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-090\", \"words\": \"a lengthened motor vehicle which is designed, maintained and used on a commercial basis to accommodate and transport up to ten persons, including the driver, and which is properly licensed to provide limousine service\"}],\n    \"reason\": \"The words do not decide whether a motorcycle can be a limousine, and any member they admit would carry ru.limousine, which is included under this very definition.\",\n    \"covered_by\": [\"ru.limousine\"],\n    \"basis\": [{\"class\": \"ru.limousine\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a limousine under LVMC 11.02.090, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n   {\"class\": \"ru.official_vehicle\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-090\", \"words\": \"a lengthened motor vehicle which is designed, maintained and used on a commercial basis to accommodate and transport up to ten persons, including the driver, and which is properly licensed to provide limousine service\"}],\n    \"reason\": \"The words do not decide whether an official vehicle can be a limousine, and any member they admit would carry ru.limousine, which is included under this very definition.\",\n    \"covered_by\": [\"ru.limousine\"],\n    \"basis\": [{\"class\": \"ru.limousine\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a limousine under LVMC 11.02.090, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n   {\"class\": \"ru.pedestrian\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-090\", \"words\": \"a lengthened motor vehicle\"},\n               {\"definition\": \"DEF-NRS-484A-320\", \"words\": \"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"}],\n    \"reason\": \"A pedestrian is a person, which the source classifies as not a vehicle or motor vehicle.\"},\n   {\"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-090\", \"words\": \"a lengthened motor vehicle\"},\n               {\"definition\": \"DEF-NRS-484A-320\", \"words\": \"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"}],\n    \"reason\": \"The class describes a pedestrian person, not a device or motor vehicle.\"},\n   {\"class\": \"ru.rail_vehicle\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-090\", \"words\": \"a lengthened motor vehicle\"},\n               {\"definition\": \"DEF-NRS-484A-130\", \"words\": \"but not operated upon rails\"}],\n    \"reason\": \"A device used only on fixed rails is outside the motor vehicle definition.\"},\n   {\"class\": \"ru.school_bus\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-090\", \"words\": \"designed, maintained and used on a commercial basis to accommodate and transport up to ten persons, including the driver\"}],\n    \"reason\": \"Every member carries NRS 484A.230 in full, being 'designed or used to carry more than 10 passengers in addition to the driver', which conflicts with the limousine's design and use for up to ten persons including the driver, so no member is admitted.\"},\n   {\"class\": \"ru.taxicab\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-090\", \"words\": \"a lengthened motor vehicle which is designed, maintained and used on a commercial basis to accommodate and transport up to ten persons, including the driver, and which is properly licensed to provide limousine service\"}],\n    \"reason\": \"The words do not decide whether a taxicab can also be a limousine, and any member they admit would carry ru.limousine, which is included under this very definition.\",\n    \"covered_by\": [\"ru.limousine\"],\n    \"basis\": [{\"class\": \"ru.limousine\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a limousine under LVMC 11.02.090, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n   {\"class\": \"ru.tour_or_shuttle_bus\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-090\", \"words\": \"\\\"Limousine\\\" or \\\"limo\\\" means a lengthened motor vehicle\"}],\n    \"reason\": \"Every member carries LVMC 11.02.150 in full, which defines a tour or shuttle bus as 'a motor vehicle, other than a limousine', so no member is a limousine.\"},\n   {\"class\": \"ru.tow_car\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-090\", \"words\": \"used on a commercial basis to accommodate and transport up to ten persons, including the driver, and which is properly licensed to provide limousine service\"}],\n    \"reason\": \"Every member carries NRS 484A.280 in full, being 'exclusively used in the business of towing vehicles' or 'otherwise exclusively used to render assistance to other vehicles', which conflicts with use on a commercial basis to transport persons in licensed limousine service.\"},\n   {\"class\": \"ru.trailer\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-090\", \"words\": \"a lengthened motor vehicle\"},\n               {\"definition\": \"DEF-NRS-484A-130\", \"words\": \"every vehicle which is self-propelled\"}],\n    \"reason\": \"A trailer is a vehicle without motor power, so it is not self-propelled and never a motor vehicle.\"},\n   {\"class\": \"ru.transit_bus\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-090\", \"words\": \"designed, maintained and used on a commercial basis to accommodate and transport up to ten persons, including the driver\"}],\n    \"reason\": \"Every member carries LVMC 11.02.120 in full, providing 'transportation for at least eleven persons, including the driver', which conflicts with the limousine's limit of up to ten persons including the driver.\"},\n   {\"class\": \"ru.trimobile\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-090\", \"words\": \"a lengthened motor vehicle which is designed, maintained and used on a commercial basis to accommodate and transport up to ten persons, including the driver, and which is properly licensed to provide limousine service\"}],\n    \"reason\": \"The words do not decide whether a trimobile can be a limousine, and any member they admit would carry ru.limousine, which is included under this very definition.\",\n    \"covered_by\": [\"ru.limousine\"],\n    \"basis\": [{\"class\": \"ru.limousine\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a limousine under LVMC 11.02.090, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n   {\"class\": \"ru.truck\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-090\", \"words\": \"a lengthened motor vehicle which is designed, maintained and used on a commercial basis to accommodate and transport up to ten persons, including the driver, and which is properly licensed to provide limousine service\"}],\n    \"reason\": \"The words do not decide whether a truck can be a limousine, and any member they admit would carry ru.limousine, which is included under this very definition.\",\n    \"covered_by\": [\"ru.limousine\"],\n    \"basis\": [{\"class\": \"ru.limousine\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a limousine under LVMC 11.02.090, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n   {\"class\": \"ru.vehicle_combination\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-090\", \"words\": \"a lengthened motor vehicle which is designed, maintained and used on a commercial basis to accommodate and transport up to ten persons, including the driver, and which is properly licensed to provide limousine service\"}],\n    \"reason\": \"The words do not decide whether a vehicle combination tracked as one body can be a limousine, and any member they admit would carry ru.limousine, which is included under this very definition.\",\n    \"covered_by\": [\"ru.limousine\"],\n    \"basis\": [{\"class\": \"ru.limousine\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a limousine under LVMC 11.02.090, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]}\n  ]}]}\n```",
+  "ttft_ms": 44406,
+  "type": "result",
+  "duration_ms": 85396,
+  "uuid": "cea60284-09ae-413a-ac47-2e36681d0413",
+  "ttft_stream_ms": 990,
+  "time_to_request_ms": 397,
+  "first_content_frame_ms": 990,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 11592,
+    "cacheReadInputTokens": 1711,
+    "cacheCreationInputTokens": 20900,
+    "webSearchRequests": 0,
+    "costUSD": 0.43932922,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 5282,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 20900,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-10T02:06:46.452Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

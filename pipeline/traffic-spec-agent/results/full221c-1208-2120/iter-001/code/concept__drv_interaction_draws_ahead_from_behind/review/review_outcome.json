@@ -1,0 +1,171 @@
+{
+ "reviewer_verdict": "return",
+ "rulings": [
+  {
+   "item": "divergence 1 (holds_wrongly) at t=10000 ms: Initially a is wholly behind b while both head east. At the next observation a is east of b, but b has turned west and is travelling directly against a; the body recognizes the ordering change even though b is now an oncoming road user. — contract: fails, body: holds; contract: \"Not denoted: on which side a passes b, how close, whether either moves or how fast, the lane or region either occupies, the class of either, or a road user travelling the other way.\"",
+   "ruling": "dismissed",
+   "why": "On the executed facts, a lay wholly behind b at t=0 along b's heading (both heading east, a 10 m to b's rear, no shared projection). At t=10000 ms b lies wholly behind a along a's heading (10 m to a's rear, no shared projection), and it did not at t=0. Every condition the contract states for holding is met, its list of cases where it is false names no reversed heading, and 'Not denoted' can reasonably be read as saying the concept does not speak to the other road user's direction, not that it excludes it. — \"It holds at the observation at which b lies wholly behind a, measured along a's heading (drv.interaction.wholly_behind of b and a), and did not at the observation before, where a lay wholly behind b, measured along b's heading (drv.interaction.wholly_behind of a and b), at some earlier observation of the recording\""
+  }
+ ],
+ "unconfirmed": [],
+ "unusable": [],
+ "schema_defects": [],
+ "undecided": {
+  "facts": 0,
+  "contract": 0,
+  "unstated": 0
+ },
+ "inputs": "49e6df02b48423e0570a0f1e2d12c1a3e1b1f8d552c89f6d7a23a0d347fc9255",
+ "rulings_at": 4,
+ "final": true,
+ "outcome": {
+  "status": "accepted",
+  "reasons": [],
+  "advisories": [
+   "A tested recording-boundary case with both users abreast and all bearings and overlaps observed returned fails, agreeing with the contract; it did not establish an undefined-value defect.",
+   "dismissed: divergence 1 (holds_wrongly) at t=10000 ms: Initially a is wholly behind b while both head east. At the next observation a is east of b, but b has turned west and is travelling directly against a; the … — contract: fails, body: holds; contract: \"Not denoted: on which side a passes b, how close, whether either moves or how fast, the lane or region either occupies …\" — On the executed facts, a lay wholly behind b at t=0 along b's heading (both heading east, a 10 m to b's rear, no shared projection). At t=10000 ms b lies wholly behind a along a's heading (10 m to a's rear, no shared projection), and it did not at t=0. Every condition the contract states for holding is met, its list of cases where it is false names no reversed heading, and 'Not denoted' can reasonably be read as saying the concept does not speak to the other road user's direction, not that it excludes it. — \"It holds at the observation at which b lies wholly behind a, measured along a's heading (drv.interaction.wholly_behind of b and a), and did not at the observation before, where a lay wholly behind b, measured along b's heading (drv.interaction.wholly_behind of a and b), at some earlier observation of the recording\""
+  ],
+  "defer_stage": null
+ },
+ "rows": [
+  {
+   "id": "4e322d3be84781cc95f9",
+   "row": {
+    "key": "concept:drv.interaction.draws_ahead_from_behind",
+    "subject": "drv.interaction.draws_ahead_from_behind",
+    "iteration": 1,
+    "item": "divergence 1 (holds_wrongly) at t=10000 ms: Initially a is wholly behind b while both head east. At the next observation a is east of b, but b has turned west and is travelling directly against a; the body recognizes the ordering change even though b is now an oncoming road user. — contract: fails, body: holds; contract: \"Not denoted: on which side a passes b, how close, whether either moves or how fast, the lane or region either occupies, the class of either, or a road user travelling the other way.\"",
+    "ruling": "dismissed",
+    "reason": "On the executed facts, a lay wholly behind b at t=0 along b's heading (both heading east, a 10 m to b's rear, no shared projection). At t=10000 ms b lies wholly behind a along a's heading (10 m to a's rear, no shared projection), and it did not at t=0. Every condition the contract states for holding is met, its list of cases where it is false names no reversed heading, and 'Not denoted' can reasonably be read as saying the concept does not speak to the other road user's direction, not that it excludes it. — \"It holds at the observation at which b lies wholly behind a, measured along a's heading (drv.interaction.wholly_behind of b and a), and did not at the observation before, where a lay wholly behind b, measured along b's heading (drv.interaction.wholly_behind of a and b), at some earlier observation of the recording\"",
+    "schema": "concept_case/1",
+    "case_id": "b496b8ed89499bf5fad0673ac4509b866c41a4b5377842296de8bb387c5631ff",
+    "kind": "holds_wrongly",
+    "situation": "Initially a is wholly behind b while both head east. At the next observation a is east of b, but b has turned west and is travelling directly against a; the body recognizes the ordering change even though b is now an oncoming road user.",
+    "contract_words": "Not denoted: on which side a passes b, how close, whether either moves or how fast, the lane or region either occupies, the class of either, or a road user travelling the other way.",
+    "contract_verdict": "fails",
+    "contract_value": null,
+    "instance": {
+     "literals": {},
+     "nats": {},
+     "params": {}
+    },
+    "grounding": {
+     "a": 1,
+     "b": 2
+    },
+    "regions": {},
+    "trace": {
+     "scenes": [
+      {
+       "t": 0,
+       "users": [
+        {
+         "track": 1,
+         "kin": {
+          "position": [
+           0,
+           0
+          ],
+          "heading": [
+           1,
+           0
+          ],
+          "velocity": [
+           1,
+           0
+          ],
+          "extent": [
+           1,
+           0.5,
+           0.5
+          ]
+         }
+        },
+        {
+         "track": 2,
+         "kin": {
+          "position": [
+           10,
+           4
+          ],
+          "heading": [
+           1,
+           0
+          ],
+          "velocity": [
+           1,
+           0
+          ],
+          "extent": [
+           1,
+           0.5,
+           0.5
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "t": 10000,
+       "users": [
+        {
+         "track": 1,
+         "kin": {
+          "position": [
+           20,
+           0
+          ],
+          "heading": [
+           1,
+           0
+          ],
+          "velocity": [
+           1,
+           0
+          ],
+          "extent": [
+           1,
+           0.5,
+           0.5
+          ]
+         }
+        },
+        {
+         "track": 2,
+         "kin": {
+          "position": [
+           10,
+           4
+          ],
+          "heading": [
+           -1,
+           0
+          ],
+          "velocity": [
+           -1,
+           0
+          ],
+          "extent": [
+           1,
+           0.5,
+           0.5
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "at": 10000,
+    "verdict": "compliant",
+    "value": null,
+    "contract_digest": "a23c503404765ea73a62c801464c14f9d4b93317cc8190ccc341519aee995308",
+    "body_digest": "7a9b2d08c049ae2360a51518837b91ce2794e78cec627efd11fe19c65890d88e",
+    "obligation": null,
+    "ruling_id": "4e322d3be84781cc95f9",
+    "supersedes": null
+   },
+   "supersedes": null
+  }
+ ]
+}

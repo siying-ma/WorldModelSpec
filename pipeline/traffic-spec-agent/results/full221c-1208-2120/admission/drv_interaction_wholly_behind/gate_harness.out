@@ -1,0 +1,46 @@
+'TrafficSpec.Concepts.interaction.wholly_behind.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.interaction.wholly_behind.instances' does not depend on any axioms
+'TrafficSpecWitness.Concepts.interaction.wholly_behind.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"args":[{"name":"a","sort":{"sort":"track"}},{"name":"b","sort":{"sort":"track"}}],"body":{"and":[{"args":[{"var":"b"},{"var":"a"},{"lit":"behind"}],"atom":"rel_bearing","params":[]},{"cmp":"lt","lhs":{"args":[{"var":"b"},{"var":"a"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}]},"contract":"Road user a lies wholly behind road user b at the observation, measured along b's heading: a is to the rear of b and no part of a's body is abreast of b's. Observed as: a lies to the rear of b in b's frame (rel.bearing of a from b, longitudinal component negative) and the projections of the two bodies on b's heading share no length (rel.longitudinal_overlap of b and a negative). It is a state at the observation: false where a lies ahead of b or where the projections share a length; unknown where the bearing or the overlap is unobserved. Not denoted: how far behind a lies, on which side or in which lane, whether either moves or in which direction, or whether a later passes b.","definition":null,"id":"drv.interaction.wholly_behind","kind":"formula","narrowings":[],"params":[],"residues":[],"supersedes":null}
+ATOMS	rel_bearing,rel_longitudinal_overlap
+READS	rel_bearing,rel_longitudinal_overlap
+AGGREGATES	
+HARDAGG	
+BODY	{"and":[{"args":[{"var":"b"},{"var":"a"},{"lit":"behind"}],"atom":"rel_bearing","params":[]},{"cmp":"lt","lhs":{"args":[{"var":"b"},{"var":"a"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}]}
+RAWBODY	{"and":[{"args":[{"var":"b"},{"var":"a"},{"lit":"behind"}],"atom":"rel_bearing","params":[]},{"cmp":"lt","lhs":{"args":[{"var":"b"},{"var":"a"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}]}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+WITNESS	holds	drv.interaction.wholly_behind@w
+WITNESS	fails	drv.interaction.wholly_behind@w
+WITNESS	blind	drv.interaction.wholly_behind@w
+OCC	b,a
+OCC	b
+OCC	a
+INST	drv.interaction.wholly_behind@w	ok
+TIME	checks	2
+TIME	lint	12
+SCEN	holds	drv.interaction.wholly_behind@w	compliant	compliant	ok
+TIME	scenario:drv.interaction.wholly_behind@w/holds	11
+SCEN	fails	drv.interaction.wholly_behind@w	violated	violated	ok
+TIME	scenario:drv.interaction.wholly_behind@w/fails	10
+SCEN	blind	drv.interaction.wholly_behind@w	unknown	unknown	ok
+TIME	scenario:drv.interaction.wholly_behind@w/blind	15
+TIME	witnesses	36
+DONE_WITNESSES
+'TrafficSpec.Concepts.interaction.wholly_behind.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.interaction.wholly_behind.instances' does not depend on any axioms
+'TrafficSpecWitness.Concepts.interaction.wholly_behind.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	drv.interaction.wholly_behind@w	2	2
+TIME	adequacy_start	11
+TIME	adequacy	68
+DONE

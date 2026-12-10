@@ -1,0 +1,46 @@
+'TrafficSpec.Concepts.motion.turns_to_opposite_direction.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.motion.turns_to_opposite_direction.instances' does not depend on any axioms
+'TrafficSpecWitness.Concepts.motion.turns_to_opposite_direction.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"args":[{"name":"u","sort":{"sort":"track"}}],"body":{"and":[{"cmp":"ge","lhs":{"abs":{"args":[{"var":"u"}],"params":[{"param":"window"}],"quantity":"prim_heading_change"}},"rhs":{"param":"reversal_heading_min"}},{"cmp":"le","lhs":{"abs":{"args":[{"var":"u"}],"params":[{"param":"window"}],"quantity":"prim_heading_change"}},"rhs":{"sub":[{"lit":{"den":1,"num":360},"unit":"degree"},{"param":"reversal_heading_min"}]}}]},"contract":"Road user u has turned so as to proceed in the opposite direction: \"the turning of a vehicle upon a highway so as to proceed in the opposite direction, whether accomplished by one continuous movement or not\", observed on its heading. It holds at the observation where the signed heading change of u over the window of length window behind the observation (prim.heading_change, degrees, left positive, integrated from its yaw rate, the window cut at the first observation) has a magnitude of at least reversal_heading_min and at most a full turn of 360 degrees less reversal_heading_min, reversal_heading_min being the heading change at or beyond which a turn counts as reversing the direction of travel; a change beyond that band is a loop that leaves u heading as before, and does not denote the concept. A turn made in several movements, with halts or backing between them, is counted alike, since the change integrates every movement within the window. The turn is recognized at the observation at which the heading change over the window first enters the band; it began within the window behind that observation, at the observation from which the heading change accumulates; it holds at the later observations while the change over the window stays in the band, and ends when the window no longer holds the turn; conduct before the window is not read. False where the magnitude lies below reversal_heading_min or beyond the band; unknown where the heading change over the window is unknown (the window sampled too sparsely, or a yaw rate missing). Not denoted: where the turn is made (on a highway, in a lane, at an intersection), whether u moves on after it, its speed, the lanes or regions it uses, the class of u, or a reversal of motion without a change of heading (backing).","definition":"DEF-NRS-484B-077","id":"drv.motion.turns_to_opposite_direction","kind":"formula","narrowings":[],"params":[{"name":"window","unit":"second"},{"name":"reversal_heading_min","unit":"degree"}],"residues":["the place of the turn is the caller's: the calling rule binds the region in or under which the turn is made","the class of the road user is the caller's: a calling rule states the class of its track with its own aggregate"],"supersedes":null}
+ATOMS	prim_heading_change
+READS	prim_heading_change
+AGGREGATES	
+HARDAGG	
+BODY	{"and":[{"cmp":"ge","lhs":{"abs":{"args":[{"var":"u"}],"params":[{"param":"window"}],"quantity":"prim_heading_change"}},"rhs":{"param":"reversal_heading_min"}},{"cmp":"le","lhs":{"abs":{"args":[{"var":"u"}],"params":[{"param":"window"}],"quantity":"prim_heading_change"}},"rhs":{"sub":[{"lit":{"den":1,"num":360},"unit":"degree"},{"param":"reversal_heading_min"}]}}]}
+RAWBODY	{"and":[{"cmp":"ge","lhs":{"abs":{"args":[{"var":"u"}],"params":[{"param":"window"}],"quantity":"prim_heading_change"}},"rhs":{"param":"reversal_heading_min"}},{"cmp":"le","lhs":{"abs":{"args":[{"var":"u"}],"params":[{"param":"window"}],"quantity":"prim_heading_change"}},"rhs":{"sub":[{"lit":{"den":1,"num":360},"unit":"degree"},{"param":"reversal_heading_min"}]}}]}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+WITNESS	holds	drv.motion.turns_to_opposite_direction@w
+WITNESS	fails	drv.motion.turns_to_opposite_direction@w
+WITNESS	blind	drv.motion.turns_to_opposite_direction@w
+OCC	u
+OCC	u
+LITERAL	360/1	TrafficSpec.PUnit'.degree
+INST	drv.motion.turns_to_opposite_direction@w	ok
+TIME	checks	2
+TIME	lint	5
+SCEN	holds	drv.motion.turns_to_opposite_direction@w	compliant	compliant	ok
+TIME	scenario:drv.motion.turns_to_opposite_direction@w/holds	31
+SCEN	fails	drv.motion.turns_to_opposite_direction@w	violated	violated	ok
+TIME	scenario:drv.motion.turns_to_opposite_direction@w/fails	30
+SCEN	blind	drv.motion.turns_to_opposite_direction@w	unknown	unknown	ok
+TIME	scenario:drv.motion.turns_to_opposite_direction@w/blind	33
+TIME	witnesses	94
+DONE_WITNESSES
+'TrafficSpec.Concepts.motion.turns_to_opposite_direction.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.motion.turns_to_opposite_direction.instances' does not depend on any axioms
+'TrafficSpecWitness.Concepts.motion.turns_to_opposite_direction.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	drv.motion.turns_to_opposite_direction@w	2	2
+TIME	adequacy_start	7
+TIME	adequacy	207
+DONE

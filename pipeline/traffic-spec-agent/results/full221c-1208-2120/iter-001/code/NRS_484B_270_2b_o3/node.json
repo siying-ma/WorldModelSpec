@@ -1,0 +1,349 @@
+{
+ "node_id": "NRS_484B_270_2b_o3",
+ "law_refs": [
+  "NRS-484B-270-2b"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "g1",
+   "text": "2. When overtaking or passing",
+   "role": "trigger"
+  },
+  {
+   "id": "g2",
+   "text": "a bicycle, an electric bicycle or an electric scooter",
+   "role": "trigger"
+  },
+  {
+   "id": "g3",
+   "text": "proceeding in the same direction",
+   "role": "trigger"
+  },
+  {
+   "id": "g4",
+   "text": "the driver of a motor vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "g5",
+   "text": "shall exercise",
+   "role": "sibling"
+  },
+  {
+   "id": "g6",
+   "text": "due care",
+   "role": "sibling"
+  },
+  {
+   "id": "g7",
+   "text": "and:",
+   "role": "boilerplate"
+  },
+  {
+   "id": "g8",
+   "text": "(b) If there is only one lane for traffic proceeding in the same direction",
+   "role": "condition"
+  },
+  {
+   "id": "g9",
+   "text": "pass to the left of the bicycle, electric bicycle or electric scooter",
+   "role": "sibling"
+  },
+  {
+   "id": "g10",
+   "text": "at a safe distance, which must be not less than 3 feet between any portion of the vehicle and the bicycle, electric bicycle or electric scooter",
+   "role": "sibling"
+  },
+  {
+   "id": "g11",
+   "text": "and shall not move again to the right side of the highway",
+   "role": "obligation"
+  },
+  {
+   "id": "g12",
+   "text": "until the vehicle is safely clear of the overtaken bicycle, electric bicycle or electric scooter",
+   "role": "standard"
+  },
+  {
+   "id": "g13",
+   "text": "Except as otherwise provided in NRS 484B.213 and 484B.217 [NRS-484B-213-1, NRS-484B-213-2a, NRS-484B-213-2b, NRS-484B-213-2c, NRS-484B-217-2]",
+   "role": "sibling"
+  },
+  {
+   "id": "g14",
+   "text": "when passing to the left of a bicycle, electric bicycle or electric scooter",
+   "role": "sibling"
+  },
+  {
+   "id": "g15",
+   "text": "at a safe distance of not less than 3 feet between any portion of the vehicle and the bicycle, electric bicycle or electric scooter",
+   "role": "sibling"
+  },
+  {
+   "id": "g16",
+   "text": "this paragraph authorizes the driver",
+   "role": "sibling"
+  },
+  {
+   "id": "g17",
+   "text": "if it is safe",
+   "role": "sibling"
+  },
+  {
+   "id": "g18",
+   "text": "to pass: (1) To the left of the center of the highway",
+   "role": "sibling"
+  },
+  {
+   "id": "g19",
+   "text": "(2) In a no-passing zone",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "g1",
+   "atoms": [],
+   "derived": [
+    "drv.interaction.passes_alongside"
+   ],
+   "justification": "The overtaking or passing that makes the rider \"the overtaken\" one: s passed alongside b (drv.interaction.passes_alongside of s and b, \"the projections of the two bodies on a's heading share a length ... a's speed exceeds b's\") at an earlier observation, the history this duty reads."
+  },
+  {
+   "span": "g2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+    "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+   ],
+   "derived": [],
+   "justification": "The three terms are admitted aggregates for this law; b is of one of them."
+  },
+  {
+   "span": "g3",
+   "atoms": [
+    "rel.same_direction"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "b proceeds (not at rest) with its heading aligned with s's (rel.same_direction, p.following_heading_tolerance)."
+  },
+  {
+   "span": "g4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "\"motor vehicle\" is admitted; the driver is read through the vehicle's controlled motion."
+  },
+  {
+   "span": "g8",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.lane_adjacency"
+   ],
+   "derived": [],
+   "justification": "A lane b's footprint overlaps whose count of lanes in its direction (st.lane_adjacency) is one."
+  },
+  {
+   "span": "g11",
+   "atoms": [
+    "rel.occupies",
+    "st.lane"
+   ],
+   "derived": [
+    "drv.position.enters_region",
+    "drv.interaction.in_path_ahead"
+   ],
+   "justification": "With one lane for the direction, the right side of the highway is the lane b keeps: s moves again to it where s's footprint enters a lane b's footprint overlaps (drv.position.enters_region \"its footprint overlaps the region here and did not overlap it at the previous observation\", rel.occupies, st.lane), or, having passed within that lane, s comes to lie in b's path ahead (drv.interaction.in_path_ahead of b and s rising: \"b is in front of a along a's heading and within the width a's body sweeps\")."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "g12",
+   "standard": "until the vehicle is safely clear of the overtaken",
+   "concepts": [
+    "drv.interaction.wholly_behind",
+    "rel.surface_gap",
+    "kin.speed"
+   ],
+   "params": [
+    "p.overtaking_reentry_headway"
+   ],
+   "convention": "overtaking re-entry headway: s is safely clear of the rider where b lies wholly behind s along s's heading (drv.interaction.wholly_behind of b and s) and the surface gap between them is at least b's speed times p.overtaking_reentry_headway, the gap a re-entering vehicle leaves behind it",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a motor vehicle; some other road user b of the bicycle, electric bicycle or electric scooter aggregate is not at rest, heads the same way as s (rel.same_direction, p.following_heading_tolerance), has its footprint on a lane whose count of lanes in its direction is one; s passed alongside b (drv.interaction.passes_alongside of s and b) at some earlier observation since which s has at no observation lain wholly behind b (drv.interaction.wholly_behind of s and b): the event history runs back from the judged observation to the latest observation at which s passed alongside b, and conduct before the recording is not counted; and at the judged observation s moves again to the right side: s's footprint enters a lane b's footprint overlaps (drv.position.enters_region), or b's path ahead comes to hold s (drv.interaction.in_path_ahead of b and s here and not at the previous observation).",
+ "obligation": "At that event s is safely clear of b: b lies wholly behind s along s's heading (drv.interaction.wholly_behind of b and s) and the surface gap between s and b is at least kin.speed(b) times p.overtaking_reentry_headway.",
+ "params": [
+  "p.following_heading_tolerance",
+  "p.halt_speed_tolerance",
+  "p.overtaking_reentry_headway"
+ ],
+ "narrowings": [
+  {
+   "span": "g4",
+   "why": "the driver is read through the vehicle's controlled motion",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "g11",
+   "why": "the right side of the highway is read as the lane the rider keeps, or the rider's path within it where s passed in that lane",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "On a road with one lane per direction, s, a car, passes b, a bicycle riding at 5 m/s, through the opposing lane, then enters b's lane while its rear still overlaps b along its heading."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same pass; s enters b's lane only when b lies wholly behind it with a surface gap of 8 m."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s follows b in the lane and never passes alongside it."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the speeds of s and b are not observed, so neither the passing nor the gap bound is decided.",
+   "masked": [
+    "kin.speed"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.interaction.passes_alongside": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ],
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.interaction.wholly_behind": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

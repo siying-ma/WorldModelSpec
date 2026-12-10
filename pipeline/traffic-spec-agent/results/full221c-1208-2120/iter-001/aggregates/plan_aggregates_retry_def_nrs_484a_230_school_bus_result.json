@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "193c5f373b1447cfa4222a86acd95ba9",
+ "result": {
+  "duration_api_ms": 84633,
+  "stop_reason": "end_turn",
+  "session_id": "75cfcec1-9c07-4b49-955d-c4abf90200a9",
+  "total_cost_usd": 0.44416922000000003,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 22145,
+   "cache_read_input_tokens": 1711,
+   "output_tokens": 11314,
+   "output_tokens_details": {
+    "thinking_tokens": 4973
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 22145,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 11314,
+     "cache_read_input_tokens": 1711,
+     "cache_creation_input_tokens": 22145,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 22145
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 11314,
+    "cacheReadInputTokens": 1711,
+    "cacheCreationInputTokens": 22145,
+    "webSearchRequests": 0,
+    "costUSD": 0.44416922000000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4973,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 22145,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```json\n{\"selection\": [{\"definition\": \"DEF-NRS-484A-230\", \"term\": \"school bus\", \"representation\": \"aggregate\", \"target\": \"DEF-NRS-484A-230::school_bus\", \"quote\": \"“School bus” means every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver and which is:\", \"reason\": \"The definition denotes an extensional set of motor vehicles, road users that the ru.* classes can classify, and ru.school_bus carries this very definition.\"}],\n \"aggregates\": [{\"aggregate_id\": \"DEF-NRS-484A-230::school_bus\", \"term\": \"school bus\", \"definition\": \"DEF-NRS-484A-230\",\n  \"classifications\": [\n   {\"class\": \"ru.school_bus\", \"status\": \"included\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-230\", \"words\": \"“School bus” means every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver\"}],\n    \"reason\": \"The class contract states a legal classification under NRS 484A.230, the very definition classified, so every member carries the definition in full.\",\n    \"basis\": [{\"class\": \"ru.school_bus\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230\"}, {\"class\": \"ru.school_bus\", \"words\": \"and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n   {\"class\": \"ru.bicycle\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-230\", \"words\": \"every motor vehicle\"}, {\"definition\": \"DEF-NRS-484A-130\", \"words\": \"“Motor vehicle” means every vehicle which is self-propelled\"}, {\"definition\": \"DEF-NRS-484A-320\", \"words\": \"Devices moved by human power\"}],\n    \"reason\": \"A bicycle is propelled by human power, so it is neither a vehicle nor self-propelled, and therefore never a motor vehicle.\"},\n   {\"class\": \"ru.bus\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-230\", \"words\": \"(a) Owned by or under the control of a public or governmental agency or a private school and regularly operated for the transportation of children to or from school or a school activity\"}],\n    \"reason\": \"The words admit a bus only as a school bus; for example, a self-propelled bus that a private school owns, that is designed for carrying more than 10 passengers, and that is regularly operated to carry children to school meets the words, and the source lists ru.school_bus for every road user it confirms is a school bus under NRS 484A.230.\",\n    \"covered_by\": [\"ru.school_bus\"],\n    \"basis\": [{\"class\": \"ru.school_bus\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}, {\"class\": \"ru.school_bus\", \"words\": \"it lists `ru.bus` as well only where it confirms that the vehicle is a bus under NRS 484A.030, and neither class implies the other\"}]},\n   {\"class\": \"ru.child\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-230\", \"words\": \"every motor vehicle\"}],\n    \"reason\": \"The class is a pedestrian person, not a vehicle or device, so the words admit no member.\"},\n   {\"class\": \"ru.commercial_motor_vehicle\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-230\", \"words\": \"(b) Privately owned and regularly operated for compensation for the transportation of children to or from school or a school activity\"}],\n    \"reason\": \"The words admit a commercial vehicle only as a school bus; for example, a privately owned motor vehicle designed for 40 passengers that is used primarily in a commercial pupil-transport enterprise and is regularly operated for compensation to carry children to school (and is not under the excluded Surface Transportation Board or Nevada Transportation Authority jurisdiction) meets the words, and it carries ru.school_bus.\",\n    \"covered_by\": [\"ru.school_bus\"],\n    \"basis\": [{\"class\": \"ru.school_bus\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n   {\"class\": \"ru.electric_bicycle\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-230\", \"words\": \"every motor vehicle\"}, {\"definition\": \"DEF-NRS-484A-130\", \"words\": \"The term does not include an electric bicycle or an electric scooter.\"}],\n    \"reason\": \"The class contract confirms classification under NRS 484B.017, which the motor vehicle definition excludes through NRS 484A.081, so no member is a motor vehicle.\"},\n   {\"class\": \"ru.electric_scooter\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-230\", \"words\": \"every motor vehicle\"}, {\"definition\": \"DEF-NRS-484A-130\", \"words\": \"The term does not include an electric bicycle or an electric scooter.\"}],\n    \"reason\": \"Every member is an electric scooter under NRS 484A.082, or under a definition that admits the same road users, and the motor vehicle definition excludes such a scooter.\"},\n   {\"class\": \"ru.emergency_vehicle\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-230\", \"words\": \"every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver\"}],\n    \"reason\": \"The words do not decide whether an authorized emergency vehicle is admitted, since nothing in them bars a vehicle permitted to depart from traffic laws from meeting the school-bus conditions; any member they admit would carry ru.school_bus.\",\n    \"covered_by\": [\"ru.school_bus\"],\n    \"basis\": [{\"class\": \"ru.school_bus\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n   {\"class\": \"ru.fire_apparatus\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-230\", \"words\": \"every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver\"}],\n    \"reason\": \"The words do not decide whether fire apparatus is admitted, since its firefighting kind does not bar the stated design or use and operation; any member they admit would carry ru.school_bus.\",\n    \"covered_by\": [\"ru.school_bus\"],\n    \"basis\": [{\"class\": \"ru.school_bus\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n   {\"class\": \"ru.limousine\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-230\", \"words\": \"designed or used to carry more than 10 passengers in addition to the driver\"}, {\"definition\": \"DEF-LVMC-11-02-090\", \"words\": \"designed, maintained and used on a commercial basis to accommodate and transport up to ten persons, including the driver\"}],\n    \"reason\": \"The class carries LVMC 11.02.090, which bounds both a limousine's design and its use at ten persons including the driver, so no member is designed or used to carry more than 10 passengers in addition to the driver.\"},\n   {\"class\": \"ru.moped\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-230\", \"words\": \"every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver\"}],\n    \"reason\": \"The words do not decide whether a moped is admitted: NRS 484A.125 states no passenger capacity, and the school-bus words turn on design or use; any member they admit would carry ru.school_bus.\",\n    \"covered_by\": [\"ru.school_bus\"],\n    \"basis\": [{\"class\": \"ru.school_bus\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n   {\"class\": \"ru.motor_vehicle\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-230\", \"words\": \"(a) Owned by or under the control of a public or governmental agency or a private school and regularly operated for the transportation of children to or from school or a school activity\"}],\n    \"reason\": \"The words admit a motor vehicle only as a school bus; for example, a self-propelled 40-passenger coach owned by a school district and regularly operated to carry children to school meets the words, and it carries ru.school_bus.\",\n    \"covered_by\": [\"ru.school_bus\"],\n    \"basis\": [{\"class\": \"ru.school_bus\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}, {\"class\": \"ru.motor_vehicle\", \"words\": \"a self-propelled vehicle other than a rail vehicle\"}]},\n   {\"class\": \"ru.motorcycle\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-230\", \"words\": \"every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver\"}],\n    \"reason\": \"The words do not decide whether a motorcycle is admitted, since its definitions state no passenger capacity and the school-bus words turn on design or use; any member they admit would carry ru.school_bus.\",\n    \"covered_by\": [\"ru.school_bus\"],\n    \"basis\": [{\"class\": \"ru.school_bus\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n   {\"class\": \"ru.official_vehicle\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-230\", \"words\": \"(a) Owned by or under the control of a public or governmental agency or a private school and regularly operated for the transportation of children to or from school or a school activity\"}],\n    \"reason\": \"The words admit an official vehicle only as a school bus; for example, a municipal-kind motor vehicle owned by a city, designed for more than 10 passengers, and regularly operated to carry children to a school activity meets the words, and it carries ru.school_bus.\",\n    \"covered_by\": [\"ru.school_bus\"],\n    \"basis\": [{\"class\": \"ru.school_bus\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}, {\"class\": \"ru.official_vehicle\", \"words\": \"a motor vehicle in official or contracted road service, identifiable by livery or equipment\"}]},\n   {\"class\": \"ru.pedestrian\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-230\", \"words\": \"every motor vehicle\"}],\n    \"reason\": \"The class is a person, whom the source classifies as a pedestrian and not as a vehicle or motor vehicle, so the words admit no member.\"},\n   {\"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-230\", \"words\": \"every motor vehicle\"}],\n    \"reason\": \"The class is a pedestrian person, not a vehicle or device, so the words admit no member.\"},\n   {\"class\": \"ru.rail_vehicle\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-130\", \"words\": \"every vehicle which is self-propelled but not operated upon rails\"}, {\"definition\": \"DEF-NRS-484A-320\", \"words\": \"used exclusively upon stationary rails\"}],\n    \"reason\": \"A device used only on fixed rails is neither a vehicle nor a motor vehicle.\"},\n   {\"class\": \"ru.taxicab\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-230\", \"words\": \"every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver\"}],\n    \"reason\": \"The words do not decide whether a taxicab is admitted: NRS 484A.270 limits its design or construction, not its use, so qualifying school-transport use remains possible; any member the words admit would carry ru.school_bus.\",\n    \"covered_by\": [\"ru.school_bus\"],\n    \"basis\": [{\"class\": \"ru.school_bus\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n   {\"class\": \"ru.tour_or_shuttle_bus\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-230\", \"words\": \"(b) Privately owned and regularly operated for compensation for the transportation of children to or from school or a school activity\"}],\n    \"reason\": \"The words admit a tour or shuttle bus only as a school bus; for example, a privately owned shuttle bus designed for 20 passengers and regularly operated for compensation to carry children to school athletic events meets the words, and it carries ru.school_bus.\",\n    \"covered_by\": [\"ru.school_bus\"],\n    \"basis\": [{\"class\": \"ru.school_bus\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n   {\"class\": \"ru.tow_car\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-230\", \"words\": \"every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver\"}],\n    \"reason\": \"The words do not decide whether a tow car is admitted, since exclusive towing or assistance use does not by itself bar transporting children within that service; any member the words admit would carry ru.school_bus.\",\n    \"covered_by\": [\"ru.school_bus\"],\n    \"basis\": [{\"class\": \"ru.school_bus\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n   {\"class\": \"ru.trailer\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-230\", \"words\": \"every motor vehicle\"}, {\"definition\": \"DEF-NRS-484A-130\", \"words\": \"“Motor vehicle” means every vehicle which is self-propelled\"}],\n    \"reason\": \"A trailer is a vehicle without motor power, so it is never self-propelled and never a motor vehicle.\"},\n   {\"class\": \"ru.transit_bus\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-230\", \"words\": \"(a) Owned by or under the control of a public or governmental agency or a private school and regularly operated for the transportation of children to or from school or a school activity\"}],\n    \"reason\": \"The words admit an RTC bus only as a school bus; for example, a 40-passenger bus owned by a governmental entity and regularly operated to carry children to school meets the words, and it carries ru.school_bus.\",\n    \"covered_by\": [\"ru.school_bus\"],\n    \"basis\": [{\"class\": \"ru.school_bus\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n   {\"class\": \"ru.trimobile\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-230\", \"words\": \"every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver\"}],\n    \"reason\": \"The words do not decide whether a trimobile is admitted, since NRS 486.057 states no passenger capacity and the school-bus words turn on design or use; any member they admit would carry ru.school_bus.\",\n    \"covered_by\": [\"ru.school_bus\"],\n    \"basis\": [{\"class\": \"ru.school_bus\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n   {\"class\": \"ru.truck\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-230\", \"words\": \"every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver\"}],\n    \"reason\": \"The words do not decide whether a truck is admitted, since a goods body does not bar use to carry more than 10 passengers; any member they admit would carry ru.school_bus.\",\n    \"covered_by\": [\"ru.school_bus\"],\n    \"basis\": [{\"class\": \"ru.school_bus\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n   {\"class\": \"ru.vehicle_combination\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-230\", \"words\": \"every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver\"}],\n    \"reason\": \"The words do not decide whether a motor vehicle and what it draws, tracked as one body, is admitted as a motor vehicle; any member they admit would carry ru.school_bus.\",\n    \"covered_by\": [\"ru.school_bus\"],\n    \"basis\": [{\"class\": \"ru.school_bus\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]}\n  ]}]}\n```",
+  "ttft_ms": 43466,
+  "type": "result",
+  "duration_ms": 85236,
+  "uuid": "398a4fb8-fcd6-481e-99d3-74ea2f5304fc",
+  "ttft_stream_ms": 1125,
+  "time_to_request_ms": 602,
+  "first_content_frame_ms": 1126,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 11314,
+    "cacheReadInputTokens": 1711,
+    "cacheCreationInputTokens": 22145,
+    "webSearchRequests": 0,
+    "costUSD": 0.44416922000000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4973,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 22145,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-10T03:14:29.676Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

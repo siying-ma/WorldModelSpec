@@ -1,0 +1,21 @@
+'TrafficSpec.Rules.NRS_484B_560_3_o1.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_560_3_o1.scenarios' depends on axioms: [propext, Quot.sound]
+EXPECT	forbid	violated
+EXPECT	permit	compliant
+EXPECT	idle	not_applicable
+EXPECT	blind	unknown
+EXPECT	branch_1	compliant
+EXPECT	branch_2	violated
+EXPECT	branch_3	violated
+TIME	library	215
+DONE_LIBRARY
+'TrafficSpec.Rules.NRS_484B_560_3_o1.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_560_3_o1.scenarios' depends on axioms: [propext, Quot.sound]
+REALSET	forbid	violated	not_applicable	
+REALSET	permit	compliant	not_applicable	
+REALSET	idle	not_applicable	not_applicable	
+REALSET	branch_1	compliant	not_applicable	
+REALSET	branch_2	violated	not_applicable	
+REALSET	branch_3	violated	not_applicable	
+TIME	realset	10189
+DONE_REALSET

@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "193c5f373b1447cfa4222a86acd95ba9",
+ "result": {
+  "duration_api_ms": 190332,
+  "stop_reason": "end_turn",
+  "session_id": "ea5e33ea-0396-4e3d-80ee-6c282ada205c",
+  "total_cost_usd": 1.5253200600000005,
+  "usage": {
+   "input_tokens": 20,
+   "cache_creation_input_tokens": 103335,
+   "cache_read_input_tokens": 793873,
+   "output_tokens": 20056,
+   "output_tokens_details": {
+    "thinking_tokens": 7944
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 103335,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 689,
+     "cache_read_input_tokens": 106530,
+     "cache_creation_input_tokens": 1516,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1516
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 20056,
+    "cacheReadInputTokens": 793873,
+    "cacheCreationInputTokens": 103335,
+    "webSearchRequests": 0,
+    "costUSD": 1.5253200600000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 7944,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 103335,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 14,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I've written the rule and its witnesses for LVMC_11_60_030_A2, and the gate returned **OK** on the first of the 6 allowed runs (17 witnesses, 24 names).\n\n**When the rule applies:** `s` is a bus but not a tour bus, its footprint is on a highway, the trace declares the city-limits assumption, and one of its doors is open. If the source declares an emergency for `s`, the rule does not apply.\n\n**What it requires:** `s` is not at rest, unless one of these holds:\n- **Designated place:** its footprint overlaps a bus stop, bus stand or passenger loading zone, or the source declares the lane it occupies a terminus of its route.\n- **Conflict with other traffic:** another road user on a highway is either directly ahead within `p.queue_standstill_gap`, or closing on `s` to below `p.conflict_clearance` within `p.conflict_horizon`.\n- **Police officer:** an officer directing stop controls the lane `s` is in.\n- **Stop sign or red signal:** `s` is halted at the stop line or other stopping place before an intersection, and a stop sign or a signal showing circular red, flashing red or a red arrow controls that lane.\n- **Railway crossing:** a railway signal with flashing lights, or a gate lowering or down, controls the lane `s` is in.\n\n**Two choices the node left open:**\n- The node says \"red arrow\" without a direction, so the rule accepts a red arrow in any of the four directions.\n- \"Door open, either side\" is written as \"any door open\".\n\n**Witnesses:** besides the 8 planned scenarios, I added 9 more so that every alternative is tested at least once:\n- the route terminus;\n- a car closing on the bus from behind;\n- a police officer directing stop;\n- a stop sign;\n- a red signal;\n- a green signal, which is violated;\n- railway lights flashing;\n- a railway gate down;\n- a tour bus, which is not applicable.\n\nI wrote `task_result.md` in the working directory. I wrote no `node_report.json` because no doubt about the node's mapping is left open.",
+  "ttft_ms": 16351,
+  "type": "result",
+  "duration_ms": 320229,
+  "uuid": "2b2e3b63-7be7-4a51-baa7-7f79be7cd11e",
+  "ttft_stream_ms": 3314,
+  "time_to_request_ms": 260,
+  "first_content_frame_ms": 3314,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 20056,
+    "cacheReadInputTokens": 793873,
+    "cacheCreationInputTokens": 103335,
+    "webSearchRequests": 0,
+    "costUSD": 1.5253200600000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 7944,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 103335,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-10T05:49:42.596Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

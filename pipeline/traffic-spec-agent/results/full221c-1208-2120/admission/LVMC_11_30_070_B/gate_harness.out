@@ -1,0 +1,60 @@
+'TrafficSpec.Rules.LVMC_11_30_070_B.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_30_070_B.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":["asm.in_business_district"],"binders":["s"],"cases":[],"facts":[],"id":"LVMC_11_30_070_B","intentions":[],"laws":["LVMC-11-30-070-B"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":[],"residues":[],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"and":[{"asm":"asm.in_business_district"},{"and":[{"body":{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"roadway"},"var":"r"},{"body":{"implies":[{"args":[{"var":"s"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"not":{"args":[{"var":"s"},{"var":"l"}],"derived":"drv_motion_moves_along_carrier","params":[{"param":"p.halt_speed_tolerance"},{"param":"p.pedestrian_along_way_tolerance"}]}}]},"forall_region":{"lit":"lane"},"var":"l"}]}]},"assumptions":["asm.in_business_district"],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-165::pedestrian"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_30_070_B","intentions":[],"laws":["LVMC-11-30-070-B"],"narrowings":[],"obligation":{"body":{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"crosswalk"},"var":"c"},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"and":[{"asm":"asm.in_business_district"},{"and":[{"body":{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"roadway"},"var":"r"},{"body":{"implies":[{"args":[{"var":"s"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"not":{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"cmp":"ge","lhs":{"abs":{"add":[{"mul":[{"args":[{"var":"s"},{"lit":"x"}],"measure":"kin_velocity"},{"args":[{"var":"l"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"s"},{"lit":"y"}],"measure":"kin_velocity"},{"args":[{"var":"l"},{"lit":"y"}],"measure":"st_lane_direction"}]}]}},"rhs":{"mul":[{"param":"p.pedestrian_along_way_tolerance"},{"args":[{"var":"s"}],"measure":"kin_speed"}]}}]}}]},"forall_region":{"lit":"lane"},"var":"l"}]}]},"assumptions":["asm.in_business_district"],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-165::pedestrian"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_30_070_B","intentions":[],"laws":["LVMC-11-30-070-B"],"narrowings":[],"obligation":{"body":{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"crosswalk"},"var":"c"},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,st_roadway,rel_occupies,st_lane,drv_motion_moves_along_carrier,st_crosswalk
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-165::pedestrian
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	rel.occupies
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+OCC	s	class s
+OCC	?r	applicability
+OCC	s,r	applicability
+OCC	?l	applicability
+OCC	s,l	applicability
+OCC	s,l	applicability
+OCC	?c	obligation
+OCC	s,c	obligation
+TIME	occurrences	0
+TIME	checks	4
+TIME	lint	96
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	15
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	12
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	10
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	17
+SCEN	branch_1	not_applicable	not_applicable	ok
+TIME	scenario:branch_1	9
+SCEN	branch_2	not_applicable	not_applicable	ok
+TIME	scenario:branch_2	12
+SCEN	branch_3	not_applicable	not_applicable	ok
+TIME	scenario:branch_3	11
+TIME	witnesses	87
+DONE_WITNESSES
+'TrafficSpec.Rules.LVMC_11_30_070_B.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_30_070_B.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	LVMC_11_30_070_B	5	6
+TIME	adequacy_start	68
+TIME	adequacy	289
+DONE

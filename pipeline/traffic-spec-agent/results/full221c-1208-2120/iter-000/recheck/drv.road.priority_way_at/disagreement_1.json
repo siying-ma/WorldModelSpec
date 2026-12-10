@@ -1,0 +1,44 @@
+{
+ "scenes": [
+  {
+   "t": 0,
+   "structures": [
+    {
+     "id": 1,
+     "kind": "intersection",
+     "ways": [
+      2,
+      3
+     ]
+    },
+    {
+     "id": 2,
+     "kind": "highway"
+    },
+    {
+     "id": 3,
+     "kind": "highway"
+    },
+    {
+     "id": 4,
+     "kind": "lane",
+     "ways": [
+      3
+     ],
+     "lane": {
+      "enters_intersection": 1
+     }
+    }
+   ],
+   "devices": [
+    {
+     "id": 5,
+     "kind": "stop_sign",
+     "governs": [
+      4
+     ]
+    }
+   ]
+  }
+ ]
+}

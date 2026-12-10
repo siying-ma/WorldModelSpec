@@ -1,0 +1,47 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "193c5f373b1447cfa4222a86acd95ba9",
+ "result": {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "result": "{\n  \"aggregate_id\": \"DEF-NRS-484A-050::combination_of_vehicles\",\n  \"classifications\": [\n    {\n      \"class\": \"ru.bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The human-power exception removes the bicycles described by the contract from the vehicles required by the controlling definition.\"\n    },\n    {\n      \"class\": \"ru.bus\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The bus contract does not establish that every admitted coupled road user contains a motor vehicle drawing the other vehicles, as the covering contract requires.\"\n    },\n    {\n      \"class\": \"ru.child\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a pedestrian person rather than a device or two coupled vehicles.\"\n    },\n    {\n      \"class\": \"ru.commercial_motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The definition distinguishes a motor vehicle from a motor-vehicle-and-trailer combination, and the quoted contract expressly assigns the latter, tracked as one road user, to ru.vehicle_combination.\"\n    },\n    {\n      \"class\": \"ru.electric_bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The vehicle definition expressly excepts the electric bicycles identified by this class's legal classification.\"\n    },\n    {\n      \"class\": \"ru.electric_scooter\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The vehicle definition expressly excepts electric scooters, including those confirmed under NRS 484A.082 by this class's contract.\"\n    },\n    {\n      \"class\": \"ru.emergency_vehicle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"Authorization as an emergency vehicle does not establish that every admitted coupling contains a motor vehicle drawing the other vehicles as required by ru.vehicle_combination.\"\n    },\n    {\n      \"class\": \"ru.fire_apparatus\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The motor-vehicle identity supplies neither the drawing relationship nor the complete coverage that the proposal infers from coupling alone.\"\n    },\n    {\n      \"class\": \"ru.limousine\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"Neither the limousine classification nor the controlling coupling requirement establishes that every admitted member satisfies the covering contract's drawing relationship.\"\n    },\n    {\n      \"class\": \"ru.moped\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The moped contract does not establish that every admitted coupled member consists of a motor vehicle together with vehicles it draws.\"\n    },\n    {\n      \"class\": \"ru.motor_vehicle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"Being self-propelled and coupled to another vehicle does not by itself establish the drawing relationship required by ru.vehicle_combination.\"\n    },\n    {\n      \"class\": \"ru.motorcycle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The motorcycle classifications and explicit seating condition do not establish that every admitted coupling has the drawing relationship required by the covering contract.\"\n    },\n    {\n      \"class\": \"ru.official_vehicle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The official motor-vehicle classification does not establish that every admitted coupled member includes vehicles it draws rather than merely vehicles coupled to it.\"\n    },\n    {\n      \"class\": \"ru.pedestrian\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract identifies the road user as the person rather than the wheelchair or device, so the admitting words reach no member as two coupled vehicles.\"\n    },\n    {\n      \"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract expressly describes a pedestrian person, not a device or a combination of vehicles.\"\n    },\n    {\n      \"class\": \"ru.rail_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The stationary-rail exception removes the devices used only on fixed rails described by this contract from the required vehicles.\"\n    },\n    {\n      \"class\": \"ru.school_bus\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The school-bus classification does not establish that every admitted coupled road user has the motor-vehicle-and-drawn-vehicle relationship required by ru.vehicle_combination.\"\n    },\n    {\n      \"class\": \"ru.taxicab\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The taxicab classifications establish no requirement that every admitted coupling consists of a motor vehicle and vehicles it draws.\"\n    },\n    {\n      \"class\": \"ru.tour_or_shuttle_bus\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The tour-or-shuttle-bus classification does not turn the controlling requirement of coupling into the drawing relationship required by the covering contract.\"\n    },\n    {\n      \"class\": \"ru.tow_car\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The tow-car classification concerns towing or assistance as its exclusive business use, but does not establish that every admitted coupling satisfies the covering contract's drawing relationship.\"\n    },\n    {\n      \"class\": \"ru.trailer\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract identifies a trailer tracked as its own road user rather than the drawing vehicle and drawn vehicle tracked together, so no member itself supplies two coupled vehicles.\"\n    },\n    {\n      \"class\": \"ru.transit_bus\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The RTC-bus definition requires a vehicle but does not establish that every admitted coupled member contains a motor vehicle drawing the other vehicles.\"\n    },\n    {\n      \"class\": \"ru.trimobile\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The trimobile's motor, wheels and seating do not establish that every admitted coupling has the drawing relationship required by ru.vehicle_combination.\"\n    },\n    {\n      \"class\": \"ru.truck\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The truck classification does not establish that every admitted coupled member consists of a motor vehicle together with vehicles it draws.\"\n    },\n    {\n      \"class\": \"ru.vehicle_combination\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract supplies a motor vehicle together with at least one vehicle it draws, tracked as one body, satisfying the requirement of two or more vehicles coupled together.\"\n    }\n  ]\n}",
+  "num_turns": 1,
+  "duration_ms": 148582,
+  "total_cost_usd": null,
+  "usage": {
+   "input_tokens": 17133,
+   "input_tokens_details": {
+    "cache_write_tokens": 17130,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 17130
+    },
+    "audio_tokens": null,
+    "cached_tokens_details": null,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": null
+   },
+   "output_tokens": 6145,
+   "output_tokens_details": {
+    "reasoning_tokens": 4768,
+    "audio_tokens": null,
+    "text_tokens": null
+   },
+   "total_tokens": 23278,
+   "cost": null
+  },
+  "vendor": "openai",
+  "model": "openai/openai/gpt-6.1-sol",
+  "response_id": "resp_dx7tntndYZJmADs4IH6eqxBPr-kmC0_hWNBR9O-Hvfqm9lB6byoOObhcyq6AUCSM4vr0JFjRnrxlyqDdWd5gTvkCMt19I1b6FLJ_9963Y21xal086taRjy4E7IK_dwbwiiMZ2rhFw9MIsBa79Dw1iiHa9YGQScSHJtx8Xddi_jXkxSDSHx9qHF43Ro_BMw749Tw8P9nSnQDiOqUeTYK8Ien93tFJxCi7m9lGK_qIISYUs68GfHKWr2nloUL3WF641O5HwEoZTJ1cA9qMf_a-F24KLB-F3tNUYG8LgYx_qGW31M-B1QB1Y8D4Ams9YIe5hiqoaE7zZGEacnvMzZ_3ZFyfGjkhPcYEd-ahCSgn4Tn90IKly-GQcEhkb1pywYPjB8rusUe9NbxmXmesacZ4aLVmf77wdpi9cEq0UZ72m3GJzqA=",
+  "status": "completed",
+  "incomplete_details": null
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

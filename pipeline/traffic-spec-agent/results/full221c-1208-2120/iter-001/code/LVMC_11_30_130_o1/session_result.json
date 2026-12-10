@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "193c5f373b1447cfa4222a86acd95ba9",
+ "result": {
+  "duration_api_ms": 146565,
+  "stop_reason": "end_turn",
+  "session_id": "e7659ae4-7295-4d68-8e72-4fb42d33d1e2",
+  "total_cost_usd": 1.0525066200000002,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 69465,
+   "cache_read_input_tokens": 500161,
+   "output_tokens": 15050,
+   "output_tokens_details": {
+    "thinking_tokens": 6513
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 69465,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 882,
+     "cache_read_input_tokens": 73075,
+     "cache_creation_input_tokens": 1101,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1101
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 15050,
+    "cacheReadInputTokens": 500161,
+    "cacheCreationInputTokens": 69465,
+    "webSearchRequests": 0,
+    "costUSD": 1.0525066200000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 6513,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 69465,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01XJJZ9WJ3wrUQ7ngf87eLdX",
+    "tool_input": {
+     "command": "echo skip",
+     "description": "Placeholder (not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 11,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for `LVMC_11_30_130_o1` on the first counted run: 6 witnesses, all 8 claimed names used, no other rules composed. The only earlier run was on the untouched skeletons and wasn't counted, so 5 runs are left.\n\n**Rule** (`library/TrafficSpec/Rules/LVMC_11/LVMC_11_30_130_o1.lean`)\n- **Who it binds:** `s` must be in the vehicle group the definition `DEF-NRS-484A-320` admits.\n- **When it applies:** some pedestrian whose footprint overlaps a roadway either:\n  - is on course to come within the conflict clearance (3 m) of `s` within the conflict horizon (3 s), measured centre to centre, or\n  - is touching `s`.\n- **What it requires:** `s` touches no pedestrian on a roadway. When such a pedestrian is on that course, `s` must also be at rest or braking at least the conflict-response deceleration (1.5 m/s²).\n- I added no narrowings; the node fixed every span. The quantifier over pedestrians also ranges over `s` itself, but `s` can never count as a pedestrian, so I added no clause excluding it (the node doesn't state one either).\n\n**Witnesses** (`library/TrafficSpecWitness/LVMC_11/LVMC_11_30_130_o1.lean`)\n- **The five the node planned:**\n  - `forbid` (violated): `s` drives at 10 m/s without braking toward a pedestrian crossing 15 m ahead.\n  - `permit` (compliant): the same scene with `s` braking at 4 m/s².\n  - `idle` (not applicable): no pedestrian in the scene.\n  - `blind` (unknown): the `forbid` scene with the longitudinal acceleration hidden.\n  - `branch_1` (violated): a braking `s` touches a pedestrian standing beside its rear half. The two aren't on a closing course, so the contact alone makes the rule apply and alone breaks it.\n- **One I added, `branch_2`** (compliant): `s` is at rest while a pedestrian crosses just ahead. This is the only witness where being at rest is what makes `s` comply.\n\nPositions and contacts all come from the geometry; no witness supplies a measured relation. The write-up is in `task_result.md`. I wrote no `node_report.json` because I have no open doubts.",
+  "ttft_ms": 21571,
+  "type": "result",
+  "duration_ms": 180508,
+  "uuid": "1d4c91f3-6e9f-4d26-8a09-ee2921dd4738",
+  "ttft_stream_ms": 6143,
+  "time_to_request_ms": 262,
+  "first_content_frame_ms": 6143,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 15050,
+    "cacheReadInputTokens": 500161,
+    "cacheCreationInputTokens": 69465,
+    "webSearchRequests": 0,
+    "costUSD": 1.0525066200000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 6513,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 69465,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-10T05:46:23.424Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

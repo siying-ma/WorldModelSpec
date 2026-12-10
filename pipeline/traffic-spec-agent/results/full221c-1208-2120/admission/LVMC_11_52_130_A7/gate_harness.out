@@ -1,0 +1,63 @@
+'TrafficSpec.Rules.LVMC_11_52_130_A7.rule' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.LVMC_11_52_130_A7.scenarios' depends on axioms: [propext, Quot.sound]
+EXPECT	forbid	violated
+EXPECT	permit	compliant
+EXPECT	idle	not_applicable
+EXPECT	blind	unknown
+EXPECT	branch_1	not_applicable
+EXPECT	branch_2	not_applicable
+EXPECT	branch_3	violated
+EXPECT	branch_4	violated
+EXPECT	branch_5	not_applicable
+EXPECT	branch_6	violated
+EXPECT	branch_7	not_applicable
+EXPECT	branch_8	violated
+EXPECT	branch_9	not_applicable
+EXPECT	branch_10	not_applicable
+EXPECT	branch_11	violated
+EXPECT	branch_12	not_applicable
+EXPECT	branch_13	not_applicable
+EXPECT	branch_14	not_applicable
+EXPECT	branch_15	violated
+EXPECT	branch_16	violated
+EXPECT	branch_17	not_applicable
+EXPECT	branch_18	not_applicable
+EXPECT	branch_19	violated
+EXPECT	branch_20	violated
+EXPECT	branch_21	not_applicable
+EXPECT	branch_22	not_applicable
+EXPECT	purpose_standing_or_parking_halt	violated
+EXPECT	purpose_standing_or_parking_move	compliant
+TIME	library	218
+DONE_LIBRARY
+'TrafficSpec.Rules.LVMC_11_52_130_A7.rule' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.LVMC_11_52_130_A7.scenarios' depends on axioms: [propext, Quot.sound]
+REALSET	forbid	violated	unknown	forbid: expected violated, got unknown [absent_atom:ru_unladen_mass, assumption_missing:asm.within_city_limits, assumption_missing:asm.in_residence_district, assumption_missing:asm.between_seven_pm_and_six_am, fact_missing:fact.special_movement_permit]
+REALSET	permit	compliant	unknown	permit: expected compliant, got unknown [absent_atom:ru_unladen_mass, assumption_missing:asm.within_city_limits, assumption_missing:asm.in_residence_district, assumption_missing:asm.between_seven_pm_and_six_am, fact_missing:fact.special_movement_permit]
+REALSET	idle	not_applicable	not_applicable	
+REALSET	branch_1	not_applicable	not_applicable	
+REALSET	branch_2	not_applicable	not_applicable	
+REALSET	branch_3	violated	unknown	branch_3: expected violated, got unknown [absent_atom:ru_unladen_mass, assumption_missing:asm.within_city_limits, assumption_missing:asm.in_residence_district, assumption_missing:asm.between_seven_pm_and_six_am, fact_missing:fact.special_movement_permit]
+REALSET	branch_4	violated	unknown	branch_4: expected violated, got unknown [absent_atom:ru_unladen_mass, assumption_missing:asm.within_city_limits, assumption_missing:asm.in_residence_district, assumption_missing:asm.between_seven_pm_and_six_am, fact_missing:fact.special_movement_permit]
+REALSET	branch_5	not_applicable	not_applicable	
+REALSET	branch_6	violated	unknown	branch_6: expected violated, got unknown [absent_atom:ru_unladen_mass, assumption_missing:asm.within_city_limits, assumption_missing:asm.in_residence_district, assumption_missing:asm.between_seven_pm_and_six_am, fact_missing:fact.special_movement_permit]
+REALSET	branch_7	not_applicable	not_applicable	
+REALSET	branch_8	violated	unknown	branch_8: expected violated, got unknown [absent_atom:ru_unladen_mass, assumption_missing:asm.within_city_limits, assumption_missing:asm.in_residence_district, assumption_missing:asm.between_seven_pm_and_six_am, fact_missing:fact.special_movement_permit]
+REALSET	branch_9	not_applicable	not_applicable	
+REALSET	branch_10	not_applicable	not_applicable	
+REALSET	branch_11	violated	unknown	branch_11: expected violated, got unknown [absent_atom:ru_unladen_mass, assumption_missing:asm.within_city_limits, assumption_missing:asm.in_residence_district, assumption_missing:asm.between_seven_pm_and_six_am, fact_missing:fact.special_movement_permit]
+REALSET	branch_12	not_applicable	not_applicable	
+REALSET	branch_13	not_applicable	not_applicable	
+REALSET	branch_14	not_applicable	not_applicable	
+REALSET	branch_15	violated	unknown	branch_15: expected violated, got unknown [absent_atom:ru_unladen_mass, assumption_missing:asm.within_city_limits, assumption_missing:asm.in_residence_district, assumption_missing:asm.between_seven_pm_and_six_am, fact_missing:fact.special_movement_permit]
+REALSET	branch_16	violated	unknown	branch_16: expected violated, got unknown [absent_atom:ru_unladen_mass, assumption_missing:asm.within_city_limits, assumption_missing:asm.in_residence_district, assumption_missing:asm.between_seven_pm_and_six_am, fact_missing:fact.special_movement_permit]
+REALSET	branch_17	not_applicable	not_applicable	
+REALSET	branch_18	not_applicable	not_applicable	
+REALSET	branch_19	violated	unknown	branch_19: expected violated, got unknown [absent_atom:ru_unladen_mass, assumption_missing:asm.within_city_limits, assumption_missing:asm.in_residence_district, assumption_missing:asm.between_seven_pm_and_six_am, fact_missing:fact.special_movement_permit]
+REALSET	branch_20	violated	unknown	branch_20: expected violated, got unknown [absent_atom:ru_unladen_mass, assumption_missing:asm.within_city_limits, assumption_missing:asm.in_residence_district, assumption_missing:asm.between_seven_pm_and_six_am, fact_missing:fact.special_movement_permit]
+REALSET	branch_21	not_applicable	not_applicable	
+REALSET	branch_22	not_applicable	not_applicable	
+REALSET	purpose_standing_or_parking_halt	violated	unknown	purpose_standing_or_parking_halt: expected violated, got unknown [absent_atom:ru_unladen_mass, assumption_missing:asm.within_city_limits, assumption_missing:asm.in_residence_district, assumption_missing:asm.between_seven_pm_and_six_am, fact_missing:fact.special_movement_permit]
+REALSET	purpose_standing_or_parking_move	compliant	unknown	purpose_standing_or_parking_move: expected compliant, got unknown [absent_atom:ru_unladen_mass, assumption_missing:asm.within_city_limits, assumption_missing:asm.in_residence_district, assumption_missing:asm.between_seven_pm_and_six_am, fact_missing:fact.special_movement_permit]
+TIME	realset	32359
+DONE_REALSET

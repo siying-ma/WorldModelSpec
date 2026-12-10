@@ -1,0 +1,63 @@
+'TrafficSpec.Rules.NRS_484B_110.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_110.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[{"kind":{"requires":"halt"},"name":"within_safety_zone"}],"facts":[],"id":"NRS_484B_110","intentions":[],"laws":["NRS-484B-110"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":[],"residues":[],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"body":{"args":[{"var":"s"},{"var":"z"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"safety_zone"},"var":"z"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[{"kind":{"requires":"halt"},"name":"within_safety_zone","shown":{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},"when":"tt"}],"facts":[],"id":"NRS_484B_110","intentions":[],"laws":["NRS-484B-110"],"narrowings":[],"obligation":{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"body":{"args":[{"var":"s"},{"var":"z"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"safety_zone"},"var":"z"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[{"kind":{"requires":"halt"},"name":"within_safety_zone","shown":{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},"when":"tt"}],"facts":[],"id":"NRS_484B_110","intentions":[],"laws":["NRS-484B-110"],"narrowings":[],"obligation":{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,st_safety_zone,rel_occupies,drv_motion_at_rest
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-320::vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	rel.occupies
+MANIFEST	stop_within_safety_zone_halt	
+MANIFEST	stop_within_safety_zone_drive	
+MANIFEST	stop_within_safety_zone_creep	
+OCC	s	class s
+OCC	?z	applicability
+OCC	s,z	applicability
+OCC	s	obligation
+OCC	s	case within_safety_zone shown
+TIME	occurrences	0
+TIME	checks	3
+TIME	lint	28
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	11
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	10
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	9
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	13
+SCEN	stop_within_safety_zone_halt	compliant	compliant	ok
+TIME	scenario:stop_within_safety_zone_halt	10
+SCEN	stop_within_safety_zone_drive	violated	violated	ok
+TIME	scenario:stop_within_safety_zone_drive	9
+SCEN	stop_within_safety_zone_creep	violated	violated	ok
+TIME	scenario:stop_within_safety_zone_creep	10
+CASE	forbid	0	positive
+CASE	permit	0	met
+CASE	idle	0	outside
+CASE	stop_within_safety_zone_halt	0	met
+CASE	stop_within_safety_zone_drive	0	positive
+CASE	stop_within_safety_zone_creep	0	positive
+TIME	witnesses	181
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484B_110.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_110.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484B_110	2	6
+TIME	adequacy_start	24
+TIME	adequacy	99
+DONE

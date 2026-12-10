@@ -1,0 +1,49 @@
+'TrafficSpec.Concepts.motion.moves_across_carrier.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.motion.moves_across_carrier.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.motion.moves_across_carrier.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"args":[{"name":"u","sort":{"sort":"track"}},{"name":"c","sort":{"sort":"region"}}],"body":{"and":[{"cmp":"gt","lhs":{"args":[{"var":"u"}],"measure":"kin_speed"},"rhs":{"param":"speed_tolerance"}},{"cmp":"le","lhs":{"abs":{"add":[{"mul":[{"args":[{"var":"u"},{"lit":"x"}],"measure":"kin_velocity"},{"args":[{"var":"c"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"u"},{"lit":"y"}],"measure":"kin_velocity"},{"args":[{"var":"c"},{"lit":"y"}],"measure":"st_lane_direction"}]}]}},"rhs":{"mul":[{"param":"perpendicular_tolerance"},{"args":[{"var":"u"}],"measure":"kin_speed"}]}}]},"contract":"Road user u moves across the carrier c at the observation, at right angles to its axis: it is moving, its speed (kin.speed) exceeding speed_tolerance, a magnitude that stands only for the source's speed resolution, and the absolute value of the component of its velocity (kin.velocity) along c's designated direction (st.lane_direction, read normalised) is at most perpendicular_tolerance times its speed, perpendicular_tolerance being the cosine of the angle between the motion and the axis at or below which the motion counts as at right angles to it. False where u is at rest within speed_tolerance or its motion lies farther from the perpendicular; unknown where its velocity or speed, or c's direction, is unobserved, and where c carries no direction. Not denoted: whether u is on c (its occupancy is the caller's), toward which side it moves, its heading (the direction its body points), or whether it reaches the far side.","definition":null,"id":"drv.motion.moves_across_carrier","kind":"formula","narrowings":[],"params":[{"name":"speed_tolerance","unit":"metre_per_second"},{"name":"perpendicular_tolerance","unit":"ratio"}],"residues":[],"supersedes":null}
+ATOMS	kin_speed,kin_velocity,st_lane_direction
+READS	kin_speed,kin_velocity,st_lane_direction
+AGGREGATES	
+HARDAGG	
+BODY	{"and":[{"cmp":"gt","lhs":{"args":[{"var":"u"}],"measure":"kin_speed"},"rhs":{"param":"speed_tolerance"}},{"cmp":"le","lhs":{"abs":{"add":[{"mul":[{"args":[{"var":"u"},{"lit":"x"}],"measure":"kin_velocity"},{"args":[{"var":"c"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"u"},{"lit":"y"}],"measure":"kin_velocity"},{"args":[{"var":"c"},{"lit":"y"}],"measure":"st_lane_direction"}]}]}},"rhs":{"mul":[{"param":"perpendicular_tolerance"},{"args":[{"var":"u"}],"measure":"kin_speed"}]}}]}
+RAWBODY	{"and":[{"cmp":"gt","lhs":{"args":[{"var":"u"}],"measure":"kin_speed"},"rhs":{"param":"speed_tolerance"}},{"cmp":"le","lhs":{"abs":{"add":[{"mul":[{"args":[{"var":"u"},{"lit":"x"}],"measure":"kin_velocity"},{"args":[{"var":"c"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"u"},{"lit":"y"}],"measure":"kin_velocity"},{"args":[{"var":"c"},{"lit":"y"}],"measure":"st_lane_direction"}]}]}},"rhs":{"mul":[{"param":"perpendicular_tolerance"},{"args":[{"var":"u"}],"measure":"kin_speed"}]}}]}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+WITNESS	holds	drv.motion.moves_across_carrier@w
+WITNESS	fails	drv.motion.moves_across_carrier@w
+WITNESS	blind	drv.motion.moves_across_carrier@w
+OCC	u
+OCC	u
+OCC	c
+OCC	u
+OCC	c
+OCC	u
+INST	drv.motion.moves_across_carrier@w	ok
+TIME	checks	3
+TIME	lint	8
+SCEN	holds	drv.motion.moves_across_carrier@w	compliant	compliant	ok
+TIME	scenario:drv.motion.moves_across_carrier@w/holds	11
+SCEN	fails	drv.motion.moves_across_carrier@w	violated	violated	ok
+TIME	scenario:drv.motion.moves_across_carrier@w/fails	10
+SCEN	blind	drv.motion.moves_across_carrier@w	unknown	unknown	ok
+TIME	scenario:drv.motion.moves_across_carrier@w/blind	14
+TIME	witnesses	35
+DONE_WITNESSES
+'TrafficSpec.Concepts.motion.moves_across_carrier.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.motion.moves_across_carrier.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.motion.moves_across_carrier.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	drv.motion.moves_across_carrier@w	2	2
+TIME	adequacy_start	7
+TIME	adequacy	70
+DONE

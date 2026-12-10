@@ -1,0 +1,530 @@
+{
+ "digest": "6dfe75634dae2910f2212545202abb113d0c73bb8764700ae11feb6451a574e4",
+ "answer": {
+  "selection": [
+   {
+    "definition": "DEF-NRS-484A-030",
+    "term": "bus",
+    "representation": "aggregate",
+    "target": "DEF-NRS-484A-030::bus",
+    "quote": "“Bus” means a vehicle owned by the State, a political subdivision or a private school or nursery, designed for carrying more than 10 passengers and used for the transportation of persons, or a vehicle, other than a taxicab, designed and used for the transportation of persons for compensation.",
+    "reason": "The definition denotes a set of vehicles by their ownership, design and use, which identifies tracked road users that the ru.* classes can classify."
+   }
+  ],
+  "aggregates": [
+   {
+    "aggregate_id": "DEF-NRS-484A-030::bus",
+    "term": "bus",
+    "definition": "DEF-NRS-484A-030",
+    "classifications": [
+     {
+      "class": "ru.bicycle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "Devices moved by human power or used exclusively upon stationary rails"
+       },
+       {
+        "definition": "DEF-NRS-484A-025",
+        "words": "a device propelled by human power upon which a person may ride"
+       }
+      ],
+      "reason": "A bicycle is propelled by human power, and the vehicle definition excepts devices moved by human power, so no bicycle is a vehicle and none can be a bus."
+     },
+     {
+      "class": "ru.bus",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-030",
+        "words": "a vehicle owned by the State, a political subdivision or a private school or nursery, designed for carrying more than 10 passengers and used for the transportation of persons"
+       },
+       {
+        "definition": "DEF-NRS-484A-030",
+        "words": "or a vehicle, other than a taxicab, designed and used for the transportation of persons for compensation"
+       }
+      ],
+      "reason": "The class's legal classification is under this very definition, so every condition it states holds of each member.",
+      "basis": [
+       {
+        "class": "ru.bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a bus under NRS 484A.030, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.child",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "every device in, upon or by which any person or property is or may be transported or drawn upon a highway"
+       },
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot"
+       }
+      ],
+      "reason": "A child pedestrian is a person afoot rather than a device, so no member is a vehicle and none can be a bus."
+     },
+     {
+      "class": "ru.commercial_motor_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-030",
+        "words": "or a vehicle, other than a taxicab, designed and used for the transportation of persons for compensation"
+       }
+      ],
+      "reason": "A charter motor coach that is maintained primarily for a charter company's business and is designed and used to carry hired passengers for compensation is a commercial vehicle under LVMC 11.02.070 and also meets the words; every member the words admit is confirmed a bus under NRS 484A.030 and so carries ru.bus.",
+      "covered_by": [
+       "ru.bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.commercial_motor_vehicle",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a commercial vehicle under LVMC 11.02.070"
+       },
+       {
+        "class": "ru.bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a bus under NRS 484A.030, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.electric_bicycle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "Electric bicycles"
+       }
+      ],
+      "reason": "The vehicle definition excepts electric bicycles as NRS 484B.017 defines them, and the class is confirmed under that definition, so no member is a vehicle."
+     },
+     {
+      "class": "ru.electric_scooter",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "An electric scooter"
+       }
+      ],
+      "reason": "The vehicle definition excepts an electric scooter under NRS 484A.082, which admits the same road users as the definitions the class is confirmed under, so no member is a vehicle."
+     },
+     {
+      "class": "ru.emergency_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-030",
+        "words": "a vehicle owned by the State, a political subdivision or a private school or nursery, designed for carrying more than 10 passengers and used for the transportation of persons"
+       }
+      ],
+      "reason": "The words do not decide whether an authorized emergency vehicle is admitted, since nothing in them includes or excludes a state-owned emergency vehicle designed for more than 10 passengers; any member they admit would carry ru.bus, which is included and listed for every road user confirmed a bus under this definition.",
+      "covered_by": [
+       "ru.bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a bus under NRS 484A.030, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.fire_apparatus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-030",
+        "words": "a vehicle owned by the State, a political subdivision or a private school or nursery, designed for carrying more than 10 passengers and used for the transportation of persons"
+       }
+      ],
+      "reason": "The words do not decide whether fire apparatus is admitted, since they neither include nor exclude a crew carrier owned by a political subdivision and designed for more than 10 persons; any member they admit would carry ru.bus, which is included and listed for every road user confirmed a bus under this definition.",
+      "covered_by": [
+       "ru.bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a bus under NRS 484A.030, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.limousine",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-030",
+        "words": "or a vehicle, other than a taxicab, designed and used for the transportation of persons for compensation"
+       },
+       {
+        "definition": "DEF-NRS-484A-270",
+        "words": "a motor vehicle designed or constructed to accommodate and transport not more than six passengers, including the driver, and used to transport passengers for a charge or fee"
+       }
+      ],
+      "reason": "A licensed limousine that is designed for ten persons including the driver and is used to carry hired passengers for a fee is not a taxicab under NRS 484A.270, because it carries more than six, so it meets the second branch; every member the words admit is confirmed a bus and so carries ru.bus.",
+      "covered_by": [
+       "ru.bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.limousine",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a limousine under LVMC 11.02.090"
+       },
+       {
+        "class": "ru.bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a bus under NRS 484A.030, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.moped",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-030",
+        "words": "or a vehicle, other than a taxicab, designed and used for the transportation of persons for compensation"
+       }
+      ],
+      "reason": "The words do not decide whether a moped, which is a vehicle, is ever designed and used to carry persons for compensation; any member they admit would carry ru.bus, which is included and listed for every road user confirmed a bus under this definition.",
+      "covered_by": [
+       "ru.bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a bus under NRS 484A.030, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.motor_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-030",
+        "words": "a vehicle owned by the State, a political subdivision or a private school or nursery, designed for carrying more than 10 passengers and used for the transportation of persons"
+       }
+      ],
+      "reason": "A self-propelled motor coach owned by a county, designed for 40 passengers and used to transport persons, meets the words; every member the words admit is confirmed a bus and so carries ru.bus.",
+      "covered_by": [
+       "ru.bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.motor_vehicle",
+        "words": "a self-propelled vehicle other than a rail vehicle"
+       },
+       {
+        "class": "ru.bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a bus under NRS 484A.030, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.motorcycle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-030",
+        "words": "or a vehicle, other than a taxicab, designed and used for the transportation of persons for compensation"
+       }
+      ],
+      "reason": "The words do not decide whether a motorcycle is ever designed and used to carry persons for compensation; any member they admit would carry ru.bus, which is included and listed for every road user confirmed a bus under this definition.",
+      "covered_by": [
+       "ru.bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a bus under NRS 484A.030, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.official_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-030",
+        "words": "a vehicle owned by the State, a political subdivision or a private school or nursery, designed for carrying more than 10 passengers and used for the transportation of persons"
+       }
+      ],
+      "reason": "The words do not decide whether a motor vehicle in official service is admitted, since they neither include nor exclude a municipal vehicle designed for more than 10 passengers; any member they admit would carry ru.bus, which is included and listed for every road user confirmed a bus under this definition.",
+      "covered_by": [
+       "ru.bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a bus under NRS 484A.030, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.pedestrian",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "every device in, upon or by which any person or property is or may be transported or drawn upon a highway"
+       }
+      ],
+      "reason": "A pedestrian is a person rather than a device, and a definition limited to vehicles does not admit the person by virtue of the wheelchair or device they use, so no member is a bus."
+     },
+     {
+      "class": "ru.pedestrian_with_white_cane_or_guide_animal",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "every device in, upon or by which any person or property is or may be transported or drawn upon a highway"
+       }
+      ],
+      "reason": "Members of this class are pedestrian persons rather than devices, so none is a vehicle and none can be a bus."
+     },
+     {
+      "class": "ru.rail_vehicle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "Devices moved by human power or used exclusively upon stationary rails"
+       }
+      ],
+      "reason": "Every member is a device used only on fixed rails, and the vehicle definition excepts such devices, so none is a vehicle."
+     },
+     {
+      "class": "ru.school_bus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-030",
+        "words": "a vehicle owned by the State, a political subdivision or a private school or nursery, designed for carrying more than 10 passengers and used for the transportation of persons"
+       }
+      ],
+      "reason": "A school bus owned by a school district, designed for 40 passengers and regularly used to transport children to school, meets the words; every member the words admit is confirmed a bus and so carries ru.bus.",
+      "covered_by": [
+       "ru.bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.school_bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230"
+       },
+       {
+        "class": "ru.school_bus",
+        "words": "it lists `ru.bus` as well only where it confirms that the vehicle is a bus under NRS 484A.030, and neither class implies the other"
+       },
+       {
+        "class": "ru.bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a bus under NRS 484A.030, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.taxicab",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-030",
+        "words": "a vehicle owned by the State, a political subdivision or a private school or nursery, designed for carrying more than 10 passengers and used for the transportation of persons"
+       },
+       {
+        "definition": "DEF-NRS-484A-030",
+        "words": "or a vehicle, other than a taxicab, designed and used for the transportation of persons for compensation"
+       },
+       {
+        "definition": "DEF-NRS-484A-270",
+        "words": "a motor vehicle designed or constructed to accommodate and transport not more than six passengers, including the driver, and used to transport passengers for a charge or fee"
+       }
+      ],
+      "reason": "The taxicab exception reaches only the second branch, and because NRS 484A.270 joins design and construction with \"or\", a taxicab constructed for six passengers but designed for more than 10, and owned by the State, a political subdivision or a private school or nursery, is not excluded from the first branch; the words therefore do not decide whether a member is admitted, and any member they admit would carry ru.bus, which is included and listed for every road user confirmed a bus under this definition.",
+      "covered_by": [
+       "ru.bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a bus under NRS 484A.030, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.tour_or_shuttle_bus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-030",
+        "words": "or a vehicle, other than a taxicab, designed and used for the transportation of persons for compensation"
+       }
+      ],
+      "reason": "A casino shuttle that is designed for 25 persons and used to carry passengers to and from hotels for a fare is not a taxicab and meets the second branch; every member the words admit is confirmed a bus and so carries ru.bus.",
+      "covered_by": [
+       "ru.bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.tour_or_shuttle_bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a tour bus or shuttle bus under LVMC 11.02.150"
+       },
+       {
+        "class": "ru.tour_or_shuttle_bus",
+        "words": "it lists `ru.bus` as well only where it confirms that the vehicle is a bus under NRS 484A.030, and neither class implies the other"
+       },
+       {
+        "class": "ru.bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a bus under NRS 484A.030, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.tow_car",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-030",
+        "words": "a vehicle owned by the State, a political subdivision or a private school or nursery, designed for carrying more than 10 passengers and used for the transportation of persons"
+       }
+      ],
+      "reason": "The words do not decide whether a tow car, which is exclusively used for towing or assistance, is ever also designed and used to transport persons as they require; any member they admit would carry ru.bus, which is included and listed for every road user confirmed a bus under this definition.",
+      "covered_by": [
+       "ru.bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a bus under NRS 484A.030, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.trailer",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "every device in, upon or by which any person or property is or may be transported or drawn upon a highway"
+       },
+       {
+        "definition": "DEF-NRS-484A-030",
+        "words": "a vehicle owned by the State, a political subdivision or a private school or nursery, designed for carrying more than 10 passengers and used for the transportation of persons"
+       }
+      ],
+      "reason": "A drawn unit is a vehicle, and the words do not decide whether a trailer designed for more than 10 passengers is admitted; any member they admit would carry ru.bus, which is included and listed for every road user confirmed a bus under this definition.",
+      "covered_by": [
+       "ru.bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a bus under NRS 484A.030, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.transit_bus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-030",
+        "words": "or a vehicle, other than a taxicab, designed and used for the transportation of persons for compensation"
+       }
+      ],
+      "reason": "An RTC bus that is designed for 40 riders and used to carry fare-paying passengers on a public route is not a taxicab and meets the second branch; every member the words admit is confirmed a bus and so carries ru.bus.",
+      "covered_by": [
+       "ru.bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.transit_bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is an RTC bus under LVMC 11.02.120"
+       },
+       {
+        "class": "ru.transit_bus",
+        "words": "it lists `ru.bus` as well only where it confirms that the vehicle is a bus under NRS 484A.030, and neither class implies the other"
+       },
+       {
+        "class": "ru.bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a bus under NRS 484A.030, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.trimobile",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-030",
+        "words": "or a vehicle, other than a taxicab, designed and used for the transportation of persons for compensation"
+       }
+      ],
+      "reason": "The words do not decide whether a trimobile is ever designed and used to carry persons for compensation; any member they admit would carry ru.bus, which is included and listed for every road user confirmed a bus under this definition.",
+      "covered_by": [
+       "ru.bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a bus under NRS 484A.030, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.truck",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-030",
+        "words": "a vehicle owned by the State, a political subdivision or a private school or nursery, designed for carrying more than 10 passengers and used for the transportation of persons"
+       }
+      ],
+      "reason": "The words do not decide whether a goods-carrying truck is ever also designed and used to transport persons as they require; any member they admit would carry ru.bus, which is included and listed for every road user confirmed a bus under this definition.",
+      "covered_by": [
+       "ru.bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a bus under NRS 484A.030, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.vehicle_combination",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-030",
+        "words": "a vehicle owned by the State, a political subdivision or a private school or nursery, designed for carrying more than 10 passengers and used for the transportation of persons"
+       }
+      ],
+      "reason": "The words do not decide whether a drawing vehicle and what it draws, tracked as one body, are admitted as a bus; any member they admit would carry ru.bus, which is included and listed for every road user confirmed a bus under this definition.",
+      "covered_by": [
+       "ru.bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a bus under NRS 484A.030, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

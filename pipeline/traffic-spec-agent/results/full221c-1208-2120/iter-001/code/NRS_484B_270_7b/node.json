@@ -1,0 +1,200 @@
+{
+ "node_id": "NRS_484B_270_7b",
+ "law_refs": [
+  "NRS-484B-270-7b"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+   "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "b1",
+   "text": "7.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s1",
+   "text": "The operator of a bicycle, an electric bicycle or an electric scooter",
+   "role": "subject"
+  },
+  {
+   "id": "o1",
+   "text": "shall not: (b) Overtake and pass",
+   "role": "obligation"
+  },
+  {
+   "id": "c1",
+   "text": "a motor vehicle",
+   "role": "condition"
+  },
+  {
+   "id": "st1",
+   "text": "unless the operator can do so safely without endangering himself or herself or the occupants of the motor vehicle.",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+    "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+   ],
+   "derived": [],
+   "justification": "The three defined terms are admitted aggregates (DEF-NRS-484A-025::bicycle, DEF-NRS-484B-017::electric_bicycle, DEF-NRS-484B-018::electric_scooter); ru.aggregate is 'membership of a legal aggregate' and each is claimed as such, never expanded into classes. The subject is a road user of any of the three. ru.aggregate is 'Not a stand-in for' a relational role such as who operates: 'the operator of' is read through the device's controlled motion (agency reading)."
+  },
+  {
+   "span": "o1",
+   "atoms": [],
+   "derived": [
+    "drv.interaction.draws_ahead_from_behind",
+    "drv.interaction.wholly_behind"
+   ],
+   "justification": "To overtake and pass is to come up from behind and draw ahead: drv.interaction.draws_ahead_from_behind 'Road user a draws ahead of road user b, having come up from behind it, at the observation: an event' (proposed this iteration, reused by id); it leaves 'on which side a passes b' undenoted, as the words do. drv.interaction.wholly_behind ('a lies wholly behind b at the observation, measured along b's heading') marks the observation from which the pass is under way, over which the safety bound of span st1 is read. The fenced drv.interaction.passes_from_behind of the mapping index is not claimed."
+  },
+  {
+   "span": "c1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "'motor vehicle' is the admitted aggregate DEF-NRS-484A-130::motor_vehicle ('every vehicle which is self-propelled but not operated upon rails. The term does not include an electric bicycle or an electric scooter'), claimed as ru.aggregate; the road user passed must be of it."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "st1",
+   "standard": "can do so safely without endangering himself or herself or the occupants of the motor vehicle",
+   "concepts": [
+    "rel.contact",
+    "rel.surface_gap",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "drv.interaction.wholly_behind"
+   ],
+   "params": [
+    "p.bicycle_passing_clearance",
+    "p.conflict_horizon",
+    "p.conflict_clearance"
+   ],
+   "convention": "Endangering the occupants of the motor vehicle is read as contact with it (rel.contact) or passing it, while abreast, with a body gap (rel.surface_gap) below the door-and-mirror-zone clearance of bicycle facility design (p.bicycle_passing_clearance); endangering the rider is read as contact with any road user or a serious conflict of the traffic-conflict technique: another road user approaching the rider within the time-to-collision horizon (p.conflict_horizon) to a closest-approach centre distance below the clearance at which bodies nearly touch (p.conflict_clearance). Each is read at every observation of the pass, from the latest observation at which the rider lay wholly behind the motor vehicle to the observation at which it draws ahead.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+    "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+   ]
+  }
+ ],
+ "applicability": "s, a road user of the bicycle, electric bicycle or electric scooter aggregate, draws ahead from behind (drv.interaction.draws_ahead_from_behind of s and m) some road user m of the motor vehicle aggregate (DEF-NRS-484A-130::motor_vehicle) at the observation.",
+ "obligation": "For every road user m of the motor vehicle aggregate that s draws ahead from behind at this observation: at every observation from the latest one at which s lay wholly behind m (drv.interaction.wholly_behind of s and m) up to and including this one, (1) s is in contact (rel.contact) with no road user; (2) at each such observation at which the bodies are abreast (neither s wholly behind m nor m wholly behind s, drv.interaction.wholly_behind both ways), the surface gap between s and m (rel.surface_gap) is at least p.bicycle_passing_clearance; and (3) no road user u other than s and m approaches s within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance (prim.closest_approach_within, prim.closest_approach_distance). The search back ends at that latest observation, or at the first observation of the recording where the concept found the start there.",
+ "params": [
+  "p.bicycle_passing_clearance",
+  "p.conflict_horizon",
+  "p.conflict_clearance"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'The operator of' a bicycle, electric bicycle or electric scooter is read through the device's controlled motion: rider and device are one tracked road user whose motion the rule judges.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "st1",
+   "why": "Endangerment is read only through contact with road users, the body gap to the motor vehicle passed, and conflicts with other road users during the pass; hazards from fixed objects or the rider's own handling are not read, and the conduct after the rider has drawn ahead (cutting in) belongs to no observation of the pass.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A bicycle rides up from wholly behind a car travelling slowly in the same lane and draws wholly ahead of it; while it is abreast of the car an oncoming car closes on the bicycle and its closest-approach centre distance within p.conflict_horizon is below p.conflict_clearance."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same pass on a clear road: the bicycle keeps a body gap of more than p.bicycle_passing_clearance from the car while abreast, touches nothing, and no other road user approaches it within the conflict horizon to below the conflict clearance."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A bicycle rides alone along a lane; no motor vehicle is in the scene, so it overtakes none."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the bearing between the bicycle and the car is unobserved, and the heading, contact, longitudinal overlap and body gap are unobserved with it, so whether the bicycle drew ahead from behind the car, and how close it came, cannot be decided.",
+   "masked": [
+    "rel.bearing",
+    "kin.heading",
+    "rel.contact",
+    "rel.longitudinal_overlap",
+    "rel.surface_gap"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.draws_ahead_from_behind": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.interaction.wholly_behind": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

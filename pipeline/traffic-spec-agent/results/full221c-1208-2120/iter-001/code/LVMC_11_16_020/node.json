@@ -1,0 +1,165 @@
+{
+ "node_id": "LVMC_11_16_020",
+ "law_refs": [
+  "LVMC-11-16-020"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.subject"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "The prima facie speed limit shall be fifteen miles per hour",
+   "role": "obligation"
+  },
+  {
+   "id": "s2",
+   "text": "when in a school zone",
+   "role": "condition"
+  },
+  {
+   "id": "s3",
+   "text": "during school hours",
+   "role": "condition"
+  },
+  {
+   "id": "s4",
+   "text": "on days on which such school is in session",
+   "role": "condition"
+  },
+  {
+   "id": "s5",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s6",
+   "text": "upon the grounds or parking lots thereof",
+   "role": "condition"
+  },
+  {
+   "id": "s7",
+   "text": "at all times",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "kin.speed",
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "kin.speed is the 'magnitude of velocity' (m/s) of the road user the limit binds; ru.subject is 'the road user whose conduct a rule judges'. The limit is a bound on the subject's speed; reused from the mapping of LVMC_11_16_060 ('The prima facie speed limit is twenty-five miles per hour' -> kin.speed)."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "dev.zone_sign",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "'School zone' (DEF-NRS-484B-063) means 'those sections of streets which are adjacent to school property'; the ontology (section 9) reads such a category, where it is also marked on the road by a sign, through the sign: dev.zone_sign 'a sign that begins or ends a signed zone along the road; kind in {school, ...}', kind school. dev.governs 'the travel regions whose traffic the device controls' ties the sign to the travel region (st.travel_region) whose footprint the subject overlaps (rel.occupies 'a road user's footprint overlaps a lane / region'). Not a stand-in for whether the condition holds now: the hours are carried by the assumptions on s3 and s4, never by the sign."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "s3",
+   "id": "asm.pupils_in_class_hours",
+   "meaning": "the trace's observations fall within the hours when the pupils of the school served by the school zones and school crossing zones the trace's map contains are in class"
+  },
+  {
+   "span": "s4",
+   "id": "asm.school_session_day",
+   "meaning": "the trace's observations fall on a day on which the school served by the school zones and school crossing zones the trace's map contains is in session"
+  },
+  {
+   "span": "s6",
+   "id": "asm.on_school_grounds_or_parking_lot",
+   "meaning": "the trace's scene lies on the grounds of a school or on a parking lot of a school"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "s7",
+   "why": "'at all times' states that the grounds condition carries no hours or days; it adds no restriction: the duty on the grounds is the same whether or not the words are there.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.subject"
+   ]
+  }
+ ],
+ "applicability": "Either (a) s's footprint overlaps a travel region governed by a zone sign of kind school, and the trace declares asm.pupils_in_class_hours and asm.school_session_day; or (b) the trace declares asm.on_school_grounds_or_parking_lot.",
+ "obligation": "s's speed (kin.speed) does not exceed the literal 15 mph.",
+ "params": [],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'prima facie' speed limit is read as a maximum the subject's speed must not exceed; the evidentiary character of a prima facie limit is not modelled, as for LVMC_11_16_060.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s travels at 12 m/s on a lane governed by a school zone sign; the trace declares asm.pupils_in_class_hours and asm.school_session_day."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "as forbid, s travels at 6 m/s."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s travels at 12 m/s on a lane no school zone sign governs; the trace declares asm.on_school_grounds_or_parking_lot false."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "as forbid, s's speed is not observed.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "no school zone sign; the trace declares asm.on_school_grounds_or_parking_lot; s travels at 10 m/s."
+  }
+ ],
+ "literals": [
+  {
+   "span": "s1",
+   "text": "fifteen miles per hour",
+   "value": 15,
+   "unit": "mph"
+  }
+ ],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {}
+}

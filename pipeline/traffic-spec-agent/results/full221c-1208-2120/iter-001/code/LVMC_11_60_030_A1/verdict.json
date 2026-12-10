@@ -1,0 +1,215 @@
+{
+ "verdict": "OK",
+ "details": [
+  "7 witnesses, 7 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "not": {
+       "args": [
+        {
+         "var": "s"
+        },
+        {
+         "lit": "DEF-LVMC-11-02-150::tour_bus"
+        }
+       ],
+       "atom": "ru_aggregate",
+       "params": []
+      }
+     },
+     {
+      "and": [
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "lit": "DEF-NRS-484A-320::vehicle"
+         }
+        ],
+        "atom": "ru_aggregate",
+        "params": []
+       },
+       {
+        "and": [
+         {
+          "body": {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "h"
+            }
+           ],
+           "atom": "rel_occupies",
+           "params": []
+          },
+          "exists_region": {
+           "lit": "highway"
+          },
+          "var": "h"
+         },
+         {
+          "asm": "asm.within_city_limits"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [
+    "asm.within_city_limits"
+   ],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-030::bus"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [
+    "fact.route_terminus_at_region"
+   ],
+   "id": "LVMC_11_60_030_A1",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-60-030-A1"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "or": [
+     {
+      "not": {
+       "args": [
+        {
+         "var": "s"
+        }
+       ],
+       "derived": "drv_motion_standing",
+       "params": [
+        {
+         "param": "p.halt_speed_tolerance"
+        }
+       ]
+      }
+     },
+     {
+      "or": [
+       {
+        "body": {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "z"
+            }
+           ],
+           "atom": "rel_occupies",
+           "params": []
+          },
+          {
+           "or": [
+            {
+             "args": [
+              {
+               "var": "z"
+              },
+              {
+               "lit": "bus_stop"
+              }
+             ],
+             "atom": "st_curb_zone_kind",
+             "params": []
+            },
+            {
+             "args": [
+              {
+               "var": "z"
+              },
+              {
+               "lit": "bus_stand"
+              }
+             ],
+             "atom": "st_curb_zone_kind",
+             "params": []
+            }
+           ]
+          }
+         ]
+        },
+        "exists_region": {
+         "lit": "curb_zone"
+        },
+        "var": "z"
+       },
+       {
+        "body": {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "r"
+            }
+           ],
+           "atom": "rel_occupies",
+           "params": []
+          },
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "r"
+            }
+           ],
+           "fact": "fact.route_terminus_at_region"
+          }
+         ]
+        },
+        "exists_region": {
+         "lit": "travel_region"
+        },
+        "var": "r"
+       }
+      ]
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [
+    "standing_or_parking"
+   ],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "f2542396da14f8bb1981ffd0",
+  "candidate_digest": "61f37205e8acfb32d6f099a2299bebc31cb168cce80fcc1810e21132ea5f7885"
+ }
+}

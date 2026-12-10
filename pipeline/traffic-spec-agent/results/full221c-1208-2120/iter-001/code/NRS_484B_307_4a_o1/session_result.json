@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "193c5f373b1447cfa4222a86acd95ba9",
+ "result": {
+  "duration_api_ms": 334039,
+  "stop_reason": "end_turn",
+  "session_id": "2bf05f9c-2b21-4664-8cd0-165d30acab22",
+  "total_cost_usd": 1.9473088800000002,
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 113127,
+   "cache_read_input_tokens": 929484,
+   "output_tokens": 33964,
+   "output_tokens_details": {
+    "thinking_tokens": 23196
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 113127,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 790,
+     "cache_read_input_tokens": 115515,
+     "cache_creation_input_tokens": 2323,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2323
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 33964,
+    "cacheReadInputTokens": 929484,
+    "cacheCreationInputTokens": 113127,
+    "webSearchRequests": 0,
+    "costUSD": 1.9473088800000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 23196,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 113127,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01DZiygco2b3GcsMdJRCbJiz",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221c-1208-2120 --node_id NRS_484B_307_4a_o1 --help 2>&1 | head -0; true",
+     "description": "(skipped)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 14,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for node `NRS_484B_307_4a_o1` on the first counted run, using 1 of the 6 runs (9 witnesses, no rule compositions). Two earlier runs were on the unchanged skeleton files and didn't count; the second of those was a mistake on my part. I also tried one command with an extra `--help` flag, which the shell refused.\n\n**What the rule checks.** The rule is judged at the moment the vehicle leaves an intersection. It applies when, at the vehicle's latest entry into that intersection (or the observation just before), all of these held:\n- the vehicle was on an approach lane that is not an intersection and that leads into it;\n- a signal head governing that lane showed a green left, right or U-turn arrow and no other state.\n\nThe duty then re-selects the same intersection, lane and head, and checks the heading change since the entry against the arrow's bound:\n- **Left arrow:** at least `p.turn_heading_min`.\n- **Right arrow:** at most minus `p.turn_heading_min`.\n- **U-turn arrow:** at least `p.u_turn_heading_min`.\n\nI added no readings of my own beyond the node's.\n\n**Witnesses.** The four planned scenarios (forbid, permit, idle, blind) are built, plus five extra branch tests:\n- right arrow with the car going straight: violated;\n- right arrow with a right turn: compliant;\n- U-turn arrow with only a 90° left turn: violated;\n- left arrow shown with a red ball, so not \"alone\": not applicable;\n- an approach lane that ends 4.4 m before the intersection, which tests the \"or the observation before it\" case: violated.\n\nAll scenes are sampled every 50 ms so the heading change can be computed.\n\n**Open doubt, recorded in `node_report.json`.** For \"no other state\", every other signal state counts, including `unknown`. So a head that reports `unknown` next to the arrow makes the rule not apply, rather than leaving the result unknown. A reviewer should decide whether that case should stay undecided instead.\n\nFiles are in `results/full221c-1208-2120/iter-001/code/NRS_484B_307_4a_o1/`:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 113501,
+  "type": "result",
+  "duration_ms": 415824,
+  "uuid": "86327664-4adc-4b59-986e-0ecfe74bf2b6",
+  "ttft_stream_ms": 7676,
+  "time_to_request_ms": 295,
+  "first_content_frame_ms": 7676,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 33964,
+    "cacheReadInputTokens": 929484,
+    "cacheCreationInputTokens": 113127,
+    "webSearchRequests": 0,
+    "costUSD": 1.9473088800000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 23196,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 113127,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-10T05:54:24.502Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

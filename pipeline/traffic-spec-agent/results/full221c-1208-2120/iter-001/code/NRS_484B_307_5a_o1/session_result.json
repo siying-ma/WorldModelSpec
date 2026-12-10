@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "193c5f373b1447cfa4222a86acd95ba9",
+ "result": {
+  "duration_api_ms": 281571,
+  "stop_reason": "end_turn",
+  "session_id": "9eff34a1-ea7c-4681-8036-c61aac80da51",
+  "total_cost_usd": 2.0957155999999997,
+  "usage": {
+   "input_tokens": 30,
+   "cache_creation_input_tokens": 132787,
+   "cache_read_input_tokens": 1458200,
+   "output_tokens": 27557,
+   "output_tokens_details": {
+    "thinking_tokens": 17591
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 132787,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 792,
+     "cache_read_input_tokens": 135352,
+     "cache_creation_input_tokens": 2146,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2146
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 27557,
+    "cacheReadInputTokens": 1458200,
+    "cacheCreationInputTokens": 132787,
+    "webSearchRequests": 0,
+    "costUSD": 2.0957155999999997,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 17591,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 132787,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_019K7kQfYn5WKgaTTFCTNzG2",
+    "tool_input": {
+     "command": "python -m harness gate --help >/dev/null 2>&1; echo skip",
+     "description": "(not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 17,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_307_5a_o1 on the first counted run: 7 witnesses pass, 1 of the 6 budgeted runs used. Before that I started the gate twice by mistake while the files were still the untouched skeletons. Both runs returned `UNUSED_CLAIM` and neither counted against the budget.\n\n**How the rule is written**\n- **Who it applies to:** road users in both the traffic and the vehicle groups, joined with \"and\", because \"vehicular traffic\" is traffic that is a vehicle.\n- **When it applies:** at the observation where the car leaves an intersection, provided that when it last entered it was in an approach lane (a travel region that isn't an intersection). That lane must enter the intersection and be governed by a signal head showing the green straight arrow and nothing else. \"Nothing else\" is written as \"shows the straight arrow and none of the other 22 signal states\".\n- **The record's \"at the entry or the observation before it\":** I wrote this exactly, without a time window. At the entry, either the condition holds, or it fails there and held at the observation before.\n- **What it requires:** across that same selection, the heading change since entering is smaller in size than `p.turn_heading_min`. It is measured with the reviewed 50 ms sampling step.\n- I made no readings of my own, so `narrowings` is empty.\n\n**Witnesses:** the four planned ones (forbid, permit, idle, blind) plus three extra cases so that every part of the formula affects some verdict:\n- **branch_1:** the arrow is shown with a red light beside it, so it isn't \"alone\". Expected: not applicable.\n- **branch_2:** the head governs only the intersection, not the lane the car approaches in. Expected: not applicable.\n- **branch_3:** the arrow shows only at the observation before the entry, then turns red. Expected: violated, which tests the \"observation before\" part.\n\n**One doubt, written to `node_report.json`:** \"No other state\" also rules out the signal state called `unknown`. A head reported as showing the arrow plus `unknown` is therefore read as not alone, so the rule doesn't apply, rather than giving an unknown verdict. A reviewer should decide whether that case should be unknown instead.\n\nFiles are in `results/full221c-1208-2120/iter-001/code/NRS_484B_307_5a_o1/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 44416,
+  "type": "result",
+  "duration_ms": 354728,
+  "uuid": "3c42f0c9-2b32-48f8-a8ab-e502193235ad",
+  "ttft_stream_ms": 3906,
+  "time_to_request_ms": 307,
+  "first_content_frame_ms": 3906,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 27557,
+    "cacheReadInputTokens": 1458200,
+    "cacheCreationInputTokens": 132787,
+    "webSearchRequests": 0,
+    "costUSD": 2.0957155999999997,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 17591,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 132787,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-10T05:55:08.640Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

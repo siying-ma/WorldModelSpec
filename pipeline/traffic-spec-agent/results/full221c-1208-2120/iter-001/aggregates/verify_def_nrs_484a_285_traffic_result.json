@@ -1,0 +1,47 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "193c5f373b1447cfa4222a86acd95ba9",
+ "result": {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "result": "{\n  \"aggregate_id\": \"DEF-NRS-484A-285::traffic\",\n  \"classifications\": [\n    {\n      \"class\": \"ru.pedestrian\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The traffic definition expressly admits pedestrians, and the quoted legal-classification contract identifies members as pedestrians under the referenced definition.\"\n    },\n    {\n      \"class\": \"ru.child\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The named child afoot is admitted as a pedestrian, and the quoted contracts account for every admitted child through ru.pedestrian, observed or marked unobserved.\"\n    },\n    {\n      \"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The named blind person afoot is admitted as a pedestrian, and the quoted contracts account for every admitted member through ru.pedestrian, observed or marked unobserved.\"\n    },\n    {\n      \"class\": \"ru.bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The described human-powered riding device is an other conveyance even though the vehicle definition excepts devices moved by human power.\"\n    },\n    {\n      \"class\": \"ru.electric_bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The described device upon which a person may ride falls within other conveyances despite its exception from the vehicle definition.\"\n    },\n    {\n      \"class\": \"ru.electric_scooter\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The described scooter is designed to convey a standing or seated rider and therefore falls within other conveyances notwithstanding the vehicle exception.\"\n    },\n    {\n      \"class\": \"ru.rail_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The stationary-rail exception limits vehicles but does not remove the class's rail conveyances from the separate admitting words other conveyances.\"\n    },\n    {\n      \"class\": \"ru.bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"A bus under the contract's cited definition is expressly a vehicle, which the traffic definition admits.\"\n    },\n    {\n      \"class\": \"ru.commercial_motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes either a motor vehicle or a tracked motor-vehicle-and-trailer combination, both admitted by the traffic definition's vehicles and conveyances singly or together.\"\n    },\n    {\n      \"class\": \"ru.emergency_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The authorized emergency vehicle described by the contract is a vehicle admitted by the traffic definition without any requirement that emergency privileges be exercised now.\"\n    },\n    {\n      \"class\": \"ru.fire_apparatus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract expressly describes a motor vehicle, so the admitting words reach it without requiring authorized-emergency-vehicle status.\"\n    },\n    {\n      \"class\": \"ru.limousine\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The limousine described by the contract and its cited definition is a motor vehicle within the admitting words.\"\n    },\n    {\n      \"class\": \"ru.moped\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quoted motor-driven scooter, motor-driven cycle or similar vehicle falls within vehicles and other conveyances.\"\n    },\n    {\n      \"class\": \"ru.motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract's self-propelled nonrail vehicle falls within the quoted vehicles and other conveyances.\"\n    },\n    {\n      \"class\": \"ru.motorcycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The motorcycle described under the contract's cited definitions is a motor vehicle within the traffic definition's admitting words.\"\n    },\n    {\n      \"class\": \"ru.official_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract expressly identifies a motor vehicle, and the traffic definition does not require that its official service be performed now.\"\n    },\n    {\n      \"class\": \"ru.school_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The school bus described under NRS 484A.230 is a motor vehicle admitted independently of whether ru.bus also applies.\"\n    },\n    {\n      \"class\": \"ru.taxicab\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Both taxicab definitions cited by the contract describe a motor vehicle, which the traffic definition admits.\"\n    },\n    {\n      \"class\": \"ru.tour_or_shuttle_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract's cited definition describes a motor vehicle, so admission does not depend on the separate ru.bus classification.\"\n    },\n    {\n      \"class\": \"ru.tow_car\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tow car described by the contract's cited definition is a motor vehicle, and traffic admission does not require towing or assistance now.\"\n    },\n    {\n      \"class\": \"ru.trailer\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract's separately tracked vehicle built to be drawn by a motor vehicle falls within the quoted transportation-or-drawing language.\"\n    },\n    {\n      \"class\": \"ru.transit_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The RTC bus definition expressly describes a vehicle, so the traffic definition admits it without requiring ru.bus.\"\n    },\n    {\n      \"class\": \"ru.trimobile\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract expressly describes a motor vehicle, which the traffic definition admits independently of motorcycle classification.\"\n    },\n    {\n      \"class\": \"ru.truck\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract's motor vehicle for carrying goods falls within the quoted vehicle definition and the traffic admitting clause.\"\n    },\n    {\n      \"class\": \"ru.vehicle_combination\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The express words either singly or together admit the contract's motor vehicle and drawn vehicles tracked as one body.\"\n    }\n  ]\n}",
+  "num_turns": 1,
+  "duration_ms": 87133,
+  "total_cost_usd": null,
+  "usage": {
+   "input_tokens": 15097,
+   "input_tokens_details": {
+    "cache_write_tokens": 15094,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 15094
+    },
+    "audio_tokens": null,
+    "cached_tokens_details": null,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": null
+   },
+   "output_tokens": 4104,
+   "output_tokens_details": {
+    "reasoning_tokens": 2802,
+    "audio_tokens": null,
+    "text_tokens": null
+   },
+   "total_tokens": 19201,
+   "cost": null
+  },
+  "vendor": "openai",
+  "model": "openai/openai/gpt-6.1-sol",
+  "response_id": "resp_ve950Bo2vUHrp5gqElO2RFmZjVghaCqjhzhRGs6V5QUIpcWRSojlTBhigAQR_kxC9u-LqQCKzKny9lZTVoyTKnTSpYtyOgidF2WoZgepBgyclR1bFWI1RipnQ9CEPcUWdzLip6rC9Pc0ab4DRkPaxZTOGuOipPQ4o7ceDK3EL1qIxo_mUQ2wh7H-3IcqWesnGwreUk2yGil1JrqSgKnBv6JP363-lKQUR5d5AUk0hU4hMMK0zk6marwzMhHDhHE6P2dnepB6vZXxQmKpkdcRLNpi4pEkvib9gAQy6RoA48oZpsAErqOYtGrBhMlbvFuIh7rgc395uK4n65-kaQqQSOzUPCZEFl_eSsnpjQLksQCCmxLYW_x00O8Eg_BIwHsE5_wiH-vvsVQA00igKB4kKTZPt9dvrgdTgfFW-jHXI3cLQCI=",
+  "status": "completed",
+  "incomplete_details": null
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

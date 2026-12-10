@@ -1,0 +1,370 @@
+{
+ "node_id": "NRS_484B_267_2e",
+ "law_refs": [
+  "NRS-484B-267-2e"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "d1",
+   "text": "2. Upon approaching",
+   "role": "trigger"
+  },
+  {
+   "id": "d2",
+   "text": "an authorized emergency vehicle or an official vehicle of a regulatory agency",
+   "role": "trigger"
+  },
+  {
+   "id": "d3",
+   "text": "which is moving or preparing to move in any direction",
+   "role": "trigger"
+  },
+  {
+   "id": "d4",
+   "text": "including, without limitation, arriving at or leaving the scene of a crash or other incident",
+   "role": "trigger"
+  },
+  {
+   "id": "d5",
+   "text": "and making use of flashing lights meeting the requirements of",
+   "role": "trigger"
+  },
+  {
+   "id": "d6",
+   "text": "subsection 3 of NRS 484A.480 [DEF-NRS-484A-480-3]",
+   "role": "reference"
+  },
+  {
+   "id": "d7",
+   "text": "the driver of any other vehicle shall",
+   "role": "subject"
+  },
+  {
+   "id": "d8",
+   "text": "except when otherwise directed by a law enforcement officer",
+   "role": "exception"
+  },
+  {
+   "id": "e9",
+   "text": "(e) If possible",
+   "role": "standard"
+  },
+  {
+   "id": "e10",
+   "text": "drive in a lane that is not adjacent to the lane in which the authorized emergency vehicle or official vehicle of a regulatory agency is moving",
+   "role": "obligation"
+  },
+  {
+   "id": "e11",
+   "text": "unless roadway, traffic, weather or other conditions make doing so unsafe or impossible",
+   "role": "standard"
+  },
+  {
+   "id": "e12",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "d11",
+   "text": "4. As used in this section, “preparing to move” means any indication that is visible to an approaching driver that an authorized emergency vehicle or an official vehicle of a regulatory agency is about to move, including, without limitation",
+   "role": "definitional"
+  },
+  {
+   "id": "d12",
+   "text": "(a) A movement of the vehicle",
+   "role": "definitional"
+  },
+  {
+   "id": "d13",
+   "text": "or (b) The use of hand signals by the driver of the vehicle",
+   "role": "definitional"
+  }
+ ],
+ "elements": [
+  {
+   "span": "d1",
+   "atoms": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "derived": [],
+   "justification": "As NRS_484B_267_2f maps \"2. Upon approaching\": s and e approach within p.siren_warning_horizon to a closest-approach centre distance below p.siren_warning_clearance (\"not a stand-in for contact\": used as the approach only); the engagement continues for p.siren_warning_horizon after it."
+  },
+  {
+   "span": "d2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
+    "ru.official_vehicle"
+   ],
+   "derived": [],
+   "justification": "\"authorized emergency vehicle\" is an admitted aggregate; an official vehicle of a regulatory agency is ru.official_vehicle of kind regulatory_agency."
+  },
+  {
+   "span": "d3",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "Moving: e not at rest (drv.motion.at_rest false); preparing to move is read through d11 to d13. In any direction: e's direction is not restricted."
+  },
+  {
+   "span": "d5",
+   "atoms": [
+    "sig.warning_lamp"
+   ],
+   "derived": [],
+   "source_spans": [
+    "d6"
+   ],
+   "justification": "NRS 484A.480(3): \"Every authorized emergency vehicle must be equipped with at least one flashing red warning lamp visible from the front\": sig.warning_lamp of e, colour red, mode flashing, facing front, lit. Compliance with the Department's standards is omitted under equipment_specification_of_observed_use."
+  },
+  {
+   "span": "d7",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "\"vehicle\" is admitted (DEF-NRS-484A-320::vehicle); \"any other\": s is not e; the driver is read through the vehicle's controlled motion."
+  },
+  {
+   "span": "d8",
+   "atoms": [
+    "dev.governs",
+    "dev.human_direction",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "As NRS_484B_267_2f maps it: a police officer's direction (dev.human_direction role police_officer, any indication) governing a travel region s occupies lifts the duty."
+  },
+  {
+   "span": "e10",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.lane_adjacency",
+    "st.lane_direction",
+    "st.on_way",
+    "st.highway",
+    "st.median_or_divider",
+    "st.centre_turn_lane"
+   ],
+   "derived": [],
+   "justification": "The lane in which e is moving is a lane e's footprint overlaps (rel.occupies, st.lane \"a longitudinal strip of roadway for one line of vehicles\"); the lane s drives in is a lane s's footprint overlaps. Adjacent: for lanes of one direction, st.lane_adjacency \"left / right neighbouring lane of the same direction, lying side by side with it\" decides the pair; for lanes of opposite directions, which that relation does not relate, the two lie side by side across the centre where both lie on the same highway (st.on_way), their designated directions are opposed (st.lane_direction, dot product at most minus p.oncoming_heading_tolerance), each is the leftmost lane of its direction (st.lane_adjacency ordinal 1), and no median or divider and no centre turn lane lies on that highway (st.median_or_divider, st.centre_turn_lane, st.on_way). A lane not adjacent to e's lane meets the words."
+  },
+  {
+   "span": "d11",
+   "atoms": [
+    "rel.visible",
+    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
+    "ru.official_vehicle",
+    "sig.turn_indicator"
+   ],
+   "derived": [],
+   "justification": "As NRS_484B_267_2a maps it: an indication visible to the approaching driver is e visible from s (rel.visible \"an unobstructed line of sight from a's reference point to b's body\") showing an indication of movement; a lit turn indicator of e (sig.turn_indicator state left, right or both) is one such indication within \"including, without limitation\"."
+  },
+  {
+   "span": "d12",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "A movement of e: e not at rest (drv.motion.at_rest false)."
+  },
+  {
+   "span": "d13",
+   "atoms": [
+    "sig.hand_signal"
+   ],
+   "derived": [],
+   "justification": "The use of hand signals by e's driver: sig.hand_signal of e with a meaning other than no_signal."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "e9",
+   "standard": "If possible",
+   "concepts": [
+    "st.lane",
+    "st.lane_adjacency",
+    "rel.occupies"
+   ],
+   "params": [
+    "p.pull_over_time"
+   ],
+   "convention": "a non-adjacent lane is possible where a lane neighbouring s's lane (st.lane_adjacency, left or right, so of s's direction) is neither e's lane nor adjacent to it; the driver is allowed the time to perceive the emergency vehicle and make the lane change (p.pull_over_time, a perception-reaction time plus a lane change) before staying in an adjacent lane is a failure to move",
+   "surrogate": false
+  },
+  {
+   "span": "e11",
+   "standard": "unless roadway, traffic, weather or other conditions make doing so unsafe or impossible",
+   "concepts": [
+    "rel.surface_gap",
+    "rel.occupies",
+    "kin.speed",
+    "env.wet_road",
+    "env.ice_or_snow",
+    "env.visibility",
+    "env.darkness",
+    "st.lane",
+    "st.lane_adjacency"
+   ],
+   "params": [
+    "p.lane_change_critical_gap",
+    "p.perception_reaction_time",
+    "p.stopping_deceleration_dry",
+    "p.stopping_deceleration_wet",
+    "p.stopping_deceleration_ice",
+    "p.headlamp_sight_distance"
+   ],
+   "convention": "lane-change gap acceptance bounded by the stopping-sight-distance model: the gap s needs in the target lane is the larger of its speed times p.lane_change_critical_gap and its stopping distance (speed times p.perception_reaction_time plus speed squared over twice the deceleration of the surface: p.stopping_deceleration_ice where env.ice_or_snow holds, else p.stopping_deceleration_wet where env.wet_road holds, else p.stopping_deceleration_dry); traffic makes the move unsafe where a road user other than s and e occupies the target lane with a surface gap to s below that distance; weather makes it unsafe where the visibility distance (env.visibility, and in darkness no more than p.headlamp_sight_distance) is below that distance; roadway conditions make it impossible where no target lane exists (e9)",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "d6",
+   "as": "definition",
+   "source": "DEF-NRS-484A-480-3",
+   "quote": "Every authorized emergency vehicle must be equipped with at least one flashing red warning lamp visible from the front"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "d4",
+   "why": "the words give examples of a vehicle moving or preparing to move, which d3 already reads; the duty is the same whether or not the vehicle is arriving at or leaving a scene",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [
+  {
+   "span": "d8",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle whose footprint overlaps a lane; no police officer's direction governs a travel region s's footprint overlaps; and some other road user e, of the authorized emergency vehicle aggregate or ru.official_vehicle of kind regulatory_agency, shows a lit red flashing front warning lamp, is moving or preparing to move (not at rest; or visible from s showing a lit turn indicator or a hand signal other than no_signal), occupies a lane, and s and e approached each other within p.siren_warning_horizon to a closest-approach centre distance below p.siren_warning_clearance at some observation within p.siren_warning_horizon behind.",
+ "obligation": "Violated only where, at every observation of the window of length p.pull_over_time behind, all of the following held for such an e: s's footprint overlaps a lane adjacent (as e10 reads it) to a lane e's footprint overlaps; a lane l3 neighbouring a lane s occupies (st.lane_adjacency) is neither a lane e occupies nor adjacent to one; and moving into l3 is safe: no road user other than s and e has its footprint on l3 with a surface gap to s below the required distance D (the larger of kin.speed(s) times p.lane_change_critical_gap and kin.speed(s) times p.perception_reaction_time plus kin.speed(s) squared over twice the surface deceleration selected by env.ice_or_snow, env.wet_road, else dry), and the sight distance (env.visibility, and where env.darkness holds the smaller of it and p.headlamp_sight_distance) is at least D. Compliant otherwise where decided.",
+ "params": [
+  "p.siren_warning_clearance",
+  "p.siren_warning_horizon",
+  "p.halt_speed_tolerance",
+  "p.oncoming_heading_tolerance",
+  "p.pull_over_time",
+  "p.lane_change_critical_gap",
+  "p.perception_reaction_time",
+  "p.stopping_deceleration_dry",
+  "p.stopping_deceleration_wet",
+  "p.stopping_deceleration_ice",
+  "p.headlamp_sight_distance"
+ ],
+ "narrowings": [
+  {
+   "span": "d7",
+   "why": "the driver is read through the vehicle's controlled motion",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "d3",
+   "why": "preparing to move, defined as an indication that the vehicle is about to move, is read through the indications it shows and their visibility from s",
+   "kind": "observable_reading",
+   "category": "intention"
+  },
+  {
+   "span": "d5",
+   "why": "whether the lamp meets the Department's standards is not checked; the lit flashing red front lamp is",
+   "kind": "abstraction",
+   "abstraction": "equipment_specification_of_observed_use"
+  },
+  {
+   "span": "e10",
+   "why": "the words are read literally: a lane is not adjacent to itself, so s travelling in e's own lane meets them; adjacency of lanes of opposite directions is read as both being the leftmost of their direction on the same highway with no median, divider or centre turn lane on it, the ontology having no relation for lanes side by side across the centre",
+   "kind": "reading"
+  },
+  {
+   "span": "e11",
+   "why": "roadway conditions are read through the existence of a target lane and the road surface state; other conditions only through the contracts named (surface, visibility, darkness, traffic in the target lane); an obstruction in the target lane is not read",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Three lanes L0, L1, L2 of one direction left to right on a dry clear road in daylight; e, listed ru.emergency_vehicle with a lit flashing red front lamp, moves at 10 m/s in L2; s, a car, moves at 15 m/s in L1 from 40 m behind and stays in L1 for longer than p.pull_over_time; L0 is empty."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same approach, but s moves into L0 within p.pull_over_time and stays there."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "e moves in L2 with no warning lamp lit."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the lane adjacency relations of the lanes are not observed.",
+   "masked": [
+    "st.lane_adjacency"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "As forbid, but a vehicle occupies L0 4 m beside s throughout: changing lanes is unsafe."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "Only two lanes L1 and L2 of the direction: no non-adjacent lane is possible."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

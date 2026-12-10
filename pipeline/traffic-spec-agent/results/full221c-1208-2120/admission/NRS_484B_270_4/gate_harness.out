@@ -1,0 +1,90 @@
+'TrafficSpec.Rules.NRS_484B_270_4.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_270_4.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[{"kind":{"requires":"halt"},"name":"within_intersection_in_bicycle_lane"}],"facts":[],"id":"NRS_484B_270_4","intentions":[],"laws":["NRS-484B-270-4"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":[],"residues":[],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"and":[{"body":{"args":[{"var":"s"},{"var":"b"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"bicycle_lane_or_path"},"var":"b"},{"and":[{"not":{"case":"entering_or_exiting_alley_or_driveway","map":{"s":"s"},"rule_case":"NRS_484B_270_3_o2"}},{"and":[{"not":{"case":"disabled_vehicle","map":{"s":"s"},"rule_case":"NRS_484B_270_3_o2"}},{"and":[{"not":{"case":"avoiding_conflict","map":{"s":"s"},"rule_case":"NRS_484B_270_3_o2"}},{"and":[{"not":{"case":"official_duties","map":{"s":"s"},"rule_case":"NRS_484B_270_3_o2"}},{"and":[{"not":{"case":"police_direction","map":{"s":"s"},"rule_case":"NRS_484B_270_3_o2"}},{"not":{"case":"emergency","map":{"s":"s"},"rule_case":"NRS_484B_270_3_o2"}}]}]}]}]}]}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-130::motor_vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[{"kind":{"requires":"halt"},"name":"within_intersection_in_bicycle_lane","shown":{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},"when":{"body":{"args":[{"var":"s"},{"var":"j"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"intersection"},"var":"j"}}],"facts":[],"id":"NRS_484B_270_4","intentions":[],"laws":["NRS-484B-270-4"],"narrowings":[],"obligation":{"body":{"and":[{"not":{"args":[{"var":"s"},{"var":"i"}],"derived":"drv_position_enters_region","params":[]}},{"implies":[{"args":[{"var":"s"},{"var":"i"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]}]}]},"forall_region":{"lit":"intersection"},"var":"i"},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"and":[{"body":{"args":[{"var":"s"},{"var":"b"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"bicycle_lane_or_path"},"var":"b"},{"and":[{"not":{"case":"entering_or_exiting_alley_or_driveway","map":{"s":"s"},"rule_case":"NRS_484B_270_3_o2"}},{"and":[{"not":{"case":"disabled_vehicle","map":{"s":"s"},"rule_case":"NRS_484B_270_3_o2"}},{"and":[{"not":{"case":"avoiding_conflict","map":{"s":"s"},"rule_case":"NRS_484B_270_3_o2"}},{"and":[{"not":{"case":"official_duties","map":{"s":"s"},"rule_case":"NRS_484B_270_3_o2"}},{"and":[{"not":{"case":"police_direction","map":{"s":"s"},"rule_case":"NRS_484B_270_3_o2"}},{"not":{"case":"emergency","map":{"s":"s"},"rule_case":"NRS_484B_270_3_o2"}}]}]}]}]}]}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-130::motor_vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[{"kind":{"requires":"halt"},"name":"within_intersection_in_bicycle_lane","shown":{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},"when":{"body":{"args":[{"var":"s"},{"var":"j"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"intersection"},"var":"j"}}],"facts":[],"id":"NRS_484B_270_4","intentions":[],"laws":["NRS-484B-270-4"],"narrowings":[],"obligation":{"body":{"and":[{"not":{"rises":{"args":[{"var":"s"},{"var":"i"}],"atom":"rel_occupies","params":[]}}},{"implies":[{"args":[{"var":"s"},{"var":"i"}],"atom":"rel_occupies","params":[]},{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}}]}]},"forall_region":{"lit":"intersection"},"var":"i"},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,st_bicycle_lane_or_path,rel_occupies,st_intersection,drv_position_enters_region,drv_motion_at_rest
+COMPOSES	NRS_484B_270_3_o2
+AGGREGATES	DEF-NRS-484A-130::motor_vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	rel.occupies
+MANIFEST	branch_1	
+MANIFEST	no_effect_1_complied	
+MANIFEST	no_effect_1_broken	
+MANIFEST	stop_within_intersection_in_bicycle_lane_halt	
+MANIFEST	stop_within_intersection_in_bicycle_lane_drive	
+MANIFEST	stop_within_intersection_in_bicycle_lane_creep	
+OCC	s	class s
+OCC	?b	applicability
+OCC	s,b	applicability
+OCC	$,s	applicability
+OCC	$,s	applicability
+OCC	$,s	applicability
+OCC	$,s	applicability
+OCC	$,s	applicability
+OCC	$,s	applicability
+OCC	?i	obligation
+OCC	s,i	obligation
+OCC	s,i	obligation
+OCC	s	obligation
+OCC	?j	case within_intersection_in_bicycle_lane when
+OCC	s,j	case within_intersection_in_bicycle_lane when
+OCC	s	case within_intersection_in_bicycle_lane shown
+TIME	occurrences	1
+TIME	checks	5
+TIME	lint	69
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	22
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	18
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	11
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	22
+SCEN	branch_1	not_applicable	not_applicable	ok
+TIME	scenario:branch_1	19
+SCEN	no_effect_1_complied	violated	violated	ok
+TIME	scenario:no_effect_1_complied	19
+SCEN	no_effect_1_broken	violated	violated	ok
+TIME	scenario:no_effect_1_broken	119
+SCEN	stop_within_intersection_in_bicycle_lane_halt	compliant	compliant	ok
+TIME	scenario:stop_within_intersection_in_bicycle_lane_halt	18
+SCEN	stop_within_intersection_in_bicycle_lane_drive	violated	violated	ok
+TIME	scenario:stop_within_intersection_in_bicycle_lane_drive	19
+SCEN	stop_within_intersection_in_bicycle_lane_creep	violated	violated	ok
+TIME	scenario:stop_within_intersection_in_bicycle_lane_creep	18
+CASE	forbid	0	exception
+CASE	forbid	0	positive
+CASE	idle	0	outside
+CASE	branch_1	0	outside
+CASE	no_effect_1_complied	0	exception
+CASE	no_effect_1_complied	0	positive
+CASE	no_effect_1_broken	0	outside
+CASE	no_effect_1_broken	0	exception
+CASE	no_effect_1_broken	0	positive
+CASE	stop_within_intersection_in_bicycle_lane_halt	0	met
+CASE	stop_within_intersection_in_bicycle_lane_drive	0	positive
+CASE	stop_within_intersection_in_bicycle_lane_creep	0	positive
+NOEFFECT	1	NRS_484B_270_3_o1	no_effect_1_complied	no_effect_1_broken
+TIME	witnesses	1003
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484B_270_4.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_270_4.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484B_270_4	10	9
+TIME	adequacy_start	51
+TIME	adequacy	1116
+DONE

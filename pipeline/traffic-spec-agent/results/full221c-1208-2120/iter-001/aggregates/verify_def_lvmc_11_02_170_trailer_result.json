@@ -1,0 +1,47 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "193c5f373b1447cfa4222a86acd95ba9",
+ "result": {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "result": "{\n  \"aggregate_id\": \"DEF-LVMC-11-02-170::trailer\",\n  \"classifications\": [\n    {\n      \"class\": \"ru.bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class describes human-powered devices, which the controlling meaning of vehicle excludes.\"\n    },\n    {\n      \"class\": \"ru.bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The named passenger trailer can satisfy the admitting words and the bus contract, and every admitted bus must be a motorless vehicle built to be drawn by a motor vehicle, carrying ru.trailer when tracked on its own.\"\n    },\n    {\n      \"class\": \"ru.child\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The admitting words require a vehicle, whereas this class describes a pedestrian person.\"\n    },\n    {\n      \"class\": \"ru.commercial_motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member carries the commercial-vehicle classification under LVMC 11.02.070 that the definition expressly excludes.\"\n    },\n    {\n      \"class\": \"ru.electric_bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member is an electric bicycle excluded from vehicle and has an electric motor incompatible with being without motor power.\"\n    },\n    {\n      \"class\": \"ru.electric_scooter\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member meets the NRS 484A.082 electric-scooter definition, so the vehicle exception and the requirement of no motor power both exclude it.\"\n    },\n    {\n      \"class\": \"ru.emergency_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The named authorized emergency equipment trailer can satisfy the admitting words, and every admitted member must be a motorless vehicle built to be drawn by a motor vehicle and thus carry ru.trailer when tracked on its own.\"\n    },\n    {\n      \"class\": \"ru.fire_apparatus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a motor vehicle, whose motor power conflicts with the requirement that a trailer be without motor power.\"\n    },\n    {\n      \"class\": \"ru.limousine\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited limousine definition requires a motor vehicle, which cannot satisfy the requirement of being without motor power.\"\n    },\n    {\n      \"class\": \"ru.moped\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The moped definition requires propulsion by a small engine, contrary to the requirement of being without motor power.\"\n    },\n    {\n      \"class\": \"ru.motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract requires a self-propelled vehicle, which conflicts with the admitting requirement of no motor power.\"\n    },\n    {\n      \"class\": \"ru.motorcycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member is a motor vehicle under its cited definitions and therefore fails the requirement of being without motor power.\"\n    },\n    {\n      \"class\": \"ru.official_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract restricts the class to motor vehicles, which do not meet the requirement of being without motor power.\"\n    },\n    {\n      \"class\": \"ru.pedestrian\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tracked road user is a person rather than a vehicle, and using a wheelchair or device does not bring that person within the admitting words.\"\n    },\n    {\n      \"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class describes a pedestrian person rather than the vehicle required by the admitting words.\"\n    },\n    {\n      \"class\": \"ru.rail_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The controlling vehicle definition excludes devices used exclusively upon stationary rails, matching this class's contract.\"\n    },\n    {\n      \"class\": \"ru.school_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited school-bus definition requires a motor vehicle, contrary to the requirement of being without motor power.\"\n    },\n    {\n      \"class\": \"ru.taxicab\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member is a motor vehicle under the cited taxicab definitions and therefore cannot satisfy the no-motor-power requirement.\"\n    },\n    {\n      \"class\": \"ru.tour_or_shuttle_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited tour-or-shuttle-bus definition requires a motor vehicle, which fails the requirement of being without motor power.\"\n    },\n    {\n      \"class\": \"ru.tow_car\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited tow-car definition requires a motor vehicle, which is incompatible with being without motor power.\"\n    },\n    {\n      \"class\": \"ru.trailer\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract permits both qualifying carrying trailers and excluded recreational trailers without settling recreational status or the required carrying design and use.\"\n    },\n    {\n      \"class\": \"ru.transit_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The named RTC passenger trailer can satisfy the admitting words and the RTC-bus contract, and every admitted member must carry ru.trailer as a motorless vehicle built to be drawn and tracked on its own.\"\n    },\n    {\n      \"class\": \"ru.trimobile\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The trimobile contract and cited definition require a motor vehicle with a power-driven wheel, contrary to the no-motor-power requirement.\"\n    },\n    {\n      \"class\": \"ru.truck\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited truck definition requires a motor vehicle, which cannot satisfy the requirement of being without motor power.\"\n    },\n    {\n      \"class\": \"ru.vehicle_combination\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tracked combination includes its drawing motor vehicle and therefore is not without motor power.\"\n    }\n  ]\n}",
+  "num_turns": 1,
+  "duration_ms": 51444,
+  "total_cost_usd": null,
+  "usage": {
+   "input_tokens": 15193,
+   "input_tokens_details": {
+    "cache_write_tokens": 15190,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 15190
+    },
+    "audio_tokens": null,
+    "cached_tokens_details": null,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": null
+   },
+   "output_tokens": 2611,
+   "output_tokens_details": {
+    "reasoning_tokens": 1298,
+    "audio_tokens": null,
+    "text_tokens": null
+   },
+   "total_tokens": 17804,
+   "cost": null
+  },
+  "vendor": "openai",
+  "model": "openai/openai/gpt-6.1-sol",
+  "response_id": "resp_F8Jsxtr7g8tYvuIuYfJhtoLS5KkzVLVOMY-Ef9_1Ey0XAoqk56MHRePm3ZE0rkAi25d8tskP8yUMT26jx_tHGu7eR4cqCCJq--ikasM4pMglLH0KCMijeGFEmRPqFh9FbEphQ-EiD_B_zalZdQJsmkLK4-c5c0BD5RqxDLeNLYivcJqedkUSZa7pt3Pt7X1stjWBKlWOHH4wVLhBcuC5QnUml4OG3cjKgHQWzxm-CqSzr_0ywOFJ410nm9_3KS1qSBi4DIu2SMEmirzvZ1A3xb3hUjRjU9N0V-I_mUnMhZ3epc9Fv1pKXR3jgyg_8unX-1emNzggQWnxTDKPgzqvXodb4kNVs6H9xIG-4B3K4R30Tltiuius70vFyCQ5xq2TlSm83l8V8DBBuH9U5A8bkj1qtxCkCWUELZwGFeGfCejiNO8=",
+  "status": "completed",
+  "incomplete_details": null
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

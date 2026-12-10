@@ -1,0 +1,49 @@
+'TrafficSpec.Rules.LVMC_11_30_130_o2.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_30_130_o2.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"LVMC_11_30_130_o2","intentions":[],"laws":["LVMC-11-30-130"],"narrowings":[],"operationalizations":[{"concepts":["drv.motion.at_rest","kin.time","prim.closest_approach_distance","prim.closest_approach_within","rel.occupies","st.roadway"],"params":["p.pedestrian_crossing_conflict_horizon","p.pedestrian_crossing_conflict_clearance","p.perception_reaction_time","p.halt_speed_tolerance"],"standard":"when necessary","surrogate":false}],"permission":false,"purposes":[],"residues":["'Notwithstanding the foregoing provisions of this Chapter' makes the duty stand whatever those provisions provide; it neither adds a condition to this duty nor removes one."],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":"tt","assumptions":[],"binders":[{"cls":"tt","name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_30_130_o2","intentions":[],"laws":["LVMC-11-30-130"],"narrowings":[],"obligation":"tt","permission":false,"purposes":[],"residues":["'Notwithstanding the foregoing provisions of this Chapter' makes the duty stand whatever those provisions provide; it neither adds a condition to this duty nor removes one."],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":"tt","assumptions":[],"binders":[{"cls":"tt","name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_30_130_o2","intentions":[],"laws":["LVMC-11-30-130"],"narrowings":[],"obligation":"tt","permission":false,"purposes":[],"residues":["'Notwithstanding the foregoing provisions of this Chapter' makes the duty stand whatever those provisions provide; it neither adds a condition to this duty nor removes one."],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	
+COMPOSES	
+AGGREGATES	
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	sig.horn
+TIME	occurrences	0
+TIME	checks	161
+REF	forbid	scene t=0: subject names track 1, which is not in this scene
+REF	forbid	scene t=1000: subject names track 1, which is not in this scene
+REF	forbid	scene t=2000: subject names track 1, which is not in this scene
+REF	permit	scene t=0: subject names track 1, which is not in this scene
+REF	permit	scene t=1000: subject names track 1, which is not in this scene
+REF	permit	scene t=2000: subject names track 1, which is not in this scene
+REF	idle	scene t=0: subject names track 1, which is not in this scene
+REF	idle	scene t=1000: subject names track 1, which is not in this scene
+REF	idle	scene t=2000: subject names track 1, which is not in this scene
+REF	blind	scene t=0: subject names track 1, which is not in this scene
+REF	blind	scene t=1000: subject names track 1, which is not in this scene
+REF	blind	scene t=2000: subject names track 1, which is not in this scene
+TIME	lint	1
+SCEN	forbid	violated	?	forbid: expected violated, got not_applicable []
+TIME	scenario:forbid	172
+SCEN	permit	compliant	?	permit: expected compliant, got not_applicable []
+TIME	scenario:permit	171
+SCEN	idle	not_applicable	?	idle: not applicable, but no instant has every bound track present
+TIME	scenario:idle	171
+SCEN	blind	unknown	?	blind: expected unknown, got not_applicable []
+TIME	scenario:blind	171
+TIME	witnesses	685
+DONE_WITNESSES

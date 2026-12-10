@@ -1,0 +1,268 @@
+{
+ "node_id": "LVMC_11_60_030_A1",
+ "law_refs": [
+  "LVMC-11-60-030-A1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-030::bus"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "a1",
+   "text": "(A) The operator of a bus",
+   "role": "subject"
+  },
+  {
+   "id": "a2",
+   "text": "other than a tour bus",
+   "role": "subject"
+  },
+  {
+   "id": "a3",
+   "text": "shall: (1) Not stand or park",
+   "role": "obligation"
+  },
+  {
+   "id": "a4",
+   "text": "such vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "a5",
+   "text": "upon any",
+   "role": "condition"
+  },
+  {
+   "id": "a6",
+   "text": "street",
+   "role": "condition"
+  },
+  {
+   "id": "a7",
+   "text": "at any place other than a bus stop, bus stand",
+   "role": "exception"
+  },
+  {
+   "id": "a8",
+   "text": "or the origin or destination point for the route to which such vehicle is assigned",
+   "role": "exception"
+  },
+  {
+   "id": "a9",
+   "text": "which has been designated in accordance with",
+   "role": "condition"
+  },
+  {
+   "id": "a10",
+   "text": "Section 11.60.010 [DEF-LVMC-11-60-010] of this Chapter",
+   "role": "reference"
+  }
+ ],
+ "elements": [
+  {
+   "span": "a1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-030::bus"
+   ],
+   "derived": [],
+   "justification": "\"bus\" is an admitted aggregate for this law (DEF-NRS-484A-030::bus); ru.aggregate: \"membership of a legal aggregate ... true when the user carries an included class\". The operator is read through the bus's controlled motion (observable_reading agency), never as a separate road user."
+  },
+  {
+   "span": "a2",
+   "atoms": [
+    "ru.aggregate=DEF-LVMC-11-02-150::tour_bus"
+   ],
+   "derived": [],
+   "justification": "\"tour bus\" is an admitted aggregate (DEF-LVMC-11-02-150::tour_bus); the words \"other than\" exclude its members: the rule applies only where this membership is false."
+  },
+  {
+   "span": "a3",
+   "atoms": [],
+   "derived": [
+    "drv.motion.standing"
+   ],
+   "justification": "\"Stand\" (DEF-NRS-484A-250) is \"the halting of a vehicle, whether occupied or not, otherwise than for the purpose of and while actually engaged in receiving or discharging passengers\"; \"park\" (DEF-NRS-484A-155) is \"the standing of a vehicle ... otherwise than temporarily ... loading or unloading\", a subset of standing, so \"stand or park\" is standing. drv.motion.standing is the catalogued concept whose definition is DEF-NRS-484A-250: at rest with no door open, the open door being the observable conduct of receiving or discharging passengers; the definition's exception is carried whole by the concept."
+  },
+  {
+   "span": "a4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "\"such vehicle\" is the bus already bound; the bus definition makes it \"a vehicle\", and the vehicle aggregate (DEF-NRS-484A-320::vehicle) is claimed for the same road user s, adding only the vehicle definition's exclusions."
+  },
+  {
+   "span": "a5",
+   "atoms": [
+    "rel.occupies",
+    "st.highway",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "\"upon any\" street: the bus's footprint overlaps a highway region; st.highway is \"the entire public way between its boundary lines\" (the street definition: \"the entire width between the boundary lines of every highway\"), rel.occupies \"a road user's footprint overlaps a lane / region\" anchors it to s's own place; st.travel_region names the lane or roadway region s occupies, the region at which the route terminus fact of a8 is read. Not the roadway: a street is the whole width."
+  },
+  {
+   "span": "a7",
+   "atoms": [
+    "rel.occupies",
+    "st.curb_zone"
+   ],
+   "derived": [],
+   "justification": "st.curb_zone kinds bus_stop (\"one it records as designated a bus stop\") and bus_stand (\"a length of curb the source records as designated a bus stand under NRS 484A.035\"); rel.occupies anchors the place to the bus's footprint. The bus standing with its footprint on such a zone meets the duty."
+  },
+  {
+   "span": "a9",
+   "atoms": [
+    "st.curb_zone"
+   ],
+   "derived": [],
+   "source_spans": [
+    "a10"
+   ],
+   "justification": "Section 11.60.010 says \"every such bus stop, bus stand, taxicab stand, other stand or origin or destination point shall be designated by appropriate signs\"; a curb zone of kind bus_stop or bus_stand is the source's record of that designation (\"the source records the designation the curb carries\"), read as the status the signs give (observable_reading status). For the origin or destination point the designation is part of the declared fact's meaning (\"posted with signs as such\")."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "a6",
+   "id": "asm.within_city_limits",
+   "meaning": "the trace's scene lies within the territorial limits of an incorporated city"
+  }
+ ],
+ "intentions": [],
+ "facts": [
+  {
+   "span": "a8",
+   "id": "fact.route_terminus_at_region",
+   "meaning": "the region is an origin or destination point, posted with signs as such, of the route the road user is assigned to serve",
+   "kind": "assignment",
+   "subjects": "user_region",
+   "true_when": "the source holds the road user's current route assignment naming the region as an origin or destination point of that route, a point posted with signs as such",
+   "false_when": "the source holds the road user's current route assignment and it names no origin or destination point at the region, or a record that the road user is assigned to no route at the scene"
+  }
+ ],
+ "compositions": [
+  {
+   "span": "a10",
+   "as": "definition",
+   "source": "DEF-LVMC-11-60-010",
+   "quote": "every such bus stop, bus stand, taxicab stand, other stand or origin or destination point shall be designated by appropriate signs"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "a3",
+   "why": "the words constrain where a bus may stand or park: only at a bus stop, bus stand or its route terminus"
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "a7",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "a8",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-030::bus"
+   ]
+  }
+ ],
+ "applicability": "s is a bus (bus aggregate) and not a tour bus (tour_bus aggregate false), a vehicle (vehicle aggregate), whose footprint overlaps a highway region, the trace declaring asm.within_city_limits (a street is a highway inside a city).",
+ "obligation": "s is not standing (drv.motion.standing with p.halt_speed_tolerance), unless its footprint overlaps a curb zone of kind bus_stop or bus_stand, or the source declares fact.route_terminus_at_region true for s and a travel region its footprint overlaps.",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "a1",
+   "why": "the operator is read through the bus's own controlled motion and halt; whoever controls it, the duty binds the bus's conduct",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "a9",
+   "why": "the designation under Section 11.60.010 is read from the source's record of the curb zone's designation (its kind), the signs being the evidence of the status",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, listed ru.bus and not ru.tour_or_shuttle_bus, is at rest in a lane of a highway with every door closed; its footprint overlaps no curb zone; the source declares fact.route_terminus_at_region false for s and that lane; the trace declares asm.within_city_limits."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same bus at rest with doors closed, its footprint overlapping a curb zone of kind bus_stop on that highway."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s is listed ru.tour_or_shuttle_bus (and ru.bus) and stands in a lane outside every curb zone: a tour bus is excluded."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s, a bus, at rest in a lane outside every curb zone, terminus fact declared false, but its door state is not observed, so whether it stands is unknown.",
+   "masked": [
+    "sig.door_open"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "s, a bus, stands with doors closed in a lane outside every curb zone, and the source declares fact.route_terminus_at_region true for s and that lane."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "s, a bus not listed ru.tour_or_shuttle_bus, comes to rest in a lane of a highway with every door closed and remains there, overlapping no curb zone; terminus fact declared false; asm.within_city_limits declared."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "The same bus in the same lane and situation keeps moving at 6 m/s with every door closed, never coming to rest."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

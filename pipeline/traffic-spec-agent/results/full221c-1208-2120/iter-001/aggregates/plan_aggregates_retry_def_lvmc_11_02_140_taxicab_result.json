@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "193c5f373b1447cfa4222a86acd95ba9",
+ "result": {
+  "duration_api_ms": 68510,
+  "stop_reason": "end_turn",
+  "session_id": "c11e89b1-e748-44e3-943a-031c5b91e338",
+  "total_cost_usd": 0.39669762000000003,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 20833,
+   "cache_read_input_tokens": 1711,
+   "output_tokens": 9681,
+   "output_tokens_details": {
+    "thinking_tokens": 3140
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 20833,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 9681,
+     "cache_read_input_tokens": 1711,
+     "cache_creation_input_tokens": 20833,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 20833
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 9681,
+    "cacheReadInputTokens": 1711,
+    "cacheCreationInputTokens": 20833,
+    "webSearchRequests": 0,
+    "costUSD": 0.39669762000000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3140,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 20833,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```json\n{\"selection\": [{\"definition\": \"DEF-LVMC-11-02-140\", \"term\": \"taxicab\", \"representation\": \"aggregate\", \"target\": \"DEF-LVMC-11-02-140::taxicab\", \"quote\": \"\\\"Taxicab\\\" means a motor vehicle which is properly licensed under State and local law to provide taxicab service for a charge or fee.\", \"reason\": \"The definition denotes a set of tracked road users, motor vehicles holding a taxicab licence, whose eligibility the ru.* classes can classify.\"}],\n \"aggregates\": [{\"aggregate_id\": \"DEF-LVMC-11-02-140::taxicab\", \"term\": \"taxicab\", \"definition\": \"DEF-LVMC-11-02-140\",\n  \"classifications\": [\n   {\"class\": \"ru.taxicab\", \"status\": \"included\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-140\", \"words\": \"\\\"Taxicab\\\" means a motor vehicle which is properly licensed under State and local law to provide taxicab service for a charge or fee.\"}],\n    \"basis\": [{\"class\": \"ru.taxicab\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a taxicab under both NRS 484A.270 and LVMC 11.02.140, and lists it for every road user it confirms under both\"}]},\n   {\"class\": \"ru.motor_vehicle\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-140\", \"words\": \"a motor vehicle which is properly licensed under State and local law to provide taxicab service for a charge or fee\"}, {\"definition\": \"DEF-NRS-484A-130\", \"words\": \"“Motor vehicle” means every vehicle which is self-propelled but not operated upon rails.\"}],\n    \"reason\": \"The words admit a member of ru.motor_vehicle, such as a self-propelled sedan properly licensed to provide taxicab service for a fee, but only by its taxicab licence, and every such road user carries ru.taxicab: the source lists it where it confirms the road user under both definitions and marks it unobserved where they disagree or it cannot decide.\",\n    \"covered_by\": [\"ru.taxicab\"],\n    \"basis\": [{\"class\": \"ru.taxicab\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a taxicab under both NRS 484A.270 and LVMC 11.02.140, and lists it for every road user it confirms under both\"}, {\"class\": \"ru.taxicab\", \"words\": \"so the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide\"}]},\n   {\"class\": \"ru.commercial_motor_vehicle\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-140\", \"words\": \"a motor vehicle which is properly licensed under State and local law to provide taxicab service for a charge or fee\"}],\n    \"reason\": \"The words admit a member of the class, such as a motor vehicle used primarily for a taxicab business and properly licensed to provide taxicab service for a fee, but only by its taxicab licence, and every such road user carries ru.taxicab, listed or marked unobserved.\",\n    \"covered_by\": [\"ru.taxicab\"],\n    \"basis\": [{\"class\": \"ru.taxicab\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a taxicab under both NRS 484A.270 and LVMC 11.02.140, and lists it for every road user it confirms under both\"}, {\"class\": \"ru.taxicab\", \"words\": \"so the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide\"}]},\n   {\"class\": \"ru.bus\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-140\", \"words\": \"a motor vehicle which is properly licensed under State and local law to provide taxicab service for a charge or fee\"}],\n    \"reason\": \"The words do not decide whether a bus is admitted; any member admitted would be admitted only by its taxicab licence and would carry ru.taxicab, which the source lists for every road user confirmed under LVMC 11.02.140 and NRS 484A.270 and marks unobserved otherwise.\",\n    \"covered_by\": [\"ru.taxicab\"],\n    \"basis\": [{\"class\": \"ru.taxicab\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a taxicab under both NRS 484A.270 and LVMC 11.02.140, and lists it for every road user it confirms under both\"}, {\"class\": \"ru.taxicab\", \"words\": \"so the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide\"}]},\n   {\"class\": \"ru.school_bus\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-140\", \"words\": \"a motor vehicle which is properly licensed under State and local law to provide taxicab service for a charge or fee\"}],\n    \"reason\": \"The words do not decide whether a school bus is admitted; any member admitted would be admitted only by its taxicab licence and would carry ru.taxicab, listed or marked unobserved.\",\n    \"covered_by\": [\"ru.taxicab\"],\n    \"basis\": [{\"class\": \"ru.taxicab\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a taxicab under both NRS 484A.270 and LVMC 11.02.140, and lists it for every road user it confirms under both\"}, {\"class\": \"ru.taxicab\", \"words\": \"so the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide\"}]},\n   {\"class\": \"ru.tour_or_shuttle_bus\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-140\", \"words\": \"a motor vehicle which is properly licensed under State and local law to provide taxicab service for a charge or fee\"}],\n    \"reason\": \"The words do not decide whether a tour or shuttle bus is admitted; any member admitted would be admitted only by its taxicab licence and would carry ru.taxicab, listed or marked unobserved.\",\n    \"covered_by\": [\"ru.taxicab\"],\n    \"basis\": [{\"class\": \"ru.taxicab\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a taxicab under both NRS 484A.270 and LVMC 11.02.140, and lists it for every road user it confirms under both\"}, {\"class\": \"ru.taxicab\", \"words\": \"so the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide\"}]},\n   {\"class\": \"ru.transit_bus\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-140\", \"words\": \"a motor vehicle which is properly licensed under State and local law to provide taxicab service for a charge or fee\"}],\n    \"reason\": \"The words do not decide whether an RTC bus is admitted; any member admitted would be admitted only by its taxicab licence and would carry ru.taxicab, listed or marked unobserved.\",\n    \"covered_by\": [\"ru.taxicab\"],\n    \"basis\": [{\"class\": \"ru.taxicab\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a taxicab under both NRS 484A.270 and LVMC 11.02.140, and lists it for every road user it confirms under both\"}, {\"class\": \"ru.taxicab\", \"words\": \"so the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide\"}]},\n   {\"class\": \"ru.limousine\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-140\", \"words\": \"a motor vehicle which is properly licensed under State and local law to provide taxicab service for a charge or fee\"}],\n    \"reason\": \"The words do not decide whether a limousine is admitted; any member admitted would be admitted only by a taxicab licence and would carry ru.taxicab, listed or marked unobserved.\",\n    \"covered_by\": [\"ru.taxicab\"],\n    \"basis\": [{\"class\": \"ru.taxicab\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a taxicab under both NRS 484A.270 and LVMC 11.02.140, and lists it for every road user it confirms under both\"}, {\"class\": \"ru.taxicab\", \"words\": \"so the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide\"}]},\n   {\"class\": \"ru.emergency_vehicle\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-140\", \"words\": \"a motor vehicle which is properly licensed under State and local law to provide taxicab service for a charge or fee\"}],\n    \"reason\": \"The words do not decide whether an authorized emergency vehicle is admitted; any member admitted would be admitted only by its taxicab licence and would carry ru.taxicab, listed or marked unobserved.\",\n    \"covered_by\": [\"ru.taxicab\"],\n    \"basis\": [{\"class\": \"ru.taxicab\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a taxicab under both NRS 484A.270 and LVMC 11.02.140, and lists it for every road user it confirms under both\"}, {\"class\": \"ru.taxicab\", \"words\": \"so the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide\"}]},\n   {\"class\": \"ru.fire_apparatus\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-140\", \"words\": \"a motor vehicle which is properly licensed under State and local law to provide taxicab service for a charge or fee\"}],\n    \"reason\": \"The words do not decide whether fire apparatus is admitted; any member admitted would be admitted only by its taxicab licence and would carry ru.taxicab, listed or marked unobserved.\",\n    \"covered_by\": [\"ru.taxicab\"],\n    \"basis\": [{\"class\": \"ru.taxicab\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a taxicab under both NRS 484A.270 and LVMC 11.02.140, and lists it for every road user it confirms under both\"}, {\"class\": \"ru.taxicab\", \"words\": \"so the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide\"}]},\n   {\"class\": \"ru.official_vehicle\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-140\", \"words\": \"a motor vehicle which is properly licensed under State and local law to provide taxicab service for a charge or fee\"}],\n    \"reason\": \"The words do not decide whether an official vehicle is admitted; any member admitted would be admitted only by its taxicab licence and would carry ru.taxicab, listed or marked unobserved.\",\n    \"covered_by\": [\"ru.taxicab\"],\n    \"basis\": [{\"class\": \"ru.taxicab\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a taxicab under both NRS 484A.270 and LVMC 11.02.140, and lists it for every road user it confirms under both\"}, {\"class\": \"ru.taxicab\", \"words\": \"so the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide\"}]},\n   {\"class\": \"ru.tow_car\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-140\", \"words\": \"a motor vehicle which is properly licensed under State and local law to provide taxicab service for a charge or fee\"}],\n    \"reason\": \"The words do not decide whether a tow car is admitted; any member admitted would be admitted only by a taxicab licence and would carry ru.taxicab, listed or marked unobserved.\",\n    \"covered_by\": [\"ru.taxicab\"],\n    \"basis\": [{\"class\": \"ru.taxicab\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a taxicab under both NRS 484A.270 and LVMC 11.02.140, and lists it for every road user it confirms under both\"}, {\"class\": \"ru.taxicab\", \"words\": \"so the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide\"}]},\n   {\"class\": \"ru.truck\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-140\", \"words\": \"a motor vehicle which is properly licensed under State and local law to provide taxicab service for a charge or fee\"}],\n    \"reason\": \"The words do not decide whether a truck is admitted; any member admitted would be admitted only by a taxicab licence and would carry ru.taxicab, listed or marked unobserved.\",\n    \"covered_by\": [\"ru.taxicab\"],\n    \"basis\": [{\"class\": \"ru.taxicab\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a taxicab under both NRS 484A.270 and LVMC 11.02.140, and lists it for every road user it confirms under both\"}, {\"class\": \"ru.taxicab\", \"words\": \"so the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide\"}]},\n   {\"class\": \"ru.motorcycle\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-140\", \"words\": \"a motor vehicle which is properly licensed under State and local law to provide taxicab service for a charge or fee\"}],\n    \"reason\": \"The words do not decide whether a motorcycle is admitted; any member admitted would be admitted only by a taxicab licence and would carry ru.taxicab, listed or marked unobserved.\",\n    \"covered_by\": [\"ru.taxicab\"],\n    \"basis\": [{\"class\": \"ru.taxicab\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a taxicab under both NRS 484A.270 and LVMC 11.02.140, and lists it for every road user it confirms under both\"}, {\"class\": \"ru.taxicab\", \"words\": \"so the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide\"}]},\n   {\"class\": \"ru.trimobile\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-140\", \"words\": \"a motor vehicle which is properly licensed under State and local law to provide taxicab service for a charge or fee\"}],\n    \"reason\": \"The words do not decide whether a trimobile is admitted; any member admitted would be admitted only by a taxicab licence and would carry ru.taxicab, listed or marked unobserved.\",\n    \"covered_by\": [\"ru.taxicab\"],\n    \"basis\": [{\"class\": \"ru.taxicab\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a taxicab under both NRS 484A.270 and LVMC 11.02.140, and lists it for every road user it confirms under both\"}, {\"class\": \"ru.taxicab\", \"words\": \"so the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide\"}]},\n   {\"class\": \"ru.moped\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-140\", \"words\": \"a motor vehicle which is properly licensed under State and local law to provide taxicab service for a charge or fee\"}, {\"definition\": \"DEF-NRS-484A-130\", \"words\": \"The term does not include an electric bicycle or an electric scooter.\"}],\n    \"reason\": \"A moped is not excluded from motor vehicle, and the words do not decide whether a moped is admitted; any member admitted would be admitted only by a taxicab licence and would carry ru.taxicab, listed or marked unobserved.\",\n    \"covered_by\": [\"ru.taxicab\"],\n    \"basis\": [{\"class\": \"ru.taxicab\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a taxicab under both NRS 484A.270 and LVMC 11.02.140, and lists it for every road user it confirms under both\"}, {\"class\": \"ru.taxicab\", \"words\": \"so the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide\"}]},\n   {\"class\": \"ru.bicycle\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-320\", \"words\": \"except: 1. Devices moved by human power or used exclusively upon stationary rails\"}, {\"definition\": \"DEF-NRS-484A-130\", \"words\": \"every vehicle which is self-propelled\"}]},\n   {\"class\": \"ru.electric_bicycle\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-130\", \"words\": \"The term does not include an electric bicycle or an electric scooter.\"}, {\"definition\": \"DEF-NRS-484A-320\", \"words\": \"2. Electric bicycles\"}]},\n   {\"class\": \"ru.electric_scooter\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-130\", \"words\": \"The term does not include an electric bicycle or an electric scooter.\"}, {\"definition\": \"DEF-NRS-484A-320\", \"words\": \"4. An electric scooter.\"}]},\n   {\"class\": \"ru.rail_vehicle\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-130\", \"words\": \"every vehicle which is self-propelled but not operated upon rails\"}, {\"definition\": \"DEF-NRS-484A-320\", \"words\": \"used exclusively upon stationary rails\"}]},\n   {\"class\": \"ru.trailer\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-130\", \"words\": \"every vehicle which is self-propelled\"}]},\n   {\"class\": \"ru.vehicle_combination\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-140\", \"words\": \"\\\"Taxicab\\\" means a motor vehicle which is properly licensed under State and local law to provide taxicab service\"}],\n    \"reason\": \"The words admit a single motor vehicle; the tracked road user of this class is a motor vehicle together with the vehicles it draws, which is not itself a motor vehicle licensed to provide taxicab service.\"},\n   {\"class\": \"ru.pedestrian\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-320\", \"words\": \"“Vehicle” means every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"}]},\n   {\"class\": \"ru.child\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-320\", \"words\": \"“Vehicle” means every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"}]},\n   {\"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-320\", \"words\": \"“Vehicle” means every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"}]}\n  ]}]}\n```",
+  "ttft_ms": 26998,
+  "type": "result",
+  "duration_ms": 69018,
+  "uuid": "c67dde4d-b638-46c1-899e-6a71771e8f47",
+  "ttft_stream_ms": 1090,
+  "time_to_request_ms": 508,
+  "first_content_frame_ms": 1091,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 9681,
+    "cacheReadInputTokens": 1711,
+    "cacheCreationInputTokens": 20833,
+    "webSearchRequests": 0,
+    "costUSD": 0.39669762000000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3140,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 20833,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-10T02:16:41.920Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

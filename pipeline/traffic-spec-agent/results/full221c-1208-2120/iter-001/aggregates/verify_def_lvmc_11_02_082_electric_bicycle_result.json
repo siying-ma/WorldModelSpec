@@ -1,0 +1,47 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "193c5f373b1447cfa4222a86acd95ba9",
+ "result": {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "result": "{\n  \"aggregate_id\": \"DEF-LVMC-11-02-082::electric_bicycle\",\n  \"classifications\": [\n    {\n      \"class\": \"ru.bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Although the bicycle contract does not settle admission, the quoted covering contract cites the reviewed definition and supplies ru.electric_bicycle for confirmed members or marks it unobserved for disagreement or uncertainty.\"\n    },\n    {\n      \"class\": \"ru.bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member is a statutory vehicle, which excludes both state electric bicycles and the state electric scooters accounting for the relevant difference between the state and local definitions.\"\n    },\n    {\n      \"class\": \"ru.child\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a pedestrian person, whereas the admitting words require a device.\"\n    },\n    {\n      \"class\": \"ru.commercial_motor_vehicle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The drawing motor vehicle's exclusion does not automatically exclude a combination tracked as one road user, and the contract does not settle whether that whole meets the admitting conditions.\"\n    },\n    {\n      \"class\": \"ru.electric_bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quoted legal-classification basis expressly requires confirmation under LVMC 11.02.082, so members carry the reviewed definition in full.\"\n    },\n    {\n      \"class\": \"ru.electric_scooter\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member is an electric scooter under LVMC 11.02.083, which supplies the meaning of the reviewed definition's express scooter exception.\"\n    },\n    {\n      \"class\": \"ru.emergency_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member is a statutory vehicle, excluding both state electric bicycles and the state electric scooters through which the local definition could otherwise differ.\"\n    },\n    {\n      \"class\": \"ru.fire_apparatus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract requires a motor vehicle, whose exclusions of electric bicycles and electric scooters prevent admission under the local electric-bicycle definition.\"\n    },\n    {\n      \"class\": \"ru.limousine\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited limousine definition requires a statutory motor vehicle, excluding both state electric bicycles and the state electric scooters accounting for the relevant local difference.\"\n    },\n    {\n      \"class\": \"ru.moped\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member is a moped under NRS 484A.125, the meaning of the moped expressly excluded by the reviewed definition.\"\n    },\n    {\n      \"class\": \"ru.motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class contract expressly leaves out electric bicycles and electric scooters, so the reviewed definition reaches no member.\"\n    },\n    {\n      \"class\": \"ru.motorcycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member is a motorcycle under NRS 484A.135, which supplies the meaning of the reviewed definition's express motorcycle exception.\"\n    },\n    {\n      \"class\": \"ru.official_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract requires classification as a motor vehicle, whose exclusion of electric bicycles and electric scooters rules out admission here.\"\n    },\n    {\n      \"class\": \"ru.pedestrian\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tracked road user is the person rather than a device, including when that person uses a wheelchair or mobility device.\"\n    },\n    {\n      \"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a pedestrian person, not a device admitted by the definition.\"\n    },\n    {\n      \"class\": \"ru.rail_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Although the rail-vehicle contract does not settle admission, the quoted covering contract cites the reviewed definition and supplies ru.electric_bicycle for confirmed members or marks it unobserved for disagreement or uncertainty.\"\n    },\n    {\n      \"class\": \"ru.school_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member is a statutory motor vehicle, excluding both state electric bicycles and the state electric scooters through which the local definition could otherwise differ.\"\n    },\n    {\n      \"class\": \"ru.taxicab\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited taxicab definition requires a statutory motor vehicle, whose electric-bicycle and electric-scooter exclusions jointly rule out admission under the local definition.\"\n    },\n    {\n      \"class\": \"ru.tour_or_shuttle_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited definition requires a statutory motor vehicle, excluding both state electric bicycles and the state electric scooters accounting for the relevant local difference.\"\n    },\n    {\n      \"class\": \"ru.tow_car\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member is a statutory motor vehicle, whose electric-bicycle and electric-scooter exclusions jointly prevent admission under the reviewed definition.\"\n    },\n    {\n      \"class\": \"ru.trailer\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract requires a vehicle without motor power, whereas the definition requires an electric motor providing propulsion or assistance within one of its three classes.\"\n    },\n    {\n      \"class\": \"ru.transit_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member is a statutory vehicle, excluding both state electric bicycles and the state electric scooters through which the local definition could otherwise differ.\"\n    },\n    {\n      \"class\": \"ru.trimobile\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited trimobile definition requires a statutory motor vehicle, whose electric-bicycle and electric-scooter exclusions jointly rule out admission here.\"\n    },\n    {\n      \"class\": \"ru.truck\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited truck definition requires a statutory motor vehicle, excluding both state electric bicycles and the state electric scooters accounting for the relevant local difference.\"\n    },\n    {\n      \"class\": \"ru.vehicle_combination\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The drawing unit's exclusion does not establish the exclusion of the combination tracked as one body, and the contract does not settle whether that whole satisfies the electric-bicycle conditions.\"\n    }\n  ]\n}",
+  "num_turns": 1,
+  "duration_ms": 219573,
+  "total_cost_usd": null,
+  "usage": {
+   "input_tokens": 16094,
+   "input_tokens_details": {
+    "cache_write_tokens": 16091,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 16091
+    },
+    "audio_tokens": null,
+    "cached_tokens_details": null,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": null
+   },
+   "output_tokens": 9246,
+   "output_tokens_details": {
+    "reasoning_tokens": 7846,
+    "audio_tokens": null,
+    "text_tokens": null
+   },
+   "total_tokens": 25340,
+   "cost": null
+  },
+  "vendor": "openai",
+  "model": "openai/openai/gpt-6.1-sol",
+  "response_id": "resp_TXx4f94P-DXDM5oHF6Z6AlNaYyZ0TzQirnbMnVTYTKHbI72LZ4AZ5qLdbHwpFQ-YaJlBq_fXPoO5hNcAazlu4CVdgoAC6nPqIanyXJLkeNbDYoskVC9YC4-ZyApZHCpuZXdFue3hQZUUCdQb1IZw0SQwo3MTWPoIJKPn9eIAjsIAEjfj4tIJZOpF8Jg6sC15W9JSAxQAAP_RDv7UrBERXnraP1REHZPKa9ampVj8BL1aGV5wuRKJBfBvzO6fdFny0DjrmyQTl1flDZ7lTf8kYKhcc2kqmtU0mXZf9d47DT0ftrRISd9GJFfdF4tsI1NmwRLB6Gn6E9TBRArOOX4b-X6FxWpXYpZhUEsk7SaGZfH6npEY_fhfpCNh3pnt8sJ-SDMnI-gvWhJX7mOamEqjyF1KDMu9QTGDvm4OzU06Sg6KCu4=",
+  "status": "completed",
+  "incomplete_details": null
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

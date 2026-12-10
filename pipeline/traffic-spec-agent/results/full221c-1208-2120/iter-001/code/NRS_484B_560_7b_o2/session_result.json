@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "193c5f373b1447cfa4222a86acd95ba9",
+ "result": {
+  "duration_api_ms": 148623,
+  "stop_reason": "end_turn",
+  "session_id": "278b86c4-1e80-463a-88be-7a59f037449e",
+  "total_cost_usd": 1.0737364000000003,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 69551,
+   "cache_read_input_tokens": 460860,
+   "output_tokens": 16374,
+   "output_tokens_details": {
+    "thinking_tokens": 5825
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 69551,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 836,
+     "cache_read_input_tokens": 72660,
+     "cache_creation_input_tokens": 1602,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1602
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 16374,
+    "cacheReadInputTokens": 460860,
+    "cacheCreationInputTokens": 69551,
+    "webSearchRequests": 0,
+    "costUSD": 1.0737364000000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 5825,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 69551,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for `NRS_484B_560_7b_o2` on the fourth of six runs (9 witnesses).\n\n**The rule** follows the node exactly, with no readings of my own:\n- **Class:** `s` belongs to the aggregate `DEF-NRS-484A-320::vehicle`.\n- **Applicability:** two conditions must both hold:\n  - **At a railroad crossing:** `s`'s footprint is on a railroad crossing, or its body is within `p.crossing_queue_reach` of one.\n  - **Officer present:** a police officer's direction, with any indication, governs a travel region that `s`'s footprint overlaps.\n- **Obligation:** if a stop direction from that officer has held at every observation of the `p.immediate_stop_window` window behind, `s` must be at rest (`drv_motion_at_rest` with `p.halt_speed_tolerance`). Proceed, slow and turn directions impose no check; that choice is the node's, not mine.\n- **Case:** I added the case `officer_directs_stop` (requires halt), which the skeleton lacked. It holds while the stop direction has held over that window, and is met when `s` is at rest.\n\n**Gate runs:**\n1. **VACUOUS:** the \"footprint on the crossing\" condition never changed a witness's verdict, because a vehicle on the crossing is also at distance 0, which already meets the distance condition. I added a witness, `branch_2`.\n2. **WITNESS_FAIL:** I gave `branch_2`'s crossing no outline. The gate rejected it: where occupancy is observed, every region needs an outline.\n3. **WITNESS_FAIL:** I removed the vehicle's size instead. Also rejected: where occupancy is observed, the vehicle needs a footprint.\n4. **OK:** `branch_2` now uses normal geometry but marks `st.region_geometry` as unobserved, so the distance is unknown and occupancy alone puts `s` at the crossing.\n\n**Possible issue to review:** on a trace the gate accepts, the footprint condition only matters when region geometry is unobserved. `branch_2` is the only witness that tests it, by masking `st.region_geometry`. I did not file a doubt report for it, so it isn't sent to the operator. The node's rules don't say whether a branch witness may mask an atom the node doesn't mark as masked, so a reviewer may want to confirm that.\n\nThe two Lean files are updated; the run-by-run details are in `task_result.md` in the working directory.",
+  "ttft_ms": 36129,
+  "type": "result",
+  "duration_ms": 487986,
+  "uuid": "e03efe55-1999-4a74-a98b-e16d031abab1",
+  "ttft_stream_ms": 3627,
+  "time_to_request_ms": 244,
+  "first_content_frame_ms": 3627,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 16374,
+    "cacheReadInputTokens": 460860,
+    "cacheCreationInputTokens": 69551,
+    "webSearchRequests": 0,
+    "costUSD": 1.0737364000000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 5825,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 69551,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-10T06:03:18.103Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

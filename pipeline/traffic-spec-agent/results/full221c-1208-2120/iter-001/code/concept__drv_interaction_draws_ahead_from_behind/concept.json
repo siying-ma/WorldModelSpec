@@ -1,0 +1,65 @@
+{
+ "concept_id": "drv.interaction.draws_ahead_from_behind",
+ "kind": "formula",
+ "contract": "Road user a draws ahead of road user b, having come up from behind it, at the observation: an event. It holds at the observation at which b lies wholly behind a, measured along a's heading (drv.interaction.wholly_behind of b and a), and did not at the observation before, where a lay wholly behind b, measured along b's heading (drv.interaction.wholly_behind of a and b), at some earlier observation of the recording and b has lain wholly behind a at no observation from that one up to the observation before this one. It is false at the later observations at which b stays wholly behind a, at every observation at which b does not lie wholly behind a, and where a lay wholly behind b at no earlier observation of the recording. History boundary: the search for the earlier observation at which a lay wholly behind b runs back from the event to the latest earlier observation at which b lay wholly behind a, or to the first observation of the recording where there is none; conduct before the recording is not counted. Unknown where either relation, at the observation, at the one before it or at an observation of that search, is unobserved and could change the answer. Not denoted: on which side a passes b, how close, whether either moves or how fast, the lane or region either occupies, the class of either, or a road user travelling the other way.",
+ "args": [
+  {
+   "name": "a",
+   "sort": "track"
+  },
+  {
+   "name": "b",
+   "sort": "track"
+  }
+ ],
+ "params": [],
+ "elements": [
+  {
+   "span": "b lies wholly behind a, measured along a's heading",
+   "atoms": [],
+   "concepts": [
+    "drv.interaction.wholly_behind"
+   ],
+   "justification": "drv.interaction.wholly_behind called with b as its first and a as its second road user states exactly this: 'a lies wholly behind road user b at the observation, measured along b's heading: a is to the rear of b and no part of a's body is abreast of b's' (roles swapped); its rise marks the observation at which a has drawn ahead."
+  },
+  {
+   "span": "a lay wholly behind b, measured along b's heading",
+   "atoms": [],
+   "concepts": [
+    "drv.interaction.wholly_behind"
+   ],
+   "justification": "drv.interaction.wholly_behind called with a first and b second, read at an earlier observation through a past operator: 'a is to the rear of b and no part of a's body is abreast of b's', the state from which a came up."
+  }
+ ],
+ "residues": [],
+ "literals": [],
+ "scenarios": [
+  {
+   "name": "holds",
+   "expected": "compliant",
+   "narrative": "a follows b in the next lane, wholly behind it at t=0 s, abreast at t=1 s, and at t=2 s b lies wholly behind a: the concept holds at t=2 s."
+  },
+  {
+   "name": "fails",
+   "expected": "violated",
+   "narrative": "a stays wholly behind b throughout; at t=2 s b does not lie wholly behind a: the concept does not hold."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "as in holds, but the longitudinal overlap of the two bodies is not observed at t=2 s.",
+   "masked": [
+    "rel.longitudinal_overlap",
+    "kin.extent"
+   ]
+  }
+ ],
+ "used_by": [
+  "LVMC_11_30_030",
+  "LVMC_11_40_180_C_o2"
+ ],
+ "differs_from": {
+  "concept": "drv.interaction.wholly_behind",
+  "why": "wholly_behind is the state of one road user lying wholly behind another at one observation; this concept is the event of a change of that order over time: a, earlier wholly behind b, comes to have b wholly behind it."
+ }
+}

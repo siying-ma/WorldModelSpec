@@ -1,0 +1,508 @@
+{
+ "verdict": "OK",
+ "details": [
+  "7 witnesses, 7 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "and": [
+      {
+       "args": [
+        {
+         "var": "m"
+        },
+        {
+         "lit": "DEF-NRS-484A-130::motor_vehicle"
+        }
+       ],
+       "atom": "ru_aggregate",
+       "params": []
+      },
+      {
+       "args": [
+        {
+         "var": "s"
+        },
+        {
+         "var": "m"
+        }
+       ],
+       "derived": "drv_interaction_draws_ahead_from_behind",
+       "params": []
+      }
+     ]
+    },
+    "exists_user": "m"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "or": [
+       {
+        "or": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "lit": "DEF-NRS-484A-025::bicycle"
+           }
+          ],
+          "atom": "ru_aggregate",
+          "params": []
+         },
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "lit": "DEF-NRS-484B-017::electric_bicycle"
+           }
+          ],
+          "atom": "ru_aggregate",
+          "params": []
+         }
+        ]
+       },
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "lit": "DEF-NRS-484B-018::electric_scooter"
+         }
+        ],
+        "atom": "ru_aggregate",
+        "params": []
+       }
+      ]
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_270_7b",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-270-7b"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "implies": [
+      {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "m"
+          },
+          {
+           "lit": "DEF-NRS-484A-130::motor_vehicle"
+          }
+         ],
+         "atom": "ru_aggregate",
+         "params": []
+        },
+        {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "m"
+          }
+         ],
+         "derived": "drv_interaction_draws_ahead_from_behind",
+         "params": []
+        }
+       ]
+      },
+      {
+       "since": [
+        {
+         "and": [
+          {
+           "body": {
+            "implies": [
+             {
+              "not": {
+               "same": [
+                {
+                 "var": "u"
+                },
+                {
+                 "var": "s"
+                }
+               ]
+              }
+             },
+             {
+              "not": {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "u"
+                }
+               ],
+               "atom": "rel_contact",
+               "params": []
+              }
+             }
+            ]
+           },
+           "forall_user": "u"
+          },
+          {
+           "and": [
+            {
+             "implies": [
+              {
+               "and": [
+                {
+                 "not": {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "var": "m"
+                   }
+                  ],
+                  "derived": "drv_interaction_wholly_behind",
+                  "params": []
+                 }
+                },
+                {
+                 "not": {
+                  "args": [
+                   {
+                    "var": "m"
+                   },
+                   {
+                    "var": "s"
+                   }
+                  ],
+                  "derived": "drv_interaction_wholly_behind",
+                  "params": []
+                 }
+                }
+               ]
+              },
+              {
+               "cmp": "ge",
+               "lhs": {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "m"
+                 }
+                ],
+                "measure": "rel_surface_gap"
+               },
+               "rhs": {
+                "param": "p.bicycle_passing_clearance"
+               }
+              }
+             ]
+            },
+            {
+             "body": {
+              "implies": [
+               {
+                "and": [
+                 {
+                  "not": {
+                   "same": [
+                    {
+                     "var": "w"
+                    },
+                    {
+                     "var": "s"
+                    }
+                   ]
+                  }
+                 },
+                 {
+                  "not": {
+                   "same": [
+                    {
+                     "var": "w"
+                    },
+                    {
+                     "var": "m"
+                    }
+                   ]
+                  }
+                 }
+                ]
+               },
+               {
+                "not": {
+                 "and": [
+                  {
+                   "args": [
+                    {
+                     "var": "s"
+                    },
+                    {
+                     "var": "w"
+                    }
+                   ],
+                   "derived": "prim_closest_approach_within",
+                   "params": [
+                    {
+                     "param": "p.conflict_horizon"
+                    }
+                   ]
+                  },
+                  {
+                   "cmp": "lt",
+                   "lhs": {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "w"
+                     }
+                    ],
+                    "params": [
+                     {
+                      "param": "p.conflict_horizon"
+                     }
+                    ],
+                    "quantity": "prim_closest_approach_distance"
+                   },
+                   "rhs": {
+                    "param": "p.conflict_clearance"
+                   }
+                  }
+                 ]
+                }
+               }
+              ]
+             },
+             "forall_user": "w"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "m"
+            }
+           ],
+           "derived": "drv_interaction_wholly_behind",
+           "params": []
+          },
+          {
+           "and": [
+            {
+             "body": {
+              "implies": [
+               {
+                "not": {
+                 "same": [
+                  {
+                   "var": "u"
+                  },
+                  {
+                   "var": "s"
+                  }
+                 ]
+                }
+               },
+               {
+                "not": {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "var": "u"
+                  }
+                 ],
+                 "atom": "rel_contact",
+                 "params": []
+                }
+               }
+              ]
+             },
+             "forall_user": "u"
+            },
+            {
+             "and": [
+              {
+               "implies": [
+                {
+                 "and": [
+                  {
+                   "not": {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "m"
+                     }
+                    ],
+                    "derived": "drv_interaction_wholly_behind",
+                    "params": []
+                   }
+                  },
+                  {
+                   "not": {
+                    "args": [
+                     {
+                      "var": "m"
+                     },
+                     {
+                      "var": "s"
+                     }
+                    ],
+                    "derived": "drv_interaction_wholly_behind",
+                    "params": []
+                   }
+                  }
+                 ]
+                },
+                {
+                 "cmp": "ge",
+                 "lhs": {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "var": "m"
+                   }
+                  ],
+                  "measure": "rel_surface_gap"
+                 },
+                 "rhs": {
+                  "param": "p.bicycle_passing_clearance"
+                 }
+                }
+               ]
+              },
+              {
+               "body": {
+                "implies": [
+                 {
+                  "and": [
+                   {
+                    "not": {
+                     "same": [
+                      {
+                       "var": "w"
+                      },
+                      {
+                       "var": "s"
+                      }
+                     ]
+                    }
+                   },
+                   {
+                    "not": {
+                     "same": [
+                      {
+                       "var": "w"
+                      },
+                      {
+                       "var": "m"
+                      }
+                     ]
+                    }
+                   }
+                  ]
+                 },
+                 {
+                  "not": {
+                   "and": [
+                    {
+                     "args": [
+                      {
+                       "var": "s"
+                      },
+                      {
+                       "var": "w"
+                      }
+                     ],
+                     "derived": "prim_closest_approach_within",
+                     "params": [
+                      {
+                       "param": "p.conflict_horizon"
+                      }
+                     ]
+                    },
+                    {
+                     "cmp": "lt",
+                     "lhs": {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "var": "w"
+                       }
+                      ],
+                      "params": [
+                       {
+                        "param": "p.conflict_horizon"
+                       }
+                      ],
+                      "quantity": "prim_closest_approach_distance"
+                     },
+                     "rhs": {
+                      "param": "p.conflict_clearance"
+                     }
+                    }
+                   ]
+                  }
+                 }
+                ]
+               },
+               "forall_user": "w"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "forall_user": "m"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "3a4f62c043a439a9a9117b9f",
+  "candidate_digest": "0e92014d56972327571a75a8519bc7ae2b97203df45e837d023aabe19ed2885d"
+ }
+}

@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "t1",
+   "why": "'a green straight-through arrow alone'; the record reads it as a head displaying green_arrow(straight) and no other state. The rule negates every other SignalIndication spelling, 'dark' and 'unknown' included, so a head whose state list reports 'unknown' beside the arrow is read as decidedly not alone (rule not applicable) rather than as undetermined.",
+   "check": "Whether an 'unknown' indication reported beside the arrow should make 'alone' false (as written) or unknown."},
+  {"span": "c1",
+   "why": "The record gives two limbs (approach: s on c, not in x; within: s in x, on c at its latest entry or the observation before it). The rule writes both as one formula: since (occ s x) (occ s c ∧ governs h c ∧ alone h ∧ (¬occ s x ∨ enters s x)). Anchored at the current observation this is the approach limb; anchored earlier it is the within limb. The two should be logically equivalent to the record's disjunction.",
+   "check": "Confirm the merged since-formula states the record's two limbs and nothing more."}
+]}

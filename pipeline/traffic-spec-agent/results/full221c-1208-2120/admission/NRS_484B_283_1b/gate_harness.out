@@ -1,0 +1,140 @@
+'TrafficSpec.Rules.NRS_484B_283_1b.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_283_1b.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"NRS_484B_283_1b","intentions":[],"laws":["NRS-484B-283-1b"],"narrowings":[],"operationalizations":[{"concepts":["kin.speed","rel.surface_gap"],"params":["p.perception_reaction_time","p.emergency_braking_deceleration"],"standard":"so close that it is impossible for the driver to yield","surrogate":false}],"permission":false,"purposes":[],"residues":[],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"or":[{"body":{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"s"},{"var":"r"}],"derived":"drv_position_enters_region","params":[]}]},"exists_region":{"lit":"roadway"},"var":"r"},{"and":[{"body":{"args":[{"var":"s"},{"var":"z"}],"derived":"drv_position_leaves_region","params":[]},"exists_region":{"lit":"safety_zone"},"var":"z"},{"body":{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"roadway"},"var":"r"}]}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-165::pedestrian"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_283_1b","intentions":[],"laws":["NRS-484B-283-1b"],"narrowings":[],"obligation":{"not":{"and":[{"not":{"body":{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},"length":{"param":"p.pedestrian_sudden_departure_window"},"once_within":"time","subject":"s"}},{"body":{"and":[{"args":[{"var":"v"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},{"and":[{"and":[{"args":[{"var":"v"},{"var":"s"}],"derived":"prim_closest_approach_within","params":[{"param":"p.pedestrian_crossing_conflict_horizon"}]},{"cmp":"lt","lhs":{"args":[{"var":"v"},{"var":"s"}],"params":[{"param":"p.pedestrian_crossing_conflict_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.pedestrian_crossing_conflict_clearance"}}]},{"cmp":"gt","lhs":{"add":[{"mul":[{"args":[{"var":"v"}],"measure":"kin_speed"},{"args":[{"var":"v"}],"measure":"kin_speed"}]},{"mul":[{"add":[{"param":"p.emergency_braking_deceleration"},{"param":"p.emergency_braking_deceleration"}]},{"mul":[{"param":"p.perception_reaction_time"},{"args":[{"var":"v"}],"measure":"kin_speed"}]}]}]},"rhs":{"mul":[{"add":[{"param":"p.emergency_braking_deceleration"},{"param":"p.emergency_braking_deceleration"}]},{"args":[{"var":"v"},{"var":"s"}],"measure":"rel_surface_gap"}]}}]}]},"exists_user":"v"}]}},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"or":[{"body":{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"rises":{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}}]},"exists_region":{"lit":"roadway"},"var":"r"},{"and":[{"body":{"rises":{"not":{"args":[{"var":"s"},{"var":"z"}],"atom":"rel_occupies","params":[]}}},"exists_region":{"lit":"safety_zone"},"var":"z"},{"body":{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"roadway"},"var":"r"}]}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-165::pedestrian"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_283_1b","intentions":[],"laws":["NRS-484B-283-1b"],"narrowings":[],"obligation":{"not":{"and":[{"not":{"body":{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},"length":{"param":"p.pedestrian_sudden_departure_window"},"once_within":"time","subject":"s"}},{"body":{"and":[{"args":[{"var":"v"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},{"and":[{"and":[{"args":[{"var":"v"},{"var":"s"}],"derived":"prim_closest_approach_within","params":[{"param":"p.pedestrian_crossing_conflict_horizon"}]},{"cmp":"lt","lhs":{"args":[{"var":"v"},{"var":"s"}],"params":[{"param":"p.pedestrian_crossing_conflict_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.pedestrian_crossing_conflict_clearance"}}]},{"cmp":"gt","lhs":{"add":[{"mul":[{"args":[{"var":"v"}],"measure":"kin_speed"},{"args":[{"var":"v"}],"measure":"kin_speed"}]},{"mul":[{"add":[{"param":"p.emergency_braking_deceleration"},{"param":"p.emergency_braking_deceleration"}]},{"mul":[{"param":"p.perception_reaction_time"},{"args":[{"var":"v"}],"measure":"kin_speed"}]}]}]},"rhs":{"mul":[{"add":[{"param":"p.emergency_braking_deceleration"},{"param":"p.emergency_braking_deceleration"}]},{"args":[{"var":"v"},{"var":"s"}],"measure":"rel_surface_gap"}]}}]}]},"exists_user":"v"}]}},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,st_roadway,rel_occupies,drv_position_enters_region,st_safety_zone,drv_position_leaves_region,kin_time,drv_motion_at_rest,prim_closest_approach_within,prim_closest_approach_distance,kin_speed,rel_surface_gap
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-165::pedestrian	DEF-NRS-484A-320::vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	kin.speed
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+MANIFEST	no_effect_1_complied	
+MANIFEST	no_effect_1_broken	
+MANIFEST	no_effect_2_complied	
+MANIFEST	no_effect_2_broken	
+MANIFEST	no_effect_3_complied	
+MANIFEST	no_effect_3_broken	
+MANIFEST	no_effect_4_complied	
+MANIFEST	no_effect_4_broken	
+MANIFEST	no_effect_5_complied	
+MANIFEST	no_effect_5_broken	
+MANIFEST	no_effect_6_complied	
+MANIFEST	no_effect_6_broken	
+MANIFEST	no_effect_7_complied	
+MANIFEST	no_effect_7_broken	
+MANIFEST	no_effect_8_complied	
+MANIFEST	no_effect_8_broken	
+MANIFEST	no_effect_9_complied	
+MANIFEST	no_effect_9_broken	
+MANIFEST	no_effect_10_complied	
+MANIFEST	no_effect_10_broken	
+OCC	s	class s
+OCC	?r	applicability
+OCC	s,r	applicability
+OCC	s,r	applicability
+OCC	?z	applicability
+OCC	s,z	applicability
+OCC	?r	applicability
+OCC	s,r	applicability
+OCC	s	obligation
+OCC	s	obligation
+OCC	?v	obligation
+OCC	v	obligation
+OCC	v,s	obligation
+OCC	v,s	obligation
+OCC	v	obligation
+OCC	v	obligation
+OCC	v	obligation
+OCC	v,s	obligation
+TIME	occurrences	1
+TIME	checks	7
+TIME	lint	741
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	29
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	20
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	14
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	30
+SCEN	branch_1	compliant	compliant	ok
+TIME	scenario:branch_1	24
+SCEN	branch_2	compliant	compliant	ok
+TIME	scenario:branch_2	20
+SCEN	branch_3	violated	violated	ok
+TIME	scenario:branch_3	27
+SCEN	no_effect_1_complied	compliant	compliant	ok
+TIME	scenario:no_effect_1_complied	36
+SCEN	no_effect_1_broken	compliant	compliant	ok
+TIME	scenario:no_effect_1_broken	31
+SCEN	no_effect_2_complied	compliant	compliant	ok
+TIME	scenario:no_effect_2_complied	36
+SCEN	no_effect_2_broken	compliant	compliant	ok
+TIME	scenario:no_effect_2_broken	31
+SCEN	no_effect_3_complied	compliant	compliant	ok
+TIME	scenario:no_effect_3_complied	29
+SCEN	no_effect_3_broken	compliant	compliant	ok
+TIME	scenario:no_effect_3_broken	29
+SCEN	no_effect_4_complied	compliant	compliant	ok
+TIME	scenario:no_effect_4_complied	29
+SCEN	no_effect_4_broken	compliant	compliant	ok
+TIME	scenario:no_effect_4_broken	29
+SCEN	no_effect_5_complied	compliant	compliant	ok
+TIME	scenario:no_effect_5_complied	29
+SCEN	no_effect_5_broken	compliant	compliant	ok
+TIME	scenario:no_effect_5_broken	29
+SCEN	no_effect_6_complied	compliant	compliant	ok
+TIME	scenario:no_effect_6_complied	29
+SCEN	no_effect_6_broken	compliant	compliant	ok
+TIME	scenario:no_effect_6_broken	31
+SCEN	no_effect_7_complied	compliant	compliant	ok
+TIME	scenario:no_effect_7_complied	30
+SCEN	no_effect_7_broken	compliant	compliant	ok
+TIME	scenario:no_effect_7_broken	35
+SCEN	no_effect_8_complied	compliant	compliant	ok
+TIME	scenario:no_effect_8_complied	33
+SCEN	no_effect_8_broken	compliant	compliant	ok
+TIME	scenario:no_effect_8_broken	34
+SCEN	no_effect_9_complied	compliant	compliant	ok
+TIME	scenario:no_effect_9_complied	36
+SCEN	no_effect_9_broken	compliant	compliant	ok
+TIME	scenario:no_effect_9_broken	36
+SCEN	no_effect_10_complied	compliant	compliant	ok
+TIME	scenario:no_effect_10_complied	37
+SCEN	no_effect_10_broken	compliant	compliant	ok
+TIME	scenario:no_effect_10_broken	36
+NOEFFECT	1	NRS_484B_287_1a	no_effect_1_complied	no_effect_1_broken
+NOEFFECT	2	NRS_484B_287_1b	no_effect_2_complied	no_effect_2_broken
+NOEFFECT	3	NRS_484B_287_1c	no_effect_3_complied	no_effect_3_broken
+NOEFFECT	4	NRS_484B_287_1d	no_effect_4_complied	no_effect_4_broken
+NOEFFECT	5	NRS_484B_287_1e	no_effect_5_complied	no_effect_5_broken
+NOEFFECT	6	NRS_484B_290_o1	no_effect_6_complied	no_effect_6_broken
+NOEFFECT	7	NRS_484B_290_o2	no_effect_7_complied	no_effect_7_broken
+NOEFFECT	8	NRS_484B_290_o3	no_effect_8_complied	no_effect_8_broken
+NOEFFECT	9	NRS_484B_350_1a	no_effect_9_complied	no_effect_9_broken
+NOEFFECT	10	NRS_484B_350_1b	no_effect_10_complied	no_effect_10_broken
+TIME	witnesses	2378
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484B_283_1b.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_283_1b.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484B_283_1b	9	26
+TIME	adequacy_start	594
+TIME	adequacy	5866
+DONE

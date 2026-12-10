@@ -1,0 +1,223 @@
+{
+ "node_id": "LVMC_11_52_110",
+ "law_refs": [
+  "LVMC-11-52-110"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "g1",
+   "text": "No person driving or in charge of a motor vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "g2",
+   "text": "shall permit it to stand",
+   "role": "obligation"
+  },
+  {
+   "id": "g3",
+   "text": "unattended",
+   "role": "condition"
+  },
+  {
+   "id": "g4",
+   "text": "within the City",
+   "role": "condition"
+  },
+  {
+   "id": "g5",
+   "text": "without first stopping the engine",
+   "role": "condition"
+  },
+  {
+   "id": "g6",
+   "text": "and effectively setting the brake thereon",
+   "role": "condition"
+  },
+  {
+   "id": "g7",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "g8",
+   "text": "when standing upon any grade",
+   "role": "condition"
+  },
+  {
+   "id": "g9",
+   "text": "turning the front wheels to the curb or side of the highway",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "g1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "'a motor vehicle' is the admitted aggregate DEF-NRS-484A-130::motor_vehicle ('every vehicle which is self-propelled but not operated upon rails'); 'person driving or in charge' is read through the vehicle's conduct."
+  },
+  {
+   "span": "g2",
+   "atoms": [],
+   "derived": [
+    "drv.motion.standing"
+   ],
+   "justification": "'stand' (DEF-NRS-484A-250: 'the halting of a vehicle, whether occupied or not, otherwise than for the purpose of and while actually engaged in receiving or discharging passengers') is drv.motion.standing, which carries that definition (at rest, no door open), p.halt_speed_tolerance; as NRS_484B_533."
+  },
+  {
+   "span": "g3",
+   "atoms": [
+    "ru.occupant_count"
+   ],
+   "derived": [],
+   "justification": "ru.occupant_count 'the number of persons in or on a vehicle': unattended is no person in the vehicle (count zero), as NRS_484B_533 maps 'unattended'; not a stand-in for a person arriving or leaving."
+  },
+  {
+   "span": "g5",
+   "atoms": [
+    "kin.engine_running"
+   ],
+   "derived": [],
+   "justification": "kin.engine_running 'the vehicle's engine or motor is running': the engine stopped is its being false; not a stand-in for motion or a halt, which g2 reads."
+  },
+  {
+   "span": "g6",
+   "atoms": [
+    "kin.parking_brake"
+   ],
+   "derived": [],
+   "justification": "kin.parking_brake 'the parking brake (hand brake) is set': 'setting the brake thereon' is the parking brake set; 'effectively' is read as set, the brake's holding force not being observed; not a stand-in for the service brake or brake lamp."
+  },
+  {
+   "span": "g8",
+   "atoms": [
+    "st.grade"
+   ],
+   "derived": [],
+   "justification": "st.grade 'longitudinal slope of the roadway at a road user's position': 'any grade' names no size, so it is the slope's magnitude above p.grade_resolution, the map's resolution only (rule 3); not a stand-in for a crest."
+  },
+  {
+   "span": "g9",
+   "atoms": [
+    "kin.steer_angle",
+    "prim.region_lateral_offset",
+    "rel.occupies",
+    "st.highway",
+    "st.on_way",
+    "st.region_geometry",
+    "st.road_edge"
+   ],
+   "derived": [],
+   "justification": "kin.steer_angle 'front-wheel steering angle' (magnitude above p.steer_angle_resolution, turned toward the side of) the road edge (st.road_edge 'curb or edge of the roadway') lying on the highway (st.on_way) s's footprint overlaps (rel.occupies, st.highway), its side read by prim.region_lateral_offset ('signed lateral offset (m, left positive) of a structure region from a road user') of the nearer such edge, over its boundary (st.region_geometry); as NRS_484B_533. The steer angle is a control input, not a path or a road, which is how it is used here."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "g4",
+   "id": "asm.within_city_limits",
+   "meaning": "the trace's scene lies within the territorial limits of an incorporated city"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a motor vehicle, is standing (drv.motion.standing, p.halt_speed_tolerance) with an occupant count of zero (ru.occupant_count), and the trace declares asm.within_city_limits.",
+ "obligation": "s's engine is not running (kin.engine_running false) and its parking brake is set (kin.parking_brake); and where the magnitude of st.grade at s exceeds p.grade_resolution, s's front-wheel steering angle (kin.steer_angle) exceeds p.steer_angle_resolution in magnitude and is turned toward the side on which the nearer road edge (st.road_edge) lying on the highway s's footprint overlaps lies, as prim.region_lateral_offset of that edge gives its side.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.grade_resolution",
+  "p.steer_angle_resolution"
+ ],
+ "narrowings": [
+  {
+   "span": "g1",
+   "why": "the person driving or in charge is read through the vehicle's conduct; the duty binds the vehicle left standing.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "g2",
+   "why": "'permit it to stand' is read as the vehicle standing; whether a person permitted it is not observed.",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "an unoccupied car stands at the curb on a level street in the city with its engine running and parking brake set."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "as forbid, engine off and parking brake set."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "as forbid, the driver sits in the car (occupant count one)."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "unoccupied car standing, engine off, parking brake state not observed.",
+   "masked": [
+    "kin.parking_brake"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "unoccupied car standing on a grade of 0.06, engine off, brake set, wheels straight."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

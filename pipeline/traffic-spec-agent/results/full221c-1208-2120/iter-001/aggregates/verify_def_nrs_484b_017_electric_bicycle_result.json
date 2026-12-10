@@ -1,0 +1,47 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "193c5f373b1447cfa4222a86acd95ba9",
+ "result": {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "result": "{\n  \"aggregate_id\": \"DEF-NRS-484B-017::electric_bicycle\",\n  \"classifications\": [\n    {\n      \"class\": \"ru.bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Human propulsion does not foreclose the admitting conditions, and the quoted covering contract supplies ru.electric_bicycle or an unobserved result for every member the definition may admit.\"\n    },\n    {\n      \"class\": \"ru.bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Both branches of the cited bus definition require a vehicle, whose assigned definition expressly excepts electric bicycles.\"\n    },\n    {\n      \"class\": \"ru.child\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a pedestrian person, whereas the admitting words require a device.\"\n    },\n    {\n      \"class\": \"ru.commercial_motor_vehicle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The motor-vehicle exclusion does not establish exclusion of a motor-vehicle-and-trailer combination tracked as one road user, whose satisfaction of the electric-bicycle requirements remains unsettled.\"\n    },\n    {\n      \"class\": \"ru.electric_bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quoted legal-classification contract expressly carries NRS 484B.017, including its admitting conditions and exclusions.\"\n    },\n    {\n      \"class\": \"ru.electric_scooter\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member satisfies NRS 484B.018, which supplies the meaning of the electric scooters expressly excluded by the controlling definition.\"\n    },\n    {\n      \"class\": \"ru.emergency_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited authorized-emergency-vehicle definition requires a vehicle, whose assigned meaning expressly excepts electric bicycles.\"\n    },\n    {\n      \"class\": \"ru.fire_apparatus\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"NRS 484A.130 is not assigned to the contract’s use of motor vehicle, and the contract otherwise leaves the electric-bicycle requirements unsettled.\"\n    },\n    {\n      \"class\": \"ru.limousine\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited limousine definition requires a motor vehicle, whose assigned meaning expressly excludes electric bicycles.\"\n    },\n    {\n      \"class\": \"ru.moped\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The controlling definition expressly excludes mopeds, and the contract confirms membership under the definition supplying that excepted term’s meaning.\"\n    },\n    {\n      \"class\": \"ru.motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class contract expressly excludes electric bicycles classified apart from motor vehicles.\"\n    },\n    {\n      \"class\": \"ru.motorcycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member carries classification under NRS 484A.135, which expressly excludes electric bicycles as defined by NRS 484B.017.\"\n    },\n    {\n      \"class\": \"ru.official_vehicle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The contract’s motor-vehicle classification does not assign NRS 484A.130 as its meaning, and its remaining conditions do not decide whether the electric-bicycle requirements can be met.\"\n    },\n    {\n      \"class\": \"ru.pedestrian\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract identifies the road user as the person rather than any mobility device, while the definition admits devices.\"\n    },\n    {\n      \"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class describes a pedestrian person rather than the device required by the admitting words.\"\n    },\n    {\n      \"class\": \"ru.rail_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Exclusive rail use does not foreclose the admitting conditions, and the quoted covering contract supplies ru.electric_bicycle or an unobserved result for every member the definition may admit.\"\n    },\n    {\n      \"class\": \"ru.school_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited school-bus definition requires a motor vehicle, whose assigned definition expressly excludes electric bicycles.\"\n    },\n    {\n      \"class\": \"ru.taxicab\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited taxicab definition requires a motor vehicle, whose assigned meaning expressly excludes electric bicycles.\"\n    },\n    {\n      \"class\": \"ru.tour_or_shuttle_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited tour-or-shuttle-bus definition requires a motor vehicle, whose assigned meaning expressly excludes electric bicycles.\"\n    },\n    {\n      \"class\": \"ru.tow_car\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited tow-car definition requires a motor vehicle, whose assigned meaning expressly excludes electric bicycles.\"\n    },\n    {\n      \"class\": \"ru.trailer\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract requires a vehicle without motor power, whereas the admitting words require an electric motor.\"\n    },\n    {\n      \"class\": \"ru.transit_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited RTC-bus definition requires a vehicle, whose assigned meaning expressly excepts electric bicycles.\"\n    },\n    {\n      \"class\": \"ru.trimobile\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited trimobile definition requires a motor vehicle, whose assigned meaning expressly excludes electric bicycles.\"\n    },\n    {\n      \"class\": \"ru.truck\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited truck definition requires a motor vehicle, whose assigned meaning expressly excludes electric bicycles.\"\n    },\n    {\n      \"class\": \"ru.vehicle_combination\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"Excluding the drawing motor vehicle does not establish exclusion of the combination tracked as one road user, and the admitting words do not settle that combination’s qualifications.\"\n    }\n  ]\n}",
+  "num_turns": 1,
+  "duration_ms": 231879,
+  "total_cost_usd": null,
+  "usage": {
+   "input_tokens": 15078,
+   "input_tokens_details": {
+    "cache_write_tokens": 15075,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 15075
+    },
+    "audio_tokens": null,
+    "cached_tokens_details": null,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": null
+   },
+   "output_tokens": 8559,
+   "output_tokens_details": {
+    "reasoning_tokens": 7250,
+    "audio_tokens": null,
+    "text_tokens": null
+   },
+   "total_tokens": 23637,
+   "cost": null
+  },
+  "vendor": "openai",
+  "model": "openai/openai/gpt-6.1-sol",
+  "response_id": "resp_1Py3hDcs6EJX_52d0-TrY7Wz1de9i4ddK76dDCN4CJhD707ZHvf-S1ZgplDom85CENrclyW9MogOKuYjCMVRvCVwgHnm7yj9J5fOeZZTsvpmNP4nNgxssG7QHJpil7h6m0QbdSlchHoFUb-yYhBlZ7qXbTccjx_PWQWcLrctojg7moVCbuOrkApHC2Kjcv5Qn_8g5puNXaQtFWCM6r24cMndvuIqDFCEtWDwwga06RKunmhhLKNX0xgJ-PscUJJ_xFESecUtHt-9fr0-vJITWOhT36nE7Q-36audaB2JD7W2wyqmP7qZ2p9UR_0HVkp3dtZRTOrKUboI00T5jAp4VqvenJGu3ZrJFLmNGexo1gmK49AYRzqZDopJhJ_DGO6OP7bBRJePimmWxGeuNK5e1DPqcfBJSc7wAhRI_myONgww12I=",
+  "status": "completed",
+  "incomplete_details": null
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

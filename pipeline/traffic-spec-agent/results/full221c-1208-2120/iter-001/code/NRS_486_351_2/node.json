@@ -1,0 +1,296 @@
+{
+ "node_id": "NRS_486_351_2",
+ "law_refs": [
+  "NRS-486-351-2"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-486-041::motorcycle",
+   "ru.aggregate=DEF-NRS-486-038::moped",
+   "ru.aggregate=DEF-NRS-486-057::trimobile"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "d1",
+   "text": "2.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "d2",
+   "text": "Except as provided in subsection 3,",
+   "role": "exception"
+  },
+  {
+   "id": "d3",
+   "text": "a person shall not drive",
+   "role": "subject"
+  },
+  {
+   "id": "d4",
+   "text": "a motorcycle, moped or trimobile",
+   "role": "subject"
+  },
+  {
+   "id": "d5",
+   "text": "abreast of or overtake or pass another vehicle",
+   "role": "obligation"
+  },
+  {
+   "id": "d6",
+   "text": "within the same traffic lane.",
+   "role": "condition"
+  },
+  {
+   "id": "d7",
+   "text": "3. Motorcycles and mopeds may,",
+   "role": "exception"
+  },
+  {
+   "id": "d8",
+   "text": "with the consent of the drivers,",
+   "role": "exception"
+  },
+  {
+   "id": "d9",
+   "text": "be operated no more than two abreast in a single traffic lane.",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "d3",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "Reused from the mapping index (NRS_486_351_2): ru.subject, 'the road user whose conduct a rule judges'; the person who drives is read through the vehicle's controlled motion (agency reading)."
+  },
+  {
+   "span": "d4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-486-041::motorcycle",
+    "ru.aggregate=DEF-NRS-486-038::moped",
+    "ru.aggregate=DEF-NRS-486-057::trimobile"
+   ],
+   "derived": [],
+   "justification": "Reused from the mapping index: the three terms are admitted aggregates for this law (DEF-NRS-486-041::motorcycle, DEF-NRS-486-038::moped, DEF-NRS-486-057::trimobile), each claimed as one atom, never expanded."
+  },
+  {
+   "span": "d5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [
+    "drv.interaction.abreast",
+    "drv.interaction.draws_ahead_from_behind"
+   ],
+   "justification": "'abreast of': drv.interaction.abreast ('Road user a rides abreast of road user b ... side by side in one rank, travelling the same way'), a = s, with p.following_heading_tolerance and p.in_lane_abreast_lateral_gap (the in-lane bound: 'which no gap between two bodies on one lane exceeds'). 'overtake or pass': drv.interaction.draws_ahead_from_behind ('a draws ahead of road user b, having come up from behind it'), a = s; it replaces the fenced drv.interaction.passes_from_behind of the earlier record. 'another vehicle' is of the admitted aggregate DEF-NRS-484A-320::vehicle, quantified over the scene."
+  },
+  {
+   "span": "d6",
+   "atoms": [
+    "rel.occupies",
+    "st.lane"
+   ],
+   "derived": [],
+   "justification": "Reused from the mapping index: 'within the same traffic lane' — s and the other vehicle both have their footprints on one st.lane ('a longitudinal strip of roadway for one line of vehicles'), rel.occupies ('a road user's footprint overlaps a lane'). The lane is no stand-in for a lateral position within it."
+  },
+  {
+   "span": "d7",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-486-041::motorcycle",
+    "ru.aggregate=DEF-NRS-486-038::moped"
+   ],
+   "derived": [],
+   "justification": "Reused from the mapping index: 'Motorcycles and mopeds' — both s and the road user abreast of it are of DEF-NRS-486-041::motorcycle or DEF-NRS-486-038::moped; a trimobile is not named and is not relieved."
+  },
+  {
+   "span": "d9",
+   "atoms": [
+    "rel.occupies",
+    "st.lane"
+   ],
+   "derived": [
+    "drv.interaction.abreast"
+   ],
+   "justification": "Reused from the mapping index: operated abreast (drv.interaction.abreast) with both footprints on one lane (rel.occupies, st.lane); 'no more than two abreast': no third road user whose footprint overlaps that lane is abreast of s or of the other, the rank holding at most the literal two."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [
+  {
+   "span": "d8",
+   "id": "fact.consent_to_travel_abreast",
+   "meaning": "the driver of the first road user consents to travelling abreast of the second road user within one traffic lane",
+   "kind": "consent",
+   "subjects": "user_pair",
+   "true_when": "the source holds a record (a group-ride arrangement, an intercom or radio exchange, an annotator's record of an agreed formation) that the driver of the first road user has agreed to travel abreast of the second road user in one lane, in force at the scene",
+   "false_when": "the source holds a record that the driver of the first road user has refused, or has withdrawn, agreement to travel abreast of the second road user at the scene"
+  }
+ ],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "d2",
+   "why": "The words only announce the exception; its content is subsection 3, appended to this line and carried by spans d7, d8 and d9. The duty is the same whether or not these connecting words are read.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [
+  {
+   "span": "d2",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "d7",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "d8",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "d9",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-486-041::motorcycle",
+    "ru.aggregate=DEF-NRS-486-038::moped",
+    "ru.aggregate=DEF-NRS-486-057::trimobile"
+   ]
+  }
+ ],
+ "applicability": "s, a road user of the motorcycle, moped or trimobile aggregate, at the observation.",
+ "obligation": "For every other road user b of the vehicle aggregate such that s and b have their footprints on a common lane l: drv.interaction.draws_ahead_from_behind(s, b) does not hold, and drv.interaction.abreast(s, b) (p.following_heading_tolerance, p.in_lane_abreast_lateral_gap) does not hold unless all of: s and b are each of the motorcycle or moped aggregate; fact.consent_to_travel_abreast is declared true for (s, b) and for (b, s); and no third road user c, distinct from s and b, with its footprint on l, is abreast of s or of b (at most the literal two in the rank).",
+ "params": [
+  "p.following_heading_tolerance",
+  "p.in_lane_abreast_lateral_gap"
+ ],
+ "narrowings": [
+  {
+   "span": "d3",
+   "why": "'drive' is read through the vehicle's controlled motion, whoever controls it; the subject is the motorcycle, moped or trimobile itself.",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a motorcycle, and b, a car, travel the same way on one lane; s comes up from wholly behind b and draws ahead of it within the lane."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s, a motorcycle, travels alone on its lane; no other road user in the scene."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s is a car drawing ahead of another car within one lane; s is of no motorcycle, moped or trimobile class."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s, a motorcycle, rides abreast of a car b, but the lanes the two footprints overlap are not observed.",
+   "masked": [
+    "rel.occupies"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "s and b, two motorcycles, ride abreast on one lane; the source declares each driver's consent to ride abreast of the other; no third road user is in the rank."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "As branch_1, but the source declares b's driver has refused consent."
+  },
+  {
+   "name": "branch_3",
+   "expected": "violated",
+   "narrative": "Three motorcycles ride abreast on one lane, all consents declared."
+  },
+  {
+   "name": "branch_4",
+   "expected": "violated",
+   "narrative": "s, a trimobile, rides abreast of a motorcycle on one lane, both consents declared: the exception names motorcycles and mopeds only."
+  },
+  {
+   "name": "branch_5",
+   "expected": "compliant",
+   "narrative": "s, a motorcycle, rides abreast of a car b that travels on the neighbouring lane; their footprints share no lane."
+  }
+ ],
+ "literals": [
+  {
+   "span": "d9",
+   "text": "two",
+   "value": 2,
+   "unit": "count"
+  }
+ ],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.abreast": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ],
+    [
+     "lateral_gap",
+     "m"
+    ]
+   ],
+   "act": null
+  },
+  "drv.interaction.draws_ahead_from_behind": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

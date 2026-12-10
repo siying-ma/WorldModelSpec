@@ -1,0 +1,46 @@
+'TrafficSpec.Concepts.interaction.draws_ahead_from_behind.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.interaction.draws_ahead_from_behind.instances' does not depend on any axioms
+'TrafficSpecWitness.Concepts.interaction.draws_ahead_from_behind.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"args":[{"name":"a","sort":{"sort":"track"}},{"name":"b","sort":{"sort":"track"}}],"body":{"rises":{"not":{"since":[{"not":{"args":[{"var":"b"},{"var":"a"}],"derived":"drv_interaction_wholly_behind","params":[]}},{"and":[{"args":[{"var":"a"},{"var":"b"}],"derived":"drv_interaction_wholly_behind","params":[]},{"not":{"args":[{"var":"b"},{"var":"a"}],"derived":"drv_interaction_wholly_behind","params":[]}}]}]}}},"contract":"Road user a draws ahead of road user b, having come up from behind it, at the observation: an event. It holds at the observation at which b lies wholly behind a, measured along a's heading (drv.interaction.wholly_behind of b and a), and did not at the observation before, where a lay wholly behind b, measured along b's heading (drv.interaction.wholly_behind of a and b), at some earlier observation of the recording and b has lain wholly behind a at no observation from that one up to the observation before this one. It is false at the later observations at which b stays wholly behind a, at every observation at which b does not lie wholly behind a, and where a lay wholly behind b at no earlier observation of the recording. History boundary: the search for the earlier observation at which a lay wholly behind b runs back from the event to the latest earlier observation at which b lay wholly behind a, or to the first observation of the recording where there is none; conduct before the recording is not counted. Unknown where either relation, at the observation, at the one before it or at an observation of that search, is unobserved and could change the answer. Not denoted: on which side a passes b, how close, whether either moves or how fast, the lane or region either occupies, the class of either, or a road user travelling the other way.","definition":null,"id":"drv.interaction.draws_ahead_from_behind","kind":"formula","narrowings":[],"params":[],"residues":[],"supersedes":null}
+ATOMS	drv_interaction_wholly_behind
+READS	rel_bearing,rel_longitudinal_overlap
+AGGREGATES	
+HARDAGG	
+BODY	{"rises":{"not":{"since":[{"not":{"and":[{"args":[{"var":"a"},{"var":"b"},{"lit":"behind"}],"atom":"rel_bearing","params":[]},{"cmp":"lt","lhs":{"args":[{"var":"a"},{"var":"b"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}]}},{"and":[{"and":[{"args":[{"var":"b"},{"var":"a"},{"lit":"behind"}],"atom":"rel_bearing","params":[]},{"cmp":"lt","lhs":{"args":[{"var":"b"},{"var":"a"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}]},{"not":{"and":[{"args":[{"var":"a"},{"var":"b"},{"lit":"behind"}],"atom":"rel_bearing","params":[]},{"cmp":"lt","lhs":{"args":[{"var":"a"},{"var":"b"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}]}}]}]}}}
+RAWBODY	{"rises":{"not":{"since":[{"not":{"args":[{"var":"b"},{"var":"a"}],"derived":"drv_interaction_wholly_behind","params":[]}},{"and":[{"args":[{"var":"a"},{"var":"b"}],"derived":"drv_interaction_wholly_behind","params":[]},{"not":{"args":[{"var":"b"},{"var":"a"}],"derived":"drv_interaction_wholly_behind","params":[]}}]}]}}}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+WITNESS	holds	drv.interaction.draws_ahead_from_behind@w
+WITNESS	fails	drv.interaction.draws_ahead_from_behind@w
+WITNESS	blind	drv.interaction.draws_ahead_from_behind@w
+OCC	b,a
+OCC	a,b
+OCC	b,a
+INST	drv.interaction.draws_ahead_from_behind@w	ok
+TIME	checks	211
+TIME	lint	25
+SCEN	holds	drv.interaction.draws_ahead_from_behind@w	compliant	compliant	ok
+TIME	scenario:drv.interaction.draws_ahead_from_behind@w/holds	200
+SCEN	fails	drv.interaction.draws_ahead_from_behind@w	violated	violated	ok
+TIME	scenario:drv.interaction.draws_ahead_from_behind@w/fails	198
+SCEN	blind	drv.interaction.draws_ahead_from_behind@w	unknown	unknown	ok
+TIME	scenario:drv.interaction.draws_ahead_from_behind@w/blind	201
+TIME	witnesses	599
+DONE_WITNESSES
+'TrafficSpec.Concepts.interaction.draws_ahead_from_behind.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.interaction.draws_ahead_from_behind.instances' does not depend on any axioms
+'TrafficSpecWitness.Concepts.interaction.draws_ahead_from_behind.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	drv.interaction.draws_ahead_from_behind@w	3	2
+TIME	adequacy_start	129
+TIME	adequacy	1191
+DONE

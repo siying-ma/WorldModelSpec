@@ -1,0 +1,139 @@
+'TrafficSpec.Rules.LVMC_11_52_030_A.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_52_030_A.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":["fact.business_call_at_region"],"id":"LVMC_11_52_030_A","intentions":[],"laws":["LVMC-11-52-030-A"],"narrowings":[],"operationalizations":[{"concepts":["drv.motion.at_rest"],"params":["p.mail_deposit_stop_time"],"standard":"the period of time necessary to expeditiously deposit mail in the drop box","surrogate":false}],"permission":false,"purposes":["standing_or_parking"],"residues":["The opening sentence announces that the section sets forth zones; the duty is that of item (A) and is the same whether or not these words are read.","The words say the prohibition holds whatever the vehicle's attendance or engine state: the duty is the same whether or not the vehicle is attended or its engine runs.","Item (1) restates for a red curb or road surface edge alone, with or without signage, the parking prohibition the obligation already carries for the red zone; the zone is read from its red colour whether or not signage accompanies it, so the duty is the same whether or not these words are read.","The words say the armored-car and emergency-vehicle permission holds with or without signage: the permission is the same whether or not signage is present."],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"body":{"and":[{"args":[{"var":"z"}],"atom":"st_curb_zone","params":[]},{"and":[{"args":[{"var":"z"},{"lit":"red"}],"atom":"st_curb_zone_colour","params":[]},{"args":[{"var":"s"},{"var":"z"}],"atom":"rel_occupies","params":[]}]}]},"exists_region":{"lit":"curb_zone"},"var":"z"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":["fact.business_call_at_region"],"id":"LVMC_11_52_030_A","intentions":[],"laws":["LVMC-11-52-030-A"],"narrowings":[],"obligation":{"body":{"implies":[{"and":[{"args":[{"var":"z"}],"atom":"st_curb_zone","params":[]},{"and":[{"args":[{"var":"z"},{"lit":"red"}],"atom":"st_curb_zone_colour","params":[]},{"args":[{"var":"s"},{"var":"z"}],"atom":"rel_occupies","params":[]}]}]},{"or":[{"not":{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]}},{"or":[{"and":[{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},{"and":[{"not":{"args":[{"var":"s"}],"derived":"drv_motion_standing","params":[{"param":"p.halt_speed_tolerance"}]}},{"or":[{"body":{"and":[{"not":{"same":[{"var":"s"},{"var":"t"}]}},{"and":[{"args":[{"var":"s"},{"var":"t"}],"derived":"prim_closest_approach_within","params":[{"param":"p.conflict_horizon"}]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"t"}],"params":[{"param":"p.conflict_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.conflict_clearance"}}]}]},"exists_user":"t"},{"body":{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"or":[{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"d"},{"lit":"police_officer"}],"atom":"dev_human_direction_role","params":[]},{"args":[{"var":"d"},{"lit":"stop"}],"atom":"dev_human_direction_indication","params":[]}]}]},"exists_device":{"lit":"human_direction"},"var":"d"},{"or":[{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"circular_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"d"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]}]}]},"exists_device":{"lit":"traffic_signal"},"var":"d"},{"body":{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"stop_sign"},"var":"d"}]}]}]},"exists_region":{"lit":"travel_region"},"var":"r"}]}]}]},{"or":[{"and":[{"or":[{"args":[{"var":"s"},{"lit":"DEF-LVMC-11-02-150::tour_bus"}],"atom":"ru_aggregate","params":[]},{"or":[{"args":[{"var":"s"},{"lit":"DEF-LVMC-11-02-150::shuttle_bus"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"s"},{"lit":"DEF-LVMC-11-02-090::limo"}],"atom":"ru_aggregate","params":[]}]}]},{"and":[{"args":[{"var":"z"},{"lit":"tour_bus_loading"}],"atom":"st_curb_zone_kind","params":[]},{"and":[{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},{"and":[{"cmp":"le","lhs":{"since_rise":{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]}},"rhs":{"lit":{"den":1,"num":1800},"unit":"second"}},{"since":[{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},{"and":[{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},{"args":[{"var":"s"}],"atom":"sig_door_open","params":[]}]}]}]}]}]}]},{"or":[{"and":[{"args":[{"var":"s"},{"lit":"DEF-LVMC-11-02-120::rtc_bus"}],"atom":"ru_aggregate","params":[]},{"and":[{"args":[{"var":"z"},{"lit":"bus_stop"}],"atom":"st_curb_zone_kind","params":[]},{"and":[{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},{"and":[{"cmp":"le","lhs":{"since_rise":{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]}},"rhs":{"lit":{"den":1,"num":1800},"unit":"second"}},{"since":[{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},{"and":[{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},{"args":[{"var":"s"}],"atom":"sig_door_open","params":[]}]}]}]}]}]}]},{"or":[{"and":[{"or":[{"and":[{"args":[{"var":"s"}],"atom":"ru_official_vehicle","params":[]},{"args":[{"var":"s"},{"lit":"armored_car"}],"atom":"ru_official_vehicle_kind","params":[]}]},{"args":[{"var":"s"}],"atom":"ru_emergency_vehicle","params":[]}]},{"and":[{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},{"and":[{"args":[{"var":"s"},{"var":"z"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"z"}],"atom":"st_curb_zone","params":[]},{"args":[{"var":"s"},{"var":"z"}],"fact":"fact.business_call_at_region"}]}]}]}]},{"and":[{"body":{"and":[{"args":[{"var":"o"}],"atom":"st_obstruction","params":[]},{"and":[{"args":[{"var":"o"},{"lit":"mail_drop_box"}],"atom":"st_obstruction_kind","params":[]},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"o"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.mail_drop_box_reach"}}]}]},"exists_region":{"lit":"obstruction"},"var":"o"},{"and":[{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},{"cmp":"le","lhs":{"since_rise":{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]}},"rhs":{"param":"p.mail_deposit_stop_time"}}]}]}]}]}]}]}]}]},"forall_region":{"lit":"curb_zone"},"var":"z"},"permission":false,"purposes":["standing_or_parking"],"residues":["The opening sentence announces that the section sets forth zones; the duty is that of item (A) and is the same whether or not these words are read.","The words say the prohibition holds whatever the vehicle's attendance or engine state: the duty is the same whether or not the vehicle is attended or its engine runs.","Item (1) restates for a red curb or road surface edge alone, with or without signage, the parking prohibition the obligation already carries for the red zone; the zone is read from its red colour whether or not signage accompanies it, so the duty is the same whether or not these words are read.","The words say the armored-car and emergency-vehicle permission holds with or without signage: the permission is the same whether or not signage is present."],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"body":{"and":[{"args":[{"var":"z"}],"atom":"st_curb_zone","params":[]},{"and":[{"args":[{"var":"z"},{"lit":"red"}],"atom":"st_curb_zone_colour","params":[]},{"args":[{"var":"s"},{"var":"z"}],"atom":"rel_occupies","params":[]}]}]},"exists_region":{"lit":"curb_zone"},"var":"z"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":["fact.business_call_at_region"],"id":"LVMC_11_52_030_A","intentions":[],"laws":["LVMC-11-52-030-A"],"narrowings":[],"obligation":{"body":{"implies":[{"and":[{"args":[{"var":"z"}],"atom":"st_curb_zone","params":[]},{"and":[{"args":[{"var":"z"},{"lit":"red"}],"atom":"st_curb_zone_colour","params":[]},{"args":[{"var":"s"},{"var":"z"}],"atom":"rel_occupies","params":[]}]}]},{"or":[{"not":{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}}},{"or":[{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"and":[{"not":{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"not":{"args":[{"var":"s"}],"atom":"sig_door_open","params":[]}}]}},{"or":[{"body":{"and":[{"not":{"same":[{"var":"s"},{"var":"t"}]}},{"and":[{"args":[{"var":"s"},{"var":"t"}],"derived":"prim_closest_approach_within","params":[{"param":"p.conflict_horizon"}]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"t"}],"params":[{"param":"p.conflict_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.conflict_clearance"}}]}]},"exists_user":"t"},{"body":{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"or":[{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"d"},{"lit":"police_officer"}],"atom":"dev_human_direction_role","params":[]},{"args":[{"var":"d"},{"lit":"stop"}],"atom":"dev_human_direction_indication","params":[]}]}]},"exists_device":{"lit":"human_direction"},"var":"d"},{"or":[{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"circular_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"d"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]}]}]},"exists_device":{"lit":"traffic_signal"},"var":"d"},{"body":{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"stop_sign"},"var":"d"}]}]}]},"exists_region":{"lit":"travel_region"},"var":"r"}]}]}]},{"or":[{"and":[{"or":[{"args":[{"var":"s"},{"lit":"DEF-LVMC-11-02-150::tour_bus"}],"atom":"ru_aggregate","params":[]},{"or":[{"args":[{"var":"s"},{"lit":"DEF-LVMC-11-02-150::shuttle_bus"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"s"},{"lit":"DEF-LVMC-11-02-090::limo"}],"atom":"ru_aggregate","params":[]}]}]},{"and":[{"args":[{"var":"z"},{"lit":"tour_bus_loading"}],"atom":"st_curb_zone_kind","params":[]},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"and":[{"cmp":"le","lhs":{"since_rise":{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}}},"rhs":{"lit":{"den":1,"num":1800},"unit":"second"}},{"since":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"args":[{"var":"s"}],"atom":"sig_door_open","params":[]}]}]}]}]}]}]},{"or":[{"and":[{"args":[{"var":"s"},{"lit":"DEF-LVMC-11-02-120::rtc_bus"}],"atom":"ru_aggregate","params":[]},{"and":[{"args":[{"var":"z"},{"lit":"bus_stop"}],"atom":"st_curb_zone_kind","params":[]},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"and":[{"cmp":"le","lhs":{"since_rise":{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}}},"rhs":{"lit":{"den":1,"num":1800},"unit":"second"}},{"since":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"args":[{"var":"s"}],"atom":"sig_door_open","params":[]}]}]}]}]}]}]},{"or":[{"and":[{"or":[{"and":[{"args":[{"var":"s"}],"atom":"ru_official_vehicle","params":[]},{"args":[{"var":"s"},{"lit":"armored_car"}],"atom":"ru_official_vehicle_kind","params":[]}]},{"args":[{"var":"s"}],"atom":"ru_emergency_vehicle","params":[]}]},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"and":[{"args":[{"var":"s"},{"var":"z"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"z"}],"atom":"st_curb_zone","params":[]},{"args":[{"var":"s"},{"var":"z"}],"fact":"fact.business_call_at_region"}]}]}]}]},{"and":[{"body":{"and":[{"args":[{"var":"o"}],"atom":"st_obstruction","params":[]},{"and":[{"args":[{"var":"o"},{"lit":"mail_drop_box"}],"atom":"st_obstruction_kind","params":[]},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"o"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.mail_drop_box_reach"}}]}]},"exists_region":{"lit":"obstruction"},"var":"o"},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"cmp":"le","lhs":{"since_rise":{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}}},"rhs":{"param":"p.mail_deposit_stop_time"}}]}]}]}]}]}]}]}]},"forall_region":{"lit":"curb_zone"},"var":"z"},"permission":false,"purposes":["standing_or_parking"],"residues":["The opening sentence announces that the section sets forth zones; the duty is that of item (A) and is the same whether or not these words are read.","The words say the prohibition holds whatever the vehicle's attendance or engine state: the duty is the same whether or not the vehicle is attended or its engine runs.","Item (1) restates for a red curb or road surface edge alone, with or without signage, the parking prohibition the obligation already carries for the red zone; the zone is read from its red colour whether or not signage accompanies it, so the duty is the same whether or not these words are read.","The words say the armored-car and emergency-vehicle permission holds with or without signage: the permission is the same whether or not signage is present."],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,st_curb_zone,st_curb_zone_colour,rel_occupies,drv_motion_at_rest,drv_motion_standing,prim_closest_approach_within,prim_closest_approach_distance,st_travel_region,dev_human_direction,dev_governs,dev_human_direction_role,dev_human_direction_indication,dev_traffic_signal,dev_traffic_signal_shows,dev_stop_sign,st_curb_zone_kind,kin_time,sig_door_open,ru_official_vehicle,ru_official_vehicle_kind,ru_emergency_vehicle,st_obstruction,st_obstruction_kind,st_region_geometry_distance
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-320::vehicle	DEF-LVMC-11-02-150::tour_bus	DEF-LVMC-11-02-150::shuttle_bus	DEF-LVMC-11-02-090::limo	DEF-LVMC-11-02-120::rtc_bus
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	kin.speed
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+MANIFEST	branch_4	
+MANIFEST	purpose_standing_or_parking_halt	
+MANIFEST	purpose_standing_or_parking_move	
+MANIFEST	branch_5	
+MANIFEST	branch_6	
+MANIFEST	branch_7	
+MANIFEST	branch_8	
+MANIFEST	branch_9	
+MANIFEST	branch_10	
+MANIFEST	branch_11	
+OCC	s	class s
+OCC	?z	applicability
+OCC	z	applicability
+OCC	z	applicability
+OCC	s,z	applicability
+OCC	?z	obligation
+OCC	z	obligation
+OCC	z	obligation
+OCC	s,z	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	?t	obligation
+OCC	s,t	obligation
+OCC	s,t	obligation
+OCC	?r	obligation
+OCC	s,r	obligation
+OCC	?d	obligation
+OCC	d,r	obligation
+OCC	d	obligation
+OCC	d	obligation
+OCC	?d	obligation
+OCC	d,r	obligation
+OCC	d	obligation
+OCC	d	obligation
+OCC	?d	obligation
+OCC	d,r	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	z	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	z	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	s,z	obligation
+OCC	z	obligation
+OCC	?o	obligation
+OCC	o	obligation
+OCC	o	obligation
+OCC	s,o	obligation
+OCC	s	obligation
+OCC	s	obligation
+LITERAL	1800/1	TrafficSpec.PUnit'.second
+LITERAL	1800/1	TrafficSpec.PUnit'.second
+TIME	occurrences	0
+TIME	checks	7
+TIME	lint	118
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	21
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	13
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	11
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	24
+SCEN	branch_1	compliant	compliant	ok
+TIME	scenario:branch_1	23
+SCEN	branch_2	violated	violated	ok
+TIME	scenario:branch_2	121
+SCEN	branch_3	compliant	compliant	ok
+TIME	scenario:branch_3	19
+SCEN	branch_4	compliant	compliant	ok
+TIME	scenario:branch_4	24
+SCEN	purpose_standing_or_parking_halt	violated	violated	ok
+TIME	scenario:purpose_standing_or_parking_halt	19
+SCEN	purpose_standing_or_parking_move	compliant	compliant	ok
+TIME	scenario:purpose_standing_or_parking_move	14
+SCEN	branch_5	compliant	compliant	ok
+TIME	scenario:branch_5	18
+SCEN	branch_6	compliant	compliant	ok
+TIME	scenario:branch_6	18
+SCEN	branch_7	compliant	compliant	ok
+TIME	scenario:branch_7	18
+SCEN	branch_8	compliant	compliant	ok
+TIME	scenario:branch_8	18
+SCEN	branch_9	compliant	compliant	ok
+TIME	scenario:branch_9	23
+SCEN	branch_10	compliant	compliant	ok
+TIME	scenario:branch_10	18
+SCEN	branch_11	compliant	compliant	ok
+TIME	scenario:branch_11	22
+TIME	witnesses	462
+DONE_WITNESSES
+'TrafficSpec.Rules.LVMC_11_52_030_A.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_52_030_A.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	LVMC_11_52_030_A	47	16
+TIME	adequacy_start	78
+TIME	adequacy	14715
+DONE

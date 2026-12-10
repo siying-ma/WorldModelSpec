@@ -1,0 +1,44 @@
+'TrafficSpec.Concepts.position.leaves_region.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.position.leaves_region.instances' does not depend on any axioms
+'TrafficSpecWitness.Concepts.position.leaves_region.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"args":[{"name":"s","sort":{"sort":"track"}},{"name":"r","sort":{"sort":"region"}}],"body":{"rises":{"not":{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}}},"contract":"The road user leaves the region at the observation: its footprint does not overlap the region (rel.occupies) here and overlapped it at the previous observation, read as a rise of the absence of that occupancy. It is an event: true at the observation of leaving only, false at the later observations at which the road user stays outside the region and at every observation at which its footprint overlaps the region, and unknown where the occupancy at the observation or at the one before it is unobserved. Not denoted: entering the region, crossing a line or a mark, the region or way the road user goes to, or the direction of its motion.","definition":null,"id":"drv.position.leaves_region","kind":"formula","narrowings":[],"params":[],"residues":[],"supersedes":null}
+ATOMS	rel_occupies
+READS	rel_occupies
+AGGREGATES	
+HARDAGG	
+BODY	{"rises":{"not":{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}}}
+RAWBODY	{"rises":{"not":{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}}}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+WITNESS	holds	drv.position.leaves_region@w
+WITNESS	fails	drv.position.leaves_region@w
+WITNESS	blind	drv.position.leaves_region@w
+OCC	s,r
+INST	drv.position.leaves_region@w	ok
+TIME	checks	2
+TIME	lint	6
+SCEN	holds	drv.position.leaves_region@w	compliant	compliant	ok
+TIME	scenario:drv.position.leaves_region@w/holds	7
+SCEN	fails	drv.position.leaves_region@w	violated	violated	ok
+TIME	scenario:drv.position.leaves_region@w/fails	7
+SCEN	blind	drv.position.leaves_region@w	unknown	unknown	ok
+TIME	scenario:drv.position.leaves_region@w/blind	9
+TIME	witnesses	23
+DONE_WITNESSES
+'TrafficSpec.Concepts.position.leaves_region.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.position.leaves_region.instances' does not depend on any axioms
+'TrafficSpecWitness.Concepts.position.leaves_region.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	drv.position.leaves_region@w	1	2
+TIME	adequacy_start	7
+TIME	adequacy	21
+DONE

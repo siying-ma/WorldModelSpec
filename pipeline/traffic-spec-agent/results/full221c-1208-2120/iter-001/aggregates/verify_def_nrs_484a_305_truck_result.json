@@ -1,0 +1,47 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "193c5f373b1447cfa4222a86acd95ba9",
+ "result": {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "result": "{\n  \"aggregate_id\": \"DEF-NRS-484A-305::truck\",\n  \"classifications\": [\n    {\n      \"class\": \"ru.truck\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quoted legal-classification contract carries the full definition under review, including its goods-use and purpose-built-body conditions.\"\n    },\n    {\n      \"class\": \"ru.bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a human-powered device, which the vehicle definition excludes and therefore cannot qualify as a motor vehicle.\"\n    },\n    {\n      \"class\": \"ru.child\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class describes a pedestrian person rather than a device or motor vehicle admitted by the definition.\"\n    },\n    {\n      \"class\": \"ru.pedestrian\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tracked road user is the person, not any wheelchair or device used for movement, so the motor-vehicle admitting words reach no member.\"\n    },\n    {\n      \"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes pedestrian persons rather than devices or motor vehicles.\"\n    },\n    {\n      \"class\": \"ru.electric_bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member carries the state electric-bicycle classification expressly excluded from the controlling meaning of motor vehicle.\"\n    },\n    {\n      \"class\": \"ru.electric_scooter\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract establishes membership under NRS 484A.082, whose electric scooters are expressly excluded from the controlling meaning of motor vehicle.\"\n    },\n    {\n      \"class\": \"ru.rail_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"A device used only on fixed rails cannot satisfy the requirement that a motor vehicle not be operated upon rails.\"\n    },\n    {\n      \"class\": \"ru.trailer\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The separately tracked trailer has no motor power and therefore does not satisfy the self-propulsion requirement.\"\n    },\n    {\n      \"class\": \"ru.motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The named cargo-bodied delivery van satisfies the admitting words and class contract, while the quoted exhaustive ru.truck classification covers every member those words may admit.\"\n    },\n    {\n      \"class\": \"ru.commercial_motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The named business-delivery box truck can satisfy both the commercial-class contract and the truck definition, and the quoted exhaustive ru.truck contract covers every admitted member.\"\n    },\n    {\n      \"class\": \"ru.official_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The named postal delivery van can meet the official-service contract and the goods-use and cargo-body requirements, with every admitted member covered by the quoted exhaustive ru.truck classification.\"\n    },\n    {\n      \"class\": \"ru.bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contracts do not settle whether a bus meets the truck conditions, but the quoted ru.truck contract supplies the required exhaustive classification under the definition under review.\"\n    },\n    {\n      \"class\": \"ru.school_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The school-bus contract does not settle the truck conditions, while the included ru.truck class has the quoted same-definition classification, exhaustive listing and unobserved treatment required for coverage.\"\n    },\n    {\n      \"class\": \"ru.transit_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Whether an RTC bus satisfies the truck conditions is not settled, and the quoted exhaustive ru.truck classification covers any member admitted under the definition under review.\"\n    },\n    {\n      \"class\": \"ru.tour_or_shuttle_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The passenger-service contract does not decide whether a member also satisfies the truck conditions, and the quoted exhaustive ru.truck classification supplies the required coverage.\"\n    },\n    {\n      \"class\": \"ru.limousine\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The limousine contract neither establishes nor rules out the truck conditions, while the quoted exhaustive ru.truck classification covers any admission under the same definition.\"\n    },\n    {\n      \"class\": \"ru.taxicab\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The taxicab classifications do not settle the goods-use and purpose-built-body conditions, but every possible admission is covered by the quoted exhaustive ru.truck contract.\"\n    },\n    {\n      \"class\": \"ru.tow_car\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The towing-or-assistance contract does not settle admission under the truck definition, and the quoted exhaustive ru.truck classification satisfies the special coverage requirement for a reason naming no member.\"\n    },\n    {\n      \"class\": \"ru.emergency_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Emergency authorization does not settle the truck conditions, while the quoted ru.truck contract exhaustively classifies confirmed trucks under the definition under review and marks undecidable cases unobserved.\"\n    },\n    {\n      \"class\": \"ru.fire_apparatus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The firefighting-kind contract does not settle the goods-use and purpose-built-body conditions, but the quoted exhaustive ru.truck classification covers any member those words admit.\"\n    },\n    {\n      \"class\": \"ru.moped\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The moped contract does not settle whether a member satisfies the additional truck conditions, and the quoted exhaustive ru.truck classification supports coverage of any such admission.\"\n    },\n    {\n      \"class\": \"ru.motorcycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The motorcycle contract does not decide the truck-specific goods-use and body conditions, while the included ru.truck class supplies the quoted exhaustive same-definition coverage.\"\n    },\n    {\n      \"class\": \"ru.trimobile\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The trimobile contract does not settle the truck-specific conditions, and the quoted exhaustive ru.truck classification covers any member admitted under the definition under review.\"\n    },\n    {\n      \"class\": \"ru.vehicle_combination\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The words do not settle whether the tracked combination itself meets the truck definition, but the quoted exhaustive ru.truck classification covers any such admission without relying on a component's label.\"\n    }\n  ]\n}",
+  "num_turns": 1,
+  "duration_ms": 98996,
+  "total_cost_usd": null,
+  "usage": {
+   "input_tokens": 16483,
+   "input_tokens_details": {
+    "cache_write_tokens": 16480,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 16480
+    },
+    "audio_tokens": null,
+    "cached_tokens_details": null,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": null
+   },
+   "output_tokens": 4331,
+   "output_tokens_details": {
+    "reasoning_tokens": 2913,
+    "audio_tokens": null,
+    "text_tokens": null
+   },
+   "total_tokens": 20814,
+   "cost": null
+  },
+  "vendor": "openai",
+  "model": "openai/openai/gpt-6.1-sol",
+  "response_id": "resp_2th93kzLM11q08Qg7b-A54ueDr1PGv8-Ep04I-1kc5RfLJcsLUQdan3-n-9P8MSe3hXC9BqYBSFw2smUlLyYSIuHlcnvTtzCq21qD_PO4l2-iQMt0D9yZYa6F39Hp3p8YzLHikmyDhqjhX4dLPTqgY3ii-KW8-FuaWSrLh9xnobJyHdNt0JY90ii99_LotePJdlRB1q5hVOBqngaWE_m1JRBrs3fs0GQTb81aS6zWXs0WW-dd7bcz9c64gS2PCtYAvx_g37Tj1Wjgmrbfux0MaOvDvj7WYkcjdHgIfEyKN0pR16sFXpv8HUsWpi_7OPMAKulnyjyQFVU5-qhpC7BZ7-iPc6SvYRAVCPaRDqQKYOxoN1L16g6N_21T4SvbzQpFN1-eIpdM-3wLSGYfO_GDML83FWZgS7mQbDrrSnZ_GHEcv0=",
+  "status": "completed",
+  "incomplete_details": null
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

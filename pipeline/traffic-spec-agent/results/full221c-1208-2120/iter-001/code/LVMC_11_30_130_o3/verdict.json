@@ -1,0 +1,263 @@
+{
+ "verdict": "OK",
+ "details": [
+  "6 witnesses, 10 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "and": [
+      {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "k"
+          }
+         ],
+         "atom": "ru_child",
+         "params": []
+        },
+        {
+         "and": [
+          {
+           "body": {
+            "args": [
+             {
+              "var": "k"
+             },
+             {
+              "var": "r"
+             }
+            ],
+            "atom": "rel_occupies",
+            "params": []
+           },
+           "exists_region": {
+            "lit": "roadway"
+           },
+           "var": "r"
+          },
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "k"
+            }
+           ],
+           "atom": "rel_visible",
+           "params": []
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "or": [
+        {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "k"
+            }
+           ],
+           "derived": "prim_closest_approach_within",
+           "params": [
+            {
+             "param": "p.pedestrian_crossing_conflict_horizon"
+            }
+           ]
+          },
+          {
+           "cmp": "lt",
+           "lhs": {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "k"
+             }
+            ],
+            "params": [
+             {
+              "param": "p.pedestrian_crossing_conflict_horizon"
+             }
+            ],
+            "quantity": "prim_closest_approach_distance"
+           },
+           "rhs": {
+            "param": "p.pedestrian_crossing_conflict_clearance"
+           }
+          }
+         ]
+        },
+        {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "k"
+          }
+         ],
+         "atom": "rel_contact",
+         "params": []
+        }
+       ]
+      }
+     ]
+    },
+    "exists_user": "k"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_30_130_o3",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-30-130"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "and": [
+     {
+      "or": [
+       {
+        "args": [
+         {
+          "var": "s"
+         }
+        ],
+        "derived": "drv_motion_at_rest",
+        "params": [
+         {
+          "param": "p.halt_speed_tolerance"
+         }
+        ]
+       },
+       {
+        "cmp": "le",
+        "lhs": {
+         "args": [
+          {
+           "var": "s"
+          }
+         ],
+         "measure": "kin_accel_longitudinal"
+        },
+        "rhs": {
+         "neg": {
+          "param": "p.conflict_response_deceleration"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "body": {
+       "implies": [
+        {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "k"
+            }
+           ],
+           "atom": "ru_child",
+           "params": []
+          },
+          {
+           "and": [
+            {
+             "body": {
+              "args": [
+               {
+                "var": "k"
+               },
+               {
+                "var": "r"
+               }
+              ],
+              "atom": "rel_occupies",
+              "params": []
+             },
+             "exists_region": {
+              "lit": "roadway"
+             },
+             "var": "r"
+            },
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "k"
+              }
+             ],
+             "atom": "rel_visible",
+             "params": []
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "not": {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "k"
+           }
+          ],
+          "atom": "rel_contact",
+          "params": []
+         }
+        }
+       ]
+      },
+      "forall_user": "k"
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [
+    "'Notwithstanding the foregoing provisions of this Chapter' makes the duty stand whatever those provisions provide; it neither adds a condition to this duty nor removes one."
+   ],
+   "sampled_duration": false,
+   "surrogate": true
+  },
+  "context": "ac4f96c1cda24f6cd92104dd",
+  "candidate_digest": "3d326e0154d74a57f88f2cdb270ec1ac9c171adef11efeadf6d8b87b9a36e2ee"
+ }
+}

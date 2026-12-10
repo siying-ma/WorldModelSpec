@@ -1,0 +1,222 @@
+{
+ "node_id": "LVMC_11_30_030",
+ "law_refs": [
+  "LVMC-11-30-030"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "t1",
+   "text": "Whenever any vehicle is stopped at a marked crosswalk or at any unmarked crosswalk at an intersection",
+   "role": "trigger"
+  },
+  {
+   "id": "t2",
+   "text": "to permit a pedestrian to cross the roadway",
+   "role": "trigger"
+  },
+  {
+   "id": "t3",
+   "text": "the driver of any other vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "t4",
+   "text": "approaching from the rear",
+   "role": "trigger"
+  },
+  {
+   "id": "t5",
+   "text": "shall not overtake and pass such stopped vehicle",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "t1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "st.crosswalk",
+    "st.region_geometry"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'any vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported'), a road user v other than s. 'is stopped' is drv.motion.at_rest ('complete cessation from movement', speed within p.halt_speed_tolerance). 'at a marked crosswalk or at any unmarked crosswalk at an intersection': st.crosswalk 'marked crossing, or the unmarked prolongation of sidewalks at an intersection'; its contract already places an unmarked crosswalk at an intersection, so every crosswalk region qualifies. 'at' is read through st.region_geometry, 'the ground distance from a road user's body outline to it (zero when they overlap)', at most p.stop_point_tolerance, the distance within which a halt counts as made at the mark; distance is required by the word 'at', not used for belonging. Reused from the mapping index."
+  },
+  {
+   "span": "t2",
+   "atoms": [
+    "rel.occupies",
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian",
+    "st.crosswalk"
+   ],
+   "derived": [],
+   "justification": "'a pedestrian' is the admitted aggregate DEF-NRS-484A-165::pedestrian ('a person afoot, a person in a manual or motorized wheelchair ...'). The purpose 'to permit ... to cross' is read through the conduct it explains: a pedestrian whose footprint overlaps (rel.occupies) the same crosswalk c at which v is stopped; the crosswalk lies across the roadway, so crossing it is crossing the roadway. Reused from the mapping index."
+  },
+  {
+   "span": "t3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'the driver of any other vehicle': the subject s is of the admitted aggregate DEF-NRS-484A-320::vehicle; 'other' excludes v (s and v distinct). 'driver' is no aggregate and is read through the vehicle's controlled motion."
+  },
+  {
+   "span": "t4",
+   "atoms": [
+    "rel.same_direction"
+   ],
+   "derived": [
+    "drv.interaction.wholly_behind"
+   ],
+   "justification": "'approaching from the rear': s lay wholly behind v at an earlier observation (drv.interaction.wholly_behind: 'a is to the rear of b and no part of a's body is abreast of b's', measured along v's heading) and travels the same way as v (rel.same_direction 'headings aligned', tolerance p.following_heading_tolerance). Not a stand-in for an order of arrival."
+  },
+  {
+   "span": "t5",
+   "atoms": [],
+   "derived": [
+    "drv.interaction.draws_ahead_from_behind"
+   ],
+   "justification": "'overtake and pass such stopped vehicle': the event at which s, having come up from wholly behind v, draws ahead so that v lies wholly behind s (drv.interaction.draws_ahead_from_behind, co-proposed), read of the same v the trigger singles out. The accepted passes_from_behind is fenced; the new concept calls drv.interaction.wholly_behind and does not inline it."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "At the observation there is a road user v other than s, of the vehicle aggregate, at rest (drv.motion.at_rest), and a crosswalk c whose ground distance from v's body (st.region_geometry) is at most p.stop_point_tolerance, with some pedestrian (pedestrian aggregate) whose footprint overlaps c; s travels the same way as v (rel.same_direction, p.following_heading_tolerance) and lay wholly behind v (drv.interaction.wholly_behind of s and v) at some earlier observation.",
+ "obligation": "s does not draw ahead of such a v from behind: for every v and c satisfying the applicability at the observation, drv.interaction.draws_ahead_from_behind(s, v) does not hold there. Violated at an observation where it holds for one such v; compliant where the applicability holds and it holds for none.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.stop_point_tolerance",
+  "p.following_heading_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "t2",
+   "why": "the purpose of v's halt is read through the conduct it explains: a pedestrian on the crosswalk at which v is stopped.",
+   "kind": "observable_reading",
+   "category": "purpose"
+  },
+  {
+   "span": "t3",
+   "why": "'the driver' is read through the vehicle's controlled motion; the duty binds the vehicle's conduct whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "t5",
+   "why": "the pass is judged at the observation at which s draws ahead of v; the stopped vehicle, the crosswalk and the pedestrian are read at that observation.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "v is at rest 2 m short of a marked crosswalk on which a pedestrian walks; s, in the adjacent lane travelling the same way, is wholly behind v at t=0 s, abreast at t=1 s and wholly ahead of v at t=2 s while v is still at rest and the pedestrian on the crosswalk."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "as forbid, but s halts abreast of v and stays there; it never draws ahead while the pedestrian is on the crosswalk."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s travels alone on the road; no other vehicle and no pedestrian are in the scene."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "as forbid, but whether the pedestrian's footprint overlaps the crosswalk is not observed at t=2 s.",
+   "masked": [
+    "rel.occupies"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "as forbid, but the crosswalk is empty: v is at rest with no pedestrian on it when s draws ahead."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.draws_ahead_from_behind": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.interaction.wholly_behind": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

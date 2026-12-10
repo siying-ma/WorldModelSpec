@@ -1,0 +1,211 @@
+{
+ "node_id": "LVMC_11_30_130_o1",
+ "law_refs": [
+  "LVMC-11-30-130"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "a1",
+   "text": "Notwithstanding the foregoing provisions of this Chapter",
+   "role": "condition"
+  },
+  {
+   "id": "a2",
+   "text": "every driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "a3",
+   "text": "shall exercise",
+   "role": "obligation"
+  },
+  {
+   "id": "a4",
+   "text": "due care to avoid colliding",
+   "role": "standard"
+  },
+  {
+   "id": "a5",
+   "text": "with any pedestrian",
+   "role": "condition"
+  },
+  {
+   "id": "a6",
+   "text": "upon any roadway",
+   "role": "condition"
+  },
+  {
+   "id": "a7",
+   "text": "and shall give warning by sounding the horn when necessary",
+   "role": "sibling"
+  },
+  {
+   "id": "a8",
+   "text": "and shall exercise proper precaution upon observing any child upon a roadway",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "a2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'a vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle; 'every driver' is read through the vehicle's controlled motion."
+  },
+  {
+   "span": "a3",
+   "atoms": [
+    "kin.accel_longitudinal"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "the conduct the care is exercised through: being at rest (drv.motion.at_rest, 'complete cessation from movement') or slowing (kin.accel_longitudinal 'acceleration along heading, signed'), as NRS_484B_280_1a and 280_1c read the same words."
+  },
+  {
+   "span": "a5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "'any pedestrian' is the admitted aggregate DEF-NRS-484A-165::pedestrian, quantified: any such road user p in the scene."
+  },
+  {
+   "span": "a6",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway"
+   ],
+   "derived": [],
+   "justification": "st.roadway 'the part of a highway improved for vehicular traffic, excluding shoulder' (DEF-NRS-484A-220 'that portion of a highway which is improved and ordinarily used for vehicular traffic'); the pedestrian's footprint overlaps it (rel.occupies)."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "a4",
+   "standard": "due care to avoid colliding",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "drv.motion.at_rest",
+    "kin.accel_longitudinal",
+    "rel.contact"
+   ],
+   "params": [
+    "p.pedestrian_crossing_conflict_horizon",
+    "p.pedestrian_crossing_conflict_clearance",
+    "p.conflict_response_deceleration",
+    "p.halt_speed_tolerance"
+   ],
+   "convention": "traffic-conflict technique: a pedestrian whose centre approaches the vehicle's within the conflict horizon to below the conflict clearance is a danger of collision; care is shown by being at rest or braking at least the conflict-response deceleration; a contact of the bodies (rel.contact) is a failure of care.",
+   "surrogate": true
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "a1",
+   "why": "'Notwithstanding the foregoing provisions of this Chapter' makes the duty stand whatever those provisions provide; it neither adds a condition to this duty nor removes one, so the duty is the same with or without the words.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "Some pedestrian p (pedestrian aggregate) whose footprint overlaps a roadway approaches s at the observation within p.pedestrian_crossing_conflict_horizon to a closest-approach centre distance below p.pedestrian_crossing_conflict_clearance (prim.closest_approach_within, prim.closest_approach_distance), or the body of s is in contact with such a pedestrian (rel.contact).",
+ "obligation": "s's body is in contact with no pedestrian whose footprint overlaps a roadway; and where such a pedestrian approaches s as the applicability states, s is at rest (drv.motion.at_rest, p.halt_speed_tolerance) or its longitudinal acceleration is at most minus p.conflict_response_deceleration. Surrogate: the verdict is evidence of care, not a legal conclusion.",
+ "params": [
+  "p.pedestrian_crossing_conflict_horizon",
+  "p.pedestrian_crossing_conflict_clearance",
+  "p.conflict_response_deceleration",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "a2",
+   "why": "'driver' is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "a4",
+   "why": "due care is read only through the conflict with pedestrians on a roadway and the vehicle's braking response; other aspects of care (lookout, speed choice before a conflict) are not read.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "a pedestrian walks across the roadway 15 m ahead of s; s approaches at 10 m/s with zero acceleration, closest approach within the horizon below the clearance."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "as forbid, s brakes at 4 m/s^2."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s drives with no pedestrian in the scene."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "as forbid, s's longitudinal acceleration is not observed.",
+   "masked": [
+    "kin.accel_longitudinal"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "s's body touches a pedestrian standing on the roadway while s is braking."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

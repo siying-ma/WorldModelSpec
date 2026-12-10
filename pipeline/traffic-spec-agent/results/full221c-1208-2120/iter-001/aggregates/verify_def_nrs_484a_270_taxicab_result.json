@@ -1,0 +1,47 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "193c5f373b1447cfa4222a86acd95ba9",
+ "result": {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "result": "{\n  \"aggregate_id\": \"DEF-NRS-484A-270::taxicab\",\n  \"classifications\": [\n    {\n      \"class\": \"ru.taxicab\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quoted legal-classification contract expressly confirms every member under NRS 484A.270 and therefore carries that definition's conditions in full.\"\n    },\n    {\n      \"class\": \"ru.bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes human-powered devices, which the vehicle definition excludes and which therefore cannot satisfy the required motor-vehicle condition.\"\n    },\n    {\n      \"class\": \"ru.child\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class describes pedestrian persons rather than the devices or motor vehicles the definition admits.\"\n    },\n    {\n      \"class\": \"ru.pedestrian\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tracked road user is the pedestrian person, not any wheelchair or device used, so the motor-vehicle requirement reaches no member.\"\n    },\n    {\n      \"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract expressly describes pedestrian persons, not devices or motor vehicles.\"\n    },\n    {\n      \"class\": \"ru.electric_bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member carries the state electric-bicycle classification expressly excluded from the applicable motor-vehicle definition.\"\n    },\n    {\n      \"class\": \"ru.electric_scooter\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract establishes the electric-scooter classification under NRS 484A.082, which the applicable motor-vehicle definition expressly excludes.\"\n    },\n    {\n      \"class\": \"ru.rail_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Devices used only on fixed rails cannot satisfy the motor-vehicle definition's requirement that they not be operated upon rails.\"\n    },\n    {\n      \"class\": \"ru.trailer\",\n      \"verdict\": \"supported\",\n      \"reason\": \"A separately tracked vehicle without motor power does not satisfy the self-propelled requirement.\"\n    },\n    {\n      \"class\": \"ru.bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The bus definition's first branch requires design capacity above the taxicab limit, while its second branch expressly excludes taxicabs under the definition under review.\"\n    },\n    {\n      \"class\": \"ru.school_bus\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The school-bus definition permits qualification through use to carry more than ten passengers rather than design capacity, so it does not establish the claimed incompatibility with the taxicab capacity requirement.\"\n    },\n    {\n      \"class\": \"ru.transit_bus\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"Providing transportation for at least eleven persons does not itself establish a design or construction capacity exceeding six, so the quoted capacity words do not exclude every member.\"\n    },\n    {\n      \"class\": \"ru.tour_or_shuttle_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member is designed to transport more than six persons including the driver, contrary to the taxicab capacity limit.\"\n    },\n    {\n      \"class\": \"ru.tow_car\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"Exclusive use in the towing business or in assisting vehicles does not expressly preclude transporting passengers for a fee as part of that work.\"\n    },\n    {\n      \"class\": \"ru.motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The described five-person fare-carrying sedan satisfies the definition, and the quoted covering contract ensures that admitted road users have ru.taxicab listed or marked unobserved.\"\n    },\n    {\n      \"class\": \"ru.commercial_motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The described cab-company sedan can satisfy both contracts, and every admitted commercial motor vehicle has ru.taxicab listed or marked unobserved under the quoted covering contract.\"\n    },\n    {\n      \"class\": \"ru.limousine\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The described six-person fare-carrying limousine satisfies the admitting words, and disagreement over taxicab licensing expressly leaves the covering class unobserved rather than absent.\"\n    },\n    {\n      \"class\": \"ru.motorcycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"A motorcycle designed for its driver and a fare-paying passenger satisfies the admitting words, and every admitted motorcycle has ru.taxicab listed or marked unobserved.\"\n    },\n    {\n      \"class\": \"ru.trimobile\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The described fare-carrying trimobile can meet the capacity requirement, and every admitted trimobile has ru.taxicab listed or marked unobserved under the quoted contract.\"\n    },\n    {\n      \"class\": \"ru.moped\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The reason names no admitted moped, and the quoted covering contract guarantees listing for confirmations under both definitions rather than every confirmation under NRS 484A.270 as the no-member coverage rule requires.\"\n    },\n    {\n      \"class\": \"ru.emergency_vehicle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The reason names no admitted emergency vehicle, and the covering contract's exhaustive listing applies only to confirmation under both definitions, not confirmation under NRS 484A.270 alone.\"\n    },\n    {\n      \"class\": \"ru.fire_apparatus\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The reason names no admitted fire apparatus, and the quoted covering contract does not supply the exhaustive listing under NRS 484A.270 alone required for this no-member coverage claim.\"\n    },\n    {\n      \"class\": \"ru.official_vehicle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The reason names no admitted official vehicle, and exhaustive listing upon confirmation under both definitions does not meet the no-member rule's requirement of exhaustive listing under the definition under review.\"\n    },\n    {\n      \"class\": \"ru.truck\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The reason names no admitted truck, and the covering contract guarantees listing only upon confirmation under both definitions rather than under NRS 484A.270 alone.\"\n    },\n    {\n      \"class\": \"ru.vehicle_combination\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The reason names no admitted combination as a whole, and the quoted covering contract lacks the exhaustive listing under NRS 484A.270 alone required to support coverage without such a member.\"\n    }\n  ]\n}",
+  "num_turns": 1,
+  "duration_ms": 171024,
+  "total_cost_usd": null,
+  "usage": {
+   "input_tokens": 16847,
+   "input_tokens_details": {
+    "cache_write_tokens": 16844,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 16844
+    },
+    "audio_tokens": null,
+    "cached_tokens_details": null,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": null
+   },
+   "output_tokens": 8708,
+   "output_tokens_details": {
+    "reasoning_tokens": 7250,
+    "audio_tokens": null,
+    "text_tokens": null
+   },
+   "total_tokens": 25555,
+   "cost": null
+  },
+  "vendor": "openai",
+  "model": "openai/openai/gpt-6.1-sol",
+  "response_id": "resp_1mdYa1wyRh1BoybuJV0bNjLb7T8qqmoE_9WGzv4X23YdTH7tCODzJqWIFNMlomORMaJrpKHYJkI3sRMRVWEs_RIPwGHLBRLW7pjyxaPaOFwuGrwlyTBEEZsiZKnDIqCLSkhxgoPXIxeBBDkgxNJfAlFWK-soOG66ADAZVE6wAAgAm92JeZT8OsNiO28AM01XcBjj7exbMERdAVr3HI3li2Sx-nAM_0HOSLJSx8nTukJihfpIzcnuof1V3SI2xERKTOlE0GgXFiVolVj7lDNtxPrqkoYFvl4h5LMew-NH4DO7tu42zVvp9Eh4aGkU0zdhrtcVhDK-hO1w1ePS6wR868QfvfSGgHzdw0cAr5ZDgb_ke30-QgG7cfGBUU466eWEN-rfVlc4R-oR_mMo86MbRZoiLaYfjIP_GCcOxHi4LcZ5vOQ=",
+  "status": "completed",
+  "incomplete_details": null
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

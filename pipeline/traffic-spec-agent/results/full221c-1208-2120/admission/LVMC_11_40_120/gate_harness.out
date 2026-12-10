@@ -1,0 +1,110 @@
+'TrafficSpec.Rules.LVMC_11_40_120.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_40_120.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"LVMC_11_40_120","intentions":[],"laws":["LVMC-11-40-120"],"narrowings":[],"operationalizations":[{"concepts":["dev.governs","dev.regulatory_sign","dev.temporary_traffic_control","drv.motion.moves_against_carrier","prim.conditions_hold","st.region_geometry"],"params":["p.bicycle_path_reach","p.halt_speed_tolerance","p.following_heading_tolerance"],"standard":"usable","surrogate":false}],"permission":false,"purposes":[],"residues":[],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"and":[{"not":{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]}},{"and":[{"not":{"body":{"args":[{"var":"s"},{"var":"i"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"intersection"},"var":"i"}},{"body":{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"body":{"and":[{"args":[{"var":"r"},{"var":"h"}],"atom":"st_on_way","params":[]},{"body":{"and":[{"args":[{"var":"b"},{"var":"h"}],"atom":"st_on_way","params":[]},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"b"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.bicycle_path_reach"}},{"and":[{"not":{"body":{"and":[{"args":[{"var":"dTtc"},{"var":"b"}],"atom":"dev_governs","params":[]},{"args":[{"var":"dTtc"},{"var":"s"}],"derived":"prim_conditions_hold","params":[]}]},"exists_device":{"lit":"temporary_traffic_control"},"var":"dTtc"}},{"and":[{"not":{"body":{"and":[{"args":[{"var":"dSign"},{"var":"b"}],"atom":"dev_governs","params":[]},{"and":[{"or":[{"args":[{"var":"dSign"},{"lit":"closed_to_traffic"}],"atom":"dev_regulatory_sign_code","params":[]},{"or":[{"args":[{"var":"dSign"},{"lit":"bicycle_ebike_escooter_prohibited"}],"atom":"dev_regulatory_sign_code","params":[]},{"and":[{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-025::bicycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"dSign"},{"lit":"bicycles_prohibited"}],"atom":"dev_regulatory_sign_code","params":[]}]}]}]},{"args":[{"var":"dSign"},{"var":"s"}],"derived":"prim_conditions_hold","params":[]}]}]},"exists_device":{"lit":"regulatory_sign"},"var":"dSign"}},{"not":{"args":[{"var":"s"},{"var":"b"}],"derived":"drv_motion_moves_against_carrier","params":[{"param":"p.halt_speed_tolerance"},{"param":"p.following_heading_tolerance"}]}}]}]}]}]},"exists_region":{"lit":"bicycle_lane_or_path"},"var":"b"}]},"exists_region":{"lit":"highway"},"var":"h"}]},"exists_region":{"lit":"roadway"},"var":"r"}]}]},"assumptions":[],"binders":[{"cls":{"or":[{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-025::bicycle"}],"atom":"ru_aggregate","params":[]},{"or":[{"args":[{"var":"s"},{"lit":"DEF-LVMC-11-02-082::electric_bicycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"s"},{"lit":"DEF-LVMC-11-02-083::electric_scooter"}],"atom":"ru_aggregate","params":[]}]}]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_40_120","intentions":[],"laws":["LVMC-11-40-120"],"narrowings":[],"obligation":{"body":{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"body":{"and":[{"args":[{"var":"r"},{"var":"h"}],"atom":"st_on_way","params":[]},{"body":{"and":[{"args":[{"var":"b"},{"var":"h"}],"atom":"st_on_way","params":[]},{"and":[{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"b"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.bicycle_path_reach"}},{"and":[{"not":{"body":{"and":[{"args":[{"var":"dTtc"},{"var":"b"}],"atom":"dev_governs","params":[]},{"args":[{"var":"dTtc"},{"var":"s"}],"derived":"prim_conditions_hold","params":[]}]},"exists_device":{"lit":"temporary_traffic_control"},"var":"dTtc"}},{"and":[{"not":{"body":{"and":[{"args":[{"var":"dSign"},{"var":"b"}],"atom":"dev_governs","params":[]},{"and":[{"or":[{"args":[{"var":"dSign"},{"lit":"closed_to_traffic"}],"atom":"dev_regulatory_sign_code","params":[]},{"or":[{"args":[{"var":"dSign"},{"lit":"bicycle_ebike_escooter_prohibited"}],"atom":"dev_regulatory_sign_code","params":[]},{"and":[{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-025::bicycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"dSign"},{"lit":"bicycles_prohibited"}],"atom":"dev_regulatory_sign_code","params":[]}]}]}]},{"args":[{"var":"dSign"},{"var":"s"}],"derived":"prim_conditions_hold","params":[]}]}]},"exists_device":{"lit":"regulatory_sign"},"var":"dSign"}},{"not":{"args":[{"var":"s"},{"var":"b"}],"derived":"drv_motion_moves_against_carrier","params":[{"param":"p.halt_speed_tolerance"},{"param":"p.following_heading_tolerance"}]}}]}]}]},{"args":[{"var":"s"},{"var":"b"}],"atom":"rel_occupies","params":[]}]}]},"exists_region":{"lit":"bicycle_lane_or_path"},"var":"b"}]},"exists_region":{"lit":"highway"},"var":"h"}]},"exists_region":{"lit":"roadway"},"var":"r"},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"and":[{"not":{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}}},{"and":[{"not":{"body":{"args":[{"var":"s"},{"var":"i"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"intersection"},"var":"i"}},{"body":{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"body":{"and":[{"args":[{"var":"r"},{"var":"h"}],"atom":"st_on_way","params":[]},{"body":{"and":[{"args":[{"var":"b"},{"var":"h"}],"atom":"st_on_way","params":[]},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"b"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.bicycle_path_reach"}},{"and":[{"not":{"body":{"and":[{"args":[{"var":"dTtc"},{"var":"b"}],"atom":"dev_governs","params":[]},{"args":[{"var":"dTtc"},{"var":"s"}],"derived":"prim_conditions_hold","params":[]}]},"exists_device":{"lit":"temporary_traffic_control"},"var":"dTtc"}},{"and":[{"not":{"body":{"and":[{"args":[{"var":"dSign"},{"var":"b"}],"atom":"dev_governs","params":[]},{"and":[{"or":[{"args":[{"var":"dSign"},{"lit":"closed_to_traffic"}],"atom":"dev_regulatory_sign_code","params":[]},{"or":[{"args":[{"var":"dSign"},{"lit":"bicycle_ebike_escooter_prohibited"}],"atom":"dev_regulatory_sign_code","params":[]},{"and":[{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-025::bicycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"dSign"},{"lit":"bicycles_prohibited"}],"atom":"dev_regulatory_sign_code","params":[]}]}]}]},{"args":[{"var":"dSign"},{"var":"s"}],"derived":"prim_conditions_hold","params":[]}]}]},"exists_device":{"lit":"regulatory_sign"},"var":"dSign"}},{"not":{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"and":[{"cmp":"lt","lhs":{"add":[{"mul":[{"args":[{"var":"s"},{"lit":"x"}],"measure":"kin_velocity"},{"args":[{"var":"b"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"s"},{"lit":"y"}],"measure":"kin_velocity"},{"args":[{"var":"b"},{"lit":"y"}],"measure":"st_lane_direction"}]}]},"rhs":{"lit":{"den":1,"num":0},"unit":"metre_per_second"}},{"cmp":"ge","lhs":{"abs":{"add":[{"mul":[{"args":[{"var":"s"},{"lit":"x"}],"measure":"kin_velocity"},{"args":[{"var":"b"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"s"},{"lit":"y"}],"measure":"kin_velocity"},{"args":[{"var":"b"},{"lit":"y"}],"measure":"st_lane_direction"}]}]}},"rhs":{"mul":[{"param":"p.following_heading_tolerance"},{"args":[{"var":"s"}],"measure":"kin_speed"}]}}]}]}}]}]}]}]},"exists_region":{"lit":"bicycle_lane_or_path"},"var":"b"}]},"exists_region":{"lit":"highway"},"var":"h"}]},"exists_region":{"lit":"roadway"},"var":"r"}]}]},"assumptions":[],"binders":[{"cls":{"or":[{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-025::bicycle"}],"atom":"ru_aggregate","params":[]},{"or":[{"args":[{"var":"s"},{"lit":"DEF-LVMC-11-02-082::electric_bicycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"s"},{"lit":"DEF-LVMC-11-02-083::electric_scooter"}],"atom":"ru_aggregate","params":[]}]}]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_40_120","intentions":[],"laws":["LVMC-11-40-120"],"narrowings":[],"obligation":{"body":{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"body":{"and":[{"args":[{"var":"r"},{"var":"h"}],"atom":"st_on_way","params":[]},{"body":{"and":[{"args":[{"var":"b"},{"var":"h"}],"atom":"st_on_way","params":[]},{"and":[{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"b"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.bicycle_path_reach"}},{"and":[{"not":{"body":{"and":[{"args":[{"var":"dTtc"},{"var":"b"}],"atom":"dev_governs","params":[]},{"args":[{"var":"dTtc"},{"var":"s"}],"derived":"prim_conditions_hold","params":[]}]},"exists_device":{"lit":"temporary_traffic_control"},"var":"dTtc"}},{"and":[{"not":{"body":{"and":[{"args":[{"var":"dSign"},{"var":"b"}],"atom":"dev_governs","params":[]},{"and":[{"or":[{"args":[{"var":"dSign"},{"lit":"closed_to_traffic"}],"atom":"dev_regulatory_sign_code","params":[]},{"or":[{"args":[{"var":"dSign"},{"lit":"bicycle_ebike_escooter_prohibited"}],"atom":"dev_regulatory_sign_code","params":[]},{"and":[{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-025::bicycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"dSign"},{"lit":"bicycles_prohibited"}],"atom":"dev_regulatory_sign_code","params":[]}]}]}]},{"args":[{"var":"dSign"},{"var":"s"}],"derived":"prim_conditions_hold","params":[]}]}]},"exists_device":{"lit":"regulatory_sign"},"var":"dSign"}},{"not":{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"and":[{"cmp":"lt","lhs":{"add":[{"mul":[{"args":[{"var":"s"},{"lit":"x"}],"measure":"kin_velocity"},{"args":[{"var":"b"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"s"},{"lit":"y"}],"measure":"kin_velocity"},{"args":[{"var":"b"},{"lit":"y"}],"measure":"st_lane_direction"}]}]},"rhs":{"lit":{"den":1,"num":0},"unit":"metre_per_second"}},{"cmp":"ge","lhs":{"abs":{"add":[{"mul":[{"args":[{"var":"s"},{"lit":"x"}],"measure":"kin_velocity"},{"args":[{"var":"b"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"s"},{"lit":"y"}],"measure":"kin_velocity"},{"args":[{"var":"b"},{"lit":"y"}],"measure":"st_lane_direction"}]}]}},"rhs":{"mul":[{"param":"p.following_heading_tolerance"},{"args":[{"var":"s"}],"measure":"kin_speed"}]}}]}]}}]}]}]},{"args":[{"var":"s"},{"var":"b"}],"atom":"rel_occupies","params":[]}]}]},"exists_region":{"lit":"bicycle_lane_or_path"},"var":"b"}]},"exists_region":{"lit":"highway"},"var":"h"}]},"exists_region":{"lit":"roadway"},"var":"r"},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,drv_motion_at_rest,st_intersection,rel_occupies,st_roadway,st_highway,st_on_way,st_bicycle_lane_or_path,st_region_geometry_distance,dev_temporary_traffic_control,dev_governs,prim_conditions_hold,dev_regulatory_sign,dev_regulatory_sign_code,drv_motion_moves_against_carrier
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-025::bicycle	DEF-LVMC-11-02-082::electric_bicycle	DEF-LVMC-11-02-083::electric_scooter
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	st.on_way
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+MANIFEST	branch_4	
+MANIFEST	branch_5	
+MANIFEST	branch_6	
+MANIFEST	branch_7	
+MANIFEST	branch_8	
+OCC	s	class s
+OCC	s	class s
+OCC	s	class s
+OCC	s	applicability
+OCC	?i	applicability
+OCC	s,i	applicability
+OCC	?r	applicability
+OCC	s,r	applicability
+OCC	?h	applicability
+OCC	r,h	applicability
+OCC	?b	applicability
+OCC	b,h	applicability
+OCC	s,b	applicability
+OCC	?dTtc	applicability
+OCC	dTtc,b	applicability
+OCC	dTtc,s	applicability
+OCC	?dSign	applicability
+OCC	dSign,b	applicability
+OCC	dSign	applicability
+OCC	dSign	applicability
+OCC	s	applicability
+OCC	dSign	applicability
+OCC	dSign,s	applicability
+OCC	s,b	applicability
+OCC	?r	obligation
+OCC	s,r	obligation
+OCC	?h	obligation
+OCC	r,h	obligation
+OCC	?b	obligation
+OCC	b,h	obligation
+OCC	s,b	obligation
+OCC	?dTtc	obligation
+OCC	dTtc,b	obligation
+OCC	dTtc,s	obligation
+OCC	?dSign	obligation
+OCC	dSign,b	obligation
+OCC	dSign	obligation
+OCC	dSign	obligation
+OCC	s	obligation
+OCC	dSign	obligation
+OCC	dSign,s	obligation
+OCC	s,b	obligation
+OCC	s,b	obligation
+TIME	occurrences	1
+TIME	checks	6
+TIME	lint	100
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	28
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	23
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	18
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	28
+SCEN	branch_1	not_applicable	not_applicable	ok
+TIME	scenario:branch_1	25
+SCEN	branch_2	not_applicable	not_applicable	ok
+TIME	scenario:branch_2	24
+SCEN	branch_3	not_applicable	not_applicable	ok
+TIME	scenario:branch_3	26
+SCEN	branch_4	violated	violated	ok
+TIME	scenario:branch_4	26
+SCEN	branch_5	violated	violated	ok
+TIME	scenario:branch_5	25
+SCEN	branch_6	violated	violated	ok
+TIME	scenario:branch_6	28
+SCEN	branch_7	violated	violated	ok
+TIME	scenario:branch_7	32
+SCEN	branch_8	not_applicable	not_applicable	ok
+TIME	scenario:branch_8	20
+TIME	witnesses	303
+DONE_WITNESSES
+'TrafficSpec.Rules.LVMC_11_40_120.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_40_120.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	LVMC_11_40_120	29	11
+TIME	adequacy_start	69
+TIME	adequacy	9200
+DONE

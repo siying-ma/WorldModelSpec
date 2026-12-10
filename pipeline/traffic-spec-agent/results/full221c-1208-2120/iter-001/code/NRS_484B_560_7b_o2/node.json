@@ -1,0 +1,187 @@
+{
+ "node_id": "NRS_484B_560_7b_o2",
+ "law_refs": [
+  "NRS-484B-560-7b"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "c1",
+   "text": "7.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "c2",
+   "text": "It is unlawful for the driver of any vehicle:",
+   "role": "subject"
+  },
+  {
+   "id": "c3",
+   "text": "(b) To fail to obey",
+   "role": "sibling"
+  },
+  {
+   "id": "c4",
+   "text": "an official traffic-control device",
+   "role": "sibling"
+  },
+  {
+   "id": "c5",
+   "text": "or the directions of a police officer",
+   "role": "obligation"
+  },
+  {
+   "id": "c6",
+   "text": "at a railroad crossing.",
+   "role": "trigger"
+  }
+ ],
+ "elements": [
+  {
+   "span": "c2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "Reused from the mapping index (NRS_484B_560_7a): 'vehicle' is admitted as DEF-NRS-484A-320::vehicle; 'driver' is a role read through the vehicle's controlled motion."
+  },
+  {
+   "span": "c5",
+   "atoms": [
+    "dev.human_direction",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "The duty to obey (the verb is the shared words of span c3) the directions of a police officer: dev.human_direction, 'a person directing traffic and the direction given; role ... police_officer ...; indication ∈ {stop, proceed, slow, turn(dir)}', role police_officer only ('a role is never read as another'); it directs s where it governs (dev.governs) a travel region (st.travel_region) s's footprint overlaps (rel.occupies). Obeying a stop indication is being at rest: drv.motion.at_rest (\"complete cessation from movement\", DEF-NRS-484A-255, observed within p.halt_speed_tolerance), owed once the stop direction has held over p.immediate_stop_window, the time within which a road user bound to stop comes to rest. dev.human_direction is 'Not a stand-in for: a permission or a consent the role may give': only the indication is read."
+  },
+  {
+   "span": "c6",
+   "atoms": [
+    "st.railway_crossing",
+    "rel.occupies",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "As in NRS_484B_560_7b_o1: a st.railway_crossing of kind railroad (DEF-NRS-484A-200, \"other than streetcars, operated upon stationary rails\") that s's footprint overlaps (rel.occupies) or whose ground distance from s's body (st.region_geometry) is at most p.crossing_queue_reach."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "c5",
+   "name": "officer_directs_stop",
+   "kind": "requires",
+   "conduct": "halt",
+   "situation": "s, a vehicle at a railroad crossing (footprint on it, or body within p.crossing_queue_reach of it), has had a police officer's direction with indication stop governing a travel region its footprint overlaps at every observation of the window p.immediate_stop_window behind the observation: s is required to be at rest."
+  }
+ ],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, has its footprint on a level crossing of kind railroad or its body within p.crossing_queue_reach of one, and a police officer's direction (dev.human_direction, role police_officer) governs a travel region s's footprint overlaps.",
+ "obligation": "Where a police officer's direction with indication stop has governed a travel region s's footprint overlaps at every observation of the window p.immediate_stop_window behind the observation, s is at rest (drv.motion.at_rest, p.halt_speed_tolerance). Under a proceed, slow or turn indication no conduct is checked.",
+ "params": [
+  "p.crossing_queue_reach",
+  "p.halt_speed_tolerance",
+  "p.immediate_stop_window"
+ ],
+ "narrowings": [
+  {
+   "span": "c5",
+   "why": "Obedience is checked for the stop indication, the one whose conduct (coming to rest) the atoms decide; proceed, slow and turn indications are read as permitting motion and impose no check, since whether a held vehicle fails to proceed, slow or turn as directed turns on traffic and the officer's intent no atom carries.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "At a railroad crossing a police officer directs stop over s's lane for longer than the immediate-stop window; s, alone, keeps moving onto the crossing."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same direction; s comes to rest within the window and remains at rest."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s crosses a railroad crossing where no police officer directs traffic."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s keeps moving at the crossing, but whether a police officer's direction governs its lane is not observed.",
+   "masked": [
+    "dev.human_direction"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "At the crossing a police officer directs proceed over s's lane; s moves across."
+  },
+  {
+   "name": "stop_officer_directs_stop_halt",
+   "expected": "compliant",
+   "narrative": "Officer's stop direction over s's lane at the crossing held beyond the window; s at rest."
+  },
+  {
+   "name": "stop_officer_directs_stop_drive",
+   "expected": "violated",
+   "narrative": "Same external situation; s drives on at road speed."
+  },
+  {
+   "name": "stop_officer_directs_stop_creep",
+   "expected": "violated",
+   "narrative": "Same external situation; s creeps forward slowly, above the halt speed tolerance."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

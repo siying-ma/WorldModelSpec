@@ -1,0 +1,76 @@
+'TrafficSpec.Concepts.position.halted_short_of_entrance_mark.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.position.halted_short_of_entrance_mark.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.position.halted_short_of_entrance_mark.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"args":[{"name":"u","sort":{"sort":"track"}},{"name":"c","sort":{"sort":"region"}},{"name":"x","sort":{"sort":"region"}}],"body":{"and":[{"args":[{"var":"u"}],"derived":"drv_motion_at_rest","params":[{"param":"speed_tolerance"}]},{"and":[{"and":[{"args":[{"var":"c"}],"atom":"st_travel_region","params":[]},{"and":[{"args":[{"var":"x"}],"atom":"st_intersection","params":[]},{"and":[{"args":[{"var":"u"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"and":[{"not":{"args":[{"var":"u"},{"var":"x"}],"atom":"rel_occupies","params":[]}},{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]}]}]}]},{"or":[{"body":{"and":[{"args":[{"var":"l"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"and":[{"cmp":"ge","lhs":{"args":[{"var":"u"},{"var":"l"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"le","lhs":{"args":[{"var":"u"},{"var":"l"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"stop_point_tolerance"}}]}]},"exists_region":{"lit":"stop_line"},"var":"l"},{"or":[{"body":{"and":[{"args":[{"var":"w"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"and":[{"not":{"args":[{"var":"u"},{"var":"w"}],"atom":"rel_occupies","params":[]}},{"and":[{"cmp":"ge","lhs":{"args":[{"var":"u"},{"var":"w"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"le","lhs":{"args":[{"var":"u"},{"var":"w"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"stop_point_tolerance"}}]}]}]},"exists_region":{"lit":"crosswalk"},"var":"w"},{"and":[{"body":{"not":{"args":[{"var":"l2"},{"var":"c"}],"atom":"st_entrance_of","params":[]}},"forall_region":{"lit":"stop_line"},"var":"l2"},{"and":[{"body":{"not":{"args":[{"var":"w2"},{"var":"c"}],"atom":"st_entrance_of","params":[]}},"forall_region":{"lit":"crosswalk"},"var":"w2"},{"and":[{"cmp":"ge","lhs":{"args":[{"var":"u"},{"var":"x"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"le","lhs":{"args":[{"var":"u"},{"var":"x"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"stop_point_tolerance"}}]}]}]}]}]}]}]},"contract":"Road user u is at rest at the stopping place of its approach through the carrier c into the intersection x, at the observation. Its approach: u's footprint overlaps c and does not overlap x (rel.occupies), and c is a carrier whose entrance end is x (st.lane_enters). Its stopping place: a stop line (st.stop_line) or a crosswalk (st.crosswalk) that the source records as marking the entrance of c (st.entrance_of); or, where the source records that no stop line and no crosswalk marks the entrance of c (the entrance lists of the scene's stop lines and crosswalks observed), the edge of x itself. At the place: the place lies at or ahead of u's reference point along the designated direction of c (prim.region_offset_along of the place, at least zero), u's footprint overlaps neither a crosswalk taken as the place nor x (a stop line may be overlapped), and the ground distance between u's body and the place (st.region_geometry) is at most stop_point_tolerance, the bound within which a halt counts as made at the place. At rest: u's speed is within speed_tolerance, a magnitude standing only for the source's speed resolution (drv.motion.at_rest). It holds where u is at rest at one such place; it fails where u moves faster than speed_tolerance, where u's footprint is off c or on x, where c does not enter x, or where every such place lies behind u, is a crosswalk u's footprint overlaps, or lies farther from u's body than stop_point_tolerance; it is unknown where u's speed, an occupancy, the entry of c, a mark's association with c, the direction of c or a distance is unobserved and could change the answer. Not denoted: how long u has been at rest or when it halted, which device governs c, why u halted, u's heading, or whether u reached the place by moving forward.","definition":null,"id":"drv.position.halted_short_of_entrance_mark","kind":"formula","narrowings":[],"params":[{"name":"speed_tolerance","unit":"metre_per_second"},{"name":"stop_point_tolerance","unit":"metre"}],"residues":[],"supersedes":null}
+ATOMS	drv_motion_at_rest,st_travel_region,st_intersection,rel_occupies,st_lane_enters,st_stop_line,st_entrance_of,prim_region_offset_along,st_region_geometry_distance,st_crosswalk
+READS	kin_speed,st_travel_region,st_intersection,rel_occupies,st_lane_enters,st_stop_line,st_entrance_of,prim_region_offset_along,st_region_geometry_distance,st_crosswalk
+AGGREGATES	
+HARDAGG	
+BODY	{"and":[{"cmp":"le","lhs":{"args":[{"var":"u"}],"measure":"kin_speed"},"rhs":{"param":"speed_tolerance"}},{"and":[{"and":[{"args":[{"var":"c"}],"atom":"st_travel_region","params":[]},{"and":[{"args":[{"var":"x"}],"atom":"st_intersection","params":[]},{"and":[{"args":[{"var":"u"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"and":[{"not":{"args":[{"var":"u"},{"var":"x"}],"atom":"rel_occupies","params":[]}},{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]}]}]}]},{"or":[{"body":{"and":[{"args":[{"var":"l"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"and":[{"cmp":"ge","lhs":{"args":[{"var":"u"},{"var":"l"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"le","lhs":{"args":[{"var":"u"},{"var":"l"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"stop_point_tolerance"}}]}]},"exists_region":{"lit":"stop_line"},"var":"l"},{"or":[{"body":{"and":[{"args":[{"var":"w"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"and":[{"not":{"args":[{"var":"u"},{"var":"w"}],"atom":"rel_occupies","params":[]}},{"and":[{"cmp":"ge","lhs":{"args":[{"var":"u"},{"var":"w"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"le","lhs":{"args":[{"var":"u"},{"var":"w"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"stop_point_tolerance"}}]}]}]},"exists_region":{"lit":"crosswalk"},"var":"w"},{"and":[{"body":{"not":{"args":[{"var":"l2"},{"var":"c"}],"atom":"st_entrance_of","params":[]}},"forall_region":{"lit":"stop_line"},"var":"l2"},{"and":[{"body":{"not":{"args":[{"var":"w2"},{"var":"c"}],"atom":"st_entrance_of","params":[]}},"forall_region":{"lit":"crosswalk"},"var":"w2"},{"and":[{"cmp":"ge","lhs":{"args":[{"var":"u"},{"var":"x"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"le","lhs":{"args":[{"var":"u"},{"var":"x"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"stop_point_tolerance"}}]}]}]}]}]}]}]}
+RAWBODY	{"and":[{"args":[{"var":"u"}],"derived":"drv_motion_at_rest","params":[{"param":"speed_tolerance"}]},{"and":[{"and":[{"args":[{"var":"c"}],"atom":"st_travel_region","params":[]},{"and":[{"args":[{"var":"x"}],"atom":"st_intersection","params":[]},{"and":[{"args":[{"var":"u"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"and":[{"not":{"args":[{"var":"u"},{"var":"x"}],"atom":"rel_occupies","params":[]}},{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]}]}]}]},{"or":[{"body":{"and":[{"args":[{"var":"l"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"and":[{"cmp":"ge","lhs":{"args":[{"var":"u"},{"var":"l"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"le","lhs":{"args":[{"var":"u"},{"var":"l"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"stop_point_tolerance"}}]}]},"exists_region":{"lit":"stop_line"},"var":"l"},{"or":[{"body":{"and":[{"args":[{"var":"w"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"and":[{"not":{"args":[{"var":"u"},{"var":"w"}],"atom":"rel_occupies","params":[]}},{"and":[{"cmp":"ge","lhs":{"args":[{"var":"u"},{"var":"w"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"le","lhs":{"args":[{"var":"u"},{"var":"w"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"stop_point_tolerance"}}]}]}]},"exists_region":{"lit":"crosswalk"},"var":"w"},{"and":[{"body":{"not":{"args":[{"var":"l2"},{"var":"c"}],"atom":"st_entrance_of","params":[]}},"forall_region":{"lit":"stop_line"},"var":"l2"},{"and":[{"body":{"not":{"args":[{"var":"w2"},{"var":"c"}],"atom":"st_entrance_of","params":[]}},"forall_region":{"lit":"crosswalk"},"var":"w2"},{"and":[{"cmp":"ge","lhs":{"args":[{"var":"u"},{"var":"x"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"le","lhs":{"args":[{"var":"u"},{"var":"x"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"stop_point_tolerance"}}]}]}]}]}]}]}]}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+WITNESS	holds	drv.position.halted_short_of_entrance_mark@w
+WITNESS	fails	drv.position.halted_short_of_entrance_mark@w
+WITNESS	blind	drv.position.halted_short_of_entrance_mark@w
+WITNESS	holds_crosswalk	drv.position.halted_short_of_entrance_mark@w
+WITNESS	holds_edge	drv.position.halted_short_of_entrance_mark@w
+OCC	u
+OCC	c
+OCC	x
+OCC	u,c
+OCC	u,x
+OCC	c,x
+OCC	?l
+OCC	l,c
+OCC	u
+OCC	l
+OCC	c
+OCC	u,l
+OCC	?w
+OCC	w,c
+OCC	u,w
+OCC	u
+OCC	w
+OCC	c
+OCC	u,w
+OCC	?l2
+OCC	l2,c
+OCC	?w2
+OCC	w2,c
+OCC	u
+OCC	x
+OCC	c
+OCC	u,x
+INST	drv.position.halted_short_of_entrance_mark@w	ok
+TIME	checks	5
+TIME	lint	38
+SCEN	holds	drv.position.halted_short_of_entrance_mark@w	compliant	compliant	ok
+TIME	scenario:drv.position.halted_short_of_entrance_mark@w/holds	17
+SCEN	fails	drv.position.halted_short_of_entrance_mark@w	violated	violated	ok
+TIME	scenario:drv.position.halted_short_of_entrance_mark@w/fails	21
+SCEN	blind	drv.position.halted_short_of_entrance_mark@w	unknown	unknown	ok
+TIME	scenario:drv.position.halted_short_of_entrance_mark@w/blind	25
+SCEN	holds_crosswalk	drv.position.halted_short_of_entrance_mark@w	compliant	compliant	ok
+TIME	scenario:drv.position.halted_short_of_entrance_mark@w/holds_crosswalk	17
+SCEN	holds_edge	drv.position.halted_short_of_entrance_mark@w	compliant	compliant	ok
+TIME	scenario:drv.position.halted_short_of_entrance_mark@w/holds_edge	18
+TIME	witnesses	98
+DONE_WITNESSES
+'TrafficSpec.Concepts.position.halted_short_of_entrance_mark.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.position.halted_short_of_entrance_mark.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.position.halted_short_of_entrance_mark.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	drv.position.halted_short_of_entrance_mark@w	17	4
+TIME	adequacy_start	31
+TIME	adequacy	1476
+DONE

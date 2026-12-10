@@ -1,0 +1,63 @@
+'TrafficSpec.Rules.LVMC_11_12_080_B.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_12_080_B.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"LVMC_11_12_080_B","intentions":[],"laws":["LVMC-11-12-080-B"],"narrowings":[],"operationalizations":[{"concepts":["drv.interaction.follows"],"params":["p.space_opening_time","p.following_heading_tolerance"],"standard":"whenever conditions permit","surrogate":false},{"concepts":["kin.speed","rel.surface_gap"],"params":["p.overtaking_vehicle_length","p.overtaking_reentry_headway"],"standard":"sufficient space so that an overtaking vehicle may enter and occupy such space without danger","surrogate":true}],"permission":false,"purposes":[],"residues":[],"rule_sets":[],"surrogate":true}
+RULEJSON	{"abstractions":[],"applicability":{"and":[{"body":{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"roadway"},"var":"r"},{"not":{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]}}]},"assumptions":[],"binders":[{"cls":{"or":[{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-305::truck"}],"atom":"ru_aggregate","params":[]},{"and":[{"args":[{"var":"s"}],"atom":"ru_vehicle_combination","params":[]},{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]}]}]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_12_080_B","intentions":[],"laws":["LVMC-11-12-080-B"],"narrowings":[],"obligation":{"body":{"implies":[{"body":{"args":[{"var":"s"},{"var":"v"}],"derived":"drv_interaction_follows","params":[{"param":"p.following_heading_tolerance"}]},"holds_for":"time","length":{"param":"p.space_opening_time"},"subject":"s"},{"cmp":"ge","lhs":{"args":[{"var":"s"},{"var":"v"},{"lit":"longitudinal"}],"measure":"rel_surface_gap"},"rhs":{"add":[{"param":"p.overtaking_vehicle_length"},{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.overtaking_reentry_headway"}]}]}}]},"forall_user":"v"},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":true}
+RULEXJSON	{"abstractions":[],"applicability":{"and":[{"body":{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"roadway"},"var":"r"},{"not":{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}}}]},"assumptions":[],"binders":[{"cls":{"or":[{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-305::truck"}],"atom":"ru_aggregate","params":[]},{"and":[{"args":[{"var":"s"}],"atom":"ru_vehicle_combination","params":[]},{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]}]}]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_12_080_B","intentions":[],"laws":["LVMC-11-12-080-B"],"narrowings":[],"obligation":{"body":{"implies":[{"body":{"and":[{"args":[{"var":"v"},{"var":"s"}],"atom":"rel_ahead_behind_in_lane","params":[]},{"and":[{"args":[{"var":"s"},{"var":"v"}],"atom":"rel_same_direction","params":[{"param":"p.following_heading_tolerance"}]},{"not":{"body":{"and":[{"args":[{"var":"c#0"},{"var":"s"}],"atom":"rel_ahead_behind_in_lane","params":[]},{"and":[{"args":[{"var":"v"},{"var":"c#0"}],"atom":"rel_ahead_behind_in_lane","params":[]},{"body":{"and":[{"args":[{"var":"s"},{"var":"l#0"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"v"},{"var":"l#0"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"c#0"},{"var":"l#0"}],"atom":"rel_occupies","params":[]}]}]},"exists_region":{"lit":"lane"},"var":"l#0"}]}]},"exists_user":"c#0"}}]}]},"holds_for":"time","length":{"param":"p.space_opening_time"},"subject":"s"},{"cmp":"ge","lhs":{"args":[{"var":"s"},{"var":"v"},{"lit":"longitudinal"}],"measure":"rel_surface_gap"},"rhs":{"add":[{"param":"p.overtaking_vehicle_length"},{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.overtaking_reentry_headway"}]}]}}]},"forall_user":"v"},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":true}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,ru_vehicle_combination,st_roadway,rel_occupies,drv_motion_at_rest,kin_time,drv_interaction_follows,rel_surface_gap,kin_speed
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-305::truck	DEF-NRS-484A-320::vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	kin.extent,rel.surface_gap
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+OCC	s	class s
+OCC	s	class s
+OCC	s	class s
+OCC	?r	applicability
+OCC	s,r	applicability
+OCC	s	applicability
+OCC	?v	obligation
+OCC	s	obligation
+OCC	s,v	obligation
+OCC	s,v	obligation
+OCC	s	obligation
+TIME	occurrences	1
+TIME	checks	4
+TIME	lint	354
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	70
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	68
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	67
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	56
+SCEN	branch_1	compliant	compliant	ok
+TIME	scenario:branch_1	48
+SCEN	branch_2	compliant	compliant	ok
+TIME	scenario:branch_2	51
+SCEN	branch_3	violated	violated	ok
+TIME	scenario:branch_3	69
+TIME	witnesses	430
+DONE_WITNESSES
+'TrafficSpec.Rules.LVMC_11_12_080_B.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_12_080_B.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	LVMC_11_12_080_B	4	6
+TIME	adequacy_start	257
+TIME	adequacy	1014
+DONE

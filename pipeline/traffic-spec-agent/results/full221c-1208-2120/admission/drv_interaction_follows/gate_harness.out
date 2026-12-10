@@ -1,0 +1,52 @@
+'TrafficSpec.Concepts.interaction.follows.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.interaction.follows.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.interaction.follows.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"args":[{"name":"a","sort":{"sort":"track"}},{"name":"b","sort":{"sort":"track"}}],"body":{"and":[{"args":[{"var":"b"},{"var":"a"}],"atom":"rel_ahead_behind_in_lane","params":[]},{"and":[{"args":[{"var":"a"},{"var":"b"}],"atom":"rel_same_direction","params":[{"param":"heading_tolerance"}]},{"not":{"body":{"and":[{"args":[{"var":"c"},{"var":"a"}],"atom":"rel_ahead_behind_in_lane","params":[]},{"and":[{"args":[{"var":"b"},{"var":"c"}],"atom":"rel_ahead_behind_in_lane","params":[]},{"body":{"and":[{"args":[{"var":"a"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"b"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"c"},{"var":"l"}],"atom":"rel_occupies","params":[]}]}]},"exists_region":{"lit":"lane"},"var":"l"}]}]},"exists_user":"c"}}]}]},"contract":"Road user a follows road user b at the observation: b is ahead of a in the same lane along the lane direction (rel.ahead_behind_in_lane), their headings are aligned (rel.same_direction, with heading_tolerance the cosine of the largest angle between the headings still counted as aligned), and no third road user of the scene, of whatever class, is ahead of a and behind b in that lane, so that b is the road user immediately ahead of a. A road user lies between them in that lane where it is ahead of a and b is ahead of it (rel.ahead_behind_in_lane) and its footprint overlaps a lane (st.lane, or a kind refining it) that the footprints of a and b both overlap (rel.occupies); a road user that is ahead of a or behind b only through another lane, its footprint on no lane a and b share, does not lie between them. False where b is not ahead of a in a shared lane, where their headings are not aligned, or where another road user lies between them in that lane; unknown where one of these relations is unobserved and could change the answer. Not denoted: the distance between them or whether it is enough, a road user ahead in another lane, an oncoming road user, or one ahead outside any lane.","definition":null,"id":"drv.interaction.follows","kind":"formula","narrowings":[],"params":[{"name":"heading_tolerance","unit":"ratio"}],"residues":[],"supersedes":null}
+ATOMS	rel_ahead_behind_in_lane,rel_same_direction,st_lane,rel_occupies
+READS	rel_ahead_behind_in_lane,rel_same_direction,st_lane,rel_occupies
+AGGREGATES	
+HARDAGG	
+BODY	{"and":[{"args":[{"var":"b"},{"var":"a"}],"atom":"rel_ahead_behind_in_lane","params":[]},{"and":[{"args":[{"var":"a"},{"var":"b"}],"atom":"rel_same_direction","params":[{"param":"heading_tolerance"}]},{"not":{"body":{"and":[{"args":[{"var":"c"},{"var":"a"}],"atom":"rel_ahead_behind_in_lane","params":[]},{"and":[{"args":[{"var":"b"},{"var":"c"}],"atom":"rel_ahead_behind_in_lane","params":[]},{"body":{"and":[{"args":[{"var":"a"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"b"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"c"},{"var":"l"}],"atom":"rel_occupies","params":[]}]}]},"exists_region":{"lit":"lane"},"var":"l"}]}]},"exists_user":"c"}}]}]}
+RAWBODY	{"and":[{"args":[{"var":"b"},{"var":"a"}],"atom":"rel_ahead_behind_in_lane","params":[]},{"and":[{"args":[{"var":"a"},{"var":"b"}],"atom":"rel_same_direction","params":[{"param":"heading_tolerance"}]},{"not":{"body":{"and":[{"args":[{"var":"c"},{"var":"a"}],"atom":"rel_ahead_behind_in_lane","params":[]},{"and":[{"args":[{"var":"b"},{"var":"c"}],"atom":"rel_ahead_behind_in_lane","params":[]},{"body":{"and":[{"args":[{"var":"a"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"b"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"c"},{"var":"l"}],"atom":"rel_occupies","params":[]}]}]},"exists_region":{"lit":"lane"},"var":"l"}]}]},"exists_user":"c"}}]}]}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+WITNESS	holds	drv.interaction.follows@w
+WITNESS	fails	drv.interaction.follows@w
+WITNESS	blind	drv.interaction.follows@w
+OCC	b,a
+OCC	a,b
+OCC	?c
+OCC	c,a
+OCC	b,c
+OCC	?l
+OCC	a,l
+OCC	b,l
+OCC	c,l
+INST	drv.interaction.follows@w	ok
+TIME	checks	2
+TIME	lint	23
+SCEN	holds	drv.interaction.follows@w	compliant	compliant	ok
+TIME	scenario:drv.interaction.follows@w/holds	14
+SCEN	fails	drv.interaction.follows@w	violated	violated	ok
+TIME	scenario:drv.interaction.follows@w/fails	12
+SCEN	blind	drv.interaction.follows@w	unknown	unknown	ok
+TIME	scenario:drv.interaction.follows@w/blind	17
+TIME	witnesses	44
+DONE_WITNESSES
+'TrafficSpec.Concepts.interaction.follows.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.interaction.follows.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.interaction.follows.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	drv.interaction.follows@w	7	2
+TIME	adequacy_start	22
+TIME	adequacy	151
+DONE

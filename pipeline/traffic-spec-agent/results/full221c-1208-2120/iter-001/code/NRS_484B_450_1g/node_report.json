@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "g5",
+   "why": "'or in compliance with law' is mapped to required_by(halt, s) and written `.requiredBy .halt \"s\"` beside the duty. The witnesses decide it through a small set-member rule. The gate reports that 4 witnesses are not decided with the run's library as the rule-set members: where the library declares no case requiring a halt, or a case that could hold is unknown, the leaf is unknown. A halt that breaks the duty and is met by no other exception then reads unknown rather than violated.",
+   "check": "Decide whether the run's library declares the halt cases this exception needs, or whether the rule should be expected to report unknown on real traces until it does."},
+  {"span": "g1",
+   "why": "g1 claims ru.subject, and the gate required it to be used. It is written as `ru_subject(s)` conjoined to the applicability, because the record's class elements list only the vehicle aggregate.",
+   "check": "Confirm that the subject atom belongs in the applicability and not in the binder's class."}
+]}

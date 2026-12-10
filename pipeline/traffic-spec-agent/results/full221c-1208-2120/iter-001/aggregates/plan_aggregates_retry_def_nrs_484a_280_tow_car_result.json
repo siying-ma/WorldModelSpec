@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "193c5f373b1447cfa4222a86acd95ba9",
+ "result": {
+  "duration_api_ms": 68883,
+  "stop_reason": "end_turn",
+  "session_id": "95a87862-8fc4-475c-bfb7-8e3ac23b597c",
+  "total_cost_usd": 0.41819602000000006,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 22631,
+   "cache_read_input_tokens": 1711,
+   "output_tokens": 9939,
+   "output_tokens_details": {
+    "thinking_tokens": 2879
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 22631,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 9939,
+     "cache_read_input_tokens": 1711,
+     "cache_creation_input_tokens": 22631,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 22631
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 9939,
+    "cacheReadInputTokens": 1711,
+    "cacheCreationInputTokens": 22631,
+    "webSearchRequests": 0,
+    "costUSD": 0.41819602000000006,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2879,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 22631,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```json\n{\"selection\": [{\"definition\": \"DEF-NRS-484A-280\", \"term\": \"tow car\", \"representation\": \"aggregate\", \"target\": \"DEF-NRS-484A-280::tow_car\", \"quote\": \"means a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles by means of a crane, hoist, tow bar, towline or dolly, or is otherwise exclusively used to render assistance to other vehicles\", \"reason\": \"The definition denotes a set of tracked motor vehicles, identified by their design, equipment and exclusive use, which the ontology carries through ru.tow_car's legal classification under NRS 484A.280.\"}],\n \"aggregates\": [{\"aggregate_id\": \"DEF-NRS-484A-280::tow_car\", \"term\": \"tow car\", \"definition\": \"DEF-NRS-484A-280\",\n   \"classifications\": [\n    {\"class\": \"ru.bicycle\", \"status\": \"excluded\",\n     \"quotes\": [{\"definition\": \"DEF-NRS-484A-130\", \"words\": \"every vehicle which is self-propelled\"}, {\"definition\": \"DEF-NRS-484A-320\", \"words\": \"Devices moved by human power\"}, {\"definition\": \"DEF-NRS-484A-025\", \"words\": \"a device propelled by human power\"}],\n     \"reason\": \"A bicycle is propelled by human power, so it is neither a vehicle nor self-propelled, and so it is no motor vehicle and no tow car.\"},\n    {\"class\": \"ru.bus\", \"status\": \"covered\",\n     \"quotes\": [{\"definition\": \"DEF-NRS-484A-280\", \"words\": \"a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles by means of a crane, hoist, tow bar, towline or dolly, or is otherwise exclusively used to render assistance to other vehicles\"}],\n     \"reason\": \"The words do not decide whether a bus is admitted, because its passenger-transport conditions do not rule out exclusive towing or assistance use, and any member they admit would carry ru.tow_car, which the source lists for every road user it confirms is a tow car under NRS 484A.280.\",\n     \"covered_by\": [\"ru.tow_car\"],\n     \"basis\": [{\"class\": \"ru.tow_car\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n    {\"class\": \"ru.child\", \"status\": \"excluded\",\n     \"quotes\": [{\"definition\": \"DEF-NRS-484A-280\", \"words\": \"a motor vehicle\"}, {\"definition\": \"DEF-NRS-484A-130\", \"words\": \"every vehicle which is self-propelled\"}],\n     \"reason\": \"The class is a pedestrian person, not a vehicle or device, so no member of it is a motor vehicle.\"},\n    {\"class\": \"ru.commercial_motor_vehicle\", \"status\": \"covered\",\n     \"quotes\": [{\"definition\": \"DEF-NRS-484A-280\", \"words\": \"a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles by means of a crane, hoist, tow bar, towline or dolly, or is otherwise exclusively used to render assistance to other vehicles\"}],\n     \"reason\": \"The words do not decide whether a commercial vehicle is admitted, and any member they admit would carry ru.tow_car, which the source lists for every road user it confirms is a tow car under NRS 484A.280.\",\n     \"covered_by\": [\"ru.tow_car\"],\n     \"basis\": [{\"class\": \"ru.tow_car\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n    {\"class\": \"ru.electric_bicycle\", \"status\": \"excluded\",\n     \"quotes\": [{\"definition\": \"DEF-NRS-484A-130\", \"words\": \"The term does not include an electric bicycle or an electric scooter.\"}, {\"definition\": \"DEF-NRS-484A-081\", \"words\": \"“Electric bicycle” has the meaning ascribed to it in NRS 484B.017\"}],\n     \"reason\": \"The definition of motor vehicle expressly excludes an electric bicycle under NRS 484B.017, the definition the class's contract cites, so no member is a motor vehicle or a tow car.\"},\n    {\"class\": \"ru.electric_scooter\", \"status\": \"excluded\",\n     \"quotes\": [{\"definition\": \"DEF-NRS-484A-130\", \"words\": \"The term does not include an electric bicycle or an electric scooter.\"}],\n     \"reason\": \"The definition of motor vehicle excludes an electric scooter under NRS 484A.082, and every member of the class is an electric scooter under a definition that, by the class's contract, admits the same road users as NRS 484A.082.\"},\n    {\"class\": \"ru.emergency_vehicle\", \"status\": \"covered\",\n     \"quotes\": [{\"definition\": \"DEF-NRS-484A-280\", \"words\": \"a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles by means of a crane, hoist, tow bar, towline or dolly, or is otherwise exclusively used to render assistance to other vehicles\"}],\n     \"reason\": \"The words do not decide whether an authorized emergency vehicle is admitted, and any member they admit would carry ru.tow_car, which the source lists for every road user it confirms is a tow car under NRS 484A.280.\",\n     \"covered_by\": [\"ru.tow_car\"],\n     \"basis\": [{\"class\": \"ru.tow_car\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n    {\"class\": \"ru.fire_apparatus\", \"status\": \"covered\",\n     \"quotes\": [{\"definition\": \"DEF-NRS-484A-280\", \"words\": \"a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles by means of a crane, hoist, tow bar, towline or dolly, or is otherwise exclusively used to render assistance to other vehicles\"}],\n     \"reason\": \"The words do not decide whether fire apparatus is admitted, and any member they admit would carry ru.tow_car, which the source lists for every road user it confirms is a tow car under NRS 484A.280.\",\n     \"covered_by\": [\"ru.tow_car\"],\n     \"basis\": [{\"class\": \"ru.tow_car\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n    {\"class\": \"ru.limousine\", \"status\": \"covered\",\n     \"quotes\": [{\"definition\": \"DEF-NRS-484A-280\", \"words\": \"a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles by means of a crane, hoist, tow bar, towline or dolly, or is otherwise exclusively used to render assistance to other vehicles\"}],\n     \"reason\": \"The words do not decide whether a limousine is admitted, and any member they admit would carry ru.tow_car, which the source lists for every road user it confirms is a tow car under NRS 484A.280.\",\n     \"covered_by\": [\"ru.tow_car\"],\n     \"basis\": [{\"class\": \"ru.tow_car\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n    {\"class\": \"ru.moped\", \"status\": \"covered\",\n     \"quotes\": [{\"definition\": \"DEF-NRS-484A-280\", \"words\": \"a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles by means of a crane, hoist, tow bar, towline or dolly, or is otherwise exclusively used to render assistance to other vehicles\"}, {\"definition\": \"DEF-NRS-484A-125\", \"words\": \"similar vehicle that is propelled by a small engine\"}],\n     \"reason\": \"A moped is a self-propelled vehicle and so a motor vehicle, but the words do not decide whether one is admitted as a tow car, and any member they admit would carry ru.tow_car, which the source lists for every road user it confirms is a tow car under NRS 484A.280.\",\n     \"covered_by\": [\"ru.tow_car\"],\n     \"basis\": [{\"class\": \"ru.tow_car\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n    {\"class\": \"ru.motor_vehicle\", \"status\": \"covered\",\n     \"quotes\": [{\"definition\": \"DEF-NRS-484A-280\", \"words\": \"a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles by means of a crane, hoist, tow bar, towline or dolly, or is otherwise exclusively used to render assistance to other vehicles\"}],\n     \"reason\": \"The words admit only those motor vehicles with the stated design, equipment and exclusive use, which a general motor-vehicle class does not decide, and any member they admit would carry ru.tow_car, which the source lists for every road user it confirms is a tow car under NRS 484A.280.\",\n     \"covered_by\": [\"ru.tow_car\"],\n     \"basis\": [{\"class\": \"ru.tow_car\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n    {\"class\": \"ru.motorcycle\", \"status\": \"covered\",\n     \"quotes\": [{\"definition\": \"DEF-NRS-484A-280\", \"words\": \"a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles by means of a crane, hoist, tow bar, towline or dolly, or is otherwise exclusively used to render assistance to other vehicles\"}],\n     \"reason\": \"The words do not decide whether a motorcycle is admitted, and any member they admit would carry ru.tow_car, which the source lists for every road user it confirms is a tow car under NRS 484A.280.\",\n     \"covered_by\": [\"ru.tow_car\"],\n     \"basis\": [{\"class\": \"ru.tow_car\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n    {\"class\": \"ru.official_vehicle\", \"status\": \"covered\",\n     \"quotes\": [{\"definition\": \"DEF-NRS-484A-280\", \"words\": \"a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles by means of a crane, hoist, tow bar, towline or dolly, or is otherwise exclusively used to render assistance to other vehicles\"}],\n     \"reason\": \"The words do not decide whether a vehicle in official or contracted road service is admitted, since its service does not settle the stated design, equipment and exclusive use, and any member they admit would carry ru.tow_car, which the source lists for every road user it confirms is a tow car under NRS 484A.280.\",\n     \"covered_by\": [\"ru.tow_car\"],\n     \"basis\": [{\"class\": \"ru.tow_car\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n    {\"class\": \"ru.pedestrian\", \"status\": \"excluded\",\n     \"quotes\": [{\"definition\": \"DEF-NRS-484A-280\", \"words\": \"a motor vehicle\"}, {\"definition\": \"DEF-NRS-484A-130\", \"words\": \"every vehicle which is self-propelled\"}],\n     \"reason\": \"The class is a person, whom the source classifies as a pedestrian and not as a vehicle or motor vehicle, so no member of it is a motor vehicle.\"},\n    {\"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\", \"status\": \"excluded\",\n     \"quotes\": [{\"definition\": \"DEF-NRS-484A-280\", \"words\": \"a motor vehicle\"}, {\"definition\": \"DEF-NRS-484A-130\", \"words\": \"every vehicle which is self-propelled\"}],\n     \"reason\": \"The class is a pedestrian person, not a vehicle or device, so no member of it is a motor vehicle.\"},\n    {\"class\": \"ru.rail_vehicle\", \"status\": \"excluded\",\n     \"quotes\": [{\"definition\": \"DEF-NRS-484A-130\", \"words\": \"every vehicle which is self-propelled but not operated upon rails\"}, {\"definition\": \"DEF-NRS-484A-320\", \"words\": \"used exclusively upon stationary rails\"}],\n     \"reason\": \"A device used only on fixed rails is excluded from vehicle and from motor vehicle, so it is no tow car.\"},\n    {\"class\": \"ru.school_bus\", \"status\": \"covered\",\n     \"quotes\": [{\"definition\": \"DEF-NRS-484A-280\", \"words\": \"a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles by means of a crane, hoist, tow bar, towline or dolly, or is otherwise exclusively used to render assistance to other vehicles\"}],\n     \"reason\": \"The words do not decide whether a school bus is admitted, and any member they admit would carry ru.tow_car, which the source lists for every road user it confirms is a tow car under NRS 484A.280.\",\n     \"covered_by\": [\"ru.tow_car\"],\n     \"basis\": [{\"class\": \"ru.tow_car\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n    {\"class\": \"ru.taxicab\", \"status\": \"covered\",\n     \"quotes\": [{\"definition\": \"DEF-NRS-484A-280\", \"words\": \"a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles by means of a crane, hoist, tow bar, towline or dolly, or is otherwise exclusively used to render assistance to other vehicles\"}],\n     \"reason\": \"The words do not decide whether a taxicab is admitted, and any member they admit would carry ru.tow_car, which the source lists for every road user it confirms is a tow car under NRS 484A.280.\",\n     \"covered_by\": [\"ru.tow_car\"],\n     \"basis\": [{\"class\": \"ru.tow_car\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n    {\"class\": \"ru.tour_or_shuttle_bus\", \"status\": \"covered\",\n     \"quotes\": [{\"definition\": \"DEF-NRS-484A-280\", \"words\": \"a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles by means of a crane, hoist, tow bar, towline or dolly, or is otherwise exclusively used to render assistance to other vehicles\"}],\n     \"reason\": \"The words do not decide whether a tour or shuttle bus is admitted, and any member they admit would carry ru.tow_car, which the source lists for every road user it confirms is a tow car under NRS 484A.280.\",\n     \"covered_by\": [\"ru.tow_car\"],\n     \"basis\": [{\"class\": \"ru.tow_car\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n    {\"class\": \"ru.tow_car\", \"status\": \"included\",\n     \"quotes\": [{\"definition\": \"DEF-NRS-484A-280\", \"words\": \"a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles by means of a crane, hoist, tow bar, towline or dolly, or is otherwise exclusively used to render assistance to other vehicles\"}],\n     \"reason\": \"The class's contract states a legal classification under NRS 484A.280, the definition classified here, so every member carries that definition in full.\",\n     \"basis\": [{\"class\": \"ru.tow_car\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n    {\"class\": \"ru.trailer\", \"status\": \"excluded\",\n     \"quotes\": [{\"definition\": \"DEF-NRS-484A-280\", \"words\": \"a motor vehicle\"}, {\"definition\": \"DEF-NRS-484A-130\", \"words\": \"every vehicle which is self-propelled\"}],\n     \"reason\": \"The class's contract describes a vehicle without motor power, built to be drawn, which is not self-propelled and so is no motor vehicle.\"},\n    {\"class\": \"ru.transit_bus\", \"status\": \"covered\",\n     \"quotes\": [{\"definition\": \"DEF-NRS-484A-280\", \"words\": \"a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles by means of a crane, hoist, tow bar, towline or dolly, or is otherwise exclusively used to render assistance to other vehicles\"}],\n     \"reason\": \"The words do not decide whether an RTC bus is admitted, and any member they admit would carry ru.tow_car, which the source lists for every road user it confirms is a tow car under NRS 484A.280.\",\n     \"covered_by\": [\"ru.tow_car\"],\n     \"basis\": [{\"class\": \"ru.tow_car\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n    {\"class\": \"ru.trimobile\", \"status\": \"covered\",\n     \"quotes\": [{\"definition\": \"DEF-NRS-484A-280\", \"words\": \"a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles by means of a crane, hoist, tow bar, towline or dolly, or is otherwise exclusively used to render assistance to other vehicles\"}],\n     \"reason\": \"The words do not decide whether a trimobile is admitted, and any member they admit would carry ru.tow_car, which the source lists for every road user it confirms is a tow car under NRS 484A.280.\",\n     \"covered_by\": [\"ru.tow_car\"],\n     \"basis\": [{\"class\": \"ru.tow_car\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n    {\"class\": \"ru.truck\", \"status\": \"covered\",\n     \"quotes\": [{\"definition\": \"DEF-NRS-484A-280\", \"words\": \"a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles by means of a crane, hoist, tow bar, towline or dolly, or is otherwise exclusively used to render assistance to other vehicles\"}],\n     \"reason\": \"The words do not decide whether a truck is admitted, and any member they admit would carry ru.tow_car, which the source lists for every road user it confirms is a tow car under NRS 484A.280.\",\n     \"covered_by\": [\"ru.tow_car\"],\n     \"basis\": [{\"class\": \"ru.tow_car\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide\"}]},\n    {\"class\": \"ru.vehicle_combination\", \"status\": \"excluded\",\n     \"quotes\": [{\"definition\": \"DEF-NRS-484A-280\", \"words\": \"a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles\"}],\n     \"reason\": \"The words admit a motor vehicle itself, while this class's road user is a motor vehicle together with the vehicles it draws, tracked as one body, which is no single motor vehicle; the drawing vehicle keeps its own class.\"}\n   ]}]}\n```",
+  "ttft_ms": 23890,
+  "type": "result",
+  "duration_ms": 69515,
+  "uuid": "27bf57a8-08b9-4b80-914c-26e39715b315",
+  "ttft_stream_ms": 1246,
+  "time_to_request_ms": 628,
+  "first_content_frame_ms": 1246,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 9939,
+    "cacheReadInputTokens": 1711,
+    "cacheCreationInputTokens": 22631,
+    "webSearchRequests": 0,
+    "costUSD": 0.41819602000000006,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2879,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 22631,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-10T03:22:11.599Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

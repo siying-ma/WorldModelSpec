@@ -1,0 +1,394 @@
+import TrafficSpec.Core
+import TrafficSpec.Rules.NRS_484B.NRS_484B_350_1b
+import TrafficSpec.Concepts.motion.at_rest
+import TrafficSpec.Core.Evidence.Adequacy
+import TrafficSpec.Core.Runtime.Decode
+import TrafficSpec.Core.Language.Export
+import TrafficSpec.Core.Evidence.TraceLint
+import TrafficSpec.Rules.NRS_484B.NRS_484B_350_1b
+import TrafficSpecWitness.NRS_484B.NRS_484B_350_1b
+namespace TrafficSpec
+def allRules : List Rule := [
+  TrafficSpec.Rules.NRS_484B_350_1b.rule
+]
+def allConcepts : List Concept := [
+  TrafficSpec.Concepts.motion.at_rest.concept
+]
+end TrafficSpec
+open TrafficSpec Lean
+#print axioms TrafficSpec.Rules.NRS_484B_350_1b.rule
+#print axioms TrafficSpecWitness.NRS_484B_350_1b.scenarios
+-- Variable connectivity: each atom, derived-concept or measure occurrence groups the variables it
+-- relates (a comparison does not); `?v` marks a quantifier variable, `$` a composition or a
+-- rule-set operator (its mapped variables, or its road user, are anchored by the rules it reads). A comparison with a literal zero ties nothing: a
+-- measure compared with zero says that it is measured, not which entity it is measured of. An
+-- identity (`same`) ties nothing where, counted from the quantifier of the inner of its variables
+-- (from the rule's root for binders), it lies under an odd number of negations (`not`, and the
+-- antecedent of `implies`): within that variable's scope it says the two are distinct, which
+-- places neither. Every other operator keeps the parity of its operands. `n` is the parity from
+-- the root, `ρ` the parity at each enclosing quantifier, innermost first.
+def argVars (as : List TrafficSpec.Arg) : List String := as.filterMap fun a => match a with | .var v => some v | _ => none
+def isZeroLit : TrafficSpec.Term → Bool
+  | .lit q _ => TrafficSpec.Q.isZero q
+  | _ => false
+mutual
+partial def occTn (n : Bool) (ρ : List (String × Bool)) : TrafficSpec.Term → List (List String)
+  | .measure _ as => [argVars as]
+  | .quantity _ as ps => argVars as :: ps.flatMap (occTn n ρ)
+  | .distanceWhile s φ => [s] :: occFn n ρ φ
+  | .sinceRise φ => occFn n ρ φ
+  | .headingSince s g φ => [s] :: (occTn n ρ g ++ occFn n ρ φ)
+  | .aggregate _ v φ t => ["?" ++ v] :: (occFn n ((v, n) :: ρ) φ ++ occTn n ((v, n) :: ρ) t)
+  | .add a b | .sub a b | .mul a b | .div a b => occTn n ρ a ++ occTn n ρ b
+  | .neg a | .abs a => occTn n ρ a
+  | .cond φ a b => occFn n ρ φ ++ occTn n ρ a ++ occTn n ρ b
+  | _ => []
+partial def occFn (n : Bool) (ρ : List (String × Bool)) : TrafficSpec.Formula → List (List String)
+  | .atom _ as ps => argVars as :: ps.flatMap (occTn n ρ)
+  | .same a b =>
+    let vs := argVars [a, b]
+    if n != ((ρ.find? fun q => vs.contains q.1).map (·.2)).getD false then [] else [vs]
+  | .cmp l _ r =>                        -- a comparison relates magnitudes, not entities: no tie
+    if isZeroLit l || isZeroLit r then (occTn n ρ l ++ occTn n ρ r).flatMap (·.map fun v => [v]) else occTn n ρ l ++ occTn n ρ r
+  | .derived _ as ps => argVars as :: ps.flatMap (occTn n ρ)
+  | .rule _ m | .ruleApplies _ m | .ruleCase _ _ m => [("$" :: m.map (·.2))]
+  | .requiredBy _ w | .lawful _ w => [["$", w]]
+  | .not φ => occFn (!n) ρ φ
+  | .implies φ ψ => occFn (!n) ρ φ ++ occFn n ρ ψ
+  | .always φ | .eventually φ => occFn n ρ φ
+  | .and φ ψ | .or φ ψ | .until φ ψ | .since φ ψ => occFn n ρ φ ++ occFn n ρ ψ
+  | .holdsFor _ d s φ | .within _ d s φ | .onceWithin _ d s φ => [s] :: (occTn n ρ d ++ occFn n ρ φ)
+  | .untilWithin _ d s φ ψ => [s] :: (occTn n ρ d ++ occFn n ρ φ ++ occFn n ρ ψ)
+  | .atLast _ d s ψ φ => [s] :: (occTn n ρ d ++ occFn n ρ ψ ++ occFn n ρ φ)
+  | .count e s _ _ => occFn n ρ e ++ occFn n ρ s
+  | .durationWithin w g φ _ b => occTn n ρ w ++ occTn n ρ g ++ occFn n ρ φ ++ occTn n ρ b
+  | .rises φ => occFn n ρ φ
+  | .definedWhen p φ => occFn n ρ p ++ occFn n ρ φ
+  | .existsRegion _ v φ | .forallRegion _ v φ | .existsDevice _ v φ | .forallDevice _ v φ
+  | .existsUser v φ | .forallUser v φ => ["?" ++ v] :: occFn n ((v, n) :: ρ) φ
+  | _ => []
+end
+def occF : TrafficSpec.Formula → List (List String) := occFn false []
+-- The groups the anchoring check reads, each with the formula it belongs to (`class <binder>`,
+-- `applicability`, `obligation`, `case <name> when`, `case <name> shown`): each formula is
+-- anchored on its own, so a relation of one formula anchors no variable of another.
+def occRows (r : TrafficSpec.Rule) : List (List String × String) :=
+  r.binders.flatMap (fun b => (occF b.cls).map (·, "class " ++ b.name)) ++ (occF r.applicability).map (·, "applicability") ++
+  (occF r.obligation).map (·, "obligation") ++
+  r.cases.flatMap fun c => (occF c.when).map (·, "case " ++ c.name ++ " when") ++ (occF c.shown).map (·, "case " ++ c.name ++ " shown")
+
+namespace TrafficSpec
+/-- Per observation of witness `sc` within its window: the value of `target` and of case `k` of the
+    witness's rule, on the admitted trace and the grounding of the witness, with `rules`. -/
+def unlessRows (rules : List Rule) (sc : Scenario) (concepts : List Concept) (k : Nat) (target : Formula) :
+    Option (List (Tri × Tri)) :=
+  let rules := rules.map (Concept.expandRule concepts)
+  match rules.find? (·.id == sc.rule), Grounding.Setup.admit rules (maskTrace sc.manifest sc.trace) sc.reading sc.manifest.reidGap with
+  | some r, .ok S0 =>
+    (r.cases[k]?).map fun c =>
+      let S := S0.withSets (some (sc.setMembers.map (Concept.expandRule concepts))) []
+      let g : Grounding.Grounding := ⟨sc.grounding.map (fun (n, t) => (n, Grounding.canon S.cm t)), sc.regions⟩
+      let ctx := S.ctx g.binding
+      let cv := (RuleSet.caseRule r c).engagedAll ctx
+      let tv := Rule.evalRuleFormula ctx target
+      let vs := (Grounding.evaluate S r g).verdicts
+      (List.range vs.size).filterMap fun i =>
+        match vs[i]?, cv[i]?, tv[i]? with
+        | some (t, _), some x, some y =>
+          let inWin := match sc.window with | some (lo, hi) => lo ≤ t && t ≤ hi | none => true
+          if inWin then some (y.v, x.v) else none
+        | _, _, _ => none
+  | _, _ => none
+
+/-- The suspension controls of case `k` on witness `sc`, for an `unless` composition of rule `rid`
+    with the record's map `m` (and the case `rc` of it the composition names): the composed reading,
+    evaluated with the library's rules on the bindings the map gives, holds at some observation
+    (else the suspension is not verified); at every such observation the case does not hold with
+    the library's rules, and holds with the composed rule's applicability replaced by `.ff` on the
+    same trace. Controls on one witness, not a proof. -/
+def unlessControls (rules : List Rule) (sc : Scenario) (concepts : List Concept) (k : Nat)
+    (rid : String) (m : List (String × String)) (rc : Option String) : List String :=
+  let target : Formula := match rc with | some n => .ruleCase rid n m | none => .ruleApplies rid m
+  let off := rules.map fun x => if x.id == rid then { x with applicability := .ff } else x
+  match unlessRows rules sc concepts k target, unlessRows off sc concepts k target with
+  | some on, some without =>
+    let rows := (on.zip without).filter fun ((y, _), _) => y == .t
+    if rows.isEmpty then
+      [s!"not verified: `{rid}` applies at no observation of {sc.name} to the road users the composition maps; the witness must make it apply"]
+    else
+      (if rows.all (fun ((_, x), _) => x == .f) then []
+       else [s!"in {sc.name} the case holds, or is unknown, where `{rid}` applies: its `when` does not carry the suspension"]) ++
+      (if rows.all (fun (_, (_, x)) => x == .t) then []
+       else [s!"in {sc.name}, with the applicability of `{rid}` removed, the case does not hold where `{rid}` applied: the witness does not show that the suspension alone removes it"])
+  | _, _ => [s!"not verified: {sc.name} is not evaluated (its rule, its case or its trace)"]
+
+/-- The binders of rule `rid` in `rules` that map `m` leaves out, in the rule's order. -/
+def noEffectFree (rules : List Rule) (rid : String) (m : List (String × String)) : List String :=
+  match rules.find? (·.id == rid) with
+  | some t => (t.binders.map (·.name)).filter fun b => !(m.any (·.1 == b))
+  | none => []
+
+/-- Rule `rid` read with map `m` (its binder ↦ a variable of the reader), each of its binders `free`
+    the map leaves out bound to a road user of the scene other than those the map binds and those
+    bound before it: with `applies`, that it applies for some such road user; else that it is
+    complied with (not engaged counts as complied with) for every such road user, false where one
+    violates it and unknown where none does and one is unknown. -/
+def noEffectRead (applies : Bool) (rid : String) (m : List (String × String)) (free : List String) : Formula :=
+  go 1 m free
+where
+  go (k : Nat) (done : List (String × String)) : List String → Formula
+    | [] => if applies then .ruleApplies rid done else .rule rid done
+    | b :: rest =>
+      let v := s!"#ne{k}"
+      let distinct : Formula := (done.map (·.2)).foldr (fun u acc => .and (.not (.same (.var v) (.var u))) acc) .tt
+      let inner := go (k + 1) (done ++ [(b, v)]) rest
+      if applies then .existsUser v (.and distinct inner) else .forallUser v (.implies distinct inner)
+
+/-- Per observation of witness `sc` within its window, for the rule `rid` read with map `m` on the
+    witness's grounding (its binders the map leaves out read by `noEffectRead`): whether it applies,
+    whether it is complied with, and whether the witness's rule is engaged; with `rules`. -/
+def noEffectRows (rules : List Rule) (sc : Scenario) (concepts : List Concept) (rid : String) (m : List (String × String)) :
+    Option (List (Tri × Tri × Tri)) :=
+  let rules := rules.map (Concept.expandRule concepts)
+  match rules.find? (·.id == sc.rule), Grounding.Setup.admit rules (maskTrace sc.manifest sc.trace) sc.reading sc.manifest.reidGap with
+  | some r, .ok S0 =>
+    let S := S0.withSets (some (sc.setMembers.map (Concept.expandRule concepts))) []
+    let g : Grounding.Grounding := ⟨sc.grounding.map (fun (n, t) => (n, Grounding.canon S.cm t)), sc.regions⟩
+    let ctx := S.ctx g.binding
+    let ev := r.engagedAll ctx
+    let free := noEffectFree rules rid m
+    let ta := Rule.evalRuleFormula ctx (noEffectRead true rid m free)
+    let tc := Rule.evalRuleFormula ctx (noEffectRead false rid m free)
+    let vs := (Grounding.evaluate S r g).verdicts
+    some ((List.range vs.size).filterMap fun i =>
+      match vs[i]?, ta[i]?, tc[i]?, ev[i]? with
+      | some (t, _), some a, some c, some e =>
+        let inWin := match sc.window with | some (lo, hi) => lo ≤ t && t ≤ hi | none => true
+        if inWin then some (a.v, c.v, e.v) else none
+      | _, _, _, _ => none)
+  | _, _ => none
+
+/-- The controls of a `no_effect` entry naming rule `rid` with the record's map `m`, on its two
+    witnesses `a` and `b`. A binder of `rid` the map leaves out is any road user of the scene other
+    than those the map binds and those its other unmapped binders bind: the rule applies where it
+    applies for some such road user, is complied with where it is complied with for every one, and
+    is violated where it is violated for one; a failed control names those binders so.
+    Disjoint (`cumulative` false): on `a` the rule applies at some observation and the witness's rule
+    is engaged at none; on `b` the witness's rule is engaged at some observation and the rule applies
+    at none. Cumulative: on `a` the rule applies at some observation and is complied with at every
+    one; on `b` it applies and is violated at some observation; the witness's rule is engaged at
+    some observation of `a` or `b`. Controls of the stated reason on two witnesses, not a proof that
+    the rule has no effect. -/
+def noEffectControls (rules : List Rule) (a b : Scenario) (concepts : List Concept) (cumulative : Bool)
+    (rid : String) (m : List (String × String)) : List String :=
+  let free := noEffectFree rules rid m
+  let names := ", ".intercalate (free.map fun x => s!"`{x}`") ++ s!" of `{rid}`"
+  let andSome := if free.isEmpty then "" else s!" and some other road user as {names}"
+  let forSome := if free.isEmpty then "" else s!" for some other road user as {names}"
+  let forEvery := if free.isEmpty then "" else s!" for every other road user as {names}"
+  match noEffectRows rules a concepts rid m, noEffectRows rules b concepts rid m with
+  | some ra, some rb =>
+    if cumulative then
+      (if ra.any (fun (x, _, _) => x == .t) && ra.all (fun (_, c, _) => c == .t) then []
+       else [s!"in {a.name} `{rid}` does not apply to the road users the entry maps{andSome}, or is not complied with{forEvery} (or is unknown) at some observation"]) ++
+      (if rb.any (fun (x, c, _) => x == .t && c == .f) then []
+       else [s!"in {b.name} `{rid}` is violated{forSome} at no observation at which it applies to the road users the entry maps"]) ++
+      (if (ra ++ rb).any (fun (_, _, e) => e == .t) then []
+       else [s!"this rule applies at no observation of {a.name} or {b.name}: its situation never meets that of `{rid}` there, which is the disjoint reason"])
+    else
+      (if ra.any (fun (x, _, _) => x == .t) then []
+       else [s!"in {a.name} `{rid}` applies at no observation to the road users the entry maps{andSome}"]) ++
+      (if ra.all (fun (_, _, e) => e == .f) then []
+       else [s!"in {a.name} this rule applies, or is unknown, at some observation: the witness does not show the situation of `{rid}` without this rule's"]) ++
+      (if rb.any (fun (_, _, e) => e == .t) then []
+       else [s!"in {b.name} this rule applies at no observation"]) ++
+      (if rb.all (fun (x, _, _) => x == .f) then []
+       else [s!"in {b.name} `{rid}` applies, or is unknown, at some observation to the road users the entry maps{andSome}: the witness does not show this rule's situation without its"])
+  | _, _ => [s!"not verified: {a.name} or {b.name} is not evaluated (its rule or its trace)"]
+
+/-- Witness `sc` run with its rule-set operators ranging over `lib` instead of its own members: the
+    decided tag Core's `Scenario.run` confirms there, else `unknown` with the error of the run that
+    expected the witness's own tag. -/
+def realSetRun (rules lib : List Rule) (sc : Scenario) (concepts : List Concept) : String × String :=
+  let real : Scenario := { sc with setMembers := lib }
+  let holds := fun (x : Verdict) => match ({ real with expected := x } : Scenario).run rules concepts with
+    | .ok _ => true
+    | .error _ => false
+  match real.run rules concepts with
+  | .ok v => (v.tag, "")
+  | .error e =>
+    match [Verdict.compliant, .violated, .notApplicable].find? holds with
+    | some x => (x.tag, "")
+    | none => ("unknown", (e.replace "\t" " ").replace "\n" " ")
+end TrafficSpec
+
+namespace RelCheck
+open TrafficSpec
+def run (name : String) (τ : Trace) : IO Unit := do
+  for s in τ do
+    for m in s.relations do
+      let cleared (f : MeasuredRelation → MeasuredRelation) : Scene :=
+        { s with relations := s.relations.map fun x => if x.a == m.a && x.b == m.b then f x else x }
+      if m.centreDistance.isSome && (rel_centre_distance (cleared fun x => { x with centreDistance := none }) m.a m.b).isSome then
+        IO.println s!"RELCHECK\t{name}\t{s.t}\t{m.a}-{m.b}\trel_centre_distance: supplied, but Core computes it from the scene; remove it from the trace"
+      if m.surfaceGap.isSome && (rel_surface_gap (cleared fun x => { x with surfaceGap := none }) m.a m.b).isSome then
+        IO.println s!"RELCHECK\t{name}\t{s.t}\t{m.a}-{m.b}\trel_surface_gap: supplied, but Core computes it from the scene; remove it from the trace"
+      if m.aAheadOfB.isSome && (rel_ahead_behind_in_lane (cleared fun x => { x with aAheadOfB := none }) m.a m.b).isSome then
+        IO.println s!"RELCHECK\t{name}\t{s.t}\t{m.a}-{m.b}\trel_ahead_behind_in_lane: supplied, but Core computes it from the scene; remove it from the trace"
+      if m.longitudinalOverlap.isSome && (rel_longitudinal_overlap (cleared fun x => { x with longitudinalOverlap := none }) m.a m.b).isSome then
+        IO.println s!"RELCHECK\t{name}\t{s.t}\t{m.a}-{m.b}\trel_longitudinal_overlap: supplied, but Core computes it from the scene; remove it from the trace"
+      if m.oncoming.isSome && (rel_oncoming (cleared fun x => { x with oncoming := none }) m.a m.b Q.zero).isSome then
+        IO.println s!"RELCHECK\t{name}\t{s.t}\t{m.a}-{m.b}\trel_oncoming: supplied, but Core computes it from the scene; remove it from the trace"
+      if m.sameDirection.isSome && (rel_same_direction (cleared fun x => { x with sameDirection := none }) m.a m.b Q.zero).isSome then
+        IO.println s!"RELCHECK\t{name}\t{s.t}\t{m.a}-{m.b}\trel_same_direction: supplied, but Core computes it from the scene; remove it from the trace"
+      if m.bearing.isSome && (rel_bearing (cleared fun x => { x with bearing := none }) m.a m.b).isSome then
+        IO.println s!"RELCHECK\t{name}\t{s.t}\t{m.a}-{m.b}\trel_bearing: supplied, but Core computes it from the scene; remove it from the trace"
+      if m.contact.isSome && (rel_contact (cleared fun x => { x with contact := none }) m.a m.b).isSome then
+        IO.println s!"RELCHECK\t{name}\t{s.t}\t{m.a}-{m.b}\trel_contact: supplied, but Core computes it from the scene; remove it from the trace"
+end RelCheck
+
+/-- A witness held as the gate holds it: Core's `Scenario.run`. -/
+def witnessRun (rules : List TrafficSpec.Rule) (sc : TrafficSpec.Scenario) (cs : List TrafficSpec.Concept) :
+    Except String TrafficSpec.Verdict :=
+  sc.run rules cs
+
+def main (args : List String) : IO Unit := do
+  if !args.isEmpty && args != ["adequacy"] && args != ["realset"] && args != ["library"] then throw (IO.userError s!"unknown phase {args}")
+  let out ← IO.getStdout
+  let tMain ← IO.monoMsNow
+  let r := TrafficSpec.Rules.NRS_484B_350_1b.rule
+  let scs := TrafficSpecWitness.NRS_484B_350_1b.scenarios
+  let rules := (allRules.filter (·.id != r.id)) ++ [r]
+  let text ← IO.FS.readFile "/scratch/fsw/portfolios/av/projects/av_alpamayo_reasoning/users/wcong/WorldModelSpec/.worktrees/full221c/pipeline/traffic-spec-agent/results/full221c-1208-2120/admission/NRS_484B_350_1b/reading.json"
+  let ρ ← match Decode.parse Decode.reading text with
+    | .ok v => pure v
+    | .error e => do IO.println s!"READING_DECODE\t{e}"; pure ({} : Reading)
+  let scs' := scs.map fun sc => { sc with reading := ρ }
+  if args == ["adequacy"] then
+    IO.println s!"ADEQ_SIZE\t{r.id}\t{r.applicability.leafCount + r.obligation.leafCount}\t{(scs'.filter (·.expected.tag != "unknown")).length}"
+    let tAdq ← IO.monoMsNow
+    IO.println s!"TIME\tadequacy_start\t{tAdq - tMain}"
+    out.flush
+    for u in Adequacy.unexercised rules r scs' allConcepts do IO.println s!"ADEQ\t{u}"; out.flush
+    IO.println s!"TIME\tadequacy\t{(← IO.monoMsNow) - tAdq}"
+    out.flush
+    IO.println "DONE"
+    return
+  if args == ["realset"] then
+    let tReal ← IO.monoMsNow
+    if !(r.formulas.flatMap Formula.ruleSets).isEmpty then
+      let lib := rules.filter (·.id != r.id)
+      for sc in scs' do
+        if sc.expected.tag != "unknown" then
+          let (got, why) := realSetRun rules lib sc allConcepts
+          IO.println s!"REALSET\t{sc.name}\t{sc.expected.tag}\t{got}\t{why}"
+          out.flush
+    IO.println s!"TIME\trealset\t{(← IO.monoMsNow) - tReal}"
+    out.flush
+    IO.println "DONE_REALSET"
+    return
+  if args == ["library"] then
+    let tLib ← IO.monoMsNow
+    for e in Rule.check (rules.map (Concept.expandRule allConcepts)) (Concept.expandRule allConcepts r) do IO.println s!"CHECK\t{e}"
+    let closure := (Rule.closure rules r).map (·.id)
+    for sc in scs' do
+      IO.println s!"EXPECT\t{sc.name}\t{sc.expected.tag}"
+      let mine := sc.setMembers.map (·.id)
+      for x in (sc.setMembers.flatMap Rule.composes).eraseDups do
+        if !mine.contains x && !closure.contains x then IO.println s!"SETREF\t{sc.name}\t{x}"
+    IO.println s!"TIME\tlibrary\t{(← IO.monoMsNow) - tLib}"
+    out.flush
+    IO.println "DONE_LIBRARY"
+    return
+  let decl := Json.mkObj [
+    ("id", r.id), ("laws", Json.arr (r.laws.map Json.str).toArray),
+    ("binders", Json.arr (r.binders.map fun b => Json.str b.name).toArray),
+    ("assumptions", Json.arr (r.assumptions.map Json.str).toArray),
+    ("intentions", Json.arr (r.intentions.map Json.str).toArray),
+    ("facts", Json.arr (r.facts.map Json.str).toArray),
+    ("operationalizations", Json.arr (r.operationalizations.map fun o => Json.mkObj [("standard", o.standard), ("concepts", Json.arr (o.concepts.map Json.str).toArray), ("params", Json.arr (o.params.map Json.str).toArray), ("surrogate", o.surrogate)]).toArray),
+    ("residues", Json.arr (r.residues.map Json.str).toArray),
+    ("narrowings", Json.arr (r.narrowings.map fun n => Json.mkObj [("span", n.span), ("why", n.why), ("kind", n.kind)]).toArray), ("surrogate", r.surrogate),
+    ("abstractions", Json.arr (r.abstractions.map Json.str).toArray),
+    ("cases", Json.arr (r.cases.map fun c => Json.mkObj [("name", c.name), ("kind", c.kind.toJson)]).toArray), ("permission", r.permission),
+    ("purposes", Json.arr (r.purposes.map fun p => Json.str p.toString).toArray),
+    ("rule_sets", Json.arr ((r.formulas.flatMap Formula.ruleSets).filterMap RuleSet.idOf |>.eraseDups.map Json.str).toArray)]
+  IO.println s!"DECL\t{decl.compress}"
+  IO.println s!"RULEJSON\t{(Rule.toJson r).compress}"
+  IO.println s!"RULEXJSON\t{(Rule.toJson (Concept.expandRule allConcepts r)).compress}"
+  for ((n, i), ks) in TraceLint.regionArgKinds do
+    if let some ks := ks then IO.println s!"REGIONKINDS\t{n}\t{i}\t{String.intercalate "," (ks.map (·.toString))}"
+  out.flush
+  IO.println s!"ATOMS\t{String.intercalate "," r.atoms}"
+  IO.println s!"COMPOSES\t{String.intercalate "," r.composes}"
+  IO.println s!"AGGREGATES\t{String.intercalate "\t" (Concept.ruleAggregateIds allConcepts r)}"
+  for sc in scs do IO.println s!"MANIFEST\t{sc.name}\t{String.intercalate "," sc.manifest.absentIds}"
+  let tOcc ← IO.monoMsNow
+  for (g, k) in occRows r do
+    IO.println s!"OCC\t{String.intercalate "," g}\t{k}"
+  for (q, u) in r.formulas.flatMap Formula.literals do IO.println s!"LITERAL\t{q.num}/{q.den}\t{repr u}"
+  IO.println s!"TIME\toccurrences\t{(← IO.monoMsNow) - tOcc}"
+  out.flush
+  let tChk ← IO.monoMsNow
+  let rulesX := rules.map (Concept.expandRule allConcepts)
+  for e in Rule.check rulesX (Concept.expandRule allConcepts r) do IO.println s!"CHECK\t{e}"
+  for e in Concept.ruleCallDefects allConcepts r do IO.println s!"CHECK\t{e}"
+  for e in Rule.checkReading rules r ρ allConcepts do IO.println s!"READING\t{e}"
+  for e in DimCheck.rule (DimCheck.envOf ρ allConcepts) r do IO.println s!"DIM\t{e.tag}\t{e.render}"
+  IO.println s!"TIME\tchecks\t{(← IO.monoMsNow) - tChk}"
+  out.flush
+  let tLint ← IO.monoMsNow
+  for sc in scs do
+    let τ := TraceLint.completeOccupancy sc.trace
+    for e in TraceLint.checkTrace τ do IO.println s!"REF\t{sc.name}\t{e}"
+    RelCheck.run sc.name τ
+    if let some (a, b) := sc.window then
+      if !(sc.trace.any fun s => decide (a ≤ s.t) && decide (s.t ≤ b)) then IO.println s!"NOWINDOW\t{sc.name}"
+  IO.println s!"TIME\tlint\t{(← IO.monoMsNow) - tLint}"
+  out.flush
+  let tWit ← IO.monoMsNow
+  for sc in scs' do
+    let tSc ← IO.monoMsNow
+    match witnessRun rules sc allConcepts with
+    | .ok v => IO.println s!"SCEN\t{sc.name}\t{sc.expected.tag}\t{v.tag}\tok"
+    | .error e => IO.println s!"SCEN\t{sc.name}\t{sc.expected.tag}\t?\t{e}"
+    out.flush
+    IO.println s!"TIME\tscenario:{sc.name}\t{(← IO.monoMsNow) - tSc}"
+    out.flush
+  for sc in scs' do
+    for k in List.range r.cases.length do
+      let (defects, controls) := Scenario.caseControls rules sc allConcepts k
+      for d in defects do IO.println s!"CASEDEFECT\t{k}\t{d}"
+      for c in controls do IO.println s!"CASE\t{sc.name}\t{k}\t{c}"
+  let byName := fun (n : String) => scs'.find? (·.name == n)
+  for (c, k) in r.cases.zipIdx do
+    if c.kind == .requires .halt then
+      let (h, d, w) := Scenario.stopNames c
+      match byName h, byName d, byName w with
+      | some a, some b, some e =>
+        for x in Scenario.stopControls rules a b e allConcepts k do IO.println s!"PAIRDEFECT\tcase {c.name}\t{x}"
+      | _, _, _ => IO.println s!"PAIRDEFECT\tcase {c.name}\tthe witnesses {h}, {d} and {w} are not all written"
+  for p in r.purposes.eraseDups do
+    let (a, b) := Scenario.purposeNames p
+    match byName a, byName b with
+    | some x, some y =>
+      for e in Scenario.purposeControls rules x y allConcepts p do IO.println s!"PAIRDEFECT\tpurpose {p}\t{e}"
+    | _, _ => IO.println s!"PAIRDEFECT\tpurpose {p}\tthe witnesses {a} and {b} are not both written"
+  let unlessChecks : List (String × String × String × List (String × String) × Option String) := []
+  for (w, cn, rid, m, rc) in unlessChecks do
+    match (r.cases.zipIdx.find? (·.1.name == cn)).map (·.2) with
+    | none => pure ()
+    | some k =>
+      match byName w with
+      | some sc => for e in unlessControls rules sc allConcepts k rid m rc do IO.println s!"PAIRDEFECT\tunless {cn}\t{e}"
+      | none => IO.println s!"PAIRDEFECT\tunless {cn}\tnot verified: the witness {w}, on which `{rid}` applies, is not written"
+  let noEffectChecks : List (String × String × String × Bool × String × List (String × String)) := []
+  for (n, wa, wb, cum, rid, m) in noEffectChecks do
+    match byName wa, byName wb with
+    | some a, some b =>
+      for e in noEffectControls rules a b allConcepts cum rid m do IO.println s!"PAIRDEFECT\tno_effect {n}\t{e}"
+      IO.println s!"NOEFFECT\t{n}\t{rid}\t{wa}\t{wb}"
+    | _, _ => IO.println s!"PAIRDEFECT\tno_effect {n}\tthe witnesses {wa} and {wb} are not both written"
+  IO.println s!"TIME\twitnesses\t{(← IO.monoMsNow) - tWit}"
+  out.flush
+  IO.println "DONE_WITNESSES"

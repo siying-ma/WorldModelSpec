@@ -1,0 +1,322 @@
+{
+ "node_id": "LVMC_11_60_030_A4",
+ "law_refs": [
+  "LVMC-11-60-030-A4"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-030::bus"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "c1",
+   "text": "(A) The operator of a bus",
+   "role": "subject"
+  },
+  {
+   "id": "c2",
+   "text": "other than a tour bus",
+   "role": "subject"
+  },
+  {
+   "id": "c3",
+   "text": "shall: (4) Enter",
+   "role": "trigger"
+  },
+  {
+   "id": "c4",
+   "text": "a bus stop, bus stand, passenger loading zone",
+   "role": "condition"
+  },
+  {
+   "id": "c5",
+   "text": "or origin or destination point",
+   "role": "condition"
+  },
+  {
+   "id": "c6",
+   "text": "on a public",
+   "role": "condition"
+  },
+  {
+   "id": "c7",
+   "text": "street",
+   "role": "condition"
+  },
+  {
+   "id": "c8",
+   "text": "in such a manner that",
+   "role": "boilerplate"
+  },
+  {
+   "id": "c9",
+   "text": "the bus",
+   "role": "subject"
+  },
+  {
+   "id": "c10",
+   "text": "when stopped",
+   "role": "trigger"
+  },
+  {
+   "id": "c11",
+   "text": "to load or unload passengers or baggage",
+   "role": "trigger"
+  },
+  {
+   "id": "c12",
+   "text": "shall be in a position with the right-hand front wheel of such vehicle not farther than eighteen inches from the curb and the bus approximately parallel to the curb",
+   "role": "obligation"
+  },
+  {
+   "id": "c13",
+   "text": "so as not to unduly impede the movement of other vehicular traffic",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "c1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-030::bus"
+   ],
+   "derived": [],
+   "justification": "\"bus\" is an admitted aggregate (DEF-NRS-484A-030::bus); the operator is read through the bus's controlled motion (observable_reading agency)."
+  },
+  {
+   "span": "c2",
+   "atoms": [
+    "ru.aggregate=DEF-LVMC-11-02-150::tour_bus"
+   ],
+   "derived": [],
+   "justification": "\"tour bus\" is an admitted aggregate; \"other than\" excludes its members."
+  },
+  {
+   "span": "c3",
+   "atoms": [
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "The entry is judged by the position it leaves the bus in when stopped at the place: the bus has entered the place where its footprint overlaps it (rel.occupies \"a road user's footprint overlaps a lane / region\"); the manner of entering is read only through the resulting position, as the words \"in such a manner that the bus when stopped ... shall be in a position\" state."
+  },
+  {
+   "span": "c4",
+   "atoms": [
+    "st.curb_zone"
+   ],
+   "derived": [],
+   "justification": "st.curb_zone kinds bus_stop (\"one it records as designated a bus stop\"), bus_stand (\"designated a bus stand under NRS 484A.035\") and passenger_loading; the bus's footprint overlapping such a zone (rel.occupies, c3) places it there."
+  },
+  {
+   "span": "c6",
+   "atoms": [
+    "rel.occupies",
+    "st.highway",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "\"on a public\" street: s's footprint overlaps a highway region (st.highway \"the entire public way between its boundary lines\", public by the highway definition's \"open to the use of the public\"); st.travel_region is the region s occupies at which the terminus fact of c5 is read."
+  },
+  {
+   "span": "c9",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-030::bus"
+   ],
+   "derived": [],
+   "justification": "\"the bus\" is s, the bus already bound."
+  },
+  {
+   "span": "c10",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "\"when stopped\" names a halt that is neither required nor prohibited by these words; read as cessation from movement, the catalogued drv.motion.at_rest (definition DEF-NRS-484A-255 \"complete cessation from movement\"). The prohibited-stop definition's exceptions do not attach: nothing is prohibited by this word."
+  },
+  {
+   "span": "c11",
+   "atoms": [
+    "sig.door_open"
+   ],
+   "derived": [],
+   "justification": "Stopped to load or unload passengers or baggage: the purpose is read through the conduct it explains, a door of the halted bus open (sig.door_open), as the mapping index reads loading or unloading of passengers (observable_reading purpose)."
+  },
+  {
+   "span": "c12",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "prim.region_lateral_offset",
+    "kin.extent",
+    "kin.heading",
+    "st.road_edge",
+    "st.region_geometry",
+    "st.on_way",
+    "st.lane",
+    "st.lane_direction",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "\"such vehicle\" is the bus (vehicle aggregate claimed for s). The curb is st.road_edge \"curb or edge of the roadway\", a road edge region r lying on the highway s occupies (st.on_way). The right-hand front wheel's distance from the curb is read as the clearance between the right side of s's body and r across s's heading: prim.region_lateral_offset \"the signed lateral offset (m, left positive) of a structure region from a road user\" of r from s is negative (r on the right), and its magnitude less half of s's width (kin.extent, read as full width) is at most the literal eighteen inches; r's boundary is st.region_geometry. \"approximately parallel to the curb\": the axis of the curb is the designated direction of the lane s occupies along it (st.lane_direction, st.lane, rel.occupies), and the absolute value of the dot product of s's heading (kin.heading, read normalised) with it is at least p.curb_parallel_heading_tolerance, \"cosine of the largest angle ... still counted as approximately parallel to the curb\". Not a stand-in for occupancy: the offset is a geometric quantity read on a region the rule binds."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "c13",
+   "standard": "so as not to unduly impede the movement of other vehicular traffic",
+   "concepts": [
+    "prim.region_lateral_offset",
+    "kin.extent",
+    "kin.heading",
+    "st.lane_direction"
+   ],
+   "params": [
+    "p.curb_parallel_heading_tolerance"
+   ],
+   "convention": "the ordinance itself fixes the position that does not unduly impede other traffic: right-hand side within the stated eighteen inches of the curb and parallel to the curb within the residual yaw a curbside stop leaves (p.curb_parallel_heading_tolerance); the standard is bounded by that position and adds no further measure",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [
+  {
+   "span": "c7",
+   "id": "asm.within_city_limits",
+   "meaning": "the trace's scene lies within the territorial limits of an incorporated city"
+  }
+ ],
+ "intentions": [],
+ "facts": [
+  {
+   "span": "c5",
+   "id": "fact.route_terminus_at_region",
+   "meaning": "the region is an origin or destination point, posted with signs as such, of the route the road user is assigned to serve",
+   "kind": "assignment",
+   "subjects": "user_region",
+   "true_when": "the source holds the road user's current route assignment naming the region as an origin or destination point of that route, a point posted with signs as such",
+   "false_when": "the source holds the road user's current route assignment and it names no origin or destination point at the region, or a record that the road user is assigned to no route at the scene"
+  }
+ ],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "c12",
+   "why": "the words constrain where a bus halted at a stop may stand: close to and parallel with the curb"
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-030::bus"
+   ]
+  }
+ ],
+ "applicability": "s is a bus and not a tour bus, a vehicle, whose footprint overlaps a highway region, the trace declaring asm.within_city_limits; s is at rest (drv.motion.at_rest, p.halt_speed_tolerance) with a door open (sig.door_open); and s's footprint overlaps a curb zone of kind bus_stop, bus_stand or passenger_loading, or the source declares fact.route_terminus_at_region true for s and a travel region its footprint overlaps.",
+ "obligation": "Some road edge region r lying on a highway s's footprint overlaps (st.on_way) lies on s's right (prim.region_lateral_offset of r from s negative) with the magnitude of that offset less half of s's width (kin.extent) at most the literal eighteen inches; and for a lane s's footprint overlaps, the absolute value of the dot product of s's normalised heading with that lane's normalised direction is at least p.curb_parallel_heading_tolerance (where s overlaps several lanes, every one of them).",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.curb_parallel_heading_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "c1",
+   "why": "the operator is read through the bus's own controlled motion and halt",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "c11",
+   "why": "the purpose of loading or unloading is read through an open door of the halted bus",
+   "kind": "observable_reading",
+   "category": "purpose"
+  },
+  {
+   "span": "c12",
+   "why": "the right-hand front wheel is read as the right side of the body abeam its reference point (half its width from the reference point across its heading): no atom places a wheel; with the bus parallel to the curb within the tolerance the front wheel lies within the body outline at nearly that offset. The curb's axis is read as the designated direction of the lane the bus occupies",
+   "kind": "reading"
+  },
+  {
+   "span": "c13",
+   "why": "the impediment of other vehicular traffic is read only through the position the words prescribe; the movement of other traffic is not measured",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a bus, is at rest with its curb door open, its footprint overlapping a curb zone of kind bus_stop and a lane of a highway, heading along the lane; the road edge on its right lies 1.2 m from the right side of its body; asm.within_city_limits declared."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same stop with the right side of the body 0.25 m from the road edge and the heading along the lane."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s, a bus, moves at 8 m/s through the lane beside the bus stop with doors closed."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s, a bus, stopped with the door open at a bus_stop curb zone, heading along the lane, but the road edge's boundary is not recorded, so its lateral offset is unknown.",
+   "masked": [
+    "st.region_geometry"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "s, a bus, stopped with the door open at the bus stop, its right side 0.2 m from the road edge but its heading 30 degrees off the lane's direction."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "s, a bus, comes to rest with its curb door open, its footprint on a bus_stop curb zone and a lane, heading along the lane, its right side 1.2 m from the road edge; asm.within_city_limits declared."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "not_applicable",
+   "narrative": "The same bus at the same place and offset, door open, keeps moving at 3 m/s and never comes to rest."
+  }
+ ],
+ "literals": [
+  {
+   "span": "c12",
+   "text": "eighteen inches",
+   "value": 18,
+   "unit": "in"
+  }
+ ],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

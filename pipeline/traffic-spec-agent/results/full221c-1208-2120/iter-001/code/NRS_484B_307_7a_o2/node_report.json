@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "s1",
+   "why": "'(a) Vehicular traffic' is mapped to two admitted aggregates (DEF-NRS-484A-285::traffic and DEF-NRS-484A-320::vehicle) without saying how they combine. The rule writes the class of s as their conjunction (traffic that is a vehicle). Since every vehicle class is also included in the traffic aggregate, a disjunction would also admit pedestrians and bicycles as subjects.",
+   "check": "Confirm that 'vehicular traffic' is the intersection of the two aggregates (conjunction), not their union."},
+  {"span": "l1",
+   "why": "The node declares both assumptions but does not say where the formulas read them. The rule conjoins `.asm asm.lawful_presence_in_intersection_or_adjacent_crosswalk` into the pedestrian conflict condition and `.asm asm.lawful_use_of_intersection` (span l2) into the other-traffic conflict condition. As a result the duty is unknown in a trace that declares neither assumption.",
+   "check": "Confirm that the lawfulness assumptions belong in the conflict antecedents of the obligation, which is where the words 'lawfully within' put them."}
+]}

@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "193c5f373b1447cfa4222a86acd95ba9",
+ "result": {
+  "duration_api_ms": 203356,
+  "stop_reason": "end_turn",
+  "session_id": "4fa4eb64-3245-4c03-a5eb-9299d7539f38",
+  "total_cost_usd": 1.7478909800000002,
+  "usage": {
+   "input_tokens": 26,
+   "cache_creation_input_tokens": 118088,
+   "cache_read_input_tokens": 1076119,
+   "output_tokens": 21448,
+   "output_tokens_details": {
+    "thinking_tokens": 10986
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 118088,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 842,
+     "cache_read_input_tokens": 120521,
+     "cache_creation_input_tokens": 2278,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2278
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 21448,
+    "cacheReadInputTokens": 1076119,
+    "cacheCreationInputTokens": 118088,
+    "webSearchRequests": 0,
+    "costUSD": 1.7478909800000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 10986,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 118088,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01Fb5onPdADztrZnFQu519n7",
+    "tool_input": {
+     "command": "echo skip",
+     "description": "placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 18,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the first run (1 of 6), with all 7 witnesses passing.\n\n**The rule** (`NRS_484B_270_7b.lean`):\n- **Who it covers:** a rider of a bicycle, an electric bicycle or an electric scooter, using the three admitted definitions.\n- **When it applies:** the rider draws ahead of some motor vehicle at this moment, having come up from behind it.\n- **What it requires:** at every observation from the last one where the rider was wholly behind that vehicle up to now, the pass is safe:\n  1. The rider touches no other road user.\n  2. While the two are side by side, the gap between their bodies is at least the passing clearance (1.0 m).\n  3. No third road user is on course to come within 2.5 m of the rider within 3 s.\n\n**The witnesses:** a car drives east at 2 m/s and the rider rides east at 5 m/s, starting 10 m behind it. The rider is wholly behind the car for the first three observations, side by side for the next two, and ahead from the sixth.\n- **forbid:** an oncoming car comes within 1.8 m of the rider → violated.\n- **permit:** the same pass with no oncoming car and a 1.7 m body gap → compliant.\n- **idle:** the bicycle rides alone → not applicable.\n- **blind:** the forbid scene with the five planned measurements hidden → unknown.\n- **branch_1 to branch_3:** I added these. Each is a close pass with a 0.5 m body gap, by a bicycle, an electric scooter and an electric bicycle → violated. They make sure the gap check, the side-by-side test and each of the three vehicle types change some verdict.\n\n**One open point**, recorded in `node_report.json` for review: the node says \"surface gap\", which I read as the straight-line distance between the nearest points of the two bodies. The 1.0 m clearance is described as a *sideways* gap. The two are equal when the bodies are side by side and parallel. When their headings diverge, the distance can be larger than the sideways gap, so my reading is slightly more lenient. A reviewer should confirm which was meant.\n\nI found nothing wrong in the node and declared no narrowings of my own. One stray non-gate shell command was refused; it did not use a gate run.\n\nFiles are in `results/full221c-1208-2120/iter-001/code/NRS_484B_270_7b`:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 27300,
+  "type": "result",
+  "duration_ms": 229840,
+  "uuid": "4a1911a9-58b2-43eb-81f5-c10b8570fe26",
+  "ttft_stream_ms": 5828,
+  "time_to_request_ms": 352,
+  "first_content_frame_ms": 5828,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 21448,
+    "cacheReadInputTokens": 1076119,
+    "cacheCreationInputTokens": 118088,
+    "webSearchRequests": 0,
+    "costUSD": 1.7478909800000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 10986,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 118088,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-10T05:50:09.197Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

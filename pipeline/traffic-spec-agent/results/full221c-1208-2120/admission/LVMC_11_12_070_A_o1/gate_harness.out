@@ -1,0 +1,17 @@
+'TrafficSpec.Rules.LVMC_11_12_070_A_o1.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_12_070_A_o1.scenarios' depends on axioms: [propext, Quot.sound]
+EXPECT	forbid	violated
+EXPECT	permit	compliant
+EXPECT	idle	not_applicable
+EXPECT	blind	unknown
+EXPECT	branch_1	compliant
+TIME	library	216
+DONE_LIBRARY
+'TrafficSpec.Rules.LVMC_11_12_070_A_o1.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_12_070_A_o1.scenarios' depends on axioms: [propext, Quot.sound]
+REALSET	forbid	violated	unknown	forbid: expected violated, got unknown [absent_atom:ru_unladen_mass, assumption_missing:asm.within_city_limits, assumption_missing:asm.in_residence_district, assumption_missing:asm.between_seven_pm_and_six_am, fact_missing:fact.special_movement_permit]
+REALSET	permit	compliant	compliant	
+REALSET	idle	not_applicable	not_applicable	
+REALSET	branch_1	compliant	unknown	branch_1: expected compliant, got unknown [absent_atom:ru_unladen_mass, assumption_missing:asm.within_city_limits, assumption_missing:asm.in_residence_district, assumption_missing:asm.between_seven_pm_and_six_am, fact_missing:fact.special_movement_permit]
+TIME	realset	5219
+DONE_REALSET
