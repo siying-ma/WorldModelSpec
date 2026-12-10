@@ -187,7 +187,10 @@ its request's reservation (a `cost_usd` given must be that amount), which keeps 
 and is reported apart from verified spend; a call with no unresolved request has no reservation, and
 `cost_source: reservation` is refused for it. Any other value is refused,
 and the record goes to the budget's settlement as it is (a reconciled cost above the reservation
-stops the run's sends, `bound_violated`). No stop is cleared by `reconcile`. With `-` for the law,
+stops the run's sends, `bound_violated`). No stop is cleared by `reconcile`. A law the review held
+for calls of unknown outcome alone is released by the run's next launch once each is reconciled:
+back to `planned` with its plan, attempts and repair counts kept (no re-plan, nothing charged), its
+active label repair taken up again, said in `TO_USER.md`; a hold of any other kind stays. With `-` for the law,
 `reconcile` settles one request of the usage file whose outcome is not known, of any role (a planning,
 coding or repair session, a verifier, a review request no operation slot holds): its record names
 `run_id`, `decision: reconcile`, `request`, `executed`, `reason` (what the cost rests on) and with
@@ -602,7 +605,8 @@ the source laws the named corpus no longer holds, which the run leaves out), and
 active stage was built on: the corpus file as it stands while it digests as the stage recorded, else as
 the stage's code baseline commit holds it (a commit missing from the repository must be fetched first), so
 a source whose corpus was revised since can be copied from. Before anything is written the
-launch refuses a source that is not a staged run at a checkpoint, a source law with no complete plan
+launch refuses a source that is not a staged run at a checkpoint (an active label repair whose
+candidates are all ended is no refusal: nothing of labels or repairs is copied), a source law with no complete plan
 that is not listed, a source node that composes a listed or dropped law's node, a kept node or concept that reaches a listed concept, a
 listed concept the source has not accepted, a source law whose words changed, a source law the run's
 corpus lacks that is not dropped, a dropped law the run's corpus still holds,

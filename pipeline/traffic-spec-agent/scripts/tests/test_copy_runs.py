@@ -312,6 +312,36 @@ class EntryRefusals(unittest.TestCase):
             sf.write_bytes(sf.read_bytes() + b" ")             # one byte: the snapshot is no longer the frozen one
             self.refused(f, w, copy_laws(f, D), "S")
 
+    def repairing(self, status: str) -> None:
+        """`S` with a label repair of L-22 active and its candidate's area in `status`."""
+        st = json.loads((paths.run_dir("S") / "state.json").read_text())
+        area = "iter-001/candidate/20261210-000000-abcdef"
+        st["label_states"] = {C: {"state": "awaiting_label_repair", "outcome": "mismatch", "nodes": ["L_22"], "repairs": 0,
+                                  "active": {"dir": "iter-001/label_repair/L-22/repair-01", "stage": "coding", "candidate": area}}}
+        rewrite_source(st)
+        f = paths.run_dir("S") / area / "status.json"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps({"id": area.rsplit("/", 1)[1], "run": "S", "status": status}))
+
+    def test_an_active_repair_with_its_candidate_open(self):
+        for status in ("open", "committing"):
+            w = world()
+            with self.subTest(status=status), Fixture(w, staged=True, **OPT) as f:
+                source(f)
+                self.repairing(status)
+                self.refused(f, w, copy_laws(f, D), "S", "label repair(s) active", C, "under way")
+
+    def test_an_active_repair_whose_candidate_is_closed_is_copied_without_it(self):
+        for status in ("closed", "rolled_back"):
+            w = world()
+            with self.subTest(status=status), Fixture(w, staged=True, **OPT) as f:
+                source(f)
+                self.repairing(status)
+                before = tree(paths.run_dir("S"))
+                self.assertEqual(launch_copy(f, copy_laws(f, D)), ["awaiting_review"])
+                self.assertEqual(tree(paths.run_dir("S")), before)
+                self.assertNotIn(C, copy_state().get("label_states") or {})          # no label state, repair or acceptance
+
     def test_a_law_with_no_complete_plan_must_be_listed(self):
         w = world()
         w.gate[("L_23", 1)] = "CHECK_FAIL"                     # L-23 planned, its node unpublished, at the checkpoint

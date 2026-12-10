@@ -1552,6 +1552,18 @@ def recover_pending() -> str | None:
     return f"candidate {journal.get('candidate')} of run `{journal.get('run_id')}`: its commit was completed"
 
 
+#: The states of a candidate's area (`status.json`) while its transaction is under way: opened and not yet
+#: ended, or past its commit point and not yet published (`recover` ends either at the next loop start).
+OPEN_STATES = ("open", "committing")
+
+
+def open_areas(run_dir: Path) -> list[str]:
+    """The candidate areas of the run at `run_dir` whose transaction is under way (`OPEN_STATES`), each
+    relative to it."""
+    return sorted(str(f.parent.relative_to(run_dir)) for f in Path(run_dir).glob("iter-*/candidate/*/status.json")
+                  if (jsonl.read_json(f, {}) or {}).get("status") in OPEN_STATES)
+
+
 def recover(run: Run) -> str | None:
     """At a loop's start, after the library's ownership boundary: a journal of this run committed and
     not yet applied is applied (`recover_pending` does it for whichever run left it), and any other
@@ -1566,7 +1578,7 @@ def recover(run: Run) -> str | None:
         done = f"candidate {j.get('candidate')}: its commit was completed"
     for status in run.dir.glob("iter-*/candidate/*/status.json"):
         d = jsonl.read_json(status, {}) or {}
-        if d.get("status") not in ("open", "committing") or run.opts.run_id in _OPEN:
+        if d.get("status") not in OPEN_STATES or run.opts.run_id in _OPEN:
             continue
         shutil.rmtree(status.parent / "tree" / "library" / ".lake", ignore_errors=True)
         state = "committed" if j and Path(j.get("area", "")) == status.parent else "abandoned"

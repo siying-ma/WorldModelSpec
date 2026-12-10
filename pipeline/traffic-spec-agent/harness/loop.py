@@ -2282,6 +2282,12 @@ def _run_loop(opts: Options) -> dict:
     released, _ = concept_ledger.release([law for law, _ in reopened], ledger.paused())   # as an operator's reopen
     for cid in released:
         print(f"[loop] concept `{cid}` released from its gate-cost hold with the laws reopened by a gap decision")
+    from .phases import behaviour_review
+    lifted: list[str] = []                                # a review hold the operator's reconcile settled: back to planned
+    behaviour_review.release_reconciled(run, ledger, lifted)
+    run.pending_notices += [x for x in lifted if x not in run.pending_notices]   # delivered by the next iteration
+    for x in lifted:
+        print(f"[loop] {x}")
     status, stop_reason, stop = "", "", ""
 
     def settle(reason_if_open: str) -> tuple[str, str]:

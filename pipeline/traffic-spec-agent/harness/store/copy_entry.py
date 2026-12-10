@@ -79,6 +79,25 @@ def _decision_only(e: dict) -> bool:
     return e.get("state") == "blocked" and bool(gaps) and all(str(g).startswith("decision:") for g in gaps)
 
 
+def repairs_under_way(snap: dict, run_dir: Path) -> list[str]:
+    """Why the label repairs active in a run's snapshot `snap` (its run directory `run_dir`) keep it from
+    a checkpoint: a candidate transaction of the run under way (`candidate.open_areas`: opened and not
+    ended, or committing), while any repair is active (a repair's open candidate may not be named in its
+    record yet). An active repair whose candidates are all ended (closed, rolled back, committed or
+    abandoned) is no refusal: the copy takes no label state, repair or acceptance of the source, so its
+    repair is the source's own, taken up only where the source resumes. A candidate committed and not
+    yet published is the candidate journal's refusal (`handoff.checkpoint_problems`)."""
+    from ..phases import candidate
+    busy = sorted(law for law, st in (snap.get("label_states") or {}).items() if isinstance(st, dict) and st.get("active"))
+    if not busy:
+        return []
+    try:
+        areas = candidate.open_areas(run_dir)
+    except jsonl.DataIntegrityError as e:
+        return [f"label repair(s) active ({', '.join(busy[:8])}) and a candidate status cannot be read ({e})"]
+    return [f"label repair(s) active ({', '.join(busy[:8])}) with candidate(s) under way: {', '.join(areas[:8])}"] if areas else []
+
+
 def result_holds(source: str, ledger: dict[str, dict]) -> dict[str, str]:
     """The laws of `source`'s ledger `ledger` held only for the operator's decision by a review or labels
     stage, each with that stage's id: the stage after the last closed stage whose ledger, as its snapshot
@@ -492,8 +511,10 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
     - be staged (a stage record) with a whole ledger: every law of its corpus in its ledger;
     - stand at a checkpoint: its last iteration `done`, its projections equal to its snapshot, no
       candidate pending, no coding task without a verdict, a freeze whose recorded state and reading are
-      its present ones, no stage transition in progress, no label repair active, no concept review
-      deferred and no review call of unknown outcome;
+      its present ones, no stage transition in progress, no candidate of an active label repair under
+      way (`repairs_under_way`; a repair whose candidate is closed is no refusal, since a copy takes no
+      label state, repair or acceptance), no concept review deferred and no review call of unknown
+      outcome;
     - give every law it lists and the subset does not a complete plan: accepted, blocked, failed, or
       planned with every node of its plan published and none held (a law a review or labels stage held,
       `result_holds`, as a planned one); an open or returned law, or a planned one with a node
@@ -569,9 +590,7 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
     why = stages.transition_refusal(sd)
     if why:
         bad.append(f"`{source}` is not at a checkpoint: {why}")
-    busy = sorted(law for law, st in (snap.get("label_states") or {}).items() if isinstance(st, dict) and st.get("active"))
-    if busy:
-        bad.append(f"`{source}` is not at a checkpoint: label repair(s) active: {', '.join(busy[:8])}")
+    bad += [f"`{source}` is not at a checkpoint: {x}" for x in repairs_under_way(snap, sd)]
     if snap.get("deferred_concepts"):
         bad.append(f"`{source}` is not at a checkpoint: {len(snap['deferred_concepts'])} concept review(s) deferred")
     from ..phases import behaviour_review

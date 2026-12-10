@@ -181,6 +181,8 @@ DISPOSITIONS = ("s_clear", "s_conditional", "s_incomplete", "s_finding", "s_fail
 CARRIED = ("s_clear", "s_conditional", "s_finding", "s_incomplete")
 #: The outcomes of an operation whose execution is not known: its law waits for the operator's reconcile.
 UNRESOLVED = ("pending", "unknown")
+#: How a hold for review calls of unknown outcome begins (`hold_reason`), the calls named after it.
+UNKNOWN_HOLD = "a review call has no known outcome"
 #: The ended states of a slot that never ran: never resent under its id, never failed or counted as an answer.
 UNSENT = ("not_executed", "rejected")
 #: The coverage policies a stage's review configuration may hold: `bounded`, and `strict`, kept for the
@@ -818,6 +820,11 @@ def candidates(run, ledger, permissions: bool = False) -> list[str]:
                   and permission_only(run, e.law, ledger) == permissions and _generated(run, ledger, e.law, av))
 
 
+def unknown_ops(run, law: str) -> list[str]:
+    """The operations of `law` whose outcome is not known (`UNRESOLVED`): the operator reconciles each."""
+    return sorted(op for op, o in read_ops(run).items() if o.get("law") == law and o.get("state") in UNRESOLVED)
+
+
 def hold_reason(run, law: str, s: dict, run_wide: bool = True) -> str | None:
     """Why a law's review waits for the operator, or None while the review can still move it. With
     `run_wide` False the run's open stops are left out: they pause every send of the run and are
@@ -828,9 +835,9 @@ def hold_reason(run, law: str, s: dict, run_wide: bool = True) -> str | None:
     if stops:
         return ("the reviewer's calls are stopped for the whole run until the operator acknowledges each open stop: "
                 + "; ".join(f"`{x['stop']}` ({x.get('reason')}: {str(x.get('why', ''))[:200]})" for x in stops))
-    open_ = [op for op, o in read_ops(run).items() if o.get("law") == law and o.get("state") in UNRESOLVED]
+    open_ = unknown_ops(run, law)
     if open_ or st.get("pending_call"):
-        return (f"a review call has no known outcome ({', '.join(open_) or st['pending_call'].get('workdir')}): reconcile it; "
+        return (f"{UNKNOWN_HOLD} ({', '.join(open_) or st['pending_call'].get('workdir')}): reconcile it; "
                 "it is never sent again")
     n = infra_failures(run, law)
     if n > cfg.get("infra_attempts", 1):
@@ -874,7 +881,9 @@ def work(run, ledger) -> dict[str, list[str]]:
 
 def route_holds(run, ledger, to_user: list[str]) -> list[str]:
     """Each law whose review waits for the operator on its own account (`hold_reason` without the
-    run's stops, which pause the whole run until acknowledged) is blocked on its decision token.
+    run's stops, which pause the whole run until acknowledged) is blocked on its decision token, the
+    reason kept in its review state (`held`), with the calls of unknown outcome that hold it when
+    those are the reason (`held_calls`, which `release_reconciled` releases once they are reconciled).
     Returns the laws blocked."""
     if not required(run):
         return []
@@ -883,9 +892,61 @@ def route_holds(run, ledger, to_user: list[str]) -> list[str]:
         why = hold_reason(run, law, own_status(run, ledger, law), run_wide=False)
         if why:
             ledger.block(law, [f"decision:{law}"], [f"review: {why}"])
-            run.review_states.setdefault(law, {})["held"] = why
+            st = run.review_states.setdefault(law, {})
+            st["held"] = why
+            calls = unknown_ops(run, law)
+            if calls:
+                st["held_calls"] = calls
+            else:
+                st.pop("held_calls", None)
             to_user.append(f"`{law}`: held for you — {why}")
             out.append(law)
+    return out
+
+
+def held_calls(st: dict, law: str, ops: dict[str, dict]) -> list[str]:
+    """The review calls of unknown outcome a law's hold (`route_holds`) was set for: its `held_calls`,
+    or, for a hold recorded without them, the law's operations its reason names when that reason is
+    the unknown-call one (`UNKNOWN_HOLD`). Empty for a hold of any other kind."""
+    if st.get("held_calls"):
+        return list(st["held_calls"])
+    why = str(st.get("held") or "")
+    if not why.startswith(f"{UNKNOWN_HOLD} (") or "): reconcile it" not in why:
+        return []
+    named = set(why[len(UNKNOWN_HOLD) + 2:why.index("): reconcile it")].split(", "))
+    return sorted(op for op, o in ops.items() if o.get("law") == law and op in named)
+
+
+def release_reconciled(run, ledger, to_user: list[str]) -> list[str]:
+    """Each law `route_holds` blocked for review calls of unknown outcome (`held_calls`), and for
+    nothing else (its ledger entry blocked on its own decision token alone, with that hold's reason
+    alone), whose calls the operator has all reconciled (`review_decide reconcile`) and whose review no
+    longer waits for the operator (`hold_reason` without the run's stops is None) goes back to
+    `planned` (`Ledger.lift`): its plan, attempts and repair counts kept, nothing re-planned or
+    charged. A label repair it holds active is taken up again from its own record, as one whose part
+    did not run is: a reconciled slot is never sent again, and its re-check asks the slot's numbered
+    successor (`RECHECK_ENDED`); what the reconcile recorded (an adopted answer, or a failure counted
+    on the law's review) stands. Every other hold is left as it is. Returns the laws released."""
+    if not required(run):
+        return []
+    out = []
+    ops = read_ops(run)
+    for law, st in sorted((run.review_states or {}).items()):
+        calls, e = held_calls(st, law, ops), ledger.entries.get(law)
+        if not calls or e is None or e.state != "blocked" or e.reasons != [f"review: {st.get('held')}"]:
+            continue
+        if unknown_ops(run, law) or st.get("pending_call") or hold_reason(run, law, own_status(run, ledger, law), run_wide=False):
+            continue
+        settled = ", ".join(f"{op} {(ops.get(op) or {}).get('state', 'unknown')}" for op in calls)
+        if not ledger.lift(law, [f"review: its call(s) of unknown outcome were reconciled ({settled}): released"]):
+            continue
+        st.pop("held", None)
+        st.pop("held_calls", None)
+        repair = ((run.label_states or {}).get(law) or {}).get("active")
+        to_user.append(f"`{law}`: released — the review call(s) that held it were reconciled ({settled}); back to planned with its "
+                       "plan, attempts and repair counts kept, nothing re-planned or charged"
+                       + (f"; its active label repair ({repair.get('dir')}) is taken up again" if repair else ""))
+        out.append(law)
     return out
 
 
