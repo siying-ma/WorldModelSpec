@@ -690,6 +690,8 @@ _Observed during iteration 1: these items record what the run reported then, not
 
 ## Iteration 2
 
+_Observed during iteration 2: these items record what the run reported then, not its current state (the aggregate downgrades that hold now are in `AGGREGATE_DOWNGRADES.md`)._
+
 - gap G19 filed for `LVMC-11-52-130-A13` by a node repair session; decide with `python -m harness gap decide G19 ...`
 - gap G20 filed for `NRS-484B-270-1` by a node repair session; decide with `python -m harness gap decide G20 ...`
 - planner's note for the operator (iteration 2, `iter-002/plan`, note 1, section c1afa1a89143bcbc; a report, it decides nothing): `asm.no_red_permission_beside_flashing_yellow_arrow` is no longer used by any node of this plan. It can
@@ -878,3 +880,7 @@ _Observed during iteration 1: these items record what the run reported then, not
 - `NRS_484B_560_7b_o1` (rule-set reader, reported only): witness `forbid` expects violated with its own set members; with the run's library library 42001d09c655 as the members of #lawful:purpose:device_instruction it is compliant — the run's library decides it otherwise than the witness's own members
 - `NRS_484B_560_7b_o1` (rule-set reader, reported only): witness `branch_3` expects violated with its own set members; with the run's library library 42001d09c655 as the members of #lawful:purpose:device_instruction it is not decided — the witness's trace lacks what the library's members read: the witness cannot decide (absent_atom:st_region_geometry_distance)
 - subset run copied from `full221-1206-2226`: listed 19 (blocked 3, planned 16); joined 10 (blocked 1, planned 9); inherited 231 (planned 231); inherited_revised 0 () — acceptance counts of subset runs are not comparable between runs
+
+## Iteration 3
+
+- subset run copied from `full221-1206-2226`: listed 19 (blocked 3, planned 15, returned 1); joined 10 (blocked 1, planned 9); inherited 231 (planned 231); inherited_revised 0 () — acceptance counts of subset runs are not comparable between runs
