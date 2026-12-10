@@ -1,0 +1,118 @@
+/-
+  NRS_484B_300_1 — NRS-484B-300-1
+
+  THE READING (the blueprint's; the coding session records here, per span, how each element,
+  operationalization and composition below is written, and every choice the text did not dictate).
+
+  Spans:
+    a1 (boilerplate): 1.
+    a2 (reference): Except as otherwise provided in NRS 484B.307 [NRS-484B-307-2a, NRS-484B-307-2b, NRS-484B-307-3a, NRS-484B-307-4a, NRS-484B-307-4b, NRS-484B-307-5a, NRS-484B-307-6a, NRS-484B-307-7a, NRS-484B-307-8a, NRS-484B-307-8b, NRS-484B-307-8c, NRS-484B-307-8d, NRS-484B-307-8e, NRS-484B-307-9a, NRS-484B-307-9b, NRS-484B-307-9c, NRS-484B-307-11, NRS-484B-307-12a, NRS-484B-307-12b]
+    a3 (subject): it is unlawful for any driver
+    a4 (obligation): to disobey
+    a6 (condition): the instructions of any official traffic-control device placed in accordance with the provisions of chapters 484A to 484E, inclusive, of NRS
+    a5 (exception): unless at the time otherwise directed by a police officer.
+
+  Elements (span → atoms, derived):
+    a4: atoms ['dev.governs', 'rel.occupies', 'st.travel_region'], derived []
+    a3: atoms ['ru.aggregate=DEF-NRS-484A-320::vehicle'], derived []
+    a5: atoms ['dev.human_direction', 'dev.governs', 'rel.occupies', 'st.travel_region'], derived []
+
+  Compositions (span → node, as, map):
+    a2: NRS_484B_307_8c as exception map {'s': 's'}
+    a2: NRS_484B_307_8d as exception map {'s': 's'}
+    a2: NRS_484B_307_9b as exception map {'s': 's'}
+
+  No effect (span → node, reason; no formula reads it, its witnesses evaluate it beside this rule):
+    a2: NRS_484B_307_2a cumulative map {'s': 's'} — witnesses no_effect_1_complied, no_effect_1_broken
+    a2: NRS_484B_307_2b disjoint map {'s': 's'} — witnesses no_effect_2_target, no_effect_2_node
+    a2: NRS_484B_307_3a cumulative map {'s': 's'} — witnesses no_effect_3_complied, no_effect_3_broken
+    a2: NRS_484B_307_4a_o1 cumulative map {'s': 's'} — witnesses no_effect_4_complied, no_effect_4_broken
+    a2: NRS_484B_307_4a_o2 cumulative map {'s': 's'} — witnesses no_effect_5_complied, no_effect_5_broken
+    a2: NRS_484B_307_4b disjoint map {'s': 's'} — witnesses no_effect_6_target, no_effect_6_node
+    a2: NRS_484B_307_5a_o1 cumulative map {'s': 's'} — witnesses no_effect_7_complied, no_effect_7_broken
+    a2: NRS_484B_307_5a_o2 cumulative map {'s': 's'} — witnesses no_effect_8_complied, no_effect_8_broken
+    a2: NRS_484B_307_6a cumulative map {'s': 's'} — witnesses no_effect_9_complied, no_effect_9_broken
+    a2: NRS_484B_307_7a_o1 cumulative map {'s': 's'} — witnesses no_effect_10_complied, no_effect_10_broken
+    a2: NRS_484B_307_7a_o2 cumulative map {'s': 's'} — witnesses no_effect_11_complied, no_effect_11_broken
+    a2: NRS_484B_307_8a_o1 cumulative map {'s': 's'} — witnesses no_effect_12_complied, no_effect_12_broken
+    a2: NRS_484B_307_8a_o2 cumulative map {'s': 's'} — witnesses no_effect_13_complied, no_effect_13_broken
+    a2: NRS_484B_307_8b disjoint map {'s': 's'} — witnesses no_effect_14_target, no_effect_14_node
+    a2: NRS_484B_307_8e cumulative map {'s': 's'} — witnesses no_effect_15_complied, no_effect_15_broken
+    a2: NRS_484B_307_9a_o1 cumulative map {'s': 's'} — witnesses no_effect_16_complied, no_effect_16_broken
+    a2: NRS_484B_307_9a_o2 cumulative map {'s': 's'} — witnesses no_effect_17_complied, no_effect_17_broken
+    a2: NRS_484B_307_9c disjoint map {'s': 's'} — witnesses no_effect_18_target, no_effect_18_node
+    a2: NRS_484B_307_12a cumulative map {'s': 's'} — witnesses no_effect_19_complied, no_effect_19_broken
+    a2: NRS_484B_307_12b cumulative map {'s': 's'} — witnesses no_effect_20_complied, no_effect_20_broken
+
+  How each span is written:
+    a3: the binder class `ru_aggregate s "DEF-NRS-484A-320::vehicle"` (the record's observable
+        reading of "driver" through the vehicle's controlled motion; not restated as a narrowing).
+    a4 + a6: `lawful (purpose deviceInstruction) s` — s complies with every rule of the run that
+        declares the device-instruction purpose and is engaged for it; the official status of the
+        device is presumed from its presence as the composed rules read it (record's rule_sets).
+    a5 (lifts_duty): negated in the applicability: no device of kind human_direction whose role is
+        police_officer (any indication) governs a travel region s's footprint overlaps.
+    a2: the three cases of NRS 484B.307 named as exceptions, each `.not (.ruleCase …)` in the
+        applicability with s ↦ s. The no_effect entries make no call.
+  No choice beyond the record was needed: no narrowing is declared.
+
+  No magnitude below is this file's own: parameters name the reading, literals are the text's.
+-/
+import TrafficSpec.Core.Language.Rule
+
+namespace TrafficSpec.Rules.NRS_484B_300_1
+
+/-- The binders, as arguments (order and names are the node's). -/
+def vS : Arg := .var "s"
+
+def zeroMetres : Term := .lit Q.zero .metre
+
+-- TODO(code): class formulas, applicability and obligation — from the node's elements,
+-- operationalizations and compositions, using only the claimed names. `.tt` is the placeholder.
+
+/-- Class of `s` (a3): ru.aggregate=DEF-NRS-484A-320::vehicle -/
+def clsS : Formula := .atom "ru_aggregate" [vS, .lit "DEF-NRS-484A-320::vehicle"] []
+
+/-- a5: a police officer's direction (dev.human_direction, role police_officer, any indication)
+    governs (dev.governs) a travel region (st.travel_region) s's footprint overlaps (rel.occupies)
+    at the judged observation. -/
+def officerDirects : Formula :=
+  .existsDevice (.lit "human_direction") "d"
+    (.and (.atom "dev_human_direction_role" [.var "d", .lit "police_officer"] [])
+      (.existsRegion (.lit "travel_region") "r"
+        (.and (.atom "dev_governs" [.var "d", .var "r"] [])
+              (.atom "rel_occupies" [vS, .var "r"] []))))
+
+/-- a2: the cases of NRS 484B.307 composed as exceptions, each with its `s` mapped to `s`. -/
+def except8c : Formula := .ruleCase "NRS_484B_307_8c" "turn_on_red_after_stop" [("s", "s")]
+def except8d : Formula := .ruleCase "NRS_484B_307_8d" "proceed_on_unchanging_red" [("s", "s")]
+def except9b : Formula := .ruleCase "NRS_484B_307_9b" "proceed_on_unchanging_red_arrow" [("s", "s")]
+
+/-- Applicability: a5 (exception, lifts_duty: negated): unless at the time otherwise directed by a
+    police officer; a2 (exceptions of NRS 484B.307, negated). a6 is carried by the obligation's
+    rule-set operator (its scope is the device-instruction purpose). -/
+def applicability : Formula :=
+  .and (.not officerDirects)
+    (.and (.not except8c) (.and (.not except8d) (.not except9b)))
+
+/-- Obligation: a4 (to disobey) over a6 (the instructions of any official traffic-control device):
+    s complies with every rule of the device-instruction purpose engaged for it. -/
+def obligation : Formula := .lawful (.purpose .deviceInstruction) "s"
+
+def rule : Rule :=
+  { id := "NRS_484B_300_1"
+    laws := ["NRS-484B-300-1"]
+    binders :=
+      [ { name := "s", cls := clsS } ]
+    applicability := applicability
+    obligation := obligation
+    assumptions := []
+    intentions := []
+    facts := []
+    operationalizations := []
+    residues := []  -- the node's, verbatim; not yours to change
+    narrowings := []  -- one { span := "<span id>", why := "<why>", kind := "reading" } per reading you chose on a carried span (kind no_atom / no_operator where the words cannot be stated), explained in the header; the record's own narrowings are not restated
+    surrogate := false
+    abstractions := [] }  -- the record's approved abstractions: the rule is partial coverage where any is listed
+
+end TrafficSpec.Rules.NRS_484B_300_1

@@ -897,4 +897,15 @@ _Observed during iteration 4: these items record what the run reported then, not
 
 ## Iteration 5
 
+_Observed during iteration 5: these items record what the run reported then, not its current state (the aggregate downgrades that hold now are in `AGGREGATE_DOWNGRADES.md`)._
+
 - subset run copied from `full221-1206-2226`: listed 19 (blocked 3, planned 15, returned 1); joined 10 (blocked 1, planned 9); inherited 231 (planned 231); inherited_revised 0 () — acceptance counts of subset runs are not comparable between runs
+
+## Iteration 6
+
+- planner's note for the operator (iteration 6, `iter-006/plan`, note 1, section 3aa1abe4c4ede50b; a report, it decides nothing): The yield rules of NRS 484B.307 read "lawfully" through trace-declared assumptions. Witness traces
+  that omit them make the yields unknown, never violated. Recordings meant to show a violation of
+  these rules must declare them.
+- planner's note for the operator (iteration 6, `iter-006/plan`, note 2, section 3aa1abe4c4ede50b; a report, it decides nothing): Whether those yield rules declare the device-instruction purpose decides this node's verdicts on
+  its `no_effect_*_broken` witnesses.
+- subset run copied from `full221-1206-2226`: listed 19 (blocked 3, planned 16); joined 10 (blocked 1, planned 9); inherited 231 (planned 231); inherited_revised 0 () — acceptance counts of subset runs are not comparable between runs

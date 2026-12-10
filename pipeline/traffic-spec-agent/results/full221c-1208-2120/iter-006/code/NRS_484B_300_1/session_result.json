@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "7de94d845c924fda8e4a854a29a7703f",
+ "result": {
+  "duration_api_ms": 689034,
+  "stop_reason": "end_turn",
+  "session_id": "120447f9-35f2-4118-8272-d6e3e3706ddf",
+  "total_cost_usd": 4.6301692800000005,
+  "usage": {
+   "input_tokens": 42,
+   "cache_creation_input_tokens": 236794,
+   "cache_read_input_tokens": 3551224,
+   "output_tokens": 80224,
+   "output_tokens_details": {
+    "thinking_tokens": 52813
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 236794,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 786,
+     "cache_read_input_tokens": 238545,
+     "cache_creation_input_tokens": 3063,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3063
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 42,
+    "outputTokens": 80224,
+    "cacheReadInputTokens": 3551224,
+    "cacheCreationInputTokens": 236794,
+    "webSearchRequests": 0,
+    "costUSD": 4.6301692800000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 52813,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 236794,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01CTEK4aEyPMsvKL4i7kxeFY",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221c-1208-2120 --node_id NRS_484B_300_1 2>&1 | head -c 20000",
+     "description": "Run the gate on the rule and witnesses"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 32,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I stopped on `WITNESS_FAIL` because one check can't be passed: the node itself is wrong, not the Lean. I used 3 of the 6 gate runs; the first was an accidental run on the skeleton witnesses.\n\n**What fails:** the node lists `NRS_484B_307_12a` as a `cumulative` no_effect entry (entry 19), which needs `no_effect_19_broken` to show 12a violated. But 12a is a permission: its obligation is `tt`, so no trace can violate it. The plan's own narrative for that witness says \"A permission is never violated.\" I built the nearest trace it describes: s moves into the red-X lane and keeps moving, so 12b and this rule are violated. The gate still fails the entry. 12a also can't affect this rule, because `lawful` never ranges over permission rules.\n\n**Fix for the plan agent:** drop entry 19, or re-file 12a under a no_effect form that doesn't need a violated witness.\n\nEverything else passes. The gate stops at `WITNESS_FAIL`, so its later stages (such as `VACUOUS`) haven't run on these files yet.\n\n**The rule** (`NRS_484B_300_1.lean`):\n- **Class:** s is in the `DEF-NRS-484A-320::vehicle` aggregate.\n- **Applicability:** no police officer's direction governs a travel region s occupies, and none of the cases from 8c, 8d or 9b holds for s.\n- **Obligation:** `lawful (purpose deviceInstruction) s`.\n- No narrowings: the record left no choice open.\n\n**The witnesses:** all 45 planned ones, plus `branch_2`–`branch_4`, reach their expected verdicts apart from `no_effect_19_broken`. The branches show each of the three exception cases lifting a duty. Witnesses can't read the library, so each lists small rules of its own for `lawful` to range over. For each no_effect pair that rule just requires compliance with the library rule; the stop-sign scenes and the first branches use two simple rules I wrote.\n\n**Changes along the way:** gate run 2 showed that observations every 0.1 s are too far apart for the reviewed heading step, so the heading-change results came back unknown. I resampled the turning and straight-through traces at 10 ms, keeping 10° per sample.\n\nThe full report is in `task_result.md` in the working directory.",
+  "ttft_ms": 17117,
+  "type": "result",
+  "duration_ms": 888971,
+  "uuid": "ef6230b7-f2fb-4f66-a927-3124d158fe07",
+  "ttft_stream_ms": 740,
+  "time_to_request_ms": 270,
+  "first_content_frame_ms": 740,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 42,
+    "outputTokens": 80224,
+    "cacheReadInputTokens": 3551224,
+    "cacheCreationInputTokens": 236794,
+    "webSearchRequests": 0,
+    "costUSD": 4.6301692800000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 52813,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 236794,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-10T07:57:05.124Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}
