@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "a88aad74cc6248e0802b7df6a6ab3268",
+ "result": {
+  "duration_api_ms": 288537,
+  "stop_reason": "end_turn",
+  "session_id": "692a32bb-6f57-4cbc-9fa5-2567bf9fb437",
+  "total_cost_usd": 1.86547922,
+  "usage": {
+   "input_tokens": 30,
+   "cache_creation_input_tokens": 101505,
+   "cache_read_input_tokens": 1149151,
+   "output_tokens": 32695,
+   "output_tokens_details": {
+    "thinking_tokens": 18620
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 101505,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 973,
+     "cache_read_input_tokens": 103521,
+     "cache_creation_input_tokens": 2738,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2738
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 32695,
+    "cacheReadInputTokens": 1149151,
+    "cacheCreationInputTokens": 101505,
+    "webSearchRequests": 0,
+    "costUSD": 1.86547922,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 18620,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 101505,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01DWwvJgH2ALhgDHAGFyddwo",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221r-1210-0949 --node_id NRS_484B_307_8a_o2 --help 2>/dev/null | head -0; true",
+     "description": "(no-op placeholder)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 23,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for `NRS_484B_307_8a_o2` on the 4th of 6 counted runs: 12 witnesses pass, and the rule composes `NRS_484B_307_8c` and `NRS_484B_307_8d` as exceptions.\n\n**The rule**\n- **Who it applies to (e2):** road users in both the traffic and the vehicle aggregates.\n- **When it applies (e1, e3, e7):** the road user is on an approach (carrier) entering an intersection, and steady red alone governs that approach now. Steady red alone means some signal head governing the approach shows `circular_red` and no head governing it shows any other state.\n  - The approach is a lane, or another travel region only where no lane the road user occupies enters that intersection.\n  - Earlier, the road user halted on that approach short of the intersection under steady red alone, and has stayed on it with red alone ever since.\n  - It does not apply where the `turn_on_red` case of 8c or the `proceed_after_two_cycles` case of 8d holds.\n- **What it requires (e6):** the road user is at rest, using `p.halt_speed_tolerance`.\n- **Case and purpose:** one case, `remain_stopped_on_red`, requiring a halt, plus the device-instruction purpose.\n- **No narrowings:** every span is written as the node maps it.\n\n**What changed after each gate run**\n- **Runs 1 and 2 (`WITNESS_FAIL`):** `blind` came out unknown because of the motorcycle aggregate in 8d's road-user class, not because of the masked signal. In this run's reading, a car or a truck could still be a motorcycle, so that class can't be decided for them. I made the witness subject a trailer, which is clearly outside 8d's classes. The narratives say \"a car\", so the witnesses differ from them on that point.\n- **Run 3 (`VACUOUS`):** no witness exercised three parts of the formula. I added three witnesses:\n  - `branch_1` (violated): a green head that governs only the opposite approach.\n  - `branch_2` (not applicable): a green right arrow shown beside the red.\n  - `branch_3` (violated): the approach is a roadway segment, not a lane.\n- **Run 4:** OK.\n\n**Open doubt:** because of that aggregate reading, this rule's verdict for ordinary cars and trucks will be unknown wherever 8d's applicability isn't otherwise decided false. I recorded this in `node_report.json` for review. The question is whether the reading of the motorcycle definition (DEF-NRS-484A-135) should exclude motor vehicles and trucks.\n\nFiles are in `results/full221r-1210-0949/iter-003/code/NRS_484B_307_8a_o2/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 58446,
+  "type": "result",
+  "duration_ms": 489099,
+  "uuid": "918e773d-4ffa-4dbc-a7e0-8de75173e030",
+  "ttft_stream_ms": 1148,
+  "time_to_request_ms": 308,
+  "first_content_frame_ms": 1148,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 32695,
+    "cacheReadInputTokens": 1149151,
+    "cacheCreationInputTokens": 101505,
+    "webSearchRequests": 0,
+    "costUSD": 1.86547922,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 18620,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 101505,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-11T00:08:23.955Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

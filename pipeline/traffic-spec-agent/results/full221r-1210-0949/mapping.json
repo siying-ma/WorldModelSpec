@@ -478,7 +478,7 @@
    "ru.aggregate=DEF-NRS-484A-285::traffic",
    "ru.aggregate=DEF-NRS-484A-320::vehicle"
   ],
-  "node": "NRS_484B_307_8a_o1"
+  "node": "NRS_484B_307_8a_o2"
  },
  "(a) when approaching the crest of a grade": {
   "atoms": [
@@ -800,6 +800,12 @@
   ],
   "node": "NRS_484B_307_9c"
  },
+ "(c) stop and remain": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "NRS_484B_267_1c"
+ },
  "(c) the foregoing rules in this section shall have no application under the conditions stated in section 11.30.070 when pedestrians are prohibited from crossing at certain designated places": {
   "atoms": [
    "dev.governs",
@@ -1118,7 +1124,7 @@
   "atoms": [
    "ru.aggregate=DEF-NRS-484A-320::vehicle"
   ],
-  "node": "NRS_484B_257_2_o2"
+  "node": "NRS_484B_257_2_o1"
  },
  "2. upon approaching": {
   "atoms": [
@@ -1305,7 +1311,7 @@
   "atoms": [
    "dev.traffic_signal"
   ],
-  "node": "NRS_484B_307_8d"
+  "node": "NRS_484B_307_8a_o2"
  },
  "8. where the signal is a steady red signal alone:": {
   "atoms": [
@@ -1685,7 +1691,7 @@
    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
    "ru.official_vehicle"
   ],
-  "node": "NRS_484B_267_1b_o1"
+  "node": "NRS_484B_267_1c"
  },
  "an electric scooter": {
   "atoms": [
@@ -3326,7 +3332,7 @@
    "rel.occupies",
    "st.travel_region"
   ],
-  "node": "NRS_484B_267_1b_o1"
+  "node": "NRS_484B_267_1c"
  },
  "except when stopping, standing or parking where no parking is permitted": {
   "atoms": [
@@ -3351,7 +3357,7 @@
    "st.lane_enters",
    "st.travel_region"
   ],
-  "node": "NRS_484B_257_1_o1"
+  "node": "NRS_484B_257_2_o1"
  },
  "except: (a) when there are no children present": {
   "atoms": [
@@ -3385,11 +3391,12 @@
   "atoms": [
    "dev.governs",
    "rel.occupies",
+   "st.intersection",
    "st.lane",
    "st.lane_enters",
    "st.travel_region"
   ],
-  "node": "NRS_484B_307_9a_o1"
+  "node": "NRS_484B_307_8a_o2"
  },
  "fifteen feet": {
   "atoms": [
@@ -3556,13 +3563,11 @@
    "dev.governs",
    "dev.stop_sign",
    "dev.yield_sign",
-   "drv.position.enters_region",
-   "rel.occupies",
    "st.lane",
    "st.lane_enters",
    "st.travel_region"
   ],
-  "node": "NRS_484B_257_2_o2"
+  "node": "NRS_484B_257_2_o1"
  },
  "if an official traffic-control device indicates that a u-turn is prohibited": {
   "atoms": [
@@ -4205,7 +4210,7 @@
   "atoms": [
    "sig.warning_lamp"
   ],
-  "node": "NRS_484B_267_1b_o1"
+  "node": "NRS_484B_267_1c"
  },
  "may be driven in the center turn lane": {
   "atoms": [
@@ -4558,6 +4563,12 @@
    "st.centre_turn_lane"
   ],
   "node": "NRS_484B_223_3c"
+ },
+ "must remain stopped or standing": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "NRS_484B_307_8a_o2"
  },
  "must stop": {
   "atoms": [
@@ -5601,10 +5612,11 @@
  },
  "prior to entering an intersection": {
   "atoms": [
+   "drv.position.enters_region",
    "rel.occupies",
    "st.intersection"
   ],
-  "node": "NRS_484B_257_2_o2"
+  "node": "NRS_484B_257_2_o1"
  },
  "proceeding as directed by the signal at the intersection": {
   "atoms": [
@@ -6341,6 +6353,25 @@
   ],
   "node": "NRS_484A_450_3"
  },
+ "shall stop in obedience to a stop sign or yield in compliance with a yield sign,": {
+  "atoms": [
+   "dev.governs",
+   "dev.stop_sign",
+   "dev.yield_sign",
+   "drv.motion.at_rest",
+   "kin.accel_longitudinal",
+   "prim.region_offset_along",
+   "rel.occupies",
+   "st.crosswalk",
+   "st.entrance_of",
+   "st.lane",
+   "st.lane_enters",
+   "st.region_geometry",
+   "st.stop_line",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_257_2_o1"
+ },
  "shall stop or yield at a clearly marked stop line or, if there is none, before entering the crosswalk on the near side of the intersection or, if there is none, then at the point nearest the intersection where the driver has a view of approaching traffic on the through highway.": {
   "atoms": [
    "drv.motion.at_rest",
@@ -6739,7 +6770,7 @@
   "atoms": [
    "ru.aggregate=DEF-NRS-484A-320::vehicle"
   ],
-  "node": "NRS_484B_267_1b_o1"
+  "node": "NRS_484B_267_1c"
  },
  "the driver of the vehicle": {
   "atoms": [
@@ -7405,6 +7436,15 @@
   ],
   "node": "LVMC_11_46_030_o2"
  },
+ "until the authorized emergency vehicle or official vehicle has passed.": {
+  "atoms": [
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within",
+   "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
+   "ru.official_vehicle"
+  ],
+  "node": "NRS_484B_267_1c"
+ },
  "until the driver has determined that the vehicle being overtaken was not stopped for the purpose of permitting a pedestrian to cross the highway.": {
   "atoms": [
    "rel.occupies",
@@ -7412,6 +7452,13 @@
    "st.crosswalk"
   ],
   "node": "NRS_484B_283_1c"
+ },
+ "until the green signal is shown": {
+  "atoms": [
+   "dev.governs",
+   "dev.traffic_signal"
+  ],
+  "node": "NRS_484B_307_8a_o2"
  },
  "upon a highway": {
   "atoms": [

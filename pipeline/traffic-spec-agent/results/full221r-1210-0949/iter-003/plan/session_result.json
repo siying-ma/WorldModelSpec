@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "a88aad74cc6248e0802b7df6a6ab3268",
+ "result": {
+  "duration_api_ms": 58865,
+  "stop_reason": "end_turn",
+  "session_id": "87811053-b51b-46ad-9233-a2650de59004",
+  "total_cost_usd": 3.0362204400000006,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 295913,
+   "cache_read_input_tokens": 1188082,
+   "output_tokens": 7762,
+   "output_tokens_details": {
+    "thinking_tokens": 525
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 295913,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 548,
+     "cache_read_input_tokens": 298154,
+     "cache_creation_input_tokens": 1446,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1446
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 10,
+    "outputTokens": 7762,
+    "cacheReadInputTokens": 1188082,
+    "cacheCreationInputTokens": 295913,
+    "webSearchRequests": 0,
+    "costUSD": 3.0362204400000006,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 525,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 295913,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 7,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I re-planned `NRS_484B_257_2_o1` against the current version of `NRS_484B_257_1_o1`, and the validator now accepts it. On the first run it returned the node because of an empty `source_spans` field; I removed the field and the second run accepted it.\n\n**What came back and why:** the law was returned only because the node had been planned against an older version of `NRS_484B_257_1_o1` (9cd1695146bb), and that record is now d2f6586a29f2. Nothing in the mapping itself was faulty.\n\n**What I changed:**\n- **Kept the earlier record.** The node is the same as before, except for one added witness, `branch_2`. It checks that when a police officer is directing traffic at the entry, the stop-or-yield duty does not apply.\n- **Checked the reference to subsection 1 still works.** The current `NRS_484B_257_1_o1` now only applies where a through highway exists. This node still enforces the stop where there is no through highway. It spells out subsection 1's stopping place in full itself: the stop line, else the crosswalk, else the edge of the intersection.\n- **Left `NRS_484B_257_2_o2` out.** It is already accepted, so it is neither re-planned nor re-coded.\n\nThere are no new gaps, parameters, facts or aggregates, so `aggregates.jsonl` is empty. If `NRS_484B_257_1_o1` is revised again before this node is coded, the node will likely be returned once more for the same version reason.\n\nFiles are in `iter-003/plan/`:\n- `blueprint.jsonl`\n- `aggregates.jsonl`\n- `PLAN.md`",
+  "ttft_ms": 6071,
+  "type": "result",
+  "duration_ms": 64308,
+  "uuid": "ceb22a16-0bc7-489d-b3f3-37d0c8635d6a",
+  "ttft_stream_ms": 1393,
+  "time_to_request_ms": 420,
+  "first_content_frame_ms": 1393,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 10,
+    "outputTokens": 7762,
+    "cacheReadInputTokens": 1188082,
+    "cacheCreationInputTokens": 295913,
+    "webSearchRequests": 0,
+    "costUSD": 3.0362204400000006,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 525,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 295913,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-10T23:59:51.876Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

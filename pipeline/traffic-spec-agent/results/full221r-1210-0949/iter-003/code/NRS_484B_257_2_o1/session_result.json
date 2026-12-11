@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "a88aad74cc6248e0802b7df6a6ab3268",
+ "result": {
+  "duration_api_ms": 669246,
+  "stop_reason": "end_turn",
+  "session_id": "458567bc-c015-44d0-a38a-7fd77501dfad",
+  "total_cost_usd": 3.3711332600000006,
+  "usage": {
+   "input_tokens": 26,
+   "cache_creation_input_tokens": 157304,
+   "cache_read_input_tokens": 1341153,
+   "output_tokens": 76895,
+   "output_tokens_details": {
+    "thinking_tokens": 56511
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 157304,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 989,
+     "cache_read_input_tokens": 160106,
+     "cache_creation_input_tokens": 1952,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1952
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 76895,
+    "cacheReadInputTokens": 1341153,
+    "cacheCreationInputTokens": 157304,
+    "webSearchRequests": 0,
+    "costUSD": 3.3711332600000006,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 56511,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 157304,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 17,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_257_2_o1 on the third run, two of the six budgeted runs used. The rule now gets its expected verdict on all 19 witnesses. It also composes NRS_484B_257_1_o1, and the gate checked that NRS_484B_257_1_o2 has no effect on the two `no_effect` witnesses.\n\n**The rule** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_257_2_o1.lean`):\n- **When it applies:** s enters an intersection x from an approach carrier c that a stop or yield sign governs. c is a lane s occupies that enters x, or another carrier only if s occupies no lane entering x.\n- **The exception:** \"traffic controlled by a police officer or a traffic-control signal\" applies when a police officer's direction governs c or x, or a signal is in stop-and-go operation at x. It removes the duty for that carrier only. The obligation repeats the same selection, so the duty is owed through every carrier the exception does not cover.\n- **Where the act is due**, in the order subsection 1 gives:\n  1. a pavement stop line recorded as marking c;\n  2. otherwise, a crosswalk recorded as marking c;\n  3. otherwise, the end of c at x.\n\n  s must be on c, within the stop-point tolerance of that place and not past it.\n- **The act:** at a stop sign, s is at rest. At a yield sign with no stop sign, s is at rest or decelerating by at least the deceleration resolution.\n- **How far back it looks:** from the entry back to the later of the approach start and s's previous entry into x. The entry being judged would otherwise end its own search, so the search starts at the observation just before the entry. s is always outside x at that observation, which keeps the bound exactly as the record states it. A halt at the entry observation itself also counts.\n- **Subsection 1:** compliance with NRS_484B_257_1_o1 is required alongside.\n\n**The witnesses** (`library/TrafficSpecWitness/NRS_484B/NRS_484B_257_2_o1.lean`): the nine planned scenarios, plus branch_3 to branch_12. The second gate run flagged formula parts that no witness tested, so I added witnesses for them rather than change the rule. Four of the extra witnesses use deliberately artificial layouts to test one formula part each:\n- **branch_5:** s occupies a lane recorded as entering no intersection, so its approach is the one-way roadway it is on.\n- **branch_10:** s straddles two stop-sign lanes, and a police officer governs only one of them.\n- **branch_11:** the intersection is split into two regions that s enters at once, and a police officer governs only one region.\n- **branch_12:** s halts at a crosswalk, backs out of the stopping zone, then drives in without stopping again.\n\nI declared no narrowings and left no open doubts, so there is no `node_report.json`. The full account is in `task_result.md` in the working directory.",
+  "ttft_ms": 5752,
+  "type": "result",
+  "duration_ms": 1970577,
+  "uuid": "7f25202c-b683-4362-93a3-7db05dde3e8a",
+  "ttft_stream_ms": 998,
+  "time_to_request_ms": 292,
+  "first_content_frame_ms": 999,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 76895,
+    "cacheReadInputTokens": 1341153,
+    "cacheCreationInputTokens": 157304,
+    "webSearchRequests": 0,
+    "costUSD": 3.3711332600000006,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 56511,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 157304,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-11T00:33:20.379Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

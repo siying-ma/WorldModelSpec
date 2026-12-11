@@ -15,7 +15,7 @@ EXPECT	branch_8	compliant
 EXPECT	branch_9	violated
 EXPECT	purpose_standing_or_parking_halt	violated
 EXPECT	purpose_standing_or_parking_move	compliant
-TIME	library	187
+TIME	library	191
 DONE_LIBRARY
 'TrafficSpec.Rules.NRS_484B_450_1e.rule' does not depend on any axioms
 'TrafficSpecWitness.NRS_484B_450_1e.scenarios' depends on axioms: [propext, Quot.sound]
@@ -23,7 +23,7 @@ REALSET	forbid	violated	violated
 REALSET	permit	compliant	compliant	
 REALSET	idle	not_applicable	not_applicable	
 REALSET	branch_1	compliant	compliant	
-REALSET	branch_2	violated	violated	
+REALSET	branch_2	violated	compliant	
 REALSET	branch_3	compliant	compliant	
 REALSET	branch_4	compliant	compliant	
 REALSET	branch_5	compliant	violated	
@@ -33,5 +33,5 @@ REALSET	branch_8	compliant	compliant
 REALSET	branch_9	violated	violated	
 REALSET	purpose_standing_or_parking_halt	violated	violated	
 REALSET	purpose_standing_or_parking_move	compliant	compliant	
-TIME	realset	6839
+TIME	realset	7675
 DONE_REALSET

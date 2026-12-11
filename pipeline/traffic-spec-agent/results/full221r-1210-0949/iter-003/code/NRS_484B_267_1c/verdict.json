@@ -1,0 +1,287 @@
+{
+ "verdict": "OK",
+ "details": [
+  "9 witnesses, 13 names, composes NRS_484B_267_1b_o1"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [
+    "equipment_specification_of_observed_use"
+   ],
+   "applicability": {
+    "and": [
+     {
+      "body": {
+       "and": [
+        {
+         "not": {
+          "same": [
+           {
+            "var": "e"
+           },
+           {
+            "var": "s"
+           }
+          ]
+         }
+        },
+        {
+         "body": {
+          "and": [
+           {
+            "or": [
+             {
+              "args": [
+               {
+                "var": "e"
+               },
+               {
+                "lit": "DEF-NRS-484A-020::authorized_emergency_vehicle"
+               }
+              ],
+              "atom": "ru_aggregate",
+              "params": []
+             },
+             {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "e"
+                 }
+                ],
+                "atom": "ru_official_vehicle",
+                "params": []
+               },
+               {
+                "args": [
+                 {
+                  "var": "e"
+                 },
+                 {
+                  "lit": "regulatory_agency"
+                 }
+                ],
+                "atom": "ru_official_vehicle_kind",
+                "params": []
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "e"
+               },
+               {
+                "lit": "red"
+               },
+               {
+                "lit": "flashing"
+               },
+               {
+                "lit": "front"
+               }
+              ],
+              "atom": "sig_warning_lamp",
+              "params": []
+             },
+             {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "e"
+                 },
+                 {
+                  "var": "s"
+                 }
+                ],
+                "derived": "prim_closest_approach_within",
+                "params": [
+                 {
+                  "param": "p.siren_warning_horizon"
+                 }
+                ]
+               },
+               {
+                "cmp": "lt",
+                "lhs": {
+                 "args": [
+                  {
+                   "var": "e"
+                  },
+                  {
+                   "var": "s"
+                  }
+                 ],
+                 "params": [
+                  {
+                   "param": "p.siren_warning_horizon"
+                  }
+                 ],
+                 "quantity": "prim_closest_approach_distance"
+                },
+                "rhs": {
+                 "param": "p.siren_warning_clearance"
+                }
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         "holds_for": "time",
+         "length": {
+          "param": "p.pull_over_time"
+         },
+         "subject": "s"
+        }
+       ]
+      },
+      "exists_user": "e"
+     },
+     {
+      "not": {
+       "body": {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "r"
+           }
+          ],
+          "atom": "rel_occupies",
+          "params": []
+         },
+         {
+          "body": {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "d"
+              },
+              {
+               "lit": "police_officer"
+              }
+             ],
+             "atom": "dev_human_direction_role",
+             "params": []
+            },
+            {
+             "args": [
+              {
+               "var": "d"
+              },
+              {
+               "var": "r"
+              }
+             ],
+             "atom": "dev_governs",
+             "params": []
+            }
+           ]
+          },
+          "exists_device": {
+           "lit": "human_direction"
+          },
+          "var": "d"
+         }
+        ]
+       },
+       "exists_region": {
+        "lit": "travel_region"
+       },
+       "var": "r"
+      }
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [
+    {
+     "kind": {
+      "requires": "halt"
+     },
+     "name": "until_passed",
+     "shown": {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "derived": "drv_motion_at_rest",
+      "params": [
+       {
+        "param": "p.halt_speed_tolerance"
+       }
+      ]
+     },
+     "when": "tt"
+    }
+   ],
+   "facts": [],
+   "id": "NRS_484B_267_1c",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-267-1c"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "and": [
+     {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "derived": "drv_motion_at_rest",
+      "params": [
+       {
+        "param": "p.halt_speed_tolerance"
+       }
+      ]
+     },
+     {
+      "map": {
+       "s": "s"
+      },
+      "rule": "NRS_484B_267_1b_o1"
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "f6949ab49aa8838b4a9ce2ff",
+  "candidate_digest": "f2e82c30fb30d38b277a3f4626313273e6d941e6691c7237e0f17a1f81ef4319"
+ }
+}

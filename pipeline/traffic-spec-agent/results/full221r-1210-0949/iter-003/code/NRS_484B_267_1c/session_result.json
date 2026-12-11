@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "a88aad74cc6248e0802b7df6a6ab3268",
+ "result": {
+  "duration_api_ms": 295379,
+  "stop_reason": "end_turn",
+  "session_id": "2e5fa4ec-e060-4116-8a1c-b2ee8f6c8d45",
+  "total_cost_usd": 1.78009018,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 103494,
+   "cache_read_input_tokens": 641339,
+   "output_tokens": 33099,
+   "output_tokens_details": {
+    "thinking_tokens": 22722
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 103494,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 865,
+     "cache_read_input_tokens": 105825,
+     "cache_creation_input_tokens": 2423,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2423
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 33099,
+    "cacheReadInputTokens": 641339,
+    "cacheCreationInputTokens": 103494,
+    "webSearchRequests": 0,
+    "costUSD": 1.78009018,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 22722,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 103494,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 9,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "NRS_484B_267_1c is done and passed the gate on its first run (1 of 6 used): **OK, 9 witnesses, composes NRS_484B_267_1b_o1**.\n\n**The rule:**\n- **Who it covers:** s is a vehicle.\n- **When it applies:** some road user e, other than s, has been on its immediate approach to s at every observation of the last `p.pull_over_time`. That means e is an authorized emergency vehicle or a regulatory-agency official vehicle, shows a red flashing front warning lamp, and e and s are approaching each other within `p.siren_warning_horizon` to below `p.siren_warning_clearance`. It does not apply when a police officer's direction governs a travel region s occupies.\n- **Obligation:** s is at rest (within `p.halt_speed_tolerance`) and NRS_484B_267_1b_o1 is complied with.\n- **Case `until_passed`:** requires a halt. Its situation is the same as when the rule applies, so its `when` adds nothing.\n\n**Witnesses:**\n- **Setup:** e comes from behind in the next lane, 4 m to the side, braking from 40 to 15 m/s over 0–10 s. The approach holds from t = 0, and the verdicts are judged at t = 8–10 s.\n- **Halt, drive and creep:** they share e's motion, and the approach holds at the same observations in all three. Only s's speed differs: at rest throughout, 10 m/s from t = 8 s, or 0.3 m/s from t = 8 s.\n- **Added `branch_1` (not applicable):** a police officer directs the lane s is in, which tests the exception.\n- **Added `branch_2` (violated):** e is a regulatory-agency official vehicle rather than an emergency vehicle.\n\n**One doubt, written to `node_report.json` for review (c8, \"remain in such position\"):** I wrote the composition as the record maps it, but it constrains almost nothing in practice.\n- NRS_484B_267_1b_o1 only engages at the observation where an emergency vehicle's approach begins.\n- This rule only applies after that approach has lasted `p.pull_over_time`, so at the observations it judges, 1b_o1 is normally not engaged and counts as complied with.\n- In every witness the approach is already under way at the first observation, so the composition never decides a verdict.\n\nIf the position s stops in is meant to be checked at every observation of the duty, the plan would need to state it directly, for example through a shared right-edge position concept. That's for the reviewer to decide.\n\nFiles are in the working directory:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 115225,
+  "type": "result",
+  "duration_ms": 344022,
+  "uuid": "e1ec6b8e-e050-4ea6-be04-f30b998f6a36",
+  "ttft_stream_ms": 1313,
+  "time_to_request_ms": 253,
+  "first_content_frame_ms": 1313,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 33099,
+    "cacheReadInputTokens": 641339,
+    "cacheCreationInputTokens": 103494,
+    "webSearchRequests": 0,
+    "costUSD": 1.78009018,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 22722,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 103494,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-11T00:06:06.290Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

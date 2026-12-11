@@ -1,4 +1,4 @@
-# Observable readings and identity-class carriers (as of iteration 2)
+# Observable readings and identity-class carriers (as of iteration 3)
 
 Rebuilt in full from the latest record of each node of the run each time it is written. A report: nothing here files a gap, returns a record, holds a law or grants a change.
 
@@ -231,7 +231,7 @@ Rebuilt in full from the latest record of each node of the run each time it is w
 - `NRS_484B_257_1_o1` span e4 "shall stop or yield at a clearly marked stop line or, if there is none, before entering the crosswalk on the near side of the intersection or, if there is none, then at the point nearest the intersection where the driver has a view of approaching traffic on the through highway." · `status` · carried by `rel.occupies`, `st.intersection`, `st.lane`, `st.lane_enters`, `st.travel_region`, `st.stop_line`, `st.crosswalk`, `st.entrance_of`, `st.region_geometry`, `prim.region_offset_along`, `kin.accel_longitudinal`, `st.highway`, `st.on_way`, `drv.motion.at_rest`, `drv.position.enters_region`, `drv.road.priority_way_at` · from `iter-001/plan/blueprint.jsonl`
 - `NRS_484B_257_1_o2` span e2 "1. When proper signs have been erected," · `status` · carried by `dev.governs`, `dev.stop_sign`, `dev.yield_sign`, `rel.occupies`, `st.lane`, `st.lane_enters`, `st.travel_region` · from `iter-001/plan/blueprint.jsonl`
 - `NRS_484B_257_1_o2` span e3 "the driver of a vehicle" · `agency` · carried by `ru.aggregate=DEF-NRS-484A-320::vehicle` · from `iter-001/plan/blueprint.jsonl` — carried by identity classes only
-- `NRS_484B_257_2_o1` span h2 "2. The driver of a vehicle" · `agency` · carried by `ru.aggregate=DEF-NRS-484A-320::vehicle` · from `iter-001/plan/blueprint.jsonl` — carried by identity classes only
+- `NRS_484B_257_2_o1` span h2 "2. The driver of a vehicle" · `agency` · carried by `ru.aggregate=DEF-NRS-484A-320::vehicle` · from `iter-003/plan/blueprint.jsonl` — carried by identity classes only
 - `NRS_484B_257_2_o2` span h2 "2. The driver of a vehicle" · `agency` · carried by `ru.aggregate=DEF-NRS-484A-320::vehicle` · from `iter-001/plan/blueprint.jsonl` — carried by identity classes only
 - `NRS_484B_260` span u1 "The driver of a vehicle" · `agency` · carried by `ru.aggregate=DEF-NRS-484A-320::vehicle` · from `accepted_nodes.jsonl` — carried by identity classes only
 - `NRS_484B_260` span u2 "about to enter or cross a highway" · `intention` · carried by `rel.occupies`, `st.roadway`, `st.highway`, `st.on_way`, `drv.position.enters_region` · from `accepted_nodes.jsonl`
@@ -798,7 +798,7 @@ Rebuilt in full from the latest record of each node of the run each time it is w
 - `NRS_484B_253_o2` span k5 (subject) "and the drivers of all other vehicles" · `agency` · carried by `ru.aggregate=DEF-NRS-484A-320::vehicle` · why: "'drivers' read through the vehicles' controlled motion." · from `iter-001/plan/blueprint.jsonl` (plan)
 - `NRS_484B_257_1_o1` span e3 (subject) "the driver of a vehicle" · `agency` · carried by `ru.aggregate=DEF-NRS-484A-320::vehicle` · why: "'the driver' read through the vehicle's controlled motion." · from `iter-001/plan/blueprint.jsonl` (plan)
 - `NRS_484B_257_1_o2` span e3 (subject) "the driver of a vehicle" · `agency` · carried by `ru.aggregate=DEF-NRS-484A-320::vehicle` · why: "'the driver' read through the vehicle's controlled motion." · from `iter-001/plan/blueprint.jsonl` (plan)
-- `NRS_484B_257_2_o1` span h2 (subject) "2. The driver of a vehicle" · `agency` · carried by `ru.aggregate=DEF-NRS-484A-320::vehicle` · why: "'The driver' read through the vehicle's controlled motion." · from `iter-001/plan/blueprint.jsonl` (plan)
+- `NRS_484B_257_2_o1` span h2 (subject) "2. The driver of a vehicle" · `agency` · carried by `ru.aggregate=DEF-NRS-484A-320::vehicle` · why: "'The driver' read through the vehicle's controlled motion." · from `iter-003/plan/blueprint.jsonl` (plan)
 - `NRS_484B_257_2_o2` span h2 (subject) "2. The driver of a vehicle" · `agency` · carried by `ru.aggregate=DEF-NRS-484A-320::vehicle` · why: "'The driver' read through the vehicle's controlled motion." · from `iter-001/plan/blueprint.jsonl` (plan)
 - `NRS_484B_260` span u1 (subject) "The driver of a vehicle" · `agency` · carried by `ru.aggregate=DEF-NRS-484A-320::vehicle` · why: "'The driver of a vehicle' is read through the vehicle's controlled motion." · from `accepted_nodes.jsonl` (accepted)
 - `NRS_484B_263_o1` span t1 (subject) "The driver of a vehicle" · `agency` · carried by `ru.aggregate=DEF-NRS-484A-320::vehicle` · why: "'The driver of a vehicle' is read through the vehicle's controlled motion." · from `accepted_nodes.jsonl` (accepted)
