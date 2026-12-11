@@ -54,7 +54,17 @@ ontology. A stale row (its `check_key` changed) is rendered again; when its `s_i
 row's, a `carried` row reuses that row's judgment (`s_clear`, `s_conditional`, `s_finding` or
 `s_incomplete`), with no call: it names the row it carries and the original call's kept evidence (its
 call directory, response, rules and context), and it is a reuse of that one answer, never a new
-sample. An operator's `rereview` of a law (`rereview`, recorded with who and why in the law's state)
+sample. When the last row's key differs only by the implementation digest (`request_unchanged`: the request
+the same byte for byte, which holds the law's rendering, the operator's entries shown, the prompt and the output
+schema, and the model, effort, output bound, Core and ontology the same), the review stage judges the stored
+answers it rests on again by today's checks (`recheck_stored`), with no call: when each is valid today and the
+row has the reviewer's samples, a `carried` row holds the judgment derived again (two samples combined as a
+review's are, the second judged on its anchored request rendered again today, which must be the one it was asked
+on byte for byte) and records the implementation digests it was made and judged under (`rechecked`); a first
+answer that failed validation and is valid today is adopted as the first sample of a review of two samples,
+whose second is asked; anything else is reviewed afresh. An implementation that differs from the row's is that
+of another run (a source run whose evidence a subset run copied): a run's own rows share its implementation.
+An operator's `rereview` of a law (`rereview`, recorded with who and why in the law's state)
 makes its next review, in the review stage or in a candidate's check, send a fresh call instead.
 
 Rows. `review_evidence.jsonl` in the run's directory holds rows of `schema` `s_review/1` and `source`
@@ -65,14 +75,16 @@ and, when that row certifies, at it as its certificate. A row counts only throug
 only while its key equals the key computed now. A candidate stages its rows and pointers in its own
 copies, published with its commit in one journal, or never.
 
-Copied evidence. A subset run's entry (`copy_entry`) brings each copied law's last carryable row from its
+Copied evidence. A subset run's entry (`copy_entry`) brings each copied law's last carryable row (or its last
+row of a first answer that failed validation, which only `recheck_stored` reads) from its
 source run, with the row it carries, the operations they rest on and those calls' files, and points the
 law's state at it; each such row, operation and pointer is marked `copied_from` (the source run), the
 operations renamed `copied:<source>:<id>` and their files kept under `COPIED_DIR` at their paths in the
 source. A copied row is never a credential (`own_status` reads it as `not_run`): the run's review stage
 carries its judgment, as it carries the run's own last row, when its input key equals the key computed now
-and it was judged under the run's coverage policy and credential (`carry_fits`), and reviews the law
-afresh otherwise. A copied call's answer is read as kept (`stored_answer`): it was settled in its own run.
+and it was judged under the run's coverage policy and credential (`carry_fits`), judges its stored answers
+again when only the implementation digest differs (`recheck_stored`, under the same `carry_fits`), and reviews
+the law afresh otherwise. A copied call's answer is read as kept (`stored_answer`): it was settled in its own run.
 
 Operations. Every call is an operation of the run's operations log (`review_operations.jsonl` of
 each iteration directory, read as one), append only, never rolled back with a candidate, its call's
@@ -1343,10 +1355,120 @@ def _prev_row(states: dict, law: str, rows: dict) -> tuple[dict | None, str | No
     return row, sha
 
 
+#: The fields a candidate's re-check writes into a law's row (`after_recheck`): a row holding any was judged against
+#: a re-check as well as its own answers, which alone do not give its judgment again.
+RECHECK_FIELDS = ("recheck", "resolved_findings", "current_rules", "current_context")
+#: The dispositions of a row whose stored answers may be judged again under another implementation
+#: (`recheck_stored`): a judgment a review carries, and a first answer that failed validation.
+RECHECKED = CARRIED + ("s_failed",)
+
+
+def _stored_row(states: dict, law: str, rows: dict) -> tuple[dict | None, str | None]:
+    """The law's last row when the stored answers it rests on may be judged again under another implementation
+    (`recheck_stored`), and its digest: a `review` or `carried` row of `RECHECKED` with its input key, its
+    implementation digest, its operation and answer, no field of a candidate's re-check (`RECHECK_FIELDS`), and,
+    when it failed validation, its one sample (a first answer that failed is never followed by a second)."""
+    sha = ((states.get(law) or {}).get("last") or {}).get("row")
+    row = rows.get(sha) if sha else None
+    if row is None or row.get("kind") not in ("review", "carried") or row.get("disposition") not in RECHECKED \
+            or not row.get("s_input_key") or not (row.get("impl") or {}).get("s") or not row.get("operation") \
+            or not row.get("answer_sha") or any(row.get(k) for k in RECHECK_FIELDS) \
+            or (row["disposition"] == "s_failed" and row.get("samples")):
+        return None, None
+    return row, sha
+
+
+def request_unchanged(row: dict, rendered, reviewer, base: dict) -> bool:
+    """Whether a row's input differs from today's in the reviewer's implementation digest at most: the row's request
+    is today's byte for byte (`request_sha`: the law's rendering, the operator's entries shown, the prompt and the
+    output schema, all of which the request holds), and its input key recomputed on today's request under the
+    row's own implementation digest is its key (the same model, effort, output bound, Core and ontology)."""
+    old = (row.get("impl") or {}).get("s")
+    return bool(old) and row.get("request_sha") == rendered.request_sha \
+        and input_key_of(row) == plain_input_key(rendered, reviewer, old, base)
+
+
+def _stored_judged(run, reviewer, op: str, answer_sha: str | None, rendered, policy: str) -> tuple | None:
+    """(the stored answer of the operation `op`, its judgment by today's checks on `rendered`), or None: the
+    operation holds no answer, the call marked its answer invalid, the answer cannot be read back as the one
+    recorded (`answer_sha`), or today's checks fail it."""
+    o = read_ops(run).get(op) or {}
+    if o.get("state") != "answered" or o.get("invalid"):
+        return None
+    got = stored_answer(run, reviewer, o)
+    if got is None or getattr(got, "state", None) != "answered" or getattr(got, "response_sha", None) != answer_sha:
+        return None
+    judged = judge_answer(reviewer, got, rendered, policy)
+    return None if judged.get("disposition") == "s_failed" else (got, judged)
+
+
+def recheck_stored(run, ledger, law: str, reviewer, txn, base: dict, impl: str, cfg: dict, rendered, key: str, rows: dict,
+                   common: tuple) -> tuple[dict | None, dict | None]:
+    """The law's stored answers judged again by today's checks, with no call, when its last row (`_stored_row`) was
+    made by another implementation of the reviewer than the run's (`impl`), fits the run's configuration
+    (`carry_fits`), was asked on the request the law has today (`request_unchanged`) and the operator asked for no
+    fresh review (`rereview`). Returns (row, None), (None, adopted) or (None, None):
+    - row: every sample the row rests on is valid today and the row has the reviewer's samples (a failed first
+      answer counts as a row of one sample): a `carried` row of the judgment derived again (`_judged_row`; with
+      two samples, the second answer judged on its request rendered again today, anchored on the first answer's
+      items, which must be the request it was asked on byte for byte, and the two combined, `two_sample_row`),
+      naming the row it carries (`carries`), its operation and kept evidence, and recording the re-check
+      (`rechecked`: the implementation digest the row was made under, today's, and the row's disposition);
+    - adopted: a first answer that failed validation is valid today and the reviewer takes two samples:
+      `{"got", "op", "judged", "slot_of", "rechecked"}`, the answer adopted as the review's first sample, its
+      second asked beside `slot_of` (an id fixed by the adopted operation, so a resumed review adopts the same
+      second slot);
+    - (None, None) otherwise: the law is reviewed afresh."""
+    prev, prev_sha = _stored_row(run.review_states, law, rows)
+    if prev is None or prev["impl"]["s"] == impl or not carry_fits(prev, cfg) or rereview_pending(run.review_states, law) \
+            or not request_unchanged(prev, rendered, reviewer, base):
+        return None, None
+    want, failed = samples_of(reviewer), prev["disposition"] == "s_failed"
+    stored = list(prev.get("samples") or [])
+    if not failed and len(stored or [None]) != want:
+        return None, None
+    policy = cfg["coverage"]
+    first = _stored_judged(run, reviewer, prev["operation"], prev["answer_sha"], rendered, policy)
+    if first is None:
+        return None, None
+    got, judged = first
+    rechecked = {"impl_was": prev["impl"]["s"], "impl": impl, "row": prev_sha, "disposition_was": prev["disposition"]}
+    if failed and want == 2:
+        return None, {"got": got, "op": prev["operation"], "judged": judged, "rechecked": rechecked,
+                      "slot_of": op_id(f"stage:{common[3]}:{law}:stored-{_sha(prev['operation'])[:12]}", law)}
+    if failed and want != 1:
+        return None, None
+    row = _judged_row(*common, rendered, key, prev["operation"], got, judged, call_files(run, prev["operation"]))
+    if want == 2:
+        from . import s_checks
+        s1 = stored[1]
+        earlier = {**s_checks.earlier_items(json.loads(got.text), rendered.context), "answer_sha": got.response_sha}
+        view, reading, ctx = _on(run, txn)
+        try:
+            with ctx:
+                second, _why = render_for(view, reading, ledger, law, reviewer, base, earlier)
+        except (ReviewerUnavailable, OSError, KeyError, ValueError):
+            return None, None
+        if second is None or second.request_sha != s1.get("request_sha") \
+                or plain_input_key(second, reviewer, impl, base) != s_input_key(rendered, reviewer, impl, base):
+            return None, None
+        other = _stored_judged(run, reviewer, s1.get("operation"), s1.get("answer_sha"), second, policy)
+        if other is None:
+            return None, None
+        row = two_sample_row(common[0], law, row, second, s_input_key(second, reviewer, impl, base), s1["operation"], other[0],
+                             other[1], call_files(run, s1["operation"]), policy)
+    origin = prev.get("carries") or prev_sha
+    return ({**row, "kind": "carried", "carries": origin, "reuse": True, "rechecked": rechecked,
+             "why": f"its request is unchanged: its stored answer(s) judged again by the checks of implementation {impl[:12]} "
+                    f"(made under {prev['impl']['s'][:12]}, then {prev['disposition']}); it carries row {origin[:16]}"
+                    + (f"; {row['why']}" if row.get("why") else "")}, None)
+
+
 def review_law(run, ledger, law: str, reviewer, persist: Callable[[], None], to_user: list[str], txn=None) -> str:
     """Review one law on the library in force (the read-only candidate `txn` when given): rendered;
     an input unchanged since its last row carried, with no call, unless the operator asked for a fresh
-    review (`rereview`); else the stage's operation of the law sent once (its attempt counted and
+    review (`rereview`); a last row of another implementation on today's request judged again from its stored
+    answers (`recheck_stored`: carried, or its failed first answer adopted); else the stage's operation of the law sent once (its attempt counted and
     committed before the call), or its stored answer adopted, and, for a reviewer of two samples, a valid
     first answer followed by its second sample (`second_sample`), the row combining both; the row
     appended and its pointers committed. A request the export could not build counts in the persistent infrastructure count
@@ -1385,10 +1507,12 @@ def review_law(run, ledger, law: str, reviewer, persist: Callable[[], None], to_
         rows = read_rows(evidence_file(run))
         prev, prev_sha = _prev_row(run.review_states, law, rows)
         if prev is not None and input_key_of(prev) == key and carry_fits(prev, cfg) and not rereview_pending(run.review_states, law):
-            row = _carried_row(*common, key, prev, prev_sha)
+            row, adopted = _carried_row(*common, key, prev, prev_sha), None
         else:
-            got, op = None, st.get("s_op")
-            if op and op != (rows.get((st.get("last") or {}).get("row")) or {}).get("operation"):
+            row, adopted = recheck_stored(run, ledger, law, reviewer, txn, base, impl["s"], cfg, rendered, key, rows, common)
+        if row is None:
+            got, op = (adopted["got"], adopted["op"]) if adopted else (None, st.get("s_op"))
+            if adopted is None and op and op != (rows.get((st.get("last") or {}).get("row")) or {}).get("operation"):
                 state, got = call(run, reviewer, law, rendered, key, op, send=False)      # the open attempt: its answer, never a resend
                 if state == "held":
                     return "unreconciled"
@@ -1430,16 +1554,19 @@ def review_law(run, ledger, law: str, reviewer, persist: Callable[[], None], to_
                     to_user.append(f"`{law}`: its review call {op} " + ("was not sent" if state == "not_executed" else
                                    "has no known outcome: reconcile it, it is never sent again"))
                     return "unavailable"
-            judged = judge_answer(reviewer, got, rendered, cfg["coverage"])
+            judged = adopted["judged"] if adopted else judge_answer(reviewer, got, rendered, cfg["coverage"])
             row = _judged_row(*common, rendered, key, op, got, judged, call_files(run, op))
             if row["disposition"] == "s_failed":
                 st["property_failures"] = int(st.get("property_failures", 0)) + 1
             elif samples_of(reviewer) > 1:
-                state, row, said = second_sample(run, ledger, law, reviewer, txn, base, impl["s"], cfg, row, got, rendered, op, st, where)
+                state, row, said = second_sample(run, ledger, law, reviewer, txn, base, impl["s"], cfg, row, got, rendered, op, st, where,
+                                                 slot_of=adopted["slot_of"] if adopted else None)
                 if row is None:
                     persist()
                     to_user.append(said)
                     return state
+            if adopted:
+                row["rechecked"] = adopted["rechecked"]
     emit(evidence_file(run), run.review_states, law, row)     # nothing until the pointers below are committed
     if row["kind"] != "carried":
         consume_rereview(run.review_states, law, row)
@@ -1489,10 +1616,11 @@ def sample_record(k: int, row: dict) -> dict:
 
 
 def second_sample(run, ledger, law: str, reviewer, txn, base: dict, impl: str, cfg: dict, first: dict, got, rendered, op: str,
-                  st: dict, where: dict) -> tuple[str, dict | None, str]:
+                  st: dict, where: dict, slot_of: str | None = None) -> tuple[str, dict | None, str]:
     """The second sample of a review whose first answer `got` (asked on `rendered` under the slot `op`) was judged
     valid into the row `first`: the law rendered again with the first answer's items to assess again
-    (`s_checks.earlier_items`, with its digest), sent once under the slot beside the first's (`second_op`, a new
+    (`s_checks.earlier_items`, with its digest), sent once under the slot beside the first's (`second_op`; beside
+    `slot_of` instead when given: a first answer stored by an earlier implementation, `recheck_stored`; a new
     slot after one that ended with no answer to adopt: `SAMPLE_ENDED`), or its stored answer adopted; judged; and
     combined with the first (`s_checks.combine_samples`). Returns ("answered", the combined row, "") or, when no
     combined row can be given, (the review's outcome, None, the operator's line): the review is incomplete, no
@@ -1516,10 +1644,11 @@ def second_sample(run, ledger, law: str, reviewer, txn, base: dict, impl: str, c
         return "unavailable", None, (f"`{law}`: its second review sample could not be asked ({str(why or 'its inputs changed')[:200]}); "
                                      f"nothing judged, an infrastructure failure ({n} of {cfg['infra_attempts']} retries beyond the first)")
     key = s_input_key(second, reviewer, impl, base)
-    slot = fresh_slot(run, second_op(op), SAMPLE_ENDED)
+    beside = second_op(slot_of or op)
+    slot = fresh_slot(run, beside, SAMPLE_ENDED)
     state, got1 = call(run, reviewer, law, second, key, slot)
     if state == "failed":                       # a stored answer of another input: never resent; its successor is asked
-        slot = fresh_slot(run, second_op(op), SAMPLE_ENDED)
+        slot = fresh_slot(run, beside, SAMPLE_ENDED)
         state, got1 = call(run, reviewer, law, second, key, slot)
     if state == "held":
         return "unreconciled", None, f"`{law}`: its second review sample {slot} has no known outcome: reconcile it, it is never sent again"
@@ -1542,15 +1671,23 @@ def second_sample(run, ledger, law: str, reviewer, txn, base: dict, impl: str, c
         return "unavailable", None, (f"`{law}`: its second review sample {slot} {what}: the review is incomplete, nothing of the first "
                                      f"sample alone is credited (an infrastructure failure, {infra_failures(run, law)} of "
                                      f"{cfg['infra_attempts']} retries beyond the first)")
-    comb = s_checks.combine_samples(first, judged, json.loads(got1.text), second.context, cfg["coverage"])
+    return "answered", two_sample_row(view, law, first, second, key, slot, got1, judged, call_files(run, slot), cfg["coverage"]), ""
+
+
+def two_sample_row(view, law: str, first: dict, second, key: str, slot: str, got1, judged: dict, files: dict, policy: str) -> dict:
+    """The row of a review of two valid samples: the first's row `first`, and the second answer `got1` asked on
+    `second` (input key `key`, slot `slot`, kept evidence `files`) and judged `judged`, combined
+    (`s_checks.combine_samples`): the findings and holes both hold, every other one a note, both samples recorded."""
+    from . import s_checks
+    comb = s_checks.combine_samples(first, judged, json.loads(got1.text), second.context, policy)
     one = _judged_row(view, law, first["where"], first["stage_id"], first["plan"], first["roots"], first["closure"], first["check_key"],
-                      first["impl"], first["policy"], second, key, slot, got1, judged, call_files(run, slot))
+                      first["impl"], first["policy"], second, key, slot, got1, judged, files)
     alone = sum(1 for n in comb["notes"] if n.get("why") == s_checks.SINGLE_SAMPLE)
-    return "answered", {**first, "findings": in_cluster_order(comb["findings"], comb["clusters"]), "holes": comb["holes"],
-                        "clusters": comb["clusters"], "notes": list(first.get("notes") or []) + comb["notes"],
-                        "disposition": comb["disposition"], "samples": [sample_record(0, first), sample_record(1, one)],
-                        "why": f"two samples: {len(comb['agreed'])} finding(s) both hold; {alone} finding(s) or hole(s) of one sample "
-                               "only, kept as notes"}, ""
+    return {**first, "findings": in_cluster_order(comb["findings"], comb["clusters"]), "holes": comb["holes"],
+            "clusters": comb["clusters"], "notes": list(first.get("notes") or []) + comb["notes"],
+            "disposition": comb["disposition"], "samples": [sample_record(0, first), sample_record(1, one)],
+            "why": f"two samples: {len(comb['agreed'])} finding(s) both hold; {alone} finding(s) or hole(s) of one sample "
+                   "only, kept as notes"}
 
 
 def _where_in_rules(loc) -> str:
