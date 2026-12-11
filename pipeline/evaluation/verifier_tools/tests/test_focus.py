@@ -14,7 +14,7 @@ import unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-DELIVERED = Path(os.environ.get("DELIVERED", HERE.parent.parent / "verifier" / "demo43d")).resolve()
+DELIVERED = Path(os.environ.get("DELIVERED", HERE.parent.parent / "verifier" / "demo50")).resolve()
 sys.path.insert(0, str(DELIVERED))
 from traffic_verifier import focus  # noqa: E402
 
