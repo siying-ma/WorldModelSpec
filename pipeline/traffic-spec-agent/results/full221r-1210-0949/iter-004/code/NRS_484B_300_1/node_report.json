@@ -1,0 +1,14 @@
+{
+  "doubts": [
+    {
+      "span": "l6",
+      "why": "Words: 'of any official traffic-control device placed in accordance with the provisions of chapters 484A to 484E'. The record maps l6 to dev.governs, dev.traffic_signal, dev.regulatory_sign and dev.pedestrian_signal, but its applicability text ('s, of the vehicle aggregate, at any observation; not where …') does not state this device condition. The written rule conjoins into the applicability: some travel region s occupies is governed by a traffic signal head, a pedestrian signal head or a regulatory sign. A device of any other kind (lane control signal, stop sign, yield sign, speed-limit sign, zone sign, railway signal, temporary traffic control) does not engage the rule on its own. witness branch_4 has a red_x lane control signal alone, and the rule is not applicable.",
+      "check": "Decide whether the official-device reading should be limited to these three device kinds. Should it cover every device kind whose instructions the device-instruction rules read, or be no applicability condition at all (left to the lawful set)?"
+    },
+    {
+      "span": "l1",
+      "why": "The record composes NRS_484B_307_12a case drive_in_green_arrow_lane as an exception that lifts the whole duty. Wherever s is in a lane with a green_down_arrow lane control signal ahead, no device instruction is enforced through this rule, including other devices' instructions (branch_1: s closes without slowing on a car stopped in its lane and is not applicable). The 8d and 9b proceed_after_two_cycles cases are read the same way.",
+      "check": "Decide whether the 12a permission (and the 8d/9b permissions) should except this duty as a whole, or only the instruction those permissions relax."
+    }
+  ]
+}

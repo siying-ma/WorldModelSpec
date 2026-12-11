@@ -4026,6 +4026,12 @@
   ],
   "node": "LVMC_11_52_305_A"
  },
+ "it is unlawful for any driver": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_300_1"
+ },
  "it is unlawful for any pedestrian": {
   "atoms": [
    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
@@ -5599,6 +5605,15 @@
   ],
   "node": "LVMC_11_40_110"
  },
+ "placed in accordance with the provisions of chapters 484a to 484e, inclusive, of nrs": {
+  "atoms": [
+   "dev.governs",
+   "dev.pedestrian_signal",
+   "dev.regulatory_sign",
+   "dev.traffic_signal"
+  ],
+  "node": "NRS_484B_300_1"
+ },
  "prior to changing the course": {
   "atoms": [
    "drv.lane.enters_neighbour_lane",
@@ -7068,6 +7083,14 @@
   ],
   "node": "LVMC_11_40_080"
  },
+ "to disobey the instructions": {
+  "atoms": [
+   "dev.governs",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_300_1"
+ },
  "to drive": {
   "atoms": [
    "kin.speed"
@@ -7353,6 +7376,15 @@
    "st.travel_region"
   ],
   "node": "LVMC_11_16_060"
+ },
+ "unless at the time otherwise directed by a police officer": {
+  "atoms": [
+   "dev.governs",
+   "dev.human_direction",
+   "rel.occupies",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_300_1"
  },
  "unless authorized by official traffic-control devices": {
   "atoms": [

@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "abd80ef45a054dae91475dce369f3c49",
+ "result": {
+  "duration_api_ms": 952275,
+  "stop_reason": "end_turn",
+  "session_id": "9d03ebbe-3ab8-40a5-9826-318c13fce48e",
+  "total_cost_usd": 5.30796816,
+  "usage": {
+   "input_tokens": 54,
+   "cache_creation_input_tokens": 227901,
+   "cache_read_input_tokens": 3996208,
+   "output_tokens": 110138,
+   "output_tokens_details": {
+    "thinking_tokens": 78142
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 227901,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1128,
+     "cache_read_input_tokens": 229515,
+     "cache_creation_input_tokens": 3140,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3140
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 54,
+    "outputTokens": 110138,
+    "cacheReadInputTokens": 3996208,
+    "cacheCreationInputTokens": 227901,
+    "webSearchRequests": 0,
+    "costUSD": 5.30796816,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 78142,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 227901,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01WtMbZJhTRrvS8uqokJay3H",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221r-1210-0949 --node_id NRS_484B_300_1 --help",
+     "description": "Check gate help"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 33,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "NRS_484B_300_1 passes the gate: **OK** on the third counted run, with 3 of the 6 runs left. All 50 witnesses hold, and the gate checked all 21 no_effect entries against the real library rules. The OK output also says \"reported, not judged: 9 witness(es) not decided with the run's library as the rule-set members\". It doesn't name the nine; each passes with the member rules its witness declares.\n\n**The rule** (`NRS_484B_300_1.lean`)\n- **Who it binds:** `s` must be a vehicle (`ru_aggregate … DEF-NRS-484A-320::vehicle`).\n- **When it applies:** all four must hold.\n  - **Official device:** a traffic signal head, pedestrian signal head or regulatory sign governs a travel region `s` occupies.\n  - **No police officer:** no police officer is directing traffic over a travel region `s` occupies.\n  - **No 307 exception:** none of the three composed cases holds (8d and 9b `proceed_after_two_cycles`, 12a `drive_in_green_arrow_lane`).\n- **Duty:** `lawful (purpose deviceInstruction) s`, meaning `s` complies with every device-instruction rule engaged for it.\n\n**Witnesses** (`NRS_484B_300_1.lean` in the witness tree)\n- **Map and members:** every witness uses one fixed four-leg junction. Each witness lists small device-instruction rules of its own for `lawful` to range over (yield, no entry on red, stop under a red X, keep to the arrow's path, stay on the highway).\n- **Permit:** a green down-arrow ahead of `s` turns on the 12a exception, which would make the rule not applicable. So in `permit`, `s` drives under the gantry: not applicable at first, compliant once the signal is behind it.\n- **Branch witnesses:** I added four so every part of the formula changes some verdict. One shows the 12a case lifting the duty; one each has a regulatory sign or a pedestrian head as the only official device; one has only a lane control signal, and the rule does not apply.\n\n**Gate history**\n- **Run 1:** `no_effect_17_broken` failed because library rule 8e was never violated. My likely explanation: signal head 50 also governed the junction, which lies on the cross street and showed red, and that counts as a red on the cross street.\n- **Run 2:** wasted. I had added a second spelling of the city-limits assumption id, and it isn't a valid id.\n- **Run 3:** in the 8e witnesses, head 50 now governs only the two approach lanes. OK.\n\n**Two doubts, recorded in `node_report.json` for review**\n- **l6, the official device:** the record's own applicability text doesn't mention this condition, but the record ties those device atoms to l6 and the harness skeleton puts l6 in the applicability. As written, a lane control signal, stop sign or yield sign alone doesn't engage the rule (`branch_4`). Someone should decide whether that's the intended reading.\n- **l1, the exceptions:** wherever 12a's lane-use case holds, the whole duty is lifted, not just the instruction that case relaxes. In `branch_1`, `s` closes on a stopped car without slowing and the rule doesn't apply. The 8d and 9b cases work the same way.\n\n`task_result.md` in the working directory has the full run log and the choices I made.",
+  "ttft_ms": 66221,
+  "type": "result",
+  "duration_ms": 1715059,
+  "uuid": "ee6d9315-a95b-449d-b155-89958ae78fbe",
+  "ttft_stream_ms": 10556,
+  "time_to_request_ms": 4919,
+  "first_content_frame_ms": 10556,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 54,
+    "outputTokens": 110138,
+    "cacheReadInputTokens": 3996208,
+    "cacheCreationInputTokens": 227901,
+    "webSearchRequests": 0,
+    "costUSD": 5.30796816,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 78142,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 227901,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.420Z",
+  "written_at": "2026-12-11T01:18:18.192Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

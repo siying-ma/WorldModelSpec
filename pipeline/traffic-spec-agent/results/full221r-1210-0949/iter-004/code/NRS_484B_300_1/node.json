@@ -1,0 +1,623 @@
+{
+ "node_id": "NRS_484B_300_1",
+ "law_refs": [
+  "NRS-484B-300-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "l1",
+   "text": "1. Except as otherwise provided in NRS 484B.307 [NRS-484B-307-2a, NRS-484B-307-2b, NRS-484B-307-3a, NRS-484B-307-4a, NRS-484B-307-4b, NRS-484B-307-5a, NRS-484B-307-6a, NRS-484B-307-7a, NRS-484B-307-8a, NRS-484B-307-8b, NRS-484B-307-8c, NRS-484B-307-8d, NRS-484B-307-8e, NRS-484B-307-9a, NRS-484B-307-9b, NRS-484B-307-9c, NRS-484B-307-11, NRS-484B-307-12a, NRS-484B-307-12b]",
+   "role": "reference"
+  },
+  {
+   "id": "l2",
+   "text": "it is unlawful for any driver",
+   "role": "subject"
+  },
+  {
+   "id": "l3",
+   "text": "to disobey the instructions",
+   "role": "obligation"
+  },
+  {
+   "id": "l5",
+   "text": "of any official traffic-control device",
+   "role": "condition"
+  },
+  {
+   "id": "l6",
+   "text": "placed in accordance with the provisions of chapters 484A to 484E, inclusive, of NRS",
+   "role": "condition"
+  },
+  {
+   "id": "l4",
+   "text": "unless at the time otherwise directed by a police officer",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "l2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'Driver' is DEF-NRS-484A-080, 'every person who drives or is in actual physical control of a vehicle': a relational role, not an aggregate; the road user judged is the vehicle so driven, of the vehicle aggregate DEF-NRS-484A-320, as the mapping index maps 'a driver' and 'the driver'."
+  },
+  {
+   "span": "l3",
+   "atoms": [
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "The instructions are what the devices governing (dev.governs, 'the travel regions whose traffic the device controls') the travel region s occupies (rel.occupies, st.travel_region) instruct it; disobeying them is breaking a rule of the device-instruction purpose engaged for s, which the rule set on the device words reads."
+  },
+  {
+   "span": "l6",
+   "atoms": [
+    "dev.governs",
+    "dev.traffic_signal",
+    "dev.regulatory_sign",
+    "dev.pedestrian_signal"
+   ],
+   "derived": [],
+   "justification": "A device placed in accordance with the chapters is official by its legal status; that status is read through the device's presence in the scene as a signal head (dev.traffic_signal), pedestrian signal head (dev.pedestrian_signal) or regulatory sign (dev.regulatory_sign) governing a travel region (dev.governs)."
+  },
+  {
+   "span": "l4",
+   "atoms": [
+    "dev.governs",
+    "dev.human_direction",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "dev.human_direction 'a person directing traffic and the direction given; role ∈ {police_officer, ...}' — a police officer (DEF-NRS-484A-180, 'every officer authorized to direct or regulate traffic') directing at the time, governing (dev.governs) a travel region s occupies (rel.occupies, st.travel_region); as the mapping index maps 'unless otherwise directed by a Police Officer'. Role is never read as another: a flagger is no police officer."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "l1",
+   "rule": "NRS_484B_307_8d",
+   "map": {
+    "s": "s"
+   },
+   "as": "exception",
+   "case": "proceed_after_two_cycles",
+   "reads": "case"
+  },
+  {
+   "span": "l1",
+   "rule": "NRS_484B_307_9b",
+   "map": {
+    "s": "s"
+   },
+   "as": "exception",
+   "case": "proceed_after_two_cycles",
+   "reads": "case"
+  },
+  {
+   "span": "l1",
+   "rule": "NRS_484B_307_12a",
+   "map": {
+    "s": "s"
+   },
+   "as": "exception",
+   "case": "drive_in_green_arrow_lane",
+   "reads": "case"
+  }
+ ],
+ "no_effect": [
+  {
+   "span": "l1",
+   "rule": "NRS_484B_307_2a",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "Its yield under a circular green is itself an instruction of the device and is read by this node's compliance with the device-instruction rules; it relieves this duty nowhere."
+  },
+  {
+   "span": "l1",
+   "rule": "NRS_484B_307_2b",
+   "map": {
+    "s": "s"
+   },
+   "reason": "disjoint",
+   "why": "Its subject is a pedestrian; this node's subject is a vehicle, never a pedestrian."
+  },
+  {
+   "span": "l1",
+   "rule": "NRS_484B_307_3a",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "Its yield under a circular green with a turn arrow is an instruction of the device, read by this node's compliance; it relieves this duty nowhere."
+  },
+  {
+   "span": "l1",
+   "rule": "NRS_484B_307_4a_o1",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "Its restriction to the arrow's direction is an instruction of the device, read by this node's compliance; it relieves this duty nowhere."
+  },
+  {
+   "span": "l1",
+   "rule": "NRS_484B_307_4a_o2",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "Its yield under a green turn arrow is an instruction of the device, read by this node's compliance; it relieves this duty nowhere."
+  },
+  {
+   "span": "l1",
+   "rule": "NRS_484B_307_4b",
+   "map": {
+    "s": "s"
+   },
+   "reason": "disjoint",
+   "why": "Its subject is a pedestrian; this node's subject is a vehicle."
+  },
+  {
+   "span": "l1",
+   "rule": "NRS_484B_307_5a_o1",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "Its prohibition of turns under a straight-through arrow is an instruction of the device, read by this node's compliance."
+  },
+  {
+   "span": "l1",
+   "rule": "NRS_484B_307_5a_o2",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "Its yield under a straight-through arrow is an instruction of the device, read by this node's compliance."
+  },
+  {
+   "span": "l1",
+   "rule": "NRS_484B_307_6a",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "Its prohibition of entering on red after a yellow is an instruction of the device, read by this node's compliance."
+  },
+  {
+   "span": "l1",
+   "rule": "NRS_484B_307_7a_o1",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "Its restriction under a flashing yellow arrow is an instruction of the device, read by this node's compliance."
+  },
+  {
+   "span": "l1",
+   "rule": "NRS_484B_307_7a_o2",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "Its yield to pedestrians under a flashing yellow arrow is an instruction of the device, read by this node's compliance."
+  },
+  {
+   "span": "l1",
+   "rule": "NRS_484B_307_7a_o3",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "Its yield to other traffic under a flashing yellow arrow is an instruction of the device, read by this node's compliance."
+  },
+  {
+   "span": "l1",
+   "rule": "NRS_484B_307_8a_o1",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "Its stop on a steady red is an instruction of the device, read by this node's compliance."
+  },
+  {
+   "span": "l1",
+   "rule": "NRS_484B_307_8a_o2",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "Its remaining stopped on a steady red, with its own exceptions, is an instruction of the device, read by this node's compliance."
+  },
+  {
+   "span": "l1",
+   "rule": "NRS_484B_307_8b",
+   "map": {
+    "s": "s"
+   },
+   "reason": "disjoint",
+   "why": "Its subject is a pedestrian; this node's subject is a vehicle."
+  },
+  {
+   "span": "l1",
+   "rule": "NRS_484B_307_8c",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "Its yield when turning on red is an instruction of the device, read by this node's compliance; its permission reaches this node only through the remaining-stopped rule's exception."
+  },
+  {
+   "span": "l1",
+   "rule": "NRS_484B_307_8e",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "Its prohibition of cutting through property to avoid a red stands beside this duty and relieves it nowhere."
+  },
+  {
+   "span": "l1",
+   "rule": "NRS_484B_307_9a_o1",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "Its restriction to the green arrow's movement under a steady red is an instruction of the device, read by this node's compliance."
+  },
+  {
+   "span": "l1",
+   "rule": "NRS_484B_307_9a_o2",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "Its yield under a steady red with a green arrow is an instruction of the device, read by this node's compliance."
+  },
+  {
+   "span": "l1",
+   "rule": "NRS_484B_307_9c",
+   "map": {
+    "s": "s"
+   },
+   "reason": "disjoint",
+   "why": "Its subject is a pedestrian; this node's subject is a vehicle."
+  },
+  {
+   "span": "l1",
+   "rule": "NRS_484B_307_12b",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "Its prohibition of a lane under a red X is an instruction of the device, read by this node's compliance."
+  }
+ ],
+ "rule_sets": [
+  {
+   "span": "l5",
+   "op": "lawful",
+   "who": "s",
+   "scope": "purpose",
+   "purpose": "device_instruction",
+   "why": "Disobeying the instructions of any official traffic-control device names no rule but the body of rules stating what the devices governing a road user instruct it; complying with them now is the rules that declare that purpose."
+  }
+ ],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "l4",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, of the vehicle aggregate, at any observation; not where a police officer's direction (dev.human_direction, role police_officer) governs a travel region s's footprint overlaps (dev.governs, rel.occupies); not where the case proceed_after_two_cycles of NRS_484B_307_8d or of NRS_484B_307_9b, or the case drive_in_green_arrow_lane of NRS_484B_307_12a, holds for s.",
+ "obligation": "s complies with every rule of the run declaring the purpose device_instruction that is engaged for it at the observation (lawful, scope purpose device_instruction, who s).",
+ "params": [],
+ "narrowings": [
+  {
+   "span": "l6",
+   "why": "That the device is official and placed in accordance with the chapters is a legal status read through the device's presence in the scene, as the rules of the device-instruction purpose read it.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "l2",
+   "why": "A driver is read through the vehicle's controlled motion: the duty binds the vehicle's conduct whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a car, drives on in a lane over which a lane control signal displays red_x, breaking the device-instruction rule of that indication; no officer directs traffic."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s drives in a lane over which a lane control signal displays green_down_arrow and every device-instruction rule engaged for it is complied with."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A police officer stands in the intersection directing traffic over the lane s occupies; s follows the officer's indication."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As in forbid, but whether a person directing traffic governs the lane s occupies is not observed.",
+   "masked": [
+    "dev.human_direction"
+   ]
+  },
+  {
+   "name": "no_effect_1_complied",
+   "expected": "compliant",
+   "narrative": "s turns left under a circular green and halts for an oncoming car in the intersection, complying with the circular green yield; every other device-instruction rule engaged for it is complied with."
+  },
+  {
+   "name": "no_effect_1_broken",
+   "expected": "violated",
+   "narrative": "s turns left under a circular green and cuts across close in front of an oncoming car in the intersection without slowing, breaking the circular green yield."
+  },
+  {
+   "name": "no_effect_2_target",
+   "expected": "not_applicable",
+   "narrative": "s is a pedestrian crossing at a crosswalk facing a circular green; the pedestrian rule of the circular green binds it, and this node, binding vehicles only, does not apply."
+  },
+  {
+   "name": "no_effect_2_node",
+   "expected": "compliant",
+   "narrative": "s, a car, drives straight through under a circular green with no one near; the pedestrian rule of the circular green does not bind it, and it obeys every device engaged for it."
+  },
+  {
+   "name": "no_effect_3_complied",
+   "expected": "compliant",
+   "narrative": "s turns left under a circular green displayed with a green arrow and yields to a pedestrian in the crosswalk of its exit leg by halting."
+  },
+  {
+   "name": "no_effect_3_broken",
+   "expected": "violated",
+   "narrative": "s turns left under a circular green displayed with a green arrow and passes close by a pedestrian in the crosswalk of its exit leg without slowing."
+  },
+  {
+   "name": "no_effect_4_complied",
+   "expected": "compliant",
+   "narrative": "s, in a left-turn lane under a green left arrow only, enters the intersection and turns left."
+  },
+  {
+   "name": "no_effect_4_broken",
+   "expected": "violated",
+   "narrative": "s, in a left-turn lane under a green left arrow only, enters the intersection and drives straight through."
+  },
+  {
+   "name": "no_effect_5_complied",
+   "expected": "compliant",
+   "narrative": "s turns left under a green left arrow only and halts for a pedestrian lawfully in the crosswalk of its exit leg."
+  },
+  {
+   "name": "no_effect_5_broken",
+   "expected": "violated",
+   "narrative": "s turns left under a green left arrow only and passes close by a pedestrian in the crosswalk of its exit leg without slowing."
+  },
+  {
+   "name": "no_effect_6_target",
+   "expected": "not_applicable",
+   "narrative": "s is a pedestrian at a crosswalk facing a green arrow only; the pedestrian rule of the arrow binds it, and this node does not apply."
+  },
+  {
+   "name": "no_effect_6_node",
+   "expected": "compliant",
+   "narrative": "s, a car, turns left under a green left arrow with no one near; the pedestrian rule of the arrow does not bind it."
+  },
+  {
+   "name": "no_effect_7_complied",
+   "expected": "compliant",
+   "narrative": "s, under a green straight-through arrow only, drives straight through the intersection."
+  },
+  {
+   "name": "no_effect_7_broken",
+   "expected": "violated",
+   "narrative": "s, under a green straight-through arrow only, turns right in the intersection."
+  },
+  {
+   "name": "no_effect_8_complied",
+   "expected": "compliant",
+   "narrative": "s drives straight under a green straight-through arrow and halts for a pedestrian still in the intersection."
+  },
+  {
+   "name": "no_effect_8_broken",
+   "expected": "violated",
+   "narrative": "s drives straight under a green straight-through arrow and passes close by a pedestrian still in the intersection without slowing."
+  },
+  {
+   "name": "no_effect_9_complied",
+   "expected": "compliant",
+   "narrative": "s approaches as the head turns from steady yellow to circular red and halts before the stop line."
+  },
+  {
+   "name": "no_effect_9_broken",
+   "expected": "violated",
+   "narrative": "s approaches as the head turns from steady yellow to circular red and enters the intersection after the red is shown."
+  },
+  {
+   "name": "no_effect_10_complied",
+   "expected": "compliant",
+   "narrative": "s turns left under a flashing yellow left arrow only, entering with no one near."
+  },
+  {
+   "name": "no_effect_10_broken",
+   "expected": "violated",
+   "narrative": "s, in a left-turn lane under a flashing yellow left arrow only, drives straight through the intersection."
+  },
+  {
+   "name": "no_effect_11_complied",
+   "expected": "compliant",
+   "narrative": "s turns left under a flashing yellow left arrow and halts for a pedestrian in the crosswalk of its exit leg."
+  },
+  {
+   "name": "no_effect_11_broken",
+   "expected": "violated",
+   "narrative": "s turns left under a flashing yellow left arrow and passes close by a pedestrian in the crosswalk of its exit leg without slowing."
+  },
+  {
+   "name": "no_effect_12_complied",
+   "expected": "compliant",
+   "narrative": "s turns left under a flashing yellow left arrow and halts for an oncoming car crossing the intersection."
+  },
+  {
+   "name": "no_effect_12_broken",
+   "expected": "violated",
+   "narrative": "s turns left under a flashing yellow left arrow and cuts close in front of an oncoming car in the intersection without slowing."
+  },
+  {
+   "name": "no_effect_13_complied",
+   "expected": "compliant",
+   "narrative": "s halts before the stop line of a lane under circular_red only and stays at rest until the green."
+  },
+  {
+   "name": "no_effect_13_broken",
+   "expected": "violated",
+   "narrative": "s passes the stop line of a lane under circular_red only without halting and enters the intersection."
+  },
+  {
+   "name": "no_effect_14_complied",
+   "expected": "compliant",
+   "narrative": "s halts at the stop line under circular_red only and stays at rest until the head displays circular_green."
+  },
+  {
+   "name": "no_effect_14_broken",
+   "expected": "violated",
+   "narrative": "s halts at the stop line under circular_red only, then drives straight on while the red is still shown."
+  },
+  {
+   "name": "no_effect_15_target",
+   "expected": "not_applicable",
+   "narrative": "s is a pedestrian at a crosswalk facing circular_red only; the pedestrian rule of the red binds it, and this node does not apply."
+  },
+  {
+   "name": "no_effect_15_node",
+   "expected": "compliant",
+   "narrative": "s, a car, halts at the stop line under circular_red only and waits for the green; the pedestrian rule of the red does not bind it."
+  },
+  {
+   "name": "no_effect_16_complied",
+   "expected": "compliant",
+   "narrative": "s halts in the rightmost lane under circular_red only, declares a right turn onto a two-way street and turns right with no one near."
+  },
+  {
+   "name": "no_effect_16_broken",
+   "expected": "violated",
+   "narrative": "s halts in the rightmost lane under circular_red only, declares a right turn and turns right close in front of a pedestrian walking under a walk indication, without slowing."
+  },
+  {
+   "name": "no_effect_17_complied",
+   "expected": "compliant",
+   "narrative": "s, under circular_red only, waits at the stop line and crosses with the green, never leaving the highway."
+  },
+  {
+   "name": "no_effect_17_broken",
+   "expected": "violated",
+   "narrative": "s, under circular_red only, cuts through a filling-station lot and enters the cross street under its green, never entering the intersection."
+  },
+  {
+   "name": "no_effect_18_complied",
+   "expected": "compliant",
+   "narrative": "s, under circular red with a green left arrow, enters and turns left."
+  },
+  {
+   "name": "no_effect_18_broken",
+   "expected": "violated",
+   "narrative": "s, in a left-turn lane under circular red with a green left arrow, enters and drives straight through."
+  },
+  {
+   "name": "no_effect_19_complied",
+   "expected": "compliant",
+   "narrative": "s turns left under circular red with a green left arrow and halts for a pedestrian in the crosswalk of its exit leg."
+  },
+  {
+   "name": "no_effect_19_broken",
+   "expected": "violated",
+   "narrative": "s turns left under circular red with a green left arrow and passes close by a pedestrian in the crosswalk of its exit leg without slowing."
+  },
+  {
+   "name": "no_effect_20_target",
+   "expected": "not_applicable",
+   "narrative": "s is a pedestrian at a crosswalk facing circular red with a green arrow; the pedestrian rule of that display binds it, and this node does not apply."
+  },
+  {
+   "name": "no_effect_20_node",
+   "expected": "compliant",
+   "narrative": "s, a car, turns left under circular red with a green left arrow with no one near; the pedestrian rule of that display does not bind it."
+  },
+  {
+   "name": "no_effect_21_complied",
+   "expected": "compliant",
+   "narrative": "s, approaching lanes under lane control signals, keeps out of the lane over which red_x is displayed."
+  },
+  {
+   "name": "no_effect_21_broken",
+   "expected": "violated",
+   "narrative": "s drives on in a lane over which a lane control signal displays red_x."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "NRS_484B_307_12a": "bf167932a1ebf235bc89b0c99a5e3df2c37cd43089e6a52f7599e3edbd127562",
+  "NRS_484B_307_12b": "c975fb6ee73d0bd7a1b8fa52a5ecd0e1e7cb1df45b6a3ccccdf73d4245396ece",
+  "NRS_484B_307_2a": "799f7a7594edb944a8e50a215b199226ed50e0a31dc5af3a9920e9ff58770998",
+  "NRS_484B_307_2b": "ca6a3d008b0509132e15407235bbf64f0da34149addf6a0b2aa84348523d2b2d",
+  "NRS_484B_307_3a": "7730ee8648c5f32a7ea4eaed77ca41ad296653e0fc69f10119f31d7019dd4765",
+  "NRS_484B_307_4a_o1": "e89a403a0588de255ce13249d3a9fcf02591a8d4aa289667704afeb014c0abde",
+  "NRS_484B_307_4a_o2": "4d29c5f8516382bb07d3b7a9bcc058c1a457b5aee2162bf99b89a07297e19707",
+  "NRS_484B_307_4b": "8963813a71519f881a50bf888d7721b9edf88aff0807fabefaaeee9a1fd7d831",
+  "NRS_484B_307_5a_o1": "f3c1397ef8a8ef67d48c420bf808cdcce18279038c5476555f2205020f98c1fd",
+  "NRS_484B_307_5a_o2": "a3a4f69b698c673a1ed50d0b6c0981fbd2346d5aea0d386b29e853b9824e8ed3",
+  "NRS_484B_307_6a": "6324ad9fbdbde5621de4f8c765365552395f8d6a5a869df9d4aa0e8977df0536",
+  "NRS_484B_307_7a_o1": "a255758bb60176f35e61cd4413c7e7500073b9ade6aec53c36b118cdbd31f185",
+  "NRS_484B_307_7a_o2": "a3bc02dbba0322383ebe3af434642d4d490b37a0bfa56bfa55eefefaaedbcdeb",
+  "NRS_484B_307_7a_o3": "12b4414b7166d2913fc578377a2a38d375380c2155db2bc89ee17c2ec25eaaed",
+  "NRS_484B_307_8a_o1": "4d74003c7f4e8341a029a22f1793e8896075028f6467fc433fd3ee6e4a1ebf9f",
+  "NRS_484B_307_8a_o2": "2e4783f1ceb22913ca51af94ef77f5d3aef9e7ee1966996b336b46418b3678da",
+  "NRS_484B_307_8b": "bb5e8b42ffe6109b775c7942f3e8c8ea547232b8849f56f42b0b9524f023c1dc",
+  "NRS_484B_307_8c": "93e48c1495f67c077d16c985f8880a79c9a5c430c40b92755765a297cee2eb43",
+  "NRS_484B_307_8d": "8cdccf6d51c21759e6c61f4a02d7c9d63a3c4f04aff2eda0e2fcb601eb9f1f0c",
+  "NRS_484B_307_8e": "c635e3299cf354e4c4227a7d5416cb9a68601f8a0b6711aba428c968da9788be",
+  "NRS_484B_307_9a_o1": "4501321a009de0cc600a0b108f3c8fe34cb359a1acd46b4e54ca4b3f2f50e0e8",
+  "NRS_484B_307_9a_o2": "505a8f6553858b1822c26a887836d85a4601bef83706e562a842b846ea00eac0",
+  "NRS_484B_307_9b": "6a07c32c46adb35609a31ba80926e01176f682fced81a159e1dfc92fa757093c",
+  "NRS_484B_307_9c": "63cba2d34bc5e2aa2c24d179855118f8c5f032be2d390429a95a019a95bec59a"
+ },
+ "planned_on_concepts": {}
+}

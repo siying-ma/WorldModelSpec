@@ -189,6 +189,7 @@ import TrafficSpec.Rules.NRS_484B.NRS_484B_297_1
 import TrafficSpec.Rules.NRS_484B.NRS_484B_297_2
 import TrafficSpec.Rules.NRS_484B.NRS_484B_297_6_o1
 import TrafficSpec.Rules.NRS_484B.NRS_484B_297_6_o2
+import TrafficSpec.Rules.NRS_484B.NRS_484B_300_1
 import TrafficSpec.Rules.NRS_484B.NRS_484B_307_12a
 import TrafficSpec.Rules.NRS_484B.NRS_484B_307_12b
 import TrafficSpec.Rules.NRS_484B.NRS_484B_307_2a
@@ -523,6 +524,7 @@ def allRules : List Rule := [
   TrafficSpec.Rules.NRS_484B_297_2.rule,
   TrafficSpec.Rules.NRS_484B_297_6_o1.rule,
   TrafficSpec.Rules.NRS_484B_297_6_o2.rule,
+  TrafficSpec.Rules.NRS_484B_300_1.rule,
   TrafficSpec.Rules.NRS_484B_307_12a.rule,
   TrafficSpec.Rules.NRS_484B_307_12b.rule,
   TrafficSpec.Rules.NRS_484B_307_2a.rule,

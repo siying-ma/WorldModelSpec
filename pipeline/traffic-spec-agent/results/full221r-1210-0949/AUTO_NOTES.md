@@ -1,22 +1,32 @@
-# Feedback from iteration 3
+# Feedback from iteration 4
 
-`NRS_484B_267_1c`: revised by a repair session; validated beside this iteration's plan, and coded again if it passes
-`NRS_484B_300_1`: not coded, composes or calls `NRS_484B_307_8a_o2` (unpublished), not usable for building; kept for the next iteration, no attempt counted
-`NRS_484B_267_1c`: gate OK — 9 witnesses, 13 names, composes NRS_484B_267_1b_o1
-`NRS_484B_307_8a_o2`: gate OK — 12 witnesses, 10 names, composes NRS_484B_307_8c,NRS_484B_307_8d
-`NRS_484B_257_2_o1`: gate OK — 19 witnesses, 21 names, composes NRS_484B_257_1_o1; no_effect 1 of `NRS_484B_257_1_o2` checked on no_effect_1_complied and no_effect_1_broken
-`NRS-484B-267-1c` span c8 composes accepted `NRS_484B_267_1b_o1` (as: compliance)
-`NRS-484B-267-1c` span c4 borrows from `DEF-NRS-484A-480-3` the words “at least one flashing red warning lamp visible from the front”
-`NRS-484B-307-8a` span e5 composes accepted `NRS_484B_307_8d` (as: exception)
-`NRS-484B-307-8a` span e8 composes accepted `NRS_484B_307_8c` (as: exception)
-`NRS-484B-257-2` span h4 composes accepted `NRS_484B_257_1_o1` (as: compliance)
-`NRS-484B-257-2` span h4 marks accepted `NRS_484B_257_1_o2` no_effect (cumulative)
+`NRS_484B_300_1`: gate OK — 50 witnesses, 9 names, composes NRS_484B_307_8d,NRS_484B_307_9b,NRS_484B_307_12a; no_effect 1 of `NRS_484B_307_2a` checked on no_effect_1_complied and no_effect_1_broken; no_effect 2 of `NRS_484B_307_2b` checked on no_effect_2_target and no_effect_2_node; no_effect 3 of `NRS_484B_307_3a` checked on no_effect_3_complied and no_effect_3_broken
+`NRS-484B-300-1` span l1 composes accepted `NRS_484B_307_8d` (as: exception)
+`NRS-484B-300-1` span l1 composes accepted `NRS_484B_307_9b` (as: exception)
+`NRS-484B-300-1` span l1 composes accepted `NRS_484B_307_12a` (as: exception)
+`NRS-484B-300-1` span l1 marks accepted `NRS_484B_307_2a` no_effect (cumulative)
+`NRS-484B-300-1` span l1 marks accepted `NRS_484B_307_2b` no_effect (disjoint)
+`NRS-484B-300-1` span l1 marks accepted `NRS_484B_307_3a` no_effect (cumulative)
+`NRS-484B-300-1` span l1 marks accepted `NRS_484B_307_4a_o1` no_effect (cumulative)
+`NRS-484B-300-1` span l1 marks accepted `NRS_484B_307_4a_o2` no_effect (cumulative)
+`NRS-484B-300-1` span l1 marks accepted `NRS_484B_307_4b` no_effect (disjoint)
+`NRS-484B-300-1` span l1 marks accepted `NRS_484B_307_5a_o1` no_effect (cumulative)
+`NRS-484B-300-1` span l1 marks accepted `NRS_484B_307_5a_o2` no_effect (cumulative)
+`NRS-484B-300-1` span l1 marks accepted `NRS_484B_307_6a` no_effect (cumulative)
+`NRS-484B-300-1` span l1 marks accepted `NRS_484B_307_7a_o1` no_effect (cumulative)
+`NRS-484B-300-1` span l1 marks accepted `NRS_484B_307_7a_o2` no_effect (cumulative)
+`NRS-484B-300-1` span l1 marks accepted `NRS_484B_307_7a_o3` no_effect (cumulative)
+`NRS-484B-300-1` span l1 marks accepted `NRS_484B_307_8a_o1` no_effect (cumulative)
+`NRS-484B-300-1` span l1 marks accepted `NRS_484B_307_8a_o2` no_effect (cumulative)
+`NRS-484B-300-1` span l1 marks accepted `NRS_484B_307_8b` no_effect (disjoint)
+`NRS-484B-300-1` span l1 marks accepted `NRS_484B_307_8c` no_effect (cumulative)
+`NRS-484B-300-1` span l1 marks accepted `NRS_484B_307_8e` no_effect (cumulative)
+`NRS-484B-300-1` span l1 marks accepted `NRS_484B_307_9a_o1` no_effect (cumulative)
+`NRS-484B-300-1` span l1 marks accepted `NRS_484B_307_9a_o2` no_effect (cumulative)
+`NRS-484B-300-1` span l1 marks accepted `NRS_484B_307_9c` no_effect (disjoint)
+`NRS-484B-300-1` span l1 marks accepted `NRS_484B_307_12b` no_effect (cumulative)
 
 ## Laws by state
 
 - blocked: 3
 - planned: 257
-
-## Nodes held for a later iteration, and why (no attempt counted)
-
-- `NRS_484B_300_1` held: composes or calls `NRS_484B_307_8a_o2` (unpublished), not usable for building
