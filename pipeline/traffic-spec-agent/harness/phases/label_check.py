@@ -537,12 +537,56 @@ def goal_for(outcome: str) -> str:
     return "coverage" if outcome == "undecided" else "labelled semantic"
 
 
+#: The most lines `deciding_facts` gives a recording.
+DECIDING_FACTS_MAX = 8
+
+
+def deciding_facts(evidence: list[Evidence]) -> list[str]:
+    """The facts that decided a recording's derivations, each in one line, taken from the Explain
+    reports as they are: every temporal operator with the extent its deciding operand held
+    (`held_from_ms`, `held_to_ms`, `held_observations`), the shortest first, and every margin Explain
+    gives for the observation it chose (its `choice_notes`). A pruned report is read whole from the
+    file the check kept (`artifact`), so the facts do not depend on the pruning. At most
+    `DECIDING_FACTS_MAX` lines, two of them kept for margins; nothing is computed from the trace."""
+    holds, margins = {}, []
+
+    def walk(node, rule: str):
+        if isinstance(node, dict):
+            w = node.get("window")
+            if isinstance(w, dict) and w.get("held_observations") is not None:
+                key = (rule, w.get("op"), w.get("decided_at_ms"), w.get("held_from_ms"), w.get("held_to_ms"))
+                holds.setdefault(key, (w["held_observations"], str(node.get("head", ""))[:80], node.get("value")))
+            for k, v in node.items():
+                if k == "choice_notes" and isinstance(v, list):
+                    margins.extend(f"- {rule}: {n}" for n in v if "(margin " in str(n) and f"- {rule}: {n}" not in margins)
+                elif isinstance(v, (dict, list)):
+                    walk(v, rule)
+        elif isinstance(node, list):
+            for x in node:
+                walk(x, rule)
+
+    for e in evidence:
+        report = e.report
+        if e.pruned and e.artifact and Path(e.artifact).is_file():
+            try:
+                report = json.loads(Path(e.artifact).read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                report = e.report
+        walk(report, e.rule)
+    lines = [f"- {rule}: `{op}` = {value} at {at} ms ({head}): its deciding operand held {lo}–{hi} ms, "
+             f"{n} observation(s)"
+             for (rule, op, at, lo, hi), (n, head, value)
+             in sorted(holds.items(), key=lambda kv: (kv[1][0], kv[0][0], kv[0][2] or 0))]
+    margins = margins[:2]
+    return lines[:DECIDING_FACTS_MAX - len(margins)] + margins
+
+
 def render_evidence(chk: LawCheck, repair_goal: str | None = None) -> str:
     """The `## Label mismatches` block for the planner: the contract, the goal (`repair_goal`, else
     `goal_for` of an outcome in `REPAIR_OUTCOMES`; for any other outcome, that the check gives the law
     no label repair goal and its results are context only), the fixed comparison set, the parameters
     the law's rules read with their values, and each eligible recording that does not match with its
-    derivations. No trace, video or mapping."""
+    deciding facts (`deciding_facts`) and its derivations. No trace, video or mapping."""
     eligible = [s for s in chk.scored if s.label is not None]
     if repair_goal is None and chk.outcome not in REPAIR_OUTCOMES:
         goal = " The label check gives this law no label repair goal: its results are context only."
@@ -579,6 +623,10 @@ def render_evidence(chk: LawCheck, repair_goal: str | None = None) -> str:
         for r, x in sorted(s.rules.items()):
             out.append(f"- {r}: verdict {x.get('verdict')}, support {x.get('support')}"
                        + (f", absent {', '.join(x.get('absent', []))}" if x.get("absent") else ""))
+        facts = deciding_facts([e for e in chk.evidence if e.recording_id == s.recording_id and e.ok])
+        if facts:
+            out.append("Deciding facts (read from the derivations below, shortest hold first):")
+            out += facts
         if s.blockers:
             out.append("Why it is unknown (each reason, its kind and who its evidence points at: `library` is a "
                        "repair's to remove; `data`, `harness` and `aggregate` are not removed by "

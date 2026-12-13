@@ -152,6 +152,46 @@ class _Fixture(unittest.TestCase):
         return label_check.check_law("L", ["R1", "R2"], LAW_OF, ds, self.mon, self.exp, self.reading, self.lim)
 
 
+HALT_ONCE = {"rule": "R1", "groundings": [{"bind": ["x=1"], "choice_notes": [
+    "engaged observation at which `kin_speed(x)` is relatively closest to `p.speed_resolution` (margin 1/10)",
+    "comparisons not searched for a margin (under a quantifier or a temporal operator): 3"],
+    "scan": [{"obligation": {"head": "since (looking back)", "value": "true",
+                             "window": {"op": "since", "decided_at_ms": 9000, "held_from_ms": 50, "held_to_ms": 9000,
+                                        "held_observations": 180},
+                             "children": [{"head": "since (looking back)", "value": "true",
+                                           "window": {"op": "since", "decided_at_ms": 7200, "held_from_ms": 7200,
+                                                      "held_to_ms": 7200, "held_observations": 1},
+                                           "children": [{"head": "drv_motion_halted(x=track 1)", "value": "true"}]}]}}]}]}
+
+
+class DecidingFactsTests(unittest.TestCase):
+    def test_the_shortest_hold_comes_first_with_its_extent_and_the_margin_follows(self):
+        ev = [label_check.Evidence("ds:b", "R1", {"x": 1}, True, report=HALT_ONCE)]
+        facts = label_check.deciding_facts(ev)
+        self.assertTrue(facts[0].startswith("- R1: `since` = true at 7200 ms"))
+        self.assertIn("held 7200–7200 ms, 1 observation(s)", facts[0])
+        self.assertIn("held 50–9000 ms, 180 observation(s)", facts[1])
+        self.assertEqual(facts[2], "- R1: " + HALT_ONCE["groundings"][0]["choice_notes"][0])
+        self.assertEqual(len(facts), 3)                       # a note without a margin is not a fact
+
+    def test_a_pruned_report_is_read_whole_from_the_kept_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            kept = Path(d) / "whole.json"
+            kept.write_text(json.dumps(HALT_ONCE))
+            small = {"rule": "R1", "omitted": "every nested part: see the kept report"}
+            ev = [label_check.Evidence("ds:b", "R1", {"x": 1}, True, report=small, pruned=True, artifact=str(kept))]
+            self.assertIn("1 observation(s)", label_check.deciding_facts(ev)[0])
+            ev[0].artifact = str(Path(d) / "gone.json")            # no kept file: what was shown is all there is
+            self.assertEqual(label_check.deciding_facts(ev), [])
+
+    def test_no_window_no_fact_and_the_count_is_bounded(self):
+        self.assertEqual(label_check.deciding_facts([label_check.Evidence("ds:b", "R1", {}, True, report={"rule": "R1"})]), [])
+        many = {"scan": [{"head": "since", "window": {"op": "since", "decided_at_ms": i, "held_from_ms": i, "held_to_ms": i,
+                                                      "held_observations": 1}} for i in range(20)]}
+        self.assertEqual(len(label_check.deciding_facts([label_check.Evidence("ds:b", "R1", {}, True, report=many)])),
+                         label_check.DECIDING_FACTS_MAX)
+
+
 class LabelCheckTests(_Fixture):
     def test_aligned_when_every_plain_label_matches(self):
         c = self.check([("a", "L", "compliant", False, OK), ("b", "L", "Unresolved", False, BAD)])
@@ -168,6 +208,12 @@ class LabelCheckTests(_Fixture):
         self.assertIn("## Label mismatches", block)
         self.assertIn("label compliant, the law's verdict violated, status mismatch", block)
         self.assertNotIn("scenes", block)
+        self.assertNotIn("Deciding facts", block)                # the fake reports carry no window
+        c.evidence[0].report = HALT_ONCE
+        block = label_check.render_evidence(c)
+        facts = block.index("Deciding facts")
+        self.assertLess(facts, block.index("Derivation of"))     # the facts open the recording, before its derivations
+        self.assertIn("1 observation(s)", block[facts:block.index("Derivation of")])
 
     def test_aligned_only_when_every_eligible_label_matches(self):
         blocked = {"R1": [["unknown", {"x": 1}]], "R2": [["not_applicable", {"x": 1}]]}
