@@ -602,13 +602,16 @@ if __name__ == '__main__':
     missing = missing_incorporations(defs_written + out, {d['id'] for d in defs_written})
     assert not missing, ('a text takes a term from a section that is no definition of the corpus: '
                          'add it to INCORPORATED in references.py', missing)
-    # scope edits (tiers.SCOPE_EDITS), applied to the final set of lines
+    # scope edits (tiers.SCOPE_EDITS), applied to the final set of lines: one (words, reason) or a
+    # list of them, removed in order, each matching exactly once at its turn
     for k in SCOPE_EDITS:
         assert k in by_id, ('tiers.py SCOPE_EDITS names a line not in the corpus', k)
-        words, why = SCOPE_EDITS[k]
-        assert by_id[k]['text'].count(words) == 1, ('scope edit does not match exactly once', k, words)
-        by_id[k]['text'] = by_id[k]['text'].replace(words, '', 1)
-        by_id[k]['scope_edit'] = {'removed': words.strip(), 'reason': why}
+        edits = SCOPE_EDITS[k] if isinstance(SCOPE_EDITS[k], list) else [SCOPE_EDITS[k]]
+        for words, why in edits:
+            assert by_id[k]['text'].count(words) == 1, ('scope edit does not match exactly once', k, words)
+            by_id[k]['text'] = by_id[k]['text'].replace(words, '', 1)
+        recorded = [{'removed': words.strip(), 'reason': why} for words, why in edits]
+        by_id[k]['scope_edit'] = recorded[0] if len(recorded) == 1 else recorded
     views = {'excluded': [], 'unobservable': [], 'unresolvable': [], 'judgement': [], 'concrete': []}
     for o in out: views[o['bucket']].append(o)
     for name in ('excluded', 'unobservable', 'unresolvable'):

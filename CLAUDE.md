@@ -262,8 +262,10 @@ feature is not better for being there, and one whose use cannot be stated is rem
   may carry (a located cannot_rate or ungrounded hole, under the bounded policy) is a note there,
   not a regression.
 
-  Review inputs that have not changed reuse their valid evidence; changed inputs are reviewed
-  within the candidate. A dispute goes to the operator, with no added judge. Review implementation,
+  Review inputs that have not changed reuse their valid evidence; a stored answer whose request is
+  unchanged is re-validated and re-derived under the current checks and carried when it remains
+  valid, even when the reviewer implementation changed; a changed request, prompt, schema or model
+  is reviewed afresh, and changed inputs are reviewed within the candidate. A dispute goes to the operator, with no added judge. Review implementation,
   model, prompts, schemas, sampling and bounds are fixed at the first R entry. A review in the
   review stage takes two samples, the second anchored on the first's decomposition. A re-check
   after a repair takes one sample, anchored on the decomposition of the law's review; when that

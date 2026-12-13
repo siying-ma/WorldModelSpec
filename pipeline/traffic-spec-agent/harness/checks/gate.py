@@ -51,7 +51,12 @@ GENERATED = {"library/TrafficSpec/Index.lean", "library/TrafficSpecWitness.lean"
 #: Names a formula reads that no node claims: the clock, which every window over time reads and
 #: no source can fail to observe.
 FREE_USES = {"kin_time"}
-
+#: The carrier reads the lane-first guard holds (`st.lane_enters`, `st.lane_direction`, and the
+#: primitives that measure along `st.lane_direction`), each with the argument that is the carrier.
+LANE_FIRST_READS = {"st_lane_enters": 0, "st_lane_direction": 0, "prim_region_offset_along": 2, "prim_region_gap_along": 2}
+#: What the guard reads, the lane kind test and the occupancy: a record that claims a read above, or a
+#: concept that makes one, may use them unclaimed. They are no claim of the record.
+LANE_FIRST_GUARD_ATOMS = frozenset({"st_lane", "rel_occupies"})
 
 
 def narrowing_key(n: dict) -> tuple[str, str, str]:
@@ -72,6 +77,15 @@ def reads_of_used(used: set[str], accepted_concepts: dict[str, dict] | None) -> 
                 if cid.replace(".", "_") == n:
                     out.update(a.replace(".", "_") for a in rec.get("reads", []))
     return out
+
+
+def implied_uses(claimed: set[str], accepted_concepts: dict[str, dict] | None) -> frozenset[str]:
+    """Names a body may use although its record does not claim them: the lane-first guard's atoms,
+    where the record claims a carrier read the guard holds, itself or through a claimed concept."""
+    reads = set(claimed) | reads_of_used(claimed, accepted_concepts)
+    return LANE_FIRST_GUARD_ATOMS if reads & LANE_FIRST_READS.keys() else frozenset()
+
+
 #: Directories the repository digest does not enter: version control, build outputs, caches, the
 #: launcher's local logs (`.runtime`, kept out of git; nothing of the pipeline reads them), and the
 #: per-iteration task directories (a running session writes its own stream there).
@@ -889,6 +903,7 @@ def run_gate(node: Node, reading: Reading, baseline: dict[str, str], work: Path,
     checks += deep_checks(lambda: (divisions_by_measure(json.loads(col("RULEJSON")[0][0])) if col("RULEJSON") else [])
                           + (slot_range_defects(json.loads(col("RULEJSON")[0][0]), reading, accepted_concepts) if col("RULEJSON") else [])
                           + (region_kind_defects(json.loads(col("RULEJSON")[0][0]), region_kinds_of(col("REGIONKINDS"))) if col("RULEJSON") else [])
+                          + (lane_first_defects(json.loads(col("RULEJSON")[0][0]), accepted_concepts) if col("RULEJSON") else [])
                           + (composition_read_defects(node, json.loads(col("RULEJSON")[0][0])) if col("RULEJSON") else [])
                           + (reuse.inline_defects(json.loads(col("RULEJSON")[0][0]), accepted_concepts or {}) if col("RULEJSON") else [])
                           + (rule_step_defects(node.id, json.loads(col("RULEXJSON")[0][0]), acquisition, reading)
@@ -978,7 +993,8 @@ def run_gate(node: Node, reading: Reading, baseline: dict[str, str], work: Path,
     used = {a for a in col("ATOMS")[0][0].split(",") if a}
     claimed = node.claimed_names()
     canon = owner_name
-    unclaimed = sorted({n for n in used if canon(n) not in claimed and n not in FREE_USES})
+    implied = implied_uses(claimed, accepted_concepts)
+    unclaimed = sorted({n for n in used if canon(n) not in claimed | implied and n not in FREE_USES})
     if unclaimed:
         return Verdict("UNCLAIMED_ATOM", unclaimed)
     used_via = {canon(n) for n in reads_of_used(used, accepted_concepts)}
@@ -1859,6 +1875,18 @@ def region_kinds_of(rows: list[list[str]]) -> dict[tuple[str, int], frozenset[st
     return {(r[0], int(r[1])): frozenset(k for k in r[2].split(",") if k) for r in rows if len(r) >= 3}
 
 
+def kinds_covered(parent: dict[str, str], k: str) -> set[str]:
+    """The kind `k` and every kind refining it, by `surface.kind_refinements` (`parent`)."""
+    out = set()
+    for j in set(parent) | set(parent.values()) | {k}:
+        i = j
+        while i and i != k:
+            i = parent.get(i)
+        if i == k:
+            out.add(j)
+    return out
+
+
 def region_kind_defects(tree, admitted: dict[tuple[str, int], frozenset[str]]) -> list[str]:
     """Every region a formula passes to an atom or a measure where Core admits only some kinds
     (`admitted`, from `region_kinds_of`), bound by a quantifier whose kind ranges over none of them:
@@ -1869,16 +1897,7 @@ def region_kind_defects(tree, admitted: dict[tuple[str, int], frozenset[str]]) -
     if not admitted:
         return []
     parent = surface.kind_refinements()
-
-    def covers(k: str) -> set[str]:
-        out = set()
-        for j in set(parent) | set(parent.values()) | {k}:
-            i = j
-            while i and i != k:
-                i = parent.get(i)
-            if i == k:
-                out.add(j)
-        return out
+    covers = lambda k: kinds_covered(parent, k)
     out: list[str] = []
     stack = [(tree, {})]
     while stack:
@@ -1901,6 +1920,257 @@ def region_kind_defects(tree, admitted: dict[tuple[str, int], frozenset[str]]) -
                     out.append(f"`{name}` reads region `{v}`, quantified over `{k}`, at argument {i + 1}, where Core admits only "
                                f"{', '.join(f'`{s}`' for s in sorted(adm))}")
         stack.extend((y, env) for key, y in x.items() if isinstance(y, (dict, list)))
+    return sorted(set(out))
+
+
+def _flat(f, op: str) -> list:
+    """The operands of a chain of `op` (`and`, `or`) as Core exports it, at any depth; a formula of
+    another shape is its own single operand."""
+    out, stack = [], [f]
+    while stack:
+        x = stack.pop()
+        if isinstance(x, dict) and isinstance(x.get(op), list):
+            stack.extend(reversed(x[op]))
+        else:
+            out.append(x)
+    return out
+
+
+def _arg_vars(args) -> list:
+    return [a.get("var") if isinstance(a, dict) else None for a in args or []]
+
+
+def _no_lane_occupied(f, lane: set[str]) -> tuple[set[str], set[str], str, list[dict]] | None:
+    """`(users, intersections, l, filters)` where `f` states that a road user occupies no lane, or no
+    lane that enters one of the intersections: `¬∃ lane l. rel_occupies u l [∧ st_lane_enters l j]`,
+    or `∀ lane l. ¬(…)`, over a lane kind, the occupancy read now or at an instant the formula names
+    (`since(φ, rel_occupies u l)`, as the carrier's own occupancy may be). `filters` are its other
+    conjuncts, atoms on `l` the caller holds to the carrier's own; None for any other formula."""
+    if not isinstance(f, dict):
+        return None
+    if isinstance(f.get("not"), dict) and "exists_region" in f["not"]:
+        q, body = f["not"], f["not"].get("body")
+    elif "forall_region" in f and isinstance(f.get("body"), dict) and "not" in f["body"]:
+        q, body = f, f["body"]["not"]
+    else:
+        return None
+    kind = q.get("exists_region") or q.get("forall_region")
+    if not (isinstance(kind, dict) and kind.get("lit") in lane):
+        return None
+    l, users, js, filters = q.get("var"), set(), set(), []
+    for c in _flat(body, "and"):
+        vs = _arg_vars(c.get("args")) if isinstance(c, dict) else []
+        if isinstance(c, dict) and c.get("atom") == "st_lane_enters" and len(vs) == 2 and vs[0] == l and vs[1]:
+            js.add(vs[1])
+            continue
+        occ = set()
+        stack = [c]
+        while stack:
+            x = stack.pop()
+            if isinstance(x, dict):
+                xs = _arg_vars(x.get("args")) if x.get("atom") == "rel_occupies" else []
+                if len(xs) == 2 and xs[1] == l and xs[0]:
+                    occ.add(xs[0])
+                stack.extend(y for y in x.values() if isinstance(y, (dict, list)))
+            elif isinstance(x, list):
+                stack.extend(x)
+        if occ:
+            users |= occ
+        elif isinstance(c, dict) and isinstance(c.get("atom"), str) and l in vs:
+            filters.append(c)
+        else:
+            return None
+    return (users, js, l, filters) if users else None
+
+
+def _lane_test(f, v: str, lane: set[str]) -> bool:
+    """`f` has a conjunct that makes region `v` a lane: `st_lane v` (or a kind refining a lane), or
+    `∃ lane k. … ∧ same v k ∧ …`."""
+    for c in _flat(f, "and"):
+        if not isinstance(c, dict):
+            continue
+        if c.get("atom") in {f"st_{k}" for k in lane} and _arg_vars(c.get("args"))[:1] == [v]:
+            return True
+        kind = c.get("exists_region")
+        if isinstance(kind, dict) and kind.get("lit") in lane and any(
+                isinstance(x, dict) and isinstance(x.get("same"), list) and sorted(map(str, _arg_vars(x["same"]))) == sorted([v, str(c.get("var"))])
+                for x in _flat(c.get("body"), "and")):
+            return True
+    return False
+
+
+def _lane_first_scan(tree, roots: dict[str, tuple], carriers_of) -> dict:
+    """One walk of a formula for the lane-first check. `roots` binds region formals (name → key);
+    `carriers_of(name)` gives a concept's carrier formals and occupancy ties, or None. Returns the
+    region binders (key → kind), the carrier reads (key, variable, atom, intersection, concept, trail),
+    the occupancy ties (key → road user → trails; an occupancy negated in place takes no carrier), the
+    atoms each binder's scope reads, and the disjunctions with the bindings they see."""
+    binders: dict = {}
+    scopes: dict = {r: tree for r in roots.values()}
+    reads: list[tuple] = []
+    ties: dict = {}
+    ors: list[tuple] = []
+    stack = [(tree, dict(roots), None)]
+    while stack:
+        x, env, trail = stack.pop()
+        if isinstance(x, list):
+            stack.extend((y, env, trail) for y in x)
+            continue
+        if not isinstance(x, dict):
+            continue
+        q = next((x[key] for key in ("exists_region", "forall_region") if key in x), None)
+        if q is not None:
+            key = len(binders)
+            binders[key] = q.get("lit") if isinstance(q, dict) else None
+            scopes[key] = x
+            env = {**env, x.get("var"): key}
+        name = x.get("atom") or x.get("measure") or x.get("quantity") or x.get("derived")
+        vs = _arg_vars(x.get("args")) if isinstance(name, str) else []
+        if name == "rel_occupies" and len(vs) == 2 and vs[1] in env and vs[0] and not (trail and trail[1] == "not"):
+            ties.setdefault(env[vs[1]], {}).setdefault(vs[0], []).append(trail)
+        if name in LANE_FIRST_READS and len(vs) > LANE_FIRST_READS[name] and vs[LANE_FIRST_READS[name]] in env:
+            v = vs[LANE_FIRST_READS[name]]
+            reads.append((env[v], v, name, vs[1] if name == "st_lane_enters" and len(vs) > 1 else None, None, trail))
+        info = carriers_of(name) if isinstance(name, str) and name.startswith("drv_") else None
+        if info:
+            for pos, atom, jpos in info[0]:
+                if pos < len(vs) and vs[pos] in env:
+                    reads.append((env[vs[pos]], vs[pos], atom, vs[jpos] if jpos is not None and jpos < len(vs) else None, name, trail))
+            for upos, cpos in info[1]:
+                if max(upos, cpos) < len(vs) and vs[cpos] in env and vs[upos]:
+                    ties.setdefault(env[vs[cpos]], {}).setdefault(vs[upos], []).append(trail)
+        if isinstance(x.get("or"), list) and not (trail and trail[1] == "or"):
+            ors.append((x, env))
+        for key, y in x.items():
+            if isinstance(y, list):
+                stack.extend((z, env, (x, key, i, trail)) for i, z in enumerate(y))
+            elif isinstance(y, dict):
+                stack.append((y, env, (x, key, None, trail)))
+    return {"binders": binders, "reads": reads, "ties": ties, "scopes": scopes, "ors": ors}
+
+
+def _lane_first_guarded(scan: dict, read: tuple, users: set[str], lane: set[str]) -> bool:
+    """Whether the formula holds the lane-first guard for one carrier read: a disjunction in the
+    carrier's scope with a lane test on it beside `¬∃ lane l. rel_occupies u l [∧ st_lane_enters l j]`,
+    or that negated existential as a conjunct beside the read or beside the occupancy that takes the
+    carrier (so at the instant it is taken), or as the antecedent either is under. For
+    `st_lane_enters` the existential reads no other intersection than the read's; an atom that narrows
+    its lanes must narrow the carrier alike in the carrier's scope (`st_on_way l h` beside `st_on_way c h`).
+    """
+    key, v, atom, j, _concept, trail = read
+    scope: set | None = None
+
+    def narrowed(atoms: list[dict], l: str) -> bool:
+        nonlocal scope
+        if scope is None:
+            scope, stack = set(), [scan["scopes"].get(key)]
+            while stack:
+                x = stack.pop()
+                if isinstance(x, dict):
+                    if isinstance(x.get("atom"), str):
+                        scope.add(json.dumps({"atom": x["atom"], "args": x.get("args")}, sort_keys=True))
+                    stack.extend(y for y in x.values() if isinstance(y, (dict, list)))
+                elif isinstance(x, list):
+                    stack.extend(x)
+        return all(json.dumps({"atom": a["atom"], "args": [{"var": v} if isinstance(b, dict) and b.get("var") == l else b
+                                                          for b in a.get("args") or []]}, sort_keys=True) in scope for a in atoms)
+
+    def holds(f) -> bool:
+        n = _no_lane_occupied(f, lane)
+        return bool(n and n[0] & users and (atom != "st_lane_enters" or not n[1] or j is None or j in n[1])
+                    and (not n[3] or narrowed(n[3], n[2])))
+    for o, env in scan["ors"]:
+        if env.get(v) != key:
+            continue
+        ds = _flat(o, "or")
+        if any(_lane_test(d, v, lane) and any(holds(c) for e in ds if e is not d for c in _flat(e, "and")) for d in ds):
+            return True
+    for t in [trail] + [t for u in users for t in scan["ties"].get(key, {}).get(u, [])]:
+        while t:
+            parent, k, i, t = t
+            if k == "and" and i is not None:
+                if any(holds(c) for c in _flat(parent["and"][1 - i], "and")):
+                    return True
+            elif k == "implies" and i == 1:
+                if any(holds(c) for c in _flat(parent["implies"][0], "and")):
+                    return True
+    return False
+
+
+def _formal_kind(body, v: str, parent: dict[str, str]) -> str | None:
+    """The kind a body's conjunct gives its formal `v` (`st_<kind> v`), or None."""
+    kinds = set(parent) | set(parent.values())
+    for c in _flat(body, "and"):
+        if isinstance(c, dict) and isinstance(c.get("atom"), str) and c["atom"][3:] in kinds and c["atom"].startswith("st_") \
+                and _arg_vars(c.get("args"))[:1] == [v]:
+            return c["atom"][3:]
+    return None
+
+
+def lane_first_defects(tree, accepted_concepts: dict[str, dict] | None = None, formals: list[dict] | None = None) -> list[str]:
+    """Every carrier read the lane-first guard of `st.lane_enters` and `st.lane_direction` holds,
+    written without it: a region bound over a kind that covers a lane and a kind that is not a lane
+    (`travel_region`), tied to a road user's occupancy (`rel_occupies u c` in the quantifier's body,
+    now or at an instant the formula names, not negated in place), and read as the carrier of `st_lane_enters`, `st_lane_direction`, `prim_region_offset_along` or
+    `prim_region_gap_along`, directly or through a concept's carrier formal. A carrier fixed by a
+    device or a way, not by occupancy, is not held, nor one bound over lanes only. A concept's region
+    `formals` are the caller's quantifier's, checked where the caller is gated, unless the concept
+    ties one to a road-user formal's occupancy: then the guard is written inside the concept, unless
+    the body's own kind test (`st_<kind> c`) keeps the formal to lanes or off them."""
+    from ..lean import surface
+    parent = surface.kind_refinements()
+    lane = kinds_covered(parent, "lane")
+    wide = lambda k: k is not None and "lane" in kinds_covered(parent, k) and bool(kinds_covered(parent, k) - lane)
+    by_name = {cid.replace(".", "_"): rec for cid, rec in (accepted_concepts or {}).items()}
+    memo: dict[str, tuple | None] = {}
+
+    def carriers_of(name: str):
+        """A concept's carrier formals `(position, atom, intersection position)`, those it does not
+        guard itself, and its occupancy ties `(road-user position, region position)`."""
+        if name in memo:
+            return memo[name]
+        memo[name] = None
+        rec = by_name.get(name)
+        if not rec:
+            return None
+        args = [a.get("name") for a in rec.get("args") or [] if isinstance(a, dict)]
+        tracks = {a.get("name") for a in rec.get("args") or [] if isinstance(a, dict) and a.get("sort") == "track"}
+        regions = [a.get("name") for a in rec.get("args") or [] if isinstance(a, dict) and a.get("sort") == "region"]
+        body = rec.get("body_json")
+        scan = _lane_first_scan(body, {r: ("formal", r) for r in regions}, carriers_of)
+        carriers = []
+        for read in scan["reads"]:
+            key, v, atom, j = read[:4]
+            kind = _formal_kind(body, v, parent)
+            if key != ("formal", v) or not (kind is None or wide(kind)):
+                continue
+            users = scan["ties"].get(key, {}).keys() & tracks
+            if users and _lane_first_guarded(scan, read, users, lane):
+                continue
+            carriers.append((args.index(v), atom, args.index(j) if j in args else None))
+        ties = [(args.index(u), args.index(c[1])) for c, us in scan["ties"].items() if isinstance(c, tuple) for u in us if u in tracks]
+        memo[name] = (carriers, ties) if carriers or ties else None
+        return memo[name]
+
+    roots = {a.get("name"): ("formal", a.get("name")) for a in formals or [] if isinstance(a, dict) and a.get("sort") == "region"}
+    tracks = {a.get("name") for a in formals or [] if isinstance(a, dict) and a.get("sort") == "track"}
+    scan = _lane_first_scan(tree, roots, carriers_of)
+    out: list[str] = []
+    for read in scan["reads"]:
+        key, v, atom, j, concept, _trail = read
+        formal = isinstance(key, tuple)
+        kind = _formal_kind(tree, v, parent) if formal else scan["binders"].get(key)
+        users = scan["ties"].get(key, {}).keys() & tracks if formal else set(scan["ties"].get(key, {}))
+        if not users or not (wide(kind) or formal and kind is None) or _lane_first_guarded(scan, read, users, lane):
+            continue
+        u = sorted(users)[0]
+        enters = atom == "st_lane_enters"
+        guard = f"st_lane {v} ∨ ¬∃ lane l. rel_occupies {u} l" + (f" ∧ st_lane_enters l {j or 'j'}" if enters else "")
+        where = f"the formal `{v}`" + (f" (`{kind}`)" if kind else "") if formal else f"`{v}`, quantified over `{kind}`"
+        out.append(f"`{atom}`" + (f" (through `{concept}`)" if concept else "") + f" reads as its carrier {where}, taken from the occupancy "
+                   f"of `{u}`, without the lane-first guard ({'st.lane_enters' if enters else 'st.lane_direction'}): write "
+                   f"`{guard}` with it, so that where `{u}` occupies a lane{' that enters ' + (j or 'j') if enters else ''}, the lane "
+                   "decides, and a roadway, shoulder or bicycle lane or path beneath it is never read")
     return sorted(set(out))
 
 
@@ -2356,6 +2626,7 @@ def run_concept_gate(rec, reading: Reading, baseline: dict[str, str], work: Path
     checks += hard_coded_aggregates(cid, [a for row in col("HARDAGG") for a in row if a])
     checks += deep_checks(lambda: (divisions_by_measure(json.loads(col("BODY")[0][0]))
                                    + region_kind_defects(json.loads(col("BODY")[0][0]), region_kinds_of(col("REGIONKINDS")))
+                                   + lane_first_defects(json.loads(col("BODY")[0][0]), accepted, rec.args())
                                    + concept_step_defects(cid, json.loads(col("BODY")[0][0]), [p.get("name") for p in rec.params()]))
                           if col("BODY") else [])
     if checks:
@@ -2414,7 +2685,8 @@ def run_concept_gate(rec, reading: Reading, baseline: dict[str, str], work: Path
     used = {a for a in col("ATOMS")[0][0].split(",") if a}
     claimed = rec.claimed_names() | {r.replace(".", "_") for r in rec.refs()}
     canon = owner_name
-    unclaimed = sorted({n for n in used if canon(n) not in claimed and n not in FREE_USES})
+    implied = implied_uses(claimed, accepted)
+    unclaimed = sorted({n for n in used if canon(n) not in claimed | implied and n not in FREE_USES})
     if unclaimed:
         return Verdict("UNCLAIMED_ATOM", unclaimed)
     used_via = {canon(n) for n in reads_of_used(used, accepted)}

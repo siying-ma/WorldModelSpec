@@ -167,15 +167,12 @@ UNRESOLVED = {
  'NRS-484A-480-6': [dict(phrase="a vehicle operated pursuant to NRS 408.437", kind='external_class', note="Department of Transportation vehicles; not in the corpus; approximated by ru.official_vehicle kind highway_maintenance")],
  'NRS-484A-480-7': [dict(phrase="a motorcycle pursuant to NRS 486.261", kind='external_equipment', note="a blue insert of up to one inch in a motorcycle tail lamp; not distinguishable from a blue lamp at scene scale"),
                     dict(phrase="a vehicle operated pursuant to NRS 408.437", kind='external_class', note="as for the preceding line")],
- 'NRS-484B-327-2': [dict(phrase="any additional penalty set forth in NRS 484B.130 or 484B.135", kind='penalty', note="penalty clause; no conduct")],
  'NRS-484B-550-1': [dict(phrase="Except as otherwise provided in this section", kind='penalty', note="subsection (2), the form of the peace officer's signal, is appended to this line; subsections (3) to (5) state aggravated penalties; no conduct")],
  'NRS-484B-560-1': [dict(phrase="hazardous materials as that term is defined in 49 C.F.R. § 383.5", kind='federal_definition', note="the class is federal; the observable is the placard (ru.hazardous_materials_vehicle)")],
  'NRS-484B-560-5': [dict(phrase="commercial motor vehicle, as that term is defined in 49 C.F.R. § 383.5", kind='federal_definition', note="a weight-and-use class; estimated from vehicle class and size")],
  'NRS-484B-323-1': [dict(phrase="or established by regulation", kind='regulation', note="conditions not on the sign are not observable")],
  'NRS-484B-360-2': [dict(phrase="activity which is properly a part of a school program", kind='purpose', note="the purpose of a trip is not observable; reading assumption per trace")],
  'NRS-484D-185-1': [dict(phrase="as authorized in NRS 484B.748, 484B.757 or 484D.190", kind='external_class', note="tow cars at a hazard, private patrol vehicles, food vendors: permit-based classes; approximated by ru.official_vehicle / ru.vending_vehicle")],
- 'NRS-484D-220-1': [dict(phrase="meeting the requirements of NRS 484D.110", kind='external_equipment', note="headlamp count and mounting height; equipment law, not conduct")],
- 'NRS-486-251-1': [dict(phrase="as respectively required pursuant to NRS 486.011 to 486.381, inclusive", kind='external_equipment', note="the lamps a motorcycle carries (head lamp, tail lamp); the observable is a lit head lamp and tail lamp")],
  'LVMC-11-16-050': [dict(phrase="provided after a traffic study the City Traffic Engineer determines that such a prima facie speed is necessary", kind='administrative', note="whether the limit is in force at a given park is an administrative fact; reading assumption per map")],
  'LVMC-11-16-070': [dict(phrase="Schedule 25-I shall", kind='schedule', note=SCHEDULE_NOTE), dict(phrase="Schedule 25-II shall", kind='schedule', note=SCHEDULE_NOTE), dict(phrase="Schedule 25-III shall", kind='schedule', note=SCHEDULE_NOTE), dict(phrase="Schedule 25-IV shall", kind='schedule', note=SCHEDULE_NOTE), dict(phrase="Schedule 25-V shall", kind='schedule', note=SCHEDULE_NOTE), dict(phrase="Schedule 25-VI shall", kind='schedule', note=SCHEDULE_NOTE), dict(phrase="Schedule 25-VIII shall", kind='schedule', note=SCHEDULE_NOTE), dict(phrase="Schedule 25-IX shall", kind='schedule', note=SCHEDULE_NOTE)],
  'LVMC-11-16-110': [dict(phrase="Schedule 25-VII", kind='schedule', note=SCHEDULE_NOTE), dict(phrase="Schedule 29-II", kind='schedule', note="truck routes; posted with signs per 11.48.080")],
@@ -198,7 +195,4 @@ UNRESOLVED = {
  'LVMC-11-52-030-E': [dict(phrase="displays a valid handicapped permit or license plate", kind='permit', note="not reliably observable; residue")],
  'LVMC-11-60-030-B1': [dict(phrase="\"celebrity home\" tour or to any function of a duly established and recognized nonprofit organization", kind='purpose', note="the purpose of the trip is not observable; residue")],
  'LVMC-11-68-030': [dict(phrase="the area designated under Section 11.68.040", kind='region_map', note="the Pedestrian Mall boundary is an ordinance exhibit map; region as reading assumption, or dev.zone_sign pedestrian_mall where posted")],
- 'NRS-484B-607-1a': [dict(phrase="meeting the requirements of NRS 484B.748", kind='external_equipment', note="permits and standards for amber and steady-blue lamps (484B.748, 484D.185, .195, .200, .475); the observable is the lamp colour and mode (sig.warning_lamp)")],
 }
-for _i in ('NRS-484B-607-1b', 'NRS-484B-607-1c', 'NRS-484B-607-1d'):
-    UNRESOLVED[_i] = UNRESOLVED['NRS-484B-607-1a']

@@ -621,6 +621,19 @@ between theirs. The offsets order intersections on the carrier's straight axis, 
 of a curved way. A rule uses this reading where that axis preserves the intersections' order along
 the way, and discloses this assumption in its reading.
 
+**A distance to a fire station** — where words measure a distance to a fire station itself, the
+distance is read to its driveway entrance (`st.fire_station_entrance`, through
+`st.region_geometry`), the only part of a station the ontology records, and the rule discloses
+this as a narrowing of kind `reading`.
+
+**A distance to a control device** — where words locate a control device by its distance from a
+road user, a rule ties the device to that road user through the travel regions it governs: a region
+the device governs (`dev.governs`) lies on the same way (`st.on_way`) as a region the road user
+occupies (`rel.occupies`). The distance itself is computed from the road user's body (its position,
+heading and extent: `kin.position`, `kin.heading`, `kin.extent`) and the device's position
+(`dev.position`). A device that governs no recorded region is not reached, and the rule discloses
+this as a narrowing of kind `reading`.
+
 **Concepts** (`drv`) — manoeuvres, states of motion, road configurations and relations between
 road users over time (a stop, a turn, a pass, a following gap, a laned roadway) are not atoms.
 They are concept nodes the pipeline defines over atoms, primitives and other concepts, each with a

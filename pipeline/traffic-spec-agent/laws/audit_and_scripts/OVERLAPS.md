@@ -31,7 +31,7 @@ A pair with a side outside the pipeline corpus cannot be checked.
 | `LVMC-11-22-055` | `NRS-484D-285-1` | unobservable / unobservable | Both turn on an unobservable muffler; NRS states its exceptions in full (operational muffler, emergency belief). |
 | `LVMC-11-22-070` | `NRS-484B-110` | pipeline / pipeline | Identical words. |
 | `LVMC-11-22-090` | `NRS-484B-153-2`, `NRS-484B-153-3` | pipeline / pipeline, pipeline | NRS states the door duty as interference with moving traffic (observable) rather than LVMC's 'reasonably safe' (judgement), and splits the two duties. |
-| `LVMC-11-22-100` | `NRS-484B-327-2` | pipeline / unresolvable | NRS is confined to a highway marked, signed or barricaded as closed; LVMC adds new pavement with a warning person or sign. |
+| `LVMC-11-22-100` | `NRS-484B-327-2` | pipeline / pipeline | NRS is confined to a highway signed or barricaded as closed; LVMC adds new pavement with a warning person or sign. |
 | `LVMC-11-28-050` | `NRS-484D-400-2` | unobservable / unobservable | Same horn duty; LVMC adds an equipment sentence. |
 | `LVMC-11-28-060` | `NRS-484D-400-5` | unobservable / unobservable | Same siren-use limits; LVMC merges equipment and use. |
 | `LVMC-11-30-020` | `NRS-484B-283-1a`, `NRS-484B-283-1b` | pipeline / pipeline, pipeline | NRS limits the yield to a pedestrian within a crosswalk on the driver's half of the highway and defines 'half of the highway'; LVMC extends it to any pedestrian crossing the roadway. |
@@ -43,7 +43,7 @@ A pair with a side outside the pipeline corpus cannot be checked.
 | `LVMC-11-38-010` | `NRS-486-191-1`, `NRS-486-181-1` | excluded / excluded, excluded | NRS 486.180(2) preempts municipal regulation of motorcycle operation; the seat and passenger duties are NRS 486.191(1) and 486.181(1). |
 | `LVMC-11-38-020` | `NRS-486-181-1` | excluded / excluded | NRS 486.180(2) preempts municipal regulation of motorcycle operation; NRS 486.181(1) states the passenger rule. LVMC's operator-age condition is not observable. |
 | `LVMC-11-38-050` | `NRS-486-351-1` | pipeline / pipeline | NRS 486.180(2) preempts municipal regulation of motorcycle operation; NRS also covers stationary vehicles and defines the manoeuvre as driving between vehicles occupying adjacent lanes. |
-| `LVMC-11-38-120-B` | `NRS-486-251-1` | pipeline / unresolvable | NRS 486.180(2) preempts municipal regulation of motorcycle operation; NRS states the lighting times (half hour after sunset, 1,000 feet). |
+| `LVMC-11-38-120-B` | `NRS-486-251-1` | pipeline / pipeline | NRS 486.180(2) preempts municipal regulation of motorcycle operation; NRS states the lighting times (half hour after sunset, 1,000 feet). |
 | `LVMC-11-40-090` | `NRS-484B-770-1`, `NRS-484B-770-2` | excluded / excluded, excluded | Identical words; NRS splits the two duties. |
 | `LVMC-11-40-100` | `NRS-484B-777-1` | pipeline / pipeline | NRS states the exceptions (speed commensurate with traffic, preparing to turn left, unsafe conditions, with the conditions defined); LVMC has none. |
 | `LVMC-11-40-110` | `NRS-484B-777-3` | pipeline / pipeline | Identical words. |
@@ -91,7 +91,7 @@ A pair with a side outside the pipeline corpus cannot be checked.
 
 ## Tally
 
-- pair edges with both sides in the pipeline corpus (checkable): 60
+- pair edges with both sides in the pipeline corpus (checkable): 62
 - pair edges with both sides out: 11
-- pair edges with one side out: 10
+- pair edges with one side out: 8
 - lines generated, every view: 389

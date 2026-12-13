@@ -3641,7 +3641,9 @@ SESSIONS_DOWN = "a session or the toolchain could not be launched"
 def repairs_down(results: dict[str, list[str]] | None) -> bool:
     """Whether a repair of `label_repair.run_repairs` (law -> each repair's result) had a part that did
     not run (`unavailable`: a session whose launches are spent, the planner, a coder or the toolchain),
-    nothing of its law judged or charged: the iteration's sessions are down."""
+    nothing of its law judged or charged: the iteration's sessions are down. A repair whose only part
+    that did not run is the rule reviewer's re-check (`review_unavailable`) is not: the reviewer's own
+    retries bound it and hold the law once they are spent."""
     return any("unavailable" in rs for rs in (results or {}).values())
 
 

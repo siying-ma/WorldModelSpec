@@ -420,13 +420,16 @@ def _renamed(x, ops: dict[str, str], dirs: dict[str, str]):
 def review_evidence(source: str, snap: dict, laws) -> tuple[dict, dict, dict[str, str]]:
     """The review evidence the copied laws `laws` bring from `source` (its committed snapshot `snap`):
     for each law whose last row is a judgment a review carries (a `review` or `carried` row of a disposition
-    of `behaviour_review.CARRIED`, with its input key), that row and the row it carries, the operations of
+    of `behaviour_review.CARRIED`, with its input key) or a first answer that failed validation (a `review` row
+    `s_failed` with its input key, operation and answer: the run's review carries nothing of it, and judges its
+    answer again only under another implementation, `behaviour_review.recheck_stored`), that row and the row it
+    carries, the operations of
     the law either row names (by id, or by a path under the operation's call directory) with their events,
     and every file of their call directories. Returns (the plan `enter` writes: `rows`, `events`, `files`
     and `states`; what the entry record keeps of each law: its rows' digests, its operations and its files'
     digests; {law: why it brings none}, for a law whose evidence is not whole in the source: a row it names
     missing, an operation of unknown outcome, a kept answer missing or changed). A law whose last row is
-    an exemption, a failed review or a request not sent brings nothing and is not listed: its review
+    an exemption, a failed review with no answer or a request not sent brings nothing and is not listed: its review
     runs again as it would in the source. The rows and events are
     marked `copied_from`, the operations renamed (`COPIED_OP`) and their files placed under the run's
     `behaviour_review.COPIED_DIR` at their paths in the source, every row's and event's operation ids and
@@ -453,8 +456,11 @@ def review_evidence(source: str, snap: dict, laws) -> tuple[dict, dict, dict[str
         if row is None:
             skipped[law] = "its last row is not in the source's evidence"
             continue
-        if row.get("kind") not in ("review", "carried") or row.get("disposition") not in br.CARRIED or not row.get("s_input_key"):
-            continue                                  # an exemption, a failed or unsent review: nothing a review carries
+        failed = row.get("kind") == "review" and row.get("disposition") == "s_failed" and bool(row.get("operation")) \
+            and bool(row.get("answer_sha"))
+        if not ((row.get("kind") in ("review", "carried") and row.get("disposition") in br.CARRIED) or failed) \
+                or not row.get("s_input_key"):
+            continue                                  # an exemption, an unsent review: nothing a review carries or judges again
         chain = [row]
         if row["kind"] == "carried":
             origin = rows.get(str(row.get("carries")))

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tests of the explain program and its use by the verifier, on a delivered package (default:
-# ../../verifier/demo43d).
+# ../../verifier/demo50).
 #
 #   tests/run_tests.sh            # Lean checks, then the Python checks
 #
@@ -14,7 +14,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TOOLS="$(dirname "$HERE")"
 EVAL="$(dirname "$TOOLS")"
-DELIVERED="${DELIVERED:-$EVAL/verifier/demo43d}"
+DELIVERED="${DELIVERED:-$EVAL/verifier/demo50}"
 # The pipeline tree that holds the package's run: the one its PROVENANCE names, else this tree.
 PIPELINE="${PIPELINE:-$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('pipeline') or '')" "$DELIVERED/PROVENANCE.json")}"
 PIPELINE="${PIPELINE:-$(cd "$EVAL/../traffic-spec-agent" && pwd)}"

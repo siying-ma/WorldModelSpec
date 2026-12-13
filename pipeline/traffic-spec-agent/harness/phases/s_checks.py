@@ -87,10 +87,13 @@ candidates (`candidates`).
   are looked up in their condition's `quote_source`, so they come from the source of the conduct's
   own quote;
 - every grounded term's `grounding` is found in its `grounding_source`, which must be a key of
-  `sources`: a claimed source or quote that does not exist invalidates the answer; a declaration's
-  grounding is thus found in its shown meaning. The kind of that source is not checked here: a
-  grounding in a source that is not of kind definition, atom or declaration, nor an approved entry
-  of ontology section 9, is a hole (`derive`), never a problem. A grounding is evidence and carries no occurrence, so a repeated
+  `sources` or, when it is none, name an approved entry of `operator_entries` (exactly or in square
+  brackets), the grounding then being found in that entry's text: a claimed source or quote that does
+  not exist invalidates the answer, and so does a grounding source naming a pending or an unknown
+  operator entry; a declaration's grounding is thus found in its shown meaning. The kind of a source
+  is not checked here: a grounding in a source that is not of kind definition, atom or declaration,
+  nor an approved entry of ontology section 9 or an approved operator entry, is a hole (`derive`),
+  never a problem. A grounding is evidence and carries no occurrence, so a repeated
   one is no problem; an ungrounded or gap term's grounding is not checked;
 - every main location other than "missing" (of a condition, its occasion and order ratings, a
   combination and an extra condition), once resolved, is an entry of `index`;
@@ -174,12 +177,16 @@ Every term of a condition that is ungrounded or a gap is a hole of its own, what
 full or credited minor match over such a term is never clear, and a finding or note on the same
 condition is kept beside the hole. A term marked grounded whose `grounding_source` is not of kind
 definition, atom or declaration, nor an approved entry of ontology section 9 (`approved_grounding`),
-is treated as ungrounded: a hole of kind `ungrounded` located at its condition, whose reason names that
+nor an approved operator entry in whose text its grounding is found (`operator_grounding`), is
+treated as ungrounded: a hole of kind `ungrounded` located at its condition, whose reason names that
 source. That covers the law's own words, a source without a kind, and every convention but those
 entries: an entry of section 8, a catalogue row, and an entry of section 9 the context does not show
 approved for its ontology. An approved section-9 entry grounds a term as the project's reading of the
 kind of words it names; the check proves only that the entry is approved for the frozen ontology and
-that the grounding's words are in it, not that the term is a word of that kind. A declaration grounds
+that the grounding's words are in it, not that the term is a word of that kind. An approved operator
+entry grounds a term as the operator's ruling on the words it is about, under the same limit: the
+check proves only that the entry is shown approved and that the grounding's words are in its text. A
+pending operator entry grounds nothing. A declaration grounds
 a term only as what a source declares, never as an approved reading. A
 note is an assessed doubt S could not support with a behaviour difference; a hole is necessary
 evidence that is missing or cannot be assessed; a note never replaces a hole. Each conditional row
@@ -625,7 +632,12 @@ def answer_problems(answer, ctx):
         quote(f"{w}.quote", c.get("quote", ""), src, c.get("occurrence"), True, QUOTE_KINDS)
         for t, term in enumerate(c.get("terms", [])):
             if term.get("status") == "grounded":
-                quote(f"{w}.terms[{t}].grounding", term.get("grounding", ""), term.get("grounding_source"))
+                g, gsrc = term.get("grounding", ""), term.get("grounding_source")
+                entry = _operator_entry(ctx, gsrc)
+                if entry is None:
+                    quote(f"{w}.terms[{t}].grounding", g, gsrc)
+                elif not count(entry, g):
+                    out.append(f"{w}.terms[{t}].grounding: quote not found in the operator entry {gsrc!r}")
         oc, od = c.get("occasion") or {}, c.get("order") or {}
         for key, q in (("occasion.event_quote", oc.get("event_quote")), ("occasion.quote", oc.get("quote")),
                        ("order.anchor_quote", od.get("anchor_quote"))):
@@ -888,6 +900,23 @@ def _finding_identity(f, law):
             "location": _loc_id(f.get("location"))}
 
 
+def _operator_entry(ctx, src):
+    """The text of the approved operator entry a grounding source names, exactly or in square brackets, when
+    `src` is no key of `sources`; else None."""
+    if src in (ctx.get("sources") or {}):
+        return None
+    entry = _entry(src, _operator_ids(ctx, "approved"))
+    return None if entry is None else str(ctx["operator_entries"][entry].get("text", ""))
+
+
+def operator_grounding(ctx, src, quote) -> bool:
+    """True when the source `src` grounds a term as an approved operator entry: no key of `sources`, it names
+    an entry of `operator_entries` with status approved (exactly or in square brackets), and `quote` is found
+    in that entry's text."""
+    text = _operator_entry(ctx, src)
+    return text is not None and count(text, quote or "") > 0
+
+
 def approved_grounding(ctx, src) -> bool:
     """True when the source `src` may ground a term as an approved reading: an entry of ontology section 9
     (`GROUNDING_SECTION`) of kind convention that the context shows approved for its ontology (a key of
@@ -1004,7 +1033,8 @@ def derive(answer, ctx):
                 if t.get("status") != "grounded":
                     d["holes"].append(dict(hole, kind=t.get("status"),
                                            reason=f"the term {t.get('term')!r} is {t.get('status')}"))
-                elif kinds.get(src) not in GROUNDING_KINDS and not approved_grounding(ctx, src):
+                elif (kinds.get(src) not in GROUNDING_KINDS and not approved_grounding(ctx, src)
+                      and not operator_grounding(ctx, src, t.get("grounding"))):
                     d["holes"].append(dict(hole, kind="ungrounded",
                                            reason=f"the term {t.get('term')!r} is grounded in {src!r}, a source of kind "
                                                   f"{kinds.get(src)!r}, not a definition, an atom contract, a declaration "

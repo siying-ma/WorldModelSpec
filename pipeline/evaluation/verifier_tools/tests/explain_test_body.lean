@@ -197,7 +197,7 @@ def composition (t : Tally) : Tally :=
   | .error e => t.check false s!"composition: {e}"
 
 def trueConjunction (t : Tally) : Tally :=
-  -- the diagnosis tree does not open a true conjunction; `allValues` lists both comparisons exactly
+  -- the diagnosis tree opens a true conjunction into its conjuncts; `allValues` lists both comparisons exactly
   let conjRule := ruleWith "conj" (.and (.cmp (lit (Q.ofInt 1)) .le (lit (Q.ofInt 2))) (.cmp (lit (Q.ofInt 3)) .le (lit (Q.ofInt 4))))
   match setupOf [conjRule] "conj" trace1 with
   | .ok (S, r, _) =>
@@ -206,8 +206,8 @@ def trueConjunction (t : Tally) : Tally :=
       let rp : Report := runEM (report S r g tl 0)
       let res : List Value × Bool := runEM (allValues S r g 0)
       let vs := res.1
-      let closed := match rp.obligation with | .node _ _ _ _ _ _ ch => ch.isEmpty | _ => false
-      let t := t.check closed "true conjunction: the diagnosis tree should stay closed"
+      let opened := match rp.obligation with | .node _ _ _ _ _ _ ch => ch.length == 2 | _ => false
+      let t := t.check opened "true conjunction: the diagnosis tree should open both conjuncts"
       let t := t.check (vs.length == 2 && !res.2) s!"true conjunction: {vs.length} values, expected 2"
       t.check ((vs.map fun x => (x.path, x.cmp.lhs.value.map qNorm, x.cmp.rhs.value.map qNorm, triStr x.value.v)) ==
                  [("obligation.0", some (1, 1), some (2, 1), "true"), ("obligation.1", some (3, 1), some (4, 1), "true")])
