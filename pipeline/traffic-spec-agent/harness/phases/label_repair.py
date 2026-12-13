@@ -1548,7 +1548,20 @@ def interrupted(run, law: str, txn, e: BaseException, save) -> None:
 class Unavailable(RuntimeError):
     """A part of a repair that did not run (a session, the planner, a coder, a toolchain): nothing of
     the law is judged and nothing is charged; the repair's directory is kept, so its session's answer
-    is taken up again, not asked for again."""
+    is taken up again, not asked for again. `review_only` marks a part that is only the rule
+    reviewer's re-check, whose own retries and holds bound it (`behaviour_review.hold_reason`)."""
+
+    def __init__(self, message: str, review_only: bool = False):
+        super().__init__(message)
+        self.review_only = review_only
+
+
+def unavailable_checks(results) -> Unavailable:
+    """The `Unavailable` of a candidate's checks some of which did not run: review-only when every one
+    that did not run is the rule reviewer's re-check (`review_non_regression`)."""
+    down = [r for r in results if r.status == "unavailable"]
+    return Unavailable("; ".join(f"{r.check} {r.subject}: {(r.details or [''])[0]}" for r in down)[:400],
+                       review_only=all(r.check == "review_non_regression" for r in down))
 
 
 class Waiting(RuntimeError):
@@ -1744,6 +1757,7 @@ def repair_law(run, ledger, training, law: corpus.Law, defs: list[dict], onto, g
     `requested`, `gap`, `dependency_report` (a report on a concept, judged; when its ruling, or that
     of a coder's report, is not finished, the repair stays active and is taken up again without a new
     session), `refused` (an unreadable output), `unavailable` (a part did not run; nothing charged),
+    `review_unavailable` (only the rule reviewer's re-check did not run; nothing charged),
     `waiting` (a change composes a node of a law not yet accepted; nothing charged, `Waiting`), and,
     on the joint and review lines (`review_repair.line_of`), `dispute` (the session disputed a review
     finding: the law is held for the operator). A law with no repair line is refused (`ValueError`)
@@ -1874,7 +1888,7 @@ def repair_law(run, ledger, training, law: corpus.Law, defs: list[dict], onto, g
                 result = "pending"
                 lines.append(f"`{law.id}`: {e}; its candidate is not published, the repair is taken up again, nothing charged")
             except (session.SessionUnavailable, Unavailable) as e:
-                result = "unavailable"
+                result = "review_unavailable" if getattr(e, "review_only", False) else "unavailable"
                 lines.append(f"`{law.id}`: part of its label repair did not run ({str(e)[:240]}); the law waits, nothing charged")
             except (ChangeRefused, CommitRefused, DiffRefused, ValueError) as e:
                 result = "rolled_back"
@@ -1971,7 +1985,7 @@ def _publish(run, ledger, training, law, line: str, box: dict, checks_for, out: 
             results = new.verify()
         txn.rollback(f"re-opened as candidate {new.id} on production as {after} left it")
         if any(r.status == "unavailable" for r in results):
-            raise Unavailable("; ".join(f"{r.check} {r.subject}: {(r.details or [''])[0]}" for r in results if r.status == "unavailable")[:400])
+            raise unavailable_checks(results)
         reused = lambda check: sum(r.check == check and any("reused from candidate" in str(d) for d in r.details) for r in results)
         said = (f"re-verified as candidate {new.id} on production as {after} left it (gate verdicts reused "
                 f"{reused('gate')} of {sum(r.check == 'gate' for r in results)}, label checks reused {reused('label_non_regression')} of "
@@ -2080,7 +2094,7 @@ def _settle(run, ledger, txn, law, out: Output, gaps: list, record: dict, result
         to_user.append(f"`{law.id}`: its repair disputes review finding {out.dispute.finding} ({out.dispute.kind}); held for you")
     if result == "superseded":                           # another commit made the kept candidate's change set stale: nothing of it stands
         st.pop("last_outcome", None); st.pop("last_failed", None); st.pop("last_coders", None)
-    if result not in ("unavailable", "pending", "waiting", "committed", "scope", "stale"):   # decided: its session is spent, the next one is new (a commit counted it)
+    if result not in ("unavailable", "review_unavailable", "pending", "waiting", "committed", "scope", "stale"):   # decided: its session is spent, the next one is new (a commit counted it)
         session_ended(run, st, result, counted=result in COUNTED, candidate=txn.id)
     if result in COUNTED:
         st.update(last_repair={"iteration": run.iteration, "candidate": txn.id,
@@ -2169,7 +2183,7 @@ def _repair(run, ledger, txn, law, defs, onto, repairs, plans, out: Output, gaps
     with RUN_STATE:                                  # how the repair ends, its coders are said to the next one (`coder_notes`)
         st["last_coders"] = coder_runs(run, coded)
     if any(r.status == "unavailable" for r in results):
-        raise Unavailable("; ".join(f"{r.check} {r.subject}: {(r.details or [''])[0]}" for r in results if r.status == "unavailable")[:400])
+        raise unavailable_checks(results)
     return _judge(run, txn, law.id, results, keeps, notes, to_user, coders=coder_failures(run, coded)) or "kept"
 
 
@@ -2367,7 +2381,7 @@ def run_repairs(run, ledger, training, by_id: dict, defs: list[dict], onto, gap_
     resting has a repair to make. Each law has one attempt counter (`review_repair.attempt_limit`), and a
     law whose turn comes with it spent is held for the operator; the run's budget spent, the laws left
     wait; a production tree a session left changed (`code.scope_unrestored`) starts none. A repair that
-    did not end (`unavailable`, `stale`, a scope outcome, or an active repair still held) rests its law:
+    did not end (`unavailable`, `review_unavailable`, `stale`, a scope outcome, or an active repair still held) rests its law:
     it has no further turn in these repairs, and a later iteration or launch takes it up again. Under
     `review: required` the laws without training data are routed first and the target again after each
     kept repair (`review_repair.route_without_data`: accepted on a clean review, or sent to their review
@@ -2412,7 +2426,7 @@ def run_repairs(run, ledger, training, by_id: dict, defs: list[dict], onto, gap_
         r = repair_law(run, ledger, training, by_id[law], defs, onto, gap_ledger, gaps_filed, to_user, prog, persist=save)
         out.setdefault(law, []).append(r)
         rp["done"].append(law); rp["turn"] = None
-        if r in ("unavailable", "stale", "scope", "scope_budget") or run.label_states.get(law, {}).get("active"):
+        if r in ("unavailable", "review_unavailable", "stale", "scope", "scope_budget") or run.label_states.get(law, {}).get("active"):
             rested.add(law)                                 # not ended: taken up again in a later launch or iteration
         if r == "committed":                                # its candidate is closed: the records it changed are the run's now
             after_commit(run, ledger, law, to_user)
@@ -2532,7 +2546,7 @@ def _run_parallel(run, ledger, training, by_id: dict, defs: list[dict], onto, ga
                         else:
                             out.setdefault(law, []).append(r)
                             rp["done"].append(law)
-                            if r in ("unavailable", "stale", "scope", "scope_budget") or run.label_states.get(law, {}).get("active"):
+                            if r in ("unavailable", "review_unavailable", "stale", "scope", "scope_budget") or run.label_states.get(law, {}).get("active"):
                                 rested.add(law)
                         save()
                 dirty = dirty or bool(code_phase.scope_unrestored(run))

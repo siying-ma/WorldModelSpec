@@ -144,6 +144,17 @@ class Sessions(Base):
         self.assertFalse(loop.repairs_down({L[5]: ["committed"], L[1]: ["rolled_back", "waiting"]}))
         self.assertFalse(loop.repairs_down(None))
         self.assertTrue(loop.repairs_down({L[1]: ["committed"], L[5]: ["unavailable"]}))
+        self.assertFalse(loop.repairs_down({L[1]: ["committed"], L[5]: ["review_unavailable"]}))
+
+    def test_a_reviewer_recheck_that_did_not_run_is_no_session_down(self):
+        CheckResult = cand.CheckResult
+        review = CheckResult("review_non_regression", L[5], "unavailable", ["its re-check's second sample was not sent"])
+        label = CheckResult("label_non_regression", L[5], "unavailable", ["the candidate is not bound to the run's label versions"])
+        passed = CheckResult("gate", "NODE", "pass", [])
+        self.assertTrue(lr.unavailable_checks([review, passed]).review_only)
+        self.assertFalse(lr.unavailable_checks([review, label]).review_only)
+        self.assertFalse(lr.unavailable_checks([label]).review_only)
+        self.assertFalse(lr.Unavailable("the coding session or the toolchain did not run").review_only)
 
 
 class Collateral(Base):
