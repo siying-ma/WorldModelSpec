@@ -26,7 +26,7 @@ PAIRS = {
  'LVMC-11-22-055': (['NRS-484D-285-1'], 'Both turn on an unobservable muffler; NRS states its exceptions in full (operational muffler, emergency belief).'),
  'LVMC-11-22-070': (['NRS-484B-110'], 'Identical words.'),
  'LVMC-11-22-090': (['NRS-484B-153-2', 'NRS-484B-153-3'], "NRS states the door duty as interference with moving traffic (observable) rather than LVMC's 'reasonably safe' (judgement), and splits the two duties."),
- 'LVMC-11-22-100': (['NRS-484B-327-2'], 'NRS is confined to a highway marked, signed or barricaded as closed; LVMC adds new pavement with a warning person or sign.'),
+ 'LVMC-11-22-100': (['NRS-484B-327-2'], 'NRS is confined to a highway signed or barricaded as closed; LVMC adds new pavement with a warning person or sign.'),
  'LVMC-11-28-050': (['NRS-484D-400-2'], 'Same horn duty; LVMC adds an equipment sentence.'),
  'LVMC-11-28-060': (['NRS-484D-400-5'], 'Same siren-use limits; LVMC merges equipment and use.'),
  'LVMC-11-30-020': (['NRS-484B-283-1a', 'NRS-484B-283-1b'], "NRS limits the yield to a pedestrian within a crosswalk on the driver's half of the highway and defines 'half of the highway'; LVMC extends it to any pedestrian crossing the roadway."),

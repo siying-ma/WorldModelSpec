@@ -1,6 +1,6 @@
-# Corpus split — demo-overlap-v9
+# Corpus split — demo-overlap-v10
 
-`../example/law-split.json` is the roster: 260 training lines and 31 held-out lines, every corpus
+`../example/law-split.json` is the roster: 267 training lines and 31 held-out lines, every corpus
 line named once. `python -m nrs_tools.split` (from `pipeline/ontology_provenance/`) writes
 `../example/{train,test}/laws.jsonl` from it and `../full_list/laws.jsonl` (records unchanged,
 corpus order), writes beside each the posted definitions the pipeline's definition resolver reaches
@@ -46,6 +46,13 @@ Version 9 (2026-12-08) is version 8 without the training line LVMC 11.52.180(C),
 moved out of the corpus (excluded). No line changed side, the demo lines, the training and held-out
 definitions and the held-out lines are unchanged, and the held-out vocabulary is the same
 (`split_atoms.json` differs only in its version).
+
+Version 10 (2026-12-13) is version 9 with seven lines that return to the corpus as training lines
+once scope edits remove their unresolved references: NRS 484B.607(1)(a)–(d), 484B.327(2), 484D.220(1)
+and 486.251(1). The training line NRS 484B.267(2)(f) cites 484B.607(1), and the overlap partners of
+484B.327(2) and 486.251(1) (LVMC 11.22.100, 11.38.120(B)) are training lines. No line changed side,
+the demo lines, the training and held-out definitions and the held-out lines are unchanged, and the
+held-out vocabulary is the same (`split_atoms.json` differs only in its version).
 
 ## Why this roster
 

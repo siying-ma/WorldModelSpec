@@ -94,7 +94,7 @@ EXCLUDED = {
 # Words removed from a corpus line because they name an item outside the operational design domain,
 # or, by a separate operator decision for one line, a penalty sentence or a distinction the operator
 # leaves out rather than add an atom for it, that the rest of the line does not need; the line stays. Each edit is (the words removed, the reason),
-# applied by make_laws.py and recorded on the line as `scope_edit` in laws_meta.jsonl; the corpus
+# or a list of them removed in order, applied by make_laws.py and recorded on the line as `scope_edit` in laws_meta.jsonl; the corpus
 # README lists them. The unedited text stays in sources/ and in git (commit 300f115) (decided 2026-10-13).
 SCOPE_EDITS = {
  'LVMC-11-22-100': ("horse or ", "a ridden horse is outside the ODD; the duty to drive no vehicle over newly laid pavement stays"),
@@ -108,7 +108,30 @@ SCOPE_EDITS = {
  'LVMC-11-52-110': (", locking the ignition, removing the key", "a locked ignition and a removed key would need an atom for the ignition lock, which the operator chose not to add (decided 2026-12-08); stopping the engine, effectively setting the brake and, on a grade, turning the front wheels to the curb or side of the highway stay"),
  'LVMC-11-40-080': (", except where such person dismounts from the bicycle, electric bicycle, or electric scooter to make any such turn, in which event such person shall then obey the regulations applicable to pedestrians", "a rider who dismounts to make the turn no longer operates the bicycle, electric bicycle or electric scooter the duty binds, so the exception adds little, and telling a mounted rider from a dismounted one would need an atom the operator chose not to add (decided 2026-12-10); the duty of a person operating one of them to obey a sign prohibiting a right turn, left turn or U-turn stays"),
  'LVMC-11-52-305-A': ("recreational vehicle, ", "a recreational vehicle has no road-user class and no planned source classifies one, so the operator leaves the class out (decided 2026-12-10), as for the ridden horse and the horse-drawn vehicle; the restriction on a commercial vehicle, a trailer and a combination of vehicle and trailer of the stated length or weight, and its exceptions, stay"),
+ 'NRS-484B-327-2': [("marked, ", "a marking that closes a highway has no atom and no planned source records one (decided 2026-12-13); the highway signed or barricaded as closed stays"),
+                     (" A person who violates any provision of this subsection may be subject to any additional penalty set forth in NRS 484B.130 or 484B.135.", "a penalty sentence citing penalties that are no corpus line, as for NRS 484B.290 (decided 2026-12-13); the duty not to pass over a closed highway stays")],
+ 'NRS-484D-220-1': (" meeting the requirements of NRS 484D.110", "the headlamp count and mounting height a vehicle is equipped with: equipment legality, not conduct, as the lines EXCLUDED for equipment legality (decided 2026-12-13); the duty to display a lighted headlamp stays"),
+ 'NRS-486-251-1': (" as respectively required pursuant to NRS 486.011 to 486.381, inclusive", "the lamps a motorcycle or moped is equipped with: equipment legality, not conduct, as the lines EXCLUDED for equipment legality (decided 2026-12-13); the duty to display lighted lamps at the stated times stays"),
 }
+# The definition of "traffic incident" (NRS 484B.607(3)) is appended to each of the four lines of 484B.607(1); the
+# same edits apply to each (decided 2026-12-13). The listed cases that the ontology carries stay.
+_EQUIPMENT_REASON = "a permit or equipment standard of the lamps another vehicle carries: equipment legality, not conduct, as the lines EXCLUDED for equipment legality; the approaching driver sees the lamp's colour and mode (decided 2026-12-13)"
+_TRAFFIC_INCIDENT_EDITS = [
+ (" any vehicle, person, condition or other traffic hazard which is located on or near a roadway and which poses a danger to the flow of traffic or to a person involved in, responding to or assisting with the traffic hazard. The term includes, without limitation",
+  "the general clause, a hazard that 'poses a danger', is a judgement no atom decides, and 'without limitation' leaves the list open; the listed cases stay"),
+ (" meeting the requirements of NRS 484B.748", _EQUIPMENT_REASON),
+ (" meeting the requirements of NRS 484D.475", _EQUIPMENT_REASON),
+ ("(c) An authorized vehicle used by the Department of Transportation which is stopped or moving at a speed slower than the normal flow of traffic and which is making use of flashing amber warning lights meeting the requirements of subsection 1 of NRS 484D.185 or lamps that emit nonflashing blue light meeting the requirements of NRS 484D.200; (d) A vehicle, owned or operated by a person who contracts with the Department of Transportation to provide aid to motorists or to mitigate traffic incidents, which is stopped or moving at a speed slower than the normal flow of traffic and making use of lamps that emit nonflashing blue light meeting the requirements of NRS 484D.200; ",
+  "vehicles told apart by their owner or a contract (the Department of Transportation and its contractors), which no atom observes; their flashing-amber case stays under (h)"),
+ (" meeting the requirements of NRS 484D.195", _EQUIPMENT_REASON),
+ ("(f) An authorized vehicle of a local governmental agency which is stopped or moving at a speed slower than the normal flow of traffic and is making use of flashing amber warning lights meeting the requirements of NRS 484D.185 or lamps that emit nonflashing blue light meeting the requirements of NRS 484D.200; (g) A vehicle, owned or operated by a person who contracts with a local governmental agency to provide aid to motorists or to mitigate traffic incidents, which is stopped or moving at a speed slower than the normal flow of traffic and making use of lamps that emit nonflashing blue light meeting the requirements of NRS 484D.200; ",
+  "vehicles told apart by their owner or a contract (a local governmental agency and its contractors), which no atom observes; their flashing-amber case stays under (h)"),
+ (" meeting the requirements of NRS 484D.185", _EQUIPMENT_REASON),
+ ("(i) A crash scene; ", "the scene of a crash has no atom; a stalled vehicle and debris stay"),
+ ("; or (l) A person who is out of his or her vehicle attending to a repair of the vehicle", "a person out of a vehicle to repair it is a purpose and a rare case"),
+]
+for _i in ('NRS-484B-607-1a', 'NRS-484B-607-1b', 'NRS-484B-607-1c', 'NRS-484B-607-1d'):
+    SCOPE_EDITS[_i] = _TRAFFIC_INCIDENT_EDITS
 
 # Lines whose EVERY duty rests on a signal no planned source observes, so no verdict about them can
 # be founded. Neither source carries sound: CARLA has no audio and no horn on carla.Vehicle (its

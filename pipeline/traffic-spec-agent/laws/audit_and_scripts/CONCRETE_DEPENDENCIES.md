@@ -14,7 +14,7 @@ road user's rules without an explicit id; they are listed separately.
 | `NRS-484B-267-1a` | `DEF-NRS-484A-480-3` → definition | — |
 | `NRS-484B-267-1c` | `DEF-NRS-484A-480-3` → definition | — |
 | `NRS-484B-267-2d` | `DEF-NRS-484A-480-3` → definition | — |
-| `NRS-484B-267-2f` | `NRS-484B-267-1a` → concrete<br>`NRS-484B-267-1b` → judgement<br>`NRS-484B-267-1c` → concrete<br>`DEF-NRS-484A-480-3` → definition | — |
+| `NRS-484B-267-2f` | `NRS-484B-267-1a` → concrete<br>`NRS-484B-267-1b` → judgement<br>`NRS-484B-267-1c` → concrete<br>`NRS-484B-607-1a` → judgement<br>`NRS-484B-607-1b` → judgement<br>`NRS-484B-607-1c` → judgement<br>`NRS-484B-607-1d` → judgement<br>`DEF-NRS-484A-480-3` → definition | — |
 | `NRS-484B-270-3` | `NRS-484B-297-6` → judgement | — |
 | `NRS-484B-270-4` | `NRS-484B-270-3` → concrete | — |
 | `NRS-484B-283-1d1` | `NRS-484B-287-1a` → concrete<br>`NRS-484B-287-1b` → concrete<br>`NRS-484B-287-1c` → concrete<br>`NRS-484B-287-1d` → concrete<br>`NRS-484B-287-1e` → concrete<br>`NRS-484B-290` → judgement<br>`NRS-484B-350-1a` → concrete<br>`NRS-484B-350-1b` → concrete | — |
@@ -48,6 +48,7 @@ road user's rules without an explicit id; they are listed separately.
 | `NRS-484D-165-3` | `NRS-484D-100-1` → concrete<br>`DEF-NRS-484D-165-1` → definition | — |
 | `NRS-484D-215-1` | `NRS-484D-100-1` → concrete<br>`DEF-NRS-484D-210-1-2` → definition | — |
 | `NRS-484D-215-2` | `NRS-484D-100-1` → concrete<br>`DEF-NRS-484D-210-1-2` → definition | — |
+| `NRS-484D-220-1` | `NRS-484D-100-1` → concrete | — |
 | `LVMC-11-18-030-B` | — | lawful turning, lawfully passing |
 | `LVMC-11-38-120-B` | `DEF-LVMC-11-38-120-A` → definition | — |
 | `LVMC-11-60-030-A1` | `DEF-LVMC-11-60-010` → definition | — |
@@ -55,15 +56,19 @@ road user's rules without an explicit id; they are listed separately.
 
 ## Tally of reference targets from concrete lines
 
-- concrete: 53
+- concrete: 54
 - definition: 12
-- judgement: 19
+- judgement: 23
 
 ## Concrete lines that depend on a line outside the concrete view
 
 | concrete line | target | target's view |
 |---|---|---|
 | `NRS-484B-267-2f` | `NRS-484B-267-1b` | judgement |
+| `NRS-484B-267-2f` | `NRS-484B-607-1a` | judgement |
+| `NRS-484B-267-2f` | `NRS-484B-607-1b` | judgement |
+| `NRS-484B-267-2f` | `NRS-484B-607-1c` | judgement |
+| `NRS-484B-267-2f` | `NRS-484B-607-1d` | judgement |
 | `NRS-484B-270-3` | `NRS-484B-297-6` | judgement |
 | `NRS-484B-283-1d1` | `NRS-484B-290` | judgement |
 | `NRS-484B-283-1d2` | `NRS-484B-290` | judgement |
