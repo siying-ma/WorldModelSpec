@@ -21,7 +21,6 @@
   Elements (span → atoms, derived):
     s2: atoms ['ru.aggregate=DEF-NRS-484A-320::vehicle'], derived []
     s3: atoms ['rel.occupies', 'st.intersection', 'st.lane_enters', 'st.travel_region', 'st.lane'], derived []
-    s4: atoms ['rel.occupies', 'st.intersection', 'prim.closest_approach_within', 'prim.closest_approach_distance'], derived ['drv.motion.halted']
     s5: atoms ['ru.aggregate=DEF-NRS-484A-320::vehicle', 'rel.occupies', 'st.intersection', 'st.lane_enters', 'st.on_way', 'st.highway', 'st.travel_region', 'st.lane'], derived []
     s8: atoms ['dev.traffic_signal', 'dev.stop_sign', 'dev.yield_sign', 'dev.governs', 'st.lane_enters', 'st.intersection', 'st.travel_region'], derived []
     s9: atoms ['st.lane_direction', 'st.lane_enters', 'rel.occupies', 'st.travel_region'], derived []
@@ -50,9 +49,18 @@
         at j (read at the judged observation), y shows a left turn indicator or a left hand signal,
         x or y has turned left since entering j (drv.motion.turned_left_since_entering with
         p.left_turn_min_angle and the run's step parameter). Negated (lifts_duty).
-    s4  `conflict`: x occupies j, x is not at rest (drv.motion.halted, p.speed_resolution), and the
-        closest approach of x and y under constant velocities lies within p.yield_conflict_horizon
-        at a centre distance below p.yield_conflict_centre_distance.
+    s4  `conflict` (the operationalization): x occupies j, x is not at rest (drv.motion.halted,
+        p.speed_resolution), and x and y are in crash danger (`crashDanger`): rel_contact x y, or
+        prim_closest_approach_within x y (p.yield_conflict_horizon) and the centre distance there
+        (prim_closest_approach_distance) is below p.yield_conflict_centre_distance or below half the
+        sum of the full body lengths (kin_extent "length" of x and of y). "Below half the sum" is
+        written as twice the distance below the sum, so no literal 2 enters. The projection limb
+        holds only where the bodies are not held apart across either one's heading (`heldApart a b`,
+        for (a, b) = (x, y) and (y, x)): with h_a, h_b the normalised headings (kin_heading "x"/"y"
+        components), n_a = (−h_a.y, h_a.x) (h_a turned a quarter left), s = n_a·(p_b − p_a)
+        (kin_position), the separation condition |s| ≥ half of (a's width + b's length·|h_a × h_b| +
+        b's width·|h_a · h_b|) (kin_extent "width"/"length"), written as |s| + |s| ≥ the sum, and the
+        non-closing condition n_a·(v_b − v_a) (kin_velocity) × s ≥ 0.
   Structure. `pair` is the whole selection of (j, y): the class of y, y ≠ x, j not controlled, and
   carriers c1, c2 with x approaching through c1, y having entered from c2, different highways and
   the pair not excepted. Applicability: some intersection j and some road user y satisfy `pair`.
@@ -166,14 +174,55 @@ def pair : Formula :=
           (.existsRegion (.lit "travel_region") "c2"
             (andAll [yEntered, differentHighway, .not excepted]))) ]
 
-/-- s4: x moves within j into a projected conflict with y. -/
+/-- s4: the full body length of road user `u` (kin.extent "length"). -/
+def bodyLength (u : String) : Term := .measure "kin_extent" [v u, .lit "length"]
+
+/-- s4: the centre distance of x and y at their closest approach within the horizon. -/
+def closestDistance : Term :=
+  .quantity "prim_closest_approach_distance" [vX, v "y"] [pYieldConflictHorizon]
+
+/-- s4: a component ("x" or "y") of a vector measure of road user `u`. -/
+def comp (atom u k : String) : Term := .measure atom [v u, .lit k]
+def hdg (u k : String) : Term := comp "kin_heading" u k
+def zeroMetresPerSecond : Term := .lit Q.zero .metrePerSecond
+def bodyWidth (u : String) : Term := .measure "kin_extent" [v u, .lit "width"]
+
+/-- s4: the component on a's heading normal n_a = (−h_a.y, h_a.x) of b's vector minus a's. -/
+def normalDiff (atom a b : String) : Term :=
+  .add (.mul (.neg (hdg a "y")) (.sub (comp atom b "x") (comp atom a "x")))
+    (.mul (hdg a "x") (.sub (comp atom b "y") (comp atom a "y")))
+
+/-- s4: the bodies of a and b held apart across a's heading: their projections on n_a disjoint
+    (twice the centres' separation on n_a at least a's width plus b's length times |h_a × h_b| plus
+    b's width times |h_a · h_b|) and not closing (n_a·(v_b − v_a) times n_a·(p_b − p_a) at least
+    zero). -/
+def heldApart (a b : String) : Formula :=
+  let s := normalDiff "kin_position" a b
+  let cross := .sub (.mul (hdg a "x") (hdg b "y")) (.mul (hdg a "y") (hdg b "x"))
+  let dot := .add (.mul (hdg a "x") (hdg b "x")) (.mul (hdg a "y") (hdg b "y"))
+  .and
+    (.cmp (.add (.abs s) (.abs s)) .ge
+      (.add (bodyWidth a) (.add (.mul (bodyLength b) (.abs cross)) (.mul (bodyWidth b) (.abs dot)))))
+    (.cmp (.mul (normalDiff "kin_velocity" a b) s) .ge (.mul zeroMetresPerSecond zeroMetres))
+
+/-- s4: x and y in crash danger: bodies in contact, or a closest approach of the centres within the
+    horizon at a distance below the conflict distance or below half the summed body lengths
+    (written as twice the distance below the sum, so no literal enters), the bodies not held apart
+    across either one's heading. -/
+def crashDanger : Formula :=
+  .or (.atom "rel_contact" [vX, v "y"] [])
+    (andAll
+      [ .derived "prim_closest_approach_within" [vX, v "y"] [pYieldConflictHorizon]
+      , .or (.cmp closestDistance .lt pYieldConflictCentreDistance)
+          (.cmp (.add closestDistance closestDistance) .lt (.add (bodyLength "x") (bodyLength "y")))
+      , .not (.or (heldApart "x" "y") (heldApart "y" "x")) ])
+
+/-- s4: x moves within j while it and y are in crash danger. -/
 def conflict : Formula :=
   andAll
     [ occ "x" "j"
     , .not (.derived "drv_motion_halted" [vX] [pSpeedResolution])
-    , .derived "prim_closest_approach_within" [vX, v "y"] [pYieldConflictHorizon]
-    , .cmp (.quantity "prim_closest_approach_distance" [vX, v "y"] [pYieldConflictHorizon])
-        .lt pYieldConflictCentreDistance ]
+    , crashDanger ]
 
 /-- Class of `x`: ru.aggregate=DEF-NRS-484A-320::vehicle -/
 def clsX : Formula := .atom "ru_aggregate" [vX, .lit vehicleId] []
@@ -196,7 +245,12 @@ def rule : Rule :=
     assumptions := []
     intentions := ["int.turn_left"]
     facts := []
-    operationalizations := []
+    operationalizations :=
+      [ { standard := "shall yield the right-of-way (DEF-NRS-484A-210: 'the right of one vehicle ... to proceed in a lawful manner in preference to another vehicle ... approaching under such circumstances of direction, speed and proximity as to give rise to the danger of a crash unless one grants precedence to the other')"
+          concepts := ["drv.motion.halted", "kin.extent", "kin.heading", "kin.position", "kin.velocity", "prim.closest_approach_distance", "prim.closest_approach_within", "rel.contact", "rel.occupies", "st.intersection"]
+          params := ["p.speed_resolution", "p.yield_conflict_horizon", "p.yield_conflict_centre_distance"]
+          convention := "x fails to grant y precedence where x moves within j (rel.occupies on the st.intersection j; drv.motion.halted with p.speed_resolution false) while the two are in crash danger, which is a danger to their bodies, not to their centres. Their bodies touch or overlap (rel.contact, 'the bodies of two road users ... touch or overlap (a collision)', which establishes the danger outright); or their bodies' paths conflict under constant velocities: their centres approach within p.yield_conflict_horizon (prim.closest_approach_within) to a centre distance below p.yield_conflict_centre_distance or below half the sum of the two bodies' lengths (prim.closest_approach_distance; kin.extent 'length'), and the bodies are not held apart across either one's heading. Bodies are held apart across road user a's heading (a either of x and y, b the other) where, by the separating-axis property of two rigid footprints translating at constant velocities, their projections on the axis n_a normal to a's heading (kin.heading, rotated a quarter turn left) are disjoint and do not close: the centres' separation on that axis, |n_a·(p_b − p_a)| (kin.position), is at least half the sum of the bodies' extents on it (a's width, plus b's length times the absolute cross product and b's width times the absolute dot product of the two normalised headings; kin.extent 'width' and 'length'), and the relative velocity on it, n_a·(v_b − v_a) (kin.velocity), times n_a·(p_b − p_a), is at least zero. Such bodies cannot touch at any time under constant velocities, so no centre proximity makes their passing a danger of a crash; two vehicles on separated parallel paths beside each other are therefore not in danger, while vehicles whose paths cross, converge or share a line remain so. The prim atoms are 'not a stand-in for contact, the clearance between bodies, or the danger of a crash' alone: contact, the bodies' extents and their separation across each heading carry what centres omit. Horizon: critical headway of a minor movement crossing a major stream (HCM 6th ed., Exhibit 20-11); centre distance: passenger-car design vehicle length (AASHTO 2018, Table 2-1a)."
+          surrogate := false } ]
     residues := []  -- the node's, verbatim; not yours to change
     narrowings := []
     surrogate := false
