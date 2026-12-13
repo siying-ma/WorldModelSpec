@@ -1072,5 +1072,136 @@ class RegionKindsInTheFormula(unittest.TestCase):
         self.assertTrue(gate.region_kind_defects({"exists_region": {"lit": "obstruction"}, "var": "r", "body": self._contact("lane")}, self.ADMITTED))
 
 
+def _v(*names):
+    return [{"var": n} for n in names]
+
+
+def _atom(name, *args):
+    return {"atom": name, "args": _v(*args), "params": []}
+
+
+def _and(*fs):
+    out = fs[-1]
+    for f in reversed(fs[:-1]):
+        out = {"and": [f, out]}
+    return out
+
+
+def _or(a, b):
+    return {"or": [a, b]}
+
+
+def _ex(kind, var, body):
+    return {"exists_region": {"lit": kind}, "var": var, "body": body}
+
+
+def _all(kind, var, body):
+    return {"forall_region": {"lit": kind}, "var": var, "body": body}
+
+
+class LaneFirstGuard(unittest.TestCase):
+    """The gate holds the lane-first guard of `st.lane_enters` and `st.lane_direction`: a carrier taken
+    from a road user's occupancy over a kind covering lanes and other carriers is read only where it is
+    a lane or the road user occupies no lane (that enters the intersection)."""
+    NO_LANE_ENTERS = {"not": _ex("lane", "l", _and(_atom("rel_occupies", "s", "l"), _atom("st_lane_enters", "l", "x")))}
+
+    @classmethod
+    def _approach(cls, kind="travel_region", guard=None):
+        body = [_atom("rel_occupies", "s", "c"), _atom("st_lane_enters", "c", "x")] + ([guard] if guard else [])
+        return _ex("intersection", "x", _ex(kind, "c", _and(*body)))
+
+    @staticmethod
+    def _defects(tree, concepts=None, formals=None):
+        from harness.checks import gate
+        return gate.lane_first_defects(tree, concepts, formals)
+
+    def test_an_unguarded_wide_carrier_is_refused(self):
+        errs = self._defects(self._approach())
+        self.assertEqual(len(errs), 1)
+        self.assertIn("`st_lane_enters` reads as its carrier `c`, quantified over `travel_region`", errs[0])
+        self.assertIn("st_lane c ∨ ¬∃ lane l. rel_occupies s l ∧ st_lane_enters l x", errs[0])
+
+    def test_the_guard_in_its_forms_is_accepted(self):
+        lane_c = _atom("st_lane", "c")
+        self.assertEqual(self._defects(self._approach(guard=_or(lane_c, self.NO_LANE_ENTERS))), [])
+        stricter = _all("lane", "l", {"not": _atom("rel_occupies", "s", "l")})     # occupies no lane at all
+        self.assertEqual(self._defects(self._approach(guard=_or(lane_c, stricter))), [])
+        same_lane = _ex("lane", "k", {"same": _v("k", "c")})
+        self.assertEqual(self._defects(self._approach(guard=_or(same_lane, self.NO_LANE_ENTERS))), [])
+        lanes_first = _or(self._approach("lane"), _and(self.NO_LANE_ENTERS, self._approach()))   # lanes, else the rest
+        self.assertEqual(self._defects(lanes_first), [])
+        other_x = {"not": _ex("lane", "l", _and(_atom("rel_occupies", "s", "l"), _atom("st_lane_enters", "l", "y")))}
+        self.assertTrue(self._defects(self._approach(guard=_or(lane_c, other_x))))      # a guard on another intersection
+        other_user = {"not": _ex("lane", "l", _atom("rel_occupies", "o", "l"))}
+        self.assertTrue(self._defects(self._approach(guard=_or(lane_c, other_user))))   # a guard on another road user
+        at_entry = {"not": _ex("lane", "l", _and({"since": [_atom("rel_occupies", "s", "x"), _atom("rel_occupies", "s", "l")]},
+                                                  _atom("st_lane_enters", "l", "x")))}
+        self.assertEqual(self._defects(self._approach(guard=_or(lane_c, at_entry))), [])   # occupancy at the instant named
+        on_way = {"not": _ex("lane", "l", _and(_atom("rel_occupies", "s", "l"), _atom("st_on_way", "l", "h")))}
+        self.assertEqual(self._defects(self._approach(guard=_and(_atom("st_on_way", "c", "h"), _or(lane_c, on_way)))), [])
+        self.assertTrue(self._defects(self._approach(guard=_or(lane_c, on_way))))       # lanes narrowed as the carrier is not
+
+    def test_lane_only_and_device_fixed_carriers_are_not_held(self):
+        self.assertEqual(self._defects(self._approach("lane")), [])
+        self.assertEqual(self._defects(self._approach("roadway")), [])                  # covers no lane
+        governed = {"exists_device": {"lit": "stop_sign"}, "var": "d",
+                    "body": _ex("travel_region", "c", _and(_atom("dev_governs", "d", "c"), _atom("st_lane_enters", "c", "x")))}
+        self.assertEqual(self._defects(governed), [])
+        not_occupied = _ex("travel_region", "c", _and({"not": _atom("rel_occupies", "s", "c")}, _atom("st_lane_enters", "c", "x")))
+        self.assertEqual(self._defects(not_occupied), [])
+
+    def test_a_direction_read_holds_the_occupied_lane_guard(self):
+        offset = {"cmp": "gt", "lhs": {"quantity": "prim_region_offset_along", "args": _v("s", "k", "c"), "params": []},
+                  "rhs": {"lit": {"num": 0, "den": 1}, "unit": "metre"}}
+        read = _ex("travel_region", "c", _and(_atom("rel_occupies", "s", "c"), offset))
+        errs = self._defects(read)
+        self.assertTrue(errs and "`prim_region_offset_along`" in errs[0] and "rel_occupies s l`" in errs[0])
+        guarded = _ex("travel_region", "c", _and(_atom("rel_occupies", "s", "c"),
+                                                  _or(_atom("st_lane", "c"), {"not": _ex("lane", "l", _atom("rel_occupies", "s", "l"))}), offset))
+        self.assertEqual(self._defects(guarded), [])
+
+    MOVES = {"drv.motion.moves_along_carrier": {
+        "args": [{"name": "u", "sort": "track"}, {"name": "c", "sort": "region"}],
+        "body_json": {"cmp": "ge", "lhs": {"measure": "st_lane_direction", "args": [{"var": "c"}, {"lit": "x"}]}, "rhs": {"param": "t"}}}}
+
+    def test_a_concept_formal_read_by_a_caller(self):
+        call = {"derived": "drv_motion_moves_along_carrier", "args": _v("s", "c"), "params": []}
+        caller = _ex("travel_region", "c", _and(_atom("rel_occupies", "s", "c"), call))
+        errs = self._defects(caller, self.MOVES)
+        self.assertTrue(errs and "through `drv_motion_moves_along_carrier`" in errs[0])
+        guarded = _ex("travel_region", "c", _and(_atom("rel_occupies", "s", "c"),
+                                                  _or(_atom("st_lane", "c"), {"not": _ex("lane", "l", _atom("rel_occupies", "s", "l"))}), call))
+        self.assertEqual(self._defects(guarded, self.MOVES), [])
+        formals = self.MOVES["drv.motion.moves_along_carrier"]["args"]
+        self.assertEqual(self._defects(self.MOVES["drv.motion.moves_along_carrier"]["body_json"], {}, formals), [])   # no tie: the caller's
+
+    def test_a_concept_that_ties_its_carrier_formal_writes_the_guard(self):
+        formals = [{"name": "u", "sort": "track"}, {"name": "c", "sort": "region"}, {"name": "x", "sort": "region"}]
+        body = _and(_atom("st_travel_region", "c"), _atom("rel_occupies", "u", "c"), _atom("st_lane_enters", "c", "x"))
+        errs = self._defects(body, {}, formals)
+        self.assertTrue(errs and "the formal `c` (`travel_region`)" in errs[0])
+        guard = _or(_atom("st_lane", "c"), {"not": _ex("lane", "l", _and(_atom("rel_occupies", "u", "l"), _atom("st_lane_enters", "l", "x")))})
+        guarded = _and(body, guard)
+        self.assertEqual(self._defects(guarded, {}, formals), [])
+        lanes = _and(_atom("st_lane", "c"), _atom("rel_occupies", "u", "c"), _atom("st_lane_enters", "c", "x"))
+        self.assertEqual(self._defects(lanes, {}, formals), [])                         # its own kind test keeps it to lanes
+        # a caller of the guarded concept is not asked again; a caller of the unguarded one is
+        concepts = {"drv.position.at_approach": {"args": formals, "body_json": guarded}}
+        call = {"derived": "drv_position_at_approach", "args": _v("s", "c", "x"), "params": []}
+        caller = _ex("intersection", "x", _ex("travel_region", "c", _and(_atom("rel_occupies", "s", "c"), call)))
+        self.assertEqual(self._defects(caller, concepts), [])
+        concepts["drv.position.at_approach"]["body_json"] = body
+        self.assertTrue(self._defects(caller, concepts))
+
+    def test_the_guards_atoms_are_implied_by_the_reads_they_guard(self):
+        from harness.checks import gate
+        self.assertEqual({gate.owner_name(n) for n in gate.LANE_FIRST_GUARD_ATOMS}, set(gate.LANE_FIRST_GUARD_ATOMS))
+        for claimed in ({"st_lane_enters"}, {"st_lane_direction"}, {"prim_region_offset_along"}, {"prim_region_gap_along"}):
+            self.assertEqual(gate.implied_uses(claimed, {}), gate.LANE_FIRST_GUARD_ATOMS, claimed)
+        concepts = {"drv.motion.moves_along_carrier": {"reads": ["kin.speed", "st.lane_direction"]}}
+        self.assertEqual(gate.implied_uses({"drv_motion_moves_along_carrier"}, concepts), gate.LANE_FIRST_GUARD_ATOMS)
+        self.assertEqual(gate.implied_uses({"st_lane_adjacency", "rel_occupies"}, {}), frozenset())
+
+
 if __name__ == "__main__":
     unittest.main()
