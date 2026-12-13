@@ -362,14 +362,27 @@ class Outcomes(Base):
             self.assertEqual(run.review_states[L[1]]["property_failures"], 1)
             self.assertTrue(br.read_ops(run)[run.review_states[L[1]]["s_op"]]["invalid"])
 
-    def rejected(self, run, ledger, fake, persist):
-        """One review iteration in which the first law's request is rejected by the API."""
+    def rejected(self, run, ledger, fake, persist, workers: int = 1):
+        """One review iteration in which the first law's request is rejected by the API, the laws
+        reviewed `workers` at once (one: each law's request waits for the one before)."""
         script(fake, L[1], {"_outcome": "rejected"}, CLEAR)
         script(fake, L[2], CLEAR)
         script(fake, L[3], CLEAR)
+        run.opts.workers = workers
         to_user = []
         done = br.review_iteration(run, ledger, persist, to_user)
         return done, to_user
+
+    def test_a_rejection_among_parallel_reviews_stops_every_later_send(self):
+        with rworld(kind="review", property_attempts=1) as (run, ledger, fake, persist):
+            done, _ = self.rejected(run, ledger, fake, persist, workers=3)
+            # the three requests were sent together: the two answered before the rejection stand
+            self.assertEqual(done["reviewed"], [f"{L[1]}:stopped", f"{L[2]}:s_clear", f"{L[3]}:s_clear"])
+            self.assertEqual(sorted(x[0] for x in fake.sends), [L[1], L[2], L[3]])
+            self.assertEqual([(x["reason"], x["law"]) for x in br.run_stops(run)], [(br.REJECTED_STOP, L[1])])
+            self.assertEqual({e.state for e in ledger.entries.values()}, {"planned"})
+            again = br.review_iteration(run, ledger, persist, [])
+            self.assertEqual((again["reviewed"], len(fake.sends)), ([], 3))        # nothing is sent until acknowledged
 
     def test_a_rejection_stops_every_send_of_the_run_once(self):
         with rworld(kind="review", property_attempts=1) as (run, ledger, fake, persist):
