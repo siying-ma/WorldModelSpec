@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "e0578e3027554090bb74dba0a4d3830b",
+ "result": {
+  "duration_api_ms": 336309,
+  "stop_reason": "end_turn",
+  "session_id": "0f8ba022-0088-4441-8fac-77d025271d8d",
+  "total_cost_usd": 2.5326956600000003,
+  "usage": {
+   "input_tokens": 30,
+   "cache_creation_input_tokens": 145347,
+   "cache_read_input_tokens": 1704373,
+   "output_tokens": 39934,
+   "output_tokens_details": {
+    "thinking_tokens": 21787
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 145347,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 863,
+     "cache_read_input_tokens": 147735,
+     "cache_creation_input_tokens": 2402,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2402
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 39934,
+    "cacheReadInputTokens": 1704373,
+    "cacheCreationInputTokens": 145347,
+    "webSearchRequests": 0,
+    "costUSD": 2.5326956600000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 21787,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 145347,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 26,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for node `NRS_484B_450_1j` on the third counted run, with 21 witnesses. It also noted that 7 witnesses aren't decided when the run's real library stands in for my small set of member rules. That's reported, not judged.\n\n**Rule** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_450_1j.lean`)\n- **When it applies:** a fire station entrance is within 20 ft of the vehicle's body, or the vehicle is on a highway opposite an entrance on that highway, with a centre line between them, within 75 ft.\n- **The duty:** the vehicle is not at rest, unless one of the four exceptions holds:\n  - traffic in its path ahead within the queue gap, or a closing vehicle;\n  - some other rule requires the halt (\"in compliance with law\");\n  - a police officer directing it to stop;\n  - a stop sign or red signal with the vehicle at its stop line, crosswalk or intersection edge, or an active railway signal or gate.\n- \"Opposite the entrance\" is written as two checks on the sideways offsets of the centre line and the entrance from the vehicle. Their product must be positive (same side), and the centre line's offset must be the smaller.\n\n**Witnesses:** the 8 planned scenes plus 13 extra `branch_` scenes, so every condition in the rule changes at least one verdict. For the \"compliance with law\" exception, the witness file has one small stand-in rule: a flagger directing \"stop\" requires a halt.\n\n**Gate runs**\n1. Rejected because the unedited skeleton lacked the purpose and the \"required by\" operator. This run wasn't counted.\n2. Rejected for two reasons:\n   - The same-side check compared square metres with metres. I fixed the zero so both sides are in square metres.\n   - The approach-lane check needed a \"lane first\" guard: when the vehicle is in a lane that enters the intersection, the lane decides, not the roadway underneath it. I added it.\n3. Rejected because no witness exercised the new guard. I added a scene where it decides the verdict.\n4. OK.\n\n**One open doubt, recorded in `node_report.json`:** the lane-first guard reads the lane atom (`st.lane`), which the node doesn't claim. The gate required the guard and didn't flag the unclaimed atom. A reviewer should decide whether the node should claim `st.lane` for span s7.\n\nAfter the passing run I only changed a header comment in the rule file. `task_result.md` is in the working directory.",
+  "ttft_ms": 115928,
+  "type": "result",
+  "duration_ms": 737044,
+  "uuid": "008a4318-3c3d-4541-bbe1-8914cd28f09a",
+  "ttft_stream_ms": 1093,
+  "time_to_request_ms": 304,
+  "first_content_frame_ms": 1093,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 39934,
+    "cacheReadInputTokens": 1704373,
+    "cacheCreationInputTokens": 145347,
+    "webSearchRequests": 0,
+    "costUSD": 2.5326956600000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 21787,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 145347,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T06:25:28.807Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

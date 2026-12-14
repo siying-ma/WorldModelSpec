@@ -1,0 +1,964 @@
+{
+ "verdict": "OK",
+ "details": [
+  "7 witnesses, 13 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "or": [
+      {
+       "body": {
+        "and": [
+         {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "c_s"
+             }
+            ],
+            "atom": "rel_occupies",
+            "params": []
+           },
+           {
+            "args": [
+             {
+              "var": "c_s"
+             },
+             {
+              "var": "x"
+             }
+            ],
+            "atom": "st_lane_enters",
+            "params": []
+           }
+          ]
+         },
+         {
+          "body": {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "c_s"
+              },
+              {
+               "var": "h"
+              }
+             ],
+             "atom": "st_on_way",
+             "params": []
+            },
+            {
+             "args": [
+              {
+               "var": "x"
+              },
+              {
+               "var": "h"
+              }
+             ],
+             "derived": "drv_road_priority_way_at",
+             "params": []
+            }
+           ]
+          },
+          "exists_region": {
+           "lit": "highway"
+          },
+          "var": "h"
+         }
+        ]
+       },
+       "exists_region": {
+        "lit": "lane"
+       },
+       "var": "c_s"
+      },
+      {
+       "body": {
+        "and": [
+         {
+          "and": [
+           {
+            "and": [
+             {
+              "not": {
+               "same": [
+                {
+                 "var": "c_s"
+                },
+                {
+                 "var": "x"
+                }
+               ]
+              }
+             },
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "c_s"
+               }
+              ],
+              "atom": "rel_occupies",
+              "params": []
+             }
+            ]
+           },
+           {
+            "args": [
+             {
+              "var": "c_s"
+             },
+             {
+              "var": "x"
+             }
+            ],
+            "atom": "st_lane_enters",
+            "params": []
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "not": {
+             "body": {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "l_s"
+                 }
+                ],
+                "atom": "rel_occupies",
+                "params": []
+               },
+               {
+                "args": [
+                 {
+                  "var": "l_s"
+                 },
+                 {
+                  "var": "x"
+                 }
+                ],
+                "atom": "st_lane_enters",
+                "params": []
+               }
+              ]
+             },
+             "exists_region": {
+              "lit": "lane"
+             },
+             "var": "l_s"
+            }
+           },
+           {
+            "body": {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "c_s"
+                },
+                {
+                 "var": "h"
+                }
+               ],
+               "atom": "st_on_way",
+               "params": []
+              },
+              {
+               "args": [
+                {
+                 "var": "x"
+                },
+                {
+                 "var": "h"
+                }
+               ],
+               "derived": "drv_road_priority_way_at",
+               "params": []
+              }
+             ]
+            },
+            "exists_region": {
+             "lit": "highway"
+            },
+            "var": "h"
+           }
+          ]
+         }
+        ]
+       },
+       "exists_region": {
+        "lit": "travel_region"
+       },
+       "var": "c_s"
+      }
+     ]
+    },
+    "exists_region": {
+     "lit": "intersection"
+    },
+    "var": "x"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_12_070_B",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-12-070-B"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "implies": [
+      {
+       "and": [
+        {
+         "or": [
+          {
+           "body": {
+            "and": [
+             {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "c_s"
+                 }
+                ],
+                "atom": "rel_occupies",
+                "params": []
+               },
+               {
+                "args": [
+                 {
+                  "var": "c_s"
+                 },
+                 {
+                  "var": "x"
+                 }
+                ],
+                "atom": "st_lane_enters",
+                "params": []
+               }
+              ]
+             },
+             {
+              "body": {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "c_s"
+                  },
+                  {
+                   "var": "h"
+                  }
+                 ],
+                 "atom": "st_on_way",
+                 "params": []
+                },
+                {
+                 "args": [
+                  {
+                   "var": "x"
+                  },
+                  {
+                   "var": "h"
+                  }
+                 ],
+                 "derived": "drv_road_priority_way_at",
+                 "params": []
+                }
+               ]
+              },
+              "exists_region": {
+               "lit": "highway"
+              },
+              "var": "h"
+             }
+            ]
+           },
+           "exists_region": {
+            "lit": "lane"
+           },
+           "var": "c_s"
+          },
+          {
+           "body": {
+            "and": [
+             {
+              "and": [
+               {
+                "and": [
+                 {
+                  "not": {
+                   "same": [
+                    {
+                     "var": "c_s"
+                    },
+                    {
+                     "var": "x"
+                    }
+                   ]
+                  }
+                 },
+                 {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "var": "c_s"
+                   }
+                  ],
+                  "atom": "rel_occupies",
+                  "params": []
+                 }
+                ]
+               },
+               {
+                "args": [
+                 {
+                  "var": "c_s"
+                 },
+                 {
+                  "var": "x"
+                 }
+                ],
+                "atom": "st_lane_enters",
+                "params": []
+               }
+              ]
+             },
+             {
+              "and": [
+               {
+                "not": {
+                 "body": {
+                  "and": [
+                   {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "l_s"
+                     }
+                    ],
+                    "atom": "rel_occupies",
+                    "params": []
+                   },
+                   {
+                    "args": [
+                     {
+                      "var": "l_s"
+                     },
+                     {
+                      "var": "x"
+                     }
+                    ],
+                    "atom": "st_lane_enters",
+                    "params": []
+                   }
+                  ]
+                 },
+                 "exists_region": {
+                  "lit": "lane"
+                 },
+                 "var": "l_s"
+                }
+               },
+               {
+                "body": {
+                 "and": [
+                  {
+                   "args": [
+                    {
+                     "var": "c_s"
+                    },
+                    {
+                     "var": "h"
+                    }
+                   ],
+                   "atom": "st_on_way",
+                   "params": []
+                  },
+                  {
+                   "args": [
+                    {
+                     "var": "x"
+                    },
+                    {
+                     "var": "h"
+                    }
+                   ],
+                   "derived": "drv_road_priority_way_at",
+                   "params": []
+                  }
+                 ]
+                },
+                "exists_region": {
+                 "lit": "highway"
+                },
+                "var": "h"
+               }
+              ]
+             }
+            ]
+           },
+           "exists_region": {
+            "lit": "travel_region"
+           },
+           "var": "c_s"
+          }
+         ]
+        },
+        {
+         "body": {
+          "and": [
+           {
+            "and": [
+             {
+              "and": [
+               {
+                "not": {
+                 "same": [
+                  {
+                   "var": "u"
+                  },
+                  {
+                   "var": "s"
+                  }
+                 ]
+                }
+               },
+               {
+                "args": [
+                 {
+                  "var": "u"
+                 },
+                 {
+                  "lit": "DEF-NRS-484A-320::vehicle"
+                 }
+                ],
+                "atom": "ru_aggregate",
+                "params": []
+               }
+              ]
+             },
+             {
+              "or": [
+               {
+                "body": {
+                 "and": [
+                  {
+                   "and": [
+                    {
+                     "args": [
+                      {
+                       "var": "c"
+                      },
+                      {
+                       "var": "x"
+                      }
+                     ],
+                     "atom": "st_lane_enters",
+                     "params": []
+                    },
+                    {
+                     "not": {
+                      "body": {
+                       "and": [
+                        {
+                         "args": [
+                          {
+                           "var": "c"
+                          },
+                          {
+                           "var": "h_u"
+                          }
+                         ],
+                         "atom": "st_on_way",
+                         "params": []
+                        },
+                        {
+                         "args": [
+                          {
+                           "var": "x"
+                          },
+                          {
+                           "var": "h_u"
+                          }
+                         ],
+                         "derived": "drv_road_priority_way_at",
+                         "params": []
+                        }
+                       ]
+                      },
+                      "exists_region": {
+                       "lit": "highway"
+                      },
+                      "var": "h_u"
+                     }
+                    }
+                   ]
+                  },
+                  {
+                   "since": [
+                    {
+                     "or": [
+                      {
+                       "and": [
+                        {
+                         "args": [
+                          {
+                           "var": "u"
+                          },
+                          {
+                           "var": "c"
+                          }
+                         ],
+                         "atom": "rel_occupies",
+                         "params": []
+                        },
+                        {
+                         "not": {
+                          "args": [
+                           {
+                            "var": "u"
+                           },
+                           {
+                            "var": "x"
+                           }
+                          ],
+                          "atom": "rel_occupies",
+                          "params": []
+                         }
+                        }
+                       ]
+                      },
+                      {
+                       "args": [
+                        {
+                         "var": "u"
+                        },
+                        {
+                         "var": "x"
+                        }
+                       ],
+                       "atom": "rel_occupies",
+                       "params": []
+                      }
+                     ]
+                    },
+                    {
+                     "and": [
+                      {
+                       "and": [
+                        {
+                         "args": [
+                          {
+                           "var": "u"
+                          }
+                         ],
+                         "derived": "drv_motion_at_rest",
+                         "params": [
+                          {
+                           "param": "p.halt_speed_tolerance"
+                          }
+                         ]
+                        },
+                        {
+                         "args": [
+                          {
+                           "var": "u"
+                          },
+                          {
+                           "var": "c"
+                          }
+                         ],
+                         "atom": "rel_occupies",
+                         "params": []
+                        }
+                       ]
+                      },
+                      {
+                       "not": {
+                        "args": [
+                         {
+                          "var": "u"
+                         },
+                         {
+                          "var": "x"
+                         }
+                        ],
+                        "atom": "rel_occupies",
+                        "params": []
+                       }
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                "exists_region": {
+                 "lit": "lane"
+                },
+                "var": "c"
+               },
+               {
+                "body": {
+                 "and": [
+                  {
+                   "and": [
+                    {
+                     "not": {
+                      "same": [
+                       {
+                        "var": "c"
+                       },
+                       {
+                        "var": "x"
+                       }
+                      ]
+                     }
+                    },
+                    {
+                     "and": [
+                      {
+                       "args": [
+                        {
+                         "var": "c"
+                        },
+                        {
+                         "var": "x"
+                        }
+                       ],
+                       "atom": "st_lane_enters",
+                       "params": []
+                      },
+                      {
+                       "not": {
+                        "body": {
+                         "and": [
+                          {
+                           "args": [
+                            {
+                             "var": "c"
+                            },
+                            {
+                             "var": "h_u"
+                            }
+                           ],
+                           "atom": "st_on_way",
+                           "params": []
+                          },
+                          {
+                           "args": [
+                            {
+                             "var": "x"
+                            },
+                            {
+                             "var": "h_u"
+                            }
+                           ],
+                           "derived": "drv_road_priority_way_at",
+                           "params": []
+                          }
+                         ]
+                        },
+                        "exists_region": {
+                         "lit": "highway"
+                        },
+                        "var": "h_u"
+                       }
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "since": [
+                    {
+                     "or": [
+                      {
+                       "and": [
+                        {
+                         "args": [
+                          {
+                           "var": "u"
+                          },
+                          {
+                           "var": "c"
+                          }
+                         ],
+                         "atom": "rel_occupies",
+                         "params": []
+                        },
+                        {
+                         "not": {
+                          "args": [
+                           {
+                            "var": "u"
+                           },
+                           {
+                            "var": "x"
+                           }
+                          ],
+                          "atom": "rel_occupies",
+                          "params": []
+                         }
+                        }
+                       ]
+                      },
+                      {
+                       "args": [
+                        {
+                         "var": "u"
+                        },
+                        {
+                         "var": "x"
+                        }
+                       ],
+                       "atom": "rel_occupies",
+                       "params": []
+                      }
+                     ]
+                    },
+                    {
+                     "and": [
+                      {
+                       "and": [
+                        {
+                         "and": [
+                          {
+                           "args": [
+                            {
+                             "var": "u"
+                            }
+                           ],
+                           "derived": "drv_motion_at_rest",
+                           "params": [
+                            {
+                             "param": "p.halt_speed_tolerance"
+                            }
+                           ]
+                          },
+                          {
+                           "args": [
+                            {
+                             "var": "u"
+                            },
+                            {
+                             "var": "c"
+                            }
+                           ],
+                           "atom": "rel_occupies",
+                           "params": []
+                          }
+                         ]
+                        },
+                        {
+                         "not": {
+                          "args": [
+                           {
+                            "var": "u"
+                           },
+                           {
+                            "var": "x"
+                           }
+                          ],
+                          "atom": "rel_occupies",
+                          "params": []
+                         }
+                        }
+                       ]
+                      },
+                      {
+                       "not": {
+                        "body": {
+                         "and": [
+                          {
+                           "args": [
+                            {
+                             "var": "u"
+                            },
+                            {
+                             "var": "l_u"
+                            }
+                           ],
+                           "atom": "rel_occupies",
+                           "params": []
+                          },
+                          {
+                           "args": [
+                            {
+                             "var": "l_u"
+                            },
+                            {
+                             "var": "x"
+                            }
+                           ],
+                           "atom": "st_lane_enters",
+                           "params": []
+                          }
+                         ]
+                        },
+                        "exists_region": {
+                         "lit": "lane"
+                        },
+                        "var": "l_u"
+                       }
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                "exists_region": {
+                 "lit": "travel_region"
+                },
+                "var": "c"
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "and": [
+             {
+              "not": {
+               "args": [
+                {
+                 "var": "u"
+                }
+               ],
+               "derived": "drv_motion_at_rest",
+               "params": [
+                {
+                 "param": "p.halt_speed_tolerance"
+                }
+               ]
+              }
+             },
+             {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "u"
+                 }
+                ],
+                "derived": "prim_closest_approach_within",
+                "params": [
+                 {
+                  "param": "p.conflict_horizon"
+                 }
+                ]
+               },
+               {
+                "cmp": "lt",
+                "lhs": {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "var": "u"
+                  }
+                 ],
+                 "params": [
+                  {
+                   "param": "p.conflict_horizon"
+                  }
+                 ],
+                 "quantity": "prim_closest_approach_distance"
+                },
+                "rhs": {
+                 "param": "p.conflict_clearance"
+                }
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         "exists_user": "u"
+        }
+       ]
+      },
+      {
+       "not": {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "var": "x"
+         }
+        ],
+        "derived": "drv_position_enters_region",
+        "params": []
+       }
+      }
+     ]
+    },
+    "forall_region": {
+     "lit": "intersection"
+    },
+    "var": "x"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "a910969a08ff950c29fa64bc",
+  "candidate_digest": "728573f30d0c8b19655d53973d7188c71700cf9d89c25d30bbbec923b9127b8a"
+ }
+}

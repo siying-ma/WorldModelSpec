@@ -1,0 +1,336 @@
+{
+ "node_id": "LVMC_11_52_130_A9",
+ "law_refs": [
+  "LVMC-11-52-130-A9"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "d1",
+   "text": "(A) No person",
+   "role": "subject"
+  },
+  {
+   "id": "d2",
+   "text": "shall stop, stand or park",
+   "role": "obligation"
+  },
+  {
+   "id": "d3",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "d4",
+   "text": "except when necessary to avoid conflict with other traffic",
+   "role": "exception"
+  },
+  {
+   "id": "d5",
+   "text": "in compliance with law",
+   "role": "exception"
+  },
+  {
+   "id": "d6",
+   "text": "or the directions of a police officer",
+   "role": "exception"
+  },
+  {
+   "id": "d7",
+   "text": "or a traffic control device",
+   "role": "exception"
+  },
+  {
+   "id": "d8",
+   "text": "in any of the following places",
+   "role": "boilerplate"
+  },
+  {
+   "id": "d9",
+   "text": "(9) Within twenty feet of a driveway entrance to any fire station",
+   "role": "condition"
+  },
+  {
+   "id": "d10",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "d11",
+   "text": "on the side of a public street or thoroughfare opposite the entrance to any fire station",
+   "role": "condition"
+  },
+  {
+   "id": "d12",
+   "text": "within seventy-five feet of such station",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "d1",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "'No person' is ru.subject, as the sibling LVMC_11_52_130_A7 maps '(A) no person'."
+  },
+  {
+   "span": "d2",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'stop' when prohibited (DEF-NRS-484A-260: \"any halting, even momentarily, of a vehicle, whether occupied or not\") covers 'stand' (DEF-NRS-484A-250) and 'park' (DEF-NRS-484A-155): s at rest (drv.motion.at_rest, p.halt_speed_tolerance), as the siblings map it; the definition's exceptions are the law's own d4, d6 and d7."
+  },
+  {
+   "span": "d3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'a vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle."
+  },
+  {
+   "span": "d4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "rel.surface_gap"
+   ],
+   "derived": [
+    "drv.interaction.in_path_ahead"
+   ],
+   "justification": "Reuse of the mapping index entry: the conflict between s and another road user u of the traffic aggregate (DEF-NRS-484A-285::traffic), u in s's path ahead (drv.interaction.in_path_ahead) within p.queue_standstill_gap (rel.surface_gap), or u and s approaching within p.conflict_horizon to below p.conflict_clearance (prim.closest_approach_within, prim.closest_approach_distance), whichever lane u is in."
+  },
+  {
+   "span": "d6",
+   "atoms": [
+    "dev.governs",
+    "dev.human_direction",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "Reuse of the mapping index entry: a police officer's direction (dev.human_direction role police_officer, DEF-NRS-484A-180) with indication stop governing (dev.governs) a travel region s occupies (rel.occupies)."
+  },
+  {
+   "span": "d7",
+   "atoms": [
+    "dev.governs",
+    "dev.railway_signal_or_gate",
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "rel.occupies",
+    "st.crosswalk",
+    "st.entrance_of",
+    "st.intersection",
+    "st.lane",
+    "st.lane_enters",
+    "st.railway_crossing",
+    "st.region_geometry",
+    "st.stop_line",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "Reuse of the sibling mapping (LVMC_11_52_130_A7): a stop sign, a traffic signal head showing a red indication, or a railway signal or gate in its warning state governs a carrier s occupies, and s's body lies within p.stop_point_tolerance of the line or crosswalk marking the carrier's entrance or of the intersection it enters, or within p.crossing_queue_reach of a railway crossing for a railway device."
+  },
+  {
+   "span": "d9",
+   "atoms": [
+    "st.fire_station_entrance",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "'a driveway entrance to any fire station' is st.fire_station_entrance (\"the driveway entrance of a fire station\"); 'driveway' (DEF-NRS-484A-190, \"used for vehicular travel by the owner and those having express or implied permission from the owner, but not by other persons\") is the station's own access way that contract names. 'Within twenty feet of' is the ground distance from s's body outline to that region (st.region_geometry: \"the ground distance from a road user's body outline to it (zero when they overlap)\") at most the literal twenty feet."
+  },
+  {
+   "span": "d11",
+   "atoms": [
+    "rel.occupies",
+    "st.highway",
+    "st.on_way",
+    "st.fire_station_entrance",
+    "st.centre_line",
+    "prim.region_lateral_offset"
+   ],
+   "derived": [],
+   "justification": "'a public street or thoroughfare' (street, DEF-NRS-484A-265: \"the entire width between the boundary lines of every highway\" inside a city; a thoroughfare, any public way) is a highway region h (st.highway) on which the station entrance e lies (st.on_way) and whose region s's footprint overlaps (rel.occupies). 'on the side ... opposite the entrance': the centre line of h (st.centre_line, lying on h) lies between s and e across s's heading: the signed lateral offsets of that centre line and of e from s (prim.region_lateral_offset) have one sign, the centre line's of no greater magnitude. 'the entrance to any fire station' is the same e."
+  },
+  {
+   "span": "d12",
+   "atoms": [
+    "st.fire_station_entrance",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "'such station' is the station of e; a distance to a fire station itself is read to its driveway entrance (st.fire_station_entrance through st.region_geometry), the ground distance from s's body outline at most the literal seventy-five feet."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [
+  {
+   "span": "d5",
+   "op": "required_by",
+   "who": "s",
+   "conduct": "halt",
+   "why": "'in compliance with law' names no rule: a halt some rule of the library requires of s there is excepted."
+  }
+ ],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "d2",
+   "why": "the rule constrains where a vehicle may stop, stand or park."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "d4",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "d5",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "d6",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "d7",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, is in the place: for some fire station entrance e (st.fire_station_entrance), either the ground distance from s's body to e (st.region_geometry) is at most the literal twenty feet, or s's footprint overlaps a highway h on which e lies (st.on_way), s is on the side of h opposite e (some centre line lying on h has a signed lateral offset from s of the same sign as e's and no greater magnitude, prim.region_lateral_offset; where no centre line lies on h this side test is unknown, never false), and the ground distance from s's body to e is at most the literal seventy-five feet.",
+ "obligation": "s is not at rest (drv.motion.at_rest, p.halt_speed_tolerance), unless at that observation (a) some road user u other than s of the traffic aggregate lies in s's path ahead (drv.interaction.in_path_ahead s u) with rel.surface_gap at most p.queue_standstill_gap, or u and s approach within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance; or (b) requiredBy halt s; or (c) a police officer's direction with indication stop governs a travel region s occupies; or (d) a stop sign, a traffic signal head showing circular_red, a red_arrow or flashing_red, or a railway signal or gate with lights flashing or gate lowering, down or raising, governs a carrier c s occupies and s's body lies within p.stop_point_tolerance of the stop line or crosswalk marking c's entrance or of the intersection c enters, or (railway device) within p.crossing_queue_reach of a railway crossing.",
+ "params": [
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.crossing_queue_reach",
+  "p.halt_speed_tolerance",
+  "p.queue_standstill_gap",
+  "p.stop_point_tolerance"
+ ],
+ "narrowings": [],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s comes to rest at the curb with its body well within twenty feet of a fire station entrance, with no other road user and no device or officer directing a halt."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same place; s drives past the entrance without halting."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s is at rest on the same side of the street as the entrance, beyond twenty feet but within seventy-five feet of it: not on the opposite side."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s is at rest across the street from the entrance; the entrance's boundary is not recorded, so no distance to it can be read.",
+   "masked": [
+    "st.region_geometry"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "s is at rest on the far side of the street's centre line from the entrance, its body beyond twenty feet but within seventy-five feet of it."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "s is at rest within twenty feet of the entrance behind a vehicle standing in its path ahead within the queue standstill gap: exception (a)."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "With no other road user and no device or officer directing a halt, s comes to rest at the curb with its body within twenty feet of a fire station entrance and stands there."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "The same situation, but s creeps past the entrance at a walking pace without coming to rest, then drives on."
+  }
+ ],
+ "literals": [
+  {
+   "span": "d9",
+   "text": "twenty feet",
+   "value": 20,
+   "unit": "ft"
+  },
+  {
+   "span": "d12",
+   "text": "seventy-five feet",
+   "value": 75,
+   "unit": "ft"
+  }
+ ],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

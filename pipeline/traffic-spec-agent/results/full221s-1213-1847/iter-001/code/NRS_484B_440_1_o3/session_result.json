@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "e0578e3027554090bb74dba0a4d3830b",
+ "result": {
+  "duration_api_ms": 243452,
+  "stop_reason": "end_turn",
+  "session_id": "8e2b3db6-e8c2-47d4-8b5c-d166ab19a8cd",
+  "total_cost_usd": 1.7683017,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 103833,
+   "cache_read_input_tokens": 958935,
+   "output_tokens": 29250,
+   "output_tokens_details": {
+    "thinking_tokens": 14725
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 103833,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 821,
+     "cache_read_input_tokens": 105564,
+     "cache_creation_input_tokens": 3059,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3059
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 29250,
+    "cacheReadInputTokens": 958935,
+    "cacheCreationInputTokens": 103833,
+    "webSearchRequests": 0,
+    "costUSD": 1.7683017,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 14725,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 103833,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 18,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the rule and witness files for NRS_484B_440_1_o3 (15 witnesses), using 3 of the 6 gate runs. After that run I edited only a comment in the rule file's header. The harness re-runs the gate when I stop, so that final state will be checked again.\n\n**The rule:**\n- **Applicability:**\n  - The subject is a vehicle at rest on a roadway that lies on a highway.\n  - The trace declares that the scene is not in a business or residence district.\n  - The vehicle is not recorded as disabled.\n  - The halt is not one the definition of stopping excepts. That means it is not held in a queue behind someone, not avoiding a closing vehicle, not stopped by a police officer, and not stopped close to the line, crosswalk or intersection for a stop sign, red signal or active railway signal or gate.\n- **Obligation:** on every roadway the vehicle occupies on a highway, the recorded sight distance is at least 200 feet.\n- I added the standing-or-parking purpose the node declares, which the harness's starting file left out.\n\n**Gate runs:**\n1. **CHECK_FAIL:** the gate required the \"lane-first\" check when reading which approach to an intersection the vehicle is on. That check uses the `st.lane` atom, which the node does not claim. I added it, and the gate accepted it without an unclaimed-atom error.\n2. **VACUOUS:** no scene exercised that new check. I added `branch_9`, where the vehicle sits in a lane entering the intersection while the stop sign governs only the roadway beneath it (expected: violated).\n3. **OK.**\n\n**Readings I chose where the node left them open.** I declared no narrowings, because these fall on exception content, which the rules don't allow narrowing:\n- An \"active\" railway signal or gate means lights flashing or gate lowering/down. The bell is not read.\n- A red arrow in any direction counts.\n- \"Within the tolerance short of\" the line, crosswalk or intersection is ground distance only, without checking which side of it the vehicle is on.\n\n**Open doubt, recorded in `node_report.json` for review:** should the node claim `st.lane`, and do the readings above match its intent?\n\nFiles are in `results/full221s-1213-1847/iter-001/code/NRS_484B_440_1_o3/`:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 43759,
+  "type": "result",
+  "duration_ms": 733081,
+  "uuid": "9f608bdf-966c-4825-b986-ea0deb857e65",
+  "ttft_stream_ms": 1329,
+  "time_to_request_ms": 415,
+  "first_content_frame_ms": 1329,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 29250,
+    "cacheReadInputTokens": 958935,
+    "cacheCreationInputTokens": 103833,
+    "webSearchRequests": 0,
+    "costUSD": 1.7683017,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 14725,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 103833,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T06:12:23.265Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

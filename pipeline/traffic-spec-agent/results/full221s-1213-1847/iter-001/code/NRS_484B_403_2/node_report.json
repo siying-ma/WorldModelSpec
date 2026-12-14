@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "f2",
+   "why": "The occasion's under_way element reads an observation inside the turn as one at which the yaw rate's magnitude exceeds p.yaw_rate_resolution 'in the sense of the recognized heading change'. The written rule uses |kin_yaw_rate s| > p.yaw_rate_resolution inside onceWithin(p.u_turn_window), with no sense condition. Within onceWithin, the formula cannot refer to the sign of the heading change at the judged recognition, and the node claims no heading-change primitive or step parameter that could state it. So a yaw in the opposite sense within the window (a swerve before a U-turn) while the sign governs s's region would also make the rule apply.",
+   "check": "Decide whether the magnitude-only reading is acceptable, or whether the record must provide a way (a claimed atom/primitive or a sense-split occasion) to state the turn's sense."},
+  {"span": "f4",
+   "why": "The record's applicability names the observation at which the U-turn rises; its obligation says the duty is violated there and met at every other observation. For the planned 'permit' scene to be compliant, the written rule applies wherever the sign governed s's region at a moment of yaw above the resolution within the window, and the obligation is ¬(rises U-turn ∧ s on a highway). As a result, a vehicle driving with zero yaw through a governed lane is not applicable, not compliant, and the permit witness carries a small lane-keeping yaw.",
+   "check": "Confirm that the applicability/obligation split (recognition and highway in the obligation) states the record's duty, and that a permit scene that needs some yaw is acceptable."}
+]}

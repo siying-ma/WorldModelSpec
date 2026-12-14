@@ -1,0 +1,335 @@
+{
+ "node_id": "NRS_484B_250_4_o3",
+ "law_refs": [
+  "NRS-484B-250-4"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "f1",
+   "text": "4. When a vehicle enters an intersection",
+   "role": "trigger"
+  },
+  {
+   "id": "f2",
+   "text": "controlled by a traffic-control signal",
+   "role": "condition"
+  },
+  {
+   "id": "f3",
+   "text": "which is installed and has its vehicular signals uncovered",
+   "role": "condition"
+  },
+  {
+   "id": "f4",
+   "text": "but is inoperative at the time the vehicle enters the intersection",
+   "role": "condition"
+  },
+  {
+   "id": "f5",
+   "text": "the driver of the vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "f6",
+   "text": "shall proceed",
+   "role": "sibling"
+  },
+  {
+   "id": "f7",
+   "text": "as if a stop sign had been erected at each entrance to the intersection",
+   "role": "sibling"
+  },
+  {
+   "id": "f8",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "f9",
+   "text": "shall stop at a clearly marked stop line or, if there is none, before entering the crosswalk on the near side of the intersection or, if there is none, at the point nearest the intersection where the driver has a view of approaching traffic on the through highway",
+   "role": "sibling"
+  },
+  {
+   "id": "f10",
+   "text": "After making such a stop",
+   "role": "condition"
+  },
+  {
+   "id": "f11",
+   "text": "the driver",
+   "role": "subject"
+  },
+  {
+   "id": "f12",
+   "text": "shall proceed",
+   "role": "obligation"
+  },
+  {
+   "id": "f13",
+   "text": "cautiously",
+   "role": "standard"
+  },
+  {
+   "id": "f14",
+   "text": "yielding to vehicles which have previously completed a stop",
+   "role": "condition"
+  },
+  {
+   "id": "f15",
+   "text": "or are within the intersection",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "f1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'a vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle; 'enters an intersection' is drv.position.enters_region s x (st.intersection, DEF-NRS-484A-105)."
+  },
+  {
+   "span": "f2",
+   "atoms": [
+    "dev.traffic_signal",
+    "dev.governs",
+    "rel.occupies",
+    "st.lane",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "A signal head (dev.traffic_signal, DEF-NRS-484A-290) governing (dev.governs) the approach carrier c s occupies (rel.occupies, lanes first) that enters x (st.lane_enters), or x itself beside that reading."
+  },
+  {
+   "span": "f3",
+   "atoms": [
+    "dev.traffic_signal"
+   ],
+   "derived": [],
+   "justification": "The head's uncovered attribute."
+  },
+  {
+   "span": "f4",
+   "atoms": [
+    "dev.inoperative"
+   ],
+   "derived": [],
+   "justification": "dev.inoperative, read at the entry observation."
+  },
+  {
+   "span": "f5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "The same vehicle s."
+  },
+  {
+   "span": "f10",
+   "atoms": [
+    "prim.region_offset_along",
+    "rel.occupies",
+    "st.crosswalk",
+    "st.entrance_of",
+    "st.lane_direction",
+    "st.region_geometry",
+    "st.stop_line"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'such a stop' refers to the stop the line's second duty states, carried with its place: s was at rest (drv.motion.at_rest, DEF-NRS-484A-255 \"complete cessation from movement\") with its body within p.stop_point_tolerance (st.region_geometry) upstream (prim.region_offset_along along st.lane_direction) of the pavement stop line marking c (st.stop_line, st.entrance_of), else of the crosswalk marking c (st.crosswalk) without overlapping it, else of c's entrance end without overlapping x (rel.occupies), at an observation since the approach start or s's previous entry into x and before this entry. 'After' fixes the order: the duty is judged at and after the entry that follows that halt."
+  },
+  {
+   "span": "f11",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'the driver' of the same vehicle s, read through its controlled motion."
+  },
+  {
+   "span": "f12",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'shall proceed' is s's movement from its stop into and through x: its entry (drv.position.enters_region) and its presence in x afterwards (rel.occupies), at which the manner f13–f15 prescribe is judged."
+  },
+  {
+   "span": "f14",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "rel.occupies",
+    "st.intersection",
+    "st.lane",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'yielding to vehicles which have previously completed a stop': a vehicle v (DEF-NRS-484A-320::vehicle) other than s that occupies another approach carrier c' into x (st.lane_enters, lanes first, rel.occupies) and not x, that came to rest there (drv.motion.at_rest) at a halt whose onset precedes the onset of s's stop (the time since each halt began, compared), and that has not entered x since. Yielding is not entering x while such a vehicle waits."
+  },
+  {
+   "span": "f15",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "'or are within the intersection': a vehicle v other than s whose footprint overlaps x (rel.occupies of st.intersection) at s's entry; yielding is not entering x while it is there."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "f13",
+   "standard": "proceed cautiously",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "kin.accel_longitudinal",
+    "drv.motion.at_rest"
+   ],
+   "params": [
+    "p.conflict_horizon",
+    "p.conflict_clearance",
+    "p.conflict_response_deceleration",
+    "p.halt_speed_tolerance"
+   ],
+   "convention": "traffic-conflict technique: while s proceeds into and through the intersection, any other road user whose centre and s's approach within the time-to-collision horizon p.conflict_horizon to below the clearance p.conflict_clearance is a conflict; caution is shown where s is then at rest or decelerating by at least p.conflict_response_deceleration, a deceleration above coasting levels.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, occupies an intersection x and has occupied it at every observation since an observation at which it entered x (drv.position.enters_region) through an approach carrier c into x (lanes first) governed by a traffic signal head (or a head governing x) that was uncovered and inoperative at that entry; and before that entry s made such a stop: at an observation since the approach start on c or s's previous entry into x, s was at rest at the place NRS_484B_250_4_o2 names (within p.stop_point_tolerance upstream of the pavement stop line marking c; else of the crosswalk marking c; else of c's entrance end), the search bounded as there.",
+ "obligation": "(i) At the entry observation: no vehicle v other than s occupies x; and no vehicle v other than s occupies another approach carrier into x without occupying x, having come to rest there at a halt whose onset is earlier than the onset of s's stop (time since each halt rose, Term.sinceRise) and having stayed off x since. (ii) At the entry and at every later observation while s occupies x: no road user u other than s approaches s within p.conflict_horizon (prim.closest_approach_within) to a closest-approach centre distance below p.conflict_clearance (prim.closest_approach_distance), unless s is at rest (p.halt_speed_tolerance) or its longitudinal acceleration (kin.accel_longitudinal) is at most minus p.conflict_response_deceleration.",
+ "params": [
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.conflict_response_deceleration",
+  "p.halt_speed_tolerance",
+  "p.stop_point_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "f13",
+   "why": "'cautiously' is read through the conflicts s's passage creates with other traffic and s's response to them; no other aspect of caution is read.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "The head governing c is uncovered and dark; s halts at the pavement stop line marking c, then enters x while a vehicle v that came from a cross approach is still in x."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same scene; s halts at the stop line and enters x when x is empty, no other vehicle waits at another approach and no road user comes into conflict."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The head governing c shows circular_green at s's entry."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but whether the head is inoperative is not observed.",
+   "masked": [
+    "dev.inoperative"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "Vehicle v came to rest at the stop line of a cross approach before s came to rest at its own; v still waits; s enters x first."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "As forbid, except that s halted well upstream of the stop line, outside the stopping zone, and then entered x: s did not make such a stop."
+  },
+  {
+   "name": "branch_3",
+   "expected": "compliant",
+   "narrative": "s halts at the stop line and enters and crosses x with no other road user in the scene."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

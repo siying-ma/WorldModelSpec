@@ -1,0 +1,332 @@
+{
+ "node_id": "NRS_484B_440_1_o1",
+ "law_refs": [
+  "NRS-484B-440-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "g1",
+   "text": "1.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "g2",
+   "text": "Upon any highway",
+   "role": "condition"
+  },
+  {
+   "id": "g3",
+   "text": "outside of a business or residence district",
+   "role": "condition"
+  },
+  {
+   "id": "g4",
+   "text": "no person",
+   "role": "subject"
+  },
+  {
+   "id": "g5",
+   "text": "shall stop, park or leave standing",
+   "role": "obligation"
+  },
+  {
+   "id": "g6",
+   "text": "any vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "g7",
+   "text": "whether attended or unattended",
+   "role": "condition"
+  },
+  {
+   "id": "g8",
+   "text": "upon the paved or main-traveled part of the highway",
+   "role": "condition"
+  },
+  {
+   "id": "g9",
+   "text": "when it is practicable to stop, park or so leave such vehicle off such part of the highway",
+   "role": "standard"
+  },
+  {
+   "id": "g10",
+   "text": "but in every event",
+   "role": "boilerplate"
+  },
+  {
+   "id": "g11",
+   "text": "an unobstructed width of the highway opposite a standing vehicle shall be left",
+   "role": "sibling"
+  },
+  {
+   "id": "g12",
+   "text": "for the free passage of other vehicles",
+   "role": "sibling"
+  },
+  {
+   "id": "g13",
+   "text": "and a clear view of such stopped vehicles shall be available from a distance of 200 feet in each direction upon such highway",
+   "role": "sibling"
+  },
+  {
+   "id": "g14",
+   "text": "2.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "g15",
+   "text": "This section shall not apply to the driver of any vehicle which is disabled while on the paved or main-traveled portion of a highway in such manner and to such extent that it is impossible to avoid stopping and temporarily leaving such disabled vehicle in such position",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "g2",
+   "atoms": [
+    "rel.occupies",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "st.highway 'the entire public way between its boundary lines, including sidewalks and shoulders', the subject's footprint on it (rel.occupies), as the index maps 'upon any highway' (NRS_484B_513)."
+  },
+  {
+   "span": "g4",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject 'the road user whose conduct a rule judges': no person is read through the vehicle the person halts, as the index maps 'no person' (LVMC_11_52_130_A7)."
+  },
+  {
+   "span": "g5",
+   "atoms": [
+    "dev.governs",
+    "dev.human_direction",
+    "dev.railway_signal_or_gate",
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "prim.closest_approach_distance",
+    "prim.closest_approach_within",
+    "rel.occupies",
+    "rel.surface_gap",
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "st.crosswalk",
+    "st.entrance_of",
+    "st.intersection",
+    "st.lane_enters",
+    "st.region_geometry",
+    "st.stop_line",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.interaction.in_path_ahead"
+   ],
+   "justification": "Stop is prohibited here, so DEF-NRS-484A-260 applies: 'any halting, even momentarily, of a vehicle, whether occupied or not, except when necessary to avoid conflict with other traffic or in compliance with the directions of a police officer or official traffic-control device'. The halting is drv.motion.at_rest; park (DEF-NRS-484A-155, 'the standing of a vehicle') and leave standing (DEF-NRS-484A-250, 'the halting of a vehicle') are halts it already covers. The exceptions are carried with the word, whole: conflict with other traffic (DEF-NRS-484A-285::traffic) is read between the subject's path and another road user's, a road user in its path ahead (drv.interaction.in_path_ahead) within the standstill gap (rel.surface_gap) or one approaching it (prim.closest_approach_within/_distance, a conflict test, not contact); the directions of a police officer are dev.human_direction governing (dev.governs) a region the subject occupies (rel.occupies, st.travel_region); compliance with an official traffic-control device is a halt for a stop sign, a red or flashing red head or an active railway signal or gate (dev.stop_sign, dev.traffic_signal, dev.railway_signal_or_gate) governing the subject's approach carrier (st.lane_enters, st.intersection) at its stop line or crosswalk (st.stop_line, st.crosswalk, st.entrance_of, st.region_geometry). Same atoms as the index maps these exceptions for NRS_484B_450_1g and LVMC_11_52_130_A7."
+  },
+  {
+   "span": "g6",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "DEF-NRS-484A-320 'every device in, upon or by which any person or property is or may be transported or drawn upon a highway', the admitted aggregate."
+  },
+  {
+   "span": "g8",
+   "atoms": [
+    "rel.occupies",
+    "st.on_way",
+    "st.roadway"
+   ],
+   "derived": [],
+   "justification": "st.roadway 'the part of a highway improved for vehicular traffic, excluding shoulder' is the paved or main-traveled part, lying on the highway (st.on_way), the subject's footprint overlapping it (rel.occupies). Not a stand-in for the sidewalk; 'not on the roadway' includes the shoulder, which is where the standard places a practicable halt."
+  },
+  {
+   "span": "g15",
+   "atoms": [
+    "rel.occupies",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "ru.disabled",
+    "st.highway",
+    "st.on_way",
+    "st.roadway"
+   ],
+   "derived": [],
+   "justification": "ru.disabled 'the vehicle cannot move under its own power (broken down, wrecked, without fuel or charge), as the source records it': a vehicle so disabled while its footprint is on the roadway (rel.occupies, st.roadway on the highway, st.on_way, st.highway) cannot avoid stopping and being left there, which is the impossibility the words state; 'temporarily' is the period over which the source records it disabled. Not a stand-in: hazard lamps or a halt never show it; only the recorded state does."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "g9",
+   "standard": "practicable to stop, park or so leave such vehicle off such part of the highway",
+   "concepts": [
+    "st.highway",
+    "st.on_way",
+    "st.region_geometry",
+    "st.shoulder"
+   ],
+   "params": [
+    "p.offroad_refuge_reach"
+   ],
+   "convention": "Off-roadway refuge reach: a shoulder (st.shoulder) lying on the same highway (st.on_way) within p.offroad_refuge_reach of the subject's body (st.region_geometry distance), about one lane width, the lateral move a driver makes to leave the traveled way; where such a shoulder lies at hand, halting off the roadway is practicable.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [
+  {
+   "span": "g3",
+   "id": "asm.in_business_or_residence_district",
+   "meaning": "the trace's scene lies within a business district or a residence district"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "g5",
+   "why": "The rule constrains where on a highway outside a district a vehicle may be stopped, parked or left standing."
+  }
+ ],
+ "residues": [
+  {
+   "span": "g7",
+   "why": "The halting is prohibited whether the vehicle is attended or not; the duty is the same whatever the occupancy.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [
+  {
+   "span": "g15",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, has its footprint on a roadway lying on a highway; the trace declares asm.in_business_or_residence_district false (the node is unknown where it is undeclared); a shoulder lying on the same highway lies within p.offroad_refuge_reach of s's body (the halt off the roadway is practicable); and s is not recorded disabled (ru.disabled) while on the roadway.",
+ "obligation": "s is not stopped on the roadway: violated at an observation at which s is at rest (drv.motion.at_rest, p.halt_speed_tolerance), unless the halt is excepted by the definition of stopping: necessary to avoid conflict with other traffic (some road user of the traffic aggregate lies in s's path ahead, drv.interaction.in_path_ahead, with the surface gap at most p.queue_standstill_gap, or some road user approaches s within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance), or in compliance with the directions of a police officer (a police officer's direction with indication stop governing a travel region s occupies) or of an official traffic-control device (a stop sign, a traffic signal head displaying circular_red, a red_arrow or flashing_red, or a railway signal or gate with lights flashing or gate not up, governing an approach carrier s occupies into an intersection, s's body within p.stop_point_tolerance short of the stop line or crosswalk recorded as marking that carrier, or of the intersection where none is recorded); met at every other observation.",
+ "params": [
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.halt_speed_tolerance",
+  "p.offroad_refuge_reach",
+  "p.queue_standstill_gap",
+  "p.stop_point_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "g9",
+   "why": "Practicability is read only through a shoulder of the same highway at hand; whether that shoulder is free of obstructions or firm enough is not read.",
+   "kind": "reading"
+  },
+  {
+   "span": "g5",
+   "why": "Parking and leaving standing are read as the halt stopping already covers, with the exceptions the definition of stopping states; a parked vehicle behind another in its path is read under the conflict exception like a stopped one.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Outside any district (assumption declared false), s is at rest on the roadway of a rural highway with a paved shoulder of the same highway beside it within the refuge reach; s is not disabled; no other road user and no directing device is in the scene."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same scene; s drives along the roadway without halting."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "Same scene with the assumption that the scene lies in a business or residence district declared true."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s is at rest on the roadway with a shoulder at hand, and whether it is disabled is not recorded.",
+   "masked": [
+    "ru.disabled"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "s is at rest on the roadway behind another vehicle at rest in its path ahead within the standstill gap (halt to avoid conflict)."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "s is at rest on the roadway and recorded disabled."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "The forbid scene: s at rest on the roadway with a shoulder at hand, outside any district, not disabled."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "The same situation with s moving along the roadway at an urban speed."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

@@ -1,0 +1,11 @@
+{"doubts": [
+  {"span": "s6",
+   "why": "The words are 'then before entering the intersection'. The record reads the edge event as: s enters x 'having occupied c at the observation before'. The written rule takes the carrier c from s's occupancy at the event observation. It writes the edge event as drv_position_enters_region s x ∧ ¬drv_position_enters_region s c, i.e. s occupies c here and also occupied it before. So if s moves wholly from c into x between two observations (no observation in which its body straddles both), there is no event and no duty is judged.",
+   "check": "Decide whether the carrier must be taken at the observation before the event for the edge case. Core has no previous-observation operator, so that would need a different formulation or a node change."},
+  {"span": "s6",
+   "why": "The record's search is: the act found back from the event, ended by the upstream reset or by the previous occurrence of the event. With no previous-observation operator, the rule writes this as rises(occupies s mark ∨ ¬ since(¬occupies s mark ∧ ¬reset, act)). At an event observation this equals the since-formula at the observation before. The previous occurrence is detected as any earlier overlap of the mark after the act.",
+   "check": "Confirm that this encoding states the record's search bound: the previous occurrence of the same event for the same mark."},
+  {"span": "s6",
+   "why": "The record says that where several marks of the selected kind mark c, the reset requires s to be outside the zone of each. The written obligation judges each entered mark's event with an act at that same mark. So if two crosswalks marking c lie more than p.stop_point_tolerance apart, s would need a second halt before the farther one. Witness branch_13 uses adjacent regions only, where one halt serves both.",
+   "check": "Decide whether one halt at the nearest mark of the kind should discharge the events at every mark of that kind on c."}
+]}

@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "e0578e3027554090bb74dba0a4d3830b",
+ "result": {
+  "duration_api_ms": 290832,
+  "stop_reason": "end_turn",
+  "session_id": "5585cb00-863d-473c-80e6-77dc515fd7e1",
+  "total_cost_usd": 2.48614256,
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 161783,
+   "cache_read_input_tokens": 1326088,
+   "output_tokens": 35028,
+   "output_tokens_details": {
+    "thinking_tokens": 18537
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 161783,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 849,
+     "cache_read_input_tokens": 163946,
+     "cache_creation_input_tokens": 2627,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2627
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 35028,
+    "cacheReadInputTokens": 1326088,
+    "cacheCreationInputTokens": 161783,
+    "webSearchRequests": 0,
+    "costUSD": 2.48614256,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 18537,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 161783,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 20,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the third of six runs, with 15 witnesses.\n\n**The rule:**\n- **Who it applies to:** the subject must be a vehicle.\n- **When it applies:** a railroad track (not a streetcar track) is within 50 ft of the vehicle's body.\n- **The duty:** the vehicle must not be at rest, unless one of the four exceptions holds:\n  - **Other traffic:** another road user is either standing in the vehicle's path within the queue gap, or about to pass it within the conflict distance.\n  - **Required by law:** some other rule requires the vehicle to halt here.\n  - **Police officer:** an officer directing \"stop\" controls the lane the vehicle is in.\n  - **Traffic-control device:** either\n    - an active railway signal or gate controls the lane the vehicle is in, or\n    - a stop sign or red signal controls the vehicle's approach to an intersection, and the vehicle is stopped near its stop line, its crosswalk or the intersection edge, without being inside the intersection.\n\n**What each gate run changed:**\n1. **CHECK_FAIL:** the intersection limb needed a \"lane-first\" guard, so that when the vehicle is in a lane entering the intersection, the lane decides rather than a roadway under it. I added it exactly as the gate gave it.\n2. **VACUOUS:** no witness exercised the new guard. I added `branch_9`, where the vehicle's approach is a roadway segment and the lane it is in enters no intersection.\n3. **OK.** The gate also noted that one witness isn't decided against the run's real library. That is `branch_4`, which tests the \"required by law\" exception against a small stand-in rule defined in the witness file (a railroad flagger directing \"stop\" requires a halt).\n\nI declared no narrowings of my own.\n\nI finished on OK but left two doubts in `node_report.json` for review:\n- **Intersection limb:** the rule excuses the halt if *any* intersection approach the vehicle is on qualifies. The `st.lane_enters` contract says a rule should never pick the approach that favours the road user. Also, the guard the gate required reads lanes (`st.lane`), which the node doesn't claim, though the gate accepted it.\n- **Other traffic:** any road user passing close by excuses the halt, whether or not stopping was actually \"necessary\" to avoid it. Someone should confirm that's the intended reading.\n\nFiles are in `results/full221s-1213-1847/iter-001/code/NRS_484B_450_1i/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 60877,
+  "type": "result",
+  "duration_ms": 539353,
+  "uuid": "a6efe2aa-78e3-4c02-811a-1113a6b58a9c",
+  "ttft_stream_ms": 1320,
+  "time_to_request_ms": 313,
+  "first_content_frame_ms": 1320,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 35028,
+    "cacheReadInputTokens": 1326088,
+    "cacheCreationInputTokens": 161783,
+    "webSearchRequests": 0,
+    "costUSD": 2.48614256,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 18537,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 161783,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T06:21:47.832Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

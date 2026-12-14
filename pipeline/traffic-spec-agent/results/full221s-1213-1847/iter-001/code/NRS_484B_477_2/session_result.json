@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "e0578e3027554090bb74dba0a4d3830b",
+ "result": {
+  "duration_api_ms": 233299,
+  "stop_reason": "end_turn",
+  "session_id": "2675cfb5-0349-41fe-b2f0-ca6ce2adf50a",
+  "total_cost_usd": 2.12351436,
+  "usage": {
+   "input_tokens": 20,
+   "cache_creation_input_tokens": 142553,
+   "cache_read_input_tokens": 1134418,
+   "output_tokens": 28154,
+   "output_tokens_details": {
+    "thinking_tokens": 14276
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 142553,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 821,
+     "cache_read_input_tokens": 144985,
+     "cache_creation_input_tokens": 2358,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2358
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 28154,
+    "cacheReadInputTokens": 1134418,
+    "cacheCreationInputTokens": 142553,
+    "webSearchRequests": 0,
+    "costUSD": 2.12351436,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 14276,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 142553,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 18,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "NRS_484B_477_2 now passes the gate (OK), using 3 of the 6 runs; it checked 13 witnesses.\n\n**The rule:**\n- **Who it applies to:** the judged road user, as a member of the vehicle aggregate (DEF-NRS-484A-320).\n- **When it applies:** the vehicle occupies an alley, and its body is within `p.curbside_feature_reach` of an entrance of kind driveway, private_road or property.\n- **What it requires:** the vehicle is not at rest, unless one of the exceptions that DEF-NRS-484A-260 attaches to \"stop\" holds:\n  - **Conflict with traffic:** another road user is directly ahead within `p.queue_standstill_gap`, or is closing in to within `p.conflict_clearance` inside `p.conflict_horizon`.\n  - **Police officer:** an officer directing stop governs a region the vehicle occupies.\n  - **Stop sign or stop-showing signal:** the vehicle is on an approach governed by one, outside the intersection, and within `p.stop_point_tolerance` of that approach's stop line or crosswalk. Where neither is recorded for the approach, the distance to the intersection itself is used.\n- **Purpose:** I added `purposes := [.standingOrParking]` from the node, because the harness's skeleton had left that field out.\n\n**Gate runs:**\n1. **CHECK_FAIL:** the gate required a \"lane-first\" check on the stop-sign/signal exception. A roadway segment counts as the approach only when no lane the vehicle occupies enters the intersection. I added it in the form the gate gave.\n2. **VACUOUS:** that new check made no difference to any witness. I added `branch_7`, which is violated: the stop sign governs only the roadway segment under the occupied lane, so it does not excuse the stop.\n3. **OK.**\n\n**Witnesses:** besides the seven the plan named, I added six to exercise each exception (`branch_2` to `branch_7`).\n\n**Open doubt:** the lane-first check reads `st.lane`, which the node does not claim. The gate required it and did not flag the name as unclaimed, so I left it in. I recorded this in `node_report.json` so a reviewer can decide whether the node should claim `st.lane`.\n\nI declared no narrowings.\n\nFiles are in `results/full221s-1213-1847/iter-001/code/NRS_484B_477_2/`:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 29337,
+  "type": "result",
+  "duration_ms": 424662,
+  "uuid": "18c94b2c-0789-4c34-8109-61b235adfa78",
+  "ttft_stream_ms": 855,
+  "time_to_request_ms": 302,
+  "first_content_frame_ms": 855,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 28154,
+    "cacheReadInputTokens": 1134418,
+    "cacheCreationInputTokens": 142553,
+    "webSearchRequests": 0,
+    "costUSD": 2.12351436,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 14276,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 142553,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T06:29:40.911Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

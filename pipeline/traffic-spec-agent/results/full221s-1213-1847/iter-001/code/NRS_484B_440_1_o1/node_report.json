@@ -1,0 +1,11 @@
+{"doubts": [
+  {"span": "g5",
+   "why": "The record's obligation reads compliance with a railway signal or gate as 'lights flashing or gate not up'. The rule writes that literally as lights = flashing ∨ ¬(gate = up), so a device recorded with gate = none (no gate) is read as requiring the halt even with its lights dark.",
+   "check": "Decide whether 'gate not up' should be gate ∈ {lowering, down, raising}, so that a gateless crossing with dark lights does not excuse a halt."},
+  {"span": "g5",
+   "why": "The gate (CHECK_FAIL) required the lane-first guard of st.lane_enters on the approach carrier: st_lane c ∨ ¬∃ lane ln (rel_occupies s ln ∧ st_lane_enters ln i). The guard reads st_lane and the lane kind, which the node's g5 element does not claim. The gate accepted it, but the claim list and the written formula differ.",
+   "check": "Decide whether g5's element should list st.lane for the approach-carrier guard."},
+  {"span": "g5",
+   "why": "'s's body within p.stop_point_tolerance short of the stop line or crosswalk' is written as st_region_geometry_distance(s, mark) ≤ tolerance. The distance has no direction, so a body just past the mark also counts.",
+   "check": "Confirm that the distance reading is acceptable for 'short of'."}
+]}

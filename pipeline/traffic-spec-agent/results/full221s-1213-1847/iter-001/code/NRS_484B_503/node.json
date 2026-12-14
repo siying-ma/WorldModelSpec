@@ -1,0 +1,257 @@
+{
+ "node_id": "NRS_484B_503",
+ "law_refs": [
+  "NRS-484B-503"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "A person",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "shall not stop, stand or park",
+   "role": "obligation"
+  },
+  {
+   "id": "s3",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s4",
+   "text": "for any purpose or period of time",
+   "role": "condition"
+  },
+  {
+   "id": "s5",
+   "text": "except for the expeditious loading or unloading of passengers",
+   "role": "exception"
+  },
+  {
+   "id": "s6",
+   "text": "in any place marked as a passenger curb loading zone",
+   "role": "condition"
+  },
+  {
+   "id": "s7",
+   "text": "during hours when the regulations applicable to such passenger curb loading zone are effective",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: 'the road user whose conduct a rule judges (the ego)'. The person who stops, stands or parks is judged through the vehicle he or she halts; as the mapping index does for 'a person' (NRS_484B_450_1g), the duty binds that vehicle's conduct whoever controls it."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "rel.surface_gap",
+    "dev.governs",
+    "dev.human_direction",
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.interaction.in_path_ahead"
+   ],
+   "justification": "The word 'stop' is here prohibited, so DEF-NRS-484A-260 applies (DEF-NRS-484A-255 states its own scope, 'when required'): 'any halting, even momentarily, of a vehicle, whether occupied or not, except when necessary to avoid conflict with other traffic or in compliance with the directions of a police officer or official traffic-control device'. Any halting is drv.motion.at_rest ('The road user is at rest at the observation', read at each observation, so a momentary halt counts). 'stand' (DEF-NRS-484A-250, 'the halting of a vehicle ... otherwise than for the purpose of and while actually engaged in receiving or discharging passengers') and 'park' (DEF-NRS-484A-155) are halts that 'any halting' already includes, so the three words together forbid every halt; their carve-outs for passengers are the very halts s5 excepts. The exceptions carried with 'stop', whole: conflict with other traffic is read through the conflict between s and other road users of whatever class (DEF-NRS-484A-285 counts pedestrians, vehicles and other conveyances): a road user in s's path ahead (drv.interaction.in_path_ahead, 'b lies in road user a's path ahead') held at a surface gap (rel.surface_gap) within the queue standstill gap, or one approaching s under prim.closest_approach_within / prim.closest_approach_distance within the conflict horizon to below the conflict clearance; these are computed from centres and paths and are not read as contact, which the exception does not need. Compliance with directions: a police officer's direction (dev.human_direction, role police_officer, indication stop) or a stop sign (dev.stop_sign) or a traffic signal head (dev.traffic_signal) showing a stop indication that governs (dev.governs 'the travel regions whose traffic the device controls') a travel region s's footprint overlaps (rel.occupies); a governed region is not where a halt is required, and none is read as such."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is defined by DEF-NRS-484A-320 ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway, except ...') and admitted as DEF-NRS-484A-320::vehicle; claimed whole as one aggregate atom."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "sig.door_open",
+    "kin.time"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "Loading or unloading passengers is the purpose of a halt, read through the conduct it explains: s at rest (drv.motion.at_rest) with a door open (sig.door_open 'a door open; side in {traffic, curb}'), the observable conduct of passengers boarding or alighting. 'expeditious' bounds the halt's length: the time since s last came to rest (kin.time 'instant of observation', read as the time since the halt began) is at most p.door_open_passenger_time, the time a passenger needs to board or alight. The same words map so in the index for 'except for the expeditious loading or unloading of goods' (NRS_484B_477_1a)."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "rel.occupies",
+    "st.curb_zone"
+   ],
+   "derived": [],
+   "justification": "DEF-NRS-484B-033: 'an area adjacent to a curb or edge of a highway reserved for the exclusive use of vehicles during the loading or unloading of passengers' is st.curb_zone 'a signed or marked length of curb' of kind passenger_loading; 'marked' is the zone's presence as the source records it. s is 'in' it where its footprint overlaps it (rel.occupies 'a road user's footprint overlaps a lane / region ... curb zone'). Same mapping as 'in any place marked as a freight curb loading zone' (NRS_484B_507_1)."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "s7",
+   "id": "asm.passenger_loading_zone_hours_in_effect",
+   "meaning": "the trace's observations fall within the hours during which the regulations of the passenger curb loading zones the trace's map contains are in effect"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "s2",
+   "why": "the rule forbids a vehicle to stop, stand or park in a passenger curb loading zone during its hours: it constrains where and how long a road user may remain at rest"
+  }
+ ],
+ "residues": [
+  {
+   "span": "s4",
+   "why": "the prohibition reaches every halt in the zone whatever its purpose or length; the words admit no purpose or duration exception beyond the one s5 states, so the duty is the same whether or not they are read",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [
+  {
+   "span": "s5",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, has its footprint on a curb zone of kind passenger_loading (rel.occupies, st.curb_zone), and the trace declares asm.passenger_loading_zone_hours_in_effect.",
+ "obligation": "s is not at rest (drv.motion.at_rest with p.halt_speed_tolerance), unless (a) the halt is an expeditious loading or unloading of passengers: a door of s is open (sig.door_open, either side) and the time since s last came to rest is at most p.door_open_passenger_time; or (b) the halt is necessary to avoid conflict with other traffic: some other road user of the scene, of whatever class, lies in s's path ahead (drv.interaction.in_path_ahead) with a surface gap between their bodies at most p.queue_standstill_gap, or approaches s within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance; or (c) the halt complies with directions: a police officer's direction (dev.human_direction role police_officer) with indication stop, a stop sign, or a traffic signal head displaying circular_red, red_arrow or flashing_red governs a travel region s's footprint overlaps.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.door_open_passenger_time",
+  "p.queue_standstill_gap",
+  "p.conflict_horizon",
+  "p.conflict_clearance"
+ ],
+ "narrowings": [
+  {
+   "span": "s5",
+   "why": "the purpose of loading or unloading passengers is read through the conduct it explains, a halt with a door open, and 'expeditious' through the halt lasting no longer than a passenger needs to board or alight",
+   "kind": "observable_reading",
+   "category": "purpose"
+  },
+  {
+   "span": "s6",
+   "why": "a place 'marked' as a passenger curb loading zone is read through the zone's presence as the source records it",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "s2",
+   "why": "the definition's 'official traffic-control device' directing a halt is read through a stop sign or a traffic signal head showing a stop indication that governs the region the vehicle occupies; other devices directing a halt are not read",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Car s halts for three minutes with its footprint on a passenger_loading curb zone, all doors closed, no other road user near it and no device governing its lane; the trace declares the hours assumption."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Car s halts on the passenger_loading curb zone for thirty seconds with its curb-side door open while a passenger alights, then drives on; the hours assumption is declared."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "Car s halts at a curb that carries no curb zone, doors closed, for three minutes."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "Car s halts for three minutes, doors closed, on a length of curb whose curb zone kind the source does not record.",
+   "masked": [
+    "st.curb_zone"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "Car s halts on the passenger_loading curb zone, doors closed, directly behind a car at rest ahead in its path at a gap of one metre (a queue)."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "Car s comes to rest with its footprint on the passenger_loading curb zone and stays there two minutes with its doors closed, no other road user near it and no device governing its lane; the hours assumption is declared."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "In the same scene car s drives along the passenger_loading curb zone at 6 m/s without coming to rest; the hours assumption is declared."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

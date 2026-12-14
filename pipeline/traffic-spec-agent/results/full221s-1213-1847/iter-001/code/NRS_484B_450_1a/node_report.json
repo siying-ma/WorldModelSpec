@@ -1,0 +1,11 @@
+{"doubts": [
+  {"span": "h8",
+   "why": "The h8 element claims st.lane_enters, st.travel_region and rel.occupies but not st.lane. The gate's CHECK_FAIL required the lane-first guard of st.lane_enters (`st_lane c ∨ ¬∃ lane k. rel_occupies s k ∧ st_lane_enters k i`), so the rule reads st_lane and a `lane` quantifier that the record does not list. The gate then accepted the rule.",
+   "check": "Should the plan add st.lane to h8's atoms, since the lane-first guard needs it?"},
+  {"span": "h8",
+   "why": "The applicability says 's's body within p.stop_point_tolerance short of the stop line or crosswalk ... or of the intersection'. The rule reads this as the ground distance from the body to the mark (st_region_geometry_distance) ≤ the tolerance, so a body the same distance past a mark also counts. No claimed atom says which side of the mark the body is on.",
+   "check": "Should 'short of' be read as approach-side only? If so, which atom should the record claim to state it?"},
+  {"span": "h6",
+   "why": "'In compliance with law' is written as requiredBy(halt, s). The gate reported that 7 witnesses are not decided with the run's library as the rule-set members. Wherever the library declares no case requiring a halt, the exception is unknown, and so is the rule's verdict on any sidewalk halt.",
+   "check": "Does the run's library declare halt-requiring cases, so that this rule decides on real traces?"}
+]}

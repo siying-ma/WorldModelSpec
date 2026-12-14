@@ -1,0 +1,11 @@
+{"doubts": [
+  {"span": "p15",
+   "why": "Words: 'other traffic proceeding as directed by the signal at the intersection'. Record: road users of DEF-NRS-484A-285::traffic other than s 'that occupy x or an approach carrier into it whose head displays circular_green or a green arrow'. Written rule: some carrier o2 into x is governed by a head showing circular_green or a green arrow, and u occupies o2 (lane-first guard) or occupies x. A road user inside x is therefore taken as proceeding on the green whenever any approach of x shows one, without tying it to the carrier it came from. The record could also be read as requiring the green only for a road user on a carrier, with every road user inside x counted regardless of any display.",
+   "check": "Decide whether a road user inside x needs a green display at x at all, and if it does, whether it must be on the carrier it came from rather than on any approach."},
+  {"span": "p08",
+   "why": "Words: 'waits for two complete cycles'. Record: the heads of the other approaches rise to circular_green more than twice 'since s came to rest'. Written rule: count of rises of (some head on another carrier into x shows circular_green), from the start of the latest run of the halt formula up to the judged observation (the entry). Rises after s has driven off but before it enters x are also counted. The element's wording ('while the subject is at rest') would count only rises during the halt.",
+   "check": "Decide whether the cycles must be completed while s is still at rest, or whether counting from the start of the halt up to the entry is acceptable."},
+  {"span": "p02",
+   "why": "Record applicability: s 'having occupied at the observation before an approach carrier c'. Written rule: a since-formula requiring, at every observation from the onset of the halt to the entry, that the head shows steady red alone and that s occupies c or x. Because the entry is the first observation in x, this gives occupancy of c at the observation before. It also requires the steady red at the entry observation itself, which p09's 'at every observation since the subject came to rest' supports.",
+   "check": "Confirm that requiring the red display at the entry observation as well as at the observation before matches the record."}
+]}

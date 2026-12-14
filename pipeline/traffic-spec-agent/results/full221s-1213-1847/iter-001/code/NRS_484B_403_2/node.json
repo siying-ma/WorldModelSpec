@@ -1,0 +1,214 @@
+{
+ "node_id": "NRS_484B_403_2",
+ "law_refs": [
+  "NRS-484B-403-2"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "f1",
+   "text": "2.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "f2",
+   "text": "If an official traffic-control device indicates that a U-turn is prohibited",
+   "role": "condition"
+  },
+  {
+   "id": "f3",
+   "text": "the driver",
+   "role": "subject"
+  },
+  {
+   "id": "f4",
+   "text": "shall obey the directions of the device",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "f2",
+   "atoms": [
+    "dev.governs",
+    "dev.regulatory_sign",
+    "prim.conditions_hold",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "dev.regulatory_sign 'a point regulation by catalogue code ...: ..., no_u_turn, ...' is the device indicating that a U-turn is prohibited; it indicates it to the subject where it governs (dev.governs 'the travel regions whose traffic the device controls') a travel region (st.travel_region) the subject occupies (rel.occupies) and its conditions hold (prim.conditions_hold), so that a sign with hours of effect indicates the prohibition only within them. Not a stand-in for a manoeuvre: the sign is the condition; the turn is read by its concept."
+  },
+  {
+   "span": "f3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "DEF-NRS-484A-080 'driver' means 'every person who drives or is in actual physical control of a vehicle': the rule binds the vehicle (DEF-NRS-484A-320, 'every device in, upon or by which any person or property is or may be transported or drawn upon a highway'), as the index maps 'the driver of a vehicle'."
+  },
+  {
+   "span": "f4",
+   "atoms": [
+    "rel.occupies",
+    "st.highway"
+   ],
+   "derived": [
+    "drv.motion.turns_to_opposite_direction"
+   ],
+   "justification": "Obeying a prohibition of U-turns is not making one. DEF-NRS-484B-077 'U-turn' means 'the turning of a vehicle upon a highway so as to proceed in the opposite direction, whether accomplished by one continuous movement or not': drv.motion.turns_to_opposite_direction (definition DEF-NRS-484B-077) carries the turning, and 'upon a highway', which the concept does not denote, is the subject's footprint on a highway (rel.occupies, st.highway)."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "f2",
+   "why": "The duty is the direction of the no U-turn sign governing the subject's region."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, at an observation at which drv.motion.turns_to_opposite_direction rises for s (the U-turn recognized, p.u_turn_window, p.u_turn_heading_min) with its footprint on a highway, and at some observation while that turn was under way (from the first observation of the window at which s's yaw rate exceeded p.yaw_rate_resolution in the turn's sense, to the recognition) a regulatory sign of code no_u_turn whose conditions held for s governed a travel region s occupied.",
+ "obligation": "s does not make the U-turn the sign prohibits: at an observation of the applicability the duty is violated; at every other observation it is met.",
+ "params": [
+  "p.u_turn_heading_min",
+  "p.u_turn_window",
+  "p.yaw_rate_resolution"
+ ],
+ "narrowings": [
+  {
+   "span": "f2",
+   "why": "An official traffic-control device is read through the no U-turn sign's presence; its official placement is presumed.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "f3",
+   "why": "'The driver' is read through the vehicle's controlled motion, whoever or whatever is at the controls.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "f4",
+   "why": "'Obey the directions of the device' is read as not making the U-turn while the sign governs a region the subject occupies at some moment of the turn.",
+   "kind": "reading"
+  }
+ ],
+ "occasion": {
+  "act": "drv.motion.turns_to_opposite_direction",
+  "boundary": "window",
+  "window": "p.u_turn_window",
+  "under_way": {
+   "words": "the turn under way",
+   "atoms": [
+    "kin.yaw_rate"
+   ],
+   "derived": [],
+   "justification": "kin.yaw_rate 'rate of change of heading, positive when the heading turns to the left': an observation inside the turn is one within the concept's window at which the yaw rate's magnitude exceeds p.yaw_rate_resolution in the sense of the recognized heading change; before the turn began the heading is not changing that way, whatever region the subject occupies."
+  },
+  "spans": {
+   "f2": "some_moment"
+  }
+ },
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s drives in a lane governed by a no_u_turn sign without conditions and turns to the opposite direction there; no other road user is in the scene."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s drives straight through the lane governed by the no_u_turn sign."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s makes a U-turn on a highway where no no_u_turn sign governs any region it occupies."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s drives in the lane governed by the no_u_turn sign while its yaw rate is not observed.",
+   "masked": [
+    "kin.yaw_rate"
+   ]
+  },
+  {
+   "name": "occasion_f2",
+   "expected": "violated",
+   "narrative": "s begins its U-turn in the lane the no_u_turn sign governs and completes it in a lane the sign does not govern: the sign governed its region for part of the turn only."
+  },
+  {
+   "name": "occasion_f2_outside",
+   "expected": "not_applicable",
+   "narrative": "s passes through the lane the no_u_turn sign governs, leaves it, and only then, in a region the sign does not govern, begins and completes a U-turn."
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "The forbid scene: s turns to the opposite direction in the lane the no_u_turn sign governs."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "The same scenes with no no_u_turn sign: s makes the same U-turn."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.turns_to_opposite_direction": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "window",
+     "s"
+    ],
+    [
+     "reversal_heading_min",
+     "deg"
+    ]
+   ],
+   "act": {
+    "boundary": "window",
+    "onset": "it began within the window behind that observation, at the observation from which the heading change accumulates",
+    "recognition": "The turn is recognized at the observation at which the heading change over the window first enters the band",
+    "extent": "it holds at the later observations while the change over the window stays in the band, and ends when the window no longer holds the turn",
+    "history": "conduct before the window is not read",
+    "window": "window"
+   }
+  }
+ }
+}

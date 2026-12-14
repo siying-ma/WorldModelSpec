@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "e0578e3027554090bb74dba0a4d3830b",
+ "result": {
+  "duration_api_ms": 316554,
+  "stop_reason": "end_turn",
+  "session_id": "d858ecda-2bf3-4fca-8f10-ed2e211870dd",
+  "total_cost_usd": 2.49059272,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 153114,
+   "cache_read_input_tokens": 1498836,
+   "output_tokens": 36970,
+   "output_tokens_details": {
+    "thinking_tokens": 21209
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 153114,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 829,
+     "cache_read_input_tokens": 155370,
+     "cache_creation_input_tokens": 2534,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2534
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 36970,
+    "cacheReadInputTokens": 1498836,
+    "cacheCreationInputTokens": 153114,
+    "webSearchRequests": 0,
+    "costUSD": 2.49059272,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 21209,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 153114,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 18,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate accepted node `NRS_484B_450_1f` (**OK**) on the third of six runs: 17 witnesses, 26 names. It also printed one line it did not judge: one witness is not decided when the run's own library stands in for the rule-set members.\n\n**The rule:**\n- **Who it covers:** `s` is the subject and a vehicle.\n- **When it applies:** there is a crosswalk within 20 ft of `s`'s body.\n- **The duty:** `s` is not at rest, unless one of the four exceptions holds:\n  - **s4, other traffic:** `s` is queued behind a road user in its path, or another road user is approaching it.\n  - **s5, compliance with law:** some rule in the library requires `s` to halt there.\n  - **s6, police:** a police officer's \"stop\" direction governs a region `s` occupies.\n  - **s7, traffic-control device:** a stop sign or red/flashing-red signal governs `s`'s approach with `s` at the marked stopping place, or an active railway signal or gate governs a region `s` occupies.\n\n**Gate runs:**\n1. **CHECK_FAIL:** the gate required the lane-first check on the approach carrier: if `s` is in a lane that enters the intersection, that lane counts as its approach, not a roadway underneath it. I added it.\n2. **VACUOUS:** no witness exercised that new check. I added `branch_11`: `s` is at rest in a lane with no device, and a stop sign governs only the roadway beneath the lane. It expects violated.\n3. **OK.**\n\n**Choices I made:**\n- **s5 test rule:** every witness carries one small test rule for s5, which requires a vehicle to halt where temporary traffic control governs its region. Without it, the \"required by law\" check comes out unknown in every witness where `s` is at rest.\n- **Extra witnesses:** I added `branch_2` to `branch_11` so that each part of the exceptions is exercised by some witness.\n- **`branch_1`:** only the stop line is recorded as marking the lane's entrance, so the stop-line case is the only one that holds there.\n\n**Open doubt:** the lane-first check uses `st.lane`, which the node does not list among s7's atoms. The gate accepted it, but the record and the rule now differ. I put this in `node_report.json` for review: should s7 list `st.lane`?\n\nFiles are in `results/full221s-1213-1847/iter-001/code/NRS_484B_450_1f`:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 137124,
+  "type": "result",
+  "duration_ms": 615514,
+  "uuid": "7448ede8-6cbc-48bb-840d-2ae90b529e33",
+  "ttft_stream_ms": 1576,
+  "time_to_request_ms": 306,
+  "first_content_frame_ms": 1577,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 36970,
+    "cacheReadInputTokens": 1498836,
+    "cacheCreationInputTokens": 153114,
+    "webSearchRequests": 0,
+    "costUSD": 2.49059272,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 21209,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 153114,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T06:22:57.721Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

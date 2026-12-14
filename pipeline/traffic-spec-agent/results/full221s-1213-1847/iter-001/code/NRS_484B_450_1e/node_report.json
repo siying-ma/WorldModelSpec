@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "s7",
+   "why": "The record says s's body lies within p.stop_point_tolerance 'of a stop line or crosswalk recorded as marking c's entrance, or of x, its footprint not overlapping x'. The written rule applies 'not overlapping x' to all three marks. If it qualifies only the distance to x, a halt on an entrance crosswalk with the front inside the intersection would be compliant; it is violated here (witness branch_8).",
+   "check": "Decide whether 'footprint not overlapping x' qualifies every mark or only the intersection limb."},
+  {"span": "s7",
+   "why": "The gate's CHECK_FAIL required the lane-first guard on the carrier ranged over travel_region. It is written with st_lane and a region quantifier of kind lane. The node does not claim st.lane, but the gate accepted the guard.",
+   "check": "Decide whether the node should claim st.lane for the lane-first guard st.lane_enters prescribes."}
+]}

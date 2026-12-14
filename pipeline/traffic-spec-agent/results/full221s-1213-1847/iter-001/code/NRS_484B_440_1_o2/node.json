@@ -1,0 +1,308 @@
+{
+ "node_id": "NRS_484B_440_1_o2",
+ "law_refs": [
+  "NRS-484B-440-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "g1",
+   "text": "1.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "g2",
+   "text": "Upon any highway",
+   "role": "condition"
+  },
+  {
+   "id": "g3",
+   "text": "outside of a business or residence district",
+   "role": "condition"
+  },
+  {
+   "id": "g4",
+   "text": "no person",
+   "role": "sibling"
+  },
+  {
+   "id": "g5",
+   "text": "shall stop, park or leave standing",
+   "role": "sibling"
+  },
+  {
+   "id": "g6",
+   "text": "any vehicle",
+   "role": "sibling"
+  },
+  {
+   "id": "g7",
+   "text": "whether attended or unattended",
+   "role": "sibling"
+  },
+  {
+   "id": "g8",
+   "text": "upon the paved or main-traveled part of the highway",
+   "role": "condition"
+  },
+  {
+   "id": "g9",
+   "text": "when it is practicable to stop, park or so leave such vehicle off such part of the highway",
+   "role": "sibling"
+  },
+  {
+   "id": "g10",
+   "text": "but in every event",
+   "role": "boilerplate"
+  },
+  {
+   "id": "g11",
+   "text": "an unobstructed width of the highway opposite a standing vehicle shall be left",
+   "role": "obligation"
+  },
+  {
+   "id": "g12",
+   "text": "for the free passage of other vehicles",
+   "role": "standard"
+  },
+  {
+   "id": "g13",
+   "text": "and a clear view of such stopped vehicles shall be available from a distance of 200 feet in each direction upon such highway",
+   "role": "sibling"
+  },
+  {
+   "id": "g14",
+   "text": "2.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "g15",
+   "text": "This section shall not apply to the driver of any vehicle which is disabled while on the paved or main-traveled portion of a highway in such manner and to such extent that it is impossible to avoid stopping and temporarily leaving such disabled vehicle in such position",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "g2",
+   "atoms": [
+    "rel.occupies",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "st.highway 'the entire public way between its boundary lines', the subject's footprint on it (rel.occupies)."
+  },
+  {
+   "span": "g8",
+   "atoms": [
+    "rel.occupies",
+    "st.on_way",
+    "st.roadway"
+   ],
+   "derived": [],
+   "justification": "st.roadway 'the part of a highway improved for vehicular traffic, excluding shoulder' is the paved or main-traveled part, on the highway (st.on_way), overlapped by the subject (rel.occupies). The words 'in every event' extend the duty past the practicability of the first sentence, not past the halts on the paved part it governs."
+  },
+  {
+   "span": "g11",
+   "atoms": [
+    "dev.governs",
+    "dev.human_direction",
+    "dev.railway_signal_or_gate",
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "kin.extent",
+    "prim.closest_approach_distance",
+    "prim.closest_approach_within",
+    "prim.region_lateral_offset",
+    "rel.bearing",
+    "rel.longitudinal_overlap",
+    "rel.occupies",
+    "rel.surface_gap",
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "st.crosswalk",
+    "st.entrance_of",
+    "st.intersection",
+    "st.lane_enters",
+    "st.obstruction",
+    "st.region_geometry",
+    "st.road_edge",
+    "st.stop_line",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.motion.standing",
+    "drv.interaction.in_path_ahead"
+   ],
+   "justification": "'A standing vehicle': DEF-NRS-484A-250 'the halting of a vehicle, whether occupied or not, otherwise than for the purpose of and while actually engaged in receiving or discharging passengers', drv.motion.standing (definition DEF-NRS-484A-250), of the vehicle aggregate (DEF-NRS-484A-320); the vehicles the section governs, so a halt the definition of stopping (DEF-NRS-484A-260) excepts, to avoid conflict with other traffic or in compliance with a police officer's or a device's directions, is not one (atoms as in node o1). 'An unobstructed width of the highway opposite' it: the width across the subject's heading from its body to the nearer of the road edge on its open side (st.road_edge, prim.region_lateral_offset 'the signed lateral offset ... of a structure region from a road user', less half the subject's width, kin.extent) and an obstruction (st.obstruction, st.region_geometry) or another standing vehicle abreast of it on that side (rel.longitudinal_overlap above zero, rel.bearing for the side, rel.surface_gap lateral component). Same atoms as the index's 'in such a manner ... less than ten feet of the width of the roadway' (LVMC_11_52_050). Not a stand-in: the overlap is a projection, the gap a distance between bodies; occupancy is not read from them."
+  },
+  {
+   "span": "g15",
+   "atoms": [
+    "rel.occupies",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "ru.disabled",
+    "st.highway",
+    "st.on_way",
+    "st.roadway"
+   ],
+   "derived": [],
+   "justification": "ru.disabled 'the vehicle cannot move under its own power ..., as the source records it', on the roadway (rel.occupies, st.roadway, st.on_way, st.highway): the impossibility of avoiding the halt; 'temporarily' is the period the source records it disabled."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "g12",
+   "standard": "for the free passage of other vehicles",
+   "concepts": [
+    "kin.extent",
+    "prim.region_lateral_offset",
+    "rel.surface_gap",
+    "st.obstruction",
+    "st.road_edge"
+   ],
+   "params": [
+    "p.free_passage_width"
+   ],
+   "convention": "Free passage width: the clear width beside a standing vehicle that a passing vehicle needs to pass it freely, a design passenger vehicle's width plus lateral clearances; a clear width on the open side below p.free_passage_width does not leave free passage.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [
+  {
+   "span": "g3",
+   "id": "asm.in_business_or_residence_district",
+   "meaning": "the trace's scene lies within a business district or a residence district"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "g11",
+   "why": "The rule constrains how a vehicle may stand on a highway outside a district: leaving a free width beside it."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "g15",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, is standing (drv.motion.standing, p.halt_speed_tolerance) with its footprint on a roadway lying on a highway; the trace declares asm.in_business_or_residence_district false; s is not recorded disabled; and s's halt is not one the definition of stopping excepts (no road user of the traffic aggregate in s's path ahead within p.queue_standstill_gap and none approaching s within p.conflict_horizon below p.conflict_clearance; no police officer's stop direction governing a region s occupies; no stop sign, red, red arrow or flashing red head, or active railway signal or gate governing an approach carrier s occupies with s's body within p.stop_point_tolerance short of its stop line, crosswalk or intersection).",
+ "obligation": "The clear width on s's open side is at least p.free_passage_width: the open side is the side of s whose road edge lies farther from it across its heading; the clear width is the distance across s's heading from s's body on that side (the magnitude of the lateral offset of that road edge, prim.region_lateral_offset, less half s's width, kin.extent) to the nearest of that road edge, an obstruction abreast of s on that side and another standing vehicle abreast of s on that side (rel.longitudinal_overlap above zero, rel.bearing on that side, rel.surface_gap lateral component). Violated where it is less; met otherwise.",
+ "params": [
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.free_passage_width",
+  "p.halt_speed_tolerance",
+  "p.queue_standstill_gap",
+  "p.stop_point_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "g11",
+   "why": "The width of the highway is read across the roadway on the subject's open side, up to the road edge, an obstruction or another standing vehicle abreast; a moving road user beside it is not an obstruction.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Outside any district, s stands on the roadway of a narrow rural highway so that the clear width from its body to the far road edge is below the free passage width; not disabled; no other road user."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s stands at the right edge of a wide rural roadway, the clear width to the far edge well beyond the free passage width."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s drives along the narrow roadway without halting."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s stands on the narrow roadway while the road edges are not observed.",
+   "masked": [
+    "st.road_edge"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "s stands on a wide roadway beside another standing vehicle abreast of it on its open side, the gap between their bodies below the free passage width."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "The forbid scene: s standing on the narrow roadway, the clear width beside it below the free passage width."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "not_applicable",
+   "narrative": "The same situation with s moving along the narrow roadway."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

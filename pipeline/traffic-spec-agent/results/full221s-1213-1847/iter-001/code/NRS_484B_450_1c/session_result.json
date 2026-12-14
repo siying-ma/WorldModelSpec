@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "e0578e3027554090bb74dba0a4d3830b",
+ "result": {
+  "duration_api_ms": 264649,
+  "stop_reason": "end_turn",
+  "session_id": "eeb66ba8-62cc-4f57-80b7-15c9d4c224c7",
+  "total_cost_usd": 2.5571704400000006,
+  "usage": {
+   "input_tokens": 34,
+   "cache_creation_input_tokens": 156297,
+   "cache_read_input_tokens": 2205642,
+   "output_tokens": 31653,
+   "output_tokens_details": {
+    "thinking_tokens": 14033
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 156297,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1011,
+     "cache_read_input_tokens": 160609,
+     "cache_creation_input_tokens": 478,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 478
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 34,
+    "outputTokens": 31653,
+    "cacheReadInputTokens": 2205642,
+    "cacheCreationInputTokens": 156297,
+    "webSearchRequests": 0,
+    "costUSD": 2.5571704400000006,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 14033,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 156297,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 26,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the 4th of 6 runs, with 17 witnesses. It also noted that 1 witness is reported but not judged, because it isn't decided when the run's own library stands in for the rule set.\n\n**The rule** (`NRS_484B_450_1c.lean`)\n- **Who it binds:** the judged road user, if it is a member of the `DEF-NRS-484A-320::vehicle` aggregate.\n- **When it applies:** s's footprint overlaps an intersection.\n- **The duty:** s is not at rest, unless one of the four exceptions holds, each joined beside the duty:\n  - **Conflict with other traffic:** another member of the traffic aggregate is in s's path ahead within the queue gap, or s and it close within the conflict horizon to below the clearance distance.\n  - **Compliance with law:** some rule in the library requires s to halt here.\n  - **Police officer:** a police officer's \"stop\" direction governs a travel region s occupies.\n  - **Official traffic-control device:** either\n    - a stop sign, or a signal head showing circular red, any red arrow or flashing red, governs s's approach carrier, and s is at the marked place; or\n    - a railway signal has flashing lights, or its gate is lowering or down, and it governs a region s occupies.\n- The rule declares the `standingOrParking` purpose and no narrowings.\n\n**Gate runs**\n1. `CHECK_FAIL`: the gate required a \"lane-first\" check on the approach carrier: if s is in a lane that enters the intersection, that lane decides, not a roadway beneath it. I added it, with `branch_10` (an approach roadway with no lanes).\n2. `UNUSED_CLAIM ru_subject`: I added it to s's class.\n3. `VACUOUS` on two parts of the lane-first check: I added `branch_11`. In it, the stop sign belongs only to the roadway under s's lane, so the halt is a violation.\n4. `OK`.\n\n**Witnesses:** the 8 planned scenes plus `branch_3` to `branch_11`, which give each exception and device limb a scene of its own. To make the \"compliance with law\" exception decidable, every witness carries one small rule of its own: a road user on a railway crossing must halt. It applies only in `branch_4`.\n\n**Two doubts, in `node_report.json`, both on s7 (the traffic-control device exception):**\n- **Where \"footprint not overlapping x\" applies.** The record says s halts \"within tolerance of a stop line or crosswalk …, or of x, its footprint not overlapping x\". I applied the overlap condition only to the \"of x\" choice. If it was meant for all three, a stop line or crosswalk could never excuse a halt inside the intersection this rule governs.\n- **The lane-first check reads lanes, which the node doesn't claim.** It uses the `st.lane` kind, which isn't among s7's claimed atoms. The gate required the check and accepted it, but the node should probably claim `st.lane`.\n\nThe run log and the choices I made are in `task_result.md`.",
+  "ttft_ms": 72917,
+  "type": "result",
+  "duration_ms": 554920,
+  "uuid": "543b62b8-d885-46c1-bfd8-862af04665e6",
+  "ttft_stream_ms": 1077,
+  "time_to_request_ms": 371,
+  "first_content_frame_ms": 1077,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 34,
+    "outputTokens": 31653,
+    "cacheReadInputTokens": 2205642,
+    "cacheCreationInputTokens": 156297,
+    "webSearchRequests": 0,
+    "costUSD": 2.5571704400000006,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 14033,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 156297,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T06:16:12.180Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

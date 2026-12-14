@@ -1,0 +1,253 @@
+{
+ "node_id": "NRS_484B_307_8a_o1",
+ "law_refs": [
+  "NRS-484B-307-8a"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "8.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s2",
+   "text": "Where the signal is a steady red signal alone",
+   "role": "trigger"
+  },
+  {
+   "id": "s3",
+   "text": "(a)",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s4",
+   "text": "Vehicular traffic",
+   "role": "subject"
+  },
+  {
+   "id": "s5",
+   "text": "facing the signal",
+   "role": "condition"
+  },
+  {
+   "id": "s6",
+   "text": "must stop before entering the crosswalk on the nearest side of the intersection where the sign or pavement marking indicates where the stop must be made, or in the absence of any such crosswalk, sign or marking, then before entering the intersection",
+   "role": "obligation"
+  },
+  {
+   "id": "s7",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s8",
+   "text": "except as otherwise provided in paragraphs (c) and (d) [(c) is appended below, NRS-484B-307-8d]",
+   "role": "sibling"
+  },
+  {
+   "id": "s9",
+   "text": "must remain stopped or standing until the green signal is shown",
+   "role": "sibling"
+  },
+  {
+   "id": "s10",
+   "text": "(c) After complying with the requirement to stop, vehicular traffic facing such a signal and situated on the extreme right of the highway may proceed into the intersection for a right turn only when the intersecting highway is two-directional or one-way to the right, or vehicular traffic facing such a signal and situated on the extreme left of a one-way highway may proceed into the intersection for a left turn only when the intersecting highway is one-way to the left, but must yield the right-of-way to pedestrians and other traffic proceeding as directed by the signal at the intersection",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s2",
+   "atoms": [
+    "dev.governs",
+    "dev.traffic_signal",
+    "rel.occupies",
+    "st.intersection",
+    "st.lane",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "dev.traffic_signal: 'a signal head; state in {circular_green, circular_yellow, circular_red, ...}; several states may be displayed at once': a steady red signal alone is a head displaying circular_red and no other state (flashing_red is another value and is not steady). 'The signal' is the head that governs the subject's approach: dev.governs 'the travel regions whose traffic the device controls', read on the carrier the subject occupies (rel.occupies, st.lane or another st.travel_region kind) whose entrance end is the intersection (st.lane_enters 'the intersection region a directed approach carrier runs into at its entrance end'). Not a stand-in: dev.governs is not a position, and the place of the halt is read from the marks of s6. Same atoms as the earlier batch's NRS_484B_307_8d for the same words."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "DEF-NRS-484A-285 'Traffic' means 'pedestrians, ridden or herded animals, vehicles and other conveyances ... using any highway for purposes of travel'; 'Vehicular' restricts that traffic to vehicles, DEF-NRS-484A-320 'every device in, upon or by which any person or property is or may be transported or drawn upon a highway'. Both admitted aggregates are claimed, never expanded into classes, as the index maps 'vehicular traffic' (NRS_484B_307_8e)."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "dev.governs",
+    "dev.traffic_signal",
+    "rel.occupies",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "Facing the signal: the head governs (dev.governs) the approach carrier the subject occupies (rel.occupies), taken as st.lane_enters states ('first the lanes ... the road user occupies that enter the intersection; a roadway ... is an approach carrier only where it occupies no lane that enters the intersection'). The head's mounting and the direction it points are not read: governance of the subject's own approach is what makes it the signal the subject faces. Not a stand-in: governance fixes the head, not the place of the halt."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "prim.region_offset_along",
+    "rel.occupies",
+    "st.crosswalk",
+    "st.entrance_of",
+    "st.intersection",
+    "st.lane_direction",
+    "st.lane_enters",
+    "st.region_geometry",
+    "st.stop_line"
+   ],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.position.enters_region"
+   ],
+   "justification": "'Must stop': stop is required here, so DEF-NRS-484A-255 applies, 'Stop, when required, means complete cessation from movement', carried by drv.motion.at_rest (definition DEF-NRS-484A-255). 'Where the sign or pavement marking indicates where the stop must be made' is st.stop_line, 'the transverse place where vehicles halt for a device ... marked_by in {pavement, sign}'; 'the crosswalk on the nearest side of the intersection' is the st.crosswalk that st.entrance_of records as marking the subject's carrier ('the carrier whose entrance into an intersection a stop line or a crosswalk marks'); 'in the absence of any such crosswalk, sign or marking, then before entering the intersection' is the edge of the st.intersection that carrier enters (st.lane_enters). 'Before entering' is the entry event, drv.position.enters_region ('its footprint overlaps the region here and did not overlap it at the previous observation'); the side of the halt is read along the carrier's designated direction (st.lane_direction, prim.region_offset_along 'the signed distance ... measured along a carrier's designated direction') and its nearness to the mark from the body to the mark (st.region_geometry); rel.occupies excludes a halt already on the mark or in the intersection. Not a stand-in: a distance is not occupancy, the offset establishes no carrier or crossing by itself, and a crosswalk is not a stop line. Same atoms as NRS_484B_307_9b and NRS_484B_310_1 for the same words."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "s2",
+   "why": "The duty is the instruction the steady red head governing the subject's approach gives it: halt before its mark."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a road user of the traffic aggregate that is a vehicle, occupies an approach carrier c into an intersection x (c taken as st.lane_enters states: a lane s occupies that enters x; a carrier of another kind entering x only where s occupies no lane entering x), and at the judged observation every traffic signal head governing c (dev.governs) displays circular_red and no other state, and s's event of passing c's governing mark (below) occurs there.",
+ "obligation": "Event: s passes the governing mark of c while every head governing c displays circular_red alone at that observation. The governing mark is the stop line (st.stop_line, marked_by pavement or sign) recorded as marking c (st.entrance_of); where c's marks are observed and no stop line marks it, the crosswalk recorded as marking c; where neither marks it, the edge of x. The event is the observation at which s's footprint enters that stop line or crosswalk region (drv.position.enters_region), or, for the edge, enters x having occupied c at the observation before. Act: s at rest (drv.motion.at_rest, p.halt_speed_tolerance) while occupying c, its reference point short of the mark along c's designated direction (prim.region_offset_along positive, st.lane_direction), its body within p.stop_point_tolerance of the mark (st.region_geometry), its footprint overlapping neither the mark's region nor x. Search: back from the event to the approach start, the last observation before the event at which s, on c, was outside the mark's stopping zone upstream (short of the mark and farther from it than p.stop_point_tolerance; where several marks of that kind mark c, outside the zone of each and short of each), or to the previous occurrence of the same event for s and the same mark, whichever is later; nothing else ends it (not another mark or intersection, not a change of carrier or a lateral move within the same entry, not a reverse that stays within the zone, not speed noise), and a halt made before the previous occurrence discharged that occurrence only. Found: met. Either end reached without it: violated. History before the recording is not counted: a search that reaches s's first observation without the act and without either end decides on what the recording holds. Where s occupies several carriers entering x, the duty is owed through each: met where met through every one, violated where violated through any, unknown otherwise. Where a mark's association with c, c's direction, a head's governance or state, or s's place at the observation before the event is unobserved and could change the verdict, unknown; an association the source excludes, a recorded halt at a mark known to govern, and a duty that does not arise are decided.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.stop_point_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s6",
+   "why": "The places are read in order: a stop line recorded as marking c (by pavement or sign) where there is one, else the crosswalk marking c's entrance, else the edge of the intersection; the words naming the crosswalk and the place 'the sign or pavement marking indicates' are read as the index reads them for NRS_484B_310_1 and NRS_484B_307_9b, the stop line governing first.",
+   "kind": "reading"
+  },
+  {
+   "span": "s5",
+   "why": "'Facing' is read as the head governing the subject's own approach carrier into the intersection; the direction the head points is not modelled.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a passenger car, drives along lane c entering intersection x; the only head governing c displays circular_red alone; a pavement stop line marks c; s passes the stop line without having been at rest within the stop-point tolerance short of it on its approach; no other road user is in the scene."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same scene; s comes to rest within the stop-point tolerance short of the stop line, then moves on and passes the line while the head still displays circular_red alone."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "Same scene with the head displaying circular_green when s passes the stop line."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s passes the stop line without a recorded halt; a head displaying circular_red alone is present but which carriers it governs is not observed.",
+   "masked": [
+    "dev.governs"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "No stop line and no crosswalk marks c (its marks observed); s comes to rest short of the intersection edge within the tolerance, then enters x under the red alone."
+  },
+  {
+   "name": "history_boundary",
+   "expected": "violated",
+   "narrative": "The recording begins with s already within the stopping zone of the stop line on c, moving; it passes the line under the red alone and no halt is recorded.",
+   "boundary": "the approach start of s on c, which lies before the recording begins"
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "The forbid scene: the head governing c displays circular_red alone and s passes the pavement stop line without a halt on its approach."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "The same scenes with no traffic signal head in the scene: s passes the stop line without a halt."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

@@ -1,0 +1,1612 @@
+{
+ "verdict": "OK",
+ "details": [
+  "14 witnesses, 22 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "and": [
+      {
+       "args": [
+        {
+         "var": "s"
+        },
+        {
+         "var": "x"
+        }
+       ],
+       "atom": "rel_occupies",
+       "params": []
+      },
+      {
+       "since": [
+        {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "x"
+          }
+         ],
+         "atom": "rel_occupies",
+         "params": []
+        },
+        {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "x"
+            }
+           ],
+           "derived": "drv_position_enters_region",
+           "params": []
+          },
+          {
+           "body": {
+            "and": [
+             {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "c"
+                 }
+                ],
+                "atom": "rel_occupies",
+                "params": []
+               },
+               {
+                "and": [
+                 {
+                  "args": [
+                   {
+                    "var": "c"
+                   },
+                   {
+                    "var": "x"
+                   }
+                  ],
+                  "atom": "st_lane_enters",
+                  "params": []
+                 },
+                 {
+                  "or": [
+                   {
+                    "body": {
+                     "same": [
+                      {
+                       "var": "l"
+                      },
+                      {
+                       "var": "c"
+                      }
+                     ]
+                    },
+                    "exists_region": {
+                     "lit": "lane"
+                    },
+                    "var": "l"
+                   },
+                   {
+                    "not": {
+                     "body": {
+                      "and": [
+                       {
+                        "args": [
+                         {
+                          "var": "s"
+                         },
+                         {
+                          "var": "lo"
+                         }
+                        ],
+                        "atom": "rel_occupies",
+                        "params": []
+                       },
+                       {
+                        "args": [
+                         {
+                          "var": "lo"
+                         },
+                         {
+                          "var": "x"
+                         }
+                        ],
+                        "atom": "st_lane_enters",
+                        "params": []
+                       }
+                      ]
+                     },
+                     "exists_region": {
+                      "lit": "lane"
+                     },
+                     "var": "lo"
+                    }
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "and": [
+               {
+                "body": {
+                 "and": [
+                  {
+                   "or": [
+                    {
+                     "args": [
+                      {
+                       "var": "d"
+                      },
+                      {
+                       "var": "c"
+                      }
+                     ],
+                     "atom": "dev_governs",
+                     "params": []
+                    },
+                    {
+                     "args": [
+                      {
+                       "var": "d"
+                      },
+                      {
+                       "var": "x"
+                      }
+                     ],
+                     "atom": "dev_governs",
+                     "params": []
+                    }
+                   ]
+                  },
+                  {
+                   "and": [
+                    {
+                     "args": [
+                      {
+                       "var": "d"
+                      }
+                     ],
+                     "atom": "dev_traffic_signal_uncovered",
+                     "params": []
+                    },
+                    {
+                     "args": [
+                      {
+                       "var": "d"
+                      }
+                     ],
+                     "atom": "dev_inoperative",
+                     "params": []
+                    }
+                   ]
+                  }
+                 ]
+                },
+                "exists_device": {
+                 "lit": "traffic_signal"
+                },
+                "var": "d"
+               },
+               {
+                "rises": {
+                 "not": {
+                  "since": [
+                   {
+                    "and": [
+                     {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "var": "c"
+                       }
+                      ],
+                      "atom": "rel_occupies",
+                      "params": []
+                     },
+                     {
+                      "not": {
+                       "args": [
+                        {
+                         "var": "s"
+                        },
+                        {
+                         "var": "x"
+                        }
+                       ],
+                       "atom": "rel_occupies",
+                       "params": []
+                      }
+                     }
+                    ]
+                   },
+                   {
+                    "and": [
+                     {
+                      "args": [
+                       {
+                        "var": "s"
+                       }
+                      ],
+                      "derived": "drv_motion_at_rest",
+                      "params": [
+                       {
+                        "param": "p.halt_speed_tolerance"
+                       }
+                      ]
+                     },
+                     {
+                      "and": [
+                       {
+                        "args": [
+                         {
+                          "var": "s"
+                         },
+                         {
+                          "var": "c"
+                         }
+                        ],
+                        "atom": "rel_occupies",
+                        "params": []
+                       },
+                       {
+                        "and": [
+                         {
+                          "not": {
+                           "args": [
+                            {
+                             "var": "s"
+                            },
+                            {
+                             "var": "x"
+                            }
+                           ],
+                           "atom": "rel_occupies",
+                           "params": []
+                          }
+                         },
+                         {
+                          "or": [
+                           {
+                            "body": {
+                             "and": [
+                              {
+                               "and": [
+                                {
+                                 "args": [
+                                  {
+                                   "var": "sl"
+                                  },
+                                  {
+                                   "var": "c"
+                                  }
+                                 ],
+                                 "atom": "st_entrance_of",
+                                 "params": []
+                                },
+                                {
+                                 "args": [
+                                  {
+                                   "var": "sl"
+                                  },
+                                  {
+                                   "lit": "pavement"
+                                  }
+                                 ],
+                                 "atom": "st_stop_line_marked_by",
+                                 "params": []
+                                }
+                               ]
+                              },
+                              {
+                               "and": [
+                                {
+                                 "cmp": "le",
+                                 "lhs": {
+                                  "args": [
+                                   {
+                                    "var": "s"
+                                   },
+                                   {
+                                    "var": "sl"
+                                   }
+                                  ],
+                                  "measure": "st_region_geometry_distance"
+                                 },
+                                 "rhs": {
+                                  "param": "p.stop_point_tolerance"
+                                 }
+                                },
+                                {
+                                 "cmp": "gt",
+                                 "lhs": {
+                                  "args": [
+                                   {
+                                    "var": "s"
+                                   },
+                                   {
+                                    "var": "sl"
+                                   },
+                                   {
+                                    "var": "c"
+                                   }
+                                  ],
+                                  "params": [],
+                                  "quantity": "prim_region_offset_along"
+                                 },
+                                 "rhs": {
+                                  "lit": {
+                                   "den": 1,
+                                   "num": 0
+                                  },
+                                  "unit": "metre"
+                                 }
+                                }
+                               ]
+                              }
+                             ]
+                            },
+                            "exists_region": {
+                             "lit": "stop_line"
+                            },
+                            "var": "sl"
+                           },
+                           {
+                            "and": [
+                             {
+                              "not": {
+                               "body": {
+                                "and": [
+                                 {
+                                  "args": [
+                                   {
+                                    "var": "sl0"
+                                   },
+                                   {
+                                    "var": "c"
+                                   }
+                                  ],
+                                  "atom": "st_entrance_of",
+                                  "params": []
+                                 },
+                                 {
+                                  "args": [
+                                   {
+                                    "var": "sl0"
+                                   },
+                                   {
+                                    "lit": "pavement"
+                                   }
+                                  ],
+                                  "atom": "st_stop_line_marked_by",
+                                  "params": []
+                                 }
+                                ]
+                               },
+                               "exists_region": {
+                                "lit": "stop_line"
+                               },
+                               "var": "sl0"
+                              }
+                             },
+                             {
+                              "or": [
+                               {
+                                "body": {
+                                 "and": [
+                                  {
+                                   "args": [
+                                    {
+                                     "var": "cw"
+                                    },
+                                    {
+                                     "var": "c"
+                                    }
+                                   ],
+                                   "atom": "st_entrance_of",
+                                   "params": []
+                                  },
+                                  {
+                                   "and": [
+                                    {
+                                     "not": {
+                                      "args": [
+                                       {
+                                        "var": "s"
+                                       },
+                                       {
+                                        "var": "cw"
+                                       }
+                                      ],
+                                      "atom": "rel_occupies",
+                                      "params": []
+                                     }
+                                    },
+                                    {
+                                     "and": [
+                                      {
+                                       "cmp": "le",
+                                       "lhs": {
+                                        "args": [
+                                         {
+                                          "var": "s"
+                                         },
+                                         {
+                                          "var": "cw"
+                                         }
+                                        ],
+                                        "measure": "st_region_geometry_distance"
+                                       },
+                                       "rhs": {
+                                        "param": "p.stop_point_tolerance"
+                                       }
+                                      },
+                                      {
+                                       "cmp": "gt",
+                                       "lhs": {
+                                        "args": [
+                                         {
+                                          "var": "s"
+                                         },
+                                         {
+                                          "var": "cw"
+                                         },
+                                         {
+                                          "var": "c"
+                                         }
+                                        ],
+                                        "params": [],
+                                        "quantity": "prim_region_offset_along"
+                                       },
+                                       "rhs": {
+                                        "lit": {
+                                         "den": 1,
+                                         "num": 0
+                                        },
+                                        "unit": "metre"
+                                       }
+                                      }
+                                     ]
+                                    }
+                                   ]
+                                  }
+                                 ]
+                                },
+                                "exists_region": {
+                                 "lit": "crosswalk"
+                                },
+                                "var": "cw"
+                               },
+                               {
+                                "and": [
+                                 {
+                                  "not": {
+                                   "body": {
+                                    "args": [
+                                     {
+                                      "var": "cw0"
+                                     },
+                                     {
+                                      "var": "c"
+                                     }
+                                    ],
+                                    "atom": "st_entrance_of",
+                                    "params": []
+                                   },
+                                   "exists_region": {
+                                    "lit": "crosswalk"
+                                   },
+                                   "var": "cw0"
+                                  }
+                                 },
+                                 {
+                                  "and": [
+                                   {
+                                    "cmp": "le",
+                                    "lhs": {
+                                     "args": [
+                                      {
+                                       "var": "s"
+                                      },
+                                      {
+                                       "var": "x"
+                                      }
+                                     ],
+                                     "measure": "st_region_geometry_distance"
+                                    },
+                                    "rhs": {
+                                     "param": "p.stop_point_tolerance"
+                                    }
+                                   },
+                                   {
+                                    "cmp": "gt",
+                                    "lhs": {
+                                     "args": [
+                                      {
+                                       "var": "s"
+                                      },
+                                      {
+                                       "var": "x"
+                                      },
+                                      {
+                                       "var": "c"
+                                      }
+                                     ],
+                                     "params": [],
+                                     "quantity": "prim_region_offset_along"
+                                    },
+                                    "rhs": {
+                                     "lit": {
+                                      "den": 1,
+                                      "num": 0
+                                     },
+                                     "unit": "metre"
+                                    }
+                                   }
+                                  ]
+                                 }
+                                ]
+                               }
+                              ]
+                             }
+                            ]
+                           }
+                          ]
+                         }
+                        ]
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                }
+               }
+              ]
+             }
+            ]
+           },
+           "exists_region": {
+            "lit": "travel_region"
+           },
+           "var": "c"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "exists_region": {
+     "lit": "intersection"
+    },
+    "var": "x"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_250_4_o3",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-250-4"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "and": [
+     {
+      "body": {
+       "implies": [
+        {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "x"
+            }
+           ],
+           "atom": "rel_occupies",
+           "params": []
+          },
+          {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "x"
+              }
+             ],
+             "derived": "drv_position_enters_region",
+             "params": []
+            },
+            {
+             "body": {
+              "and": [
+               {
+                "and": [
+                 {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "var": "c"
+                   }
+                  ],
+                  "atom": "rel_occupies",
+                  "params": []
+                 },
+                 {
+                  "and": [
+                   {
+                    "args": [
+                     {
+                      "var": "c"
+                     },
+                     {
+                      "var": "x"
+                     }
+                    ],
+                    "atom": "st_lane_enters",
+                    "params": []
+                   },
+                   {
+                    "or": [
+                     {
+                      "body": {
+                       "same": [
+                        {
+                         "var": "l"
+                        },
+                        {
+                         "var": "c"
+                        }
+                       ]
+                      },
+                      "exists_region": {
+                       "lit": "lane"
+                      },
+                      "var": "l"
+                     },
+                     {
+                      "not": {
+                       "body": {
+                        "and": [
+                         {
+                          "args": [
+                           {
+                            "var": "s"
+                           },
+                           {
+                            "var": "lo"
+                           }
+                          ],
+                          "atom": "rel_occupies",
+                          "params": []
+                         },
+                         {
+                          "args": [
+                           {
+                            "var": "lo"
+                           },
+                           {
+                            "var": "x"
+                           }
+                          ],
+                          "atom": "st_lane_enters",
+                          "params": []
+                         }
+                        ]
+                       },
+                       "exists_region": {
+                        "lit": "lane"
+                       },
+                       "var": "lo"
+                      }
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               },
+               {
+                "and": [
+                 {
+                  "body": {
+                   "and": [
+                    {
+                     "or": [
+                      {
+                       "args": [
+                        {
+                         "var": "d"
+                        },
+                        {
+                         "var": "c"
+                        }
+                       ],
+                       "atom": "dev_governs",
+                       "params": []
+                      },
+                      {
+                       "args": [
+                        {
+                         "var": "d"
+                        },
+                        {
+                         "var": "x"
+                        }
+                       ],
+                       "atom": "dev_governs",
+                       "params": []
+                      }
+                     ]
+                    },
+                    {
+                     "and": [
+                      {
+                       "args": [
+                        {
+                         "var": "d"
+                        }
+                       ],
+                       "atom": "dev_traffic_signal_uncovered",
+                       "params": []
+                      },
+                      {
+                       "args": [
+                        {
+                         "var": "d"
+                        }
+                       ],
+                       "atom": "dev_inoperative",
+                       "params": []
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  "exists_device": {
+                   "lit": "traffic_signal"
+                  },
+                  "var": "d"
+                 },
+                 {
+                  "rises": {
+                   "not": {
+                    "since": [
+                     {
+                      "and": [
+                       {
+                        "args": [
+                         {
+                          "var": "s"
+                         },
+                         {
+                          "var": "c"
+                         }
+                        ],
+                        "atom": "rel_occupies",
+                        "params": []
+                       },
+                       {
+                        "not": {
+                         "args": [
+                          {
+                           "var": "s"
+                          },
+                          {
+                           "var": "x"
+                          }
+                         ],
+                         "atom": "rel_occupies",
+                         "params": []
+                        }
+                       }
+                      ]
+                     },
+                     {
+                      "and": [
+                       {
+                        "args": [
+                         {
+                          "var": "s"
+                         }
+                        ],
+                        "derived": "drv_motion_at_rest",
+                        "params": [
+                         {
+                          "param": "p.halt_speed_tolerance"
+                         }
+                        ]
+                       },
+                       {
+                        "and": [
+                         {
+                          "args": [
+                           {
+                            "var": "s"
+                           },
+                           {
+                            "var": "c"
+                           }
+                          ],
+                          "atom": "rel_occupies",
+                          "params": []
+                         },
+                         {
+                          "and": [
+                           {
+                            "not": {
+                             "args": [
+                              {
+                               "var": "s"
+                              },
+                              {
+                               "var": "x"
+                              }
+                             ],
+                             "atom": "rel_occupies",
+                             "params": []
+                            }
+                           },
+                           {
+                            "or": [
+                             {
+                              "body": {
+                               "and": [
+                                {
+                                 "and": [
+                                  {
+                                   "args": [
+                                    {
+                                     "var": "sl"
+                                    },
+                                    {
+                                     "var": "c"
+                                    }
+                                   ],
+                                   "atom": "st_entrance_of",
+                                   "params": []
+                                  },
+                                  {
+                                   "args": [
+                                    {
+                                     "var": "sl"
+                                    },
+                                    {
+                                     "lit": "pavement"
+                                    }
+                                   ],
+                                   "atom": "st_stop_line_marked_by",
+                                   "params": []
+                                  }
+                                 ]
+                                },
+                                {
+                                 "and": [
+                                  {
+                                   "cmp": "le",
+                                   "lhs": {
+                                    "args": [
+                                     {
+                                      "var": "s"
+                                     },
+                                     {
+                                      "var": "sl"
+                                     }
+                                    ],
+                                    "measure": "st_region_geometry_distance"
+                                   },
+                                   "rhs": {
+                                    "param": "p.stop_point_tolerance"
+                                   }
+                                  },
+                                  {
+                                   "cmp": "gt",
+                                   "lhs": {
+                                    "args": [
+                                     {
+                                      "var": "s"
+                                     },
+                                     {
+                                      "var": "sl"
+                                     },
+                                     {
+                                      "var": "c"
+                                     }
+                                    ],
+                                    "params": [],
+                                    "quantity": "prim_region_offset_along"
+                                   },
+                                   "rhs": {
+                                    "lit": {
+                                     "den": 1,
+                                     "num": 0
+                                    },
+                                    "unit": "metre"
+                                   }
+                                  }
+                                 ]
+                                }
+                               ]
+                              },
+                              "exists_region": {
+                               "lit": "stop_line"
+                              },
+                              "var": "sl"
+                             },
+                             {
+                              "and": [
+                               {
+                                "not": {
+                                 "body": {
+                                  "and": [
+                                   {
+                                    "args": [
+                                     {
+                                      "var": "sl0"
+                                     },
+                                     {
+                                      "var": "c"
+                                     }
+                                    ],
+                                    "atom": "st_entrance_of",
+                                    "params": []
+                                   },
+                                   {
+                                    "args": [
+                                     {
+                                      "var": "sl0"
+                                     },
+                                     {
+                                      "lit": "pavement"
+                                     }
+                                    ],
+                                    "atom": "st_stop_line_marked_by",
+                                    "params": []
+                                   }
+                                  ]
+                                 },
+                                 "exists_region": {
+                                  "lit": "stop_line"
+                                 },
+                                 "var": "sl0"
+                                }
+                               },
+                               {
+                                "or": [
+                                 {
+                                  "body": {
+                                   "and": [
+                                    {
+                                     "args": [
+                                      {
+                                       "var": "cw"
+                                      },
+                                      {
+                                       "var": "c"
+                                      }
+                                     ],
+                                     "atom": "st_entrance_of",
+                                     "params": []
+                                    },
+                                    {
+                                     "and": [
+                                      {
+                                       "not": {
+                                        "args": [
+                                         {
+                                          "var": "s"
+                                         },
+                                         {
+                                          "var": "cw"
+                                         }
+                                        ],
+                                        "atom": "rel_occupies",
+                                        "params": []
+                                       }
+                                      },
+                                      {
+                                       "and": [
+                                        {
+                                         "cmp": "le",
+                                         "lhs": {
+                                          "args": [
+                                           {
+                                            "var": "s"
+                                           },
+                                           {
+                                            "var": "cw"
+                                           }
+                                          ],
+                                          "measure": "st_region_geometry_distance"
+                                         },
+                                         "rhs": {
+                                          "param": "p.stop_point_tolerance"
+                                         }
+                                        },
+                                        {
+                                         "cmp": "gt",
+                                         "lhs": {
+                                          "args": [
+                                           {
+                                            "var": "s"
+                                           },
+                                           {
+                                            "var": "cw"
+                                           },
+                                           {
+                                            "var": "c"
+                                           }
+                                          ],
+                                          "params": [],
+                                          "quantity": "prim_region_offset_along"
+                                         },
+                                         "rhs": {
+                                          "lit": {
+                                           "den": 1,
+                                           "num": 0
+                                          },
+                                          "unit": "metre"
+                                         }
+                                        }
+                                       ]
+                                      }
+                                     ]
+                                    }
+                                   ]
+                                  },
+                                  "exists_region": {
+                                   "lit": "crosswalk"
+                                  },
+                                  "var": "cw"
+                                 },
+                                 {
+                                  "and": [
+                                   {
+                                    "not": {
+                                     "body": {
+                                      "args": [
+                                       {
+                                        "var": "cw0"
+                                       },
+                                       {
+                                        "var": "c"
+                                       }
+                                      ],
+                                      "atom": "st_entrance_of",
+                                      "params": []
+                                     },
+                                     "exists_region": {
+                                      "lit": "crosswalk"
+                                     },
+                                     "var": "cw0"
+                                    }
+                                   },
+                                   {
+                                    "and": [
+                                     {
+                                      "cmp": "le",
+                                      "lhs": {
+                                       "args": [
+                                        {
+                                         "var": "s"
+                                        },
+                                        {
+                                         "var": "x"
+                                        }
+                                       ],
+                                       "measure": "st_region_geometry_distance"
+                                      },
+                                      "rhs": {
+                                       "param": "p.stop_point_tolerance"
+                                      }
+                                     },
+                                     {
+                                      "cmp": "gt",
+                                      "lhs": {
+                                       "args": [
+                                        {
+                                         "var": "s"
+                                        },
+                                        {
+                                         "var": "x"
+                                        },
+                                        {
+                                         "var": "c"
+                                        }
+                                       ],
+                                       "params": [],
+                                       "quantity": "prim_region_offset_along"
+                                      },
+                                      "rhs": {
+                                       "lit": {
+                                        "den": 1,
+                                        "num": 0
+                                       },
+                                       "unit": "metre"
+                                      }
+                                     }
+                                    ]
+                                   }
+                                  ]
+                                 }
+                                ]
+                               }
+                              ]
+                             }
+                            ]
+                           }
+                          ]
+                         }
+                        ]
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  }
+                 }
+                ]
+               }
+              ]
+             },
+             "exists_region": {
+              "lit": "travel_region"
+             },
+             "var": "c"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "and": [
+          {
+           "not": {
+            "body": {
+             "and": [
+              {
+               "not": {
+                "same": [
+                 {
+                  "var": "v1"
+                 },
+                 {
+                  "var": "s"
+                 }
+                ]
+               }
+              },
+              {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "v1"
+                  },
+                  {
+                   "lit": "DEF-NRS-484A-320::vehicle"
+                  }
+                 ],
+                 "atom": "ru_aggregate",
+                 "params": []
+                },
+                {
+                 "args": [
+                  {
+                   "var": "v1"
+                  },
+                  {
+                   "var": "x"
+                  }
+                 ],
+                 "atom": "rel_occupies",
+                 "params": []
+                }
+               ]
+              }
+             ]
+            },
+            "exists_user": "v1"
+           }
+          },
+          {
+           "not": {
+            "body": {
+             "and": [
+              {
+               "not": {
+                "same": [
+                 {
+                  "var": "v2"
+                 },
+                 {
+                  "var": "s"
+                 }
+                ]
+               }
+              },
+              {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "v2"
+                  },
+                  {
+                   "lit": "DEF-NRS-484A-320::vehicle"
+                  }
+                 ],
+                 "atom": "ru_aggregate",
+                 "params": []
+                },
+                {
+                 "body": {
+                  "and": [
+                   {
+                    "and": [
+                     {
+                      "args": [
+                       {
+                        "var": "v2"
+                       },
+                       {
+                        "var": "c2"
+                       }
+                      ],
+                      "atom": "rel_occupies",
+                      "params": []
+                     },
+                     {
+                      "and": [
+                       {
+                        "args": [
+                         {
+                          "var": "c2"
+                         },
+                         {
+                          "var": "x"
+                         }
+                        ],
+                        "atom": "st_lane_enters",
+                        "params": []
+                       },
+                       {
+                        "or": [
+                         {
+                          "body": {
+                           "same": [
+                            {
+                             "var": "l2"
+                            },
+                            {
+                             "var": "c2"
+                            }
+                           ]
+                          },
+                          "exists_region": {
+                           "lit": "lane"
+                          },
+                          "var": "l2"
+                         },
+                         {
+                          "not": {
+                           "body": {
+                            "and": [
+                             {
+                              "args": [
+                               {
+                                "var": "v2"
+                               },
+                               {
+                                "var": "l2o"
+                               }
+                              ],
+                              "atom": "rel_occupies",
+                              "params": []
+                             },
+                             {
+                              "args": [
+                               {
+                                "var": "l2o"
+                               },
+                               {
+                                "var": "x"
+                               }
+                              ],
+                              "atom": "st_lane_enters",
+                              "params": []
+                             }
+                            ]
+                           },
+                           "exists_region": {
+                            "lit": "lane"
+                           },
+                           "var": "l2o"
+                          }
+                         }
+                        ]
+                       }
+                      ]
+                     }
+                    ]
+                   },
+                   {
+                    "and": [
+                     {
+                      "not": {
+                       "args": [
+                        {
+                         "var": "s"
+                        },
+                        {
+                         "var": "c2"
+                        }
+                       ],
+                       "atom": "rel_occupies",
+                       "params": []
+                      }
+                     },
+                     {
+                      "and": [
+                       {
+                        "since": [
+                         {
+                          "not": {
+                           "args": [
+                            {
+                             "var": "v2"
+                            },
+                            {
+                             "var": "x"
+                            }
+                           ],
+                           "atom": "rel_occupies",
+                           "params": []
+                          }
+                         },
+                         {
+                          "and": [
+                           {
+                            "args": [
+                             {
+                              "var": "v2"
+                             }
+                            ],
+                            "derived": "drv_motion_at_rest",
+                            "params": [
+                             {
+                              "param": "p.halt_speed_tolerance"
+                             }
+                            ]
+                           },
+                           {
+                            "args": [
+                             {
+                              "var": "v2"
+                             },
+                             {
+                              "var": "c2"
+                             }
+                            ],
+                            "atom": "rel_occupies",
+                            "params": []
+                           }
+                          ]
+                         }
+                        ]
+                       },
+                       {
+                        "cmp": "gt",
+                        "lhs": {
+                         "since_rise": {
+                          "args": [
+                           {
+                            "var": "v2"
+                           }
+                          ],
+                          "derived": "drv_motion_at_rest",
+                          "params": [
+                           {
+                            "param": "p.halt_speed_tolerance"
+                           }
+                          ]
+                         }
+                        },
+                        "rhs": {
+                         "since_rise": {
+                          "args": [
+                           {
+                            "var": "s"
+                           }
+                          ],
+                          "derived": "drv_motion_at_rest",
+                          "params": [
+                           {
+                            "param": "p.halt_speed_tolerance"
+                           }
+                          ]
+                         }
+                        }
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 "exists_region": {
+                  "lit": "travel_region"
+                 },
+                 "var": "c2"
+                }
+               ]
+              }
+             ]
+            },
+            "exists_user": "v2"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      "forall_region": {
+       "lit": "intersection"
+      },
+      "var": "x"
+     },
+     {
+      "or": [
+       {
+        "not": {
+         "body": {
+          "and": [
+           {
+            "not": {
+             "same": [
+              {
+               "var": "u"
+              },
+              {
+               "var": "s"
+              }
+             ]
+            }
+           },
+           {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "u"
+               }
+              ],
+              "derived": "prim_closest_approach_within",
+              "params": [
+               {
+                "param": "p.conflict_horizon"
+               }
+              ]
+             },
+             {
+              "cmp": "lt",
+              "lhs": {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "u"
+                }
+               ],
+               "params": [
+                {
+                 "param": "p.conflict_horizon"
+                }
+               ],
+               "quantity": "prim_closest_approach_distance"
+              },
+              "rhs": {
+               "param": "p.conflict_clearance"
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "exists_user": "u"
+        }
+       },
+       {
+        "or": [
+         {
+          "args": [
+           {
+            "var": "s"
+           }
+          ],
+          "derived": "drv_motion_at_rest",
+          "params": [
+           {
+            "param": "p.halt_speed_tolerance"
+           }
+          ]
+         },
+         {
+          "cmp": "le",
+          "lhs": {
+           "args": [
+            {
+             "var": "s"
+            }
+           ],
+           "measure": "kin_accel_longitudinal"
+          },
+          "rhs": {
+           "neg": {
+            "param": "p.conflict_response_deceleration"
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "2e1ec46e06c08ae62eb50f0c",
+  "candidate_digest": "9307ad080f5a19a3eaf6e5fee86e1f7873989983b4d24c9ae2c0dce45620e001"
+ }
+}

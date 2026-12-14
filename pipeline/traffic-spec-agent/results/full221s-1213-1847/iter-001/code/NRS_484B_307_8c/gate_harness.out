@@ -1,0 +1,747 @@
+'TrafficSpec.Rules.NRS_484B_307_8c.rule' depends on axioms: [propext]
+'TrafficSpecWitness.NRS_484B_307_8c.scenarios' depends on axioms: [propext, Classical.choice, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[{"kind":"permits","name":"turn_on_red"}],"facts":[],"id":"NRS_484B_307_8c","intentions":["int.right_turn","int.left_turn"],"laws":["NRS-484B-307-8c"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":[],"residues":[],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"body":{"body":{"and":[{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"and":[{"or":[{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"and":[{"body":{"args":[{"var":"dh"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"traffic_signal"},"var":"dh"},{"body":{"implies":[{"args":[{"var":"da"},{"var":"c"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"da"},{"lit":"circular_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"not":{"or":[{"args":[{"var":"da"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"circular_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"dark"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"unknown"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}]}]},"forall_device":{"lit":"traffic_signal"},"var":"da"}]}]},{"since":[{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"s"},{"var":"x"}],"derived":"drv_position_enters_region","params":[]},{"and":[{"body":{"args":[{"var":"dh"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"traffic_signal"},"var":"dh"},{"body":{"implies":[{"args":[{"var":"da"},{"var":"c"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"da"},{"lit":"circular_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"not":{"or":[{"args":[{"var":"da"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"circular_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"dark"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"unknown"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}]}]},"forall_device":{"lit":"traffic_signal"},"var":"da"}]}]}]}]},{"and":[{"since":[{"or":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}]},{"and":[{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},{"and":[{"and":[{"body":{"args":[{"var":"dh"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"traffic_signal"},"var":"dh"},{"body":{"implies":[{"args":[{"var":"da"},{"var":"c"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"da"},{"lit":"circular_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"not":{"or":[{"args":[{"var":"da"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"circular_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"dark"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"unknown"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}]}]},"forall_device":{"lit":"traffic_signal"},"var":"da"}]},{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"or":[{"body":{"and":[{"args":[{"var":"sl"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"sl"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"sl"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}},{"and":[{"not":{"args":[{"var":"s"},{"var":"sl"}],"atom":"rel_occupies","params":[]}},{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}]}]}]},"exists_region":{"lit":"stop_line"},"var":"sl"},{"and":[{"not":{"body":{"args":[{"var":"sn"},{"var":"c"}],"atom":"st_entrance_of","params":[]},"exists_region":{"lit":"stop_line"},"var":"sn"}},{"or":[{"body":{"and":[{"args":[{"var":"cw"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"cw"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"cw"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}},{"and":[{"not":{"args":[{"var":"s"},{"var":"cw"}],"atom":"rel_occupies","params":[]}},{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}]}]}]},"exists_region":{"lit":"crosswalk"},"var":"cw"},{"and":[{"not":{"body":{"args":[{"var":"cn"},{"var":"c"}],"atom":"st_entrance_of","params":[]},"exists_region":{"lit":"crosswalk"},"var":"cn"}},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"x"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"x"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}},{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}]}]}]}]}]}]}]}]}]},{"or":[{"and":[{"cmp":"eq","lhs":{"args":[{"var":"c"}],"measure":"st_lane_adjacency_ordinal"},"rhs":{"args":[{"var":"c"}],"measure":"st_lane_adjacency_count"}},{"and":[{"args":[{"var":"s"},{"var":"x"}],"int":"int.right_turn"},{"body":{"and":[{"args":[{"var":"x"},{"var":"h"}],"atom":"st_on_way","params":[]},{"and":[{"not":{"args":[{"var":"c"},{"var":"h"}],"atom":"st_on_way","params":[]}},{"or":[{"and":[{"not":{"body":{"args":[{"var":"ow"},{"var":"h"}],"atom":"st_on_way","params":[]},"exists_region":{"lit":"one_way_roadway"},"var":"ow"}},{"not":{"body":{"args":[{"var":"md"},{"var":"h"}],"atom":"st_on_way","params":[]},"exists_region":{"lit":"median_or_divider"},"var":"md"}}]},{"body":{"and":[{"args":[{"var":"or"},{"var":"h"}],"atom":"st_on_way","params":[]},{"cmp":"lt","lhs":{"sub":[{"mul":[{"args":[{"var":"c"},{"lit":"x"}],"measure":"st_lane_direction"},{"args":[{"var":"or"},{"lit":"y"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"c"},{"lit":"y"}],"measure":"st_lane_direction"},{"args":[{"var":"or"},{"lit":"x"}],"measure":"st_lane_direction"}]}]},"rhs":{"lit":{"den":1,"num":0},"unit":"ratio"}}]},"exists_region":{"lit":"one_way_roadway"},"var":"or"}]}]}]},"exists_region":{"lit":"highway"},"var":"h"}]}]},{"and":[{"body":{"and":[{"args":[{"var":"c"},{"var":"g"}],"atom":"st_on_way","params":[]},{"body":{"and":[{"args":[{"var":"w"},{"var":"g"}],"atom":"st_on_way","params":[]},{"args":[{"var":"s"},{"var":"w"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"one_way_roadway"},"var":"w"}]},"exists_region":{"lit":"highway"},"var":"g"},{"and":[{"not":{"body":{"args":[{"var":"c"},{"lit":"left"},{"var":"ln"}],"atom":"st_lane_adjacency","params":[]},"exists_region":{"lit":"lane"},"var":"ln"}},{"and":[{"args":[{"var":"s"},{"var":"x"}],"int":"int.left_turn"},{"body":{"and":[{"args":[{"var":"x"},{"var":"hl"}],"atom":"st_on_way","params":[]},{"and":[{"not":{"args":[{"var":"c"},{"var":"hl"}],"atom":"st_on_way","params":[]}},{"body":{"and":[{"args":[{"var":"ol"},{"var":"hl"}],"atom":"st_on_way","params":[]},{"cmp":"gt","lhs":{"sub":[{"mul":[{"args":[{"var":"c"},{"lit":"x"}],"measure":"st_lane_direction"},{"args":[{"var":"ol"},{"lit":"y"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"c"},{"lit":"y"}],"measure":"st_lane_direction"},{"args":[{"var":"ol"},{"lit":"x"}],"measure":"st_lane_direction"}]}]},"rhs":{"lit":{"den":1,"num":0},"unit":"ratio"}}]},"exists_region":{"lit":"one_way_roadway"},"var":"ol"}]}]},"exists_region":{"lit":"highway"},"var":"hl"}]}]}]}]}]}]}]},"exists_region":{"lit":"lane"},"var":"c"},"exists_region":{"lit":"intersection"},"var":"x"},"assumptions":[],"binders":[{"cls":{"and":[{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-285::traffic"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]}]},"name":"s"}],"cases":[{"kind":"permits","name":"turn_on_red","shown":{"body":{"body":{"and":[{"and":[{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"and":[{"or":[{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"and":[{"body":{"args":[{"var":"dh"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"traffic_signal"},"var":"dh"},{"body":{"implies":[{"args":[{"var":"da"},{"var":"c"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"da"},{"lit":"circular_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"not":{"or":[{"args":[{"var":"da"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"circular_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"dark"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"unknown"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}]}]},"forall_device":{"lit":"traffic_signal"},"var":"da"}]}]},{"since":[{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"s"},{"var":"x"}],"derived":"drv_position_enters_region","params":[]},{"and":[{"body":{"args":[{"var":"dh"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"traffic_signal"},"var":"dh"},{"body":{"implies":[{"args":[{"var":"da"},{"var":"c"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"da"},{"lit":"circular_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"not":{"or":[{"args":[{"var":"da"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"circular_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"dark"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"unknown"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}]}]},"forall_device":{"lit":"traffic_signal"},"var":"da"}]}]}]}]},{"and":[{"since":[{"or":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}]},{"and":[{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},{"and":[{"and":[{"body":{"args":[{"var":"dh"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"traffic_signal"},"var":"dh"},{"body":{"implies":[{"args":[{"var":"da"},{"var":"c"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"da"},{"lit":"circular_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"not":{"or":[{"args":[{"var":"da"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"circular_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"dark"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"unknown"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}]}]},"forall_device":{"lit":"traffic_signal"},"var":"da"}]},{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"or":[{"body":{"and":[{"args":[{"var":"sl"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"sl"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"sl"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}},{"and":[{"not":{"args":[{"var":"s"},{"var":"sl"}],"atom":"rel_occupies","params":[]}},{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}]}]}]},"exists_region":{"lit":"stop_line"},"var":"sl"},{"and":[{"not":{"body":{"args":[{"var":"sn"},{"var":"c"}],"atom":"st_entrance_of","params":[]},"exists_region":{"lit":"stop_line"},"var":"sn"}},{"or":[{"body":{"and":[{"args":[{"var":"cw"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"cw"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"cw"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}},{"and":[{"not":{"args":[{"var":"s"},{"var":"cw"}],"atom":"rel_occupies","params":[]}},{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}]}]}]},"exists_region":{"lit":"crosswalk"},"var":"cw"},{"and":[{"not":{"body":{"args":[{"var":"cn"},{"var":"c"}],"atom":"st_entrance_of","params":[]},"exists_region":{"lit":"crosswalk"},"var":"cn"}},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"x"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"x"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}},{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}]}]}]}]}]}]}]}]}]},{"or":[{"and":[{"cmp":"eq","lhs":{"args":[{"var":"c"}],"measure":"st_lane_adjacency_ordinal"},"rhs":{"args":[{"var":"c"}],"measure":"st_lane_adjacency_count"}},{"and":[{"args":[{"var":"s"},{"var":"x"}],"int":"int.right_turn"},{"body":{"and":[{"args":[{"var":"x"},{"var":"h"}],"atom":"st_on_way","params":[]},{"and":[{"not":{"args":[{"var":"c"},{"var":"h"}],"atom":"st_on_way","params":[]}},{"or":[{"and":[{"not":{"body":{"args":[{"var":"ow"},{"var":"h"}],"atom":"st_on_way","params":[]},"exists_region":{"lit":"one_way_roadway"},"var":"ow"}},{"not":{"body":{"args":[{"var":"md"},{"var":"h"}],"atom":"st_on_way","params":[]},"exists_region":{"lit":"median_or_divider"},"var":"md"}}]},{"body":{"and":[{"args":[{"var":"or"},{"var":"h"}],"atom":"st_on_way","params":[]},{"cmp":"lt","lhs":{"sub":[{"mul":[{"args":[{"var":"c"},{"lit":"x"}],"measure":"st_lane_direction"},{"args":[{"var":"or"},{"lit":"y"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"c"},{"lit":"y"}],"measure":"st_lane_direction"},{"args":[{"var":"or"},{"lit":"x"}],"measure":"st_lane_direction"}]}]},"rhs":{"lit":{"den":1,"num":0},"unit":"ratio"}}]},"exists_region":{"lit":"one_way_roadway"},"var":"or"}]}]}]},"exists_region":{"lit":"highway"},"var":"h"}]}]},{"and":[{"body":{"and":[{"args":[{"var":"c"},{"var":"g"}],"atom":"st_on_way","params":[]},{"body":{"and":[{"args":[{"var":"w"},{"var":"g"}],"atom":"st_on_way","params":[]},{"args":[{"var":"s"},{"var":"w"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"one_way_roadway"},"var":"w"}]},"exists_region":{"lit":"highway"},"var":"g"},{"and":[{"not":{"body":{"args":[{"var":"c"},{"lit":"left"},{"var":"ln"}],"atom":"st_lane_adjacency","params":[]},"exists_region":{"lit":"lane"},"var":"ln"}},{"and":[{"args":[{"var":"s"},{"var":"x"}],"int":"int.left_turn"},{"body":{"and":[{"args":[{"var":"x"},{"var":"hl"}],"atom":"st_on_way","params":[]},{"and":[{"not":{"args":[{"var":"c"},{"var":"hl"}],"atom":"st_on_way","params":[]}},{"body":{"and":[{"args":[{"var":"ol"},{"var":"hl"}],"atom":"st_on_way","params":[]},{"cmp":"gt","lhs":{"sub":[{"mul":[{"args":[{"var":"c"},{"lit":"x"}],"measure":"st_lane_direction"},{"args":[{"var":"ol"},{"lit":"y"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"c"},{"lit":"y"}],"measure":"st_lane_direction"},{"args":[{"var":"ol"},{"lit":"x"}],"measure":"st_lane_direction"}]}]},"rhs":{"lit":{"den":1,"num":0},"unit":"ratio"}}]},"exists_region":{"lit":"one_way_roadway"},"var":"ol"}]}]},"exists_region":{"lit":"highway"},"var":"hl"}]}]}]}]}]}]}]},{"since":[{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"s"},{"var":"x"}],"derived":"drv_position_enters_region","params":[]}]}]},"exists_region":{"lit":"lane"},"var":"c"},"exists_region":{"lit":"intersection"},"var":"x"},"when":{"body":{"body":{"implies":[{"and":[{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"and":[{"or":[{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"and":[{"body":{"args":[{"var":"dh"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"traffic_signal"},"var":"dh"},{"body":{"implies":[{"args":[{"var":"da"},{"var":"c"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"da"},{"lit":"circular_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"not":{"or":[{"args":[{"var":"da"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"circular_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"dark"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"unknown"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}]}]},"forall_device":{"lit":"traffic_signal"},"var":"da"}]}]},{"since":[{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"s"},{"var":"x"}],"derived":"drv_position_enters_region","params":[]},{"and":[{"body":{"args":[{"var":"dh"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"traffic_signal"},"var":"dh"},{"body":{"implies":[{"args":[{"var":"da"},{"var":"c"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"da"},{"lit":"circular_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"not":{"or":[{"args":[{"var":"da"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"circular_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"dark"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"unknown"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}]}]},"forall_device":{"lit":"traffic_signal"},"var":"da"}]}]}]}]},{"and":[{"since":[{"or":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}]},{"and":[{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},{"and":[{"and":[{"body":{"args":[{"var":"dh"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"traffic_signal"},"var":"dh"},{"body":{"implies":[{"args":[{"var":"da"},{"var":"c"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"da"},{"lit":"circular_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"not":{"or":[{"args":[{"var":"da"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"circular_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"dark"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"unknown"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}]}]},"forall_device":{"lit":"traffic_signal"},"var":"da"}]},{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"or":[{"body":{"and":[{"args":[{"var":"sl"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"sl"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"sl"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}},{"and":[{"not":{"args":[{"var":"s"},{"var":"sl"}],"atom":"rel_occupies","params":[]}},{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}]}]}]},"exists_region":{"lit":"stop_line"},"var":"sl"},{"and":[{"not":{"body":{"args":[{"var":"sn"},{"var":"c"}],"atom":"st_entrance_of","params":[]},"exists_region":{"lit":"stop_line"},"var":"sn"}},{"or":[{"body":{"and":[{"args":[{"var":"cw"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"cw"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"cw"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}},{"and":[{"not":{"args":[{"var":"s"},{"var":"cw"}],"atom":"rel_occupies","params":[]}},{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}]}]}]},"exists_region":{"lit":"crosswalk"},"var":"cw"},{"and":[{"not":{"body":{"args":[{"var":"cn"},{"var":"c"}],"atom":"st_entrance_of","params":[]},"exists_region":{"lit":"crosswalk"},"var":"cn"}},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"x"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"x"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}},{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}]}]}]}]}]}]}]}]}]},{"or":[{"and":[{"cmp":"eq","lhs":{"args":[{"var":"c"}],"measure":"st_lane_adjacency_ordinal"},"rhs":{"args":[{"var":"c"}],"measure":"st_lane_adjacency_count"}},{"and":[{"args":[{"var":"s"},{"var":"x"}],"int":"int.right_turn"},{"body":{"and":[{"args":[{"var":"x"},{"var":"h"}],"atom":"st_on_way","params":[]},{"and":[{"not":{"args":[{"var":"c"},{"var":"h"}],"atom":"st_on_way","params":[]}},{"or":[{"and":[{"not":{"body":{"args":[{"var":"ow"},{"var":"h"}],"atom":"st_on_way","params":[]},"exists_region":{"lit":"one_way_roadway"},"var":"ow"}},{"not":{"body":{"args":[{"var":"md"},{"var":"h"}],"atom":"st_on_way","params":[]},"exists_region":{"lit":"median_or_divider"},"var":"md"}}]},{"body":{"and":[{"args":[{"var":"or"},{"var":"h"}],"atom":"st_on_way","params":[]},{"cmp":"lt","lhs":{"sub":[{"mul":[{"args":[{"var":"c"},{"lit":"x"}],"measure":"st_lane_direction"},{"args":[{"var":"or"},{"lit":"y"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"c"},{"lit":"y"}],"measure":"st_lane_direction"},{"args":[{"var":"or"},{"lit":"x"}],"measure":"st_lane_direction"}]}]},"rhs":{"lit":{"den":1,"num":0},"unit":"ratio"}}]},"exists_region":{"lit":"one_way_roadway"},"var":"or"}]}]}]},"exists_region":{"lit":"highway"},"var":"h"}]}]},{"and":[{"body":{"and":[{"args":[{"var":"c"},{"var":"g"}],"atom":"st_on_way","params":[]},{"body":{"and":[{"args":[{"var":"w"},{"var":"g"}],"atom":"st_on_way","params":[]},{"args":[{"var":"s"},{"var":"w"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"one_way_roadway"},"var":"w"}]},"exists_region":{"lit":"highway"},"var":"g"},{"and":[{"not":{"body":{"args":[{"var":"c"},{"lit":"left"},{"var":"ln"}],"atom":"st_lane_adjacency","params":[]},"exists_region":{"lit":"lane"},"var":"ln"}},{"and":[{"args":[{"var":"s"},{"var":"x"}],"int":"int.left_turn"},{"body":{"and":[{"args":[{"var":"x"},{"var":"hl"}],"atom":"st_on_way","params":[]},{"and":[{"not":{"args":[{"var":"c"},{"var":"hl"}],"atom":"st_on_way","params":[]}},{"body":{"and":[{"args":[{"var":"ol"},{"var":"hl"}],"atom":"st_on_way","params":[]},{"cmp":"gt","lhs":{"sub":[{"mul":[{"args":[{"var":"c"},{"lit":"x"}],"measure":"st_lane_direction"},{"args":[{"var":"ol"},{"lit":"y"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"c"},{"lit":"y"}],"measure":"st_lane_direction"},{"args":[{"var":"ol"},{"lit":"x"}],"measure":"st_lane_direction"}]}]},"rhs":{"lit":{"den":1,"num":0},"unit":"ratio"}}]},"exists_region":{"lit":"one_way_roadway"},"var":"ol"}]}]},"exists_region":{"lit":"highway"},"var":"hl"}]}]}]}]}]}]}]},{"or":[{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},{"or":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_accel_longitudinal"},"rhs":{"neg":{"param":"p.conflict_response_deceleration"}}},{"not":{"or":[{"body":{"and":[{"not":{"same":[{"var":"p"},{"var":"s"}]}},{"and":[{"args":[{"var":"p"},{"lit":"DEF-NRS-484A-165::pedestrian"}],"atom":"ru_aggregate","params":[]},{"and":[{"args":[{"var":"s"},{"var":"p"}],"derived":"prim_closest_approach_within","params":[{"param":"p.pedestrian_crossing_conflict_horizon"}]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"p"}],"params":[{"param":"p.pedestrian_crossing_conflict_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.pedestrian_crossing_conflict_clearance"}}]}]}]},"exists_user":"p"},{"body":{"and":[{"not":{"same":[{"var":"u"},{"var":"s"}]}},{"and":[{"args":[{"var":"u"},{"lit":"DEF-NRS-484A-285::traffic"}],"atom":"ru_aggregate","params":[]},{"and":[{"body":{"and":[{"args":[{"var":"k"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"and":[{"body":{"and":[{"args":[{"var":"dg"},{"var":"k"}],"atom":"dev_governs","params":[]},{"or":[{"args":[{"var":"dg"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"dg"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"dg"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"dg"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"dg"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]},"exists_device":{"lit":"traffic_signal"},"var":"dg"},{"and":[{"or":[{"args":[{"var":"k"}],"atom":"st_lane","params":[]},{"not":{"body":{"and":[{"args":[{"var":"u"},{"var":"lk"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"lk"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]},"exists_region":{"lit":"lane"},"var":"lk"}}]},{"or":[{"args":[{"var":"u"},{"var":"k"}],"atom":"rel_occupies","params":[]},{"since":[{"args":[{"var":"u"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"u"},{"var":"k"}],"atom":"rel_occupies","params":[]},{"not":{"args":[{"var":"u"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}]}]}]}]}]},"exists_region":{"lit":"travel_region"},"var":"k"},{"and":[{"args":[{"var":"s"},{"var":"u"}],"derived":"prim_closest_approach_within","params":[{"param":"p.conflict_horizon"}]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"u"}],"params":[{"param":"p.conflict_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.conflict_clearance"}}]}]}]}]},"exists_user":"u"}]}}]}]}]},"forall_region":{"lit":"lane"},"var":"c"},"forall_region":{"lit":"intersection"},"var":"x"}}],"facts":[],"id":"NRS_484B_307_8c","intentions":["int.right_turn","int.left_turn"],"laws":["NRS-484B-307-8c"],"narrowings":[],"obligation":{"body":{"body":{"implies":[{"and":[{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"and":[{"or":[{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"and":[{"body":{"args":[{"var":"dh"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"traffic_signal"},"var":"dh"},{"body":{"implies":[{"args":[{"var":"da"},{"var":"c"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"da"},{"lit":"circular_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"not":{"or":[{"args":[{"var":"da"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"circular_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"dark"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"unknown"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}]}]},"forall_device":{"lit":"traffic_signal"},"var":"da"}]}]},{"since":[{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"s"},{"var":"x"}],"derived":"drv_position_enters_region","params":[]},{"and":[{"body":{"args":[{"var":"dh"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"traffic_signal"},"var":"dh"},{"body":{"implies":[{"args":[{"var":"da"},{"var":"c"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"da"},{"lit":"circular_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"not":{"or":[{"args":[{"var":"da"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"circular_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"dark"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"unknown"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}]}]},"forall_device":{"lit":"traffic_signal"},"var":"da"}]}]}]}]},{"and":[{"since":[{"or":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}]},{"and":[{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},{"and":[{"and":[{"body":{"args":[{"var":"dh"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"traffic_signal"},"var":"dh"},{"body":{"implies":[{"args":[{"var":"da"},{"var":"c"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"da"},{"lit":"circular_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"not":{"or":[{"args":[{"var":"da"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"circular_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"dark"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"unknown"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}]}]},"forall_device":{"lit":"traffic_signal"},"var":"da"}]},{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"or":[{"body":{"and":[{"args":[{"var":"sl"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"sl"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"sl"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}},{"and":[{"not":{"args":[{"var":"s"},{"var":"sl"}],"atom":"rel_occupies","params":[]}},{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}]}]}]},"exists_region":{"lit":"stop_line"},"var":"sl"},{"and":[{"not":{"body":{"args":[{"var":"sn"},{"var":"c"}],"atom":"st_entrance_of","params":[]},"exists_region":{"lit":"stop_line"},"var":"sn"}},{"or":[{"body":{"and":[{"args":[{"var":"cw"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"cw"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"cw"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}},{"and":[{"not":{"args":[{"var":"s"},{"var":"cw"}],"atom":"rel_occupies","params":[]}},{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}]}]}]},"exists_region":{"lit":"crosswalk"},"var":"cw"},{"and":[{"not":{"body":{"args":[{"var":"cn"},{"var":"c"}],"atom":"st_entrance_of","params":[]},"exists_region":{"lit":"crosswalk"},"var":"cn"}},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"x"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"x"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}},{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}]}]}]}]}]}]}]}]}]},{"or":[{"and":[{"cmp":"eq","lhs":{"args":[{"var":"c"}],"measure":"st_lane_adjacency_ordinal"},"rhs":{"args":[{"var":"c"}],"measure":"st_lane_adjacency_count"}},{"and":[{"args":[{"var":"s"},{"var":"x"}],"int":"int.right_turn"},{"body":{"and":[{"args":[{"var":"x"},{"var":"h"}],"atom":"st_on_way","params":[]},{"and":[{"not":{"args":[{"var":"c"},{"var":"h"}],"atom":"st_on_way","params":[]}},{"or":[{"and":[{"not":{"body":{"args":[{"var":"ow"},{"var":"h"}],"atom":"st_on_way","params":[]},"exists_region":{"lit":"one_way_roadway"},"var":"ow"}},{"not":{"body":{"args":[{"var":"md"},{"var":"h"}],"atom":"st_on_way","params":[]},"exists_region":{"lit":"median_or_divider"},"var":"md"}}]},{"body":{"and":[{"args":[{"var":"or"},{"var":"h"}],"atom":"st_on_way","params":[]},{"cmp":"lt","lhs":{"sub":[{"mul":[{"args":[{"var":"c"},{"lit":"x"}],"measure":"st_lane_direction"},{"args":[{"var":"or"},{"lit":"y"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"c"},{"lit":"y"}],"measure":"st_lane_direction"},{"args":[{"var":"or"},{"lit":"x"}],"measure":"st_lane_direction"}]}]},"rhs":{"lit":{"den":1,"num":0},"unit":"ratio"}}]},"exists_region":{"lit":"one_way_roadway"},"var":"or"}]}]}]},"exists_region":{"lit":"highway"},"var":"h"}]}]},{"and":[{"body":{"and":[{"args":[{"var":"c"},{"var":"g"}],"atom":"st_on_way","params":[]},{"body":{"and":[{"args":[{"var":"w"},{"var":"g"}],"atom":"st_on_way","params":[]},{"args":[{"var":"s"},{"var":"w"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"one_way_roadway"},"var":"w"}]},"exists_region":{"lit":"highway"},"var":"g"},{"and":[{"not":{"body":{"args":[{"var":"c"},{"lit":"left"},{"var":"ln"}],"atom":"st_lane_adjacency","params":[]},"exists_region":{"lit":"lane"},"var":"ln"}},{"and":[{"args":[{"var":"s"},{"var":"x"}],"int":"int.left_turn"},{"body":{"and":[{"args":[{"var":"x"},{"var":"hl"}],"atom":"st_on_way","params":[]},{"and":[{"not":{"args":[{"var":"c"},{"var":"hl"}],"atom":"st_on_way","params":[]}},{"body":{"and":[{"args":[{"var":"ol"},{"var":"hl"}],"atom":"st_on_way","params":[]},{"cmp":"gt","lhs":{"sub":[{"mul":[{"args":[{"var":"c"},{"lit":"x"}],"measure":"st_lane_direction"},{"args":[{"var":"ol"},{"lit":"y"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"c"},{"lit":"y"}],"measure":"st_lane_direction"},{"args":[{"var":"ol"},{"lit":"x"}],"measure":"st_lane_direction"}]}]},"rhs":{"lit":{"den":1,"num":0},"unit":"ratio"}}]},"exists_region":{"lit":"one_way_roadway"},"var":"ol"}]}]},"exists_region":{"lit":"highway"},"var":"hl"}]}]}]}]}]}]}]},{"or":[{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},{"or":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_accel_longitudinal"},"rhs":{"neg":{"param":"p.conflict_response_deceleration"}}},{"not":{"or":[{"body":{"and":[{"not":{"same":[{"var":"p"},{"var":"s"}]}},{"and":[{"args":[{"var":"p"},{"lit":"DEF-NRS-484A-165::pedestrian"}],"atom":"ru_aggregate","params":[]},{"and":[{"args":[{"var":"s"},{"var":"p"}],"derived":"prim_closest_approach_within","params":[{"param":"p.pedestrian_crossing_conflict_horizon"}]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"p"}],"params":[{"param":"p.pedestrian_crossing_conflict_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.pedestrian_crossing_conflict_clearance"}}]}]}]},"exists_user":"p"},{"body":{"and":[{"not":{"same":[{"var":"u"},{"var":"s"}]}},{"and":[{"args":[{"var":"u"},{"lit":"DEF-NRS-484A-285::traffic"}],"atom":"ru_aggregate","params":[]},{"and":[{"body":{"and":[{"args":[{"var":"k"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"and":[{"body":{"and":[{"args":[{"var":"dg"},{"var":"k"}],"atom":"dev_governs","params":[]},{"or":[{"args":[{"var":"dg"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"dg"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"dg"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"dg"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"dg"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]},"exists_device":{"lit":"traffic_signal"},"var":"dg"},{"and":[{"or":[{"args":[{"var":"k"}],"atom":"st_lane","params":[]},{"not":{"body":{"and":[{"args":[{"var":"u"},{"var":"lk"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"lk"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]},"exists_region":{"lit":"lane"},"var":"lk"}}]},{"or":[{"args":[{"var":"u"},{"var":"k"}],"atom":"rel_occupies","params":[]},{"since":[{"args":[{"var":"u"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"u"},{"var":"k"}],"atom":"rel_occupies","params":[]},{"not":{"args":[{"var":"u"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}]}]}]}]}]},"exists_region":{"lit":"travel_region"},"var":"k"},{"and":[{"args":[{"var":"s"},{"var":"u"}],"derived":"prim_closest_approach_within","params":[{"param":"p.conflict_horizon"}]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"u"}],"params":[{"param":"p.conflict_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.conflict_clearance"}}]}]}]}]},"exists_user":"u"}]}}]}]}]},"forall_region":{"lit":"lane"},"var":"c"},"forall_region":{"lit":"intersection"},"var":"x"},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"body":{"body":{"and":[{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"and":[{"or":[{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"and":[{"body":{"args":[{"var":"dh"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"traffic_signal"},"var":"dh"},{"body":{"implies":[{"args":[{"var":"da"},{"var":"c"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"da"},{"lit":"circular_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"not":{"or":[{"args":[{"var":"da"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"circular_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"dark"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"unknown"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}]}]},"forall_device":{"lit":"traffic_signal"},"var":"da"}]}]},{"since":[{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"and":[{"rises":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}},{"and":[{"body":{"args":[{"var":"dh"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"traffic_signal"},"var":"dh"},{"body":{"implies":[{"args":[{"var":"da"},{"var":"c"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"da"},{"lit":"circular_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"not":{"or":[{"args":[{"var":"da"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"circular_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"dark"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"unknown"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}]}]},"forall_device":{"lit":"traffic_signal"},"var":"da"}]}]}]}]},{"and":[{"since":[{"or":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}]},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"and":[{"and":[{"body":{"args":[{"var":"dh"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"traffic_signal"},"var":"dh"},{"body":{"implies":[{"args":[{"var":"da"},{"var":"c"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"da"},{"lit":"circular_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"not":{"or":[{"args":[{"var":"da"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"circular_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"dark"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"unknown"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}]}]},"forall_device":{"lit":"traffic_signal"},"var":"da"}]},{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"or":[{"body":{"and":[{"args":[{"var":"sl"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"sl"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"sl"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}},{"and":[{"not":{"args":[{"var":"s"},{"var":"sl"}],"atom":"rel_occupies","params":[]}},{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}]}]}]},"exists_region":{"lit":"stop_line"},"var":"sl"},{"and":[{"not":{"body":{"args":[{"var":"sn"},{"var":"c"}],"atom":"st_entrance_of","params":[]},"exists_region":{"lit":"stop_line"},"var":"sn"}},{"or":[{"body":{"and":[{"args":[{"var":"cw"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"cw"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"cw"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}},{"and":[{"not":{"args":[{"var":"s"},{"var":"cw"}],"atom":"rel_occupies","params":[]}},{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}]}]}]},"exists_region":{"lit":"crosswalk"},"var":"cw"},{"and":[{"not":{"body":{"args":[{"var":"cn"},{"var":"c"}],"atom":"st_entrance_of","params":[]},"exists_region":{"lit":"crosswalk"},"var":"cn"}},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"x"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"x"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}},{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}]}]}]}]}]}]}]}]}]},{"or":[{"and":[{"cmp":"eq","lhs":{"args":[{"var":"c"}],"measure":"st_lane_adjacency_ordinal"},"rhs":{"args":[{"var":"c"}],"measure":"st_lane_adjacency_count"}},{"and":[{"args":[{"var":"s"},{"var":"x"}],"int":"int.right_turn"},{"body":{"and":[{"args":[{"var":"x"},{"var":"h"}],"atom":"st_on_way","params":[]},{"and":[{"not":{"args":[{"var":"c"},{"var":"h"}],"atom":"st_on_way","params":[]}},{"or":[{"and":[{"not":{"body":{"args":[{"var":"ow"},{"var":"h"}],"atom":"st_on_way","params":[]},"exists_region":{"lit":"one_way_roadway"},"var":"ow"}},{"not":{"body":{"args":[{"var":"md"},{"var":"h"}],"atom":"st_on_way","params":[]},"exists_region":{"lit":"median_or_divider"},"var":"md"}}]},{"body":{"and":[{"args":[{"var":"or"},{"var":"h"}],"atom":"st_on_way","params":[]},{"cmp":"lt","lhs":{"sub":[{"mul":[{"args":[{"var":"c"},{"lit":"x"}],"measure":"st_lane_direction"},{"args":[{"var":"or"},{"lit":"y"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"c"},{"lit":"y"}],"measure":"st_lane_direction"},{"args":[{"var":"or"},{"lit":"x"}],"measure":"st_lane_direction"}]}]},"rhs":{"lit":{"den":1,"num":0},"unit":"ratio"}}]},"exists_region":{"lit":"one_way_roadway"},"var":"or"}]}]}]},"exists_region":{"lit":"highway"},"var":"h"}]}]},{"and":[{"body":{"and":[{"args":[{"var":"c"},{"var":"g"}],"atom":"st_on_way","params":[]},{"body":{"and":[{"args":[{"var":"w"},{"var":"g"}],"atom":"st_on_way","params":[]},{"args":[{"var":"s"},{"var":"w"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"one_way_roadway"},"var":"w"}]},"exists_region":{"lit":"highway"},"var":"g"},{"and":[{"not":{"body":{"args":[{"var":"c"},{"lit":"left"},{"var":"ln"}],"atom":"st_lane_adjacency","params":[]},"exists_region":{"lit":"lane"},"var":"ln"}},{"and":[{"args":[{"var":"s"},{"var":"x"}],"int":"int.left_turn"},{"body":{"and":[{"args":[{"var":"x"},{"var":"hl"}],"atom":"st_on_way","params":[]},{"and":[{"not":{"args":[{"var":"c"},{"var":"hl"}],"atom":"st_on_way","params":[]}},{"body":{"and":[{"args":[{"var":"ol"},{"var":"hl"}],"atom":"st_on_way","params":[]},{"cmp":"gt","lhs":{"sub":[{"mul":[{"args":[{"var":"c"},{"lit":"x"}],"measure":"st_lane_direction"},{"args":[{"var":"ol"},{"lit":"y"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"c"},{"lit":"y"}],"measure":"st_lane_direction"},{"args":[{"var":"ol"},{"lit":"x"}],"measure":"st_lane_direction"}]}]},"rhs":{"lit":{"den":1,"num":0},"unit":"ratio"}}]},"exists_region":{"lit":"one_way_roadway"},"var":"ol"}]}]},"exists_region":{"lit":"highway"},"var":"hl"}]}]}]}]}]}]}]},"exists_region":{"lit":"lane"},"var":"c"},"exists_region":{"lit":"intersection"},"var":"x"},"assumptions":[],"binders":[{"cls":{"and":[{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-285::traffic"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]}]},"name":"s"}],"cases":[{"kind":"permits","name":"turn_on_red","shown":{"body":{"body":{"and":[{"and":[{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"and":[{"or":[{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"and":[{"body":{"args":[{"var":"dh"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"traffic_signal"},"var":"dh"},{"body":{"implies":[{"args":[{"var":"da"},{"var":"c"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"da"},{"lit":"circular_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"not":{"or":[{"args":[{"var":"da"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"circular_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"dark"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"unknown"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}]}]},"forall_device":{"lit":"traffic_signal"},"var":"da"}]}]},{"since":[{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"and":[{"rises":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}},{"and":[{"body":{"args":[{"var":"dh"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"traffic_signal"},"var":"dh"},{"body":{"implies":[{"args":[{"var":"da"},{"var":"c"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"da"},{"lit":"circular_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"not":{"or":[{"args":[{"var":"da"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"circular_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"dark"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"unknown"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}]}]},"forall_device":{"lit":"traffic_signal"},"var":"da"}]}]}]}]},{"and":[{"since":[{"or":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}]},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"and":[{"and":[{"body":{"args":[{"var":"dh"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"traffic_signal"},"var":"dh"},{"body":{"implies":[{"args":[{"var":"da"},{"var":"c"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"da"},{"lit":"circular_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"not":{"or":[{"args":[{"var":"da"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"circular_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"dark"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"unknown"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}]}]},"forall_device":{"lit":"traffic_signal"},"var":"da"}]},{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"or":[{"body":{"and":[{"args":[{"var":"sl"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"sl"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"sl"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}},{"and":[{"not":{"args":[{"var":"s"},{"var":"sl"}],"atom":"rel_occupies","params":[]}},{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}]}]}]},"exists_region":{"lit":"stop_line"},"var":"sl"},{"and":[{"not":{"body":{"args":[{"var":"sn"},{"var":"c"}],"atom":"st_entrance_of","params":[]},"exists_region":{"lit":"stop_line"},"var":"sn"}},{"or":[{"body":{"and":[{"args":[{"var":"cw"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"cw"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"cw"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}},{"and":[{"not":{"args":[{"var":"s"},{"var":"cw"}],"atom":"rel_occupies","params":[]}},{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}]}]}]},"exists_region":{"lit":"crosswalk"},"var":"cw"},{"and":[{"not":{"body":{"args":[{"var":"cn"},{"var":"c"}],"atom":"st_entrance_of","params":[]},"exists_region":{"lit":"crosswalk"},"var":"cn"}},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"x"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"x"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}},{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}]}]}]}]}]}]}]}]}]},{"or":[{"and":[{"cmp":"eq","lhs":{"args":[{"var":"c"}],"measure":"st_lane_adjacency_ordinal"},"rhs":{"args":[{"var":"c"}],"measure":"st_lane_adjacency_count"}},{"and":[{"args":[{"var":"s"},{"var":"x"}],"int":"int.right_turn"},{"body":{"and":[{"args":[{"var":"x"},{"var":"h"}],"atom":"st_on_way","params":[]},{"and":[{"not":{"args":[{"var":"c"},{"var":"h"}],"atom":"st_on_way","params":[]}},{"or":[{"and":[{"not":{"body":{"args":[{"var":"ow"},{"var":"h"}],"atom":"st_on_way","params":[]},"exists_region":{"lit":"one_way_roadway"},"var":"ow"}},{"not":{"body":{"args":[{"var":"md"},{"var":"h"}],"atom":"st_on_way","params":[]},"exists_region":{"lit":"median_or_divider"},"var":"md"}}]},{"body":{"and":[{"args":[{"var":"or"},{"var":"h"}],"atom":"st_on_way","params":[]},{"cmp":"lt","lhs":{"sub":[{"mul":[{"args":[{"var":"c"},{"lit":"x"}],"measure":"st_lane_direction"},{"args":[{"var":"or"},{"lit":"y"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"c"},{"lit":"y"}],"measure":"st_lane_direction"},{"args":[{"var":"or"},{"lit":"x"}],"measure":"st_lane_direction"}]}]},"rhs":{"lit":{"den":1,"num":0},"unit":"ratio"}}]},"exists_region":{"lit":"one_way_roadway"},"var":"or"}]}]}]},"exists_region":{"lit":"highway"},"var":"h"}]}]},{"and":[{"body":{"and":[{"args":[{"var":"c"},{"var":"g"}],"atom":"st_on_way","params":[]},{"body":{"and":[{"args":[{"var":"w"},{"var":"g"}],"atom":"st_on_way","params":[]},{"args":[{"var":"s"},{"var":"w"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"one_way_roadway"},"var":"w"}]},"exists_region":{"lit":"highway"},"var":"g"},{"and":[{"not":{"body":{"args":[{"var":"c"},{"lit":"left"},{"var":"ln"}],"atom":"st_lane_adjacency","params":[]},"exists_region":{"lit":"lane"},"var":"ln"}},{"and":[{"args":[{"var":"s"},{"var":"x"}],"int":"int.left_turn"},{"body":{"and":[{"args":[{"var":"x"},{"var":"hl"}],"atom":"st_on_way","params":[]},{"and":[{"not":{"args":[{"var":"c"},{"var":"hl"}],"atom":"st_on_way","params":[]}},{"body":{"and":[{"args":[{"var":"ol"},{"var":"hl"}],"atom":"st_on_way","params":[]},{"cmp":"gt","lhs":{"sub":[{"mul":[{"args":[{"var":"c"},{"lit":"x"}],"measure":"st_lane_direction"},{"args":[{"var":"ol"},{"lit":"y"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"c"},{"lit":"y"}],"measure":"st_lane_direction"},{"args":[{"var":"ol"},{"lit":"x"}],"measure":"st_lane_direction"}]}]},"rhs":{"lit":{"den":1,"num":0},"unit":"ratio"}}]},"exists_region":{"lit":"one_way_roadway"},"var":"ol"}]}]},"exists_region":{"lit":"highway"},"var":"hl"}]}]}]}]}]}]}]},{"since":[{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"rises":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}]},"exists_region":{"lit":"lane"},"var":"c"},"exists_region":{"lit":"intersection"},"var":"x"},"when":{"body":{"body":{"implies":[{"and":[{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"and":[{"or":[{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"and":[{"body":{"args":[{"var":"dh"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"traffic_signal"},"var":"dh"},{"body":{"implies":[{"args":[{"var":"da"},{"var":"c"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"da"},{"lit":"circular_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"not":{"or":[{"args":[{"var":"da"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"circular_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"dark"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"unknown"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}]}]},"forall_device":{"lit":"traffic_signal"},"var":"da"}]}]},{"since":[{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"and":[{"rises":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}},{"and":[{"body":{"args":[{"var":"dh"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"traffic_signal"},"var":"dh"},{"body":{"implies":[{"args":[{"var":"da"},{"var":"c"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"da"},{"lit":"circular_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"not":{"or":[{"args":[{"var":"da"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"circular_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"dark"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"unknown"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}]}]},"forall_device":{"lit":"traffic_signal"},"var":"da"}]}]}]}]},{"and":[{"since":[{"or":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}]},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"and":[{"and":[{"body":{"args":[{"var":"dh"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"traffic_signal"},"var":"dh"},{"body":{"implies":[{"args":[{"var":"da"},{"var":"c"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"da"},{"lit":"circular_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"not":{"or":[{"args":[{"var":"da"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"circular_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"dark"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"unknown"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}]}]},"forall_device":{"lit":"traffic_signal"},"var":"da"}]},{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"or":[{"body":{"and":[{"args":[{"var":"sl"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"sl"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"sl"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}},{"and":[{"not":{"args":[{"var":"s"},{"var":"sl"}],"atom":"rel_occupies","params":[]}},{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}]}]}]},"exists_region":{"lit":"stop_line"},"var":"sl"},{"and":[{"not":{"body":{"args":[{"var":"sn"},{"var":"c"}],"atom":"st_entrance_of","params":[]},"exists_region":{"lit":"stop_line"},"var":"sn"}},{"or":[{"body":{"and":[{"args":[{"var":"cw"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"cw"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"cw"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}},{"and":[{"not":{"args":[{"var":"s"},{"var":"cw"}],"atom":"rel_occupies","params":[]}},{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}]}]}]},"exists_region":{"lit":"crosswalk"},"var":"cw"},{"and":[{"not":{"body":{"args":[{"var":"cn"},{"var":"c"}],"atom":"st_entrance_of","params":[]},"exists_region":{"lit":"crosswalk"},"var":"cn"}},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"x"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"x"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}},{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}]}]}]}]}]}]}]}]}]},{"or":[{"and":[{"cmp":"eq","lhs":{"args":[{"var":"c"}],"measure":"st_lane_adjacency_ordinal"},"rhs":{"args":[{"var":"c"}],"measure":"st_lane_adjacency_count"}},{"and":[{"args":[{"var":"s"},{"var":"x"}],"int":"int.right_turn"},{"body":{"and":[{"args":[{"var":"x"},{"var":"h"}],"atom":"st_on_way","params":[]},{"and":[{"not":{"args":[{"var":"c"},{"var":"h"}],"atom":"st_on_way","params":[]}},{"or":[{"and":[{"not":{"body":{"args":[{"var":"ow"},{"var":"h"}],"atom":"st_on_way","params":[]},"exists_region":{"lit":"one_way_roadway"},"var":"ow"}},{"not":{"body":{"args":[{"var":"md"},{"var":"h"}],"atom":"st_on_way","params":[]},"exists_region":{"lit":"median_or_divider"},"var":"md"}}]},{"body":{"and":[{"args":[{"var":"or"},{"var":"h"}],"atom":"st_on_way","params":[]},{"cmp":"lt","lhs":{"sub":[{"mul":[{"args":[{"var":"c"},{"lit":"x"}],"measure":"st_lane_direction"},{"args":[{"var":"or"},{"lit":"y"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"c"},{"lit":"y"}],"measure":"st_lane_direction"},{"args":[{"var":"or"},{"lit":"x"}],"measure":"st_lane_direction"}]}]},"rhs":{"lit":{"den":1,"num":0},"unit":"ratio"}}]},"exists_region":{"lit":"one_way_roadway"},"var":"or"}]}]}]},"exists_region":{"lit":"highway"},"var":"h"}]}]},{"and":[{"body":{"and":[{"args":[{"var":"c"},{"var":"g"}],"atom":"st_on_way","params":[]},{"body":{"and":[{"args":[{"var":"w"},{"var":"g"}],"atom":"st_on_way","params":[]},{"args":[{"var":"s"},{"var":"w"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"one_way_roadway"},"var":"w"}]},"exists_region":{"lit":"highway"},"var":"g"},{"and":[{"not":{"body":{"args":[{"var":"c"},{"lit":"left"},{"var":"ln"}],"atom":"st_lane_adjacency","params":[]},"exists_region":{"lit":"lane"},"var":"ln"}},{"and":[{"args":[{"var":"s"},{"var":"x"}],"int":"int.left_turn"},{"body":{"and":[{"args":[{"var":"x"},{"var":"hl"}],"atom":"st_on_way","params":[]},{"and":[{"not":{"args":[{"var":"c"},{"var":"hl"}],"atom":"st_on_way","params":[]}},{"body":{"and":[{"args":[{"var":"ol"},{"var":"hl"}],"atom":"st_on_way","params":[]},{"cmp":"gt","lhs":{"sub":[{"mul":[{"args":[{"var":"c"},{"lit":"x"}],"measure":"st_lane_direction"},{"args":[{"var":"ol"},{"lit":"y"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"c"},{"lit":"y"}],"measure":"st_lane_direction"},{"args":[{"var":"ol"},{"lit":"x"}],"measure":"st_lane_direction"}]}]},"rhs":{"lit":{"den":1,"num":0},"unit":"ratio"}}]},"exists_region":{"lit":"one_way_roadway"},"var":"ol"}]}]},"exists_region":{"lit":"highway"},"var":"hl"}]}]}]}]}]}]}]},{"or":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"or":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_accel_longitudinal"},"rhs":{"neg":{"param":"p.conflict_response_deceleration"}}},{"not":{"or":[{"body":{"and":[{"not":{"same":[{"var":"p"},{"var":"s"}]}},{"and":[{"args":[{"var":"p"},{"lit":"DEF-NRS-484A-165::pedestrian"}],"atom":"ru_aggregate","params":[]},{"and":[{"args":[{"var":"s"},{"var":"p"}],"derived":"prim_closest_approach_within","params":[{"param":"p.pedestrian_crossing_conflict_horizon"}]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"p"}],"params":[{"param":"p.pedestrian_crossing_conflict_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.pedestrian_crossing_conflict_clearance"}}]}]}]},"exists_user":"p"},{"body":{"and":[{"not":{"same":[{"var":"u"},{"var":"s"}]}},{"and":[{"args":[{"var":"u"},{"lit":"DEF-NRS-484A-285::traffic"}],"atom":"ru_aggregate","params":[]},{"and":[{"body":{"and":[{"args":[{"var":"k"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"and":[{"body":{"and":[{"args":[{"var":"dg"},{"var":"k"}],"atom":"dev_governs","params":[]},{"or":[{"args":[{"var":"dg"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"dg"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"dg"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"dg"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"dg"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]},"exists_device":{"lit":"traffic_signal"},"var":"dg"},{"and":[{"or":[{"args":[{"var":"k"}],"atom":"st_lane","params":[]},{"not":{"body":{"and":[{"args":[{"var":"u"},{"var":"lk"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"lk"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]},"exists_region":{"lit":"lane"},"var":"lk"}}]},{"or":[{"args":[{"var":"u"},{"var":"k"}],"atom":"rel_occupies","params":[]},{"since":[{"args":[{"var":"u"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"u"},{"var":"k"}],"atom":"rel_occupies","params":[]},{"not":{"args":[{"var":"u"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}]}]}]}]}]},"exists_region":{"lit":"travel_region"},"var":"k"},{"and":[{"args":[{"var":"s"},{"var":"u"}],"derived":"prim_closest_approach_within","params":[{"param":"p.conflict_horizon"}]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"u"}],"params":[{"param":"p.conflict_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.conflict_clearance"}}]}]}]}]},"exists_user":"u"}]}}]}]}]},"forall_region":{"lit":"lane"},"var":"c"},"forall_region":{"lit":"intersection"},"var":"x"}}],"facts":[],"id":"NRS_484B_307_8c","intentions":["int.right_turn","int.left_turn"],"laws":["NRS-484B-307-8c"],"narrowings":[],"obligation":{"body":{"body":{"implies":[{"and":[{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"and":[{"or":[{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"and":[{"body":{"args":[{"var":"dh"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"traffic_signal"},"var":"dh"},{"body":{"implies":[{"args":[{"var":"da"},{"var":"c"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"da"},{"lit":"circular_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"not":{"or":[{"args":[{"var":"da"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"circular_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"dark"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"unknown"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}]}]},"forall_device":{"lit":"traffic_signal"},"var":"da"}]}]},{"since":[{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"and":[{"rises":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}},{"and":[{"body":{"args":[{"var":"dh"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"traffic_signal"},"var":"dh"},{"body":{"implies":[{"args":[{"var":"da"},{"var":"c"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"da"},{"lit":"circular_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"not":{"or":[{"args":[{"var":"da"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"circular_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"dark"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"unknown"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}]}]},"forall_device":{"lit":"traffic_signal"},"var":"da"}]}]}]}]},{"and":[{"since":[{"or":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}]},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"and":[{"and":[{"body":{"args":[{"var":"dh"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"traffic_signal"},"var":"dh"},{"body":{"implies":[{"args":[{"var":"da"},{"var":"c"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"da"},{"lit":"circular_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"not":{"or":[{"args":[{"var":"da"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"circular_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"dark"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"unknown"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"red_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"da"},{"lit":"flashing_yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}]}]},"forall_device":{"lit":"traffic_signal"},"var":"da"}]},{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"or":[{"body":{"and":[{"args":[{"var":"sl"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"sl"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"sl"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}},{"and":[{"not":{"args":[{"var":"s"},{"var":"sl"}],"atom":"rel_occupies","params":[]}},{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}]}]}]},"exists_region":{"lit":"stop_line"},"var":"sl"},{"and":[{"not":{"body":{"args":[{"var":"sn"},{"var":"c"}],"atom":"st_entrance_of","params":[]},"exists_region":{"lit":"stop_line"},"var":"sn"}},{"or":[{"body":{"and":[{"args":[{"var":"cw"},{"var":"c"}],"atom":"st_entrance_of","params":[]},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"cw"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"cw"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}},{"and":[{"not":{"args":[{"var":"s"},{"var":"cw"}],"atom":"rel_occupies","params":[]}},{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}]}]}]},"exists_region":{"lit":"crosswalk"},"var":"cw"},{"and":[{"not":{"body":{"args":[{"var":"cn"},{"var":"c"}],"atom":"st_entrance_of","params":[]},"exists_region":{"lit":"crosswalk"},"var":"cn"}},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"x"},{"var":"c"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"x"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.stop_point_tolerance"}},{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}]}]}]}]}]}]}]}]}]},{"or":[{"and":[{"cmp":"eq","lhs":{"args":[{"var":"c"}],"measure":"st_lane_adjacency_ordinal"},"rhs":{"args":[{"var":"c"}],"measure":"st_lane_adjacency_count"}},{"and":[{"args":[{"var":"s"},{"var":"x"}],"int":"int.right_turn"},{"body":{"and":[{"args":[{"var":"x"},{"var":"h"}],"atom":"st_on_way","params":[]},{"and":[{"not":{"args":[{"var":"c"},{"var":"h"}],"atom":"st_on_way","params":[]}},{"or":[{"and":[{"not":{"body":{"args":[{"var":"ow"},{"var":"h"}],"atom":"st_on_way","params":[]},"exists_region":{"lit":"one_way_roadway"},"var":"ow"}},{"not":{"body":{"args":[{"var":"md"},{"var":"h"}],"atom":"st_on_way","params":[]},"exists_region":{"lit":"median_or_divider"},"var":"md"}}]},{"body":{"and":[{"args":[{"var":"or"},{"var":"h"}],"atom":"st_on_way","params":[]},{"cmp":"lt","lhs":{"sub":[{"mul":[{"args":[{"var":"c"},{"lit":"x"}],"measure":"st_lane_direction"},{"args":[{"var":"or"},{"lit":"y"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"c"},{"lit":"y"}],"measure":"st_lane_direction"},{"args":[{"var":"or"},{"lit":"x"}],"measure":"st_lane_direction"}]}]},"rhs":{"lit":{"den":1,"num":0},"unit":"ratio"}}]},"exists_region":{"lit":"one_way_roadway"},"var":"or"}]}]}]},"exists_region":{"lit":"highway"},"var":"h"}]}]},{"and":[{"body":{"and":[{"args":[{"var":"c"},{"var":"g"}],"atom":"st_on_way","params":[]},{"body":{"and":[{"args":[{"var":"w"},{"var":"g"}],"atom":"st_on_way","params":[]},{"args":[{"var":"s"},{"var":"w"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"one_way_roadway"},"var":"w"}]},"exists_region":{"lit":"highway"},"var":"g"},{"and":[{"not":{"body":{"args":[{"var":"c"},{"lit":"left"},{"var":"ln"}],"atom":"st_lane_adjacency","params":[]},"exists_region":{"lit":"lane"},"var":"ln"}},{"and":[{"args":[{"var":"s"},{"var":"x"}],"int":"int.left_turn"},{"body":{"and":[{"args":[{"var":"x"},{"var":"hl"}],"atom":"st_on_way","params":[]},{"and":[{"not":{"args":[{"var":"c"},{"var":"hl"}],"atom":"st_on_way","params":[]}},{"body":{"and":[{"args":[{"var":"ol"},{"var":"hl"}],"atom":"st_on_way","params":[]},{"cmp":"gt","lhs":{"sub":[{"mul":[{"args":[{"var":"c"},{"lit":"x"}],"measure":"st_lane_direction"},{"args":[{"var":"ol"},{"lit":"y"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"c"},{"lit":"y"}],"measure":"st_lane_direction"},{"args":[{"var":"ol"},{"lit":"x"}],"measure":"st_lane_direction"}]}]},"rhs":{"lit":{"den":1,"num":0},"unit":"ratio"}}]},"exists_region":{"lit":"one_way_roadway"},"var":"ol"}]}]},"exists_region":{"lit":"highway"},"var":"hl"}]}]}]}]}]}]}]},{"or":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"or":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_accel_longitudinal"},"rhs":{"neg":{"param":"p.conflict_response_deceleration"}}},{"not":{"or":[{"body":{"and":[{"not":{"same":[{"var":"p"},{"var":"s"}]}},{"and":[{"args":[{"var":"p"},{"lit":"DEF-NRS-484A-165::pedestrian"}],"atom":"ru_aggregate","params":[]},{"and":[{"args":[{"var":"s"},{"var":"p"}],"derived":"prim_closest_approach_within","params":[{"param":"p.pedestrian_crossing_conflict_horizon"}]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"p"}],"params":[{"param":"p.pedestrian_crossing_conflict_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.pedestrian_crossing_conflict_clearance"}}]}]}]},"exists_user":"p"},{"body":{"and":[{"not":{"same":[{"var":"u"},{"var":"s"}]}},{"and":[{"args":[{"var":"u"},{"lit":"DEF-NRS-484A-285::traffic"}],"atom":"ru_aggregate","params":[]},{"and":[{"body":{"and":[{"args":[{"var":"k"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"and":[{"body":{"and":[{"args":[{"var":"dg"},{"var":"k"}],"atom":"dev_governs","params":[]},{"or":[{"args":[{"var":"dg"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"dg"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"dg"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"dg"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"dg"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]},"exists_device":{"lit":"traffic_signal"},"var":"dg"},{"and":[{"or":[{"args":[{"var":"k"}],"atom":"st_lane","params":[]},{"not":{"body":{"and":[{"args":[{"var":"u"},{"var":"lk"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"lk"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]},"exists_region":{"lit":"lane"},"var":"lk"}}]},{"or":[{"args":[{"var":"u"},{"var":"k"}],"atom":"rel_occupies","params":[]},{"since":[{"args":[{"var":"u"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"u"},{"var":"k"}],"atom":"rel_occupies","params":[]},{"not":{"args":[{"var":"u"},{"var":"x"}],"atom":"rel_occupies","params":[]}}]}]}]}]}]}]},"exists_region":{"lit":"travel_region"},"var":"k"},{"and":[{"args":[{"var":"s"},{"var":"u"}],"derived":"prim_closest_approach_within","params":[{"param":"p.conflict_horizon"}]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"u"}],"params":[{"param":"p.conflict_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.conflict_clearance"}}]}]}]}]},"exists_user":"u"}]}}]}]}]},"forall_region":{"lit":"lane"},"var":"c"},"forall_region":{"lit":"intersection"},"var":"x"},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,st_intersection,st_lane,st_lane_enters,rel_occupies,dev_traffic_signal,dev_governs,dev_traffic_signal_shows,drv_position_enters_region,drv_motion_at_rest,st_stop_line,st_entrance_of,prim_region_offset_along,st_region_geometry_distance,st_crosswalk,st_lane_adjacency_ordinal,st_lane_adjacency_count,st_highway,st_on_way,st_one_way_roadway,st_median_or_divider,st_lane_direction,st_lane_adjacency,kin_accel_longitudinal,prim_closest_approach_within,prim_closest_approach_distance,st_travel_region
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-285::traffic	DEF-NRS-484A-320::vehicle	DEF-NRS-484A-165::pedestrian
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	dev.traffic_signal
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+MANIFEST	branch_4	
+MANIFEST	branch_5	
+MANIFEST	branch_6	
+MANIFEST	branch_7	
+MANIFEST	branch_8	
+MANIFEST	branch_9	
+MANIFEST	branch_10	
+MANIFEST	branch_11	
+MANIFEST	branch_12	
+MANIFEST	branch_13	
+MANIFEST	branch_14	
+MANIFEST	branch_15	
+OCC	s	class s
+OCC	s	class s
+OCC	?x	applicability
+OCC	?c	applicability
+OCC	c,x	applicability
+OCC	s,c	applicability
+OCC	?dh	applicability
+OCC	dh,c	applicability
+OCC	?da	applicability
+OCC	da,c	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	s,x	applicability
+OCC	s,x	applicability
+OCC	?dh	applicability
+OCC	dh,c	applicability
+OCC	?da	applicability
+OCC	da,c	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	s,c	applicability
+OCC	s,x	applicability
+OCC	s	applicability
+OCC	?dh	applicability
+OCC	dh,c	applicability
+OCC	?da	applicability
+OCC	da,c	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	da	applicability
+OCC	s,c	applicability
+OCC	?sl	applicability
+OCC	sl,c	applicability
+OCC	s	applicability
+OCC	sl	applicability
+OCC	c	applicability
+OCC	s,sl	applicability
+OCC	s,sl	applicability
+OCC	s,x	applicability
+OCC	?sn	applicability
+OCC	sn,c	applicability
+OCC	?cw	applicability
+OCC	cw,c	applicability
+OCC	s	applicability
+OCC	cw	applicability
+OCC	c	applicability
+OCC	s,cw	applicability
+OCC	s,cw	applicability
+OCC	s,x	applicability
+OCC	?cn	applicability
+OCC	cn,c	applicability
+OCC	s	applicability
+OCC	x	applicability
+OCC	c	applicability
+OCC	s,x	applicability
+OCC	s,x	applicability
+OCC	c	applicability
+OCC	c	applicability
+OCC	?h	applicability
+OCC	x,h	applicability
+OCC	c,h	applicability
+OCC	?ow	applicability
+OCC	ow,h	applicability
+OCC	?md	applicability
+OCC	md,h	applicability
+OCC	?or	applicability
+OCC	or,h	applicability
+OCC	c	applicability
+OCC	or	applicability
+OCC	c	applicability
+OCC	or	applicability
+OCC	?g	applicability
+OCC	c,g	applicability
+OCC	?w	applicability
+OCC	w,g	applicability
+OCC	s,w	applicability
+OCC	?ln	applicability
+OCC	c,ln	applicability
+OCC	?hl	applicability
+OCC	x,hl	applicability
+OCC	c,hl	applicability
+OCC	?ol	applicability
+OCC	ol,hl	applicability
+OCC	c	applicability
+OCC	ol	applicability
+OCC	c	applicability
+OCC	ol	applicability
+OCC	?x	obligation
+OCC	?c	obligation
+OCC	c,x	obligation
+OCC	s,c	obligation
+OCC	?dh	obligation
+OCC	dh,c	obligation
+OCC	?da	obligation
+OCC	da,c	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	s,x	obligation
+OCC	s,x	obligation
+OCC	?dh	obligation
+OCC	dh,c	obligation
+OCC	?da	obligation
+OCC	da,c	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	s,c	obligation
+OCC	s,x	obligation
+OCC	s	obligation
+OCC	?dh	obligation
+OCC	dh,c	obligation
+OCC	?da	obligation
+OCC	da,c	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	da	obligation
+OCC	s,c	obligation
+OCC	?sl	obligation
+OCC	sl,c	obligation
+OCC	s	obligation
+OCC	sl	obligation
+OCC	c	obligation
+OCC	s,sl	obligation
+OCC	s,sl	obligation
+OCC	s,x	obligation
+OCC	?sn	obligation
+OCC	sn,c	obligation
+OCC	?cw	obligation
+OCC	cw,c	obligation
+OCC	s	obligation
+OCC	cw	obligation
+OCC	c	obligation
+OCC	s,cw	obligation
+OCC	s,cw	obligation
+OCC	s,x	obligation
+OCC	?cn	obligation
+OCC	cn,c	obligation
+OCC	s	obligation
+OCC	x	obligation
+OCC	c	obligation
+OCC	s,x	obligation
+OCC	s,x	obligation
+OCC	c	obligation
+OCC	c	obligation
+OCC	?h	obligation
+OCC	x,h	obligation
+OCC	c,h	obligation
+OCC	?ow	obligation
+OCC	ow,h	obligation
+OCC	?md	obligation
+OCC	md,h	obligation
+OCC	?or	obligation
+OCC	or,h	obligation
+OCC	c	obligation
+OCC	or	obligation
+OCC	c	obligation
+OCC	or	obligation
+OCC	?g	obligation
+OCC	c,g	obligation
+OCC	?w	obligation
+OCC	w,g	obligation
+OCC	s,w	obligation
+OCC	?ln	obligation
+OCC	c,ln	obligation
+OCC	?hl	obligation
+OCC	x,hl	obligation
+OCC	c,hl	obligation
+OCC	?ol	obligation
+OCC	ol,hl	obligation
+OCC	c	obligation
+OCC	ol	obligation
+OCC	c	obligation
+OCC	ol	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	?p	obligation
+OCC	p	obligation
+OCC	s,p	obligation
+OCC	s,p	obligation
+OCC	?u	obligation
+OCC	u	obligation
+OCC	?k	obligation
+OCC	k,x	obligation
+OCC	?dg	obligation
+OCC	dg,k	obligation
+OCC	dg	obligation
+OCC	dg	obligation
+OCC	dg	obligation
+OCC	dg	obligation
+OCC	dg	obligation
+OCC	k	obligation
+OCC	?lk	obligation
+OCC	u,lk	obligation
+OCC	lk,x	obligation
+OCC	u,k	obligation
+OCC	u,x	obligation
+OCC	u,k	obligation
+OCC	u,x	obligation
+OCC	s,u	obligation
+OCC	s,u	obligation
+OCC	?x	case turn_on_red when
+OCC	?c	case turn_on_red when
+OCC	c,x	case turn_on_red when
+OCC	s,c	case turn_on_red when
+OCC	?dh	case turn_on_red when
+OCC	dh,c	case turn_on_red when
+OCC	?da	case turn_on_red when
+OCC	da,c	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	s,x	case turn_on_red when
+OCC	s,x	case turn_on_red when
+OCC	?dh	case turn_on_red when
+OCC	dh,c	case turn_on_red when
+OCC	?da	case turn_on_red when
+OCC	da,c	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	s,c	case turn_on_red when
+OCC	s,x	case turn_on_red when
+OCC	s	case turn_on_red when
+OCC	?dh	case turn_on_red when
+OCC	dh,c	case turn_on_red when
+OCC	?da	case turn_on_red when
+OCC	da,c	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	da	case turn_on_red when
+OCC	s,c	case turn_on_red when
+OCC	?sl	case turn_on_red when
+OCC	sl,c	case turn_on_red when
+OCC	s	case turn_on_red when
+OCC	sl	case turn_on_red when
+OCC	c	case turn_on_red when
+OCC	s,sl	case turn_on_red when
+OCC	s,sl	case turn_on_red when
+OCC	s,x	case turn_on_red when
+OCC	?sn	case turn_on_red when
+OCC	sn,c	case turn_on_red when
+OCC	?cw	case turn_on_red when
+OCC	cw,c	case turn_on_red when
+OCC	s	case turn_on_red when
+OCC	cw	case turn_on_red when
+OCC	c	case turn_on_red when
+OCC	s,cw	case turn_on_red when
+OCC	s,cw	case turn_on_red when
+OCC	s,x	case turn_on_red when
+OCC	?cn	case turn_on_red when
+OCC	cn,c	case turn_on_red when
+OCC	s	case turn_on_red when
+OCC	x	case turn_on_red when
+OCC	c	case turn_on_red when
+OCC	s,x	case turn_on_red when
+OCC	s,x	case turn_on_red when
+OCC	c	case turn_on_red when
+OCC	c	case turn_on_red when
+OCC	?h	case turn_on_red when
+OCC	x,h	case turn_on_red when
+OCC	c,h	case turn_on_red when
+OCC	?ow	case turn_on_red when
+OCC	ow,h	case turn_on_red when
+OCC	?md	case turn_on_red when
+OCC	md,h	case turn_on_red when
+OCC	?or	case turn_on_red when
+OCC	or,h	case turn_on_red when
+OCC	c	case turn_on_red when
+OCC	or	case turn_on_red when
+OCC	c	case turn_on_red when
+OCC	or	case turn_on_red when
+OCC	?g	case turn_on_red when
+OCC	c,g	case turn_on_red when
+OCC	?w	case turn_on_red when
+OCC	w,g	case turn_on_red when
+OCC	s,w	case turn_on_red when
+OCC	?ln	case turn_on_red when
+OCC	c,ln	case turn_on_red when
+OCC	?hl	case turn_on_red when
+OCC	x,hl	case turn_on_red when
+OCC	c,hl	case turn_on_red when
+OCC	?ol	case turn_on_red when
+OCC	ol,hl	case turn_on_red when
+OCC	c	case turn_on_red when
+OCC	ol	case turn_on_red when
+OCC	c	case turn_on_red when
+OCC	ol	case turn_on_red when
+OCC	s	case turn_on_red when
+OCC	s	case turn_on_red when
+OCC	?p	case turn_on_red when
+OCC	p	case turn_on_red when
+OCC	s,p	case turn_on_red when
+OCC	s,p	case turn_on_red when
+OCC	?u	case turn_on_red when
+OCC	u	case turn_on_red when
+OCC	?k	case turn_on_red when
+OCC	k,x	case turn_on_red when
+OCC	?dg	case turn_on_red when
+OCC	dg,k	case turn_on_red when
+OCC	dg	case turn_on_red when
+OCC	dg	case turn_on_red when
+OCC	dg	case turn_on_red when
+OCC	dg	case turn_on_red when
+OCC	dg	case turn_on_red when
+OCC	k	case turn_on_red when
+OCC	?lk	case turn_on_red when
+OCC	u,lk	case turn_on_red when
+OCC	lk,x	case turn_on_red when
+OCC	u,k	case turn_on_red when
+OCC	u,x	case turn_on_red when
+OCC	u,k	case turn_on_red when
+OCC	u,x	case turn_on_red when
+OCC	s,u	case turn_on_red when
+OCC	s,u	case turn_on_red when
+OCC	?x	case turn_on_red shown
+OCC	?c	case turn_on_red shown
+OCC	c,x	case turn_on_red shown
+OCC	s,c	case turn_on_red shown
+OCC	?dh	case turn_on_red shown
+OCC	dh,c	case turn_on_red shown
+OCC	?da	case turn_on_red shown
+OCC	da,c	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	s,x	case turn_on_red shown
+OCC	s,x	case turn_on_red shown
+OCC	?dh	case turn_on_red shown
+OCC	dh,c	case turn_on_red shown
+OCC	?da	case turn_on_red shown
+OCC	da,c	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	s,c	case turn_on_red shown
+OCC	s,x	case turn_on_red shown
+OCC	s	case turn_on_red shown
+OCC	?dh	case turn_on_red shown
+OCC	dh,c	case turn_on_red shown
+OCC	?da	case turn_on_red shown
+OCC	da,c	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	da	case turn_on_red shown
+OCC	s,c	case turn_on_red shown
+OCC	?sl	case turn_on_red shown
+OCC	sl,c	case turn_on_red shown
+OCC	s	case turn_on_red shown
+OCC	sl	case turn_on_red shown
+OCC	c	case turn_on_red shown
+OCC	s,sl	case turn_on_red shown
+OCC	s,sl	case turn_on_red shown
+OCC	s,x	case turn_on_red shown
+OCC	?sn	case turn_on_red shown
+OCC	sn,c	case turn_on_red shown
+OCC	?cw	case turn_on_red shown
+OCC	cw,c	case turn_on_red shown
+OCC	s	case turn_on_red shown
+OCC	cw	case turn_on_red shown
+OCC	c	case turn_on_red shown
+OCC	s,cw	case turn_on_red shown
+OCC	s,cw	case turn_on_red shown
+OCC	s,x	case turn_on_red shown
+OCC	?cn	case turn_on_red shown
+OCC	cn,c	case turn_on_red shown
+OCC	s	case turn_on_red shown
+OCC	x	case turn_on_red shown
+OCC	c	case turn_on_red shown
+OCC	s,x	case turn_on_red shown
+OCC	s,x	case turn_on_red shown
+OCC	c	case turn_on_red shown
+OCC	c	case turn_on_red shown
+OCC	?h	case turn_on_red shown
+OCC	x,h	case turn_on_red shown
+OCC	c,h	case turn_on_red shown
+OCC	?ow	case turn_on_red shown
+OCC	ow,h	case turn_on_red shown
+OCC	?md	case turn_on_red shown
+OCC	md,h	case turn_on_red shown
+OCC	?or	case turn_on_red shown
+OCC	or,h	case turn_on_red shown
+OCC	c	case turn_on_red shown
+OCC	or	case turn_on_red shown
+OCC	c	case turn_on_red shown
+OCC	or	case turn_on_red shown
+OCC	?g	case turn_on_red shown
+OCC	c,g	case turn_on_red shown
+OCC	?w	case turn_on_red shown
+OCC	w,g	case turn_on_red shown
+OCC	s,w	case turn_on_red shown
+OCC	?ln	case turn_on_red shown
+OCC	c,ln	case turn_on_red shown
+OCC	?hl	case turn_on_red shown
+OCC	x,hl	case turn_on_red shown
+OCC	c,hl	case turn_on_red shown
+OCC	?ol	case turn_on_red shown
+OCC	ol,hl	case turn_on_red shown
+OCC	c	case turn_on_red shown
+OCC	ol	case turn_on_red shown
+OCC	c	case turn_on_red shown
+OCC	ol	case turn_on_red shown
+OCC	s,x	case turn_on_red shown
+OCC	s,x	case turn_on_red shown
+TIME	occurrences	2
+TIME	checks	176
+TIME	lint	686
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	239
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	234
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	208
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	243
+SCEN	branch_1	not_applicable	not_applicable	ok
+TIME	scenario:branch_1	217
+SCEN	branch_2	violated	violated	ok
+TIME	scenario:branch_2	256
+SCEN	branch_3	not_applicable	not_applicable	ok
+TIME	scenario:branch_3	228
+SCEN	branch_4	not_applicable	not_applicable	ok
+TIME	scenario:branch_4	210
+SCEN	branch_5	violated	violated	ok
+TIME	scenario:branch_5	241
+SCEN	branch_6	violated	violated	ok
+TIME	scenario:branch_6	240
+SCEN	branch_7	violated	violated	ok
+TIME	scenario:branch_7	234
+SCEN	branch_8	not_applicable	not_applicable	ok
+TIME	scenario:branch_8	232
+SCEN	branch_9	compliant	compliant	ok
+TIME	scenario:branch_9	228
+SCEN	branch_10	violated	violated	ok
+TIME	scenario:branch_10	250
+SCEN	branch_11	compliant	compliant	ok
+TIME	scenario:branch_11	230
+SCEN	branch_12	not_applicable	not_applicable	ok
+TIME	scenario:branch_12	221
+SCEN	branch_13	not_applicable	not_applicable	ok
+TIME	scenario:branch_13	227
+SCEN	branch_14	not_applicable	not_applicable	ok
+TIME	scenario:branch_14	217
+SCEN	branch_15	violated	violated	ok
+TIME	scenario:branch_15	248
+CASE	forbid	0	positive
+CASE	permit	0	positive
+CASE	idle	0	outside
+CASE	branch_1	0	outside
+CASE	branch_3	0	outside
+CASE	branch_4	0	outside
+CASE	branch_5	0	positive
+CASE	branch_6	0	positive
+CASE	branch_7	0	positive
+CASE	branch_8	0	outside
+CASE	branch_12	0	outside
+CASE	branch_13	0	outside
+CASE	branch_14	0	outside
+TIME	witnesses	11418
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484B_307_8c.rule' depends on axioms: [propext]
+'TrafficSpecWitness.NRS_484B_307_8c.scenarios' depends on axioms: [propext, Classical.choice, Quot.sound]
+ADEQ_SIZE	NRS_484B_307_8c	252	18
+TIME	adequacy_start	588
+TIME	adequacy	410088
+DONE

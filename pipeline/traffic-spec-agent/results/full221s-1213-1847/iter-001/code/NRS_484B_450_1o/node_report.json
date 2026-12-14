@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "e4",
+   "why": "The record maps e4 to st.lane_enters over carriers taken from st.travel_region but does not claim st.lane. The gate (CHECK_FAIL on the first run) requires the lane-first guard of the st.lane_enters contract, `st_lane l ∨ ¬∃ lane k. rel_occupies s k ∧ st_lane_enters k i`, so the written rule reads st_lane and a `lane` region quantifier, which no element claims. The gate accepted it without UNCLAIMED_ATOM.",
+   "check": "Whether e4's element should list st.lane (for the lane-first guard) so that the claimed atoms match the formula."},
+  {"span": "e2",
+   "why": "e2 is `.requiredBy .halt \"s\"`. The witnesses range it over one small member rule (a yield sign governing a travel region the subject occupies requires a halt). The gate reported '1 witness(es) not decided with the run's library as the rule-set members': with the run's own library the set may be empty or incomplete, so e2 is unknown there and a violated verdict can turn unknown.",
+   "check": "Whether the run's library supplies rules declaring a case requiring a halt, so that e2 decides in deployment."}
+]}

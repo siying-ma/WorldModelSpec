@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "e0578e3027554090bb74dba0a4d3830b",
+ "result": {
+  "duration_api_ms": 372024,
+  "stop_reason": "end_turn",
+  "session_id": "e0eb9bce-9e0b-4d0d-8c97-53555fdf6dbb",
+  "total_cost_usd": 2.61650026,
+  "usage": {
+   "input_tokens": 20,
+   "cache_creation_input_tokens": 159047,
+   "cache_read_input_tokens": 1117503,
+   "output_tokens": 44134,
+   "output_tokens_details": {
+    "thinking_tokens": 28808
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 159047,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 876,
+     "cache_read_input_tokens": 161302,
+     "cache_creation_input_tokens": 2535,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2535
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 44134,
+    "cacheReadInputTokens": 1117503,
+    "cacheCreationInputTokens": 159047,
+    "webSearchRequests": 0,
+    "costUSD": 2.61650026,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 28808,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 159047,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_017bTwqB7Sq8s3URaeUHKAqu",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221s-1213-1847 --node_id LVMC_11_52_130_A9 --help 2>/dev/null | head -0; true",
+     "description": "(no-op placeholder)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on its first run for LVMC_11_52_130_A9, so 5 of the 6 runs are unused. It also reported, without judging, that 4 witnesses come out undecided when the run's real library replaces my small stand-in rule. That's expected for the \"in compliance with law\" (d5) exception, which reads the whole library. The witnesses themselves use the stand-in, so they are decided.\n\n**The rule** (`LVMC_11_52_130_A9.lean`):\n- **Who it applies to:** the subject, a member of the vehicle aggregate.\n- **When it applies:** s is near some fire station entrance, either\n  - with its body within 20 ft of the entrance, or\n  - on a highway the entrance lies on, on the side opposite the entrance, and within 75 ft of it.\n- **Opposite side:** a centre line of that highway is offset from s in the same direction as the entrance, and no farther away than the entrance. If the highway has no recorded centre line, this test is unknown rather than false, as the record requires.\n- **Obligation:** s is not at rest, unless one of the four exceptions holds:\n  - avoiding a conflict with traffic: a road user in its path ahead within the queue gap, or one closing on it below the conflict clearance;\n  - a halt some other rule requires of s;\n  - a police officer directing s to stop;\n  - a traffic control device: a stop sign or red signal at the stop line, crosswalk or intersection its lane enters, or a railway signal or gate in its warning state near a crossing.\n- I added `purposes := [.standingOrParking]` because the node declares it and the harness's skeleton left it out.\n\n**Witnesses:** the 8 planned scenarios plus `branch_3` to `branch_11`, which give each exception a scene where it alone decides the verdict.\n\n**One choice I made:** \"same side\" means both offsets are strictly positive or both strictly negative, so a vehicle sitting on the centre line counts as not opposite. This stays within the words, and I declared no narrowing because d11 is a condition span.\n\n**One doubt**, filed in `node_report.json`: in the railway case, any railway crossing within the 30 m reach satisfies the exception. Nothing ties it to the device or to the vehicle's lane, so a crossing on another road nearby would count. The record words it this way, so I wrote it as stated; a reviewer should decide whether the record needs a relation tying them.\n\nFiles are in `results/full221s-1213-1847/iter-001/code/LVMC_11_52_130_A9/`:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 47677,
+  "type": "result",
+  "duration_ms": 569484,
+  "uuid": "8f3ecbc7-0cd5-4881-b035-2fb31d06b4c9",
+  "ttft_stream_ms": 1188,
+  "time_to_request_ms": 270,
+  "first_content_frame_ms": 1188,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 44134,
+    "cacheReadInputTokens": 1117503,
+    "cacheCreationInputTokens": 159047,
+    "webSearchRequests": 0,
+    "costUSD": 2.61650026,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 28808,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 159047,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T06:02:24.825Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

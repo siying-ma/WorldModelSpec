@@ -1,0 +1,277 @@
+{
+ "node_id": "NRS_484B_460",
+ "law_refs": [
+  "NRS-484B-460"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "t1",
+   "text": "Upon those highways which have official traffic-control devices permitting angle parking",
+   "role": "trigger"
+  },
+  {
+   "id": "s1",
+   "text": "a person",
+   "role": "subject"
+  },
+  {
+   "id": "o1",
+   "text": "shall not stop, stand or park",
+   "role": "obligation"
+  },
+  {
+   "id": "s2",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "e1",
+   "text": "other than at the angle to the curb or edge of the highway indicated by such devices",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "t1",
+   "atoms": [
+    "st.highway",
+    "rel.occupies",
+    "st.on_way",
+    "st.parking_space",
+    "dev.regulatory_sign",
+    "dev.governs_parking_space",
+    "prim.conditions_hold"
+   ],
+   "derived": [],
+   "justification": "\"Highway\" is DEF-NRS-484A-095, \"the entire width between the boundary lines of every way\" open to vehicular traffic: st.highway, \"the entire public way between its boundary lines\", anchored to s by rel.occupies. The devices permitting angle parking on that highway are a regulatory sign of code angle_parking (dev.regulatory_sign) governing a parking space (dev.governs_parking_space: \"the parking spaces an angle_parking regulatory sign governs, as the source records it\") whose conditions hold (prim.conditions_hold), or the space's official angle marking (st.parking_space angle_marking: \"true where the source confirms that the space's markings are an official marking indicating the angle of parking\"); the space lies on the highway s is on (st.on_way: \"the public way a structure region lies on\"). Geometry or the space's axis alone is never read as such a device, as st.parking_space excludes."
+  },
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: \"the road user whose conduct a rule judges (the ego)\"; read through the vehicle's controlled motion (agency reading)."
+  },
+  {
+   "span": "o1",
+   "atoms": [
+    "prim.closest_approach_distance",
+    "prim.closest_approach_within",
+    "rel.surface_gap",
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "dev.human_direction",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region",
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "st.lane_enters",
+    "st.entrance_of",
+    "st.stop_line",
+    "st.crosswalk",
+    "st.intersection",
+    "st.region_geometry"
+   ],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.interaction.in_path_ahead"
+   ],
+   "justification": "\"Stop\", when prohibited, is DEF-NRS-484A-260: \"any halting, even momentarily, of a vehicle, whether occupied or not, except when necessary to avoid conflict with other traffic or in compliance with the directions of a police officer or official traffic-control device\": drv.motion.at_rest (\"complete cessation from movement\" within p.halt_speed_tolerance), with the definition's exceptions carried whole (rule 0c): conflict with a member of traffic (DEF-NRS-484A-285::traffic) in s's path ahead (drv.interaction.in_path_ahead, rel.surface_gap within p.queue_standstill_gap) or approaching within p.conflict_horizon below p.conflict_clearance (prim.closest_approach_within / _distance, a conflict bound, not contact); a police_officer direction with indication stop (dev.human_direction) governing (dev.governs) a travel region s occupies (rel.occupies, st.travel_region); a stop sign or a signal head displaying circular_red, red_arrow, flashing_red or circular_yellow governing s's approach carrier into an intersection (st.lane_enters), s within p.stop_point_tolerance (st.region_geometry) of the stop line or crosswalk marking that carrier's entrance (st.entrance_of, st.stop_line, st.crosswalk) or of the intersection where none is recorded. Standing and parking (DEF-NRS-484A-250, DEF-NRS-484A-155) are halts as well and are read with these exceptions."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "\"Vehicle\" is the admitted legal aggregate DEF-NRS-484A-320::vehicle (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\")."
+  },
+  {
+   "span": "e1",
+   "atoms": [
+    "kin.heading",
+    "st.parking_space",
+    "rel.occupies",
+    "dev.regulatory_sign",
+    "dev.governs_parking_space"
+   ],
+   "derived": [],
+   "justification": "The angle indicated by the devices is the direction of the space s occupies (rel.occupies, st.parking_space) that they mark: the space's axis (st.parking_space axis: \"the undirected direction of the space's long axis as its stall lines mark it\"), read as the angle of parking where angle_marking is true, as the contract allows (\"the axis is read as the angle of parking the markings indicate only where angle_marking is true\"), or where an angle_parking sign governing the space (dev.governs_parking_space) states no angle in its legend (legend_angle none: the sign indicates the stalls it governs) or states an angle within p.parking_angle_resolution of the space's angle attribute (dev.regulatory_sign legend_angle: \"the angle of parking its legend states, in degrees\"). Being at that angle is s's heading (kin.heading, a unit vector) aligned with the axis: the absolute dot product at least p.parking_angle_heading_tolerance. The curb or edge is the reference of the angle the devices indicate, carried by the axis in the world frame."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "o1",
+   "why": "The duty constrains how a vehicle may stand or be parked."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "e1",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a road user of the vehicle aggregate, has its footprint on a highway region h (st.highway), and some parking space lying on h (st.on_way) is governed by an angle_parking regulatory sign whose conditions hold (dev.governs_parking_space, prim.conditions_hold) or has angle_marking true.",
+ "obligation": "s is not at rest (drv.motion.at_rest with p.halt_speed_tolerance); or s's footprint overlaps a parking space q lying on h whose indicated axis s's heading matches: the absolute dot product of s's heading (kin.heading) and q's axis is at least p.parking_angle_heading_tolerance, q's axis being the indicated angle where q's angle_marking is true, or where an angle_parking sign whose conditions hold governs q and its legend_angle is none or lies within p.parking_angle_resolution of q's angle attribute (where such a sign governs q with a legend angle farther than that from q's angle and q's angle_marking is not true, the comparison through q is unknown); or an exception of DEF-NRS-484A-260 holds at the observation: some road user of the traffic aggregate other than s lies in s's path ahead (drv.interaction.in_path_ahead) with the surface gap at most p.queue_standstill_gap, or approaches s within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance; a direction of role police_officer with indication stop governs a travel region s occupies; or s's footprint overlaps an approach carrier entering an intersection that a stop sign, or a signal head displaying circular_red, red_arrow, flashing_red or circular_yellow, governs, s overlaps no part of that intersection, and s's body lies within p.stop_point_tolerance of a stop line or crosswalk recorded as marking that carrier's entrance, or of the intersection where the carrier's marks are observed and none is recorded.",
+ "params": [
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.halt_speed_tolerance",
+  "p.parking_angle_heading_tolerance",
+  "p.parking_angle_resolution",
+  "p.queue_standstill_gap",
+  "p.stop_point_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "Who stops the vehicle is read through its controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "t1",
+   "why": "That a sign or marking permitting angle parking is official is read by the sign's presence and the source's angle_marking record.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "o1",
+   "why": "The exceptions DEF-NRS-484A-260 attaches to stopping are read as excepting the halt whether it is a stop, a stand or a park: a halt made to avoid conflict or at a device's or officer's direction is not prohibited as standing or parking.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s is at rest in a parking space with angle_marking true lying on the highway it is on, its heading nearly perpendicular to the space's axis; no other road user is in the scene and no officer or device governs its lane."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s is at rest in a parking space with angle_marking true, its heading aligned with the space's axis within p.parking_angle_heading_tolerance."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s is at rest at the curb of a highway on which no parking space is governed by an angle_parking sign or has angle_marking true."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s is at rest in a space with angle_marking true, alone in the scene, and its heading is not observed.",
+   "masked": [
+    "kin.heading",
+    "rel.bearing",
+    "rel.surface_gap"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "s is at rest in the travel lane of a highway on which an angle-marked parking space lies, overlapping no parking space, alone in the scene."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "s is at rest in a space whose angle_marking is false, governed by an angle_parking sign with empty conditions and legend_angle none, its heading aligned with the space's axis."
+  },
+  {
+   "name": "branch_3",
+   "expected": "compliant",
+   "narrative": "s is at rest in the travel lane of such a highway directly behind a halted car in its path ahead, the surface gap within p.queue_standstill_gap."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "The external situation of the forbid scenario, alone in the scene: s is at rest at the place the rule governs."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "The same scene as purpose_standing_or_parking_halt, s moving through the place at a speed above p.halt_speed_tolerance."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.parking_angle_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.97,
+   "convention": "cosine of the largest angle between a halted vehicle's heading and the marked axis of the stall it occupies still counted as standing at the stall's angle: the residual yaw a vehicle keeps when parked in a stall (about fourteen degrees)",
+   "source": "parking stall design and observed parking position studies"
+  },
+  {
+   "name": "p.parking_angle_resolution",
+   "unit": "deg",
+   "value": 5,
+   "convention": "largest difference between the angle a sign's legend states and a stall's recorded angle at which the two are read as the same angle of parking: stall angles are designed in steps of fifteen degrees, so a difference within a third of a step is recording noise",
+   "source": "parking layout design tables (stall angles of 30, 45, 60 and 90 degrees)"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "s7",
+   "why": "The record reads the stop-sign / red-signal limb as 's occupies a carrier c that enters an intersection x', an existential, and the rule writes it so. The st.lane_enters contract says where a road user occupies several approach carriers 'the duty is owed through each of them ... a rule never picks the carrier that favours the road user'. As an exception (meets_duty), the existential excuses the halt if any occupied approach carrier qualifies. The gate also required the lane-first guard (st_lane c ∨ no occupied lane enters x), which reads st.lane, an atom the node does not claim.",
+   "check": "Decide whether one qualifying approach carrier is enough to excuse the halt, or whether the exception should hold through every approach carrier s occupies. Also decide whether the node should claim st.lane for the guard the gate requires."},
+  {"span": "s4",
+   "why": "The conflict limb reads every road user of the traffic aggregate other than s, including pedestrians and rail vehicles, under the closest-approach and path-ahead tests the record states. A road user that merely passes close by (closest approach below p.conflict_clearance within p.conflict_horizon) excuses a halt, whether or not halting was 'necessary' to avoid the conflict.",
+   "check": "Confirm that the observable reading of 'necessary to avoid conflict' as the presence of such an approach is the one intended."}
+]}

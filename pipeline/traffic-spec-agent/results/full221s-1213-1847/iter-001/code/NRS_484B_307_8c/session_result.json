@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "e0578e3027554090bb74dba0a4d3830b",
+ "result": {
+  "duration_api_ms": 869042,
+  "stop_reason": "end_turn",
+  "session_id": "8601a440-d3da-47be-8b81-71e9ffe3cc05",
+  "total_cost_usd": 5.287313460000002,
+  "usage": {
+   "input_tokens": 52,
+   "cache_creation_input_tokens": 235706,
+   "cache_read_input_tokens": 4534463,
+   "output_tokens": 100695,
+   "output_tokens_details": {
+    "thinking_tokens": 75347
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 235706,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1038,
+     "cache_read_input_tokens": 237296,
+     "cache_creation_input_tokens": 3200,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3200
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 52,
+    "outputTokens": 100695,
+    "cacheReadInputTokens": 4534463,
+    "cacheCreationInputTokens": 235706,
+    "webSearchRequests": 0,
+    "costUSD": 5.287313460000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 75347,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 235706,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_0156RvKtWtHUMMp8n8zfmdQt",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221s-1213-1847 --node_id NRS_484B_307_8c --help 2>&1 | head -5 || true",
+     "description": "Probe gate command"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 31,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I finished node `NRS_484B_307_8c` and the gate passed: **OK** (19 witnesses, 27 names, composes nothing). Five of the six budgeted runs counted; the other gate runs were uncounted (skeleton or unchanged files).\n\n**The rule** (`Rules/NRS_484B/NRS_484B_307_8c.lean`):\n- **Who it covers:** a road user that is both \"traffic\" and a \"vehicle\" under the admitted definitions.\n- **When it applies:** there must be an intersection `x` and an approach lane `c` where:\n  - every signal head governing `c` shows `circular_red` and nothing else, and at least one head governs it;\n  - the vehicle is on `c`, or has been in `x` since entering it while that red was showing;\n  - since a full stop under that red at the lane's stop line (or, failing that, its crosswalk, or the intersection's edge), the vehicle has stayed on `c` or in `x`;\n  - either the right-turn branch holds (rightmost lane, right turn declared, cross highway two-way and undivided or one-way to the right), or the left-turn branch holds (leftmost lane of a one-way roadway, left turn declared, cross highway one-way to the left).\n- **The duty:** the vehicle must be at rest, decelerating by at least the response threshold, or in conflict with nobody. \"Nobody\" means no pedestrian and no other traffic coming on a green indication whose closest approach falls below the clearance within the horizon.\n- **Case:** I added the node's `turn_on_red` permits case, which the harness's skeleton had left out.\n\n**Witnesses** (`TrafficSpecWitness/NRS_484B/NRS_484B_307_8c.lean`): the 7 planned scenarios plus 12 extra branches. The extras cover a red with a green arrow, a cross street one-way to the right, stopping at the crosswalk or the intersection edge, stopping too far back or on the line, rolling without stopping, a median, waiting or braking during a conflict, and green cross traffic on a lane or on a roadway approach. The last one, `branch_15`, was added because the gate found four leaves in the duty that no witness tested.\n\n**Doubts for review** (in `node_report.json`):\n- **c14, \"extreme left\":** the record says \"lane of ordinal 1\", but the node declares no literal 1, so I couldn't write the number. The rule instead says \"no lane is to its left in the same direction\". By the lane-adjacency contract that is the same lane, except where neither a neighbour nor an ordinal is recorded: there it reads unknown rather than true. The planner may want to add the literal so the rule can compare the ordinal directly.\n- **c8/c15, \"entered from c\":** this isn't written as its own condition. It follows from the stop requirement, which keeps the vehicle on `c` or in `x` continuously after the stop. The red-alone check is read at the moment of entry.\n- **c2, \"the signal\":** I also require that at least one signal head governs the lane. Otherwise a lane with no signal at all would count as \"red alone\".\n\nThe run history and every choice are recorded in `task_result.md`.",
+  "ttft_ms": 231008,
+  "type": "result",
+  "duration_ms": 2009946,
+  "uuid": "69c21215-cd15-48df-9733-f95a44f68a3b",
+  "ttft_stream_ms": 761,
+  "time_to_request_ms": 290,
+  "first_content_frame_ms": 762,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 52,
+    "outputTokens": 100695,
+    "cacheReadInputTokens": 4534463,
+    "cacheCreationInputTokens": 235706,
+    "webSearchRequests": 0,
+    "costUSD": 5.287313460000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 75347,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 235706,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T06:27:28.069Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

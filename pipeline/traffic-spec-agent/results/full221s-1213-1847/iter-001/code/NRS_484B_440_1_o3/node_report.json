@@ -1,0 +1,5 @@
+{"doubts": [
+  {"span": "g13",
+   "why": "The record's applicability excepts a halt at a stop sign / red signal / active railway signal 'governing an approach carrier s occupies'. The gate (CHECK_FAIL) required the st.lane_enters lane-first guard, written with the atom st_lane and a lane quantifier, although the node's g13 element does not claim st.lane; the gate then accepted it without UNCLAIMED_ATOM. Separately, 'active railway signal or gate' was written as lights flashing or gate lowering/down (bell not read), and 'within p.stop_point_tolerance short of' as ground distance <= tolerance with no side check.",
+   "check": "Whether g13's element should claim st.lane for the approach-carrier guard, and whether the readings of 'active' railway device and 'short of' the mark match the record's intent (node o1 shares these atoms)."}
+]}

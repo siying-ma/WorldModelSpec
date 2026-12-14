@@ -1,0 +1,138 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "e0578e3027554090bb74dba0a4d3830b",
+ "result": {
+  "duration_api_ms": 687917,
+  "stop_reason": "end_turn",
+  "session_id": "ded6237c-6515-4963-94a8-357bbaa85da6",
+  "total_cost_usd": 4.413220460000001,
+  "usage": {
+   "input_tokens": 52,
+   "cache_creation_input_tokens": 210234,
+   "cache_read_input_tokens": 3997993,
+   "output_tokens": 76517,
+   "output_tokens_details": {
+    "thinking_tokens": 51010
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 210234,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 722,
+     "cache_read_input_tokens": 212885,
+     "cache_creation_input_tokens": 2139,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2139
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 52,
+    "outputTokens": 76517,
+    "cacheReadInputTokens": 3997993,
+    "cacheCreationInputTokens": 210234,
+    "webSearchRequests": 0,
+    "costUSD": 4.413220460000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 51010,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 210234,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01He48yc1bAAT9VpxLju9yTH",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221s-1213-1847 --node_id LVMC_11_52_130_A13 --help 2>&1 | head -0; true"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 34,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for LVMC_11_52_130_A13 on its third counted run, with 23 witnesses. It also noted that 9 witnesses don't reach a verdict when the run's real library stands in for the rule-set members. That note is reported, not judged, so it doesn't affect the result.\n\n**What went wrong first:** the first two runs failed with a stack overflow (GATE_TIMEOUT). The cause was my first draft of the \"within thirty feet\" distance test. I wrote it with `Term.cond`, and before evaluating, Core splits every comparison containing a `cond` into separate cases. With four `cond`s per comparison, repeated across the eleven device kinds, the formula grew exponentially. Balancing the disjunction (run 2) didn't help because nesting depth wasn't the problem. I also ran the gate once more by mistake on unchanged files; that run wasn't counted.\n\n**What fixed it:**\n- **Distance test:** rewritten without `cond`, using `e + |e|` (where `e = 2|lon| − length`, and the same across with the width) for four times the outside distance. The sum of squares is compared against the square of four times thirty feet. It is exact, and the only literal is the text's thirty feet.\n- **Applicability:** the highway / on-way / occupies part now sits once, outside the eleven device kinds. The meaning is unchanged.\n- **e7 (traffic control device exception):** the test that s occupies a governed carrier and is at its mark is written once. Previously it was repeated for stop sign, signal and railway device. The \"carrier is a lane\" guard now uses the claimed `st.lane` atom directly.\n- **Witnesses:** I added branch_15 to branch_17 to exercise the cases where the carrier isn't a lane, and a railway device that is active or dark at a stop line.\n\nChoices the node left open:\n- **Red arrow:** I counted a red arrow in all four directions, because the record says \"a red_arrow\" without naming one.\n- **Narrowings:** none declared. Every span is written as the record maps it.\n\nI didn't write a `node_report.json` because no doubt about the mapping remains.\n\nFiles are in the working directory:\n- task_result.md",
+  "ttft_ms": 28642,
+  "type": "result",
+  "duration_ms": 1563501,
+  "uuid": "e07b62fe-ee2e-4e2d-962b-ad6534ca080d",
+  "ttft_stream_ms": 1086,
+  "time_to_request_ms": 319,
+  "first_content_frame_ms": 1086,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 52,
+    "outputTokens": 76517,
+    "cacheReadInputTokens": 3997993,
+    "cacheCreationInputTokens": 210234,
+    "webSearchRequests": 0,
+    "costUSD": 4.413220460000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 51010,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 210234,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T06:18:52.159Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

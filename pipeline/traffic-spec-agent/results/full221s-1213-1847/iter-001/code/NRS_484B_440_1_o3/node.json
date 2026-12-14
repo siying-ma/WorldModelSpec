@@ -1,0 +1,287 @@
+{
+ "node_id": "NRS_484B_440_1_o3",
+ "law_refs": [
+  "NRS-484B-440-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "g1",
+   "text": "1.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "g2",
+   "text": "Upon any highway",
+   "role": "condition"
+  },
+  {
+   "id": "g3",
+   "text": "outside of a business or residence district",
+   "role": "condition"
+  },
+  {
+   "id": "g4",
+   "text": "no person",
+   "role": "sibling"
+  },
+  {
+   "id": "g5",
+   "text": "shall stop, park or leave standing",
+   "role": "sibling"
+  },
+  {
+   "id": "g6",
+   "text": "any vehicle",
+   "role": "sibling"
+  },
+  {
+   "id": "g7",
+   "text": "whether attended or unattended",
+   "role": "sibling"
+  },
+  {
+   "id": "g8",
+   "text": "upon the paved or main-traveled part of the highway",
+   "role": "condition"
+  },
+  {
+   "id": "g9",
+   "text": "when it is practicable to stop, park or so leave such vehicle off such part of the highway",
+   "role": "sibling"
+  },
+  {
+   "id": "g10",
+   "text": "but in every event",
+   "role": "boilerplate"
+  },
+  {
+   "id": "g11",
+   "text": "an unobstructed width of the highway opposite a standing vehicle shall be left",
+   "role": "sibling"
+  },
+  {
+   "id": "g12",
+   "text": "for the free passage of other vehicles",
+   "role": "sibling"
+  },
+  {
+   "id": "g13",
+   "text": "and a clear view of such stopped vehicles shall be available from a distance of 200 feet in each direction upon such highway",
+   "role": "obligation"
+  },
+  {
+   "id": "g14",
+   "text": "2.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "g15",
+   "text": "This section shall not apply to the driver of any vehicle which is disabled while on the paved or main-traveled portion of a highway in such manner and to such extent that it is impossible to avoid stopping and temporarily leaving such disabled vehicle in such position",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "g2",
+   "atoms": [
+    "rel.occupies",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "st.highway 'the entire public way between its boundary lines', the subject's footprint on it (rel.occupies)."
+  },
+  {
+   "span": "g8",
+   "atoms": [
+    "rel.occupies",
+    "st.on_way",
+    "st.roadway"
+   ],
+   "derived": [],
+   "justification": "st.roadway 'the part of a highway improved for vehicular traffic, excluding shoulder' is the paved or main-traveled part (st.on_way the highway), overlapped by the subject (rel.occupies)."
+  },
+  {
+   "span": "g13",
+   "atoms": [
+    "dev.governs",
+    "dev.human_direction",
+    "dev.railway_signal_or_gate",
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "prim.closest_approach_distance",
+    "prim.closest_approach_within",
+    "rel.occupies",
+    "rel.surface_gap",
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "st.crosswalk",
+    "st.entrance_of",
+    "st.intersection",
+    "st.lane_enters",
+    "st.region_geometry",
+    "st.sight_distance",
+    "st.stop_line",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.interaction.in_path_ahead"
+   ],
+   "justification": "'Such stopped vehicles' refers to the vehicles the first sentence governs: vehicles (DEF-NRS-484A-320) halted (drv.motion.at_rest), a halt the definition of stopping (DEF-NRS-484A-260 'except when necessary to avoid conflict with other traffic or in compliance with the directions of a police officer or official traffic-control device') does not except (atoms as in node o1). 'A clear view ... from a distance ... in each direction upon such highway' is st.sight_distance 'the distance along the road within which a vehicle at a point and another vehicle on the road could see each other ...: both the view of approaching traffic from that point and its being seen by drivers approaching it', at the stopped vehicle's place. Not a stand-in for whether an actual road user saw it (rel.visible) or for the clarity of the air (env.visibility)."
+  },
+  {
+   "span": "g15",
+   "atoms": [
+    "rel.occupies",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "ru.disabled",
+    "st.highway",
+    "st.on_way",
+    "st.roadway"
+   ],
+   "derived": [],
+   "justification": "ru.disabled 'the vehicle cannot move under its own power ..., as the source records it', on the roadway (rel.occupies, st.roadway, st.on_way, st.highway)."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "g3",
+   "id": "asm.in_business_or_residence_district",
+   "meaning": "the trace's scene lies within a business district or a residence district"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "g13",
+   "why": "The rule constrains where a vehicle may be stopped on a highway outside a district: only where it can be seen from the stated distance."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "g15",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, is at rest (drv.motion.at_rest, p.halt_speed_tolerance) with its footprint on a roadway lying on a highway; the trace declares asm.in_business_or_residence_district false; s is not recorded disabled; and s's halt is not one the definition of stopping excepts (no road user of the traffic aggregate in s's path ahead within p.queue_standstill_gap and none approaching s within p.conflict_horizon below p.conflict_clearance; no police officer's stop direction governing a region s occupies; no stop sign, red, red arrow or flashing red head, or active railway signal or gate governing an approach carrier s occupies with s's body within p.stop_point_tolerance short of its stop line, crosswalk or intersection).",
+ "obligation": "The sight distance at s's place (st.sight_distance of s) is at least the literal distance the words state; violated where it is less; met otherwise.",
+ "params": [
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.halt_speed_tolerance",
+  "p.queue_standstill_gap",
+  "p.stop_point_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "g13",
+   "why": "'In each direction' is read through the sight distance the source records for the place, which states both the view from it and its being seen by approaching drivers; the two directions of the road are not told apart.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Outside any district, s is at rest on the roadway just beyond a crest where the recorded sight distance is below the stated distance; not disabled; no other road user."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s is at rest on the roadway of a straight, level stretch whose recorded sight distance is well beyond the stated distance."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s drives over the crest without halting."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s is at rest on the roadway while the sight distance at its place is not recorded.",
+   "masked": [
+    "st.sight_distance"
+   ]
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "The forbid scene: s at rest on the roadway beyond the crest where the sight distance is below the stated distance."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "not_applicable",
+   "narrative": "The same situation with s moving over the crest."
+  }
+ ],
+ "literals": [
+  {
+   "span": "g13",
+   "text": "200 feet",
+   "value": 200,
+   "unit": "ft"
+  }
+ ],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

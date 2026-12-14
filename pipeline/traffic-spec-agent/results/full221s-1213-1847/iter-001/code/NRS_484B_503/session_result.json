@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "e0578e3027554090bb74dba0a4d3830b",
+ "result": {
+  "duration_api_ms": 181301,
+  "stop_reason": "end_turn",
+  "session_id": "b5af0340-7091-4081-ab0e-c4ae4791f88e",
+  "total_cost_usd": 1.6638472400000002,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 114575,
+   "cache_read_input_tokens": 808082,
+   "output_tokens": 21715,
+   "output_tokens_details": {
+    "thinking_tokens": 10259
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 114575,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 882,
+     "cache_read_input_tokens": 117078,
+     "cache_creation_input_tokens": 2287,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2287
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 21715,
+    "cacheReadInputTokens": 808082,
+    "cacheCreationInputTokens": 114575,
+    "webSearchRequests": 0,
+    "costUSD": 1.6638472400000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 10259,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 114575,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01CkNoFddvxTyCohhM11p6ZU",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221s-1213-1847 --node_id NRS_484B_503 --help 2>/dev/null | head -0",
+     "description": "(skipped)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate passed: **OK** on the second run (13 witnesses), so 2 of the 6 runs are used. The first run failed to build because I wrote speeds as a bare `0` in the witness file; replacing it with `Q.zero` fixed it.\n\n**The rule:**\n- **Who it applies to:** a vehicle (`DEF-NRS-484A-320::vehicle`) that is the subject, whose footprint is on a `passenger_loading` curb zone, while the hours assumption is declared.\n- **The duty:** the vehicle must not be at rest, unless one of three exceptions holds:\n  - **Loading passengers:** it is at rest with a door open (either side), and the time since it came to rest is at most `p.door_open_passenger_time`.\n  - **Avoiding conflict:** another road user either\n    - is in its path ahead with a body gap of at most `p.queue_standstill_gap`, or\n    - is approaching within `p.conflict_horizon` to a closest-approach distance below `p.conflict_clearance`.\n  - **Following directions:** a police officer directing a stop, a stop sign, or a red signal governs a lane the vehicle is on.\n- I added `purposes := [.standingOrParking]` as the node declares. No narrowings.\n\n**Witnesses:** besides the 7 planned ones, I added six branch tests so every limb is exercised:\n\n| Branch | Scene | Expected |\n|---|---|---|\n| `branch_2` | a car closes on s from behind | compliant |\n| `branch_3` | a police officer directs s to stop | compliant |\n| `branch_4` | a stop sign governs the lane | compliant |\n| `branch_5` | the signal shows circular red | compliant |\n| `branch_6` | door open for 90 s, longer than a passenger needs | violated |\n| `branch_7` | a car passes 4 m to the side, never reaching the clearance | violated |\n\n**One doubt, sent to review in `node_report.json`:** the node says \"red_arrow\" without a direction, so the rule counts a red arrow in any direction as a direction to stop. A red turn arrow may not tell a car parked at the curb to halt.\n\n**Two smaller choices:**\n- \"Expeditious\" is timed from when the vehicle came to rest. If it is already at rest in the first observation, the clock starts at the start of the recording.\n- The gate accepted that timing as the use of the claimed `kin.time` atom.\n\nOne shell call of mine had extra arguments; the hook refused it before it ran, so it used no gate run.\n\nFiles are in the working directory:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 64580,
+  "type": "result",
+  "duration_ms": 242861,
+  "uuid": "a1616288-9f8e-4918-851b-35f9e22a02b2",
+  "ttft_stream_ms": 755,
+  "time_to_request_ms": 326,
+  "first_content_frame_ms": 755,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 21715,
+    "cacheReadInputTokens": 808082,
+    "cacheCreationInputTokens": 114575,
+    "webSearchRequests": 0,
+    "costUSD": 1.6638472400000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 10259,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 114575,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T06:28:10.775Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

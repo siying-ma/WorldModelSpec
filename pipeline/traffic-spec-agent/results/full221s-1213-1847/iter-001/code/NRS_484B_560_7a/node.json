@@ -1,0 +1,226 @@
+{
+ "node_id": "NRS_484B_560_7a",
+ "law_refs": [
+  "NRS-484B-560-7a"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "a1",
+   "text": "7. It is unlawful for the driver of any vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "a2",
+   "text": "(a) When crossing at grade any track or tracks of a railroad",
+   "role": "trigger"
+  },
+  {
+   "id": "a3",
+   "text": "to fail to completely cross the track or tracks without stopping",
+   "role": "obligation"
+  },
+  {
+   "id": "a4",
+   "text": "due to insufficient: (1) Space for the vehicle on the opposite side of the railroad crossing; or (2) Undercarriage clearance of the vehicle; or",
+   "role": "condition"
+  },
+  {
+   "id": "a6",
+   "text": "8. As used in this section, “completely cross” means to travel across a railroad track or tracks in such a manner that the trailing end of the vehicle is 15 feet or more past the nearest rail of the railroad track or tracks",
+   "role": "definitional"
+  }
+ ],
+ "elements": [
+  {
+   "span": "a1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'It is unlawful for' introduces the prohibition the obligation span states; 'the driver of any vehicle' is DEF-NRS-484A-080 'every person who drives or is in actual physical control of a vehicle', read through the vehicle's controlled motion, the vehicle being of DEF-NRS-484A-320::vehicle, claimed whole."
+  },
+  {
+   "span": "a2",
+   "atoms": [
+    "rel.occupies",
+    "st.railway_crossing"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "Crossing at grade the tracks of a railroad is being on a level crossing of a railroad with the roadway: st.railway_crossing 'level crossing of a railway with the roadway, and its nearest rail', kind railroad, since DEF-NRS-484A-200 defines a railroad as a carrier 'upon cars, other than streetcars, operated upon stationary rails'. s is crossing from the observation its footprint comes onto the crossing (drv.position.enters_region over rel.occupies)."
+  },
+  {
+   "span": "a3",
+   "atoms": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "dev.governs",
+    "dev.human_direction",
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'stopping' is defined by DEF-NRS-484A-260: 'any halting, even momentarily, of a vehicle, whether occupied or not, except when necessary to avoid conflict with other traffic or in compliance with the directions of a police officer or official traffic-control device'. A halting is drv.motion.at_rest at an observation. Failing to completely cross without stopping is a halt within the stretch from the crossing's entry until the vehicle has completely crossed (a6). The definition's exceptions are carried whole: a halt necessary to avoid conflict with other traffic, read through a road user of whatever class approaching s under prim.closest_approach_within / prim.closest_approach_distance (centres under constant velocities, not read as contact) within the conflict horizon to below the conflict clearance (a road user standing at rest ahead, the insufficient space the law names, approaches nothing); and a halt in compliance with directions, read through a police officer's stop indication (dev.human_direction), a stop sign (dev.stop_sign) or a traffic signal head showing a stop indication (dev.traffic_signal) governing (dev.governs) a travel region s's footprint overlaps (rel.occupies)."
+  },
+  {
+   "span": "a4",
+   "atoms": [
+    "rel.occupies",
+    "st.railway_crossing"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "Why the vehicle halts (insufficient space beyond the crossing, or insufficient undercarriage clearance) is a purpose of the halt, read through the conduct it explains: the halt itself (drv.motion.at_rest) made while s is on or within the stretch of the railroad crossing (rel.occupies, st.railway_crossing) before completely crossing. The two causes the words name are the reasons a vehicle crossing the tracks is held there; the reading takes every such halt, the definition's own exceptions apart, to be one of them."
+  },
+  {
+   "span": "a6",
+   "atoms": [
+    "st.region_geometry",
+    "st.railway_crossing",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "“completely cross” is defined here: the vehicle has travelled across the track or tracks once its trailing end is 15 feet or more past the nearest rail. Read as: s, having overlapped the crossing (rel.occupies), has its whole body at a ground distance from the crossing's outline (st.region_geometry 'the ground distance from a road user's body outline to it') of at least the stated figure; the crossing's contract carries its rails, so the distance from the body's nearest point (the trailing end, once past) to the outline is the distance past the nearest rail."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, is crossing a railroad crossing c (st.railway_crossing kind railroad) and has not completely crossed it: its footprint overlaps c at the observation, or it overlapped c at some earlier observation and at every observation since then the ground distance from its body to c (st.region_geometry) has stayed below the literal 15 ft.",
+ "obligation": "s is not at rest (drv.motion.at_rest with p.halt_speed_tolerance), unless the halt is necessary to avoid conflict with other traffic (some other road user of the scene, of whatever class, approaches s within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance) or complies with directions (a police officer's direction, dev.human_direction role police_officer, with indication stop, a stop sign, or a traffic signal head displaying circular_red, red_arrow or flashing_red, governs a travel region s's footprint overlaps).",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.conflict_horizon",
+  "p.conflict_clearance"
+ ],
+ "narrowings": [
+  {
+   "span": "a1",
+   "why": "'the driver' is read through the vehicle's controlled motion",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "a4",
+   "why": "the cause of the halt (insufficient space beyond the crossing or insufficient undercarriage clearance) is read through the halt it explains, made before the vehicle has completely crossed",
+   "kind": "observable_reading",
+   "category": "purpose"
+  },
+  {
+   "span": "a3",
+   "why": "'completely cross' (the trailing end past the nearest rail) is read as the ground distance from the whole body to the crossing's outline; a vehicle that backs off the crossing to that distance also ends the stretch",
+   "kind": "reading"
+  },
+  {
+   "span": "a3",
+   "why": "the definition's 'official traffic-control device' directing a halt is read through a stop sign or a traffic signal head showing a stop indication that governs the region the vehicle occupies",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s enters a railroad crossing and comes to rest with its body on the crossing behind a car standing at rest directly ahead of it beyond the tracks; no road user approaches it and no device governs its lane."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s drives across the railroad crossing without halting and comes to rest 10 m (more than 15 ft) past it."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s drives and halts on a road with no railroad crossing."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s comes to rest next to a railroad crossing but whether its footprint overlapped the crossing at any observation is not observed.",
+   "masked": [
+    "rel.occupies"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "s comes to rest on the crossing while a cross-street vehicle approaches it within the conflict horizon to below the conflict clearance, then moves on and completes the crossing."
+  }
+ ],
+ "literals": [
+  {
+   "span": "a6",
+   "text": "15 feet",
+   "value": 15,
+   "unit": "ft"
+  }
+ ],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

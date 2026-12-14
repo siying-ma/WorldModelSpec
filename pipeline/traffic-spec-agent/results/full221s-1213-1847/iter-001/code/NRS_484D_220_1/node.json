@@ -1,0 +1,184 @@
+{
+ "node_id": "NRS_484D_220_1",
+ "law_refs": [
+  "NRS-484D-220-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "h1",
+   "text": "1. At all times specified in",
+   "role": "condition"
+  },
+  {
+   "id": "h2",
+   "text": "NRS 484D.100 [NRS-484D-100-1]",
+   "role": "reference"
+  },
+  {
+   "id": "h3",
+   "text": "a lighted headlamp or headlamps shall be displayed",
+   "role": "obligation"
+  },
+  {
+   "id": "h4",
+   "text": "on a motor vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "h5",
+   "text": "except when the vehicle is parked",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "h1",
+   "atoms": [
+    "env.darkness",
+    "env.visibility",
+    "dev.governs",
+    "dev.regulatory_sign",
+    "prim.conditions_hold",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "source_spans": [
+    "h2"
+   ],
+   "justification": "The times are borrowed from NRS 484D.100(1): '(a) At any time from one-half hour after sunset to one-half hour before sunrise; (b) At any other time when, because of insufficient light or unfavorable atmospheric conditions, persons and vehicles on the highway are not clearly discernible at a distance of 1,000 feet ahead; and (c) When directed by an official traffic control device.' (a) is env.darkness 'insufficient natural light; the boundary relative to sunset and sunrise is a reading parameter'; (b) is darkness or a visibility distance (env.visibility 'visibility distance (fog, dust, smoke)') below the borrowed discernment distance, carried by p.lamps_required_discernment_distance; (c) is a regulatory sign of code lamps_on (dev.regulatory_sign, 'a lamps_on sign directs the lamps of the vehicles in the regions it governs to be lit') whose conditions hold (prim.conditions_hold) governing (dev.governs) a travel region the vehicle's footprint overlaps (rel.occupies). The same words map so for NRS_484D_100_1."
+  },
+  {
+   "span": "h3",
+   "atoms": [
+    "sig.headlamp"
+   ],
+   "derived": [],
+   "justification": "sig.headlamp 'headlamp state in {off, low_beam, high_beam}': a lighted headlamp displayed is a state low_beam or high_beam; the number of headlamps is not separately required by these words."
+  },
+  {
+   "span": "h4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "'motor vehicle', DEF-NRS-484A-130 'every vehicle which is self-propelled but not operated upon rails', admitted as DEF-NRS-484A-130::motor_vehicle and claimed whole."
+  },
+  {
+   "span": "h5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [
+    "drv.motion.standing"
+   ],
+   "justification": "'the vehicle' is the motor vehicle of h4, a vehicle of DEF-NRS-484A-320::vehicle (claimed whole). 'parked' is read as in the index for 'parked' (NRS_484D_165_4): the vehicle standing, drv.motion.standing 'the road user is at rest ... and none of its doors is open', the halting otherwise than while receiving or discharging passengers."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "h2",
+   "as": "definition",
+   "source": "NRS-484D-100-1",
+   "quote": "(a) At any time from one-half hour after sunset to one-half hour before sunrise; (b) At any other time when, because of insufficient light or unfavorable atmospheric conditions, persons and vehicles on the highway are not clearly discernible at a distance of 1,000 feet ahead; and (c) When directed by an official traffic control device.",
+   "why": "borrows only the three times (a) to (c) as the qualifier of when a headlamp must be displayed; NRS 484D.100's own rule, that every vehicle display lighted lamps and illuminating devices at those times, need not apply, hold or be complied with for this duty, which reaches only the headlamp of a motor vehicle not parked"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "h5",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a motor vehicle, at an observation that is one of the borrowed times: env.darkness holds, or the visibility distance (env.visibility) is below p.lamps_required_discernment_distance, or a regulatory sign of code lamps_on whose conditions hold (prim.conditions_hold) governs a travel region s's footprint overlaps; and s is not parked: it is not the case that s, a vehicle, is standing (drv.motion.standing with p.halt_speed_tolerance).",
+ "obligation": "s's headlamp state (sig.headlamp) is low_beam or high_beam.",
+ "params": [
+  "p.lamps_required_discernment_distance",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "h1",
+   "why": "'official traffic control device' directing lamps is read through a lamps_on regulatory sign governing the region the vehicle occupies; its official status is read through its presence",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "At night (env.darkness), car s drives at 12 m/s with its headlamps off."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "At night, car s drives at 12 m/s with low-beam headlamps."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "In daylight with clear visibility and no lamps_on sign, car s drives with its headlamps off."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "At night, car s drives at 12 m/s but its headlamp state is not observed.",
+   "masked": [
+    "sig.headlamp"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "At night, car s stands at rest at the curb with all doors closed and its headlamps off."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

@@ -1,0 +1,165 @@
+{
+ "verdict": "OK",
+ "details": [
+  "8 witnesses, 8 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "not": {
+       "args": [
+        {
+         "var": "s"
+        }
+       ],
+       "derived": "drv_motion_at_rest",
+       "params": [
+        {
+         "param": "p.halt_speed_tolerance"
+        }
+       ]
+      }
+     },
+     {
+      "and": [
+       {
+        "body": {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "h"
+          }
+         ],
+         "atom": "rel_occupies",
+         "params": []
+        },
+        "exists_region": {
+         "lit": "highway"
+        },
+        "var": "h"
+       },
+       {
+        "or": [
+         {
+          "args": [],
+          "atom": "env_darkness",
+          "params": []
+         },
+         {
+          "cmp": "lt",
+          "lhs": {
+           "args": [],
+           "measure": "env_visibility"
+          },
+          "rhs": {
+           "lit": {
+            "den": 5,
+            "num": 1524
+           },
+           "unit": "metre"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "or": [
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "lit": "DEF-NRS-486-041::motorcycle"
+         }
+        ],
+        "atom": "ru_aggregate",
+        "params": []
+       },
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "lit": "DEF-NRS-486-038::moped"
+         }
+        ],
+        "atom": "ru_aggregate",
+        "params": []
+       }
+      ]
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_486_251_1",
+   "intentions": [],
+   "laws": [
+    "NRS-486-251-1"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "and": [
+     {
+      "or": [
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "lit": "low_beam"
+         }
+        ],
+        "atom": "sig_headlamp",
+        "params": []
+       },
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "lit": "high_beam"
+         }
+        ],
+        "atom": "sig_headlamp",
+        "params": []
+       }
+      ]
+     },
+     {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "atom": "sig_position_lamp",
+      "params": []
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "6ec2124871674a08cc43ebbf",
+  "candidate_digest": "eae37a514ef3d741c867d6d9d6be07be3af45651386ea6fdeded9973116123fb"
+ }
+}

@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "s7",
+   "why": "The record has s occupy 'a carrier c that enters an intersection x (st.lane_enters)' and claims st.travel_region but not st.lane. The gate's CHECK_FAIL required the st.lane_enters contract's lane-first guard (st_lane c ∨ ¬∃ lane n. rel_occupies s n ∧ st_lane_enters n x), which reads st.lane and a quantifier over kind lane that the node never claims; the gate then accepted the rule with it.",
+   "check": "Whether the node should claim st.lane on s7 so that the guard the contract requires is within the record's claims."},
+  {"span": "s5",
+   "why": "'in compliance with law' is written as requiredBy halt of s, as the record's rule_sets says. Its witnesses range over one member rule written in the witness file (a flagger's stop direction); the gate reports one witness not decided against the run's library.",
+   "check": "Whether the run's library declares a case requiring a halt, so that s5 is decided outside the witnesses."}
+]}

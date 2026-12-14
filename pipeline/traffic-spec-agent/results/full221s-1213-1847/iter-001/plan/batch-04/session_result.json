@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "e0578e3027554090bb74dba0a4d3830b",
+ "result": {
+  "duration_api_ms": 591084,
+  "stop_reason": "end_turn",
+  "session_id": "3140864a-b5fb-4e20-85e1-c15150fb3e62",
+  "total_cost_usd": 5.20595658,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 357229,
+   "cache_read_input_tokens": 566459,
+   "output_tokens": 73682,
+   "output_tokens_details": {
+    "thinking_tokens": 27261
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 357229,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 745,
+     "cache_read_input_tokens": 61816,
+     "cache_creation_input_tokens": 2637,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2637
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 1910,
+    "outputTokens": 78431,
+    "cacheReadInputTokens": 842629,
+    "cacheCreationInputTokens": 383243,
+    "webSearchRequests": 0,
+    "costUSD": 5.20595658,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 27261,
+    "cacheCreationEphemeral5mInputTokens": 26014,
+    "cacheCreationEphemeral1hInputTokens": 357229,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 22,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "All eight nodes now pass the validator as `accept`: `NRS_484B_450_1c`, `1d`, `1e`, `1f`, `1i`, `1j`, `1k` and `1l`. The three output files are written: `blueprint.jsonl` (8 nodes), `aggregates.jsonl` (empty, since no law-local aggregates were needed) and `PLAN.md`.\n\nThe first validator run flagged three things, and I fixed all of them:\n- **Missing scenarios:** each node needed a halt/move pair in the same situation for its purpose. I added `purpose_standing_or_parking_halt` (expected `violated`) and `purpose_standing_or_parking_move` (a slow creep, expected `compliant`) to every node.\n- **Rejected readings:** the validator doesn't allow \"reading\" narrowings on exception or condition spans. I removed them (s4 and s6 everywhere, plus 1d s10, 1j s10, 1k s9, 1l s9 and s11). Those interpretive choices still appear in the element justifications and in `PLAN.md`, but they are no longer recorded as narrowings.\n- **1l blind scenario:** masking `rel.longitudinal_overlap` alone didn't make the outcome unknown, because Core can recompute it. It now also masks `kin.extent` and `rel.surface_gap`, as the validator suggested.\n\nThese choices are open to audit:\n- **New assumption:** `asm.local_ordinance_hydrant_greater_distance`. Without it, the 20-ft hydrant rule in 1d never applies.\n- **Hydrant reading (1d):** I read \"a place where parallel parking is permitted\" as \"a place where angle parking is not permitted\". Read literally it would almost never apply, because parking next to a hydrant is itself forbidden.\n- **Fire station, opposite side (1j):** this works only when the scene records a centre line, so unmarked roads will come out unknown.\n- **Obstruction and double parking (1k, 1l):** both are defined by the passage width left for traffic, so how strict they are depends on the values of `p.free_passage_width` and `p.pull_over_edge_offset`.",
+  "ttft_ms": 221049,
+  "type": "result",
+  "duration_ms": 606864,
+  "uuid": "a1b3f6c2-fae7-4602-b9e7-a572656da39e",
+  "ttft_stream_ms": 1823,
+  "time_to_request_ms": 693,
+  "first_content_frame_ms": 1823,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 1910,
+    "outputTokens": 78431,
+    "cacheReadInputTokens": 842629,
+    "cacheCreationInputTokens": 383243,
+    "webSearchRequests": 0,
+    "costUSD": 5.20595658,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 27261,
+    "cacheCreationEphemeral5mInputTokens": 26014,
+    "cacheCreationEphemeral1hInputTokens": 357229,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T05:26:32.350Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

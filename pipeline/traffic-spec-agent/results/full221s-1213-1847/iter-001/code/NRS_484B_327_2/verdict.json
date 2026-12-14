@@ -1,0 +1,196 @@
+{
+ "verdict": "OK",
+ "details": [
+  "10 witnesses, 11 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "and": [
+      {
+       "args": [
+        {
+         "var": "s"
+        },
+        {
+         "var": "r"
+        }
+       ],
+       "atom": "rel_occupies",
+       "params": []
+      },
+      {
+       "and": [
+        {
+         "body": {
+          "args": [
+           {
+            "var": "r"
+           },
+           {
+            "var": "h"
+           }
+          ],
+          "atom": "st_on_way",
+          "params": []
+         },
+         "exists_region": {
+          "lit": "highway"
+         },
+         "var": "h"
+        },
+        {
+         "or": [
+          {
+           "body": {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "d"
+               },
+               {
+                "var": "r"
+               }
+              ],
+              "atom": "dev_governs",
+              "params": []
+             },
+             {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "d"
+                 },
+                 {
+                  "lit": "closed_to_traffic"
+                 }
+                ],
+                "atom": "dev_regulatory_sign_code",
+                "params": []
+               },
+               {
+                "args": [
+                 {
+                  "var": "d"
+                 },
+                 {
+                  "var": "s"
+                 }
+                ],
+                "derived": "prim_conditions_hold",
+                "params": []
+               }
+              ]
+             }
+            ]
+           },
+           "exists_device": {
+            "lit": "regulatory_sign"
+           },
+           "var": "d"
+          },
+          {
+           "body": {
+            "args": [
+             {
+              "var": "d"
+             },
+             {
+              "var": "r"
+             }
+            ],
+            "atom": "dev_governs",
+            "params": []
+           },
+           "exists_device": {
+            "lit": "temporary_traffic_control"
+           },
+           "var": "d"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "exists_region": {
+     "lit": "travel_region"
+    },
+    "var": "r"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-285::traffic"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [
+    {
+     "kind": {
+      "requires": "halt"
+     },
+     "name": "on_closed_highway",
+     "shown": {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "derived": "drv_motion_at_rest",
+      "params": [
+       {
+        "param": "p.halt_speed_tolerance"
+       }
+      ]
+     },
+     "when": "tt"
+    }
+   ],
+   "facts": [],
+   "id": "NRS_484B_327_2",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-327-2"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "args": [
+     {
+      "var": "s"
+     }
+    ],
+    "derived": "drv_motion_at_rest",
+    "params": [
+     {
+      "param": "p.halt_speed_tolerance"
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [
+    "device_instruction"
+   ],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "7ad8607d3a970f274ef046d8",
+  "candidate_digest": "79610ce95ad518de42ebf1914db532d8e32198995c0898378859ae2cb416d718"
+ }
+}

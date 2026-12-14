@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "e0578e3027554090bb74dba0a4d3830b",
+ "result": {
+  "duration_api_ms": 389011,
+  "stop_reason": "end_turn",
+  "session_id": "2c68741b-d53f-4b93-be14-57ed248ceef7",
+  "total_cost_usd": 3.05808316,
+  "usage": {
+   "input_tokens": 36,
+   "cache_creation_input_tokens": 173540,
+   "cache_read_input_tokens": 2374458,
+   "output_tokens": 45836,
+   "output_tokens_details": {
+    "thinking_tokens": 27921
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 173540,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 941,
+     "cache_read_input_tokens": 175644,
+     "cache_creation_input_tokens": 2686,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2686
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 36,
+    "outputTokens": 45836,
+    "cacheReadInputTokens": 2374458,
+    "cacheCreationInputTokens": 173540,
+    "webSearchRequests": 0,
+    "costUSD": 3.05808316,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 27921,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 173540,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01AUEqyQsyMiHMLryWguGLFa",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221s-1213-1847 --node_id NRS_484B_450_1l --help 2>/dev/null | head -0; true",
+     "description": "(placeholder — not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 25,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on run 3 of 6: 17 witnesses, nothing composed. It also noted, without judging, that 3 witnesses aren't decided when the run's library stands in for the rule-set members.\n\n**Gate runs:**\n1. **CHECK_FAIL:** I had let the carrier range over every travel region without the \"lane-first\" guard. The `st.lane_enters` contract requires that guard: the carrier must be a lane, or no lane `s` occupies may enter the intersection. I added the guard in the form the gate asked for.\n2. **VACUOUS:** the two conditions inside the guard didn't affect any witness. I added `branch_11`, an unmarked approach where `s` stands on a roadway segment rather than a lane.\n3. **OK.**\n\n**How the rule reads:**\n- **Applies when** another vehicle `v` is at rest at a curb on a highway, and `s` is abreast of it, on its side away from the curb, closer than `p.free_passage_width`.\n- **Duty:** `s` is not at rest, unless one of the four exceptions holds:\n  - **Avoiding conflict (s4):** another road user is directly in its path within `p.queue_standstill_gap`, or is closing on it within the conflict horizon and clearance.\n  - **Required by law (s5):** `.requiredBy .halt \"s\"`.\n  - **Police officer (s6):** an officer's stop direction governs a region `s` occupies.\n  - **Traffic-control device (s7):** a stop sign or red signal with `s` at the stop line, crosswalk or intersection, or an active railway signal or gate.\n\nThe rule also declares `purposes := [.standingOrParking]`, which the harness skeleton had left out. I declared no narrowings.\n\n**Choices the node left open:**\n- **\"Same side as the curb\" (s9):** written as the product of two lateral offsets (where `v` sits from `s`, and where the curb sits from `s`) being above zero. That is the same condition as matching signs.\n- **The gap in s4:** read as the plain distance between the two bodies.\n\n**Witnesses:** the 8 planned scenarios, plus `branch_3`–`branch_11`, one for each exception path. Every witness includes a small extra rule, `member_school_bus_halt`, which requires a halt where a school bus ahead shows flashing red lamps. Without at least one such rule, `requiredBy` would be unknown in every scene.\n\n**One open doubt, filed in `node_report.json`:** the lane-first guard reads the lane kind (`st.lane`), which the node does not claim. The gate accepted it, but the plan should either claim `st.lane` or state the guard in s7.\n\nFiles are in `results/full221s-1213-1847/iter-001/code/NRS_484B_450_1l/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 25321,
+  "type": "result",
+  "duration_ms": 745622,
+  "uuid": "fdfd6962-2c73-4b0a-8524-46ed1b3c394a",
+  "ttft_stream_ms": 1186,
+  "time_to_request_ms": 306,
+  "first_content_frame_ms": 1187,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 36,
+    "outputTokens": 45836,
+    "cacheReadInputTokens": 2374458,
+    "cacheCreationInputTokens": 173540,
+    "webSearchRequests": 0,
+    "costUSD": 3.05808316,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 27921,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 173540,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T06:27:19.098Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

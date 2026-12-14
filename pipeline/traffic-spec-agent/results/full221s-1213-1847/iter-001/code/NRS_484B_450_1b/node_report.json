@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "h8",
+   "why": "The record's applicability says the halt is excepted with s's body 'within p.stop_point_tolerance short of the stop line or crosswalk ... or of the intersection'. The rule writes this as st_region_geometry_distance(s, mark) <= p.stop_point_tolerance, a ground distance with no side. So a body just past the line, but within the tolerance, also counts. The claimed atoms (st.region_geometry, no prim offset) give no side.",
+   "check": "Decide whether 'short of' needs a side the node does not claim (e.g. prim.region_offset_along), or whether the ground distance is the intended reading."},
+  {"span": "h6",
+   "why": "'In compliance with law' is written as requiredBy(halt, s), as the record's rule_sets entry says. Its witnesses range over one member rule in the witness file (a halt a flagger's stop direction requires). The gate reports one witness (branch_6) as not decided with the run's library as members, so in the run, the h6 exception depends on which library rules declare a halt case.",
+   "check": "Confirm that requiredBy over the run's library is the intended reading of 'in compliance with law', and that the library will declare halt cases. Otherwise h6 is unknown in every run."}
+]}

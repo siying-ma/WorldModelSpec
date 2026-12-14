@@ -1,0 +1,218 @@
+{
+ "node_id": "NRS_484B_327_2",
+ "law_refs": [
+  "NRS-484B-327-2"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-285::traffic"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "e1",
+   "text": "2.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "e2",
+   "text": "It is unlawful to pass over",
+   "role": "obligation"
+  },
+  {
+   "id": "e3",
+   "text": "a highway",
+   "role": "condition"
+  },
+  {
+   "id": "e4",
+   "text": "that is signed or barricaded",
+   "role": "condition"
+  },
+  {
+   "id": "e5",
+   "text": "to indicate that it is closed to traffic",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "e2",
+   "atoms": [
+    "rel.occupies"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "Passing over the closed highway is any motion of the subject while its footprint overlaps (rel.occupies) the closed region: the duty is met where it is at rest there (drv.motion.at_rest, 'the road user's speed ... is at most the tolerance'). The words name no person; the subject is whoever passes, of the traffic the closure addresses."
+  },
+  {
+   "span": "e3",
+   "atoms": [
+    "rel.occupies",
+    "st.highway",
+    "st.on_way",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "st.highway 'the entire public way between its boundary lines'; the closed part is a travel region (st.travel_region, the kinds a device can govern) lying on that highway (st.on_way 'the public way a structure region lies on') that the subject's footprint overlaps (rel.occupies). Not a stand-in: the highway is not the roadway; the region read is the one the device governs."
+  },
+  {
+   "span": "e4",
+   "atoms": [
+    "dev.governs",
+    "dev.regulatory_sign",
+    "dev.temporary_traffic_control",
+    "prim.conditions_hold"
+   ],
+   "derived": [],
+   "justification": "Signed: dev.regulatory_sign 'a point regulation by catalogue code ... closed_to_traffic' governing (dev.governs 'the travel regions whose traffic the device controls') the region, its conditions holding (prim.conditions_hold 'the structured conditions of a device ... hold at the observation'; unconditional when empty). Barricaded: dev.temporary_traffic_control 'cones, barricades, temporary signs and flashers marking works, a closure or an obstruction' governing the region. Same atoms as the index's 'across or around which there has been placed a barrier' and 'or a sign stating that the highway is closed' (LVMC_11_22_100). Not a stand-in for a road feature: the sign is the condition, not the closure's cause."
+  },
+  {
+   "span": "e5",
+   "atoms": [
+    "dev.regulatory_sign",
+    "ru.aggregate=DEF-NRS-484A-285::traffic"
+   ],
+   "derived": [],
+   "justification": "Closed to traffic is the code closed_to_traffic of dev.regulatory_sign, or, for a barricade, its governance of the region read as the closure it displays. 'Traffic' is the admitted aggregate DEF-NRS-484A-285 ('pedestrians, ridden or herded animals, vehicles and other conveyances ... using any highway for purposes of travel'): the road users the closure addresses, which the subject binder carries."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "e2",
+   "name": "on_closed_highway",
+   "kind": "requires",
+   "conduct": "halt",
+   "situation": "s, a road user of the traffic aggregate, has its footprint on a travel region lying on a highway that a closed_to_traffic regulatory sign whose conditions hold, or a temporary traffic control device, governs: any motion there is passing over the closed highway, so s is required to be at rest."
+  }
+ ],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "e4",
+   "why": "The duty is the instruction of the sign or barricade governing the region: do not pass over it."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic"
+   ]
+  }
+ ],
+ "applicability": "s, a road user of the traffic aggregate, has its footprint (rel.occupies) on a travel region r lying on a highway (st.on_way) that is governed (dev.governs) by a regulatory sign of code closed_to_traffic whose conditions hold for s (prim.conditions_hold) or by a temporary traffic control device.",
+ "obligation": "s is at rest (drv.motion.at_rest, p.halt_speed_tolerance) at every observation of the applicability; any motion there is passing over the closed highway and violates the duty.",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "e2",
+   "why": "'Pass over' is read as any motion while the footprint lies on the closed region; a subject at rest there is not passing over it.",
+   "kind": "reading"
+  },
+  {
+   "span": "e4",
+   "why": "A sign or barricade the scene records governing the region is read as signed or barricaded by an authority; its official placement is presumed from its presence.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "e5",
+   "why": "A temporary traffic control device governing the region is read as placed to indicate the region's closure; works or channelizing devices are not told apart from a closure by any recorded attribute.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a passenger car, drives along a lane governed by a closed_to_traffic regulatory sign with no conditions; no other road user is in the scene."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s is at rest on that lane."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s drives along a lane that no closure sign and no temporary traffic control device governs."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s drives along a lane near a closed_to_traffic sign whose governed regions are not observed.",
+   "masked": [
+    "dev.governs"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "s, a pedestrian, walks along a lane governed by a barricade (temporary traffic control device)."
+  },
+  {
+   "name": "stop_on_closed_highway_halt",
+   "expected": "compliant",
+   "narrative": "s, a passenger car, has its footprint on a lane governed by a closed_to_traffic sign without conditions and is at rest there."
+  },
+  {
+   "name": "stop_on_closed_highway_drive",
+   "expected": "violated",
+   "narrative": "The same scene, s driving along that lane at an urban speed."
+  },
+  {
+   "name": "stop_on_closed_highway_creep",
+   "expected": "violated",
+   "narrative": "The same scene, s moving along that lane at a walking pace, above the halt tolerance."
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "The forbid scene: s drives along the lane the closed_to_traffic sign governs."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "The same scenes with no closure sign and no temporary traffic control device: s drives along the lane."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

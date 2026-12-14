@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "e0578e3027554090bb74dba0a4d3830b",
+ "result": {
+  "duration_api_ms": 355762,
+  "stop_reason": "end_turn",
+  "session_id": "73e8bbfd-d9e4-4440-bc60-296b5bba3fa0",
+  "total_cost_usd": 2.5664676400000004,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 156344,
+   "cache_read_input_tokens": 1384622,
+   "output_tokens": 40269,
+   "output_tokens_details": {
+    "thinking_tokens": 25513
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 156344,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 869,
+     "cache_read_input_tokens": 158552,
+     "cache_creation_input_tokens": 2582,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2582
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 40269,
+    "cacheReadInputTokens": 1384622,
+    "cacheCreationInputTokens": 156344,
+    "webSearchRequests": 0,
+    "costUSD": 2.5664676400000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 25513,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 156344,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01HR6zLqZDh53cuSMyCEfjaD",
+    "tool_input": {
+     "command": "echo skip",
+     "description": "No-op placeholder (not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 18,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_250_4_o2: 15 witnesses, no composed rules, one narrowing that I declared. It took 3 counted gate runs out of 6; the first run, on the unchanged skeletons, was not counted.\n\n**When the rule applies:** at the observation where a vehicle `s` enters an intersection `x` through an approach carrier `c` that a signal head governs (or the head governs `x` itself), and that head is uncovered and inoperative. A lane `s` occupies counts first. Another kind of travel region counts only where no lane `s` occupies enters `x`.\n\n**What it requires:** for each such carrier, `s` was at rest at the place, found by searching back from the entry. The place is the first that exists of:\n1. a stop line for `c` marked on the pavement;\n2. else a crosswalk for `c`, with `s` not overlapping it;\n3. else the edge of `x`, with `s` not overlapping `x`.\n\nThe search stops at whichever comes last before the entry: the approach start or `s`'s previous entry into `x`. A halt found is compliant, reaching either end without one is violated, and reaching neither is unknown, as the blueprint says.\n\n**Narrowing declared on f9:** \"on its upstream side\" includes the vehicle's reference point lying on the mark itself, and the halt counts only while `s` is on `c`.\n\n**Gate runs:**\n1. Skeleton unchanged → `UNUSED_CLAIM` (not counted).\n2. `BUILD_FAIL`: a trace is a plain list, so the witness window now uses `τ.length`.\n3. `VACUOUS`: no witness exercised the \"no occupied lane enters `x`\" guard. I added `branch_10` (compliant) and `branch_11` (not applicable), where the vehicle straddles a lane and a shoulder that also enters `x`.\n4. `OK`.\n\nBesides the five planned scenarios, there are ten branch witnesses. They cover the crosswalk and edge places, a head governing `x` only, a roadway segment as carrier, the previous-entry end, a covered head, a sign-only stop line, a halt past the line, and the lane-first guard.\n\n**Doubt left open (in `node_report.json`):** no witness checks the \"neither end reached → unknown\" case, because branch witnesses may only expect violated, compliant or not applicable. Also, the lane direction is read only inside the offset primitive, never on its own; the gate accepted this. A reviewer should confirm that the search as written matches the blueprint's bounds.\n\nFiles are in the working directory:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 131406,
+  "type": "result",
+  "duration_ms": 978052,
+  "uuid": "151ff587-30b9-48de-be8a-861d512b394e",
+  "ttft_stream_ms": 1077,
+  "time_to_request_ms": 287,
+  "first_content_frame_ms": 1078,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 40269,
+    "cacheReadInputTokens": 1384622,
+    "cacheCreationInputTokens": 156344,
+    "webSearchRequests": 0,
+    "costUSD": 2.5664676400000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 25513,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 156344,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T06:09:22.179Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,266 @@
+{
+ "node_id": "LVMC_11_12_070_B",
+ "law_refs": [
+  "LVMC-11-12-070-B"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "b1",
+   "text": "(B) Said driver",
+   "role": "condition"
+  },
+  {
+   "id": "b2",
+   "text": "having so yielded",
+   "role": "condition"
+  },
+  {
+   "id": "b3",
+   "text": "may proceed",
+   "role": "condition"
+  },
+  {
+   "id": "b4",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "b5",
+   "text": "the drivers of all other vehicles",
+   "role": "subject"
+  },
+  {
+   "id": "b6",
+   "text": "approaching the intersection on the through highway",
+   "role": "trigger"
+  },
+  {
+   "id": "b7",
+   "text": "shall yield right-of-way",
+   "role": "obligation"
+  },
+  {
+   "id": "b8",
+   "text": "to the vehicle about to enter or cross the through highway",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "b1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "rel.occupies",
+    "st.highway",
+    "st.intersection",
+    "st.lane",
+    "st.lane_enters",
+    "st.on_way",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.road.priority_way_at"
+   ],
+   "justification": "'Said driver' is the driver of (A): \"The driver of any vehicle ... at the entrance to a through highway\", carried with that qualification: a vehicle u (DEF-NRS-484A-320::vehicle, the admitted aggregate) other than s that occupies (rel.occupies) an approach carrier c into the same intersection x (st.lane_enters, lanes first) lying on no highway h with priority at x (drv.road.priority_way_at x h; st.on_way), i.e. at the entrance of an intersecting highway to the through highway, as (A)'s nodes read those words."
+  },
+  {
+   "span": "b2",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'having so yielded' is the act (A) requires of that driver, carried in full: u came to rest (drv.motion.at_rest: \"complete cessation from movement\", within p.halt_speed_tolerance) on its approach carrier c outside x (rel.occupies of c, not of x) at an earlier observation, and since that halt has occupied c outside x or, after entering x once, x — so it has entered x while no vehicle had precedence over it, the precedence (A) grants being yielded by not entering. A vehicle that never halted on its approach is not read as having so yielded."
+  },
+  {
+   "span": "b3",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'may proceed' is said driver's proceeding after its halt: u is moving at the observation, drv.motion.at_rest of u false (its speed above p.halt_speed_tolerance). It grants that driver a permission and imposes nothing on s; in this node it fixes the moment at which s's duty toward u arises."
+  },
+  {
+   "span": "b5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'all other vehicles' is the admitted aggregate DEF-NRS-484A-320::vehicle; 'the drivers' are read through their vehicles' controlled motion. The subject s is any such vehicle other than u."
+  },
+  {
+   "span": "b6",
+   "atoms": [
+    "rel.occupies",
+    "st.highway",
+    "st.intersection",
+    "st.lane",
+    "st.lane_enters",
+    "st.on_way",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.road.priority_way_at"
+   ],
+   "justification": "'approaching the intersection on the through highway': s occupies (rel.occupies) an approach carrier c_s into x (st.lane_enters, lanes first, by the map and never by velocity) that lies on (st.on_way) a highway h with priority at x (drv.road.priority_way_at x h), the reading of DEF-NRS-484A-275 'through highway' the mapping index gives; 'the intersection' (DEF-NRS-484A-105, st.intersection) is the one u's carrier enters, one bound variable."
+  },
+  {
+   "span": "b7",
+   "atoms": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'right-of-way' (DEF-NRS-484A-210) is owed between vehicles \"approaching under such circumstances of direction, speed and proximity as to give rise to the danger of a crash unless one grants precedence to the other\": that danger is read as the centres of s and u approaching within p.conflict_horizon (prim.closest_approach_within) to a closest-approach centre distance below p.conflict_clearance (prim.closest_approach_distance); these primitives are not a stand-in for contact or for the crash itself, only for the circumstances of the danger. s yields by not entering x (drv.position.enters_region, the entry event) while that holds."
+  },
+  {
+   "span": "b8",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection",
+    "st.lane_enters"
+   ],
+   "derived": [],
+   "justification": "'the vehicle about to enter or cross the through highway' is u; an imminent movement is read by the movement itself: u, moving (b3), occupies its approach carrier c into x (st.lane_enters) or occupies x (rel.occupies of st.intersection), which lies on the through highway, crossing it."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, occupies an approach carrier c_s into an intersection x (lanes first, as st.lane_enters states; including the observation at which it enters x while still on c_s), and c_s lies on a highway h with priority at x (drv.road.priority_way_at x h, st.on_way).",
+ "obligation": "s does not enter x (drv.position.enters_region s x false) at an observation at which some vehicle u other than s satisfies all of: (a) u has occupied an approach carrier c into x that lies on no highway with priority at x; (b) at an earlier observation u was at rest (drv.motion.at_rest, p.halt_speed_tolerance) on c with its footprint not overlapping x, and at every observation since that halt u has occupied c without x, or x (having entered it from c), so it has not left the entrance or the intersection (a past search bounded by that halt; history before the recording is not counted, so a halt before the recording is no halt and leaves (b) false); (c) u is moving now (drv.motion.at_rest of u false); (d) s and u approach within p.conflict_horizon (prim.closest_approach_within) to a closest-approach centre distance below p.conflict_clearance (prim.closest_approach_distance). Unknown where one of these could change the verdict and is unobserved.",
+ "params": [
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "b8",
+   "why": "'about to enter or cross' is an imminent movement, read by the movement it leads to: the yielded vehicle moving on its approach carrier into the intersection, or within it.",
+   "kind": "observable_reading",
+   "category": "intention"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Minor-road lane c with a stop sign enters x; cross road h has priority. u halts on c short of x, then starts toward x; s on a lane of h is approaching x, the centres of s and u come within the conflict clearance inside the horizon, and s enters x."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same scene; s slows on its lane of h and does not enter x until u has crossed and left x."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s is on the minor-road lane c (not on the through highway)."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the regions the stop sign governs are not observed, so which way has priority at x is unknown.",
+   "masked": [
+    "dev.governs"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "s on a lane of h enters x with no other road user in the scene."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "As forbid, except that u never came to rest on c (it rolled toward x without halting): u has not so yielded, and s entering x violates nothing of this node."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.road.priority_way_at": {
+   "kind": "formula",
+   "args": [
+    [
+     "x",
+     "region",
+     []
+    ],
+    [
+     "h",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

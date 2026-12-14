@@ -1,0 +1,5 @@
+{"doubts": [
+  {"span": "b6",
+   "why": "The record reads 'approaching the intersection on the through highway' as s occupying an approach carrier into x (lanes first). The rule ranges the non-lane carrier over st.travel_region and adds `.not (.same c_s x)`, so the intersection itself (a travel region with no recorded entry) is never taken as an approach carrier into itself. Without this guard, st_lane_enters x x is unknown and every observation with s inside x would be unknown. The same guard is applied to u's carrier (b1).",
+   "check": "Confirm that excluding the intersection itself from the carriers of the st.travel_region branch is what st.lane_enters' 'carrier' means, and not a narrowing of a trigger span."}
+]}

@@ -1,0 +1,284 @@
+{
+ "node_id": "NRS_484B_557_o2",
+ "law_refs": [
+  "NRS-484B-557"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "r1",
+   "text": "The Department of Transportation, and local authorities with the approval of the Department of Transportation, may designate dangerous highway grade crossings of railroads",
+   "role": "condition"
+  },
+  {
+   "id": "r2",
+   "text": "and erect official traffic-control devices at such crossings directing a stop",
+   "role": "condition"
+  },
+  {
+   "id": "r3",
+   "text": "When such stop signs are erected",
+   "role": "condition"
+  },
+  {
+   "id": "r4",
+   "text": "the driver of any vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "r5",
+   "text": "shall stop within 50 feet but not less than 15 feet from the nearest track of such a grade crossing",
+   "role": "sibling"
+  },
+  {
+   "id": "r6",
+   "text": "and afterward",
+   "role": "condition"
+  },
+  {
+   "id": "r7",
+   "text": "may proceed only upon",
+   "role": "obligation"
+  },
+  {
+   "id": "r8",
+   "text": "exercising due care",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "r1",
+   "atoms": [
+    "st.railway_crossing",
+    "st.on_way",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "As in NRS_484B_557_o1: st.railway_crossing of kind railroad ('level crossing of a railway with the roadway, and its nearest rail'), DEF-NRS-484A-200 leaving streetcars out; the crossing lies on a highway (st.on_way, st.highway). The dangerous designation is legal status read through the presence of the crossing's stop sign."
+  },
+  {
+   "span": "r2",
+   "atoms": [
+    "dev.stop_sign"
+   ],
+   "derived": [],
+   "justification": "The devices 'directing a stop', named 'such stop signs' in r3: dev.stop_sign 'regulatory sign requiring a full halt'; official status read through presence."
+  },
+  {
+   "span": "r3",
+   "atoms": [
+    "dev.stop_sign",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region",
+    "st.on_way",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "The stop sign governs (dev.governs) the travel region s occupies (rel.occupies) at its halt, that region lying on the crossing's highway (st.on_way)."
+  },
+  {
+   "span": "r4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "DEF-NRS-484A-080 'every person who drives or is in actual physical control of a vehicle', read through the vehicle's controlled motion; DEF-NRS-484A-320::vehicle claimed whole."
+  },
+  {
+   "span": "r6",
+   "atoms": [
+    "rel.occupies",
+    "st.railway_crossing",
+    "st.region_geometry"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'afterward' refers to the stop r5 requires, 'shall stop within 50 feet but not less than 15 feet from the nearest track of such a grade crossing', carried in full: s was at rest (drv.motion.at_rest, DEF-NRS-484A-255 'complete cessation from movement') at an observation at which the ground distance from its body to the crossing (st.region_geometry, the crossing's contract carrying its nearest rail) lay between the two figures, while it occupied (rel.occupies) a travel region governed by the stop sign; the words require that halt itself, not compliance with the o1 rule, so it is carried by these atoms. 'afterward' runs from that halt while s remains near or on the crossing."
+  },
+  {
+   "span": "r7",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'proceed' is s moving on after the halt: not at rest (drv.motion.at_rest fails). 'only upon' confines the permission to proceed to proceeding with due care, so the words impose a duty, not a bare permission."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "r8",
+   "standard": "exercising due care",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "drv.motion.at_rest"
+   ],
+   "params": [
+    "p.conflict_horizon",
+    "p.conflict_clearance",
+    "p.halt_speed_tolerance"
+   ],
+   "convention": "traffic-conflict technique: an approach of two road users to the conflict clearance within the time-to-collision horizon is a serious conflict; proceeding while such a conflict exists with any road user, a train on the track included, is not proceeding with due care",
+   "surrogate": true
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "r7",
+   "name": "conflict_after_stop",
+   "kind": "requires",
+   "conduct": "halt",
+   "situation": "The node applies to s (it halted with its body between 15 ft and 50 ft from a railroad crossing c under the crossing's stop sign, and its body has stayed within 50 ft of c or on c since), and some other road user approaches s within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance: proceeding is not exercising due care, so s is required to be at rest."
+  }
+ ],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "r7",
+   "why": "the rule states what the stop sign at a railroad grade crossing instructs after the halt: remain halted until proceeding is safe, so the halt and the creep turn on whether s is held at rest under the sign's instruction"
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, was at rest (drv.motion.at_rest) at an earlier observation at which the ground distance from its body to a railroad crossing c (st.railway_crossing kind railroad, st.region_geometry) was at least the literal 15 ft and at most the literal 50 ft while its footprint overlapped a travel region governed by a stop sign lying on a highway on which c lies; and at every observation since that halt, the present one included, its body has been within the literal 50 ft of c or its footprint has overlapped c.",
+ "obligation": "s is at rest (drv.motion.at_rest with p.halt_speed_tolerance), or no other road user of the scene, of whatever class (a rail vehicle included), approaches s within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance (prim.closest_approach_within, prim.closest_approach_distance).",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.conflict_horizon",
+  "p.conflict_clearance"
+ ],
+ "narrowings": [
+  {
+   "span": "r1",
+   "why": "the designation of the crossing as dangerous is read through the presence of the crossing and of its stop sign",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "r2",
+   "why": "that the devices are official and erected by the authority is read through their presence",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "r4",
+   "why": "'the driver' is read through the vehicle's controlled motion",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "r8",
+   "why": "due care, a state of mind, is read only through the absence of a conflict with any road user approaching s; other aspects of care are not read",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s halts 8 m before a railroad crossing on a lane governed by its stop sign, then moves onto the crossing while a train on the track approaches it with a closest approach within the conflict horizon and below the conflict clearance."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s halts 8 m before the crossing under the stop sign, then crosses with no other road user approaching it."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "No stop sign governs the lane; s halts 8 m before the crossing and then crosses while a train approaches."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "After halting 8 m before the crossing under the stop sign, s's speed is not observed while a train approaches it within the conflict horizon below the clearance.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "stop_conflict_after_stop_halt",
+   "expected": "compliant",
+   "narrative": "s has halted 8 m before the crossing under the stop sign; a train approaches it within the conflict horizon to below the conflict clearance, and s stays at rest throughout."
+  },
+  {
+   "name": "stop_conflict_after_stop_drive",
+   "expected": "violated",
+   "narrative": "s has halted 8 m before the crossing under the stop sign; a train approaches it within the conflict horizon to below the conflict clearance, and s drives off toward the crossing at 5 m/s."
+  },
+  {
+   "name": "stop_conflict_after_stop_creep",
+   "expected": "violated",
+   "narrative": "s has halted 8 m before the crossing under the stop sign; a train approaches it within the conflict horizon to below the conflict clearance, and s creeps forward at a walking pace, above the halt speed tolerance."
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "A stop sign governs the lane on which s halts 8 m before a railroad crossing; while a train approaches it within the conflict horizon to below the conflict clearance, s drives onto the crossing."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "The same halt 8 m before the crossing and the same drive onto it while a train approaches, but no stop sign governs the lane."
+  }
+ ],
+ "literals": [
+  {
+   "span": "r5",
+   "text": "50 feet",
+   "value": 50,
+   "unit": "ft"
+  },
+  {
+   "span": "r5",
+   "text": "15 feet",
+   "value": 15,
+   "unit": "ft"
+  }
+ ],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

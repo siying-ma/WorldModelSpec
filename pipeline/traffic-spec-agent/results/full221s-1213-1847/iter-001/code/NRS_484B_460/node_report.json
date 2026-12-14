@@ -1,0 +1,5 @@
+{"doubts": [
+  {"span": "o1",
+   "why": "The record maps the device exception of DEF-NRS-484A-260 with st.travel_region and st.lane_enters but does not claim st.lane. The gate (CHECK_FAIL) required the lane-first guard of the st.lane_enters contract, `st_lane c ∨ ¬∃ lane l. rel_occupies s l ∧ st_lane_enters l i`, so the written rule reads st_lane and quantifies over `lane` although the node does not claim st.lane. The record also says 'an approach carrier entering an intersection that a stop sign … governs'; the rule reads dev_governs on the carrier or, beside it, on the intersection itself.",
+   "check": "Whether the node should claim st.lane for the lane-first guard, and whether reading device governance of the carrier or of the intersection matches the record's 'an intersection that a stop sign … governs'."}
+]}

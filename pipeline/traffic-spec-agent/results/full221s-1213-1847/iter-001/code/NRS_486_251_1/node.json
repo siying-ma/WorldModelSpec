@@ -1,0 +1,206 @@
+{
+ "node_id": "NRS_486_251_1",
+ "law_refs": [
+  "NRS-486-251-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-486-041::motorcycle",
+   "ru.aggregate=DEF-NRS-486-038::moped"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "m1",
+   "text": "1. Every motorcycle or moped",
+   "role": "subject"
+  },
+  {
+   "id": "m2",
+   "text": "operated",
+   "role": "condition"
+  },
+  {
+   "id": "m3",
+   "text": "upon a highway of this State",
+   "role": "condition"
+  },
+  {
+   "id": "m4",
+   "text": "at any time from one-half hour after sunset to one-half hour before sunrise",
+   "role": "condition"
+  },
+  {
+   "id": "m5",
+   "text": "and at any other time when, because of insufficient light or unfavorable atmospheric conditions",
+   "role": "condition"
+  },
+  {
+   "id": "m6",
+   "text": "persons and vehicles on the highway are not clearly discernible at a distance of 1,000 feet ahead",
+   "role": "condition"
+  },
+  {
+   "id": "m7",
+   "text": "must display lighted lamps and illuminating devices",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "m1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-486-041::motorcycle",
+    "ru.aggregate=DEF-NRS-486-038::moped"
+   ],
+   "derived": [],
+   "justification": "'motorcycle' (DEF-NRS-486-041, 'every motor vehicle equipped with a seat or a saddle for the use of the driver and designed to travel on not more than three wheels') and 'moped' (DEF-NRS-486-038) are admitted aggregates, each claimed whole; s is a member of either. Same mapping as 'every motorcycle or moped' (NRS_486_341)."
+  },
+  {
+   "span": "m2",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'operated' is read through the vehicle's controlled motion: s moving, drv.motion.at_rest failing, as the index maps 'is being operated' (NRS_484D_215_1_o1)."
+  },
+  {
+   "span": "m3",
+   "atoms": [
+    "rel.occupies",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "DEF-NRS-486-031: 'the entire width between the boundary lines of every way maintained by a public authority when any part thereof is open to the use of the public for purposes of vehicular traffic' is st.highway 'the entire public way between its boundary lines'; upon it is the footprint overlapping it (rel.occupies). 'of this State': the reading's maps are of highways of this State, so the words add no condition a map of the reading can fail."
+  },
+  {
+   "span": "m4",
+   "atoms": [
+    "env.darkness"
+   ],
+   "derived": [],
+   "justification": "env.darkness 'insufficient natural light; the boundary relative to sunset and sunrise is a reading parameter': the reading sets that boundary at the half hours the words state, as the index maps these words for NRS_484D_100_1."
+  },
+  {
+   "span": "m5",
+   "atoms": [
+    "env.darkness",
+    "env.visibility"
+   ],
+   "derived": [],
+   "justification": "insufficient light is env.darkness; unfavorable atmospheric conditions are read through their effect, the visibility distance (env.visibility 'visibility distance (fog, dust, smoke)'), which m6 bounds."
+  },
+  {
+   "span": "m6",
+   "atoms": [
+    "env.visibility"
+   ],
+   "derived": [],
+   "justification": "persons and vehicles not clearly discernible at the stated distance ahead: the visibility distance (env.visibility) below the literal figure; env.visibility is the clarity of the air, as the words require, not a sight distance of a place (st.sight_distance)."
+  },
+  {
+   "span": "m7",
+   "atoms": [
+    "sig.headlamp",
+    "sig.position_lamp"
+   ],
+   "derived": [],
+   "justification": "Lighted lamps displayed: the headlamp lit (sig.headlamp 'headlamp state in {off, low_beam, high_beam}', low_beam or high_beam) and the position or tail lamps lit (sig.position_lamp 'position, parking, cowl or tail lamps lit'), as the index maps the same words for NRS_484D_100_1."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-486-041::motorcycle",
+    "ru.aggregate=DEF-NRS-486-038::moped"
+   ]
+  }
+ ],
+ "applicability": "s, a motorcycle or a moped, is moving (drv.motion.at_rest fails, p.halt_speed_tolerance) with its footprint on a highway, at an observation at which env.darkness holds or the visibility distance (env.visibility) is below the literal 1,000 ft.",
+ "obligation": "s's headlamp state (sig.headlamp) is low_beam or high_beam, and its position lamps are lit (sig.position_lamp).",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "m2",
+   "why": "'operated' is read through the vehicle's controlled motion: a motorcycle or moped moving on the highway",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "m7",
+   "why": "'lamps and illuminating devices' are read through the headlamp and the position or tail lamps, the lamps a motorcycle or moped displays in use; other illuminating devices are not read",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "At night, motorcycle s rides on a highway at 12 m/s with its headlamp off and its tail lamp lit."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "At night, motorcycle s rides on a highway with its low-beam headlamp and tail lamp lit."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "In daylight with clear visibility, motorcycle s rides on a highway with its lamps off."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "At night, motorcycle s rides on a highway with its tail lamp lit, but its headlamp state is not observed.",
+   "masked": [
+    "sig.headlamp"
+   ]
+  }
+ ],
+ "literals": [
+  {
+   "span": "m6",
+   "text": "1,000 feet",
+   "value": 1000,
+   "unit": "ft"
+  }
+ ],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

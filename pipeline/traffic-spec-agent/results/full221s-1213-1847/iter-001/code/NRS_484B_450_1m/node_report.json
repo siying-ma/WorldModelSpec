@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "e4",
+   "why": "The e4 element claims st.lane_enters, st.travel_region and the other atoms, but not st.lane. The st.lane_enters contract requires a rule that ranges its carrier over st.travel_region to write the lane-first guard (the carrier is a lane, or no lane the road user occupies enters the intersection), and the gate refused the rule without it (CHECK_FAIL). The written rule therefore reads `st_lane c` and a `lane` quantifier that the record does not list. The gate then accepted it without UNCLAIMED_ATOM.",
+   "check": "Decide whether e4's element should claim st.lane, the atom the lane-first guard of st.lane_enters needs."},
+  {"span": "e4",
+   "why": "The record reads e4 as \"s's footprint overlaps an approach carrier entering an intersection that ... governs ... and s's body lies within p.stop_point_tolerance of ... that carrier's entrance\". The rule writes this existentially over the carriers s occupies (after the lane-first guard), as a meets_duty exception. The st.lane_enters contract says that where several approach carriers are occupied, a duty is met only through every one and a rule never picks the carrier that favours the road user. Read existentially, the exception may favour s where s straddles two approach carriers.",
+   "check": "Decide whether the exception should hold through every occupied approach carrier rather than some."}
+]}

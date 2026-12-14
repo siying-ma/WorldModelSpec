@@ -1,0 +1,246 @@
+{
+ "node_id": "NRS_484B_250_4_o1",
+ "law_refs": [
+  "NRS-484B-250-4"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "f1",
+   "text": "4. When a vehicle enters an intersection",
+   "role": "trigger"
+  },
+  {
+   "id": "f2",
+   "text": "controlled by a traffic-control signal",
+   "role": "condition"
+  },
+  {
+   "id": "f3",
+   "text": "which is installed and has its vehicular signals uncovered",
+   "role": "condition"
+  },
+  {
+   "id": "f4",
+   "text": "but is inoperative at the time the vehicle enters the intersection",
+   "role": "condition"
+  },
+  {
+   "id": "f5",
+   "text": "the driver of the vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "f6",
+   "text": "shall proceed",
+   "role": "obligation"
+  },
+  {
+   "id": "f7",
+   "text": "as if a stop sign had been erected at each entrance to the intersection",
+   "role": "reference"
+  },
+  {
+   "id": "f8",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "f9",
+   "text": "shall stop at a clearly marked stop line or, if there is none, before entering the crosswalk on the near side of the intersection or, if there is none, at the point nearest the intersection where the driver has a view of approaching traffic on the through highway",
+   "role": "sibling"
+  },
+  {
+   "id": "f10",
+   "text": "After making such a stop",
+   "role": "sibling"
+  },
+  {
+   "id": "f11",
+   "text": "the driver",
+   "role": "sibling"
+  },
+  {
+   "id": "f12",
+   "text": "shall proceed",
+   "role": "sibling"
+  },
+  {
+   "id": "f13",
+   "text": "cautiously",
+   "role": "sibling"
+  },
+  {
+   "id": "f14",
+   "text": "yielding to vehicles which have previously completed a stop",
+   "role": "sibling"
+  },
+  {
+   "id": "f15",
+   "text": "or are within the intersection",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "f1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'a vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle; 'enters an intersection' (DEF-NRS-484A-105; st.intersection) is the entry event of s into x, drv.position.enters_region (\"its footprint overlaps the region (rel.occupies) here and did not overlap it at the previous observation\")."
+  },
+  {
+   "span": "f2",
+   "atoms": [
+    "dev.traffic_signal",
+    "dev.governs",
+    "rel.occupies",
+    "st.lane",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "'traffic-control signal' (DEF-NRS-484A-290: \"any official traffic-control device ... by which traffic is alternately directed to stop or proceed\") is a signal head, dev.traffic_signal. It controls the intersection for s where it governs (dev.governs) the approach carrier c s occupies at the entry (rel.occupies; a lane first, st.lane, else another travel region entering x where no lane s occupies does) that enters x (st.lane_enters), or governs x itself beside that reading; dev.governs is not a stand-in for where a halt is required."
+  },
+  {
+   "span": "f3",
+   "atoms": [
+    "dev.traffic_signal"
+   ],
+   "derived": [],
+   "justification": "'installed and has its vehicular signals uncovered' is the head's uncovered attribute (dev.traffic_signal: \"uncovered attribute for an installed head whose faces are not covered\")."
+  },
+  {
+   "span": "f4",
+   "atoms": [
+    "dev.inoperative"
+   ],
+   "derived": [],
+   "justification": "'inoperative' is dev.inoperative (\"a signal head installed and uncovered but showing no valid indication\"), read at the observation at which s enters x, the moment the words fix."
+  },
+  {
+   "span": "f5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'the vehicle' is the same vehicle s of the aggregate; 'the driver' is read through its controlled motion."
+  },
+  {
+   "span": "f6",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'shall proceed' is s's movement into and through x, the entry event (drv.position.enters_region) at which the manner the reference f7 prescribes is judged."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "f7",
+   "rule": "NRS_484B_250_4_o2",
+   "map": {
+    "s": "s"
+   },
+   "as": "compliance"
+  },
+  {
+   "span": "f7",
+   "rule": "NRS_484B_250_4_o3",
+   "map": {
+    "s": "s"
+   },
+   "as": "compliance"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, enters an intersection x (drv.position.enters_region s x) while it occupies an approach carrier c into x (st.lane_enters; lanes first) governed by a traffic signal head (dev.governs; or a head governing x) that is uncovered and inoperative (dev.inoperative) at that observation.",
+ "obligation": "NRS_484B_250_4_o2 and NRS_484B_250_4_o3 are both complied with for s (s mapped to s): proceeding as if a stop sign were erected at each entrance is the stop at the entrance and the cautious, yielding proceeding the line itself spells out.",
+ "params": [],
+ "narrowings": [
+  {
+   "span": "f6",
+   "why": "'as if a stop sign had been erected at each entrance' is read as the stop and the yield the same line states for that case (its second and third duties), the conduct a stop sign at each entrance would require; no stop sign is read from the scene.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "The signal head governing s's lane c into x is uncovered and dark (inoperative); s drives into x without being at rest at the stop line marking c: NRS_484B_250_4_o2 is violated."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same scene; s halts within the stop-point tolerance short of the stop line, and enters x when no other vehicle is in x or stopped before it."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The head governing c shows circular_green and is not inoperative; s enters x."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but whether the head is inoperative is not observed.",
+   "masked": [
+    "dev.inoperative"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

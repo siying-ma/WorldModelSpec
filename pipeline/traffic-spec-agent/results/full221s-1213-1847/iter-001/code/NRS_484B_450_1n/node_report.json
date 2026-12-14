@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "e4",
+   "why": "\"or official traffic-control device\": the record's e4 element claims st.lane_enters but not st.lane. The gate required the lane-first guard of the st.lane_enters contract, which reads st_lane and a quantifier over kind lane; I wrote that guard. Also, e4 is written existentially over the approach carriers s occupies (a meets_duty exception holds if it holds through some carrier), while the st.lane_enters contract says a duty owed through several carriers is met only through every one and that a rule never picks the carrier that favours the road user.",
+   "check": "Should the node claim st.lane for the guard? Should the e4 exception be read through every approach carrier s occupies rather than through some carrier?"},
+  {"span": "e2",
+   "why": "\"or in compliance with law\" is written as requiredBy .halt \"s\", as the record's rule_sets entry states. The gate reported one witness as not decided with the run's library as the rule-set members (reported, not judged). Each witness carries its own small set member.",
+   "check": "Is the requiredBy reading of e2 acceptable given that, with the run's library, it may leave halts at driveways unknown rather than violated?"}
+]}

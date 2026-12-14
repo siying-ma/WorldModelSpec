@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "e0578e3027554090bb74dba0a4d3830b",
+ "result": {
+  "duration_api_ms": 262597,
+  "stop_reason": "end_turn",
+  "session_id": "f4ac6cbc-90e2-4aa5-b938-42988d899547",
+  "total_cost_usd": 1.99934592,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 127141,
+   "cache_read_input_tokens": 1078616,
+   "output_tokens": 29232,
+   "output_tokens_details": {
+    "thinking_tokens": 19291
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 127141,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 750,
+     "cache_read_input_tokens": 130090,
+     "cache_creation_input_tokens": 1841,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1841
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 29232,
+    "cacheReadInputTokens": 1078616,
+    "cacheCreationInputTokens": 127141,
+    "webSearchRequests": 0,
+    "costUSD": 1.99934592,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 19291,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 127141,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01UH2MARnowdGrsJTPwuq5tN",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221s-1213-1847 --node_id NRS_484B_557_o1 2>&1 | head -0; true",
+     "description": "(skip)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 14,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The rule and its witnesses for NRS_484B_557_o1 are written, and the gate returned **OK** on the first of the six runs (\"10 witnesses, 12 names, composes nothing\").\n\n**How the rule reads the node:**\n- **Who it applies to:** the subject must be a vehicle under the NRS 484A definition the node names.\n- **When it applies:** the vehicle enters a railroad crossing (not a streetcar one). At the observation just before it reached the crossing, it was on a lane controlled by a stop sign, and that lane is on the same highway as the crossing. The rule language has no \"previous observation\" operator, so I wrote this with `since`: \"s has been on the crossing since it was last off it on the controlled lane.\" On an entry, that means exactly the observation before.\n- **What it requires:** at some observation before the entry, the vehicle is at rest with its body between 15 ft and 50 ft from the crossing, using the halt-speed tolerance from the run's reading.\n- **How far back it looks:** the search starts at the observation before the entry. It stops at the last observation where the vehicle was more than 50 ft away, or at any earlier time it was on the crossing. That second stop has the same effect as stopping at the previous entry, because the vehicle can't satisfy the halt while on the crossing (its distance there is zero). If the search reaches the start of the recording without finding the halt, the result is violated. If a missing speed, distance or position leaves it open, the result is unknown.\n- **Purpose:** declared as a device instruction.\n\nI added no readings of my own.\n\n**Witnesses:** the eight planned scenes all give their planned verdicts. I added two more that should give \"not applicable\": one where the crossing is a streetcar crossing, and one where the controlled lane is on a different highway from the crossing.\n\nOne shell call I made with a pipe was refused by the hook before the gate ran. It didn't count as a gate run, and I noted it in `task_result.md`. I have no open doubts about the node, so I didn't write `node_report.json`.\n\nFiles are in the library and working directory:\n- NRS_484B_557_o1.lean (rule)\n- NRS_484B_557_o1.lean (witnesses)\n- task_result.md",
+  "ttft_ms": 16428,
+  "type": "result",
+  "duration_ms": 307674,
+  "uuid": "876408d4-fbc5-4698-89b3-cf20443bbf7f",
+  "ttft_stream_ms": 910,
+  "time_to_request_ms": 287,
+  "first_content_frame_ms": 910,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 29232,
+    "cacheReadInputTokens": 1078616,
+    "cacheCreationInputTokens": 127141,
+    "webSearchRequests": 0,
+    "costUSD": 1.99934592,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 19291,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 127141,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T06:30:00.636Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

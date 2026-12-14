@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "e0578e3027554090bb74dba0a4d3830b",
+ "result": {
+  "duration_api_ms": 369227,
+  "stop_reason": "end_turn",
+  "session_id": "2a805e9c-cd94-4821-9cac-65078df56557",
+  "total_cost_usd": 3.0166171200000007,
+  "usage": {
+   "input_tokens": 30,
+   "cache_creation_input_tokens": 177391,
+   "cache_read_input_tokens": 2205856,
+   "output_tokens": 44098,
+   "output_tokens_details": {
+    "thinking_tokens": 24927
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 177391,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 799,
+     "cache_read_input_tokens": 179421,
+     "cache_creation_input_tokens": 2760,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2760
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 44098,
+    "cacheReadInputTokens": 2205856,
+    "cacheCreationInputTokens": 177391,
+    "webSearchRequests": 0,
+    "costUSD": 3.0166171200000007,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 24927,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 177391,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 24,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on NRS_484B_460 (18 witnesses), using 3 of the 6 runs.\n\n**Gate runs:**\n1. **CHECK_FAIL:** the stop-sign/signal exception reads whether a travel region s occupies enters an intersection. The gate required the \"lane-first\" check from that relation's contract: the region must be a lane, or s must occupy no lane that enters the same intersection. I added it.\n2. **VACUOUS:** the second half of that check didn't change any witness's verdict. I added `branch_12`, where s's approach is a roadway segment under a lane that enters no intersection.\n3. **OK.**\n\n**The rule:**\n- **Applies** when s, a vehicle, is on a highway where some parking space is either officially angle-marked or governed by an `angle_parking` sign whose conditions hold.\n- **Complies** when any of these holds:\n  - s is not at rest.\n  - s is in such a space with its heading along the space's axis, within `p.parking_angle_heading_tolerance`.\n  - One of the definition's exceptions to \"stop\" holds: avoiding conflict with traffic, a police officer directing stop, or a halt at the stop line, crosswalk or intersection edge of an approach governed by a stop sign or a halting signal.\n- **Unknown** in one case the record names: a sign governs the space with a legend angle farther than `p.parking_angle_resolution` from the space's angle, and the space isn't angle-marked.\n\n**Choices the node left open:**\n- **Device governance:** I read \"an intersection that a stop sign … governs\" as the device governing either the approach lane or the intersection itself.\n- **Red arrows:** `red_arrow` is spelled out for each arrow direction.\n- **Narrowings:** I declared none.\n\n**Witnesses:** besides the nine planned ones, I added `branch_4` to `branch_12` so every part of the formula changes some verdict. They cover each device and mark variant, the officer, a car approaching from behind, and a sign legend angle that matches the space, with s aligned and with s across it.\n\n**Open doubt:** the lane-first check uses `st.lane`, which the node doesn't claim. The gate required it anyway, so the node may need to claim `st.lane`. I recorded this, together with the device-governance reading, in `node_report.json` for review.\n\nFiles are in the working directory:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 120915,
+  "type": "result",
+  "duration_ms": 715919,
+  "uuid": "c72282e5-ce78-4f70-82eb-a47de81b4101",
+  "ttft_stream_ms": 1201,
+  "time_to_request_ms": 293,
+  "first_content_frame_ms": 1201,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 44098,
+    "cacheReadInputTokens": 2205856,
+    "cacheCreationInputTokens": 177391,
+    "webSearchRequests": 0,
+    "costUSD": 3.0166171200000007,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 24927,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 177391,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T06:30:42.903Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "e0578e3027554090bb74dba0a4d3830b",
+ "result": {
+  "duration_api_ms": 598630,
+  "stop_reason": "end_turn",
+  "session_id": "51f33abb-60fa-4783-ab3c-c91a1dad9050",
+  "total_cost_usd": 5.2136134599999995,
+  "usage": {
+   "input_tokens": 14,
+   "cache_creation_input_tokens": 353602,
+   "cache_read_input_tokens": 2040183,
+   "output_tokens": 75137,
+   "output_tokens_details": {
+    "thinking_tokens": 38021
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 353602,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1054,
+     "cache_read_input_tokens": 355036,
+     "cache_creation_input_tokens": 3351,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3351
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 75137,
+    "cacheReadInputTokens": 2040183,
+    "cacheCreationInputTokens": 353602,
+    "webSearchRequests": 0,
+    "costUSD": 5.2136134599999995,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 38021,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 353602,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 16,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I planned all eight laws as one node each, and the validator now accepts every one: NRS_484B_450_1m, 450_1n, 450_1o, 460, 477_1a, 477_1b, 477_2 and 500. No new concepts or law-local aggregates were needed, so `aggregates.jsonl` is empty. `blueprint.jsonl` and `PLAN.md` are written.\n\n**Shared approach.** Each node judges one vehicle at a time. \"Stop, stand or park\" is read as any halt (the vehicle at rest), using the \"when prohibited\" definition of stop. That definition's exceptions go with the word:\n- **Avoiding conflict:** another road user is directly ahead in a queue, or is about to come too close.\n- **Police direction:** an officer's stop direction covers the vehicle's lane.\n- **Device direction:** the vehicle is halted at the stop line for a stop sign or a red or yellow signal.\n\nThe three 450 lines state these exceptions themselves. They also say \"in compliance with law\", which I read as \"some other rule requires the vehicle to stop here\".\n\n**Decisions worth checking:**\n- **Exceptions cover standing and parking too:** in 460, 477 and 500 I let the stop exceptions excuse a halt whether it counts as stopping, standing or parking. Read literally, the standing and parking bans would still catch a car waiting in a queue. This is a convention you may want to confirm or reject once for the whole corpus.\n- **450_1n (postal vehicles):** subsection 2 is handled inside this node rather than as a separate one. A postal service vehicle on official business is exempt.\n- **450_1o (posted prohibitions):** each sign or curb marking forbids only the halt its word names. A no-parking sign still allows a halt with a door open for up to the commercial loading time limit.\n- **460 (angle parking):** compliance means the car's heading lines up with the marked stall. Where a sign states an angle that differs from the stall's recorded angle, the verdict is unknown, because the formula language can't compare a stated angle with a heading.\n- **477_1a and 477_1b (alleys):**\n  - A new assumption, `asm.local_alley_ordinance`, carries \"unless otherwise provided by ordinance\".\n  - In 477_1b, \"any other alley\" means the trace declares the place is not a business district.\n  - \"Expeditious loading of goods\" in 477_1a is read as a door open for no longer than the loading time limit.\n- **477_2 (blocking an entrance):** \"block\" means the car's body is within the existing curbside reach parameter of the entrance.\n- **500 (hazardous places):** the zone-sign kind `hazardous_place` is read as also covering \"congested\" places, since the ontology has no separate kind. If that's wrong, a new zone-sign kind would need to be filed.\n\n**For your review:**\n- **Two new parameters for 460:** `p.parking_angle_heading_tolerance` (0.97, ratio) and `p.parking_angle_resolution` (5 degrees).\n- **The new assumption** `asm.local_alley_ordinance`.\n- **The two readings above:** the exceptions convention and the `hazardous_place` reading.",
+  "ttft_ms": 331533,
+  "type": "result",
+  "duration_ms": 620145,
+  "uuid": "a7e3fab9-c82a-401f-aeaf-4c0c7c14c082",
+  "ttft_stream_ms": 2035,
+  "time_to_request_ms": 714,
+  "first_content_frame_ms": 2035,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 75137,
+    "cacheReadInputTokens": 2040183,
+    "cacheCreationInputTokens": 353602,
+    "webSearchRequests": 0,
+    "costUSD": 5.2136134599999995,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 38021,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 353602,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T05:37:00.575Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

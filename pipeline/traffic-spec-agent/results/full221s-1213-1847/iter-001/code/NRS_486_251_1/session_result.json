@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "e0578e3027554090bb74dba0a4d3830b",
+ "result": {
+  "duration_api_ms": 70208,
+  "stop_reason": "end_turn",
+  "session_id": "d7449b0a-7186-4b58-a3b3-6c7b572cdf5e",
+  "total_cost_usd": 0.8950336999999999,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 67839,
+   "cache_read_input_tokens": 492415,
+   "output_tokens": 8620,
+   "output_tokens_details": {
+    "thinking_tokens": 1407
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 67839,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 739,
+     "cache_read_input_tokens": 71444,
+     "cache_creation_input_tokens": 1185,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1185
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 8620,
+    "cacheReadInputTokens": 492415,
+    "cacheCreationInputTokens": 67839,
+    "webSearchRequests": 0,
+    "costUSD": 0.8950336999999999,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1407,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 67839,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01RQjwwvokzyxfDE2EpPPKqE",
+    "tool_input": {
+     "command": "echo skip",
+     "description": "placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the first run (1 of 6 used), with 8 witnesses passing.\n\n**Rule** (`library/TrafficSpec/Rules/NRS_486/NRS_486_251_1.lean`):\n- **Who it covers (m1):** `s` is a member of the motorcycle aggregate or the moped aggregate.\n- **When it applies:** all three of these hold:\n  - **m2:** `s` is moving, meaning `drv_motion_at_rest` fails at the 0.1 m/s tolerance.\n  - **m3:** some highway region overlaps `s` (`rel_occupies`).\n  - **m4–m6:** it is dark (`env_darkness`), or visibility is below 1,000 ft (`Units.feet 1000`).\n- **Obligation (m7):** the headlamp is on low or high beam, and the position lamps are lit.\n- I added no narrowings of my own. The node's own readings of m2 and m7 cover every choice, and the declarations the gate compares are as the harness wrote them.\n\n**Witnesses** (`library/TrafficSpecWitness/NRS_486/NRS_486_251_1.lean`): one highway rectangle and a motorcycle riding east at 12 m/s, observed three times one second apart.\n- **Planned scenarios:** `forbid` (violated), `permit` (compliant), `idle` (not applicable) and `blind` (unknown, with only `sig.headlamp` masked), each as the node's narratives describe.\n- **Added branches, one per part of the formula the planned scenes don't reach:**\n  - `branch_1`: daytime fog at 100 m visibility, lamps off → violated.\n  - `branch_2`: low beam on but position lamps off → violated.\n  - `branch_3`: standing still → not applicable.\n  - `branch_4`: riding off the highway → not applicable.\n\n`task_result.md` is in the working directory. I wrote no `node_report.json` because I have no open doubts. One of my shell calls was refused because it wasn't the gate command; it didn't count against the gate budget.",
+  "ttft_ms": 4433,
+  "type": "result",
+  "duration_ms": 88926,
+  "uuid": "390ac25d-fd70-4de5-ab58-11afeec2de3c",
+  "ttft_stream_ms": 1052,
+  "time_to_request_ms": 291,
+  "first_content_frame_ms": 1052,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 8620,
+    "cacheReadInputTokens": 492415,
+    "cacheCreationInputTokens": 67839,
+    "webSearchRequests": 0,
+    "costUSD": 0.8950336999999999,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1407,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 67839,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T06:31:06.939Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

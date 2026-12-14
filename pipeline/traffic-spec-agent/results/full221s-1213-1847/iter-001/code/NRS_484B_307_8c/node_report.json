@@ -1,0 +1,11 @@
+{"doubts": [
+  {"span": "c14",
+   "why": "Words: 'situated on the extreme left of a one-way highway'. The record reads this as 'c is a lane of ordinal 1' (st.lane_adjacency), but the node declares no literal, so the figure 1 cannot be written without a bare literal. The rule writes 'no lane is c's left neighbour of the same direction' (atom st_lane_adjacency [c, \"left\", ln] under a negated lane quantifier). Per the st.lane_adjacency contract this is false on the left of a lane of ordinal 1, and a recorded neighbour decides it. It differs from 'ordinal = 1' only where neither a neighbour nor the ordinal is recorded, and there it is unknown rather than decided.",
+   "check": "Decide whether the no-left-neighbour form is accepted as the record's 'ordinal 1', or whether the plan should declare the literal 1 (unit count) so the rule can compare st_lane_adjacency_ordinal with it."},
+  {"span": "c8",
+   "why": "Words: 'may proceed into the intersection'. The record says s 'occupies x having entered it from such a carrier c at an observation since which it has occupied x'. The rule writes since(occ s x)(enters_region s x ∧ redAlone c), with red alone read at the entry observation. 'From c' is not restated there; it follows from the stop condition, which requires that since the halt on c s occupied c or x at every observation. The same applies to c15.",
+   "check": "Confirm that reading 'from c' through the continuous c-or-x occupancy since the halt, and reading the red alone at the entry observation, states the record's selection."},
+  {"span": "c2",
+   "why": "Words: 'Where the signal is a steady red signal alone'. The record's applicability says 'every head governing which displays circular_red and no other state'. The rule also requires that at least one traffic-signal head governs c, because otherwise an unsignalised lane would vacuously satisfy 'every head'.",
+   "check": "Confirm that the existence of a governing head is part of the trigger's words, not an added condition."}
+]}

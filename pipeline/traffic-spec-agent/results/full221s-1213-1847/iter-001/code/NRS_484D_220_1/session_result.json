@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "e0578e3027554090bb74dba0a4d3830b",
+ "result": {
+  "duration_api_ms": 62286,
+  "stop_reason": "end_turn",
+  "session_id": "5bd1ef9e-d690-470a-94be-bbf6b6a3df33",
+  "total_cost_usd": 0.7415729200000001,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 59729,
+   "cache_read_input_tokens": 185866,
+   "output_tokens": 7956,
+   "output_tokens_details": {
+    "thinking_tokens": 1600
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 59729,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 773,
+     "cache_read_input_tokens": 63458,
+     "cache_creation_input_tokens": 1061,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1061
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 8,
+    "outputTokens": 7956,
+    "cacheReadInputTokens": 185866,
+    "cacheCreationInputTokens": 59729,
+    "webSearchRequests": 0,
+    "costUSD": 0.7415729200000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1600,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 59729,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 5,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The NRS_484D_220_1 rule and its witnesses passed the gate on the first run (gate verdict `OK`, 1 of 6 runs used).\n\n**The rule:**\n- **Who it covers:** a motor vehicle (`DEF-NRS-484A-130::motor_vehicle`).\n- **When it applies:** at any of the three times borrowed from NRS 484D.100, unless the vehicle is parked:\n  - (a) it is dark;\n  - (b) visibility is below the reading's discernment distance (`p.lamps_required_discernment_distance`, 1,000 feet);\n  - (c) a `lamps_on` regulatory sign whose conditions hold for the vehicle governs a travel region the vehicle occupies.\n- **Parked:** read as the vehicle standing, with `p.halt_speed_tolerance` as the speed limit for \"at rest\".\n- **What it requires:** the headlamps on low beam or high beam.\n\nI chose no readings of my own beyond what the blueprint states. The comparison in (b) is strict (\"below\"), as the blueprint words it.\n\n**The witnesses:** the five planned scenarios pass with their expected verdicts:\n\n| Scenario | Situation | Verdict |\n|---|---|---|\n| `forbid` | night, driving, headlamps off | violated |\n| `permit` | night, driving, low beam | compliant |\n| `idle` | daylight, clear, no sign | not applicable |\n| `blind` | night, headlamp state masked | unknown |\n| `branch_1` | night, car at rest with doors closed | not applicable |\n\nI added three more so that the visibility limb, the sign limb and the high-beam option each have a witness:\n- **`branch_2`:** daytime fog with 50 m visibility, headlamps off → violated.\n- **`branch_3`:** clear daylight, unconditional `lamps_on` sign over the lane, headlamps off → violated.\n- **`branch_4`:** night, high beam → compliant.\n\nNo doubts are left open, so I didn't write `node_report.json`. `task_result.md` is in the working directory.\n\nFiles changed:\n- `library/TrafficSpec/Rules/NRS_484D/NRS_484D_220_1.lean`\n- `library/TrafficSpecWitness/NRS_484D/NRS_484D_220_1.lean`",
+  "ttft_ms": 15258,
+  "type": "result",
+  "duration_ms": 89360,
+  "uuid": "25a2bf0b-f4e5-438b-89c9-7afe0edfe410",
+  "ttft_stream_ms": 1183,
+  "time_to_request_ms": 305,
+  "first_content_frame_ms": 1183,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 8,
+    "outputTokens": 7956,
+    "cacheReadInputTokens": 185866,
+    "cacheCreationInputTokens": 59729,
+    "webSearchRequests": 0,
+    "costUSD": 0.7415729200000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1600,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 59729,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T06:30:47.675Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

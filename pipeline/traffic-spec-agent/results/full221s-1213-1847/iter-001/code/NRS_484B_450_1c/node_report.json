@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "s7",
+   "why": "The record's obligation (d) reads: 's's body lies within p.stop_point_tolerance of a stop line or crosswalk recorded as marking c's entrance, or of x, s's footprint not overlapping x'. The rule attaches '¬ rel_occupies s x' to the 'or of x' alternative only, so a halt within tolerance of a marked stop line or crosswalk excuses a halt even where s's footprint overlaps the intersection (as in witnesses branch_5/branch_6, where s straddles the intersection's edge). If the clause was meant to govern all three alternatives, the stop-line and crosswalk limbs can never excuse a halt under this rule's applicability (s inside an intersection) unless the carrier enters a different intersection.",
+   "check": "Decide whether 's's footprint not overlapping x' qualifies only the 'of x' alternative or every alternative of the halt's place."},
+  {"span": "s7",
+   "why": "The gate required st.lane_enters' lane-first guard on the carrier c ranged over travel_region: 'st_lane c ∨ ¬∃ lane ln, rel_occupies s ln ∧ st_lane_enters ln x'. The guard reads the st.lane kind (atom st_lane and an existsRegion over 'lane'), which the node does not list among s7's claimed atoms; the gate accepted it.",
+   "check": "Confirm whether st.lane should be added to s7's claimed atoms for the lane-first guard."}
+]}

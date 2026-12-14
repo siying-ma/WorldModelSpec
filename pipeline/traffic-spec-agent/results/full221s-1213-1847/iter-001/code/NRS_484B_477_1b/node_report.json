@@ -1,0 +1,14 @@
+{
+  "doubts": [
+    {
+      "span": "c1",
+      "why": "The record has the width cut short where an obstruction (st.obstruction) 'lies abreast of s on that side (rel.longitudinal_overlap above zero; rel.bearing lateral component of that side's sign), at the lateral component of the surface gap (rel.surface_gap)'. Those three atoms take two road users and cannot take a region, and an obstruction is a region. The written rule reads the obstruction through c1's region-capable claimed atoms instead: prim_region_lateral_offset of that side's sign; st_region_geometry_distance (ground distance from s's body) below the literal; and, for 'abreast', 2·distance + width(s) ≤ 2·|lateral offset|. That last test is equality when the obstruction's nearest point is straight across s's heading, and fails for a body clearly ahead or behind. For unusual obstruction shapes (nearest point to the reference point differing from nearest point to the outline), it could differ from a projection-overlap reading.",
+      "check": "Decide whether the obstruction limb of c1 should be re-mapped to region-capable atoms (e.g. claim an along-the-heading overlap for regions, or rel.contact_structure-style relations), and whether the distance/offset abreast test written here is an acceptable reading of 'lies abreast'."
+    },
+    {
+      "span": "o1",
+      "why": "The device exception ranges the approach carrier over st.travel_region. The gate (CHECK_FAIL) required the lane-first guard from the st.lane_enters contract: the carrier is a lane (st_lane), or no lane s occupies (existsRegion lane) enters the intersection. This reads st.lane, which is not among o1's claimed atoms. The gate accepted it without UNCLAIMED_ATOM.",
+      "check": "Confirm that st.lane, read only in the contract-mandated guard, needs no claim on o1, or add it to o1's atoms."
+    }
+  ]
+}

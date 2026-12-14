@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "e0578e3027554090bb74dba0a4d3830b",
+ "result": {
+  "duration_api_ms": 123521,
+  "stop_reason": "end_turn",
+  "session_id": "4ece3319-8ce8-4e5d-a2b4-c27ba8bc5ca9",
+  "total_cost_usd": 1.0342156000000002,
+  "usage": {
+   "input_tokens": 14,
+   "cache_creation_input_tokens": 71427,
+   "cache_read_input_tokens": 410920,
+   "output_tokens": 14327,
+   "output_tokens_details": {
+    "thinking_tokens": 7015
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 71427,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 835,
+     "cache_read_input_tokens": 74975,
+     "cache_creation_input_tokens": 1242,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1242
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 14327,
+    "cacheReadInputTokens": 410920,
+    "cacheCreationInputTokens": 71427,
+    "webSearchRequests": 0,
+    "costUSD": 1.0342156000000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 7015,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 71427,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 9,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the first run (1 of 6 used): all 7 witnesses gave their expected verdicts.\n\n**The rule** (`NRS_484B_250_4_o1.lean`):\n- **Who it covers:** `s` must be a vehicle under the `DEF-NRS-484A-320::vehicle` definition.\n- **When it applies:** `s` enters an intersection `x` (`drv_position_enters_region`) from a lane or road that enters `x`. Lanes are checked first; another kind of travel region counts only when no lane `s` is on enters `x`. That lane or road (or `x` itself) must be controlled by a traffic signal that is uncovered and inoperative at the moment `s` enters.\n- **What it requires:** `s` complies with both `NRS_484B_250_4_o2` (the stop) and `NRS_484B_250_4_o3` (proceeding cautiously and yielding). They are referenced by name with `s` mapped to `s`, not copied in.\n- **Choices:** none of my own. The record left nothing open, so there are no added `narrowings` entries.\n\n**The witnesses** (`NRS_484B_250_4_o1.lean` under `TrafficSpecWitness`): a lane 60 m long leads east into a 16 m intersection, with a stop line painted 2 m before it.\n- **The four planned scenes:**\n  - `forbid`: `s` drives through at 10 m/s past a dark, inoperative signal → violated.\n  - `permit`: `s` stops 10 cm short of the line, then enters with no one else around → compliant.\n  - `idle`: the signal shows green → not applicable.\n  - `blind`: `forbid` with the inoperative reading hidden → unknown.\n- **Three extra branch scenes**, so each part of the condition is tested:\n  - `branch_1`: the signal controls the intersection itself → violated.\n  - `branch_2`: `s` approaches on a one-way road with no lane → violated.\n  - `branch_3`: a lane and the road beneath it both enter the intersection, but the dark signal controls only the road. Since lanes come first, the rule doesn't apply → not applicable.\n\nI set the stop distance and speeds without seeing the run's tolerance values (I wasn't allowed to read them). The 10 cm stop margin passed the gate, but it may be tight if those values change.\n\n`task_result.md` is in the working directory. I didn't write `node_report.json` because no doubts remain.",
+  "ttft_ms": 51142,
+  "type": "result",
+  "duration_ms": 159970,
+  "uuid": "5cf6c969-df6a-468e-bfb6-df7247d43b38",
+  "ttft_stream_ms": 1169,
+  "time_to_request_ms": 309,
+  "first_content_frame_ms": 1169,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 14327,
+    "cacheReadInputTokens": 410920,
+    "cacheCreationInputTokens": 71427,
+    "webSearchRequests": 0,
+    "costUSD": 1.0342156000000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 7015,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 71427,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T06:20:15.758Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

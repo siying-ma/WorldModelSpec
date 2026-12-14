@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "e0578e3027554090bb74dba0a4d3830b",
+ "result": {
+  "duration_api_ms": 236907,
+  "stop_reason": "end_turn",
+  "session_id": "d5c7abb6-bba6-46cf-9cd8-e020d8624d6a",
+  "total_cost_usd": 1.8660668400000004,
+  "usage": {
+   "input_tokens": 28,
+   "cache_creation_input_tokens": 110374,
+   "cache_read_input_tokens": 1200102,
+   "output_tokens": 28665,
+   "output_tokens_details": {
+    "thinking_tokens": 13166
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 110374,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 839,
+     "cache_read_input_tokens": 113135,
+     "cache_creation_input_tokens": 2029,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2029
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 28665,
+    "cacheReadInputTokens": 1200102,
+    "cacheCreationInputTokens": 110374,
+    "webSearchRequests": 0,
+    "costUSD": 1.8660668400000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 13166,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 110374,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_015wzF7yXxnAnUaqdkgNdGUk",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221s-1213-1847 --node_id NRS_484B_500 --help 2>/dev/null | head -0; true",
+     "description": "(skip)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 20,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "NRS_484B_500 now passes the gate (`OK`, 18 witnesses, 27 names). It took 2 of the 6 runs.\n\n**Gate runs:**\n1. `CHECK_FAIL`: the stop-sign/signal exception read which intersection a carrier enters (`st_lane_enters`) on any region s occupies. It needed the lane-first rule from that atom's contract: a lane s occupies decides, and a roadway, shoulder or bike path is used only when no occupied lane enters the intersection. I added that rule and two witnesses for it:\n   - `branch_11` (compliant): s is on a roadway approach with no lane recorded.\n   - `branch_12` (violated): a stop sign governs the roadway under s, but the lane s occupies has no stop sign or signal.\n2. `OK`.\n\n**The rule:**\n- **Who it covers:** s is a vehicle (`DEF-NRS-484A-320::vehicle`) and the judged road user.\n- **When it applies:** s is on a travel region governed by a `hazardous_place` zone sign that does not mark a zone's end and whose conditions hold for s.\n- **What it requires:** s is not at rest, or one of the exceptions to \"stop\" in DEF-NRS-484A-260 holds:\n  - **Conflict with traffic:** another road user is in s's path within the queue gap, or is closing on s within the conflict horizon and clearance.\n  - **Police direction:** a police officer directing stop governs s's lane.\n  - **Stop sign or halting signal:** s is on an approach into an intersection governed by a stop sign or a halting signal, and is within the stop-point tolerance of the stop line or crosswalk that marks that approach. Where neither is recorded, the tolerance is measured to the intersection.\n\n**Witnesses:** besides the 7 planned scenarios, I added `branch_2` to `branch_12` so that every leaf of the rule changes at least one verdict. Together they cover:\n- an approaching car, the police officer and the stop-sign and signal cases;\n- s too far past a marked stop line or crosswalk (violated);\n- a sign whose conditions don't hold, and a zone-end sign (both not applicable);\n- the two lane-first cases above.\n\n**Choices the node left open:**\n- **Red arrow:** the record names it without a direction, so I wrote it once per direction.\n- **No narrowing:** I declared none.\n\nI have no open doubt about the node, so there is no `node_report.json`. Everything is in `task_result.md` in the working directory.",
+  "ttft_ms": 51612,
+  "type": "result",
+  "duration_ms": 371297,
+  "uuid": "0217b22f-fa2e-4cf4-8a19-17939e962146",
+  "ttft_stream_ms": 1076,
+  "time_to_request_ms": 389,
+  "first_content_frame_ms": 1076,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 28665,
+    "cacheReadInputTokens": 1200102,
+    "cacheCreationInputTokens": 110374,
+    "webSearchRequests": 0,
+    "costUSD": 1.8660668400000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 13166,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 110374,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T06:29:22.465Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

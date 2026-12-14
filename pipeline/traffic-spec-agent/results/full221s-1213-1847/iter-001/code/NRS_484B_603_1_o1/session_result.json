@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "e0578e3027554090bb74dba0a4d3830b",
+ "result": {
+  "duration_api_ms": 580835,
+  "stop_reason": "end_turn",
+  "session_id": "c6681929-d986-45c0-913f-c4938bcf8e92",
+  "total_cost_usd": 3.7733196600000007,
+  "usage": {
+   "input_tokens": 58,
+   "cache_creation_input_tokens": 175758,
+   "cache_read_input_tokens": 3719273,
+   "output_tokens": 64007,
+   "output_tokens_details": {
+    "thinking_tokens": 43148
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 175758,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 856,
+     "cache_read_input_tokens": 177495,
+     "cache_creation_input_tokens": 3053,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3053
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 58,
+    "outputTokens": 64007,
+    "cacheReadInputTokens": 3719273,
+    "cacheCreationInputTokens": 175758,
+    "webSearchRequests": 0,
+    "costUSD": 3.7733196600000007,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 43148,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 175758,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01BWzyg1Q4hxy2PUFhvVYViZ",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221s-1213-1847 --node_id NRS_484B_603_1_o1 --help 2>/dev/null | head -0",
+     "description": "(not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 39,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The node `NRS_484B_603_1_o1` passes the gate (`OK`), using 2 of the 6 runs.\n\n**Run 1 failed with `GATE_TIMEOUT`**: the evaluation hit a stack overflow, and the gate didn't say where. At that point I had written the stopping-distance check as 2a·D ≤ 2a·L, which repeated the surface-dependent deceleration choice four times in every comparison. For run 2 I changed two things:\n- **Stopping distance:** D is now one choice among three, D = v·T + v²/(a + a) for ice, wet or dry. The divisor reads only parameters, so nothing measured is ever divided by.\n- **Variable names:** every quantified variable now has its own name.\n\nThe meaning is the same, and run 2 returned `OK`. I can't tell which change fixed the overflow; the simpler stopping-distance term is the more likely one.\n\n**The rule:**\n- **Applies when:** the vehicle is on a highway and at least one of the record's six circumstances holds: intersection, curve, crest, narrow lane, pedestrian or traffic hazard, weather or road surface.\n- **Requires four bounds:**\n  1. Where the intersection, crest or weather case applies, the stopping distance is within the recorded sight distance, the visibility distance and, in darkness, the headlamp reach.\n  2. On a curve, the cornering acceleration is within the reading's limit.\n  3. The lane leaves enough margin for lane-keeping drift at the vehicle's speed.\n  4. The stopping distance is within the gap to every pedestrian or traffic member in the path ahead.\n\n**One reading choice**, declared as a narrowing on t4: the record asks for the sight distance \"at s's position\", but sight distance is stored per region, not per position. I read it from each highway region the vehicle occupies. If a source records it on a lane or intersection instead, bound 1 comes out unknown. I logged this as a doubt for the reviewer in `node_report.json`.\n\n**Witnesses:** besides the five planned ones I added `branch_2` to `branch_14`, so that every condition changes at least one decided verdict. Two of them (`branch_13`, `branch_14`) put an object with no road-user class in the vehicle's path. They are needed because under this run's reading every pedestrian is also in the traffic aggregate, so the pedestrian condition only matters for something that is in neither.\n\nFiles are in the working directory:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 136794,
+  "type": "result",
+  "duration_ms": 1131809,
+  "uuid": "2d6febe1-cfff-4ea0-a9c0-037b36e0dafa",
+  "ttft_stream_ms": 877,
+  "time_to_request_ms": 182,
+  "first_content_frame_ms": 877,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 58,
+    "outputTokens": 64007,
+    "cacheReadInputTokens": 3719273,
+    "cacheCreationInputTokens": 175758,
+    "webSearchRequests": 0,
+    "costUSD": 3.7733196600000007,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 43148,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 175758,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T06:46:11.877Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

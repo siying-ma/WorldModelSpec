@@ -1,0 +1,310 @@
+{
+ "node_id": "NRS_484B_603_1_o2",
+ "law_refs": [
+  "NRS-484B-603-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "t1",
+   "text": "1. The fact that the speed of a vehicle is lower than the prescribed limits",
+   "role": "sibling"
+  },
+  {
+   "id": "t2",
+   "text": "does not relieve",
+   "role": "sibling"
+  },
+  {
+   "id": "t3",
+   "text": "a driver",
+   "role": "subject"
+  },
+  {
+   "id": "t4",
+   "text": "from the duty to decrease speed",
+   "role": "sibling"
+  },
+  {
+   "id": "t5",
+   "text": "when approaching and crossing an intersection",
+   "role": "sibling"
+  },
+  {
+   "id": "t6",
+   "text": "when approaching and going around a curve",
+   "role": "sibling"
+  },
+  {
+   "id": "t7",
+   "text": "when approaching a hill crest",
+   "role": "sibling"
+  },
+  {
+   "id": "t8",
+   "text": "when traveling upon any narrow or winding highway",
+   "role": "sibling"
+  },
+  {
+   "id": "t9",
+   "text": "or when special hazards exist or may exist with respect to pedestrians or other traffic",
+   "role": "sibling"
+  },
+  {
+   "id": "t10",
+   "text": "or by reason of weather or other highway conditions",
+   "role": "sibling"
+  },
+  {
+   "id": "t11",
+   "text": "and speed must be decreased",
+   "role": "obligation"
+  },
+  {
+   "id": "t12",
+   "text": "as may be necessary to avoid colliding with",
+   "role": "standard"
+  },
+  {
+   "id": "t13",
+   "text": "any person, vehicle or other conveyance",
+   "role": "condition"
+  },
+  {
+   "id": "t14",
+   "text": "on or entering a highway",
+   "role": "condition"
+  },
+  {
+   "id": "t15",
+   "text": "in compliance with legal requirements and the duty of all persons to use due care",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "t3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "DEF-NRS-484A-080: 'every person who drives or is in actual physical control of a vehicle'; read through the vehicle's controlled motion, the vehicle being of DEF-NRS-484A-320::vehicle, claimed whole."
+  },
+  {
+   "span": "t11",
+   "atoms": [
+    "kin.speed",
+    "kin.accel_longitudinal"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "Speed decreased: the vehicle's speed (kin.speed) kept within what the standard t12 requires, or the vehicle decelerating (kin.accel_longitudinal 'acceleration along heading, signed', not a stand-in for speed) or at rest (drv.motion.at_rest) where a conflict is under way."
+  },
+  {
+   "span": "t13",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "Persons, vehicles and other conveyances using a highway are what DEF-NRS-484A-285::traffic counts ('pedestrians, ridden or herded animals, vehicles and other conveyances either singly or together using any highway for purposes of travel'); 'vehicle' is DEF-NRS-484A-320::vehicle. Both aggregates are claimed whole, never expanded: a road user of either is one s must avoid."
+  },
+  {
+   "span": "t14",
+   "atoms": [
+    "rel.occupies",
+    "st.highway"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "On a highway: the road user's footprint overlaps a highway (rel.occupies, st.highway, DEF-NRS-484A-095 'the entire width between the boundary lines of every way dedicated to a public authority'); entering one: its footprint comes onto a highway at the observation (drv.position.enters_region)."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "t12",
+   "standard": "as may be necessary to avoid colliding with",
+   "concepts": [
+    "drv.interaction.in_path_ahead",
+    "rel.surface_gap",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "kin.speed",
+    "kin.accel_longitudinal",
+    "drv.motion.at_rest",
+    "env.wet_road",
+    "env.ice_or_snow",
+    "env.precipitation"
+   ],
+   "params": [
+    "p.perception_reaction_time",
+    "p.stopping_deceleration_dry",
+    "p.stopping_deceleration_wet",
+    "p.stopping_deceleration_ice",
+    "p.conflict_horizon",
+    "p.conflict_clearance",
+    "p.conflict_response_deceleration",
+    "p.halt_speed_tolerance"
+   ],
+   "convention": "stopping sight distance model (perception-reaction time at speed plus braking at a surface-dependent deceleration) against the gap to a road user in the path ahead; traffic-conflict technique (an approach to the conflict clearance within the time-to-collision horizon) answered by a deceleration above coasting and engine-braking levels or a halt",
+   "surrogate": true
+  },
+  {
+   "span": "t15",
+   "standard": "in compliance with legal requirements and the duty of all persons to use due care",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "kin.accel_longitudinal",
+    "drv.motion.at_rest"
+   ],
+   "params": [
+    "p.conflict_horizon",
+    "p.conflict_clearance",
+    "p.conflict_response_deceleration",
+    "p.halt_speed_tolerance"
+   ],
+   "convention": "traffic-conflict technique: due care in decreasing speed is shown by answering every serious conflict with a road user, within the time-to-collision horizon below the conflict clearance, by a deceleration above coasting and engine-braking levels or a halt",
+   "surrogate": true
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, has its footprint on a highway, and some road user u other than s, of the traffic aggregate or the vehicle aggregate, whose footprint overlaps a highway or enters one at the observation, lies in s's path ahead (drv.interaction.in_path_ahead) or approaches s within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance.",
+ "obligation": "For every such road user u: where u lies in s's path ahead, s's stopping distance (its speed times p.perception_reaction_time plus its speed squared over twice a, a being p.stopping_deceleration_ice where env.ice_or_snow holds, else p.stopping_deceleration_wet where env.wet_road or env.precipitation holds, else p.stopping_deceleration_dry; written as products) is at most the surface gap between their bodies; and where u approaches s within p.conflict_horizon to below p.conflict_clearance, s is at rest (drv.motion.at_rest with p.halt_speed_tolerance) or its longitudinal acceleration is at most minus p.conflict_response_deceleration.",
+ "params": [
+  "p.perception_reaction_time",
+  "p.stopping_deceleration_dry",
+  "p.stopping_deceleration_wet",
+  "p.stopping_deceleration_ice",
+  "p.conflict_horizon",
+  "p.conflict_clearance",
+  "p.conflict_response_deceleration",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "t3",
+   "why": "'a driver' is read through the vehicle's controlled motion",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "t15",
+   "why": "compliance with legal requirements and with the duty of due care, a state of mind, is read only through the collision-avoidance bound: the subject's compliance with other legal requirements is judged by those rules, not here",
+   "kind": "reading"
+  },
+  {
+   "span": "t12",
+   "why": "a collision is read as avoided where the stopping distance stays within the gap to a road user ahead and every serious conflict is answered by braking or a halt; contact itself is not read",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s travels at 15 m/s on a dry highway, not decelerating, toward a pedestrian standing on the highway in its path ahead 10 m away: its stopping distance exceeds the gap."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s travels at 3 m/s toward the same pedestrian 10 m ahead: its stopping distance is well within the gap."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s travels at 15 m/s on a highway with no other road user in the scene."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s travels at 15 m/s toward a pedestrian in its path ahead, but the gap between their bodies is not observed.",
+   "masked": [
+    "rel.surface_gap",
+    "kin.extent"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

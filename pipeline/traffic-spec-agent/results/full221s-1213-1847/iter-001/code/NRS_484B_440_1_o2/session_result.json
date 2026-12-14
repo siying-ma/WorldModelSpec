@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "e0578e3027554090bb74dba0a4d3830b",
+ "result": {
+  "duration_api_ms": 407720,
+  "stop_reason": "end_turn",
+  "session_id": "188c23bb-08a6-4f02-be19-4bfa84bc861e",
+  "total_cost_usd": 2.9743104600000008,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 178965,
+   "cache_read_input_tokens": 1577113,
+   "output_tokens": 47834,
+   "output_tokens_details": {
+    "thinking_tokens": 30340
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 178965,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 988,
+     "cache_read_input_tokens": 180948,
+     "cache_creation_input_tokens": 2807,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2807
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 47834,
+    "cacheReadInputTokens": 1577113,
+    "cacheCreationInputTokens": 178965,
+    "webSearchRequests": 0,
+    "costUSD": 2.9743104600000008,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 30340,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 178965,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01TvkMbpupPsL4KXhwRgVkpC",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221s-1213-1847 --node_id NRS_484B_440_1_o2 --help 2>&1 | head -5; true",
+     "description": "Placeholder - not run"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 18,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for node `NRS_484B_440_1_o2`. It took 3 of the 6 allowed gate runs, and the gate reported 17 witnesses passing.\n\n**Gate runs**\n1. **CHECK_FAIL**: where the rule checks the road segment s is using to approach an intersection, it lacked a check that a lane under s counts before the roadway beneath it. I added that check, written exactly as the gate stated it.\n2. **VACUOUS**: no witness exercised the three parts of that new check. I added `branch_10` (the stop sign belongs to s's lane, so the rule does not apply) and `branch_11` (the stop sign belongs only to the roadway under s's lane, so the halt still counts and s complies).\n3. **OK**.\n\n**The rule**\n- **When it applies:** s is a vehicle standing on a roadway that lies on a highway, outside a business or residence district, and not recorded as disabled. It also does not apply to halts the definition of \"stopping\" excuses: queued behind a road user just ahead, avoiding a closing conflict, stopped by a police officer, or held at a stop sign, red signal or active railway signal or gate near the stop line, crosswalk or intersection.\n- **What it requires:** on s's open side, the clear width must be at least the free-passage width (3.0 m in this run). The open side is the side whose road edge is farther away. The clear width is measured to the nearest of three things on that side: the road edge, an obstruction alongside s, or another standing vehicle alongside s.\n\n**Witnesses:** besides the seven planned ones, I added `branch_2` (a barrier alongside s), `branch_3` to `branch_9` (one for each excused kind of halt), and `branch_10`/`branch_11`.\n\n**Doubts, recorded in `node_report.json`:**\n- **Node o1 unavailable:** the record says to write the excused halts with \"atoms as in node o1\", which I couldn't see. I wrote them from this record's own text. That meant choosing that a red arrow counts in any direction, and that an active railway device means flashing lights or a gate lowering or down.\n- **Unclaimed atom:** the check the gate required uses `st.lane`, which the node does not claim. The gate accepted it.\n- **Road edges:** the rule reads every road edge in the scene, because no atom the node claims ties an edge to s's roadway.\n- **My two readings of g11:** the open side is set by the nearest road edge on each side of s. An obstruction counts as alongside s when its nearest gap to s's body runs straight across s's heading. I declared both as a narrowing on the rule.\n\nOne of my early shell commands was not the gate command and was refused before it ran. It used no gate run.\n\nFiles are in `results/full221s-1213-1847/iter-001/code/NRS_484B_440_1_o2/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 8056,
+  "type": "result",
+  "duration_ms": 978638,
+  "uuid": "8e02e6b4-43db-41e3-b40c-4255f2365e41",
+  "ttft_stream_ms": 1145,
+  "time_to_request_ms": 290,
+  "first_content_frame_ms": 1145,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 47834,
+    "cacheReadInputTokens": 1577113,
+    "cacheCreationInputTokens": 178965,
+    "webSearchRequests": 0,
+    "costUSD": 2.9743104600000008,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 30340,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 178965,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T06:13:19.013Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

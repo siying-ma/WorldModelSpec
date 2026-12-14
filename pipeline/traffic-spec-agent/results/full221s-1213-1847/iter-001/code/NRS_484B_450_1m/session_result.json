@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "e0578e3027554090bb74dba0a4d3830b",
+ "result": {
+  "duration_api_ms": 280731,
+  "stop_reason": "end_turn",
+  "session_id": "0243d2c6-e830-4b1b-8abc-87a7238b74a6",
+  "total_cost_usd": 2.4289401400000004,
+  "usage": {
+   "input_tokens": 28,
+   "cache_creation_input_tokens": 152043,
+   "cache_read_input_tokens": 1627157,
+   "output_tokens": 33312,
+   "output_tokens_details": {
+    "thinking_tokens": 17210
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 152043,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 863,
+     "cache_read_input_tokens": 153409,
+     "cache_creation_input_tokens": 3424,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3424
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 33312,
+    "cacheReadInputTokens": 1627157,
+    "cacheCreationInputTokens": 152043,
+    "webSearchRequests": 0,
+    "costUSD": 2.4289401400000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 17210,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 152043,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01CQjwuqX1e2fXFnnDp8BaVd",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221s-1213-1847 --node_id NRS_484B_450_1m --help 2>/dev/null | head -0; true",
+     "description": "(no-op placeholder)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 20,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_450_1m on run 3 of 6, with 15 witnesses passing. It also reported one witness as \"not decided with the run's library as the rule-set members\"; it did not judge that one.\n\n**Gate runs:**\n1. **CHECK_FAIL:** e4 picked s's approach route (the lane or roadway leading into the intersection) from any travel region s occupies. The gate required the \"lane-first\" check from the `st.lane_enters` contract: a lane s occupies decides before a roadway beneath it. I added that check.\n2. **VACUOUS:** no witness exercised two parts of that check. I added `branch_9`, where s's route is a roadway with lanes beside it, so each part changes the verdict.\n3. **OK.**\n\n**How the rule reads:** it applies to a vehicle (the subject) whose footprint overlaps an elevated structure. The duty is \"not at rest\", and each of the four exceptions is an alternative way to comply:\n- **e1, conflict with traffic:** another road user is in s's path ahead within the queue gap, or is closing on s to a conflict distance within the time horizon.\n- **e2, compliance with law:** some rule of the library requires s to halt here.\n- **e3, police direction:** a police officer's stop direction governs a lane s occupies.\n- **e4, traffic-control device:** a stop sign, or a signal showing red, a red arrow, flashing red or yellow, governs s's route or the intersection it enters. s must also be outside the intersection and within the stop-point tolerance of the stop line or crosswalk for its route. Where no mark is recorded for the route, the intersection edge counts instead.\n\n**Witnesses:** besides the planned ones, I added `branch_4` to `branch_9` so that every part of the formula changes some witness's verdict. The e2 witnesses use one small rule of their own, defined in the witness file: a flagger's stop direction requires a halt. It is separate from e3, which only reads police officers.\n\n**Doubts, recorded in `node_report.json` for review (both on e4):**\n- The lane-first check needs the `st.lane` atom, which the node does not claim. The gate required the check and did not flag the atom, but the node's e4 element should probably list it.\n- The record says s overlaps \"an approach carrier\". I wrote it as \"some route\", but the `st.lane_enters` contract says a rule must never pick the route that favours the road user. A vehicle straddling two approach routes could get the exception through the favourable one.\n\nFiles are in `NRS_484B_450_1m/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 37388,
+  "type": "result",
+  "duration_ms": 488505,
+  "uuid": "41eac67e-af46-45ab-9a93-0497f537dd49",
+  "ttft_stream_ms": 1432,
+  "time_to_request_ms": 544,
+  "first_content_frame_ms": 1432,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 33312,
+    "cacheReadInputTokens": 1627157,
+    "cacheCreationInputTokens": 152043,
+    "webSearchRequests": 0,
+    "costUSD": 2.4289401400000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 17210,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 152043,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T06:24:52.055Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

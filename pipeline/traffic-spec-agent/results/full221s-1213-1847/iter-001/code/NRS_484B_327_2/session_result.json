@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "e0578e3027554090bb74dba0a4d3830b",
+ "result": {
+  "duration_api_ms": 87770,
+  "stop_reason": "end_turn",
+  "session_id": "caa04a23-064c-4330-b4af-75071136570e",
+  "total_cost_usd": 1.00478136,
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 71575,
+   "cache_read_input_tokens": 635948,
+   "output_tokens": 10678,
+   "output_tokens_details": {
+    "thinking_tokens": 2872
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 71575,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 595,
+     "cache_read_input_tokens": 74912,
+     "cache_creation_input_tokens": 1453,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1453
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 10678,
+    "cacheReadInputTokens": 635948,
+    "cacheCreationInputTokens": 71575,
+    "webSearchRequests": 0,
+    "costUSD": 1.00478136,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2872,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 71575,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_014371V3Tv22wjxLyotLoYxp",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221s-1213-1847 --node_id NRS_484B_327_2 2>&1 | head -0; true",
+     "description": "placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 11,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_327_2: all 10 witnesses gave their expected verdicts. That was the first run counted against the budget, so 5 of the 6 remain.\n\n**The rule:**\n- **Who it covers:** `s` must be a member of the traffic aggregate (`ru_aggregate s \"DEF-NRS-484A-285::traffic\"`).\n- **When it applies:** `s`'s footprint overlaps a travel region that lies on a highway, and that region is governed by either:\n  - a `closed_to_traffic` regulatory sign whose conditions hold for `s`, or\n  - a temporary traffic control device (the barricade).\n- **What it requires:** `s` is at rest (`drv_motion_at_rest`, with `p.halt_speed_tolerance`).\n- **Case and purpose:** the `on_closed_highway` case requires a halt across the whole applicability, and the purpose is `deviceInstruction`.\n- **Narrowings:** none of my own; every reading used is already in the node's record.\n\n**The witnesses:** a lane on a highway, with a car (or a pedestrian in `branch_1`) moving east over three observations.\n- **Speeds:** drive 13 m/s, creep 1 m/s, halt 0, pedestrian 1.5 m/s.\n- **`blind`:** the sign's governed regions are unobserved and `dev.governs` is masked.\n- **`idle` and `purpose_device_instruction_off`:** the same scenes with no devices.\n\nBefore that I ran the gate twice on the unchanged skeleton files. Neither run counted. I also tried to pipe the gate command, which the hook refused, so it never ran.\n\n`task_result.md` is in the working directory. I didn't write `node_report.json` because I have no open doubts.",
+  "ttft_ms": 7912,
+  "type": "result",
+  "duration_ms": 137860,
+  "uuid": "abe76bba-8d12-4407-a9ee-03cf8ee2a6be",
+  "ttft_stream_ms": 978,
+  "time_to_request_ms": 226,
+  "first_content_frame_ms": 978,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 10678,
+    "cacheReadInputTokens": 635948,
+    "cacheCreationInputTokens": 71575,
+    "webSearchRequests": 0,
+    "costUSD": 1.00478136,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2872,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 71575,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T05:56:20.605Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

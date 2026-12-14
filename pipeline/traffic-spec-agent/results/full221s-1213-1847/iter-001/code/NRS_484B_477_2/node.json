@@ -1,0 +1,235 @@
+{
+ "node_id": "NRS_484B_477_2",
+ "law_refs": [
+  "NRS-484B-477-2"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "b1",
+   "text": "2.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s1",
+   "text": "A person",
+   "role": "subject"
+  },
+  {
+   "id": "o1",
+   "text": "shall not stop, stand or park",
+   "role": "obligation"
+  },
+  {
+   "id": "s2",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "t1",
+   "text": "within an alley",
+   "role": "trigger"
+  },
+  {
+   "id": "c1",
+   "text": "in such position as to block the driveway or entrance to any abutting property",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: \"the road user whose conduct a rule judges (the ego)\"; read through the vehicle's controlled motion (agency reading)."
+  },
+  {
+   "span": "o1",
+   "atoms": [
+    "prim.closest_approach_distance",
+    "prim.closest_approach_within",
+    "rel.surface_gap",
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "dev.human_direction",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region",
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "st.lane_enters",
+    "st.entrance_of",
+    "st.stop_line",
+    "st.crosswalk",
+    "st.intersection",
+    "st.region_geometry"
+   ],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.interaction.in_path_ahead"
+   ],
+   "justification": "\"Stop\", when prohibited, is DEF-NRS-484A-260: \"any halting, even momentarily, of a vehicle, whether occupied or not, except when necessary to avoid conflict with other traffic or in compliance with the directions of a police officer or official traffic-control device\": drv.motion.at_rest (\"complete cessation from movement\" within p.halt_speed_tolerance), with the definition's exceptions carried whole (rule 0c): conflict with a member of traffic (DEF-NRS-484A-285::traffic) in s's path ahead (drv.interaction.in_path_ahead, rel.surface_gap within p.queue_standstill_gap) or approaching within p.conflict_horizon below p.conflict_clearance (prim.closest_approach_within / _distance, a conflict bound, not contact); a police_officer direction with indication stop (dev.human_direction) governing a travel region s occupies (dev.governs, rel.occupies, st.travel_region); a stop sign or a signal head displaying circular_red, red_arrow, flashing_red or circular_yellow governing s's approach carrier into an intersection (st.lane_enters), s within p.stop_point_tolerance (st.region_geometry) of the stop line or crosswalk marking that carrier's entrance (st.entrance_of, st.stop_line, st.crosswalk) or of the intersection where none is recorded. Standing and parking (DEF-NRS-484A-250, DEF-NRS-484A-155) are halts as well."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "\"Vehicle\" is the admitted legal aggregate DEF-NRS-484A-320::vehicle (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\")."
+  },
+  {
+   "span": "t1",
+   "atoms": [
+    "rel.occupies",
+    "st.alley"
+   ],
+   "derived": [],
+   "justification": "\"Alley\" is DEF-NRS-484A-015: \"a highway: 1. Within a city block set apart for public use, vehicular traffic and local convenience\": st.alley, \"a narrow way within a block serving the rear of properties\", anchored by rel.occupies."
+  },
+  {
+   "span": "c1",
+   "atoms": [
+    "st.driveway_or_alley_entrance",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "st.driveway_or_alley_entrance: \"the place where a driveway, a private road, an alley or another entrance to abutting property meets the highway; kind ∈ {driveway, private_road, alley, property}\". \"Driveway\" is DEF-NRS-484A-190 (\"every way or place in private ownership and used for vehicular travel by the owner\"), and the law's words add any entrance to abutting property, so the kinds driveway, private_road and property are read, whether or not recorded private; the kind alley is no entrance to abutting property and is left out. Blocking it is read as s's body lying in front of the entrance: the ground distance from s's body to the entrance region (st.region_geometry, zero where they overlap) at most p.curbside_feature_reach, whose convention is the distance \"at which the vehicle stands in front of the feature\"."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "o1",
+   "why": "The duty constrains where a vehicle may stop, stand or park."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a road user of the vehicle aggregate, has its footprint on an alley (st.alley), and its body lies within p.curbside_feature_reach (ground distance, st.region_geometry, zero where they overlap) of a region of kind st.driveway_or_alley_entrance whose kind attribute is driveway, private_road or property.",
+ "obligation": "s is not at rest (drv.motion.at_rest with p.halt_speed_tolerance), or an exception of DEF-NRS-484A-260 holds at the observation: some road user of the traffic aggregate other than s lies in s's path ahead (drv.interaction.in_path_ahead) with the surface gap at most p.queue_standstill_gap, or approaches s within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance; a direction of role police_officer with indication stop governs a travel region s occupies; or s's footprint overlaps an approach carrier entering an intersection that a stop sign, or a signal head displaying circular_red, red_arrow, flashing_red or circular_yellow, governs, s overlaps no part of that intersection, and s's body lies within p.stop_point_tolerance of a stop line or crosswalk recorded as marking that carrier's entrance, or of the intersection where the carrier's marks are observed and none is recorded.",
+ "params": [
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.curbside_feature_reach",
+  "p.halt_speed_tolerance",
+  "p.queue_standstill_gap",
+  "p.stop_point_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "Who stops the vehicle is read through its controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "o1",
+   "why": "The exceptions DEF-NRS-484A-260 attaches to stopping are read as excepting the halt whether it is a stop, a stand or a park.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s is at rest in an alley with its body overlapping the entrance region of a garage (kind property) opening onto the alley; no other road user is in the scene and no officer or device governs its region."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s drives along the alley past the garage entrance at a speed above p.halt_speed_tolerance."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s is at rest in the alley with every entrance farther than p.curbside_feature_reach from its body."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s is at rest in the alley beside an entrance whose boundary is not recorded.",
+   "masked": [
+    "st.region_geometry"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "s is at rest overlapping the garage entrance directly behind a halted car in its path ahead in the alley, the surface gap within p.queue_standstill_gap."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "The external situation of the forbid scenario, alone in the scene: s is at rest at the place the rule governs."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "The same scene as purpose_standing_or_parking_halt, s moving through the place at a speed above p.halt_speed_tolerance."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

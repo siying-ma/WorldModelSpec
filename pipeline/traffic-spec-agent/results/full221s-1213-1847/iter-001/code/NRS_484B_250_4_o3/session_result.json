@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "e0578e3027554090bb74dba0a4d3830b",
+ "result": {
+  "duration_api_ms": 632488,
+  "stop_reason": "end_turn",
+  "session_id": "8e9c984c-83de-4abd-8674-9e10090d2285",
+  "total_cost_usd": 3.3103965400000006,
+  "usage": {
+   "input_tokens": 28,
+   "cache_creation_input_tokens": 160405,
+   "cache_read_input_tokens": 1551897,
+   "output_tokens": 70786,
+   "output_tokens_details": {
+    "thinking_tokens": 53652
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 160405,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 813,
+     "cache_read_input_tokens": 162533,
+     "cache_creation_input_tokens": 2662,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2662
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 70786,
+    "cacheReadInputTokens": 1551897,
+    "cacheCreationInputTokens": 160405,
+    "webSearchRequests": 0,
+    "costUSD": 3.3103965400000006,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 53652,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 160405,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 17,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on node NRS_484B_250_4_o3: the rule is written and all 14 witnesses (the 7 planned plus `branch_4`–`branch_10`) reach their expected verdicts. It took two counted gate runs out of six. One earlier run on the unchanged skeletons wasn't counted.\n\n**How the rule reads:**\n- **Applies when:** a vehicle `s` is in an intersection and has stayed there since it entered. It entered through an approach lane (or a road segment, where no lane is recorded), lanes first.\n  - A signal head governing that approach, or the intersection itself, was uncovered and inoperative at the entry.\n  - Before entering, `s` stopped within the tolerance short of one place: the painted stop line; if there is none, the crosswalk; if there is neither, the intersection edge.\n  - Between that stop and the entry, `s` stayed on the approach and out of the intersection.\n- **Duty at the entry:** no other vehicle is in the intersection. No other vehicle is waiting on a different approach after coming to rest before `s` did.\n- **Duty while in the intersection (proceeding cautiously):** if another road user's closest approach falls within the time horizon and below the clearance distance, `s` must be stopped or braking at least as hard as the response deceleration.\n\n**Gate runs:**\n1. The first counted run returned `VACUOUS`: no witness depended on the \"if there is none\" checks (no stop line, then no crosswalk).\n2. I changed only the witnesses. `branch_4` gained a sign-indicated stopping place for `s`'s lane and a painted line that marks a different lane. `branch_5` gained a crosswalk that marks a different lane. The second run returned `OK`.\n\n**Open points:** I declared no narrowings. Four readings could differ from what the plan meant, so I filed them as doubts in `node_report.json`:\n- **\"Another approach\":** read as an approach `s` does not occupy. `s`'s own approach isn't in scope in the duty formula.\n- **Whose stop came first:** `s`'s stop time is taken from its most recent halt, which may not be the qualifying stop if it halted again afterwards.\n- **\"Without overlapping the intersection\":** applied to the stop at all three places, not only at the intersection edge.\n- **\"Short of the mark\":** read strictly, so the mark must be ahead of the vehicle's centre point.\n\n`task_result.md` has the per-run log and these choices.",
+  "ttft_ms": 57976,
+  "type": "result",
+  "duration_ms": 1245527,
+  "uuid": "c6c3e6eb-cac5-4b9d-a8e3-10d781d3e72b",
+  "ttft_stream_ms": 1394,
+  "time_to_request_ms": 490,
+  "first_content_frame_ms": 1394,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 70786,
+    "cacheReadInputTokens": 1551897,
+    "cacheCreationInputTokens": 160405,
+    "webSearchRequests": 0,
+    "costUSD": 3.3103965400000006,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 53652,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 160405,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T06:13:56.267Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

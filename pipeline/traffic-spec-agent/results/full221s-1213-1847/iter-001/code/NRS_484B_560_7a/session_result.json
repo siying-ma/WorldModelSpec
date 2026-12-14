@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "e0578e3027554090bb74dba0a4d3830b",
+ "result": {
+  "duration_api_ms": 179822,
+  "stop_reason": "end_turn",
+  "session_id": "2994c5cf-9f29-4845-b378-c11438daa009",
+  "total_cost_usd": 1.7113045400000002,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 115799,
+   "cache_read_input_tokens": 1069117,
+   "output_tokens": 20771,
+   "output_tokens_details": {
+    "thinking_tokens": 10020
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 115799,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 874,
+     "cache_read_input_tokens": 118858,
+     "cache_creation_input_tokens": 1731,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1731
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 20771,
+    "cacheReadInputTokens": 1069117,
+    "cacheCreationInputTokens": 115799,
+    "webSearchRequests": 0,
+    "costUSD": 1.7113045400000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 10020,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 115799,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01Fr86bNXQqcyqjUm5538gT8",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221s-1213-1847 --node_id NRS_484B_560_7a --help 2>/dev/null | head -0; true",
+     "description": "(not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the first run (8 witnesses, 17 names, composes nothing), using 1 of the 6 runs. Separately, I made one stray shell call (the gate command with extra arguments and a pipe), which the hook refused before it ran.\n\n**Rule** (`NRS_484B_560_7a.lean`):\n- **Who it covers:** `s` belongs to the aggregate `DEF-NRS-484A-320::vehicle`.\n- **When it applies:** there is a railroad crossing `c` that `s` hasn't completely crossed yet. Either its footprint overlaps `c` now, or it entered `c` earlier and its body has stayed less than 15 ft (`Units.feet 15`) from the crossing at every observation since. Once the body is 15 ft away, the rule no longer applies.\n- **The duty:** `s` must not be at rest, unless one of two exceptions holds:\n  - **Avoiding a conflict:** another road user's centre will come within `p.conflict_clearance` of `s`'s centre within `p.conflict_horizon`.\n  - **Following directions:** something governs a travel region `s` is on: a police officer directing stop, a stop sign, or a signal head showing circular red, a red arrow or flashing red.\n\n**One choice the record left open:** the record says `red_arrow` with no direction, but the vocabulary only accepts a red arrow with a direction. I wrote it as any of the four directions. That covers the record's words in full, so I declared no narrowing.\n\n**Witnesses:**\n\n| Witness | Expected | Scene |\n|---|---|---|\n| forbid | violated | Halts on the crossing behind a car standing beyond it. |\n| permit | compliant | Crosses without stopping and stops with its rear 10 m past the crossing. |\n| idle | not applicable | No crossing on the road. |\n| blind | unknown | Stops just short of the crossing; whether it was on it is hidden. |\n| branch_1 | compliant | Halts while a car on the cross street closes in, then completes the crossing. |\n| branch_2 | compliant | The forbid halt, with a police officer directing stop. |\n| branch_3 | compliant | The forbid halt, with a stop sign. |\n| branch_4 | compliant | The forbid halt, with a red signal. |\n\nI added branches 2–4 so that each type of direction decides at least one witness.\n\nI found nothing wrong with the node, so I wrote no `node_report.json` or `dependency_defect.json`.\n\nFiles are in `NRS_484B_560_7a/` under `results/full221s-1213-1847/iter-001/code/`:\n- task_result.md",
+  "ttft_ms": 30551,
+  "type": "result",
+  "duration_ms": 213170,
+  "uuid": "bbb824a1-4a6e-4790-8bc2-fc1e1c5d2d5b",
+  "ttft_stream_ms": 1276,
+  "time_to_request_ms": 475,
+  "first_content_frame_ms": 1276,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 20771,
+    "cacheReadInputTokens": 1069117,
+    "cacheCreationInputTokens": 115799,
+    "webSearchRequests": 0,
+    "costUSD": 1.7113045400000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 10020,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 115799,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T06:30:52.871Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

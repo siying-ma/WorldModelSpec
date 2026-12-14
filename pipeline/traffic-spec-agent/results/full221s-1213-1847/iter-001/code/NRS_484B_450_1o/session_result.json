@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "e0578e3027554090bb74dba0a4d3830b",
+ "result": {
+  "duration_api_ms": 296233,
+  "stop_reason": "end_turn",
+  "session_id": "b2d18f50-1e1f-4bb5-8465-e80984ad8ff0",
+  "total_cost_usd": 2.73506046,
+  "usage": {
+   "input_tokens": 42,
+   "cache_creation_input_tokens": 155297,
+   "cache_read_input_tokens": 2724973,
+   "output_tokens": 34944,
+   "output_tokens_details": {
+    "thinking_tokens": 16933
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 155297,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1158,
+     "cache_read_input_tokens": 158517,
+     "cache_creation_input_tokens": 1570,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1570
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 42,
+    "outputTokens": 34944,
+    "cacheReadInputTokens": 2724973,
+    "cacheCreationInputTokens": 155297,
+    "webSearchRequests": 0,
+    "costUSD": 2.73506046,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 16933,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 155297,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01NFfy67NfLbNBdr98XzSqM2",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221s-1213-1847 --node_id NRS_484B_450_1o --help 2>&1 | head -0; true",
+     "description": "(skipped)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 30,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_450_1o on its 4th run: 19 witnesses, all decided as planned. After that run I only edited the rule file's header comment, so the harness's final re-run should give the same result.\n\n**Rule**\n- **Class:** `s` is the subject and a member of the vehicle aggregate.\n- **When it applies:** `s` is in a place where a prohibiting device or curb marking holds. That is a no_stopping, no_standing or no_parking sign whose conditions hold now and which governs a region `s` occupies, or a no_stopping or no_parking curb zone under `s`.\n- **Duty:** forbids, at each place, the halt that place prohibits:\n  - **Stopping:** `s` must not be at rest.\n  - **Standing:** `s` must not be at rest with all doors closed.\n  - **Parking:** `s` must not be at rest, unless a door is open and the time since it came to rest is at most `p.commercial_loading_dwell_time`.\n- **Exceptions:** e1–e4 are all meets_duty, written beside the duty as alternatives. The rule also declares the purpose `standingOrParking`.\n\n**Gate runs**\n1. **CHECK_FAIL:** e4 read which intersection a region enters without the \"lane first\" guard that the lane-entry relation requires. I added it.\n2. **BUILD_FAIL:** two leftover identifiers from a rename. Fixed.\n3. **VACUOUS:** no witness exercised the guard's two inner conditions. I added `branch_13`, a scene with a roadway under the lane: only the roadway has a stop sign, the lane decides, so the result is violated.\n4. **OK.**\n\nOne extra shell command I tried was refused by the hook. It never ran the gate.\n\n**Witnesses**\n- **Added:** `branch_4`–`branch_13` beyond the planned set, covering:\n  - e1 on both limbs: a vehicle in the path ahead, and one closing from behind.\n  - e2, e3 and e4 three ways: stop sign with stop line, red signal with crosswalk, and no mark recorded.\n  - Both outcomes under a no_standing sign: doors closed and door open.\n- **Exception e2:** every witness supplies one small member rule (a yield sign requires a halt) so that e2 has a definite value.\n\n**Two open doubts, in `node_report.json`**\n- **e4 reads an atom the node does not claim:** the guard needs `st_lane`, which the node doesn't list. The gate required the guard and accepted the atom, but the planner should probably add `st.lane` to e4's element.\n- **e2 may not decide with the real library:** the gate reported one witness \"not decided with the run's library as the rule-set members\". If the library has no rule requiring a halt, e2 is unknown in use, and a violated result can turn into unknown.\n\nThe narrowings list is empty. I made three small choices the node left open, and they are recorded in the rule header and `task_result.md`:\n- \"red arrow\" is written as all four directions.\n- In e1, the gap between vehicles is the straight distance, not a component along or across the heading.\n- In e4, \"none recorded\" means no stop line or crosswalk is recorded as marking that lane.\n\nFiles are in `results/full221s-1213-1847/iter-001/code/NRS_484B_450_1o`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 27197,
+  "type": "result",
+  "duration_ms": 735601,
+  "uuid": "3cf00425-36e1-4fe8-821c-9ce766cbdac7",
+  "ttft_stream_ms": 1222,
+  "time_to_request_ms": 389,
+  "first_content_frame_ms": 1222,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 42,
+    "outputTokens": 34944,
+    "cacheReadInputTokens": 2724973,
+    "cacheCreationInputTokens": 155297,
+    "webSearchRequests": 0,
+    "costUSD": 2.73506046,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 16933,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 155297,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T06:30:56.103Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

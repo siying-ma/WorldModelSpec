@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "o1",
+   "why": "The record maps the device exception of DEF-NRS-484A-260 with st.travel_region carriers and st.lane_enters but claims no st.lane. The gate's CHECK_FAIL required the lane-first guard 'st_lane c ∨ ¬∃ lane n. rel_occupies s n ∧ st_lane_enters n i', so the written rule reads st_lane and quantifies over the lane kind, which the node does not claim. The gate then accepted it without UNCLAIMED_ATOM.",
+   "check": "Decide whether the node should claim st.lane for the approach-carrier guard, or whether the guard is a Core-mandated reading that needs no claim."},
+  {"span": "o1",
+   "why": "The record's obligation says 's's footprint overlaps an approach carrier entering an intersection that ... governs'. The rule writes this existentially over carriers: the exception holds through any one governed carrier. The st.lane_enters contract says a duty is owed through every approach carrier and a rule 'never picks the carrier that favours the road user'. Here the carrier serves an exception (an excuse for halting), so the existential favours the road user where several approach carriers are occupied.",
+   "check": "Decide whether the device exception should hold only when it holds through every approach carrier s occupies (universal), or through some carrier as written."}
+]}

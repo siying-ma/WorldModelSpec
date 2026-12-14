@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "e0578e3027554090bb74dba0a4d3830b",
+ "result": {
+  "duration_api_ms": 464383,
+  "stop_reason": "end_turn",
+  "session_id": "da08bc4d-1271-4a7b-892d-881e73841b7f",
+  "total_cost_usd": 3.4418328999999996,
+  "usage": {
+   "input_tokens": 60,
+   "cache_creation_input_tokens": 176001,
+   "cache_read_input_tokens": 3548855,
+   "output_tokens": 50546,
+   "output_tokens_details": {
+    "thinking_tokens": 31295
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 176001,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 907,
+     "cache_read_input_tokens": 177575,
+     "cache_creation_input_tokens": 3216,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3216
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 60,
+    "outputTokens": 50546,
+    "cacheReadInputTokens": 3548855,
+    "cacheCreationInputTokens": 176001,
+    "webSearchRequests": 0,
+    "costUSD": 3.4418328999999996,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 31295,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 176001,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01C2AsznNHhWkimA3TWpgWEc",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221s-1213-1847 --node_id NRS_484B_603_1_o2 --help 2>/dev/null | head -0; true",
+     "description": "(not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 40,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate passes: **OK**, with 14 witnesses, using 5 of the 6 runs.\n\n**What the rule says**\n- **Who it applies to:** `s` is a vehicle on a highway, and some other road user `u` is either in `s`'s path ahead or in a serious conflict with it. A serious conflict means their centres come within the clearance inside the time horizon. `u` must be of the traffic or vehicle aggregate and be on or entering a highway.\n- **What `s` must do, for each such `u`:**\n  - If `u` is in the path ahead, `s`'s stopping distance must be within the surface gap to `u`. It is written as products, as the record asks: 2a·(v·t_r) + v·v ≤ 2a·gap.\n  - The deceleration `a` depends on the surface: ice first, then wet road or precipitation, then dry.\n  - If `u` is in a serious conflict, `s` must be at rest or braking at least at the response deceleration.\n- I added no narrowings.\n\n**Gate runs**\n- **Runs 1–3: stack overflow.** My first version picked the deceleration with a nested `Term.cond`. Cutting the witnesses to the four planned ones and reordering conjunctions didn't help. Writing the same selection as a case split, one bound per surface under its own condition, fixed it. Core's own handling of `Term.cond` looks harmless, so I think the problem is in a gate-side analysis. It's worth passing to whoever maintains the harness; it's also recorded in `task_result.md`.\n- **Run 4: `VACUOUS`.** No witness exercised the \"entering a highway\" leaf. I added `branch_10`: a car off every highway in a serious conflict with a non-braking `s`, while a pedestrian on the highway makes the rule apply.\n- **Run 5: `OK`.**\n\n**Witnesses:** the four planned ones, plus ten branches. These cover crossing conflicts where `s` doesn't brake, brakes, or is at rest; wet, precipitation, ice and dry cases where the surface decides the verdict; a road user off the highway; a car whose closest approach stays above the clearance; and the off-highway conflict.\n\n**Open doubt, filed in `node_report.json`, about t14 \"on or entering a highway\":** the record reads \"entering\" as the moment a road user's footprint comes onto the highway. That makes \"entering\" imply \"on\", so that part of the condition never adds a road user. The words more likely mean a road user about to come onto the highway, for example from a driveway. A reviewer should decide whether the record's mapping is intended.\n\nFiles are in `results/full221s-1213-1847/iter-001/code/NRS_484B_603_1_o2/`:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 64464,
+  "type": "result",
+  "duration_ms": 1130833,
+  "uuid": "417dc5b4-f6ac-419b-a29f-8f3d1970eab3",
+  "ttft_stream_ms": 1243,
+  "time_to_request_ms": 390,
+  "first_content_frame_ms": 1243,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 60,
+    "outputTokens": 50546,
+    "cacheReadInputTokens": 3548855,
+    "cacheCreationInputTokens": 176001,
+    "webSearchRequests": 0,
+    "costUSD": 3.4418328999999996,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 31295,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 176001,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T06:47:49.367Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}
