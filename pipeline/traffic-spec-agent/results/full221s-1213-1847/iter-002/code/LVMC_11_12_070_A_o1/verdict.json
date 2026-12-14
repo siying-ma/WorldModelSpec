@@ -1,0 +1,205 @@
+{
+ "verdict": "OK",
+ "details": [
+  "6 witnesses, 9 names, composes LVMC_11_20_040"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "body": {
+      "and": [
+       {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "c"
+           }
+          ],
+          "atom": "rel_occupies",
+          "params": []
+         },
+         {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "c"
+             },
+             {
+              "var": "x"
+             }
+            ],
+            "atom": "st_lane_enters",
+            "params": []
+           },
+           {
+            "or": [
+             {
+              "args": [
+               {
+                "var": "c"
+               }
+              ],
+              "atom": "st_lane",
+              "params": []
+             },
+             {
+              "not": {
+               "body": {
+                "and": [
+                 {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "var": "l"
+                   }
+                  ],
+                  "atom": "rel_occupies",
+                  "params": []
+                 },
+                 {
+                  "args": [
+                   {
+                    "var": "l"
+                   },
+                   {
+                    "var": "x"
+                   }
+                  ],
+                  "atom": "st_lane_enters",
+                  "params": []
+                 }
+                ]
+               },
+               "exists_region": {
+                "lit": "lane"
+               },
+               "var": "l"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "body": {
+           "args": [
+            {
+             "var": "x"
+            },
+            {
+             "var": "h"
+            }
+           ],
+           "derived": "drv_road_priority_way_at",
+           "params": []
+          },
+          "exists_region": {
+           "lit": "highway"
+          },
+          "var": "h"
+         },
+         {
+          "body": {
+           "implies": [
+            {
+             "args": [
+              {
+               "var": "x"
+              },
+              {
+               "var": "h"
+              }
+             ],
+             "derived": "drv_road_priority_way_at",
+             "params": []
+            },
+            {
+             "not": {
+              "args": [
+               {
+                "var": "c"
+               },
+               {
+                "var": "h"
+               }
+              ],
+              "atom": "st_on_way",
+              "params": []
+             }
+            }
+           ]
+          },
+          "forall_region": {
+           "lit": "highway"
+          },
+          "var": "h"
+         }
+        ]
+       }
+      ]
+     },
+     "exists_region": {
+      "lit": "travel_region"
+     },
+     "var": "c"
+    },
+    "exists_region": {
+     "lit": "intersection"
+    },
+    "var": "x"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_12_070_A_o1",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-12-070-A"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "map": {
+     "s": "s"
+    },
+    "rule": "LVMC_11_20_040"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "4c321c9f66e8d04484e1125e",
+  "candidate_digest": "1d3edc50a0e0f28ea84d03806ce3a5f8ad267b75ae267cb176b0cb2a3e0b99fd"
+ }
+}

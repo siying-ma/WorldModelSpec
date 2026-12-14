@@ -425,7 +425,7 @@
   "atoms": [
    "ru.aggregate=DEF-NRS-484A-320::vehicle"
   ],
-  "node": "LVMC_11_12_070_A_o2"
+  "node": "LVMC_11_12_070_A_o1"
  },
  "(a) the operator of a bus": {
   "atoms": [
@@ -2621,7 +2621,7 @@
    "st.on_way",
    "st.travel_region"
   ],
-  "node": "LVMC_11_12_070_A_o2"
+  "node": "LVMC_11_12_070_A_o1"
  },
  "at the first": {
   "atoms": [
@@ -3494,7 +3494,7 @@
    "st.lane_enters",
    "st.travel_region"
   ],
-  "node": "NRS_484B_307_8a_o1"
+  "node": "NRS_484B_307_8a_o2"
  },
  "fifteen feet": {
   "atoms": [
@@ -4636,6 +4636,21 @@
    "st.centre_turn_lane"
   ],
   "node": "NRS_484B_223_3c"
+ },
+ "must remain stopped or standing until the green signal is shown": {
+  "atoms": [
+   "dev.governs",
+   "dev.traffic_signal",
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.crosswalk",
+   "st.entrance_of",
+   "st.intersection",
+   "st.lane_enters",
+   "st.stop_line",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_307_8a_o2"
  },
  "must stop before entering the crosswalk on the nearest side of the intersection where the sign or pavement marking indicates where the stop must be made, or in the absence of any such crosswalk, sign or marking, then before entering the intersection": {
   "atoms": [
@@ -6382,10 +6397,8 @@
   "node": "LVMC_11_52_040_A"
  },
  "shall stop": {
-  "atoms": [
-   "drv.motion.at_rest"
-  ],
-  "node": "NRS_484B_310_1"
+  "atoms": [],
+  "node": "LVMC_11_12_070_A_o1"
  },
  "shall stop at a clearly marked stop line": {
   "atoms": [
@@ -7783,7 +7796,7 @@
    "ru.aggregate=DEF-NRS-484A-285::traffic",
    "ru.aggregate=DEF-NRS-484A-320::vehicle"
   ],
-  "node": "NRS_484B_307_8c"
+  "node": "NRS_484B_307_8a_o2"
  },
  "waiting to enter or about to enter such zone.": {
   "atoms": [
@@ -8304,7 +8317,7 @@
    "st.lane_enters",
    "st.travel_region"
   ],
-  "node": "NRS_484B_307_8c"
+  "node": "NRS_484B_307_8a_o2"
  },
  "where the signal is a steady yellow signal alone": {
   "atoms": [

@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "e3d9abcbabf64ce5a023d4c4e74289f2",
+ "result": {
+  "duration_api_ms": 506566,
+  "stop_reason": "end_turn",
+  "session_id": "ea447972-c9b0-462a-bb64-adea6840a17c",
+  "total_cost_usd": 3.4890405,
+  "usage": {
+   "input_tokens": 62,
+   "cache_creation_input_tokens": 161805,
+   "cache_read_input_tokens": 3678935,
+   "output_tokens": 57069,
+   "output_tokens_details": {
+    "thinking_tokens": 37075
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 161805,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 961,
+     "cache_read_input_tokens": 163438,
+     "cache_creation_input_tokens": 3157,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3157
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 62,
+    "outputTokens": 57069,
+    "cacheReadInputTokens": 3678935,
+    "cacheCreationInputTokens": 161805,
+    "webSearchRequests": 0,
+    "costUSD": 3.4890405,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 37075,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 161805,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01EDGfmDgLfFFtGWTPm8SK9s",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221s-1213-1847 --node_id NRS_484B_307_8a_o2 --help 2>&1 | head -0; true",
+     "description": "(no-op placeholder)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 39,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_307_8a_o2: all 16 witnesses pass. That took five of the six budgeted runs; the first two ran on the unchanged files and weren't counted.\n\n**The rule** (`NRS_484B_307_8a_o2.lean`):\n- **Who it applies to:** traffic that is a vehicle, on an approach that enters an intersection. Lanes count first; another kind of region (such as a roadway) counts only when s occupies no lane entering that intersection.\n- **When:** at least one signal head governs that approach, and every head governing it shows a steady red and nothing else.\n- **Exceptions:** it doesn't apply where the turn-on-red case of NRS_484B_307_8c or the two-cycles case of NRS_484B_307_8d holds.\n- **The duty:** for every approach s is on, s must not enter its stopping place while the red alone is shown. That place is the stop line recorded as marking the approach; if none, the crosswalk marking it; if neither, the intersection itself, entered from that approach.\n- **Purpose:** I added the node's device-instruction purpose, which the harness-written file left out.\n\n**Witnesses:** besides the eight planned, I added `branch_3` to `branch_10` so every part of the formula decides at least one witness. They cover a roadway as the approach, a crosswalk or the intersection as the stopping place, and the lanes-first and every-head conditions.\n\n**Runs that failed:**\n- Two runs failed on `branch_2`, the two-cycles exception. That witness only works with 50 ms sampling, an observed yaw rate and the assumption `asm.no_turn_prohibiting_device`. These are things 8d reads; this rule reads none of them.\n- One run failed to build because of a numeric literal I wrote wrong.\n- One run reported an unexercised condition, which `branch_10` now covers.\n\n**One open doubt**, sent to the operator in `node_report.json`. On the trigger span (\"a steady red signal alone\"), the rule goes slightly beyond the record's words in two ways:\n- It requires that some head governs the approach. Without this, \"every head\" would be true with no signal at all, and the no-device witness couldn't come out not applicable.\n- A head reporting `unknown` alongside red counts as not red alone, so the rule doesn't apply there. The record might instead mean the verdict should be unknown.\n\nA trigger span can't be narrowed, so I left both as doubts rather than narrowings.\n\nFiles are in `results/full221s-1213-1847/iter-002/code/NRS_484B_307_8a_o2/`:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 1512,
+  "type": "result",
+  "duration_ms": 834798,
+  "uuid": "fcd419d1-2262-46c2-a4b7-f68a176a759d",
+  "ttft_stream_ms": 1278,
+  "time_to_request_ms": 335,
+  "first_content_frame_ms": 1278,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 62,
+    "outputTokens": 57069,
+    "cacheReadInputTokens": 3678935,
+    "cacheCreationInputTokens": 161805,
+    "webSearchRequests": 0,
+    "costUSD": 3.4890405,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 37075,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 161805,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T07:12:47.858Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

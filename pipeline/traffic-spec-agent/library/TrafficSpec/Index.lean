@@ -3,6 +3,7 @@
   do not edit.
 -/
 import TrafficSpec.Core
+import TrafficSpec.Rules.LVMC_11.LVMC_11_12_070_A_o1
 import TrafficSpec.Rules.LVMC_11.LVMC_11_12_070_A_o2
 import TrafficSpec.Rules.LVMC_11.LVMC_11_12_070_B
 import TrafficSpec.Rules.LVMC_11.LVMC_11_12_080_A
@@ -206,6 +207,7 @@ import TrafficSpec.Rules.NRS_484B.NRS_484B_307_7a_o1
 import TrafficSpec.Rules.NRS_484B.NRS_484B_307_7a_o2
 import TrafficSpec.Rules.NRS_484B.NRS_484B_307_7a_o3
 import TrafficSpec.Rules.NRS_484B.NRS_484B_307_8a_o1
+import TrafficSpec.Rules.NRS_484B.NRS_484B_307_8a_o2
 import TrafficSpec.Rules.NRS_484B.NRS_484B_307_8b
 import TrafficSpec.Rules.NRS_484B.NRS_484B_307_8c
 import TrafficSpec.Rules.NRS_484B.NRS_484B_307_8d
@@ -333,6 +335,7 @@ import TrafficSpec.Concepts.road.yield_controlled_carrier
 namespace TrafficSpec
 /-- Every registered rule, in file order. -/
 def allRules : List Rule := [
+  TrafficSpec.Rules.LVMC_11_12_070_A_o1.rule,
   TrafficSpec.Rules.LVMC_11_12_070_A_o2.rule,
   TrafficSpec.Rules.LVMC_11_12_070_B.rule,
   TrafficSpec.Rules.LVMC_11_12_080_A.rule,
@@ -536,6 +539,7 @@ def allRules : List Rule := [
   TrafficSpec.Rules.NRS_484B_307_7a_o2.rule,
   TrafficSpec.Rules.NRS_484B_307_7a_o3.rule,
   TrafficSpec.Rules.NRS_484B_307_8a_o1.rule,
+  TrafficSpec.Rules.NRS_484B_307_8a_o2.rule,
   TrafficSpec.Rules.NRS_484B_307_8b.rule,
   TrafficSpec.Rules.NRS_484B_307_8c.rule,
   TrafficSpec.Rules.NRS_484B_307_8d.rule,

@@ -1,0 +1,255 @@
+{
+ "node_id": "NRS_484B_307_8a_o2",
+ "law_refs": [
+  "NRS-484B-307-8a"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "8.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s2",
+   "text": "Where the signal is a steady red signal alone",
+   "role": "trigger"
+  },
+  {
+   "id": "s3",
+   "text": "(a)",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s4",
+   "text": "Vehicular traffic",
+   "role": "subject"
+  },
+  {
+   "id": "s5",
+   "text": "facing the signal",
+   "role": "condition"
+  },
+  {
+   "id": "s6",
+   "text": "must stop before entering the crosswalk on the nearest side of the intersection where the sign or pavement marking indicates where the stop must be made, or in the absence of any such crosswalk, sign or marking, then before entering the intersection",
+   "role": "sibling"
+  },
+  {
+   "id": "s7",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s8",
+   "text": "except as otherwise provided in paragraphs (c) and (d) [(c) is appended below, NRS-484B-307-8d]",
+   "role": "reference"
+  },
+  {
+   "id": "s9",
+   "text": "must remain stopped or standing until the green signal is shown",
+   "role": "obligation"
+  },
+  {
+   "id": "s10",
+   "text": "(c) After complying with the requirement to stop, vehicular traffic facing such a signal and situated on the extreme right of the highway may proceed into the intersection for a right turn only when the intersecting highway is two-directional or one-way to the right, or vehicular traffic facing such a signal and situated on the extreme left of a one-way highway may proceed into the intersection for a left turn only when the intersecting highway is one-way to the left, but must yield the right-of-way to pedestrians and other traffic proceeding as directed by the signal at the intersection",
+   "role": "reference"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s2",
+   "atoms": [
+    "dev.governs",
+    "dev.traffic_signal",
+    "rel.occupies",
+    "st.intersection",
+    "st.lane",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "dev.traffic_signal: 'a signal head; state in {..., circular_red, ...}; several states may be displayed at once': the steady red alone is circular_red and no other state. The head is the one governing the subject's approach carrier (dev.governs 'the travel regions whose traffic the device controls'; st.lane_enters 'the intersection region a directed approach carrier runs into'; rel.occupies anchors the carrier on the subject). Not a stand-in: governance is not a position. Same atoms as NRS_484B_307_8d."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "DEF-NRS-484A-285 'Traffic' means 'pedestrians, ridden or herded animals, vehicles and other conveyances'; 'Vehicular' keeps the vehicles of DEF-NRS-484A-320 'every device in, upon or by which any person or property is or may be transported or drawn upon a highway'. Both admitted aggregates, as the index maps 'vehicular traffic' (NRS_484B_307_8e)."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "dev.governs",
+    "dev.traffic_signal",
+    "rel.occupies",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "Facing: the head governs (dev.governs) the approach carrier the subject occupies (rel.occupies) into the intersection (st.lane_enters, lanes first as its contract states). The head's mounting or pointing is not read."
+  },
+  {
+   "span": "s9",
+   "atoms": [
+    "dev.governs",
+    "dev.traffic_signal",
+    "rel.occupies",
+    "st.crosswalk",
+    "st.entrance_of",
+    "st.intersection",
+    "st.lane_enters",
+    "st.stop_line",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'Remain stopped or standing': stop when required is DEF-NRS-484A-255 'complete cessation from movement', standing DEF-NRS-484A-250 'the halting of a vehicle'. The duty is read through the event that ends remaining at the stopping place: the subject's footprint entering (drv.position.enters_region 'its footprint overlaps the region here and did not overlap it at the previous observation') the stop line (st.stop_line) or crosswalk (st.crosswalk) recorded as marking its carrier's entrance (st.entrance_of), or the intersection (st.intersection) entered from that carrier (st.lane_enters, rel.occupies at the observation before). 'Until the green signal is shown': the head governing the carrier (dev.governs, dev.traffic_signal) still displays circular_red alone and no circular_green or green_arrow. Not a stand-in: entering a region is not a line crossing by itself; the mark is a region the footprint enters."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "s8",
+   "rule": "NRS_484B_307_8d",
+   "map": {
+    "s": "s"
+   },
+   "as": "exception",
+   "case": "proceed_after_two_cycles",
+   "reads": "case"
+  },
+  {
+   "span": "s10",
+   "rule": "NRS_484B_307_8c",
+   "map": {
+    "s": "s"
+   },
+   "as": "exception",
+   "case": "turn_on_red",
+   "reads": "case"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "s2",
+   "why": "The duty is the instruction of the steady red head governing the subject's approach: remain at the stopping place until green."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a road user of the traffic aggregate that is a vehicle, occupies an approach carrier c into an intersection x (c taken as st.lane_enters states: a lane s occupies that enters x; a carrier of another kind only where s occupies no lane entering x), every traffic signal head governing c displays circular_red and no other state at the observation, and neither NRS_484B_307_8c's case turn_on_red nor NRS_484B_307_8d's case proceed_after_two_cycles holds for s.",
+ "obligation": "s does not pass c's governing mark while the red alone is shown: violated at an observation at which s's footprint enters the stop line recorded as marking c (st.entrance_of; where c's marks are observed and no stop line marks it, the crosswalk recorded as marking c; where neither marks it, x itself, entered having occupied c at the observation before), every head governing c displaying circular_red and no other state there; met at every other observation of the applicability. Where s occupies several carriers entering x, the duty is owed through each: met where met through every one, violated where violated through any, unknown otherwise. Unknown where a mark's association with c, a head's governance or state, or s's occupancy at the observation or the one before is unobserved and could change the verdict.",
+ "params": [],
+ "narrowings": [
+  {
+   "span": "s9",
+   "why": "'Remain stopped or standing until the green signal is shown' is read as not passing the stopping place (the stop line, else the crosswalk, else the intersection edge marking the carrier) while the red alone is shown; moving up within the approach short of that mark, as in a queue, is not read as leaving the stop the words require.",
+   "kind": "reading"
+  },
+  {
+   "span": "s5",
+   "why": "'Facing' is read as the head governing the subject's own approach carrier; the direction the head points is not modelled.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a passenger car, halts at the pavement stop line of lane c under a head displaying circular_red alone, then moves on and passes the line straight ahead while the head still displays the red alone; no turn is declared and no other road user is in the scene."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s halts at the stop line under the red alone and stays at rest short of the line while the head displays the red alone."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s passes the stop line while the head governing c displays circular_green."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s passes the stop line while the state of the head governing c is not observed.",
+   "masked": [
+    "dev.traffic_signal"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "s halted at the stop line in the rightmost lane, a right turn is declared for it at x, the intersecting highway is undivided and two-way, no other road user is present; s passes the line and turns right under the red alone (NRS_484B_307_8c case turn_on_red holds)."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "s, a motorcycle, has waited at rest at the stop line while the other approaches' heads rose to green more times than the stated cycles, its head staying red alone; it proceeds straight (NRS_484B_307_8d case proceed_after_two_cycles holds)."
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "The forbid scene: s halts at the stop line and then passes it straight ahead while the head governing c displays circular_red alone."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "The same scenes with no traffic signal head in the scene: s halts at the stop line and then passes it."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "NRS_484B_307_8c": "206000b61841b086b212014962eda105b4b819051166b1ca333455bb8155de56",
+  "NRS_484B_307_8d": "eec0524ebb178026be1f7b82575e70d65c25ff084f698b33be24de55bd696d3e"
+ },
+ "planned_on_concepts": {
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

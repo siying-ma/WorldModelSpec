@@ -4,6 +4,7 @@
 -/
 import TrafficSpec
 import TrafficSpec.Core.Evidence.Builders
+import TrafficSpecWitness.LVMC_11.LVMC_11_12_070_A_o1
 import TrafficSpecWitness.LVMC_11.LVMC_11_12_070_A_o2
 import TrafficSpecWitness.LVMC_11.LVMC_11_12_070_B
 import TrafficSpecWitness.LVMC_11.LVMC_11_12_080_A
@@ -207,6 +208,7 @@ import TrafficSpecWitness.NRS_484B.NRS_484B_307_7a_o1
 import TrafficSpecWitness.NRS_484B.NRS_484B_307_7a_o2
 import TrafficSpecWitness.NRS_484B.NRS_484B_307_7a_o3
 import TrafficSpecWitness.NRS_484B.NRS_484B_307_8a_o1
+import TrafficSpecWitness.NRS_484B.NRS_484B_307_8a_o2
 import TrafficSpecWitness.NRS_484B.NRS_484B_307_8b
 import TrafficSpecWitness.NRS_484B.NRS_484B_307_8c
 import TrafficSpecWitness.NRS_484B.NRS_484B_307_8d
@@ -338,7 +340,8 @@ def witnessRun (rules : List TrafficSpec.Rule) (sc : TrafficSpec.Scenario) (cs :
     Except String TrafficSpec.Verdict :=
   sc.run rules cs
 /-- Every registered node scenario, in file order. -/
-def allScenarios : List Scenario := TrafficSpecWitness.LVMC_11_12_070_A_o2.scenarios ++
+def allScenarios : List Scenario := TrafficSpecWitness.LVMC_11_12_070_A_o1.scenarios ++
+  TrafficSpecWitness.LVMC_11_12_070_A_o2.scenarios ++
   TrafficSpecWitness.LVMC_11_12_070_B.scenarios ++
   TrafficSpecWitness.LVMC_11_12_080_A.scenarios ++
   TrafficSpecWitness.LVMC_11_12_080_B.scenarios ++
@@ -541,6 +544,7 @@ def allScenarios : List Scenario := TrafficSpecWitness.LVMC_11_12_070_A_o2.scena
   TrafficSpecWitness.NRS_484B_307_7a_o2.scenarios ++
   TrafficSpecWitness.NRS_484B_307_7a_o3.scenarios ++
   TrafficSpecWitness.NRS_484B_307_8a_o1.scenarios ++
+  TrafficSpecWitness.NRS_484B_307_8a_o2.scenarios ++
   TrafficSpecWitness.NRS_484B_307_8b.scenarios ++
   TrafficSpecWitness.NRS_484B_307_8c.scenarios ++
   TrafficSpecWitness.NRS_484B_307_8d.scenarios ++
@@ -694,6 +698,7 @@ def allConceptScenarios : List Scenario := TrafficSpecWitness.Concepts.control.s
 def witnessRules : List Rule := allRules ++ allInstances.filterMap (Concept.asRule allConcepts)
 /-- Every registered witness list, under the id of the node or concept that owns it. -/
 def taggedScenarios : List (String × List Scenario) := [
+  ("LVMC_11_12_070_A_o1", TrafficSpecWitness.LVMC_11_12_070_A_o1.scenarios),
   ("LVMC_11_12_070_A_o2", TrafficSpecWitness.LVMC_11_12_070_A_o2.scenarios),
   ("LVMC_11_12_070_B", TrafficSpecWitness.LVMC_11_12_070_B.scenarios),
   ("LVMC_11_12_080_A", TrafficSpecWitness.LVMC_11_12_080_A.scenarios),
@@ -897,6 +902,7 @@ def taggedScenarios : List (String × List Scenario) := [
   ("NRS_484B_307_7a_o2", TrafficSpecWitness.NRS_484B_307_7a_o2.scenarios),
   ("NRS_484B_307_7a_o3", TrafficSpecWitness.NRS_484B_307_7a_o3.scenarios),
   ("NRS_484B_307_8a_o1", TrafficSpecWitness.NRS_484B_307_8a_o1.scenarios),
+  ("NRS_484B_307_8a_o2", TrafficSpecWitness.NRS_484B_307_8a_o2.scenarios),
   ("NRS_484B_307_8b", TrafficSpecWitness.NRS_484B_307_8b.scenarios),
   ("NRS_484B_307_8c", TrafficSpecWitness.NRS_484B_307_8c.scenarios),
   ("NRS_484B_307_8d", TrafficSpecWitness.NRS_484B_307_8d.scenarios),

@@ -17,7 +17,7 @@ EXPECT	branch_10	violated
 EXPECT	branch_11	not_applicable
 EXPECT	purpose_standing_or_parking_halt	violated
 EXPECT	purpose_standing_or_parking_move	compliant
-TIME	library	204
+TIME	library	206
 DONE_LIBRARY
 'TrafficSpec.Rules.NRS_484B_450_1a.rule' does not depend on any axioms
 'TrafficSpecWitness.NRS_484B_450_1a.scenarios' depends on axioms: [propext, Quot.sound]
@@ -37,5 +37,5 @@ REALSET	branch_10	violated	not_applicable
 REALSET	branch_11	not_applicable	not_applicable	
 REALSET	purpose_standing_or_parking_halt	violated	unknown	purpose_standing_or_parking_halt: expected violated, got unknown [absent_atom:st_driveway_or_alley_entrance_private, aggregate_unresolved:DEF-NRS-484A-135::motorcycle, assumption_missing:asm.within_city_limits, absent_atom:st_driveway_or_alley_entrance_kind]
 REALSET	purpose_standing_or_parking_move	compliant	unknown	purpose_standing_or_parking_move: expected compliant, got unknown [absent_atom:st_driveway_or_alley_entrance_private, aggregate_unresolved:DEF-NRS-484A-135::motorcycle, assumption_missing:asm.within_city_limits, absent_atom:st_driveway_or_alley_entrance_kind]
-TIME	realset	16253
+TIME	realset	16397
 DONE_REALSET
