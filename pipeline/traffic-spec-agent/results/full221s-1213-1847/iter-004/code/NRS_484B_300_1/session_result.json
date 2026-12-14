@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "0f9825134599472ab6f10db31447a604",
+ "result": {
+  "duration_api_ms": 859908,
+  "stop_reason": "end_turn",
+  "session_id": "3a549110-f1e1-4777-b733-aa5db9c9579c",
+  "total_cost_usd": 5.19721642,
+  "usage": {
+   "input_tokens": 50,
+   "cache_creation_input_tokens": 232362,
+   "cache_read_input_tokens": 4201031,
+   "output_tokens": 101272,
+   "output_tokens_details": {
+    "thinking_tokens": 67235
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 232362,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1084,
+     "cache_read_input_tokens": 233956,
+     "cache_creation_input_tokens": 3196,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3196
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 50,
+    "outputTokens": 101272,
+    "cacheReadInputTokens": 4201031,
+    "cacheCreationInputTokens": 232362,
+    "webSearchRequests": 0,
+    "costUSD": 5.19721642,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 67235,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 232362,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01SENbJAPvC2BvpjJUfCey3i",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221s-1213-1847 --node_id NRS_484B_300_1 --help 2>&1 | head -5; echo",
+     "description": "Probe gate command help"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 40,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "NRS_484B_300_1 passed the gate (OK) on run 4 of 6. All 54 witnesses pass, and the gate checked all 20 no_effect entries against the library rules they name.\n\n**The rule** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_300_1.lean`)\n- **Who it binds:** `s` is a vehicle (aggregate `DEF-NRS-484A-320::vehicle`).\n- **When it applies:** it does not apply where a police officer (a `human_direction` device with role `police_officer`) governs a travel region `s` occupies. It also does not apply where 8c's `turn_on_red`, 8d's `proceed_after_two_cycles` or 9b's `proceed_after_two_cycles` case holds for `s`.\n- **The duty:** where a device of any of the nine claimed kinds governs a travel region `s` occupies, `s` must comply with every device-instruction rule (`lawful (purpose deviceInstruction)`) and with NRS_484B_307_12a. Where no such device governs `s`, the duty is met.\n- **Narrowings:** none declared.\n\n**The witnesses** (`library/TrafficSpecWitness/NRS_484B/NRS_484B_300_1.lean`)\n- All scenes share one four-way junction.\n- The `lawful` read in each witness ranges over small stand-in rules written in that file, modelled on the 307 instruction rules.\n- I added `branch_4` to `branch_10`, one per further device kind (stop, yield, regulatory, speed limit, zone, railway gate, temporary control), so each kind's leaf decides a verdict.\n\n**Gate runs**\n1. BUILD_FAIL: integer type errors in the witness file.\n2. WITNESS_FAIL: the four rules that measure heading change (4a_o1, 5a_o1, 7a_o1, 9a_o1) were undecided because my 0.5 s sampling was too coarse. I resampled those eight scenes at 50 ms.\n3. WITNESS_FAIL: the trace checker rejected samples that kept the same heading while recording a turning rate. I fixed the interpolation.\n4. OK.\n\n**Doubts**, recorded in `node_report.json` for review:\n- **12a never matters.** NRS_484B_307_12a is a permission, so the condition that `s` complies with it is always true and never changes a verdict. The plan may have meant it as a no_effect entry or as an exception instead.\n- **8d and 9b exceptions are untested.** No witness makes either `proceed_after_two_cycles` case hold. The plan names no such scenario and the gate didn't flag it, but those two exceptions are never exercised.\n- **Behaviour against the real library is unverified.** The gate reported that 35 witnesses are not decided when the real library replaces my stand-ins, and that its real-library check did not finish on 26. Every witness is decided against its stand-ins, but the rule's verdicts on real recordings are unverified.\n\nEarly on I ran one shell command other than the gate. It was refused, and nothing ran.\n\nFiles are in `results/full221s-1213-1847/iter-004/code/NRS_484B_300_1/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 30042,
+  "type": "result",
+  "duration_ms": 1731628,
+  "uuid": "cc8c1b84-771e-48f1-842d-67eae6b640b6",
+  "ttft_stream_ms": 916,
+  "time_to_request_ms": 361,
+  "first_content_frame_ms": 917,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 50,
+    "outputTokens": 101272,
+    "cacheReadInputTokens": 4201031,
+    "cacheCreationInputTokens": 232362,
+    "webSearchRequests": 0,
+    "costUSD": 5.19721642,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 67235,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 232362,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T08:30:09.068Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

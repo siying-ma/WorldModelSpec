@@ -1,0 +1,19 @@
+{
+  "doubts": [
+    {
+      "span": "t2",
+      "why": "The record composes NRS_484B_307_12a 'as compliance', and the rule conjoins .rule \"NRS_484B_307_12a\" [(s,s)] with the lawful read under the device guard. NRS_484B_307_12a is a permission (obligation tt), so the conjunct is true wherever it is evaluated and can never change a verdict. The words 'Except as otherwise provided in NRS 484B.307' as they bear on 12a's green down arrow therefore have no effect in the written rule. The gate accepted this.",
+      "check": "Decide whether the 12a composition should be a no_effect entry, or an exception that relieves some instruction such as a red X elsewhere, rather than an inert compliance conjunct."
+    },
+    {
+      "span": "t2",
+      "why": "The applicability negates NRS_484B_307_8d's and NRS_484B_307_9b's proceed_after_two_cycles cases, as the record states. No planned scenario, and no witness written here, makes either case hold, so those two exception leaves are untested by any witness. branch_1 exercises only 8c turn_on_red. The gate did not flag them as vacuous.",
+      "check": "Decide whether the plan should add scenarios where 8d's or 9b's case holds (a motorcycle or bicycle held at the red through more than two cross-street green cycles), so the two exceptions are exercised."
+    },
+    {
+      "span": "t5",
+      "why": "Span t5 is written as lawful(purpose deviceInstruction, s), as the record states. The gate reported that 35 witnesses are not decided with the run's library as the rule-set members, and that the real-library check did not finish on 26. Every witness is decided against its own setMembers, which are stand-ins for the 307 instruction rules plus one small rule per further device kind. How the rule behaves against the real library on these scenes is therefore unverified.",
+      "check": "Review whether lawful over the real library decides on ordinary scenes. If it is commonly unknown, the node's verdicts will be unknown in practice."
+    }
+  ]
+}

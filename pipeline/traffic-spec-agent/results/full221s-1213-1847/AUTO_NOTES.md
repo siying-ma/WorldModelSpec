@@ -1,25 +1,33 @@
-# Feedback from iteration 3
+# Feedback from iteration 4
 
-`NRS_484B_257_2_o2`: gate OK — 19 witnesses, 18 names, composes nothing
-`NRS_484B_300_1`: gate WITNESS_FAIL — no_effect 20: in no_effect_20_broken `NRS_484B_307_12a` is violated at no observation at which it applies to the road users the entry maps
-`NRS_484B_300_1`: gate WITNESS_FAIL — sent to a node repair session; no attempt counted
-`NRS_484B_250_2`: gate OK — 21 witnesses, 20 names, composes nothing; no_effect 1 of `NRS_484B_250_4_o1` checked on no_effect_1_target and no_effect_1_node; no_effect 2 of `NRS_484B_250_4_o2` checked on no_effect_2_target and no_effect_2_node; no_effect 3 of `NRS_484B_250_4_o3` checked on no_effect_3_target and no_effect_3_node
-`NRS_484B_257_2_o1`: gate OK — 22 witnesses, 23 names, composes nothing; no_effect 1 of `NRS_484B_257_1_o1` checked on no_effect_1_target and no_effect_1_node; no_effect 2 of `NRS_484B_257_1_o2` checked on no_effect_2_target and no_effect_2_node; narrowings declared by the coder: 1
-`NRS_484B_250_1`: gate OK — 22 witnesses, 18 names, composes nothing; no_effect 1 of `NRS_484B_250_4_o1` checked on no_effect_1_target and no_effect_1_node; no_effect 2 of `NRS_484B_250_4_o2` checked on no_effect_2_target and no_effect_2_node; no_effect 3 of `NRS_484B_250_4_o3` checked on no_effect_3_target and no_effect_3_node
-`NRS-484B-250-2` span h7 marks accepted `NRS_484B_250_4_o1` no_effect (disjoint)
-`NRS-484B-250-2` span h7 marks accepted `NRS_484B_250_4_o2` no_effect (disjoint)
-`NRS-484B-250-2` span h7 marks accepted `NRS_484B_250_4_o3` no_effect (disjoint)
-`NRS-484B-257-2` span t06 marks accepted `NRS_484B_257_1_o1` no_effect (disjoint)
-`NRS-484B-257-2` span t06 marks accepted `NRS_484B_257_1_o2` no_effect (disjoint)
-`NRS-484B-250-1` span g5 marks accepted `NRS_484B_250_4_o1` no_effect (disjoint)
-`NRS-484B-250-1` span g5 marks accepted `NRS_484B_250_4_o2` no_effect (disjoint)
-`NRS-484B-250-1` span g5 marks accepted `NRS_484B_250_4_o3` no_effect (disjoint)
+`NRS_484B_300_1`: the repaired record kept a defect; the law is returned to the planner — NRS_484B_300_1: gap on span t2, which no element or operationalization carries: map the span to its nearest atoms or concepts, and let the gap name what is missing; NRS_484B_300_1: the normative reference on span t2 names NRS-484B-307-12a, whose nodes are ['NRS_484B_307_12a']; ['NRS_484B_307_12a'] is disposed of by no composition and no `no_effect` entry there: every node of a law the reference names is disposed of on its span, by a composition or by one `no_effect` entry
+`NRS_484B_300_1`: gate OK — 54 witnesses, 15 names, composes NRS_484B_307_8c,NRS_484B_307_8d,NRS_484B_307_9b,NRS_484B_307_12a; no_effect 1 of `NRS_484B_307_2a` checked on no_effect_1_complied and no_effect_1_broken; no_effect 2 of `NRS_484B_307_2b` checked on no_effect_2_target and no_effect_2_node; no_effect 3 of `NRS_484B_307_3a` checked on no_effect_3_complied and no_effect_3_broken
+`NRS-484B-300-1` span t2 composes accepted `NRS_484B_307_8c` (as: exception)
+`NRS-484B-300-1` span t2 composes accepted `NRS_484B_307_8d` (as: exception)
+`NRS-484B-300-1` span t2 composes accepted `NRS_484B_307_9b` (as: exception)
+`NRS-484B-300-1` span t2 composes accepted `NRS_484B_307_12a` (as: compliance)
+`NRS-484B-300-1` span t2 marks accepted `NRS_484B_307_2a` no_effect (cumulative)
+`NRS-484B-300-1` span t2 marks accepted `NRS_484B_307_2b` no_effect (disjoint)
+`NRS-484B-300-1` span t2 marks accepted `NRS_484B_307_3a` no_effect (cumulative)
+`NRS-484B-300-1` span t2 marks accepted `NRS_484B_307_4a_o1` no_effect (cumulative)
+`NRS-484B-300-1` span t2 marks accepted `NRS_484B_307_4a_o2` no_effect (cumulative)
+`NRS-484B-300-1` span t2 marks accepted `NRS_484B_307_4b` no_effect (disjoint)
+`NRS-484B-300-1` span t2 marks accepted `NRS_484B_307_5a_o1` no_effect (cumulative)
+`NRS-484B-300-1` span t2 marks accepted `NRS_484B_307_5a_o2` no_effect (cumulative)
+`NRS-484B-300-1` span t2 marks accepted `NRS_484B_307_6a` no_effect (cumulative)
+`NRS-484B-300-1` span t2 marks accepted `NRS_484B_307_7a_o1` no_effect (cumulative)
+`NRS-484B-300-1` span t2 marks accepted `NRS_484B_307_7a_o2` no_effect (cumulative)
+`NRS-484B-300-1` span t2 marks accepted `NRS_484B_307_7a_o3` no_effect (cumulative)
+`NRS-484B-300-1` span t2 marks accepted `NRS_484B_307_8a_o1` no_effect (cumulative)
+`NRS-484B-300-1` span t2 marks accepted `NRS_484B_307_8a_o2` no_effect (cumulative)
+`NRS-484B-300-1` span t2 marks accepted `NRS_484B_307_8b` no_effect (disjoint)
+`NRS-484B-300-1` span t2 marks accepted `NRS_484B_307_8e` no_effect (cumulative)
+`NRS-484B-300-1` span t2 marks accepted `NRS_484B_307_9a_o1` no_effect (cumulative)
+`NRS-484B-300-1` span t2 marks accepted `NRS_484B_307_9a_o2` no_effect (cumulative)
+`NRS-484B-300-1` span t2 marks accepted `NRS_484B_307_9c` no_effect (disjoint)
+`NRS-484B-300-1` span t2 marks accepted `NRS_484B_307_12b` no_effect (cumulative)
 
 ## Laws by state
 
 - blocked: 5
 - planned: 262
-
-## Readings the coding sessions narrowed (span, and what the formulas state more narrowly than its words)
-
-- `NRS_484B_257_2_o1` t05: Where several pavement stop lines, or several crosswalks, are recorded as marking the approach carrier, the act at any one of them is read as the act at the place.

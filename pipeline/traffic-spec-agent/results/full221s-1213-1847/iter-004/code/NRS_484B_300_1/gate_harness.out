@@ -1,0 +1,290 @@
+'TrafficSpec.Rules.NRS_484B_300_1.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_300_1.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"NRS_484B_300_1","intentions":[],"laws":["NRS-484B-300-1"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":[],"residues":[],"rule_sets":["#lawful:purpose:device_instruction"],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"and":[{"not":{"body":{"and":[{"args":[{"var":"h"},{"lit":"police_officer"}],"atom":"dev_human_direction_role","params":[]},{"body":{"and":[{"args":[{"var":"h"},{"var":"rh"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"rh"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"rh"}]},"exists_device":{"lit":"human_direction"},"var":"h"}},{"and":[{"not":{"case":"turn_on_red","map":{"s":"s"},"rule_case":"NRS_484B_307_8c"}},{"and":[{"not":{"case":"proceed_after_two_cycles","map":{"s":"s"},"rule_case":"NRS_484B_307_8d"}},{"not":{"case":"proceed_after_two_cycles","map":{"s":"s"},"rule_case":"NRS_484B_307_9b"}}]}]}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_300_1","intentions":[],"laws":["NRS-484B-300-1"],"narrowings":[],"obligation":{"implies":[{"or":[{"body":{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"},"exists_device":{"lit":"traffic_signal"},"var":"d"},{"or":[{"body":{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"},"exists_device":{"lit":"lane_control_signal"},"var":"d"},{"or":[{"body":{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"},"exists_device":{"lit":"stop_sign"},"var":"d"},{"or":[{"body":{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"},"exists_device":{"lit":"yield_sign"},"var":"d"},{"or":[{"body":{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"},"exists_device":{"lit":"regulatory_sign"},"var":"d"},{"or":[{"body":{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"},"exists_device":{"lit":"speed_limit_sign"},"var":"d"},{"or":[{"body":{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"},"exists_device":{"lit":"zone_sign"},"var":"d"},{"or":[{"body":{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"},"exists_device":{"lit":"railway_signal_or_gate"},"var":"d"},{"body":{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"},"exists_device":{"lit":"temporary_traffic_control"},"var":"d"}]}]}]}]}]}]}]}]},{"and":[{"lawful":{"purpose":"device_instruction"},"who":"s"},{"map":{"s":"s"},"rule":"NRS_484B_307_12a"}]}]},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"and":[{"not":{"body":{"and":[{"args":[{"var":"h"},{"lit":"police_officer"}],"atom":"dev_human_direction_role","params":[]},{"body":{"and":[{"args":[{"var":"h"},{"var":"rh"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"rh"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"rh"}]},"exists_device":{"lit":"human_direction"},"var":"h"}},{"and":[{"not":{"case":"turn_on_red","map":{"s":"s"},"rule_case":"NRS_484B_307_8c"}},{"and":[{"not":{"case":"proceed_after_two_cycles","map":{"s":"s"},"rule_case":"NRS_484B_307_8d"}},{"not":{"case":"proceed_after_two_cycles","map":{"s":"s"},"rule_case":"NRS_484B_307_9b"}}]}]}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_300_1","intentions":[],"laws":["NRS-484B-300-1"],"narrowings":[],"obligation":{"implies":[{"or":[{"body":{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"},"exists_device":{"lit":"traffic_signal"},"var":"d"},{"or":[{"body":{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"},"exists_device":{"lit":"lane_control_signal"},"var":"d"},{"or":[{"body":{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"},"exists_device":{"lit":"stop_sign"},"var":"d"},{"or":[{"body":{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"},"exists_device":{"lit":"yield_sign"},"var":"d"},{"or":[{"body":{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"},"exists_device":{"lit":"regulatory_sign"},"var":"d"},{"or":[{"body":{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"},"exists_device":{"lit":"speed_limit_sign"},"var":"d"},{"or":[{"body":{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"},"exists_device":{"lit":"zone_sign"},"var":"d"},{"or":[{"body":{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"},"exists_device":{"lit":"railway_signal_or_gate"},"var":"d"},{"body":{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"},"exists_device":{"lit":"temporary_traffic_control"},"var":"d"}]}]}]}]}]}]}]}]},{"and":[{"lawful":{"purpose":"device_instruction"},"who":"s"},{"map":{"s":"s"},"rule":"NRS_484B_307_12a"}]}]},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,dev_human_direction,dev_human_direction_role,st_travel_region,dev_governs,rel_occupies,dev_traffic_signal,dev_lane_control_signal,dev_stop_sign,dev_yield_sign,dev_regulatory_sign,dev_speed_limit_sign,dev_zone_sign,dev_railway_signal_or_gate,dev_temporary_traffic_control
+COMPOSES	NRS_484B_307_8c,NRS_484B_307_8d,NRS_484B_307_9b,NRS_484B_307_12a
+AGGREGATES	DEF-NRS-484A-320::vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	dev.human_direction
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+MANIFEST	branch_4	
+MANIFEST	branch_5	
+MANIFEST	branch_6	
+MANIFEST	branch_7	
+MANIFEST	branch_8	
+MANIFEST	branch_9	
+MANIFEST	branch_10	
+MANIFEST	no_effect_1_complied	
+MANIFEST	no_effect_1_broken	
+MANIFEST	no_effect_2_target	
+MANIFEST	no_effect_2_node	
+MANIFEST	no_effect_3_complied	
+MANIFEST	no_effect_3_broken	
+MANIFEST	no_effect_4_complied	
+MANIFEST	no_effect_4_broken	
+MANIFEST	no_effect_5_complied	
+MANIFEST	no_effect_5_broken	
+MANIFEST	no_effect_6_target	
+MANIFEST	no_effect_6_node	
+MANIFEST	no_effect_7_complied	
+MANIFEST	no_effect_7_broken	
+MANIFEST	no_effect_8_complied	
+MANIFEST	no_effect_8_broken	
+MANIFEST	no_effect_9_complied	
+MANIFEST	no_effect_9_broken	
+MANIFEST	no_effect_10_complied	
+MANIFEST	no_effect_10_broken	
+MANIFEST	no_effect_11_complied	
+MANIFEST	no_effect_11_broken	
+MANIFEST	no_effect_12_complied	
+MANIFEST	no_effect_12_broken	
+MANIFEST	no_effect_13_complied	
+MANIFEST	no_effect_13_broken	
+MANIFEST	no_effect_14_complied	
+MANIFEST	no_effect_14_broken	
+MANIFEST	no_effect_15_target	
+MANIFEST	no_effect_15_node	
+MANIFEST	no_effect_16_complied	
+MANIFEST	no_effect_16_broken	
+MANIFEST	no_effect_17_complied	
+MANIFEST	no_effect_17_broken	
+MANIFEST	no_effect_18_complied	
+MANIFEST	no_effect_18_broken	
+MANIFEST	no_effect_19_target	
+MANIFEST	no_effect_19_node	
+MANIFEST	no_effect_20_complied	
+MANIFEST	no_effect_20_broken	
+OCC	s	class s
+OCC	?h	applicability
+OCC	h	applicability
+OCC	?rh	applicability
+OCC	h,rh	applicability
+OCC	s,rh	applicability
+OCC	$,s	applicability
+OCC	$,s	applicability
+OCC	$,s	applicability
+OCC	?d	obligation
+OCC	?r	obligation
+OCC	d,r	obligation
+OCC	s,r	obligation
+OCC	?d	obligation
+OCC	?r	obligation
+OCC	d,r	obligation
+OCC	s,r	obligation
+OCC	?d	obligation
+OCC	?r	obligation
+OCC	d,r	obligation
+OCC	s,r	obligation
+OCC	?d	obligation
+OCC	?r	obligation
+OCC	d,r	obligation
+OCC	s,r	obligation
+OCC	?d	obligation
+OCC	?r	obligation
+OCC	d,r	obligation
+OCC	s,r	obligation
+OCC	?d	obligation
+OCC	?r	obligation
+OCC	d,r	obligation
+OCC	s,r	obligation
+OCC	?d	obligation
+OCC	?r	obligation
+OCC	d,r	obligation
+OCC	s,r	obligation
+OCC	?d	obligation
+OCC	?r	obligation
+OCC	d,r	obligation
+OCC	s,r	obligation
+OCC	?d	obligation
+OCC	?r	obligation
+OCC	d,r	obligation
+OCC	s,r	obligation
+OCC	$,s	obligation
+OCC	$,s	obligation
+TIME	occurrences	1
+TIME	checks	219
+TIME	lint	9995
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	374
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	440
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	337
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	378
+SCEN	branch_1	not_applicable	not_applicable	ok
+TIME	scenario:branch_1	675
+SCEN	branch_2	violated	violated	ok
+TIME	scenario:branch_2	551
+SCEN	branch_3	compliant	compliant	ok
+TIME	scenario:branch_3	409
+SCEN	branch_4	violated	violated	ok
+TIME	scenario:branch_4	511
+SCEN	branch_5	violated	violated	ok
+TIME	scenario:branch_5	580
+SCEN	branch_6	violated	violated	ok
+TIME	scenario:branch_6	403
+SCEN	branch_7	violated	violated	ok
+TIME	scenario:branch_7	403
+SCEN	branch_8	violated	violated	ok
+TIME	scenario:branch_8	399
+SCEN	branch_9	violated	violated	ok
+TIME	scenario:branch_9	401
+SCEN	branch_10	violated	violated	ok
+TIME	scenario:branch_10	402
+SCEN	no_effect_1_complied	compliant	compliant	ok
+TIME	scenario:no_effect_1_complied	761
+SCEN	no_effect_1_broken	violated	violated	ok
+TIME	scenario:no_effect_1_broken	792
+SCEN	no_effect_2_target	not_applicable	not_applicable	ok
+TIME	scenario:no_effect_2_target	357
+SCEN	no_effect_2_node	compliant	compliant	ok
+TIME	scenario:no_effect_2_node	443
+SCEN	no_effect_3_complied	compliant	compliant	ok
+TIME	scenario:no_effect_3_complied	784
+SCEN	no_effect_3_broken	violated	violated	ok
+TIME	scenario:no_effect_3_broken	810
+SCEN	no_effect_4_complied	compliant	compliant	ok
+TIME	scenario:no_effect_4_complied	1207
+SCEN	no_effect_4_broken	violated	violated	ok
+TIME	scenario:no_effect_4_broken	1221
+SCEN	no_effect_5_complied	compliant	compliant	ok
+TIME	scenario:no_effect_5_complied	766
+SCEN	no_effect_5_broken	violated	violated	ok
+TIME	scenario:no_effect_5_broken	792
+SCEN	no_effect_6_target	not_applicable	not_applicable	ok
+TIME	scenario:no_effect_6_target	351
+SCEN	no_effect_6_node	compliant	compliant	ok
+TIME	scenario:no_effect_6_node	439
+SCEN	no_effect_7_complied	compliant	compliant	ok
+TIME	scenario:no_effect_7_complied	1135
+SCEN	no_effect_7_broken	violated	violated	ok
+TIME	scenario:no_effect_7_broken	1139
+SCEN	no_effect_8_complied	compliant	compliant	ok
+TIME	scenario:no_effect_8_complied	721
+SCEN	no_effect_8_broken	violated	violated	ok
+TIME	scenario:no_effect_8_broken	704
+SCEN	no_effect_9_complied	compliant	compliant	ok
+TIME	scenario:no_effect_9_complied	455
+SCEN	no_effect_9_broken	violated	violated	ok
+TIME	scenario:no_effect_9_broken	539
+SCEN	no_effect_10_complied	compliant	compliant	ok
+TIME	scenario:no_effect_10_complied	1255
+SCEN	no_effect_10_broken	violated	violated	ok
+TIME	scenario:no_effect_10_broken	1231
+SCEN	no_effect_11_complied	compliant	compliant	ok
+TIME	scenario:no_effect_11_complied	767
+SCEN	no_effect_11_broken	violated	violated	ok
+TIME	scenario:no_effect_11_broken	799
+SCEN	no_effect_12_complied	compliant	compliant	ok
+TIME	scenario:no_effect_12_complied	545
+SCEN	no_effect_12_broken	violated	violated	ok
+TIME	scenario:no_effect_12_broken	610
+SCEN	no_effect_13_complied	compliant	compliant	ok
+TIME	scenario:no_effect_13_complied	716
+SCEN	no_effect_13_broken	violated	violated	ok
+TIME	scenario:no_effect_13_broken	538
+SCEN	no_effect_14_complied	compliant	compliant	ok
+TIME	scenario:no_effect_14_complied	438
+SCEN	no_effect_14_broken	violated	violated	ok
+TIME	scenario:no_effect_14_broken	586
+SCEN	no_effect_15_target	not_applicable	not_applicable	ok
+TIME	scenario:no_effect_15_target	354
+SCEN	no_effect_15_node	compliant	compliant	ok
+TIME	scenario:no_effect_15_node	443
+SCEN	no_effect_16_complied	compliant	compliant	ok
+TIME	scenario:no_effect_16_complied	457
+SCEN	no_effect_16_broken	violated	violated	ok
+TIME	scenario:no_effect_16_broken	521
+SCEN	no_effect_17_complied	compliant	compliant	ok
+TIME	scenario:no_effect_17_complied	1226
+SCEN	no_effect_17_broken	violated	violated	ok
+TIME	scenario:no_effect_17_broken	1228
+SCEN	no_effect_18_complied	compliant	compliant	ok
+TIME	scenario:no_effect_18_complied	793
+SCEN	no_effect_18_broken	violated	violated	ok
+TIME	scenario:no_effect_18_broken	812
+SCEN	no_effect_19_target	not_applicable	not_applicable	ok
+TIME	scenario:no_effect_19_target	354
+SCEN	no_effect_19_node	compliant	compliant	ok
+TIME	scenario:no_effect_19_node	437
+SCEN	no_effect_20_complied	compliant	compliant	ok
+TIME	scenario:no_effect_20_complied	405
+SCEN	no_effect_20_broken	violated	violated	ok
+TIME	scenario:no_effect_20_broken	420
+NOEFFECT	1	NRS_484B_307_2a	no_effect_1_complied	no_effect_1_broken
+NOEFFECT	2	NRS_484B_307_2b	no_effect_2_target	no_effect_2_node
+NOEFFECT	3	NRS_484B_307_3a	no_effect_3_complied	no_effect_3_broken
+NOEFFECT	4	NRS_484B_307_4a_o1	no_effect_4_complied	no_effect_4_broken
+NOEFFECT	5	NRS_484B_307_4a_o2	no_effect_5_complied	no_effect_5_broken
+NOEFFECT	6	NRS_484B_307_4b	no_effect_6_target	no_effect_6_node
+NOEFFECT	7	NRS_484B_307_5a_o1	no_effect_7_complied	no_effect_7_broken
+NOEFFECT	8	NRS_484B_307_5a_o2	no_effect_8_complied	no_effect_8_broken
+NOEFFECT	9	NRS_484B_307_6a	no_effect_9_complied	no_effect_9_broken
+NOEFFECT	10	NRS_484B_307_7a_o1	no_effect_10_complied	no_effect_10_broken
+NOEFFECT	11	NRS_484B_307_7a_o2	no_effect_11_complied	no_effect_11_broken
+NOEFFECT	12	NRS_484B_307_7a_o3	no_effect_12_complied	no_effect_12_broken
+NOEFFECT	13	NRS_484B_307_8a_o1	no_effect_13_complied	no_effect_13_broken
+NOEFFECT	14	NRS_484B_307_8a_o2	no_effect_14_complied	no_effect_14_broken
+NOEFFECT	15	NRS_484B_307_8b	no_effect_15_target	no_effect_15_node
+NOEFFECT	16	NRS_484B_307_8e	no_effect_16_complied	no_effect_16_broken
+NOEFFECT	17	NRS_484B_307_9a_o1	no_effect_17_complied	no_effect_17_broken
+NOEFFECT	18	NRS_484B_307_9a_o2	no_effect_18_complied	no_effect_18_broken
+NOEFFECT	19	NRS_484B_307_9c	no_effect_19_target	no_effect_19_node
+NOEFFECT	20	NRS_484B_307_12b	no_effect_20_complied	no_effect_20_broken
+TIME	witnesses	77204
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484B_300_1.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_300_1.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484B_300_1	26	53
+TIME	adequacy_start	7244
+TIME	adequacy	259083
+DONE
+TIMEOUT: lake env lean --run /scratch/fsw/portfolios/av/projects/av_alpamayo_reasoning/users/wcong/WorldModelSpec/.worktrees/full221s-2/pipeline/traffic-spec-agent/results/full221s-1213-1847/iter-004/code/NRS_484B_300_1/gate_harness.lean realset exceeded 300s
+'TrafficSpec.Rules.NRS_484B_300_1.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_300_1.scenarios' depends on axioms: [propext, Quot.sound]
+REALSET	forbid	violated	violated	
+REALSET	permit	compliant	compliant	
+REALSET	idle	not_applicable	not_applicable	
+REALSET	branch_1	not_applicable	not_applicable	
+REALSET	branch_2	violated	violated	
+REALSET	branch_3	compliant	compliant	
+REALSET	branch_4	violated	violated	
+REALSET	branch_5	violated	violated	
+REALSET	branch_6	violated	compliant	
+REALSET	branch_7	violated	compliant	
+REALSET	branch_8	violated	compliant	
+REALSET	branch_9	violated	compliant	
+REALSET	branch_10	violated	violated	
+REALSET	no_effect_1_complied	compliant	compliant	
+REALSET	no_effect_1_broken	violated	compliant	
+REALSET	no_effect_2_target	not_applicable	not_applicable	
+REALSET	no_effect_2_node	compliant	compliant	
+REALSET	no_effect_3_complied	compliant	compliant	
+REALSET	no_effect_3_broken	violated	compliant	
+REALSET	no_effect_4_complied	compliant	compliant	
+REALSET	no_effect_4_broken	violated	compliant	
+REALSET	no_effect_5_complied	compliant	compliant	
+REALSET	no_effect_5_broken	violated	compliant	
+REALSET	no_effect_6_target	not_applicable	not_applicable	
+REALSET	no_effect_6_node	compliant	compliant	
+REALSET	no_effect_7_complied	compliant	compliant	
+REALSET	no_effect_7_broken	violated	compliant	

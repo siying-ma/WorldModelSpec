@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "0f9825134599472ab6f10db31447a604",
+ "result": {
+  "duration_api_ms": 79776,
+  "stop_reason": "end_turn",
+  "session_id": "499d9432-ef96-42da-8971-ffba0adededc",
+  "total_cost_usd": 3.3167182400000006,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 349964,
+   "cache_read_input_tokens": 349752,
+   "output_tokens": 7276,
+   "output_tokens_details": {
+    "thinking_tokens": 5433
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 349964,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 538,
+     "cache_read_input_tokens": 346403,
+     "cache_creation_input_tokens": 6910,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6910
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 7276,
+    "cacheReadInputTokens": 349752,
+    "cacheCreationInputTokens": 349964,
+    "webSearchRequests": 0,
+    "costUSD": 3.3167182400000006,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 5433,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 349964,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I couldn't produce a record for `NRS_484B_300_1` that is both correct and passes the gate, so `record.jsonl` withdraws it as an `operator` gap on span `t2`. Filing the gap blocks this law until the operator decides it.\n\n**Why it fails:** `NRS_484B_307_12a` (the green down arrow over a lane) is only a permission. Its obligation is `tt`, so it can never be violated. It is also outside the scope of the `lawful` check that this node's duty reads.\n\n- **The rule:** every node the reference in `t2` names must be accounted for. One that relieves nothing must be listed as having no effect, not as an exception composition or a residue.\n- **The two \"no effect\" reasons both fail:**\n  - **`cumulative`** needs a witness in which `12a` is violated, which no trace can provide. That is exactly the gate failure on `no_effect_20_broken`.\n  - **`disjoint`** would say `12a` and this node never apply together. That is false: both apply to a vehicle driving under a green down arrow with no officer directing it.\n- **Composing it as an exception is wrong:** it would excuse a vehicle under a green down arrow that enters the intersection against a steady red. That is the `no_effect_20_broken` scene, which should be violated.\n\nThe withdrawal asks for a new way to record \"a permission that relieves no device instruction.\" One option is a \"no effect\" reason for permissions whose witness only shows the permission applying while the node keeps its own verdict.\n\nThe coder's Lean files are fine as they stand. Every witness except `no_effect_20_broken` already passed in the coder's last gate run.",
+  "ttft_ms": 63164,
+  "type": "result",
+  "duration_ms": 80372,
+  "uuid": "6236b4e5-9fe1-44c4-8aa9-74353ef84cbf",
+  "ttft_stream_ms": 8700,
+  "time_to_request_ms": 505,
+  "first_content_frame_ms": 8700,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 7276,
+    "cacheReadInputTokens": 349752,
+    "cacheCreationInputTokens": 349964,
+    "webSearchRequests": 0,
+    "costUSD": 3.3167182400000006,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 5433,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 349964,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T07:57:09.469Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}
