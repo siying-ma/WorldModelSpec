@@ -228,11 +228,21 @@ def without_revision(world, law, r) -> str:
     return p.replace("(status: approved by the operator)", "(status: approved)")
 
 
+def sorted_reading_lists(prompt) -> str:
+    """The prompt with the lines of its parameter, declaration and aggregate lists sorted, as the render now
+    lists them (by name or id, not in the reading's order)."""
+    def one(m):
+        return m.group(1) + "\n".join(sorted(m.group(2).split("\n")))
+    return re.sub(r"((?:Parameters the rules name|Declarations the rules read[^\n]*|Aggregates the rules name):\n)"
+                  r"((?:- [^\n]*)(?:\n- [^\n]*)*)", one, prompt)
+
+
 def pilot_forward(prompt, old) -> str:
-    """The pilot's prompt with each node the revision does not rate shown as the revision shows it."""
+    """The pilot's prompt with each node the revision does not rate shown as the revision shows it, and its
+    reading lists sorted (`sorted_reading_lists`)."""
     for rid in unrated(prompt):
         old = old.replace(rule_section(old, rid), rule_section(prompt, rid), 1)
-    return old
+    return sorted_reading_lists(old)
 
 
 class Parity(Base):
@@ -389,6 +399,16 @@ class Params(Base):
         self.assertNotIn(name, [p["name"] for p in r2.context["params"]])
         self.assertEqual(r2.context["params"], self.lines(r2.prompt))
         self.assertEqual(s_render.shown_value({"value": 2, "unit": ""}), "2")
+
+    def test_reading_order_not_part_of_the_input(self):
+        for law, r in self.renders.items():
+            names = [p["name"] for p in r.context["params"]]
+            self.assertEqual(names, sorted(names), law)
+        self.assertGreater(len(self.renders["LAW-20-1"].context["params"]), 1)
+        for k in ("params", "declarations", "aggregates"):
+            self.world.reading[k] = list(reversed(self.world.reading.get(k) or []))
+        for law in self.renders:
+            self.assertEqual(self.world.render(law).prompt, self.renders[law].prompt, law)
 
 
 class ServedLaws(Base):
