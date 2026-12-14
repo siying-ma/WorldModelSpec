@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "376c0475d00d4900a027d07bc1429d02",
+ "result": {
+  "duration_api_ms": 565511,
+  "stop_reason": "end_turn",
+  "session_id": "8e3bb53a-e3dc-4817-aa11-c489b1aaa1ec",
+  "total_cost_usd": 3.47187698,
+  "usage": {
+   "input_tokens": 40,
+   "cache_creation_input_tokens": 169688,
+   "cache_read_input_tokens": 2512739,
+   "output_tokens": 64802,
+   "output_tokens_details": {
+    "thinking_tokens": 46289
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 169688,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 839,
+     "cache_read_input_tokens": 171701,
+     "cache_creation_input_tokens": 2777,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2777
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 40,
+    "outputTokens": 64802,
+    "cacheReadInputTokens": 2512739,
+    "cacheCreationInputTokens": 169688,
+    "webSearchRequests": 0,
+    "costUSD": 3.47187698,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 46289,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 169688,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01YUthHJKxJiiHtdxo13x6vX",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221s-1213-1847 --node_id NRS_484B_250_2 --help 2>/dev/null | head -0; true",
+     "description": "(skipped)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 26,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_250_2: 21 witnesses passed, and the three no_effect pairs (NRS_484B_250_4_o1/o2/o3) were checked beside the rule.\n\n**What the rule says**\n- **When it applies:** s, a vehicle, enters an intersection x through one of its approach routes into x. A lane counts first; a stretch of roadway counts only when s is in no lane that enters x. x must not be controlled by an uncovered traffic signal, a stop sign or a yield sign governing x or any approach into x.\n- **What it requires:** for each such approach route of s, there is no other vehicle v, on s's right, that came in on a different highway and either:\n  - entered x within `p.simultaneous_entry_time` before s and is still in it, or\n  - enters x within that time after s.\n- **The exception:** the conflict is lifted when the two approaches are opposed and one of these holds: s has declared a left turn at x, v shows a left indicator or left arm signal, or v has turned at least `p.turn_heading_min` since entering x.\n\n**Gate runs**\n1. I first ran the gate command with an extra argument, which the hook refused. The gate never ran.\n2. The untouched skeletons gave `UNUSED_CLAIM`; the gate did not count this run.\n3. `WITNESS_FAIL`: in two witnesses v's heading did not change between scenes even though it had a turning rate. I fixed the traces.\n4. `VACUOUS`: four checks in the \"lanes first\" rule were never tested by any witness. I added branch_10 and branch_11, where the vehicle enters through a stretch of roadway with no lanes.\n5. `OK`.\n\nThat is 3 of the 6 counted runs.\n\n**Choices I made that the record left open**\n- One route of v that raises the conflict is enough; s's duty applies through every one of its own routes.\n- The exception and which side v is on are read at the moment s enters x.\n- I declared no narrowings.\n\n**Open question (filed in `node_report.json`)**\nThe record reads \"or is making a left turn\" only as v's turn, measured at s's entry. If v enters after s, its turn since entering doesn't exist yet at that moment. On opposed approaches the result is then unknown unless a declared intention or signal settles it. s's own turning is read only through its declared intention. A reviewer should decide whether that timing is what the record means.\n\nFiles are in `results/full221s-1213-1847/iter-003/code/NRS_484B_250_2`:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 70459,
+  "type": "result",
+  "duration_ms": 1000504,
+  "uuid": "5303796a-39d9-4bb1-8e4b-90c2fd3784b3",
+  "ttft_stream_ms": 810,
+  "time_to_request_ms": 286,
+  "first_content_frame_ms": 810,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 40,
+    "outputTokens": 64802,
+    "cacheReadInputTokens": 2512739,
+    "cacheCreationInputTokens": 169688,
+    "webSearchRequests": 0,
+    "costUSD": 3.47187698,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 46289,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 169688,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T07:42:13.538Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

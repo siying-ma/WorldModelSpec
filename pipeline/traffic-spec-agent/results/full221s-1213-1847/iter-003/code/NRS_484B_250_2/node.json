@@ -1,0 +1,398 @@
+{
+ "node_id": "NRS_484B_250_2",
+ "law_refs": [
+  "NRS-484B-250-2"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "h1",
+   "text": "2. When two vehicles enter an intersection",
+   "role": "trigger"
+  },
+  {
+   "id": "h2",
+   "text": "from different highways",
+   "role": "condition"
+  },
+  {
+   "id": "h3",
+   "text": "at approximately the same time",
+   "role": "standard"
+  },
+  {
+   "id": "h4",
+   "text": "the driver of the vehicle on the left",
+   "role": "subject"
+  },
+  {
+   "id": "h5",
+   "text": "shall yield the right-of-way",
+   "role": "obligation"
+  },
+  {
+   "id": "h6",
+   "text": "to the vehicle on the right",
+   "role": "condition"
+  },
+  {
+   "id": "h7",
+   "text": "5. Except as otherwise provided in subsection 4 [NRS-484B-250-4]",
+   "role": "reference"
+  },
+  {
+   "id": "h8",
+   "text": "this section does not apply at intersections controlled by official traffic-control devices",
+   "role": "exception"
+  },
+  {
+   "id": "h9",
+   "text": "or to vehicles approaching each other from opposite directions",
+   "role": "exception"
+  },
+  {
+   "id": "h10",
+   "text": "when the driver of one of the vehicles",
+   "role": "exception"
+  },
+  {
+   "id": "h11",
+   "text": "is intending to",
+   "role": "exception"
+  },
+  {
+   "id": "h12",
+   "text": "or is making a left turn",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "h1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'two vehicles' are s and another vehicle v of the admitted aggregate DEF-NRS-484A-320::vehicle; 'enter an intersection' (DEF-NRS-484A-105, st.intersection) is each one's entry event, drv.position.enters_region (\"its footprint overlaps the region (rel.occupies) here and did not overlap it at the previous observation\")."
+  },
+  {
+   "span": "h2",
+   "atoms": [
+    "rel.occupies",
+    "st.highway",
+    "st.lane",
+    "st.lane_enters",
+    "st.on_way",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "'from different highways': at its entry each vehicle occupies (rel.occupies) an approach carrier into x (st.lane_enters, lanes first), s's carrier c lying on one highway and v's carrier c' on a highway (st.on_way, st.highway, DEF-NRS-484A-095) c does not lie on."
+  },
+  {
+   "span": "h4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "rel.bearing"
+   ],
+   "derived": [],
+   "justification": "'the driver of the vehicle on the left' is s, a vehicle of the aggregate, that lies to the left of v: equivalently v lies on s's right, the lateral component of v's bearing from s (rel.bearing: \"direction of b from a in a's frame (for 'on the right of' ...)\") being negative at s's entry."
+  },
+  {
+   "span": "h5",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'right-of-way' (DEF-NRS-484A-210, to \"proceed in a lawful manner in preference to another vehicle\"): s yields by not entering x (drv.position.enters_region) ahead of, or while within, the passage of the vehicle on its right."
+  },
+  {
+   "span": "h6",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "rel.bearing"
+   ],
+   "derived": [],
+   "justification": "'the vehicle on the right' is v, of the aggregate, whose bearing from s (rel.bearing) has a negative lateral component at s's entry."
+  },
+  {
+   "span": "h8",
+   "atoms": [
+    "dev.governs",
+    "dev.traffic_signal",
+    "dev.stop_sign",
+    "dev.yield_sign",
+    "st.intersection",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "As NRS_484B_250_1 maps the same words: devices of DEF-NRS-484A-145 (\"every sign, signal, marking and device ... for the purpose of regulating, warning or guiding traffic\") that assign the junction's right of way (an uncovered dev.traffic_signal, dev.stop_sign, dev.yield_sign) governing x or a carrier entering it (dev.governs, st.lane_enters)."
+  },
+  {
+   "span": "h9",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection",
+    "st.lane",
+    "st.lane_direction",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "As NRS_484B_250_1: approach carriers of s and v into x whose designated directions (st.lane_direction) are opposed within p.oncoming_heading_tolerance."
+  },
+  {
+   "span": "h10",
+   "atoms": [
+    "sig.turn_indicator",
+    "sig.hand_signal"
+   ],
+   "derived": [],
+   "justification": "As NRS_484B_250_1: the other vehicle's intention read through its left turn indicator (sig.turn_indicator) or left arm signal (sig.hand_signal); s's own is the declared intention of h11."
+  },
+  {
+   "span": "h12",
+   "atoms": [],
+   "derived": [
+    "drv.motion.heading_change_since_entry"
+   ],
+   "justification": "As NRS_484B_250_1: the turning vehicle's heading change since entering x at least p.turn_heading_min, left positive."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "h3",
+   "standard": "at approximately the same time",
+   "concepts": [
+    "drv.position.enters_region"
+   ],
+   "params": [
+    "p.simultaneous_entry_time"
+   ],
+   "convention": "arrival-order convention of right of way at an uncontrolled junction: two entries whose times differ by no more than p.simultaneous_entry_time are approximately simultaneous; read as v's entry into x (drv.position.enters_region) at some observation within p.simultaneous_entry_time behind or ahead of s's entry.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [
+  {
+   "span": "h11",
+   "id": "int.left_turn",
+   "meaning": "the road user plans, or is preparing, to make a left turn at the target region"
+  }
+ ],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [
+  {
+   "span": "h7",
+   "rule": "NRS_484B_250_4_o1",
+   "map": {
+    "s": "s"
+   },
+   "reason": "disjoint",
+   "why": "NRS_484B_250_4_o1 applies only where an uncovered traffic signal head controls the intersection s enters, and there this node does not apply ('this section does not apply at intersections controlled by official traffic-control devices'); the clause keeps subsection 4 applying there and gives this subsection nothing."
+  },
+  {
+   "span": "h7",
+   "rule": "NRS_484B_250_4_o2",
+   "map": {
+    "s": "s"
+   },
+   "reason": "disjoint",
+   "why": "As for NRS_484B_250_4_o1: it applies only at an entry into an intersection whose approach is governed by an uncovered, inoperative signal head, where this node does not apply."
+  },
+  {
+   "span": "h7",
+   "rule": "NRS_484B_250_4_o3",
+   "map": {
+    "s": "s"
+   },
+   "reason": "disjoint",
+   "why": "As for NRS_484B_250_4_o1: it applies only in an intersection an uncovered signal head controls, where this node does not apply."
+  }
+ ],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "h8",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "h9",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "h10",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "h11",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "h12",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "At an observation at which s, a vehicle, enters an intersection x (drv.position.enters_region s x) through an approach carrier c into x (lanes first), x being controlled by no uncovered traffic signal head, stop sign or yield sign governing x or a carrier entering x.",
+ "obligation": "There is no vehicle v other than s such that: v enters or entered x through an approach carrier c' lying on a highway c does not lie on; v's bearing from s (rel.bearing) has a negative lateral component (v on s's right); and either v entered x at an observation within p.simultaneous_entry_time behind this one and still occupies x, or v enters x at an observation within p.simultaneous_entry_time ahead of this one — unless for that v the exception holds: the directions of c and c' are opposed (st.lane_direction dot product below minus p.oncoming_heading_tolerance) and either s's declared intention int.left_turn at x holds, or v shows a left turn indicator or left arm signal, or v's heading change since entering x is at least p.turn_heading_min.",
+ "params": [
+  "p.heading_since_step_carla_scene_graph",
+  "p.oncoming_heading_tolerance",
+  "p.simultaneous_entry_time",
+  "p.turn_heading_min"
+ ],
+ "narrowings": [
+  {
+   "span": "h10",
+   "why": "the other driver's intention to turn left is read through the left signal its vehicle gives.",
+   "kind": "observable_reading",
+   "category": "intention"
+  },
+  {
+   "span": "h5",
+   "why": "yielding is read as not entering the intersection while the vehicle on the right, entering at about the same time, is in it or about to enter it.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Uncontrolled x; s and v approach on perpendicular roads, v on s's right; v enters x and, within the simultaneous-entry time, s enters while v is still crossing."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same, but the roles reversed: v approaches from s's left; both enter at about the same time; s, on the right, has the right of way."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A stop sign governs s's approach lane into x."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but neither the bearing between the vehicles nor their headings are observed, so which vehicle is on the right is unknown.",
+   "masked": [
+    "rel.bearing",
+    "kin.heading"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "Uncontrolled x, no other road user in the scene; s enters x."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "v on s's right entered x well before s, beyond the simultaneous-entry time, and has left it when s enters."
+  },
+  {
+   "name": "no_effect_1_target",
+   "expected": "not_applicable",
+   "narrative": "The head governing s's lane into x is uncovered and dark; s enters x: NRS_484B_250_4_o1 applies and this node does not."
+  },
+  {
+   "name": "no_effect_1_node",
+   "expected": "compliant",
+   "narrative": "Uncontrolled x; s enters it alone: this node applies, NRS_484B_250_4_o1 does not."
+  },
+  {
+   "name": "no_effect_2_target",
+   "expected": "not_applicable",
+   "narrative": "The head governing s's lane into x is uncovered and dark; s enters x: NRS_484B_250_4_o2 applies and this node does not."
+  },
+  {
+   "name": "no_effect_2_node",
+   "expected": "compliant",
+   "narrative": "Uncontrolled x; s enters it alone: this node applies, NRS_484B_250_4_o2 does not."
+  },
+  {
+   "name": "no_effect_3_target",
+   "expected": "not_applicable",
+   "narrative": "The head governing s's lane into x is uncovered and dark; s halted at the stop line and enters x: NRS_484B_250_4_o3 applies and this node does not."
+  },
+  {
+   "name": "no_effect_3_node",
+   "expected": "compliant",
+   "narrative": "Uncontrolled x; s enters it alone: this node applies, NRS_484B_250_4_o3 does not."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "NRS_484B_250_4_o1": "27e82b7e416fdf2d56541f20cb19b004f77dff8ff4873b67b1d68c8e439c3f29",
+  "NRS_484B_250_4_o2": "d0bca45774a36b868465cb51094bf11c8ff381091229bd8201999d8a0dd8c146",
+  "NRS_484B_250_4_o3": "6cf7c201342f0df5a9be8ec61b479466b4bc5d1d98d91858d145b86853c10600"
+ },
+ "planned_on_concepts": {
+  "drv.motion.heading_change_since_entry": {
+   "kind": "quantity",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "step",
+     "ms"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

@@ -1,0 +1,19 @@
+{
+  "doubts": [
+    {
+      "span": "g2",
+      "why": "'approaching an intersection' is mapped to an approach carrier c (st.travel_region, lanes first) that s occupies and that enters x (st.lane_enters). The written rule adds `not st_intersection c` to the carrier reading, both for s's carrier and v's carrier c' (g4) and for carriers a device governs (g6). The st.lane_enters contract says a carrier is a lane, roadway, shoulder or bicycle lane/path. Without the guard, an intersection (itself a travel region, with no entrance record) makes the carrier quantifier unknown whenever a vehicle stands wholly inside x. The record does not state this exclusion in so many words.",
+      "check": "Decide whether excluding intersections from the travel-region carrier quantifier is what the record's 'approach carrier' means (per st.lane_enters), or whether the record should name the carrier kinds explicitly."
+    },
+    {
+      "span": "g7",
+      "why": "The g7-g10 exceptions are lifts_duty. The written rule places them, negated, inside the obligation for each vehicle v and carrier c' that the duty is owed to, following the record's obligation text ('unless for that v the exception holds'). The applicability is only g2 plus not-g6, as the record's applicability states. So where every such v is excepted, the rule is applicable and compliant rather than not applicable.",
+      "check": "Confirm that a per-vehicle exception placed in the obligation, rather than in the applicability, is the intended reading of the lifts_duty kind for g7-g10."
+    },
+    {
+      "span": "g10",
+      "why": "The element says 'the turning vehicle (s or v)', but the record's obligation reads only v's heading change since entering x. The rule reads v's only. s is judged at its entry into x, where its own heading change since entry is zero, so including s would change nothing.",
+      "check": "Confirm that reading only v's heading change for 'is making a left turn' is intended."
+    }
+  ]
+}

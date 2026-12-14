@@ -1114,6 +1114,12 @@
   ],
   "node": "NRS_484B_600_1a"
  },
+ "1. the driver of a vehicle": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_250_1"
+ },
  "1. upon a highway designated and signposted for one-way traffic": {
   "atoms": [
    "dev.governs",
@@ -1194,6 +1200,15 @@
    "drv.interaction.passes_alongside"
   ],
   "node": "NRS_484B_270_2b_o3"
+ },
+ "2. when two vehicles enter an intersection": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_250_2"
  },
  "2. whenever lights are displayed": {
   "atoms": [
@@ -1743,6 +1758,14 @@
   ],
   "node": "NRS_484B_477_1b"
  },
+ "although not a part of a through highway": {
+  "atoms": [
+   "drv.road.priority_way_at",
+   "st.highway",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_257_2_o1"
+ },
  "an authorized emergency vehicle or an official vehicle of a regulatory agency": {
   "atoms": [
    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
@@ -2039,6 +2062,19 @@
   ],
   "node": "NRS_484B_270_2b_o3"
  },
+ "and shall proceed cautiously, yielding to vehicles not so obligated to stop or yield": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "drv.road.yield_controlled_carrier",
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "st.intersection",
+   "st.lane",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_257_2_o2"
+ },
  "and shall provide signage or other markings to indicate where such parking is permitted": {
   "atoms": [
    "dev.governs_parking_space",
@@ -2162,6 +2198,15 @@
    "prim.conditions_hold"
   ],
   "node": "LVMC_11_40_180_B"
+ },
+ "and which are within the intersection": {
+  "atoms": [
+   "prim.closest_approach_distance",
+   "prim.closest_approach_within",
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_257_2_o2"
  },
  "and which is of sufficient width for two or more lines of moving vehicles in each direction.": {
   "atoms": [
@@ -2357,6 +2402,16 @@
    "st.travel_region"
   ],
   "node": "NRS_484A_450_3"
+ },
+ "approaching an intersection": {
+  "atoms": [
+   "rel.occupies",
+   "st.intersection",
+   "st.lane",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_250_1"
  },
  "approaching from the opposite direction": {
   "atoms": [
@@ -3130,7 +3185,7 @@
    "rel.occupies",
    "st.intersection"
   ],
-  "node": "NRS_484B_257_1_o2"
+  "node": "NRS_484B_257_2_o2"
  },
  "during the times mentioned in": {
   "atoms": [
@@ -3456,7 +3511,7 @@
    "ru.aggregate=DEF-NRS-484A-285::traffic",
    "st.travel_region"
   ],
-  "node": "NRS_484B_257_1_o1"
+  "node": "NRS_484B_257_2_o1"
  },
  "except: (a) when there are no children present": {
   "atoms": [
@@ -3620,6 +3675,17 @@
   ],
   "node": "NRS_484B_260"
  },
+ "from different highways": {
+  "atoms": [
+   "rel.occupies",
+   "st.highway",
+   "st.lane",
+   "st.lane_enters",
+   "st.on_way",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_250_2"
+ },
  "giving warning that children are about to cross or are crossing": {
   "atoms": [
    "dev.crossing_warning_signal",
@@ -3657,6 +3723,18 @@
    "st.one_way_roadway"
   ],
   "node": "NRS_484B_497"
+ },
+ "if a stop sign or a yield sign is erected at one or more entrances thereto": {
+  "atoms": [
+   "dev.governs",
+   "dev.stop_sign",
+   "dev.yield_sign",
+   "st.intersection",
+   "st.lane",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_257_2_o1"
  },
  "if an official traffic-control device indicates that a u-turn is prohibited": {
   "atoms": [
@@ -5198,7 +5276,7 @@
    "drv.control.stop_go_signal_operating",
    "st.intersection"
   ],
-  "node": "NRS_484B_257_1_o1"
+  "node": "NRS_484B_257_2_o1"
  },
  "or an unladen weight in excess of eight thousand pounds.": {
   "atoms": [
@@ -5227,6 +5305,16 @@
    "st.travel_region"
   ],
   "node": "NRS_484B_330_1"
+ },
+ "or approaching so closely": {
+  "atoms": [
+   "rel.occupies",
+   "st.intersection",
+   "st.lane",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_257_2_o2"
  },
  "or are within the intersection": {
   "atoms": [
@@ -5341,6 +5429,12 @@
   ],
   "node": "NRS_484B_280_1c"
  },
+ "or is making a left turn": {
+  "atoms": [
+   "drv.motion.heading_change_since_entry"
+  ],
+  "node": "NRS_484B_250_1"
+ },
  "or motor scooter": {
   "atoms": [
    "ru.moped"
@@ -5445,6 +5539,17 @@
    "dev.human_direction"
   ],
   "node": "LVMC_11_46_030_o2"
+ },
+ "or to vehicles approaching each other from opposite directions": {
+  "atoms": [
+   "rel.occupies",
+   "st.intersection",
+   "st.lane",
+   "st.lane_direction",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_250_1"
  },
  "or upon a curve in the highway": {
   "atoms": [
@@ -5720,6 +5825,14 @@
    "st.lane"
   ],
   "node": "NRS_484B_413_2"
+ },
+ "prior to entering an intersection": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.intersection"
+  ],
+  "node": "NRS_484B_257_2_o1"
  },
  "proceeding in opposite directions": {
   "atoms": [
@@ -6451,6 +6564,27 @@
   ],
   "node": "NRS_484A_450_3"
  },
+ "shall stop in obedience to a stop sign or yield in compliance with a yield sign": {
+  "atoms": [
+   "dev.governs",
+   "dev.stop_sign",
+   "dev.yield_sign",
+   "drv.motion.at_rest",
+   "kin.accel_longitudinal",
+   "prim.region_offset_along",
+   "rel.occupies",
+   "st.crosswalk",
+   "st.entrance_of",
+   "st.intersection",
+   "st.lane",
+   "st.lane_direction",
+   "st.lane_enters",
+   "st.region_geometry",
+   "st.stop_line",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_257_2_o1"
+ },
  "shall stop or yield at a clearly marked stop line or, if there is none, before entering the crosswalk on the near side of the intersection or, if there is none, then at the point nearest the intersection where the driver has a view of approaching traffic on the through highway": {
   "atoms": [
    "drv.motion.at_rest",
@@ -6559,7 +6693,7 @@
    "rel.occupies",
    "st.intersection"
   ],
-  "node": "LVMC_11_12_070_A_o2"
+  "node": "NRS_484B_250_1"
  },
  "shall yield the right-of-way to any vehicle": {
   "atoms": [
@@ -6823,7 +6957,7 @@
   "atoms": [
    "ru.aggregate=DEF-NRS-484A-320::vehicle"
   ],
-  "node": "NRS_484B_257_1_o1"
+  "node": "NRS_484B_257_2_o1"
  },
  "the driver of any other vehicle": {
   "atoms": [
@@ -6861,6 +6995,13 @@
    "ru.aggregate=DEF-NRS-484A-320::vehicle"
   ],
   "node": "NRS_484B_250_4_o1"
+ },
+ "the driver of the vehicle on the left": {
+  "atoms": [
+   "rel.bearing",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_250_2"
  },
  "the driver or operator shall:": {
   "atoms": [
@@ -6999,6 +7140,18 @@
   ],
   "node": "NRS_484B_270_2b_o2"
  },
+ "this section does not apply at intersections controlled by official traffic-control devices": {
+  "atoms": [
+   "dev.governs",
+   "dev.stop_sign",
+   "dev.traffic_signal",
+   "dev.yield_sign",
+   "st.intersection",
+   "st.lane_enters",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_250_1"
+ },
  "this section shall not apply in the case of any railway grade crossing where a human flagman is on duty": {
   "atoms": [
    "dev.governs",
@@ -7056,6 +7209,19 @@
    "st.on_way"
   ],
   "node": "NRS_484B_283_1a"
+ },
+ "to a vehicle which has entered the intersection from a different highway": {
+  "atoms": [
+   "rel.occupies",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "st.highway",
+   "st.intersection",
+   "st.lane",
+   "st.lane_enters",
+   "st.on_way",
+   "st.travel_region"
+  ],
+  "node": "NRS_484B_250_1"
  },
  "to all vehicles approaching on such highway": {
   "atoms": [
@@ -7325,6 +7491,13 @@
    "st.lane_enters"
   ],
   "node": "LVMC_11_12_070_B"
+ },
+ "to the vehicle on the right": {
+  "atoms": [
+   "rel.bearing",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ],
+  "node": "NRS_484B_250_2"
  },
  "to turn left or complete a u-turn": {
   "atoms": [
@@ -8088,6 +8261,13 @@
    "dev.regulatory_sign"
   ],
   "node": "LVMC_11_40_180_B"
+ },
+ "when the driver of one of the vehicles": {
+  "atoms": [
+   "sig.hand_signal",
+   "sig.turn_indicator"
+  ],
+  "node": "NRS_484B_250_1"
  },
  "when the pedestrian is upon the half of the highway upon which the vehicle is traveling or onto which the vehicle is turning,": {
   "atoms": [

@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "376c0475d00d4900a027d07bc1429d02",
+ "result": {
+  "duration_api_ms": 730158,
+  "stop_reason": "end_turn",
+  "session_id": "24b4d287-ccf5-4e28-a45a-0162083190db",
+  "total_cost_usd": 4.37955496,
+  "usage": {
+   "input_tokens": 36,
+   "cache_creation_input_tokens": 224293,
+   "cache_read_input_tokens": 2505128,
+   "output_tokens": 84295,
+   "output_tokens_details": {
+    "thinking_tokens": 66468
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 224293,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 980,
+     "cache_read_input_tokens": 227099,
+     "cache_creation_input_tokens": 1984,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1984
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 36,
+    "outputTokens": 84295,
+    "cacheReadInputTokens": 2505128,
+    "cacheCreationInputTokens": 224293,
+    "webSearchRequests": 0,
+    "costUSD": 4.37955496,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 66468,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 224293,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01CwW5HciRYJQ2gpeSjGdkBi",
+    "tool_input": {
+     "command": "ls -la",
+     "description": "List working directory contents"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 20,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the first counted run (1 of 6 used). Both checks against the two neighbouring subsection-1 rules (the `no_effect` checks) passed, and I declared one narrowing.\n\n**Rule (`NRS_484B_257_2_o1.lean`)**\n- **When it applies:** a vehicle enters an intersection. At the observation before, it was on an approach into that intersection governed by a stop or yield sign, with lanes taken first. Three things must also hold: no highway has priority there, no stop-and-go traffic signal is operating, and no police officer is directing traffic on a region the vehicle is in.\n- **Reading \"the observation before\":** the rule language has no \"previous\" operator. I used `since (occupies s x) (¬occupies s x ∧ φ)`, which at the entry instant equals φ one observation back.\n- **What it requires:** it selects the intersection again the same way, then checks the duty through every qualifying approach. The place is, in order:\n  - a pavement stop line marking that approach;\n  - otherwise a crosswalk marking it;\n  - otherwise the intersection's edge.\n\n  For a crosswalk or the intersection edge, the vehicle must not be overlapping it. The act is: within the stop-point tolerance of the place, not past it, and either at rest or, where no stop sign governs the approach, slowing.\n- **How far back it looks:** it searches back to the approach start, which is the last time the vehicle was upstream and outside the stopping zone, or to a previous entry into the intersection. It reads only what the recording holds.\n\n**Choices the record left open**\n- I wrote \"only a yield sign governs\" as \"no stop sign governs\". Since the rule already requires a stop or yield sign on that approach, this means the same thing.\n- **Narrowing (t05):** if more than one pavement stop line, or more than one crosswalk, is recorded as marking the approach, an act at any one of them counts.\n\n**Witnesses (`NRS_484B_257_2_o1.lean` in the witness library):** there are 22: the 11 planned ones plus branches 3–13. The gate's adequacy check flips each condition true and false and needs some witness's verdict to change, so the extra branches cover the cases the planned ones never reach:\n- slowing under a yield sign at each of the three places (stop line, crosswalk, intersection edge);\n- backing out of the stopping zone after stopping, at each place, so the earlier stop no longer counts;\n- stopping past the stop line, or on the crosswalk, where the next place in order would have been met;\n- a rolling stop under a stop sign;\n- driving straight through under a yield sign;\n- a police officer directing traffic;\n- an approach written as a roadway segment instead of a lane.\n\nI also ran the unchanged skeleton through the gate a second time by accident; the gate did not count that run.\n\nI wrote `task_result.md` in the working directory. I wrote no `node_report.json` because I have no open doubt about how the record maps the spans.",
+  "ttft_ms": 2252,
+  "type": "result",
+  "duration_ms": 1043382,
+  "uuid": "d19c731a-4d8f-4455-84a4-e9a4b132568d",
+  "ttft_stream_ms": 1231,
+  "time_to_request_ms": 304,
+  "first_content_frame_ms": 1231,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 36,
+    "outputTokens": 84295,
+    "cacheReadInputTokens": 2505128,
+    "cacheCreationInputTokens": 224293,
+    "webSearchRequests": 0,
+    "costUSD": 4.37955496,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 66468,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 224293,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.899Z",
+  "written_at": "2026-12-14T07:43:06.681Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

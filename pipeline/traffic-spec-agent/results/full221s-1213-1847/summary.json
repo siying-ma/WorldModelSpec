@@ -1,14 +1,13 @@
 {
  "run": "full221s-1213-1847",
- "iteration": 2,
+ "iteration": 3,
  "status": "incomplete",
- "stop_reason": "the iteration bound (2) was reached",
+ "stop_reason": "the iteration bound (3) was reached",
  "laws": {
-  "planned": 259,
-  "returned": 3,
+  "planned": 262,
   "blocked": 5
  },
- "accepted_nodes": 305,
+ "accepted_nodes": 309,
  "accepted_concepts": 25,
  "concepts": {},
  "gate_costs": {
@@ -142,9 +141,12 @@
    "NRS-484B-223-4a",
    "NRS-484B-223-4b",
    "NRS-484B-227-1",
+   "NRS-484B-250-1",
+   "NRS-484B-250-2",
    "NRS-484B-250-4",
    "NRS-484B-253",
    "NRS-484B-257-1",
+   "NRS-484B-257-2",
    "NRS-484B-260",
    "NRS-484B-263",
    "NRS-484B-267-1a",
@@ -352,8 +354,7 @@
     "NRS-486-251-1"
    ],
    "states": {
-    "planned": 38,
-    "returned": 3,
+    "planned": 41,
     "blocked": 5
    },
    "acceptance": {
@@ -632,11 +633,7 @@
   "generating": [
    "NRS-484B-300-1"
   ],
-  "to_plan": [
-   "NRS-484B-250-1",
-   "NRS-484B-250-2",
-   "NRS-484B-257-2"
-  ],
+  "to_plan": [],
   "blocked": [
    "NRS-484B-267-2f",
    "NRS-484B-607-1a",
@@ -764,9 +761,12 @@
    "NRS-484B-223-4a",
    "NRS-484B-223-4b",
    "NRS-484B-227-1",
+   "NRS-484B-250-1",
+   "NRS-484B-250-2",
    "NRS-484B-250-4",
    "NRS-484B-253",
    "NRS-484B-257-1",
+   "NRS-484B-257-2",
    "NRS-484B-260",
    "NRS-484B-263",
    "NRS-484B-267-1a",
@@ -942,9 +942,12 @@
     "NRS-484B-223-4a",
     "NRS-484B-223-4b",
     "NRS-484B-227-1",
+    "NRS-484B-250-1",
+    "NRS-484B-250-2",
     "NRS-484B-250-4",
     "NRS-484B-253",
     "NRS-484B-257-1",
+    "NRS-484B-257-2",
     "NRS-484B-260",
     "NRS-484B-263",
     "NRS-484B-267-1a",
@@ -1175,11 +1178,7 @@
     "NRS-484B-300-1"
    ],
    "waiting_provider": {},
-   "to_plan": {
-    "NRS-484B-250-1": "`NRS_484B_250_1` was planned on another version of `NRS_484B_250_4_o2`: the record of `NRS_484B_250_4_o2` it was planned on (version 349fb96bd1d6) was revised; its record now is version d0bca45774a3; plan the law again with the record as it is now; no attempt counted",
-    "NRS-484B-250-2": "`NRS_484B_250_2` was planned on another version of `NRS_484B_250_4_o2`: the record of `NRS_484B_250_4_o2` it was planned on (version 349fb96bd1d6) was revised; its record now is version d0bca45774a3; plan the law again with the record as it is now; no attempt counted",
-    "NRS-484B-257-2": "`NRS_484B_257_2_o1` was planned on another version of `NRS_484B_257_1_o1`: the record of `NRS_484B_257_1_o1` it was planned on (version 89987500956b) was revised; its record now is version d5ef3493ddb1; plan the law again with the record as it is now; no attempt counted"
-   },
+   "to_plan": {},
    "blocked": {
     "NRS-484B-267-2f": [
      "G17",
@@ -1245,13 +1244,13 @@
    "openai": 0.0,
    "claude_api_key": 0.0
   },
-  "claude_api_equivalent": 179.6702,
+  "claude_api_equivalent": 202.1518,
   "claude_billing_not_recorded": 0.0,
   "unsettled_requests": 0,
   "by_basis": {
    "verified": {
     "openai": 0.0,
-    "anthropic": 179.6702
+    "anthropic": 202.1518
    },
    "conservative": {
     "openai": 0.0,
