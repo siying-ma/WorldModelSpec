@@ -129,6 +129,18 @@ def digest(model: str | None, aliases: dict | None = None) -> str:
                                       "files": {rel: _file_sha(rel) for rel in SOURCES}}, sort_keys=True).encode()).hexdigest()[:32]
 
 
+#: The lists of a reading S is shown, each with the field it is sorted by.
+SHOWN_LISTS = {"params": "name", "aggregates": "id", "declarations": "id"}
+
+
+def shown_reading(reading) -> dict:
+    """The reading as S is shown it (a `Reading` or its data): its parameters, aggregates and declarations,
+    each list sorted by name or id. The order the reading lists them in is not part of the input: a repair
+    that appends a parameter, or a copy run that rebuilds the reading, changes no law's request."""
+    data = getattr(reading, "data", reading) or {}
+    return {k: sorted(data[k] or [], key=lambda e: e[f]) for k, f in SHOWN_LISTS.items() if k in data}
+
+
 def refusal(model: str | None, ontology=None) -> str | None:
     """Why this reviewer may not be used on the run's reviewer model `model`, or None: the run names no
     model of the second vendor's API (`session.vendor_of`), a file of `SOURCES` is missing, the served
@@ -187,7 +199,7 @@ class S:
 
     def prepare(self, view, reading, ledger, law: str, base: dict, earlier: dict | None = None):
         from . import s_render
-        return s_render.render(view, reading, ledger, law, base, max_bytes=INPUT_BYTES, earlier=earlier)
+        return s_render.render(view, shown_reading(reading), ledger, law, base, max_bytes=INPUT_BYTES, earlier=earlier)
 
     def send(self, run, rendered, call_dir: Path, label: str, stop_fields: dict | None = None):
         from ..agents import session

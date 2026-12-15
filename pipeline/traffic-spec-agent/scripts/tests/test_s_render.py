@@ -228,21 +228,11 @@ def without_revision(world, law, r) -> str:
     return p.replace("(status: approved by the operator)", "(status: approved)")
 
 
-def sorted_reading_lists(prompt) -> str:
-    """The prompt with the lines of its parameter, declaration and aggregate lists sorted, as the render now
-    lists them (by name or id, not in the reading's order)."""
-    def one(m):
-        return m.group(1) + "\n".join(sorted(m.group(2).split("\n")))
-    return re.sub(r"((?:Parameters the rules name|Declarations the rules read[^\n]*|Aggregates the rules name):\n)"
-                  r"((?:- [^\n]*)(?:\n- [^\n]*)*)", one, prompt)
-
-
 def pilot_forward(prompt, old) -> str:
-    """The pilot's prompt with each node the revision does not rate shown as the revision shows it, and its
-    reading lists sorted (`sorted_reading_lists`)."""
+    """The pilot's prompt with each node the revision does not rate shown as the revision shows it."""
     for rid in unrated(prompt):
         old = old.replace(rule_section(old, rid), rule_section(prompt, rid), 1)
-    return sorted_reading_lists(old)
+    return old
 
 
 class Parity(Base):
@@ -401,14 +391,22 @@ class Params(Base):
         self.assertEqual(s_render.shown_value({"value": 2, "unit": ""}), "2")
 
     def test_reading_order_not_part_of_the_input(self):
-        for law, r in self.renders.items():
-            names = [p["name"] for p in r.context["params"]]
-            self.assertEqual(names, sorted(names), law)
+        shown = s_review.shown_reading(self.world.reading)
+        self.assertEqual([p["name"] for p in shown["params"]], sorted(p["name"] for p in self.world.reading["params"]))
         self.assertGreater(len(self.renders["LAW-20-1"].context["params"]), 1)
-        for k in ("params", "declarations", "aggregates"):
-            self.world.reading[k] = list(reversed(self.world.reading.get(k) or []))
+        given = copy.deepcopy(self.world.reading)
+        self.world.reading = shown
+        before = {law: self.world.render(law).prompt for law in self.renders}
+        self.world.reading = s_review.shown_reading({k: list(reversed(given.get(k) or [])) for k in s_review.SHOWN_LISTS})
         for law in self.renders:
-            self.assertEqual(self.world.render(law).prompt, self.renders[law].prompt, law)
+            self.assertEqual(self.world.render(law).prompt, before[law], law)
+
+    def test_reviewer_shows_the_sorted_reading(self):
+        reading = {"params": [{"name": "p.b"}, {"name": "p.a"}], "aggregates": [], "declarations": None}
+        with mock.patch.object(s_render, "render") as render:
+            s_review.S().prepare("view", reading, "ledger", "LAW-20-1", {})
+        self.assertEqual(render.call_args.args[1], s_review.shown_reading(reading))
+        self.assertEqual(render.call_args.args[1]["params"], [{"name": "p.a"}, {"name": "p.b"}])
 
 
 class ServedLaws(Base):

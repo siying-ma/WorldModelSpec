@@ -1548,10 +1548,9 @@ def shown_value(p: dict) -> str:
 
 
 def declarations_read(rules, reading: dict) -> list[dict]:
-    """The reading's declarations (assumptions, intentions, facts) the rules read, sorted by id: the reading's
-    order is not part of the input."""
+    """The reading's declarations (assumptions, intentions, facts) the rules read, in the reading's order."""
     read = {i for r in rules for k in ("assumptions", "intentions", "facts") for i in r.get(k) or []}
-    return sorted((d for d in reading.get("declarations", []) or [] if d["id"] in read), key=lambda d: d["id"])
+    return [d for d in reading.get("declarations", []) or [] if d["id"] in read]
 
 
 def _part(x, key):
@@ -1605,14 +1604,13 @@ def readings_block(rules, reading: dict, onto, entries: list[dict] = ()) -> tupl
     """(block, params, defects) of what the rules' readings disclose, after READINGS_NOTE, each with its
     status (proposed, or approved by the operator): parameters (name, value, unit), declarations (id,
     meaning), aggregates (id, included, unresolved) and the approved abstractions the rules declare with
-    their catalogue rows, each list sorted by name or id (the reading's order is not part of the input); then the
-    operator entries (`entries`, `operator_lines`) when there are any. No
+    their catalogue rows; then the operator entries (`entries`, `operator_lines`) when there are any. No
     convention, source or certificate. `params` is [{name, shown}] of every parameter line with a value,
     `shown` the value and unit as the line shows them."""
     s = json.dumps(rules)
     pnames = sorted(set(re.findall(r'"param": "([^"]+)"', s)))
-    params = sorted((p for p in reading.get("params", []) if p["name"] in pnames), key=lambda p: p["name"])
-    aggs = sorted((g for g in reading.get("aggregates", []) if f'"{g["id"]}"' in s), key=lambda g: g["id"])
+    params = [p for p in reading.get("params", []) if p["name"] in pnames]
+    aggs = [g for g in reading.get("aggregates", []) if f'"{g["id"]}"' in s]
     decl = declarations_read(rules, reading)
     out = ["### The rules' parameters, declarations, aggregates and approved abstractions", "", READINGS_NOTE, "",
            "Parameters the rules name:"]
