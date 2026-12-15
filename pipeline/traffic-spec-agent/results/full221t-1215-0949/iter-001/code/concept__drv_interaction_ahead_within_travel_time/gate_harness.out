@@ -1,0 +1,47 @@
+'TrafficSpec.Concepts.interaction.ahead_within_travel_time.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.interaction.ahead_within_travel_time.instances' does not depend on any axioms
+'TrafficSpecWitness.Concepts.interaction.ahead_within_travel_time.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"args":[{"name":"a","sort":{"sort":"track"}},{"name":"b","sort":{"sort":"track"}}],"body":{"and":[{"cmp":"gt","lhs":{"args":[{"var":"a"},{"var":"b"},{"lit":"x"}],"measure":"rel_bearing"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"le","lhs":{"args":[{"var":"a"},{"var":"b"},{"lit":"x"}],"measure":"rel_bearing"},"rhs":{"mul":[{"args":[{"var":"a"}],"measure":"kin_speed"},{"param":"horizon"}]}}]},"contract":"Road user b lies ahead of road user a within the distance a covers at its current speed in the time horizon, at the observation: a is coming up to b. Observed as: the bearing of b from a in a's frame (rel.bearing, m) has a positive longitudinal component, and that component is at most a's speed (kin.speed, m/s) times horizon, horizon being the time ahead within which what lies before a road user counts as being come up to. It is a state at the observation: false where b lies abreast of or behind a's reference point along a's heading, and false where b lies farther ahead than that distance, so false where a's speed is zero; unknown where the bearing or a's speed is unobserved. Not denoted: the lateral offset of b from a, the lane, region or way either occupies, whether b moves or in which direction, the gap between the bodies, whether a's path bends, or the class of either.","definition":null,"id":"drv.interaction.ahead_within_travel_time","kind":"formula","narrowings":[],"params":[{"name":"horizon","unit":"second"}],"residues":[],"supersedes":null}
+ATOMS	rel_bearing,kin_speed
+READS	rel_bearing,kin_speed
+AGGREGATES	
+HARDAGG	
+BODY	{"and":[{"cmp":"gt","lhs":{"args":[{"var":"a"},{"var":"b"},{"lit":"x"}],"measure":"rel_bearing"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"le","lhs":{"args":[{"var":"a"},{"var":"b"},{"lit":"x"}],"measure":"rel_bearing"},"rhs":{"mul":[{"args":[{"var":"a"}],"measure":"kin_speed"},{"param":"horizon"}]}}]}
+RAWBODY	{"and":[{"cmp":"gt","lhs":{"args":[{"var":"a"},{"var":"b"},{"lit":"x"}],"measure":"rel_bearing"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"le","lhs":{"args":[{"var":"a"},{"var":"b"},{"lit":"x"}],"measure":"rel_bearing"},"rhs":{"mul":[{"args":[{"var":"a"}],"measure":"kin_speed"},{"param":"horizon"}]}}]}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+WITNESS	holds	drv.interaction.ahead_within_travel_time@w
+WITNESS	fails	drv.interaction.ahead_within_travel_time@w
+WITNESS	blind	drv.interaction.ahead_within_travel_time@w
+OCC	a
+OCC	b
+OCC	a,b
+OCC	a
+INST	drv.interaction.ahead_within_travel_time@w	ok
+TIME	checks	235
+TIME	lint	3
+SCEN	holds	drv.interaction.ahead_within_travel_time@w	compliant	compliant	ok
+TIME	scenario:drv.interaction.ahead_within_travel_time@w/holds	225
+SCEN	fails	drv.interaction.ahead_within_travel_time@w	violated	violated	ok
+TIME	scenario:drv.interaction.ahead_within_travel_time@w/fails	223
+SCEN	blind	drv.interaction.ahead_within_travel_time@w	unknown	unknown	ok
+TIME	scenario:drv.interaction.ahead_within_travel_time@w/blind	226
+TIME	witnesses	674
+DONE_WITNESSES
+'TrafficSpec.Concepts.interaction.ahead_within_travel_time.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.interaction.ahead_within_travel_time.instances' does not depend on any axioms
+'TrafficSpecWitness.Concepts.interaction.ahead_within_travel_time.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	drv.interaction.ahead_within_travel_time@w	2	2
+TIME	adequacy_start	128
+TIME	adequacy	1765
+DONE

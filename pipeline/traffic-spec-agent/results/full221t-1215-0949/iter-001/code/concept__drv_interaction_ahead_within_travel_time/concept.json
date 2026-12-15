@@ -1,0 +1,72 @@
+{
+ "concept_id": "drv.interaction.ahead_within_travel_time",
+ "kind": "formula",
+ "contract": "Road user b lies ahead of road user a within the distance a covers at its current speed in the time horizon, at the observation: a is coming up to b. Observed as: the bearing of b from a in a's frame (rel.bearing, m) has a positive longitudinal component, and that component is at most a's speed (kin.speed, m/s) times horizon, horizon being the time ahead within which what lies before a road user counts as being come up to. It is a state at the observation: false where b lies abreast of or behind a's reference point along a's heading, and false where b lies farther ahead than that distance, so false where a's speed is zero; unknown where the bearing or a's speed is unobserved. Not denoted: the lateral offset of b from a, the lane, region or way either occupies, whether b moves or in which direction, the gap between the bodies, whether a's path bends, or the class of either.",
+ "args": [
+  {
+   "name": "a",
+   "sort": "track"
+  },
+  {
+   "name": "b",
+   "sort": "track"
+  }
+ ],
+ "params": [
+  {
+   "name": "horizon",
+   "unit": "s",
+   "meaning": "the time ahead within which a road user lying before a counts as being come up to, at a's current speed"
+  }
+ ],
+ "elements": [
+  {
+   "span": "the bearing of b from a in a's frame (rel.bearing, m) has a positive longitudinal component",
+   "atoms": [
+    "rel.bearing"
+   ],
+   "concepts": [],
+   "justification": "rel.bearing: “direction of b from a in a's frame (for “on the right of”, “immediately to the rear”)”, read in metres as the offset of b in a's frame; its longitudinal component positive places b ahead of a along a's heading."
+  },
+  {
+   "span": "at most a's speed (kin.speed, m/s) times horizon",
+   "atoms": [
+    "kin.speed"
+   ],
+   "concepts": [],
+   "justification": "kin.speed: “magnitude of velocity”, m/s; times the horizon it is the distance a covers in that time, the bound on the longitudinal component. The bound is written as a product, no division by a measurement."
+  }
+ ],
+ "residues": [],
+ "literals": [],
+ "scenarios": [
+  {
+   "name": "holds",
+   "expected": "compliant",
+   "narrative": "a moves along its heading; b stands ahead of a, its bearing from a longitudinal and positive and shorter than a's speed times horizon."
+  },
+  {
+   "name": "fails",
+   "expected": "violated",
+   "narrative": "a moves along its heading; b lies behind a (longitudinal component of its bearing negative), or ahead but farther than a's speed times horizon."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "b ahead of a as in holds, but a's speed is unobserved.",
+   "masked": [
+    "kin.speed"
+   ]
+  }
+ ],
+ "used_by": [
+  "NRS_484B_607_1a",
+  "NRS_484B_607_1b",
+  "NRS_484B_607_1c",
+  "NRS_484B_607_1d"
+ ],
+ "differs_from": {
+  "concept": "drv.interaction.in_path_ahead",
+  "why": "in_path_ahead bounds the lateral component by the half sum of the widths and sets no longitudinal bound; this concept bounds the longitudinal component by the distance a covers in a horizon and leaves the lateral offset open, so a road user ahead in another lane or on a shoulder is come up to."
+ }
+}

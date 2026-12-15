@@ -1,0 +1,76 @@
+{
+ "verdict": "OK",
+ "details": [
+  "3 witnesses, 2 names, reads 2 atom(s)"
+ ],
+ "extras": {
+  "reads": [
+   "kin.speed",
+   "rel.bearing"
+  ],
+  "refs": [],
+  "canonical_body": "{\"and\":[{\"cmp\":\"gt\",\"lhs\":{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$a1\"},{\"lit\":\"x\"}],\"measure\":\"rel_bearing\"},\"rhs\":{\"lit\":{\"den\":1,\"num\":0},\"unit\":\"metre\"}},{\"cmp\":\"le\",\"lhs\":{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$a1\"},{\"lit\":\"x\"}],\"measure\":\"rel_bearing\"},\"rhs\":{\"mul\":[{\"args\":[{\"var\":\"$a0\"}],\"measure\":\"kin_speed\"},{\"param\":\"$p0\"}]}}]}",
+  "body_json": {
+   "and": [
+    {
+     "cmp": "gt",
+     "lhs": {
+      "args": [
+       {
+        "var": "a"
+       },
+       {
+        "var": "b"
+       },
+       {
+        "lit": "x"
+       }
+      ],
+      "measure": "rel_bearing"
+     },
+     "rhs": {
+      "lit": {
+       "den": 1,
+       "num": 0
+      },
+      "unit": "metre"
+     }
+    },
+    {
+     "cmp": "le",
+     "lhs": {
+      "args": [
+       {
+        "var": "a"
+       },
+       {
+        "var": "b"
+       },
+       {
+        "lit": "x"
+       }
+      ],
+      "measure": "rel_bearing"
+     },
+     "rhs": {
+      "mul": [
+       {
+        "args": [
+         {
+          "var": "a"
+         }
+        ],
+        "measure": "kin_speed"
+       },
+       {
+        "param": "horizon"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "context": "f9c7559887e4f96354ee2720",
+  "candidate_digest": "e12cf247e329353b37d4b488056106d99ac383cdb7694e95ed9144dfd7ac031b"
+ }
+}

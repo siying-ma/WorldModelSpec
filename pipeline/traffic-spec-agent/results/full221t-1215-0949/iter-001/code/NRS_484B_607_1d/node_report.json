@@ -1,0 +1,14 @@
+{
+  "doubts": [
+    {
+      "span": "s5",
+      "why": "The record reads adjacency across the centre of an undivided way only where 'each [lane] has st.lane_adjacency ordinal 1'. Comparing the ordinal with 1 needs the numeric literal 1, which the node does not declare (BARE_LITERAL). The rule writes 'L is leftmost' as 'no lane K is L's left neighbour' (forallRegion lane K, not st_lane_adjacency L left K). The st.lane_adjacency contract makes that the leftmost lane, ordinal 1, and Core's st_lane_left_of returns false for every K exactly where the lane's ordinal is 1 and no left neighbour is recorded. The two readings agree wherever the ordinal or the neighbour is recorded. Where a lane has neither a recorded left neighbour nor a recorded ordinal, the written form is unknown, as an ordinal test would also be. Where a lane has ordinal 2 or more but no recorded left neighbour, the written form is unknown, while an ordinal test would be false.",
+      "check": "Decide whether 'no left neighbour of its direction' is an acceptable writing of 'st.lane_adjacency ordinal 1', or whether the node should declare the literal 1 (unit count) so that the ordinal can be compared directly."
+    },
+    {
+      "span": "s12",
+      "why": "Under the run's aggregate reading, ru.official_vehicle is included in DEF-NRS-484A-320::vehicle, so every public utility vehicle (s11, ru.official_vehicle of kind utility) is a vehicle (s12). Since (e) and (h) require the same motion and the same amber flashing lamp, (e) or (h) is the same set as (h). Written literally as utility or vehicle, the ru_official_vehicle and ru_official_vehicle_kind leaves cannot change any verdict, and the gate's mutation adequacy rejects them. The rule writes (h) as 'vehicle and not utility', so the condition is utility or (not utility and vehicle). In two-valued logic this is the same set. In three-valued logic it is unknown, where the record's form is true, for a vehicle whose utility status is unknown: an official vehicle with no recorded kind, or a motor vehicle whose official_vehicle class is unobserved. The rule can then report unknown where the record would decide the verdict; it never reports a different decided verdict.",
+      "check": "Decide whether this writing of (e) or (h) is acceptable, or whether the plan should treat s11 as subsumed by s12 (and drop the ru.official_vehicle claim) so that (h) can be written as the plain vehicle aggregate."
+    }
+  ]
+}

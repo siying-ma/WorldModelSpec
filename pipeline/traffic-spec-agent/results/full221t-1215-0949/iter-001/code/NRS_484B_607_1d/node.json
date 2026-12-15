@@ -1,0 +1,426 @@
+{
+ "node_id": "NRS_484B_607_1d",
+ "law_refs": [
+  "NRS-484B-607-1d"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "1. Upon approaching any traffic incident",
+   "role": "trigger"
+  },
+  {
+   "id": "s2",
+   "text": "the driver of the approaching vehicle shall",
+   "role": "subject"
+  },
+  {
+   "id": "s3",
+   "text": "in the absence of other direction given by a law enforcement officer",
+   "role": "exception"
+  },
+  {
+   "id": "s4",
+   "text": "(d) If possible,",
+   "role": "standard"
+  },
+  {
+   "id": "s5",
+   "text": "drive in a lane that is not adjacent to the lane or lanes where the traffic incident is located",
+   "role": "obligation"
+  },
+  {
+   "id": "s14",
+   "text": "unless roadway, traffic, weather or other conditions make doing so unsafe or impossible",
+   "role": "standard"
+  },
+  {
+   "id": "s6",
+   "text": "3. As used in this section, “traffic incident” means:",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s7",
+   "text": "(a) An authorized emergency vehicle which is stopped",
+   "role": "condition"
+  },
+  {
+   "id": "s8",
+   "text": "and is making use of flashing lights meeting the requirements of",
+   "role": "condition"
+  },
+  {
+   "id": "s9",
+   "text": "subsection 3 of NRS 484A.480 [DEF-NRS-484A-480-3]",
+   "role": "reference"
+  },
+  {
+   "id": "s10",
+   "text": "(b) A tow car which is stopped and is making use of flashing amber warning lights or lamps that emit nonflashing blue light, or both",
+   "role": "condition"
+  },
+  {
+   "id": "s11",
+   "text": "(e) A public utility vehicle which is stopped or moving at a speed slower than the normal flow of traffic and is making use of flashing amber warning lights",
+   "role": "condition"
+  },
+  {
+   "id": "s12",
+   "text": "(h) Any vehicle which is stopped or moving at a speed slower than the normal flow of traffic and is making use of flashing amber warning lights",
+   "role": "condition"
+  },
+  {
+   "id": "s13",
+   "text": "(j) A stalled vehicle",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "rel.occupies",
+    "st.on_way",
+    "st.highway",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.interaction.ahead_within_travel_time"
+   ],
+   "justification": "“Upon approaching any traffic incident”: drv.interaction.ahead_within_travel_time(s, e), horizon p.incident_approach_time: e lies ahead of s within the distance s covers at its speed in that time, whatever lane s is in; tied to the way by a st.travel_region of s and one of e (rel.occupies, “a road user's footprint overlaps a lane / region”) lying on one st.highway (st.on_way, “the public way (a highway region) a structure region lies on”), not by nearness. Which road user is the incident is read on s7 to s13."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "“the approaching vehicle”: ru.aggregate=DEF-NRS-484A-320::vehicle, admitted; “driver” read through the vehicle's controlled motion; “shall” marks the duty."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "dev.human_direction",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "dev.human_direction: “a person directing traffic and the direction given”, role police_officer for “a law enforcement officer”, governing (dev.governs) a st.travel_region s occupies (rel.occupies): the officer's direction displaces the duty. Same atoms as the index gives “except when otherwise directed by a law enforcement officer”."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.lane_adjacency",
+    "st.lane_direction",
+    "st.on_way",
+    "st.highway",
+    "st.median_or_divider",
+    "st.centre_turn_lane"
+   ],
+   "derived": [],
+   "justification": "“drive in a lane”: s's footprint overlaps (rel.occupies) a st.lane, “a longitudinal strip of roadway for one line of vehicles”. “the lane or lanes where the traffic incident is located”: the st.lane regions e's footprint overlaps (rel.occupies). “not adjacent to” them: every lane L s occupies is none of e's lanes M and not M's left or right neighbour, st.lane_adjacency, “left / right neighbouring lane of the same direction, lying side by side with it” (a lane ahead or behind on the same line is no neighbour, as its contract says). Across the centre of an undivided way, where L and M run in opposite directions (st.lane_direction dot product below minus p.oncoming_heading_tolerance), each is the leftmost lane of its direction (st.lane_adjacency ordinal 1) and both lie on one st.highway (st.on_way) on which no st.median_or_divider and no st.centre_turn_lane lies, L is read as adjacent to M as well, the same atoms the index gives NRS 484B.267(2)(e)'s “drive in a lane that is not adjacent to the lane”."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle, admitted, for “An authorized emergency vehicle”; “which is stopped”: drv.motion.at_rest of e (“complete cessation from movement”). The lamp is read on s8."
+  },
+  {
+   "span": "s8",
+   "atoms": [
+    "sig.warning_lamp"
+   ],
+   "derived": [],
+   "source_spans": [
+    "s9"
+   ],
+   "justification": "sig.warning_lamp (“a warning lamp lit; colour ..., mode ..., facing ...”) of e, red, flashing, facing front: the borrowed words of NRS 484A.480(3), “at least one flashing red warning lamp visible from the front”. No siren is read; the lamp is not an audible warning."
+  },
+  {
+   "span": "s10",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-280::tow_car",
+    "sig.warning_lamp"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "ru.aggregate=DEF-NRS-484A-280::tow_car, admitted, for “A tow car”; drv.motion.at_rest for “which is stopped”; a lit sig.warning_lamp amber flashing, or blue steady (“nonflashing”), or both, for the lamps named."
+  },
+  {
+   "span": "s11",
+   "atoms": [
+    "ru.official_vehicle",
+    "kin.speed",
+    "rel.same_direction",
+    "rel.surface_gap",
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "sig.warning_lamp"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "“A public utility vehicle”: ru.official_vehicle kind utility (“a motor vehicle in official or contracted road service”); “stopped”: drv.motion.at_rest; “slower than the normal flow of traffic”: e's kin.speed below the median kin.speed of the road users of ru.aggregate=DEF-NRS-484A-285::traffic other than e with rel.same_direction to e (p.following_heading_tolerance) and rel.surface_gap at most p.traffic_flow_reach, by more than p.traffic_flow_speed_shortfall, false where there is none; “flashing amber warning lights”: a lit sig.warning_lamp amber, flashing."
+  },
+  {
+   "span": "s12",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "kin.speed",
+    "rel.same_direction",
+    "rel.surface_gap",
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "sig.warning_lamp"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "“Any vehicle”: ru.aggregate=DEF-NRS-484A-320::vehicle; stopped or slower than the normal flow, read as on s11; a lit sig.warning_lamp amber, flashing."
+  },
+  {
+   "span": "s13",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "ru.disabled"
+   ],
+   "derived": [],
+   "justification": "“A stalled vehicle”: ru.aggregate=DEF-NRS-484A-320::vehicle with ru.disabled, “the vehicle cannot move under its own power (broken down, wrecked, without fuel or charge)”; no halt, hazard lamp or engine state is read for it."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s4",
+   "standard": "if possible",
+   "concepts": [
+    "st.lane",
+    "st.lane_adjacency",
+    "st.lane_direction",
+    "st.on_way",
+    "st.highway",
+    "rel.occupies"
+   ],
+   "params": [
+    "p.following_heading_tolerance",
+    "p.oncoming_heading_tolerance",
+    "p.pull_over_time"
+   ],
+   "convention": "a move into a non-adjacent lane is possible where a lane exists on the way s travels whose direction is aligned with the lane s occupies (st.lane_direction dot product at least p.following_heading_tolerance) and that is clear of e's lanes in the sense of the obligation, and where s has had p.pull_over_time since its approach to e began, the time a driver needs to perceive the need and move over by one or two lane changes",
+   "surrogate": false
+  },
+  {
+   "span": "s14",
+   "standard": "unsafe or impossible",
+   "concepts": [
+    "rel.occupies",
+    "st.lane",
+    "st.lane_adjacency",
+    "rel.surface_gap",
+    "kin.speed",
+    "env.visibility",
+    "env.wet_road",
+    "env.ice_or_snow"
+   ],
+   "params": [
+    "p.lane_change_critical_gap",
+    "p.perception_reaction_time",
+    "p.stopping_deceleration_dry",
+    "p.stopping_deceleration_wet",
+    "p.stopping_deceleration_ice"
+   ],
+   "convention": "lane-change gap acceptance and stopping-sight-distance models: the move is unsafe where a road user other than s and e, of whatever class, occupies a lane that is a left or right neighbour (st.lane_adjacency) of a lane s occupies and is none of e's lanes, at a surface gap (rel.surface_gap) from s below s's speed times p.lane_change_critical_gap (traffic); or where env.visibility is below s's stopping sight distance, its speed times p.perception_reaction_time plus its speed squared over twice the deceleration the surface allows (p.stopping_deceleration_ice where env.ice_or_snow, else p.stopping_deceleration_wet where env.wet_road, else p.stopping_deceleration_dry) (weather); it is impossible where no lane of s's direction clear of e's lanes exists on its way (roadway)",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "s9",
+   "as": "definition",
+   "source": "DEF-NRS-484A-480-3",
+   "quote": "at least one flashing red warning lamp visible from the front"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s3",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, approaches a traffic incident: some road user e other than s such that (i) e lies ahead of s within the distance s covers at its speed in p.incident_approach_time (drv.interaction.ahead_within_travel_time s e), and some st.travel_region s occupies and some st.travel_region e occupies lie on one st.highway (rel.occupies, st.on_way); and (ii) e is a traffic incident: (a) e is of ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle, at rest (drv.motion.at_rest, p.halt_speed_tolerance), showing a lit sig.warning_lamp red, flashing, facing front; or (b) e is of ru.aggregate=DEF-NRS-484A-280::tow_car, at rest, showing a lit sig.warning_lamp amber flashing, or blue steady, or both; or (e) e is a ru.official_vehicle of kind utility, or (h) e is of ru.aggregate=DEF-NRS-484A-320::vehicle, and in either case e is at rest or slower than the normal flow and shows a lit sig.warning_lamp amber flashing, slower than the normal flow meaning: at least one road user o other than e of ru.aggregate=DEF-NRS-484A-285::traffic has rel.same_direction with e (p.following_heading_tolerance) and rel.surface_gap to e at most p.traffic_flow_reach, and e's kin.speed is below the median kin.speed of all such road users less p.traffic_flow_speed_shortfall (false where there is none); or (j) e is of ru.aggregate=DEF-NRS-484A-320::vehicle and ru.disabled. The duty does not arise (not applicable) where a dev.human_direction of role police_officer governs (dev.governs) a st.travel_region s occupies.",
+ "obligation": "For every road user e that the applicability selects (re-bound with the whole selection (i) and (ii)) whose footprint overlaps at least one st.lane, where s has approached e, e being a traffic incident, at every observation of the time window p.pull_over_time behind the observation (holdsFor), one of the following holds: (A) s occupies at least one st.lane, and every lane L s occupies is clear of e's lanes: for every lane M e occupies, L is not M (same), L is not M's left or right neighbour (st.lane_adjacency), and it is not the case that L and M have opposed directions (st.lane_direction dot product below minus p.oncoming_heading_tolerance), each has st.lane_adjacency ordinal 1, both lie on one st.highway h (st.on_way) and no st.median_or_divider and no st.centre_turn_lane lies on h; or (B) not possible: for some lane L s occupies, no lane N lying on a highway on which L lies, with st.lane_direction dot product of N and L at least p.following_heading_tolerance, is clear of e's lanes in the sense of (A), and where s occupies no lane, no lane lying on a highway a region s occupies lies on is so clear; or (C) unsafe: some road user o other than s and e, of whatever class, occupies a lane N that is a left or right neighbour (st.lane_adjacency) of a lane s occupies and is none of e's lanes, with rel.surface_gap(s, o) below s's kin.speed times p.lane_change_critical_gap; or env.visibility is below s's kin.speed times p.perception_reaction_time plus its square divided by twice d, d being p.stopping_deceleration_ice where env.ice_or_snow holds, else p.stopping_deceleration_wet where env.wet_road holds, else p.stopping_deceleration_dry. Before the approach has lasted p.pull_over_time, and for an incident on no lane, the duty is met.",
+ "params": [
+  "p.incident_approach_time",
+  "p.halt_speed_tolerance",
+  "p.traffic_flow_speed_shortfall",
+  "p.traffic_flow_reach",
+  "p.following_heading_tolerance",
+  "p.oncoming_heading_tolerance",
+  "p.pull_over_time",
+  "p.lane_change_critical_gap",
+  "p.perception_reaction_time",
+  "p.stopping_deceleration_dry",
+  "p.stopping_deceleration_wet",
+  "p.stopping_deceleration_ice"
+ ],
+ "narrowings": [
+  {
+   "span": "s2",
+   "why": "“the driver” is read through the vehicle's controlled motion: the duty binds the vehicle's conduct whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s8",
+   "why": "The lights are checked as an observed lamp in use (red, flashing, facing front); whether the lamp meets the equipment standards NRS 484A.480(3) refers to is not checked.",
+   "kind": "abstraction",
+   "abstraction": "equipment_specification_of_observed_use"
+  },
+  {
+   "span": "s5",
+   "why": "“the lane or lanes where the traffic incident is located” are the lanes the incident vehicle's footprint overlaps; an incident wholly on a shoulder or off the lanes is located in no lane, and the words then name no lane to keep away from, so the duty is met. Adjacency across the centre of a way is read only between the leftmost lanes of the two directions on a way that has no median, divider or centre turn lane, the only opposite-direction pairing the lane atoms record.",
+   "kind": "reading"
+  },
+  {
+   "span": "s14",
+   "why": "The catch-all “or other conditions” is read only through the contracts named: the lanes available on the way (roadway), the road users in the neighbouring lane (traffic), and visibility and the road surface (weather); roadway conditions other than the lanes available, such as an obstruction in the lane to be entered, are not read.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "a highway with three lanes of one direction, ordinals 1 to 3; e, a vehicle of the vehicle aggregate recorded ru.disabled, is at rest in lane 3 ahead of s within the distance s covers in p.incident_approach_time; s drives in lane 2 (lane 3's left neighbour) and has approached e longer than p.pull_over_time; lane 1 holds no road user; the road is dry and env.visibility long; no police officer's direction governs."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "the forbid scene, but s drives in lane 1."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s travels a lane of a highway alone; no other road user is in the scene."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "the forbid scene with st.lane_adjacency unobserved for every pair of lanes and no lane ordinal recorded.",
+   "masked": [
+    "st.lane_adjacency"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "the forbid scene, but a vehicle of the vehicle aggregate travels in lane 1 alongside s, its surface gap to s below s's speed times p.lane_change_critical_gap: the move is unsafe."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "a highway with two lanes of s's direction; e at rest in the right lane; s in the left lane, its neighbour: no lane of s's direction clear of e's lane exists, so the move is impossible."
+  },
+  {
+   "name": "branch_3",
+   "expected": "compliant",
+   "narrative": "the forbid scene, but e, a tow car at rest with a lit amber flashing lamp, stands wholly on the shoulder and overlaps no lane; s drives in lane 3."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.incident_approach_time",
+   "unit": "s",
+   "value": 11,
+   "convention": "decision sight distance for an avoidance manoeuvre involving a speed, path or direction change: the time before reaching a hazard ahead within which a driver detects it and begins the slowing and lane change it calls for; a road user lying ahead within the distance a vehicle covers in this time at its speed is being approached",
+   "source": "AASHTO, A Policy on Geometric Design of Highways and Streets (2018), decision sight distance, avoidance manoeuvres C to E"
+  },
+  {
+   "name": "p.traffic_flow_speed_shortfall",
+   "unit": "m/s",
+   "value": 2.2,
+   "convention": "amount by which a vehicle's speed falls below the median speed of the nearby traffic travelling its way at which it moves slower than the normal flow of that traffic: about five miles per hour, above speed noise and the ordinary spread of speeds within a platoon",
+   "source": "Highway Capacity Manual slow-moving vehicle and platoon analyses; speed-differential studies"
+  },
+  {
+   "name": "p.traffic_flow_reach",
+   "unit": "m",
+   "value": 60,
+   "convention": "largest gap between the bodies of a vehicle and another road user travelling its way at which that road user belongs to the traffic flow the vehicle's speed is compared with: about two seconds of travel at highway speed",
+   "source": "two-second following rule; Highway Capacity Manual platoon headway criteria"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.ahead_within_travel_time": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "horizon",
+     "s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

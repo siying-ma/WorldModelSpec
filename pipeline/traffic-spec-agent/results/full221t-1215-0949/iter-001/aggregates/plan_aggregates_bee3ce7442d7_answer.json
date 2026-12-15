@@ -1,0 +1,2522 @@
+{
+ "digest": "0043348ec2606d5a9d87a01299764a5f45352c30c17bf6152c76d1b991d27014",
+ "answer": {
+  "selection": [
+   {
+    "definition": "DEF-NRS-484A-050",
+    "term": "combination of vehicles",
+    "representation": "aggregate",
+    "target": "DEF-NRS-484A-050::combination_of_vehicles",
+    "quote": "two or more vehicles coupled together",
+    "reason": "The definition denotes road users made of coupled vehicles, which the ontology tracks as one body under ru.vehicle_combination."
+   },
+   {
+    "definition": "DEF-NRS-484A-060",
+    "term": "controlled-access highway",
+    "representation": "not_aggregate",
+    "target": null,
+    "quote": "every highway to or from which owners or occupants of abutting lands and other persons have no legal right of access",
+    "reason": "The definition denotes a kind of highway, a place, not a set of road users."
+   },
+   {
+    "definition": "DEF-NRS-484A-065",
+    "term": "crosswalk",
+    "representation": "not_aggregate",
+    "target": null,
+    "quote": "That part of a highway at an intersection",
+    "reason": "The definition denotes a part of a highway, a place, not a set of road users."
+   },
+   {
+    "definition": "DEF-NRS-484A-070",
+    "term": "divided highway",
+    "representation": "not_aggregate",
+    "target": null,
+    "quote": "a highway divided into two or more roadways",
+    "reason": "The definition denotes a kind of highway, a place, not a set of road users."
+   },
+   {
+    "definition": "DEF-NRS-484A-080",
+    "term": "driver",
+    "representation": "not_aggregate",
+    "target": null,
+    "quote": "every person who drives or is in actual physical control of a vehicle",
+    "reason": "The definition denotes a relational role, the person controlling a vehicle, which the law planner maps and which is not class membership of the vehicle."
+   },
+   {
+    "definition": "DEF-NRS-484A-095",
+    "term": "highway",
+    "representation": "not_aggregate",
+    "target": null,
+    "quote": "the entire width between the boundary lines of every way dedicated to a public authority",
+    "reason": "The definition denotes a way, a place, not a set of road users."
+   },
+   {
+    "definition": "DEF-NRS-484A-105",
+    "term": "intersection",
+    "representation": "not_aggregate",
+    "target": null,
+    "quote": "The area embraced within the prolongation or connection of the lateral curb lines",
+    "reason": "The definition denotes an area, a place, not a set of road users."
+   },
+   {
+    "definition": "DEF-NRS-484A-115",
+    "term": "local authority",
+    "representation": "not_aggregate",
+    "target": null,
+    "quote": "the governing board of a county, city or other political subdivision having authority to enact laws or ordinances",
+    "reason": "The definition denotes a governing authority, not a set of road users."
+   },
+   {
+    "definition": "DEF-NRS-484A-125",
+    "term": "moped",
+    "representation": "aggregate",
+    "target": "DEF-NRS-484A-125::moped",
+    "quote": "a motor-driven scooter, motor-driven cycle or similar vehicle that is propelled by a small engine",
+    "reason": "The definition denotes a set of vehicles, road users classifiable by the ru.* classes."
+   },
+   {
+    "definition": "DEF-NRS-484A-130",
+    "term": "motor vehicle",
+    "representation": "aggregate",
+    "target": "DEF-NRS-484A-130::motor_vehicle",
+    "quote": "every vehicle which is self-propelled but not operated upon rails",
+    "reason": "The definition denotes a set of vehicles, road users classifiable by the ru.* classes."
+   },
+   {
+    "definition": "DEF-NRS-484A-135",
+    "term": "motorcycle",
+    "representation": "aggregate",
+    "target": "DEF-NRS-484A-135::motorcycle",
+    "quote": "every motor vehicle equipped with a seat or saddle for the use of the driver and designed to travel on not more than three wheels in contact with the ground",
+    "reason": "The definition denotes a set of motor vehicles, road users classifiable by the ru.* classes."
+   },
+   {
+    "definition": "DEF-NRS-484A-145",
+    "term": "official traffic-control device",
+    "representation": "not_aggregate",
+    "target": null,
+    "quote": "every sign, signal, marking and device not inconsistent with chapters 484A to 484E, inclusive, of NRS or prohibited by law, placed or erected by a public authority or railroad for the purpose of regulating, warning or guiding traffic",
+    "reason": "The definition denotes road features that regulate traffic, not road users."
+   },
+   {
+    "definition": "DEF-NRS-484A-155",
+    "term": "park",
+    "representation": "not_aggregate",
+    "target": null,
+    "quote": "the standing of a vehicle, whether occupied or not, otherwise than temporarily",
+    "reason": "The definition denotes a state of a vehicle, not a set of road users."
+   },
+   {
+    "definition": "DEF-NRS-484A-155",
+    "term": "parking",
+    "representation": "not_aggregate",
+    "target": null,
+    "quote": "the standing of a vehicle, whether occupied or not, otherwise than temporarily",
+    "reason": "The definition denotes a state of a vehicle, not a set of road users."
+   },
+   {
+    "definition": "DEF-NRS-484A-160",
+    "term": "passenger vehicle",
+    "representation": "aggregate",
+    "target": "DEF-NRS-484A-160::passenger_vehicle",
+    "quote": "every motor vehicle, except motorcycles and motor-driven cycles, designed for carrying 10 passengers or less and used for the transportation of persons",
+    "reason": "The definition denotes a set of motor vehicles, road users classifiable by the ru.* classes."
+   },
+   {
+    "definition": "DEF-NRS-484A-165",
+    "term": "pedestrian",
+    "representation": "aggregate",
+    "target": "DEF-NRS-484A-165::pedestrian",
+    "quote": "a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device",
+    "reason": "The definition denotes a set of persons who are tracked road users classifiable by the ru.* classes."
+   },
+   {
+    "definition": "DEF-NRS-484A-180",
+    "term": "police officer",
+    "representation": "not_aggregate",
+    "target": null,
+    "quote": "every officer authorized to direct or regulate traffic or to make arrests for violations of traffic laws, ordinances or regulations",
+    "reason": "The definition denotes an authority, a person holding enforcement powers, not a set of road users."
+   },
+   {
+    "definition": "DEF-NRS-484A-185",
+    "term": "premises to which the public has access",
+    "representation": "not_aggregate",
+    "target": null,
+    "quote": "property in private or public ownership onto which members of the public regularly enter",
+    "reason": "The definition denotes property, a place, not a set of road users."
+   },
+   {
+    "definition": "DEF-NRS-484A-190",
+    "term": "driveway",
+    "representation": "not_aggregate",
+    "target": null,
+    "quote": "every way or place in private ownership and used for vehicular travel",
+    "reason": "The definition denotes a way, a place, not a set of road users."
+   },
+   {
+    "definition": "DEF-NRS-484A-190",
+    "term": "private way",
+    "representation": "not_aggregate",
+    "target": null,
+    "quote": "every way or place in private ownership and used for vehicular travel",
+    "reason": "The definition denotes a way, a place, not a set of road users."
+   }
+  ],
+  "aggregates": [
+   {
+    "aggregate_id": "DEF-NRS-484A-050::combination_of_vehicles",
+    "term": "combination of vehicles",
+    "definition": "DEF-NRS-484A-050",
+    "classifications": [
+     {
+      "class": "ru.bicycle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "Devices moved by human power"
+       }
+      ],
+      "reason": "A bicycle is a device moved by human power, which is no vehicle, and is tracked as a single device."
+     },
+     {
+      "class": "ru.bus",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-050",
+        "words": "two or more vehicles coupled together"
+       }
+      ],
+      "reason": "A member is a single bus; a drawing vehicle and what it draws tracked as one body is ru.vehicle_combination."
+     },
+     {
+      "class": "ru.child",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-050",
+        "words": "two or more vehicles coupled together"
+       }
+      ],
+      "reason": "A member is a pedestrian person, not a vehicle."
+     },
+     {
+      "class": "ru.commercial_motor_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-050",
+        "words": "two or more vehicles coupled together"
+       }
+      ],
+      "reason": "The words admit a commercial vehicle only where it is a motor vehicle and the trailer it draws tracked as one road user, e.g. a commercial truck tractor and semitrailer tracked as one body, and the class contract states such a road user is ru.vehicle_combination, which carries the class; a commercial motor vehicle tracked alone is a single vehicle.",
+      "covered_by": [
+       "ru.vehicle_combination"
+      ],
+      "basis": [
+       {
+        "class": "ru.commercial_motor_vehicle",
+        "words": "A motor vehicle and the trailer it draws are a commercial vehicle as a combination only where the source tracks them as one road user (`ru.vehicle_combination`), which then carries the class"
+       },
+       {
+        "class": "ru.vehicle_combination",
+        "words": "a motor vehicle together with the vehicle or vehicles it draws (a truck tractor and a semitrailer, a car and a trailer), tracked by the source as one body"
+       }
+      ]
+     },
+     {
+      "class": "ru.electric_bicycle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "Electric bicycles"
+       }
+      ],
+      "reason": "An electric bicycle is excepted from vehicle."
+     },
+     {
+      "class": "ru.electric_scooter",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "An electric scooter"
+       }
+      ],
+      "reason": "An electric scooter is excepted from vehicle."
+     },
+     {
+      "class": "ru.emergency_vehicle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-050",
+        "words": "two or more vehicles coupled together"
+       }
+      ],
+      "reason": "A member is a single vehicle; coupled vehicles tracked as one body are ru.vehicle_combination."
+     },
+     {
+      "class": "ru.fire_apparatus",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-050",
+        "words": "two or more vehicles coupled together"
+       }
+      ],
+      "reason": "A member is a single motor vehicle; coupled vehicles tracked as one body are ru.vehicle_combination."
+     },
+     {
+      "class": "ru.limousine",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-050",
+        "words": "two or more vehicles coupled together"
+       }
+      ],
+      "reason": "A member is a single motor vehicle; coupled vehicles tracked as one body are ru.vehicle_combination."
+     },
+     {
+      "class": "ru.moped",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-050",
+        "words": "two or more vehicles coupled together"
+       }
+      ],
+      "reason": "A member is a single vehicle; coupled vehicles tracked as one body are ru.vehicle_combination."
+     },
+     {
+      "class": "ru.motor_vehicle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-050",
+        "words": "two or more vehicles coupled together"
+       }
+      ],
+      "reason": "A member is a single self-propelled vehicle; a motor vehicle with what it draws tracked as one body is ru.vehicle_combination."
+     },
+     {
+      "class": "ru.motorcycle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-050",
+        "words": "two or more vehicles coupled together"
+       }
+      ],
+      "reason": "A member is a single motor vehicle; coupled vehicles tracked as one body are ru.vehicle_combination."
+     },
+     {
+      "class": "ru.official_vehicle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-050",
+        "words": "two or more vehicles coupled together"
+       }
+      ],
+      "reason": "A member is a single motor vehicle; coupled vehicles tracked as one body are ru.vehicle_combination."
+     },
+     {
+      "class": "ru.pedestrian",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-050",
+        "words": "two or more vehicles coupled together"
+       }
+      ],
+      "reason": "A member is a person, not a vehicle."
+     },
+     {
+      "class": "ru.pedestrian_with_white_cane_or_guide_animal",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-050",
+        "words": "two or more vehicles coupled together"
+       }
+      ],
+      "reason": "A member is a pedestrian person, not a vehicle."
+     },
+     {
+      "class": "ru.rail_vehicle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "used exclusively upon stationary rails"
+       }
+      ],
+      "reason": "Devices used exclusively upon stationary rails are no vehicles, so coupled rail cars are no combination of vehicles."
+     },
+     {
+      "class": "ru.school_bus",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-050",
+        "words": "two or more vehicles coupled together"
+       }
+      ],
+      "reason": "A member is a single motor vehicle; coupled vehicles tracked as one body are ru.vehicle_combination."
+     },
+     {
+      "class": "ru.taxicab",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-050",
+        "words": "two or more vehicles coupled together"
+       }
+      ],
+      "reason": "A member is a single motor vehicle; coupled vehicles tracked as one body are ru.vehicle_combination."
+     },
+     {
+      "class": "ru.tour_or_shuttle_bus",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-050",
+        "words": "two or more vehicles coupled together"
+       }
+      ],
+      "reason": "A member is a single motor vehicle; coupled vehicles tracked as one body are ru.vehicle_combination."
+     },
+     {
+      "class": "ru.tow_car",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-050",
+        "words": "two or more vehicles coupled together"
+       }
+      ],
+      "reason": "A member is a single motor vehicle and its contract states it is not a stand-in for a vehicle drawing a trailer (ru.vehicle_combination)."
+     },
+     {
+      "class": "ru.trailer",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-050",
+        "words": "two or more vehicles coupled together"
+       }
+      ],
+      "reason": "A member is a drawn unit tracked as a road user of its own, not the coupled vehicles tracked as one body."
+     },
+     {
+      "class": "ru.transit_bus",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-050",
+        "words": "two or more vehicles coupled together"
+       }
+      ],
+      "reason": "A member is a single vehicle; coupled vehicles tracked as one body are ru.vehicle_combination."
+     },
+     {
+      "class": "ru.trimobile",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-050",
+        "words": "two or more vehicles coupled together"
+       }
+      ],
+      "reason": "A member is a single motor vehicle; coupled vehicles tracked as one body are ru.vehicle_combination."
+     },
+     {
+      "class": "ru.truck",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-050",
+        "words": "two or more vehicles coupled together"
+       }
+      ],
+      "reason": "A member is a single motor vehicle; a truck with what it draws tracked as one body is ru.vehicle_combination."
+     },
+     {
+      "class": "ru.vehicle_combination",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-050",
+        "words": "two or more vehicles coupled together"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "every device in, upon or by which any person or property is or may be transported or drawn upon a highway"
+       }
+      ],
+      "reason": "A member is a motor vehicle together with the vehicle or vehicles it draws, two or more vehicles coupled together."
+     }
+    ]
+   },
+   {
+    "aggregate_id": "DEF-NRS-484A-125::moped",
+    "term": "moped",
+    "definition": "DEF-NRS-484A-125",
+    "classifications": [
+     {
+      "class": "ru.bicycle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-125",
+        "words": "propelled by a small engine"
+       },
+       {
+        "definition": "DEF-NRS-484A-025",
+        "words": "a device propelled by human power"
+       },
+       {
+        "definition": "DEF-NRS-484A-025",
+        "words": "except a moped"
+       }
+      ],
+      "reason": "A member is a bicycle under NRS 484A.025, propelled by human power and excepting a moped, so none is a moped."
+     },
+     {
+      "class": "ru.bus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-125",
+        "words": "a motor-driven scooter, motor-driven cycle or similar vehicle that is propelled by a small engine"
+       }
+      ],
+      "reason": "The words do not decide whether a member is admitted, and any member would carry ru.moped.",
+      "covered_by": [
+       "ru.moped"
+      ],
+      "basis": [
+       {
+        "class": "ru.moped",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a moped under one of NRS 484A.125 and NRS 486.038, which state the same conditions and so admit the same road users"
+       },
+       {
+        "class": "ru.moped",
+        "words": "lists it for every road user it confirms under either of them, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.child",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-125",
+        "words": "a motor-driven scooter, motor-driven cycle or similar vehicle"
+       }
+      ],
+      "reason": "A member is a pedestrian person, not a vehicle."
+     },
+     {
+      "class": "ru.commercial_motor_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-125",
+        "words": "a motor-driven scooter, motor-driven cycle or similar vehicle that is propelled by a small engine"
+       }
+      ],
+      "reason": "The words do not decide whether a member is admitted, and any member would carry ru.moped.",
+      "covered_by": [
+       "ru.moped"
+      ],
+      "basis": [
+       {
+        "class": "ru.moped",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a moped under one of NRS 484A.125 and NRS 486.038, which state the same conditions and so admit the same road users"
+       },
+       {
+        "class": "ru.moped",
+        "words": "lists it for every road user it confirms under either of them, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.electric_bicycle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-125",
+        "words": "The term does not include an electric bicycle or an electric scooter."
+       }
+      ],
+      "reason": "Every member is an electric bicycle under NRS 484B.017, the meaning the term has here, which the definition leaves out."
+     },
+     {
+      "class": "ru.electric_scooter",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-125",
+        "words": "The term does not include an electric bicycle or an electric scooter."
+       }
+      ],
+      "reason": "Every member is an electric scooter under NRS 484A.082, the meaning the term has here, which the definition leaves out."
+     },
+     {
+      "class": "ru.emergency_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-125",
+        "words": "a motor-driven scooter, motor-driven cycle or similar vehicle that is propelled by a small engine"
+       }
+      ],
+      "reason": "The words do not decide whether a member is admitted, and any member would carry ru.moped.",
+      "covered_by": [
+       "ru.moped"
+      ],
+      "basis": [
+       {
+        "class": "ru.moped",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a moped under one of NRS 484A.125 and NRS 486.038, which state the same conditions and so admit the same road users"
+       },
+       {
+        "class": "ru.moped",
+        "words": "lists it for every road user it confirms under either of them, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.fire_apparatus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-125",
+        "words": "a motor-driven scooter, motor-driven cycle or similar vehicle that is propelled by a small engine"
+       }
+      ],
+      "reason": "The words do not decide whether a member is admitted, and any member would carry ru.moped.",
+      "covered_by": [
+       "ru.moped"
+      ],
+      "basis": [
+       {
+        "class": "ru.moped",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a moped under one of NRS 484A.125 and NRS 486.038, which state the same conditions and so admit the same road users"
+       },
+       {
+        "class": "ru.moped",
+        "words": "lists it for every road user it confirms under either of them, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.limousine",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-125",
+        "words": "a motor-driven scooter, motor-driven cycle or similar vehicle that is propelled by a small engine"
+       }
+      ],
+      "reason": "The words do not decide whether a member is admitted, and any member would carry ru.moped.",
+      "covered_by": [
+       "ru.moped"
+      ],
+      "basis": [
+       {
+        "class": "ru.moped",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a moped under one of NRS 484A.125 and NRS 486.038, which state the same conditions and so admit the same road users"
+       },
+       {
+        "class": "ru.moped",
+        "words": "lists it for every road user it confirms under either of them, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.moped",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-125",
+        "words": "a motor-driven scooter, motor-driven cycle or similar vehicle that is propelled by a small engine"
+       }
+      ],
+      "reason": "The class carries NRS 484A.125, which its contract cites, and NRS 486.038 admits the same road users.",
+      "basis": [
+       {
+        "class": "ru.moped",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a moped under one of NRS 484A.125 and NRS 486.038, which state the same conditions and so admit the same road users"
+       }
+      ]
+     },
+     {
+      "class": "ru.motor_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-125",
+        "words": "a motor-driven scooter, motor-driven cycle or similar vehicle that is propelled by a small engine"
+       }
+      ],
+      "reason": "The words do not decide whether a member is admitted, and any member would carry ru.moped.",
+      "covered_by": [
+       "ru.moped"
+      ],
+      "basis": [
+       {
+        "class": "ru.moped",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a moped under one of NRS 484A.125 and NRS 486.038, which state the same conditions and so admit the same road users"
+       },
+       {
+        "class": "ru.moped",
+        "words": "lists it for every road user it confirms under either of them, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.motorcycle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-125",
+        "words": "a motor-driven scooter, motor-driven cycle or similar vehicle that is propelled by a small engine"
+       }
+      ],
+      "reason": "Every member is a motorcycle under NRS 484A.135 (which its contract cites), and that definition excludes a moped, whose meaning there is NRS 484A.125, so no member is a moped."
+     },
+     {
+      "class": "ru.official_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-125",
+        "words": "a motor-driven scooter, motor-driven cycle or similar vehicle that is propelled by a small engine"
+       }
+      ],
+      "reason": "The words do not decide whether a member is admitted, and any member would carry ru.moped.",
+      "covered_by": [
+       "ru.moped"
+      ],
+      "basis": [
+       {
+        "class": "ru.moped",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a moped under one of NRS 484A.125 and NRS 486.038, which state the same conditions and so admit the same road users"
+       },
+       {
+        "class": "ru.moped",
+        "words": "lists it for every road user it confirms under either of them, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.pedestrian",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-125",
+        "words": "a motor-driven scooter, motor-driven cycle or similar vehicle"
+       }
+      ],
+      "reason": "A member is a person classified as a pedestrian, not as a vehicle."
+     },
+     {
+      "class": "ru.pedestrian_with_white_cane_or_guide_animal",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-125",
+        "words": "a motor-driven scooter, motor-driven cycle or similar vehicle"
+       }
+      ],
+      "reason": "A member is a pedestrian person, not a vehicle."
+     },
+     {
+      "class": "ru.rail_vehicle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "used exclusively upon stationary rails"
+       }
+      ],
+      "reason": "A device used only on fixed rails is no vehicle, so it is no moped."
+     },
+     {
+      "class": "ru.school_bus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-125",
+        "words": "a motor-driven scooter, motor-driven cycle or similar vehicle that is propelled by a small engine"
+       }
+      ],
+      "reason": "The words do not decide whether a member is admitted, and any member would carry ru.moped.",
+      "covered_by": [
+       "ru.moped"
+      ],
+      "basis": [
+       {
+        "class": "ru.moped",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a moped under one of NRS 484A.125 and NRS 486.038, which state the same conditions and so admit the same road users"
+       },
+       {
+        "class": "ru.moped",
+        "words": "lists it for every road user it confirms under either of them, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.taxicab",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-125",
+        "words": "a motor-driven scooter, motor-driven cycle or similar vehicle that is propelled by a small engine"
+       }
+      ],
+      "reason": "The words do not decide whether a member is admitted, and any member would carry ru.moped.",
+      "covered_by": [
+       "ru.moped"
+      ],
+      "basis": [
+       {
+        "class": "ru.moped",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a moped under one of NRS 484A.125 and NRS 486.038, which state the same conditions and so admit the same road users"
+       },
+       {
+        "class": "ru.moped",
+        "words": "lists it for every road user it confirms under either of them, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.tour_or_shuttle_bus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-125",
+        "words": "a motor-driven scooter, motor-driven cycle or similar vehicle that is propelled by a small engine"
+       }
+      ],
+      "reason": "The words do not decide whether a member is admitted, and any member would carry ru.moped.",
+      "covered_by": [
+       "ru.moped"
+      ],
+      "basis": [
+       {
+        "class": "ru.moped",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a moped under one of NRS 484A.125 and NRS 486.038, which state the same conditions and so admit the same road users"
+       },
+       {
+        "class": "ru.moped",
+        "words": "lists it for every road user it confirms under either of them, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.tow_car",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-125",
+        "words": "a motor-driven scooter, motor-driven cycle or similar vehicle that is propelled by a small engine"
+       }
+      ],
+      "reason": "The words do not decide whether a member is admitted, and any member would carry ru.moped.",
+      "covered_by": [
+       "ru.moped"
+      ],
+      "basis": [
+       {
+        "class": "ru.moped",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a moped under one of NRS 484A.125 and NRS 486.038, which state the same conditions and so admit the same road users"
+       },
+       {
+        "class": "ru.moped",
+        "words": "lists it for every road user it confirms under either of them, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.trailer",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-125",
+        "words": "propelled by a small engine"
+       }
+      ],
+      "reason": "A member is a vehicle without motor power, so none is propelled by an engine."
+     },
+     {
+      "class": "ru.transit_bus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-125",
+        "words": "a motor-driven scooter, motor-driven cycle or similar vehicle that is propelled by a small engine"
+       }
+      ],
+      "reason": "The words do not decide whether a member is admitted, and any member would carry ru.moped.",
+      "covered_by": [
+       "ru.moped"
+      ],
+      "basis": [
+       {
+        "class": "ru.moped",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a moped under one of NRS 484A.125 and NRS 486.038, which state the same conditions and so admit the same road users"
+       },
+       {
+        "class": "ru.moped",
+        "words": "lists it for every road user it confirms under either of them, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.trimobile",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-125",
+        "words": "Is designed to travel on not more than three wheels in contact with the ground but is not a tractor"
+       }
+      ],
+      "reason": "The words do not decide whether a member is admitted, and any member would carry ru.moped.",
+      "covered_by": [
+       "ru.moped"
+      ],
+      "basis": [
+       {
+        "class": "ru.moped",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a moped under one of NRS 484A.125 and NRS 486.038, which state the same conditions and so admit the same road users"
+       },
+       {
+        "class": "ru.moped",
+        "words": "lists it for every road user it confirms under either of them, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.truck",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-125",
+        "words": "a motor-driven scooter, motor-driven cycle or similar vehicle that is propelled by a small engine"
+       }
+      ],
+      "reason": "The words do not decide whether a member is admitted, and any member would carry ru.moped.",
+      "covered_by": [
+       "ru.moped"
+      ],
+      "basis": [
+       {
+        "class": "ru.moped",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a moped under one of NRS 484A.125 and NRS 486.038, which state the same conditions and so admit the same road users"
+       },
+       {
+        "class": "ru.moped",
+        "words": "lists it for every road user it confirms under either of them, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.vehicle_combination",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-125",
+        "words": "a motor-driven scooter, motor-driven cycle or similar vehicle that is propelled by a small engine"
+       }
+      ],
+      "reason": "The words do not decide whether a member is admitted, and any member would carry ru.moped.",
+      "covered_by": [
+       "ru.moped"
+      ],
+      "basis": [
+       {
+        "class": "ru.moped",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a moped under one of NRS 484A.125 and NRS 486.038, which state the same conditions and so admit the same road users"
+       },
+       {
+        "class": "ru.moped",
+        "words": "lists it for every road user it confirms under either of them, marking the class unobserved where it cannot decide"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "aggregate_id": "DEF-NRS-484A-130::motor_vehicle",
+    "term": "motor vehicle",
+    "definition": "DEF-NRS-484A-130",
+    "classifications": [
+     {
+      "class": "ru.bicycle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "Devices moved by human power"
+       },
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled"
+       }
+      ],
+      "reason": "A bicycle is human-powered, neither self-propelled nor a vehicle."
+     },
+     {
+      "class": "ru.bus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled but not operated upon rails"
+       }
+      ],
+      "reason": "NRS 484A.030 does not state propulsion, so the words admit a bus only where it is self-propelled, e.g. a State-owned motor coach designed for more than 10 passengers, and such a self-propelled vehicle off rails carries ru.motor_vehicle, or ru.motorcycle, ru.moped or ru.trimobile where it is such a powered cycle.",
+      "covered_by": [
+       "ru.motor_vehicle",
+       "ru.motorcycle",
+       "ru.moped",
+       "ru.trimobile"
+      ],
+      "basis": [
+       {
+        "class": "ru.bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a bus under NRS 484A.030"
+       },
+       {
+        "class": "ru.motor_vehicle",
+        "words": "a self-propelled vehicle other than a rail vehicle; excludes the powered two-wheelers a jurisdiction classes separately below, and the cycles and scooters it classes apart from motor vehicles (bicycles, electric bicycles, electric scooters)"
+       },
+       {
+        "class": "ru.moped",
+        "words": "a low-power two- or three-wheeler with a small engine or motor"
+       },
+       {
+        "class": "ru.motorcycle",
+        "words": "a motorcycle"
+       }
+      ]
+     },
+     {
+      "class": "ru.child",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled"
+       }
+      ],
+      "reason": "A member is a pedestrian person, not a vehicle."
+     },
+     {
+      "class": "ru.commercial_motor_vehicle",
+      "status": "unresolved",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled but not operated upon rails"
+       }
+      ],
+      "reason": "A member tracked alone is a motor vehicle under LVMC 11.02.070, but a member may be a motor vehicle and trailer tracked as one road user, and the words do not decide whether such a combination is a vehicle which is self-propelled."
+     },
+     {
+      "class": "ru.electric_bicycle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "The term does not include an electric bicycle or an electric scooter."
+       }
+      ],
+      "reason": "Every member is an electric bicycle under NRS 484B.017, the meaning the term has here."
+     },
+     {
+      "class": "ru.electric_scooter",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "The term does not include an electric bicycle or an electric scooter."
+       }
+      ],
+      "reason": "Every member is an electric scooter under NRS 484A.082, the meaning the term has here."
+     },
+     {
+      "class": "ru.emergency_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled but not operated upon rails"
+       }
+      ],
+      "reason": "NRS 484A.020 does not state propulsion, so the words admit an authorized emergency vehicle only where it is self-propelled, e.g. a motor ambulance, and such a self-propelled vehicle off rails carries ru.motor_vehicle, or ru.motorcycle, ru.moped or ru.trimobile where it is such a powered cycle.",
+      "covered_by": [
+       "ru.motor_vehicle",
+       "ru.motorcycle",
+       "ru.moped",
+       "ru.trimobile"
+      ],
+      "basis": [
+       {
+        "class": "ru.emergency_vehicle",
+        "words": "the source lists this class for a road user only where it confirms that the road user is an authorized emergency vehicle under NRS 484A.020"
+       },
+       {
+        "class": "ru.motor_vehicle",
+        "words": "a self-propelled vehicle other than a rail vehicle; excludes the powered two-wheelers a jurisdiction classes separately below, and the cycles and scooters it classes apart from motor vehicles (bicycles, electric bicycles, electric scooters)"
+       },
+       {
+        "class": "ru.moped",
+        "words": "a low-power two- or three-wheeler with a small engine or motor"
+       },
+       {
+        "class": "ru.motorcycle",
+        "words": "a motorcycle"
+       }
+      ]
+     },
+     {
+      "class": "ru.fire_apparatus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled but not operated upon rails"
+       }
+      ],
+      "reason": "The contract cites no definition, so the words admit a fire apparatus as a self-propelled vehicle off rails, e.g. a motor fire engine, which carries ru.motor_vehicle, or ru.motorcycle, ru.moped or ru.trimobile where it is such a powered cycle.",
+      "covered_by": [
+       "ru.motor_vehicle",
+       "ru.motorcycle",
+       "ru.moped",
+       "ru.trimobile"
+      ],
+      "basis": [
+       {
+        "class": "ru.fire_apparatus",
+        "words": "a motor vehicle the source classifies as fire apparatus intended for firefighting"
+       },
+       {
+        "class": "ru.motor_vehicle",
+        "words": "a self-propelled vehicle other than a rail vehicle; excludes the powered two-wheelers a jurisdiction classes separately below, and the cycles and scooters it classes apart from motor vehicles (bicycles, electric bicycles, electric scooters)"
+       },
+       {
+        "class": "ru.moped",
+        "words": "a low-power two- or three-wheeler with a small engine or motor"
+       },
+       {
+        "class": "ru.motorcycle",
+        "words": "a motorcycle"
+       }
+      ]
+     },
+     {
+      "class": "ru.limousine",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled but not operated upon rails"
+       }
+      ],
+      "reason": "Every member is a limousine under LVMC 11.02.090, a lengthened motor vehicle whose meaning there is NRS 484A.130.",
+      "basis": [
+       {
+        "class": "ru.limousine",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a limousine under LVMC 11.02.090"
+       }
+      ]
+     },
+     {
+      "class": "ru.moped",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled but not operated upon rails"
+       },
+       {
+        "definition": "DEF-NRS-484A-125",
+        "words": "similar vehicle that is propelled by a small engine"
+       }
+      ],
+      "reason": "Every member is a moped under NRS 484A.125, a vehicle propelled by its engine that travels on wheels in contact with the ground and is neither an electric bicycle nor an electric scooter.",
+      "basis": [
+       {
+        "class": "ru.moped",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a moped under one of NRS 484A.125 and NRS 486.038, which state the same conditions and so admit the same road users"
+       }
+      ]
+     },
+     {
+      "class": "ru.motor_vehicle",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled but not operated upon rails"
+       },
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "The term does not include an electric bicycle or an electric scooter."
+       }
+      ],
+      "reason": "A member is a self-propelled vehicle other than a rail vehicle, and the class leaves out electric bicycles and electric scooters."
+     },
+     {
+      "class": "ru.motorcycle",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled but not operated upon rails"
+       }
+      ],
+      "reason": "Every member is a motorcycle under NRS 484A.135, every motor vehicle so equipped, whose meaning there is NRS 484A.130.",
+      "basis": [
+       {
+        "class": "ru.motorcycle",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a motorcycle under both NRS 484A.135 and NRS 486.041"
+       }
+      ]
+     },
+     {
+      "class": "ru.official_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled but not operated upon rails"
+       }
+      ],
+      "reason": "The contract cites no definition, so the words admit an official vehicle as a self-propelled vehicle off rails, e.g. a motor highway maintenance truck, which carries ru.motor_vehicle, or ru.motorcycle, ru.moped or ru.trimobile where it is such a powered cycle.",
+      "covered_by": [
+       "ru.motor_vehicle",
+       "ru.motorcycle",
+       "ru.moped",
+       "ru.trimobile"
+      ],
+      "basis": [
+       {
+        "class": "ru.official_vehicle",
+        "words": "the source declares this class only for a road user it classifies as a motor vehicle"
+       },
+       {
+        "class": "ru.motor_vehicle",
+        "words": "a self-propelled vehicle other than a rail vehicle; excludes the powered two-wheelers a jurisdiction classes separately below, and the cycles and scooters it classes apart from motor vehicles (bicycles, electric bicycles, electric scooters)"
+       },
+       {
+        "class": "ru.moped",
+        "words": "a low-power two- or three-wheeler with a small engine or motor"
+       },
+       {
+        "class": "ru.motorcycle",
+        "words": "a motorcycle"
+       }
+      ]
+     },
+     {
+      "class": "ru.pedestrian",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled"
+       }
+      ],
+      "reason": "A member is a person classified as a pedestrian, not as a vehicle or motor vehicle."
+     },
+     {
+      "class": "ru.pedestrian_with_white_cane_or_guide_animal",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled"
+       }
+      ],
+      "reason": "A member is a pedestrian person, not a vehicle."
+     },
+     {
+      "class": "ru.rail_vehicle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "but not operated upon rails"
+       }
+      ],
+      "reason": "A member is used only on fixed rails."
+     },
+     {
+      "class": "ru.school_bus",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled but not operated upon rails"
+       }
+      ],
+      "reason": "Every member is a school bus under NRS 484A.230, every motor vehicle so designed or used, whose meaning there is NRS 484A.130.",
+      "basis": [
+       {
+        "class": "ru.school_bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230"
+       }
+      ]
+     },
+     {
+      "class": "ru.taxicab",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled but not operated upon rails"
+       }
+      ],
+      "reason": "Every member is a taxicab under NRS 484A.270 and LVMC 11.02.140, each a motor vehicle whose meaning there is NRS 484A.130.",
+      "basis": [
+       {
+        "class": "ru.taxicab",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a taxicab under both NRS 484A.270 and LVMC 11.02.140"
+       }
+      ]
+     },
+     {
+      "class": "ru.tour_or_shuttle_bus",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled but not operated upon rails"
+       }
+      ],
+      "reason": "Every member is a tour or shuttle bus under LVMC 11.02.150, a motor vehicle whose meaning there is NRS 484A.130.",
+      "basis": [
+       {
+        "class": "ru.tour_or_shuttle_bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a tour bus or shuttle bus under LVMC 11.02.150"
+       }
+      ]
+     },
+     {
+      "class": "ru.tow_car",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled but not operated upon rails"
+       }
+      ],
+      "reason": "Every member is a tow car under NRS 484A.280, a motor vehicle whose meaning there is NRS 484A.130.",
+      "basis": [
+       {
+        "class": "ru.tow_car",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280"
+       }
+      ]
+     },
+     {
+      "class": "ru.trailer",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled"
+       }
+      ],
+      "reason": "A member is a vehicle without motor power, built to be drawn, so none is self-propelled."
+     },
+     {
+      "class": "ru.transit_bus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled but not operated upon rails"
+       }
+      ],
+      "reason": "LVMC 11.02.120 does not state propulsion, so the words admit an RTC bus only where it is self-propelled, e.g. a motor coach operated by the Regional Transportation Commission, and such a self-propelled vehicle off rails carries ru.motor_vehicle, or ru.motorcycle, ru.moped or ru.trimobile where it is such a powered cycle.",
+      "covered_by": [
+       "ru.motor_vehicle",
+       "ru.motorcycle",
+       "ru.moped",
+       "ru.trimobile"
+      ],
+      "basis": [
+       {
+        "class": "ru.transit_bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is an RTC bus under LVMC 11.02.120"
+       },
+       {
+        "class": "ru.motor_vehicle",
+        "words": "a self-propelled vehicle other than a rail vehicle; excludes the powered two-wheelers a jurisdiction classes separately below, and the cycles and scooters it classes apart from motor vehicles (bicycles, electric bicycles, electric scooters)"
+       },
+       {
+        "class": "ru.moped",
+        "words": "a low-power two- or three-wheeler with a small engine or motor"
+       },
+       {
+        "class": "ru.motorcycle",
+        "words": "a motorcycle"
+       }
+      ]
+     },
+     {
+      "class": "ru.trimobile",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled but not operated upon rails"
+       }
+      ],
+      "reason": "Every member is a trimobile under NRS 486.057, every motor vehicle so equipped, whose meaning there is NRS 484A.130.",
+      "basis": [
+       {
+        "class": "ru.trimobile",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a trimobile under NRS 486.057"
+       }
+      ]
+     },
+     {
+      "class": "ru.truck",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled but not operated upon rails"
+       }
+      ],
+      "reason": "Every member is a truck under NRS 484A.305, every motor vehicle so used and built, whose meaning there is NRS 484A.130.",
+      "basis": [
+       {
+        "class": "ru.truck",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305"
+       }
+      ]
+     },
+     {
+      "class": "ru.vehicle_combination",
+      "status": "unresolved",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled but not operated upon rails"
+       }
+      ],
+      "reason": "A member is a motor vehicle together with the unpowered vehicles it draws tracked as one body, and the words do not decide whether such a combination is itself a vehicle which is self-propelled."
+     }
+    ]
+   },
+   {
+    "aggregate_id": "DEF-NRS-484A-135::motorcycle",
+    "term": "motorcycle",
+    "definition": "DEF-NRS-484A-135",
+    "classifications": [
+     {
+      "class": "ru.bicycle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "Devices moved by human power"
+       }
+      ],
+      "reason": "A bicycle is human-powered, so it is no motor vehicle."
+     },
+     {
+      "class": "ru.bus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-135",
+        "words": "every motor vehicle equipped with a seat or saddle for the use of the driver and designed to travel on not more than three wheels in contact with the ground"
+       }
+      ],
+      "reason": "The words do not decide whether a member is admitted, and any member would carry ru.motorcycle.",
+      "covered_by": [
+       "ru.motorcycle"
+      ],
+      "basis": [
+       {
+        "class": "ru.motorcycle",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a motorcycle under both NRS 484A.135 and NRS 486.041, and lists it for every road user it confirms under both"
+       },
+       {
+        "class": "ru.motorcycle",
+        "words": "the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.child",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-135",
+        "words": "every motor vehicle"
+       }
+      ],
+      "reason": "A member is a pedestrian person, not a vehicle."
+     },
+     {
+      "class": "ru.commercial_motor_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-135",
+        "words": "every motor vehicle equipped with a seat or saddle for the use of the driver and designed to travel on not more than three wheels in contact with the ground"
+       }
+      ],
+      "reason": "The words do not decide whether a member is admitted, and any member would carry ru.motorcycle.",
+      "covered_by": [
+       "ru.motorcycle"
+      ],
+      "basis": [
+       {
+        "class": "ru.motorcycle",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a motorcycle under both NRS 484A.135 and NRS 486.041, and lists it for every road user it confirms under both"
+       },
+       {
+        "class": "ru.motorcycle",
+        "words": "the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.electric_bicycle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-135",
+        "words": "excluding an electric bicycle, a tractor or a moped"
+       }
+      ],
+      "reason": "Every member is an electric bicycle under NRS 484B.017, the meaning the term has here."
+     },
+     {
+      "class": "ru.electric_scooter",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "The term does not include an electric bicycle or an electric scooter."
+       }
+      ],
+      "reason": "Every member is an electric scooter under NRS 484A.082, which the meaning of motor vehicle leaves out."
+     },
+     {
+      "class": "ru.emergency_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-135",
+        "words": "every motor vehicle equipped with a seat or saddle for the use of the driver and designed to travel on not more than three wheels in contact with the ground"
+       }
+      ],
+      "reason": "The words do not decide whether a member is admitted, and any member would carry ru.motorcycle.",
+      "covered_by": [
+       "ru.motorcycle"
+      ],
+      "basis": [
+       {
+        "class": "ru.motorcycle",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a motorcycle under both NRS 484A.135 and NRS 486.041, and lists it for every road user it confirms under both"
+       },
+       {
+        "class": "ru.motorcycle",
+        "words": "the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.fire_apparatus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-135",
+        "words": "every motor vehicle equipped with a seat or saddle for the use of the driver and designed to travel on not more than three wheels in contact with the ground"
+       }
+      ],
+      "reason": "The words do not decide whether a member is admitted, and any member would carry ru.motorcycle.",
+      "covered_by": [
+       "ru.motorcycle"
+      ],
+      "basis": [
+       {
+        "class": "ru.motorcycle",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a motorcycle under both NRS 484A.135 and NRS 486.041, and lists it for every road user it confirms under both"
+       },
+       {
+        "class": "ru.motorcycle",
+        "words": "the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.limousine",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-135",
+        "words": "every motor vehicle equipped with a seat or saddle for the use of the driver and designed to travel on not more than three wheels in contact with the ground"
+       }
+      ],
+      "reason": "The words do not decide whether a member is admitted, and any member would carry ru.motorcycle.",
+      "covered_by": [
+       "ru.motorcycle"
+      ],
+      "basis": [
+       {
+        "class": "ru.motorcycle",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a motorcycle under both NRS 484A.135 and NRS 486.041, and lists it for every road user it confirms under both"
+       },
+       {
+        "class": "ru.motorcycle",
+        "words": "the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.moped",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-135",
+        "words": "excluding an electric bicycle, a tractor or a moped"
+       }
+      ],
+      "reason": "Every member is a moped under NRS 484A.125, the meaning the term has here, or under NRS 486.038, which admits the same road users."
+     },
+     {
+      "class": "ru.motor_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-135",
+        "words": "every motor vehicle equipped with a seat or saddle for the use of the driver and designed to travel on not more than three wheels in contact with the ground"
+       }
+      ],
+      "reason": "The words do not decide whether a member is admitted, and any member would carry ru.motorcycle.",
+      "covered_by": [
+       "ru.motorcycle"
+      ],
+      "basis": [
+       {
+        "class": "ru.motorcycle",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a motorcycle under both NRS 484A.135 and NRS 486.041, and lists it for every road user it confirms under both"
+       },
+       {
+        "class": "ru.motorcycle",
+        "words": "the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.motorcycle",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-135",
+        "words": "every motor vehicle equipped with a seat or saddle for the use of the driver and designed to travel on not more than three wheels in contact with the ground"
+       }
+      ],
+      "reason": "The class carries NRS 484A.135, which its contract cites, and its seat or saddle is declared by the contract.",
+      "basis": [
+       {
+        "class": "ru.motorcycle",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a motorcycle under both NRS 484A.135 and NRS 486.041"
+       },
+       {
+        "class": "ru.motorcycle",
+        "words": "the source declares it only where it confirms that the vehicle is equipped with a seat or saddle for its rider"
+       }
+      ]
+     },
+     {
+      "class": "ru.official_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-135",
+        "words": "every motor vehicle equipped with a seat or saddle for the use of the driver and designed to travel on not more than three wheels in contact with the ground"
+       }
+      ],
+      "reason": "The words do not decide whether a member is admitted, and any member would carry ru.motorcycle.",
+      "covered_by": [
+       "ru.motorcycle"
+      ],
+      "basis": [
+       {
+        "class": "ru.motorcycle",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a motorcycle under both NRS 484A.135 and NRS 486.041, and lists it for every road user it confirms under both"
+       },
+       {
+        "class": "ru.motorcycle",
+        "words": "the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.pedestrian",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-135",
+        "words": "every motor vehicle"
+       }
+      ],
+      "reason": "A member is a person classified as a pedestrian, not as a vehicle or motor vehicle."
+     },
+     {
+      "class": "ru.pedestrian_with_white_cane_or_guide_animal",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-135",
+        "words": "every motor vehicle"
+       }
+      ],
+      "reason": "A member is a pedestrian person, not a vehicle."
+     },
+     {
+      "class": "ru.rail_vehicle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "but not operated upon rails"
+       }
+      ],
+      "reason": "A member is used only on fixed rails, so it is no motor vehicle."
+     },
+     {
+      "class": "ru.school_bus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-135",
+        "words": "every motor vehicle equipped with a seat or saddle for the use of the driver and designed to travel on not more than three wheels in contact with the ground"
+       }
+      ],
+      "reason": "The words do not decide whether a member is admitted, and any member would carry ru.motorcycle.",
+      "covered_by": [
+       "ru.motorcycle"
+      ],
+      "basis": [
+       {
+        "class": "ru.motorcycle",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a motorcycle under both NRS 484A.135 and NRS 486.041, and lists it for every road user it confirms under both"
+       },
+       {
+        "class": "ru.motorcycle",
+        "words": "the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.taxicab",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-135",
+        "words": "every motor vehicle equipped with a seat or saddle for the use of the driver and designed to travel on not more than three wheels in contact with the ground"
+       }
+      ],
+      "reason": "The words do not decide whether a member is admitted, and any member would carry ru.motorcycle.",
+      "covered_by": [
+       "ru.motorcycle"
+      ],
+      "basis": [
+       {
+        "class": "ru.motorcycle",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a motorcycle under both NRS 484A.135 and NRS 486.041, and lists it for every road user it confirms under both"
+       },
+       {
+        "class": "ru.motorcycle",
+        "words": "the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.tour_or_shuttle_bus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-135",
+        "words": "every motor vehicle equipped with a seat or saddle for the use of the driver and designed to travel on not more than three wheels in contact with the ground"
+       }
+      ],
+      "reason": "The words do not decide whether a member is admitted, and any member would carry ru.motorcycle.",
+      "covered_by": [
+       "ru.motorcycle"
+      ],
+      "basis": [
+       {
+        "class": "ru.motorcycle",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a motorcycle under both NRS 484A.135 and NRS 486.041, and lists it for every road user it confirms under both"
+       },
+       {
+        "class": "ru.motorcycle",
+        "words": "the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.tow_car",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-135",
+        "words": "every motor vehicle equipped with a seat or saddle for the use of the driver and designed to travel on not more than three wheels in contact with the ground"
+       }
+      ],
+      "reason": "The words do not decide whether a member is admitted, and any member would carry ru.motorcycle.",
+      "covered_by": [
+       "ru.motorcycle"
+      ],
+      "basis": [
+       {
+        "class": "ru.motorcycle",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a motorcycle under both NRS 484A.135 and NRS 486.041, and lists it for every road user it confirms under both"
+       },
+       {
+        "class": "ru.motorcycle",
+        "words": "the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.trailer",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled"
+       }
+      ],
+      "reason": "A member is a vehicle without motor power, so it is no motor vehicle."
+     },
+     {
+      "class": "ru.transit_bus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-135",
+        "words": "every motor vehicle equipped with a seat or saddle for the use of the driver and designed to travel on not more than three wheels in contact with the ground"
+       }
+      ],
+      "reason": "The words do not decide whether a member is admitted, and any member would carry ru.motorcycle.",
+      "covered_by": [
+       "ru.motorcycle"
+      ],
+      "basis": [
+       {
+        "class": "ru.motorcycle",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a motorcycle under both NRS 484A.135 and NRS 486.041, and lists it for every road user it confirms under both"
+       },
+       {
+        "class": "ru.motorcycle",
+        "words": "the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.trimobile",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-135",
+        "words": "every motor vehicle equipped with a seat or saddle for the use of the driver and designed to travel on not more than three wheels in contact with the ground"
+       }
+      ],
+      "reason": "The words admit a trimobile, e.g. a three-wheeled motor vehicle with handlebars and a saddle seat that is neither a moped nor an electric bicycle, and any member the words admit would carry ru.motorcycle, listed or marked unobserved.",
+      "covered_by": [
+       "ru.motorcycle"
+      ],
+      "basis": [
+       {
+        "class": "ru.trimobile",
+        "words": "a motor vehicle with handlebars and a saddle seat, designed to travel with three wheels in contact with the ground, at least one of them power driven"
+       },
+       {
+        "class": "ru.motorcycle",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a motorcycle under both NRS 484A.135 and NRS 486.041, and lists it for every road user it confirms under both"
+       },
+       {
+        "class": "ru.motorcycle",
+        "words": "the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.truck",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-135",
+        "words": "every motor vehicle equipped with a seat or saddle for the use of the driver and designed to travel on not more than three wheels in contact with the ground"
+       }
+      ],
+      "reason": "The words do not decide whether a member is admitted, and any member would carry ru.motorcycle.",
+      "covered_by": [
+       "ru.motorcycle"
+      ],
+      "basis": [
+       {
+        "class": "ru.motorcycle",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a motorcycle under both NRS 484A.135 and NRS 486.041, and lists it for every road user it confirms under both"
+       },
+       {
+        "class": "ru.motorcycle",
+        "words": "the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.vehicle_combination",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-135",
+        "words": "every motor vehicle equipped with a seat or saddle for the use of the driver and designed to travel on not more than three wheels in contact with the ground"
+       }
+      ],
+      "reason": "The words do not decide whether a member is admitted, and any member would carry ru.motorcycle.",
+      "covered_by": [
+       "ru.motorcycle"
+      ],
+      "basis": [
+       {
+        "class": "ru.motorcycle",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a motorcycle under both NRS 484A.135 and NRS 486.041, and lists it for every road user it confirms under both"
+       },
+       {
+        "class": "ru.motorcycle",
+        "words": "the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "aggregate_id": "DEF-NRS-484A-160::passenger_vehicle",
+    "term": "passenger vehicle",
+    "definition": "DEF-NRS-484A-160",
+    "classifications": [
+     {
+      "class": "ru.bicycle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-160",
+        "words": "every motor vehicle"
+       },
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled"
+       }
+      ],
+      "reason": "A bicycle is human-powered, so it is no motor vehicle."
+     },
+     {
+      "class": "ru.bus",
+      "status": "unresolved",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-160",
+        "words": "designed for carrying 10 passengers or less and used for the transportation of persons"
+       }
+      ],
+      "reason": "NRS 484A.030 admits vehicles designed for more than 10 passengers and others for compensation of any capacity, and states no propulsion, so the words do not decide a bus."
+     },
+     {
+      "class": "ru.child",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-160",
+        "words": "every motor vehicle"
+       }
+      ],
+      "reason": "A member is a pedestrian person, not a vehicle."
+     },
+     {
+      "class": "ru.commercial_motor_vehicle",
+      "status": "unresolved",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-160",
+        "words": "designed for carrying 10 passengers or less and used for the transportation of persons"
+       }
+      ],
+      "reason": "LVMC 11.02.070 states neither a design capacity nor a use for transporting persons, so the words do not decide a commercial vehicle."
+     },
+     {
+      "class": "ru.electric_bicycle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "The term does not include an electric bicycle or an electric scooter."
+       }
+      ],
+      "reason": "An electric bicycle is no motor vehicle."
+     },
+     {
+      "class": "ru.electric_scooter",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "The term does not include an electric bicycle or an electric scooter."
+       }
+      ],
+      "reason": "An electric scooter is no motor vehicle."
+     },
+     {
+      "class": "ru.emergency_vehicle",
+      "status": "unresolved",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-160",
+        "words": "designed for carrying 10 passengers or less and used for the transportation of persons"
+       }
+      ],
+      "reason": "NRS 484A.020 states no design capacity, use or propulsion, so the words do not decide an authorized emergency vehicle."
+     },
+     {
+      "class": "ru.fire_apparatus",
+      "status": "unresolved",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-160",
+        "words": "designed for carrying 10 passengers or less and used for the transportation of persons"
+       }
+      ],
+      "reason": "The class contract carries no design capacity and no use for transporting persons."
+     },
+     {
+      "class": "ru.limousine",
+      "status": "unresolved",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-160",
+        "words": "except motorcycles and motor-driven cycles"
+       }
+      ],
+      "reason": "LVMC 11.02.090 makes a member a motor vehicle designed and used to transport up to ten persons, but neither it nor the contract decides whether a member is a motorcycle or motor-driven cycle, which the words except."
+     },
+     {
+      "class": "ru.moped",
+      "status": "unresolved",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-160",
+        "words": "except motorcycles and motor-driven cycles"
+       }
+      ],
+      "reason": "A moped may be a motor-driven cycle or a motor-driven scooter or similar vehicle, and NRS 484A.125 states no passenger capacity or use, so the words do not decide it."
+     },
+     {
+      "class": "ru.motor_vehicle",
+      "status": "unresolved",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-160",
+        "words": "designed for carrying 10 passengers or less and used for the transportation of persons"
+       }
+      ],
+      "reason": "The class contract carries no design capacity and no use for transporting persons."
+     },
+     {
+      "class": "ru.motorcycle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-160",
+        "words": "except motorcycles and motor-driven cycles"
+       }
+      ],
+      "reason": "Every member is a motorcycle under NRS 484A.135, the meaning the term has here."
+     },
+     {
+      "class": "ru.official_vehicle",
+      "status": "unresolved",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-160",
+        "words": "designed for carrying 10 passengers or less and used for the transportation of persons"
+       }
+      ],
+      "reason": "The class contract carries no design capacity and no use for transporting persons."
+     },
+     {
+      "class": "ru.pedestrian",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-160",
+        "words": "every motor vehicle"
+       }
+      ],
+      "reason": "A member is a person classified as a pedestrian, not as a motor vehicle."
+     },
+     {
+      "class": "ru.pedestrian_with_white_cane_or_guide_animal",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-160",
+        "words": "every motor vehicle"
+       }
+      ],
+      "reason": "A member is a pedestrian person, not a vehicle."
+     },
+     {
+      "class": "ru.rail_vehicle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "but not operated upon rails"
+       }
+      ],
+      "reason": "A member is used only on fixed rails, so it is no motor vehicle."
+     },
+     {
+      "class": "ru.school_bus",
+      "status": "unresolved",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-160",
+        "words": "designed for carrying 10 passengers or less"
+       }
+      ],
+      "reason": "NRS 484A.230 admits a motor vehicle designed or used to carry more than 10 passengers, so a member may be designed for more than 10 or used for more than 10 though designed for fewer, and the words do not decide it."
+     },
+     {
+      "class": "ru.taxicab",
+      "status": "unresolved",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-160",
+        "words": "except motorcycles and motor-driven cycles"
+       }
+      ],
+      "reason": "NRS 484A.270 makes a member a motor vehicle for not more than six passengers used to transport passengers for a fee, but neither it nor the contract decides whether a member is a motorcycle or motor-driven cycle, which the words except."
+     },
+     {
+      "class": "ru.tour_or_shuttle_bus",
+      "status": "unresolved",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-160",
+        "words": "designed for carrying 10 passengers or less"
+       }
+      ],
+      "reason": "LVMC 11.02.150 requires only that a member transport more than six persons, so its design capacity may be above or below 10 passengers."
+     },
+     {
+      "class": "ru.tow_car",
+      "status": "unresolved",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-160",
+        "words": "designed for carrying 10 passengers or less and used for the transportation of persons"
+       }
+      ],
+      "reason": "NRS 484A.280 states no passenger capacity, and the words do not decide whether a vehicle used exclusively in towing is used for the transportation of persons."
+     },
+     {
+      "class": "ru.trailer",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled"
+       }
+      ],
+      "reason": "A member is a vehicle without motor power, so it is no motor vehicle."
+     },
+     {
+      "class": "ru.transit_bus",
+      "status": "unresolved",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-160",
+        "words": "designed for carrying 10 passengers or less"
+       }
+      ],
+      "reason": "LVMC 11.02.120 requires transportation for at least eleven persons including the driver, which a vehicle designed for exactly 10 passengers may meet, and states no propulsion, so the words do not decide it."
+     },
+     {
+      "class": "ru.trimobile",
+      "status": "unresolved",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-160",
+        "words": "except motorcycles and motor-driven cycles"
+       }
+      ],
+      "reason": "NRS 486.057 does not decide whether a member is a motor-driven cycle, nor its use for transporting persons."
+     },
+     {
+      "class": "ru.truck",
+      "status": "unresolved",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-160",
+        "words": "used for the transportation of persons"
+       }
+      ],
+      "reason": "NRS 484A.305 makes a member used for transporting goods and states no passenger capacity, and does not decide whether it is also used for transporting persons."
+     },
+     {
+      "class": "ru.vehicle_combination",
+      "status": "unresolved",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-160",
+        "words": "every motor vehicle"
+       }
+      ],
+      "reason": "The words do not decide whether a motor vehicle and what it draws tracked as one body is a motor vehicle, and the contract carries no capacity or use."
+     }
+    ]
+   },
+   {
+    "aggregate_id": "DEF-NRS-484A-165::pedestrian",
+    "term": "pedestrian",
+    "definition": "DEF-NRS-484A-165",
+    "classifications": [
+     {
+      "class": "ru.bicycle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device"
+       }
+      ],
+      "reason": "A member is a bicycle, a device, not a person afoot, in a wheelchair or on such a device."
+     },
+     {
+      "class": "ru.bus",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device"
+       }
+      ],
+      "reason": "A member is a vehicle, not a person."
+     },
+     {
+      "class": "ru.child",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot"
+       }
+      ],
+      "reason": "The words admit a child walking afoot, and any member the words admit would carry ru.pedestrian, which the source lists for every road user it confirms a pedestrian under this definition and marks unobserved where it cannot decide.",
+      "covered_by": [
+       "ru.pedestrian"
+      ],
+      "basis": [
+       {
+        "class": "ru.child",
+        "words": "pedestrian who is visibly a child. This class describes a pedestrian person, not a vehicle or device."
+       },
+       {
+        "class": "ru.pedestrian",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a pedestrian under NRS 484A.165, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.commercial_motor_vehicle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device"
+       }
+      ],
+      "reason": "A member is a vehicle, not a person."
+     },
+     {
+      "class": "ru.electric_bicycle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device"
+       }
+      ],
+      "reason": "A member is a device, not a person."
+     },
+     {
+      "class": "ru.electric_scooter",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device"
+       }
+      ],
+      "reason": "A member is a vehicle with handlebars, not a person."
+     },
+     {
+      "class": "ru.emergency_vehicle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device"
+       }
+      ],
+      "reason": "A member is a vehicle, not a person."
+     },
+     {
+      "class": "ru.fire_apparatus",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device"
+       }
+      ],
+      "reason": "A member is a vehicle, not a person."
+     },
+     {
+      "class": "ru.limousine",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device"
+       }
+      ],
+      "reason": "A member is a vehicle, not a person."
+     },
+     {
+      "class": "ru.moped",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device"
+       }
+      ],
+      "reason": "A member is a vehicle, not a person."
+     },
+     {
+      "class": "ru.motor_vehicle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device"
+       }
+      ],
+      "reason": "A member is a vehicle, not a person."
+     },
+     {
+      "class": "ru.motorcycle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device"
+       }
+      ],
+      "reason": "A member is a vehicle, not a person."
+     },
+     {
+      "class": "ru.official_vehicle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device"
+       }
+      ],
+      "reason": "A member is a vehicle, not a person."
+     },
+     {
+      "class": "ru.pedestrian",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device"
+       }
+      ],
+      "reason": "The class carries NRS 484A.165, which its contract cites.",
+      "basis": [
+       {
+        "class": "ru.pedestrian",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a pedestrian under NRS 484A.165"
+       }
+      ]
+     },
+     {
+      "class": "ru.pedestrian_with_white_cane_or_guide_animal",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot"
+       }
+      ],
+      "reason": "The words admit a blind person walking afoot with a white cane, and any member the words admit would carry ru.pedestrian, which the source lists for every road user it confirms a pedestrian under this definition and marks unobserved where it cannot decide.",
+      "covered_by": [
+       "ru.pedestrian"
+      ],
+      "basis": [
+       {
+        "class": "ru.pedestrian_with_white_cane_or_guide_animal",
+        "words": "This class describes a pedestrian person, not a vehicle or device."
+       },
+       {
+        "class": "ru.pedestrian",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a pedestrian under NRS 484A.165, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.rail_vehicle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device"
+       }
+      ],
+      "reason": "A member is a rail device, not a person."
+     },
+     {
+      "class": "ru.school_bus",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device"
+       }
+      ],
+      "reason": "A member is a vehicle, not a person."
+     },
+     {
+      "class": "ru.taxicab",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device"
+       }
+      ],
+      "reason": "A member is a vehicle, not a person."
+     },
+     {
+      "class": "ru.tour_or_shuttle_bus",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device"
+       }
+      ],
+      "reason": "A member is a vehicle, not a person."
+     },
+     {
+      "class": "ru.tow_car",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device"
+       }
+      ],
+      "reason": "A member is a vehicle, not a person."
+     },
+     {
+      "class": "ru.trailer",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device"
+       }
+      ],
+      "reason": "A member is a vehicle, not a person."
+     },
+     {
+      "class": "ru.transit_bus",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device"
+       }
+      ],
+      "reason": "A member is a vehicle, not a person."
+     },
+     {
+      "class": "ru.trimobile",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device"
+       }
+      ],
+      "reason": "A member is a vehicle, not a person."
+     },
+     {
+      "class": "ru.truck",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device"
+       }
+      ],
+      "reason": "A member is a vehicle, not a person."
+     },
+     {
+      "class": "ru.vehicle_combination",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device"
+       }
+      ],
+      "reason": "A member is coupled vehicles, not a person."
+     }
+    ]
+   }
+  ]
+ }
+}
