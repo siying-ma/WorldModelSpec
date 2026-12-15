@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "t16",
+   "why": "The words are \"any indication that is visible to an approaching driver that [the vehicle] is about to move, including ... (b) the use of hand signals\". The record's applicability says \"rel.visible from s to e and e's sig.turn_indicator left or right, or e's sig.hand_signal other than no_signal\", which can be parsed either way. The rule writes rel_visible(s,e) ∧ (turn indicator left ∨ right ∨ hand signal ≠ no_signal), so the hand signal must also be visible. If the record means (visible ∧ turn indicator) ∨ hand signal, the written rule is narrower for hand signals that are not visible.",
+   "check": "Decide whether t16's visibility qualifies the hand signal of t18 (as written) or only the turn indicator."},
+  {"span": "t14",
+   "why": "t14 claims ru.subject (\"the conduct of s, the road user the rule judges\"). The rule writes it as a conjunct of the obligation, ru_subject(s) ∧ the 607_1a–1d compliance. Wherever s is bound to a road user that is not the scene's subject, the obligation is false (violated) rather than the rule not applying.",
+   "check": "Decide whether ru.subject belongs in the obligation (as written) or in the applicability, or should not be claimed at all."}
+]}

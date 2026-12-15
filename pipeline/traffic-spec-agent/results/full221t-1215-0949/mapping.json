@@ -280,7 +280,7 @@
   "atoms": [
    "drv.motion.at_rest"
   ],
-  "node": "NRS_484B_267_2f_o1"
+  "node": "NRS_484B_267_2f_o2"
  },
  "(a) a movement of the vehicle;": {
   "atoms": [
@@ -1003,7 +1003,7 @@
    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
    "ru.official_vehicle"
   ],
-  "node": "NRS_484B_267_2f_o1"
+  "node": "NRS_484B_267_2f_o2"
  },
  "(f) within 20 feet of a crosswalk": {
   "atoms": [
@@ -1268,7 +1268,7 @@
    "prim.closest_approach_distance",
    "prim.closest_approach_within"
   ],
-  "node": "NRS_484B_267_2f_o1"
+  "node": "NRS_484B_267_2f_o2"
  },
  "2. when overtaking or passing": {
   "atoms": [
@@ -1394,11 +1394,9 @@
  "4. as used in this section, “preparing to move” means any indication that is visible to an approaching driver that an authorized emergency vehicle or an official vehicle of a regulatory agency is about to move, including, without limitation:": {
   "atoms": [
    "rel.visible",
-   "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
-   "ru.official_vehicle",
    "sig.turn_indicator"
   ],
-  "node": "NRS_484B_267_2a"
+  "node": "NRS_484B_267_2f_o2"
  },
  "4. as used in this section, “school crossing guard” means a volunteer or paid employee of a local authority, local law enforcement agency or school district whose duties include assisting pupils to cross a highway": {
   "atoms": [
@@ -1846,7 +1844,7 @@
    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
    "ru.official_vehicle"
   ],
-  "node": "NRS_484B_267_2f_o1"
+  "node": "NRS_484B_267_2f_o2"
  },
  "an authorized emergency vehicle or an official vehicle of a regulatory agency,": {
   "atoms": [
@@ -2039,7 +2037,7 @@
   "atoms": [
    "sig.warning_lamp"
   ],
-  "node": "NRS_484B_267_2f_o1"
+  "node": "NRS_484B_267_2f_o2"
  },
  "and must be given the right-of-way": {
   "atoms": [
@@ -3567,7 +3565,7 @@
    "rel.occupies",
    "st.travel_region"
   ],
-  "node": "NRS_484B_267_2f_o1"
+  "node": "NRS_484B_267_2f_o2"
  },
  "except when otherwise directed by a law enforcement officer:": {
   "atoms": [
@@ -5280,6 +5278,12 @@
   ],
   "node": "NRS_486_251_1"
  },
+ "or (2) stops,": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "NRS_484B_267_2f_o2"
+ },
  "or (2) while being driven in the section of pavement not marked as a traffic lane,": {
   "atoms": [
    "rel.occupies",
@@ -5299,7 +5303,7 @@
   "atoms": [
    "sig.hand_signal"
   ],
-  "node": "NRS_484B_267_2e"
+  "node": "NRS_484B_267_2f_o2"
  },
  "or (b) the use of hand signals by the driver of the vehicle.": {
   "atoms": [
@@ -5947,7 +5951,7 @@
   "atoms": [
    "ru.subject"
   ],
-  "node": "NRS_484B_267_2f_o1"
+  "node": "NRS_484B_267_2f_o2"
  },
  "proceeding in opposite directions": {
   "atoms": [
@@ -7084,7 +7088,7 @@
   "atoms": [
    "ru.aggregate=DEF-NRS-484A-320::vehicle"
   ],
-  "node": "NRS_484B_267_2f_o1"
+  "node": "NRS_484B_267_2f_o2"
  },
  "the driver of any truck or combination of vehicles": {
   "atoms": [
@@ -8732,7 +8736,7 @@
   "atoms": [
    "drv.motion.at_rest"
   ],
-  "node": "NRS_484B_267_2f_o1"
+  "node": "NRS_484B_267_2f_o2"
  },
  "which is stopped, standing or parked": {
   "atoms": [

@@ -1,0 +1,372 @@
+{
+ "node_id": "NRS_484B_267_2f_o2",
+ "law_refs": [
+  "NRS-484B-267-2f"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "t1",
+   "text": "2. Upon approaching",
+   "role": "trigger"
+  },
+  {
+   "id": "t2",
+   "text": "an authorized emergency vehicle or an official vehicle of a regulatory agency",
+   "role": "trigger"
+  },
+  {
+   "id": "t3",
+   "text": "which is moving or preparing to move in any direction",
+   "role": "condition"
+  },
+  {
+   "id": "t4",
+   "text": "including, without limitation, arriving at or leaving the scene of a crash or other incident",
+   "role": "condition"
+  },
+  {
+   "id": "t5",
+   "text": "and making use of flashing lights meeting the requirements of",
+   "role": "condition"
+  },
+  {
+   "id": "t6",
+   "text": "subsection 3 of NRS 484A.480 [DEF-NRS-484A-480-3]",
+   "role": "reference"
+  },
+  {
+   "id": "t7",
+   "text": "the driver of any other vehicle shall",
+   "role": "subject"
+  },
+  {
+   "id": "t8",
+   "text": "except when otherwise directed by a law enforcement officer",
+   "role": "exception"
+  },
+  {
+   "id": "t9",
+   "text": "(f) If the authorized emergency vehicle or official vehicle of a regulatory agency:",
+   "role": "condition"
+  },
+  {
+   "id": "t10",
+   "text": "(1) Approaches the driver’s vehicle,",
+   "role": "sibling"
+  },
+  {
+   "id": "t11",
+   "text": "proceed",
+   "role": "sibling"
+  },
+  {
+   "id": "t12",
+   "text": "as required pursuant to subsection 1 [NRS-484B-267-1a, NRS-484B-267-1b, NRS-484B-267-1c]",
+   "role": "sibling"
+  },
+  {
+   "id": "t13",
+   "text": "or (2) Stops,",
+   "role": "condition"
+  },
+  {
+   "id": "t14",
+   "text": "proceed",
+   "role": "obligation"
+  },
+  {
+   "id": "t15",
+   "text": "as required pursuant to NRS 484B.607 [NRS-484B-607-1a, NRS-484B-607-1b, NRS-484B-607-1c, NRS-484B-607-1d]",
+   "role": "reference"
+  },
+  {
+   "id": "t16",
+   "text": "4. As used in this section, “preparing to move” means any indication that is visible to an approaching driver that an authorized emergency vehicle or an official vehicle of a regulatory agency is about to move, including, without limitation:",
+   "role": "condition"
+  },
+  {
+   "id": "t17",
+   "text": "(a) A movement of the vehicle",
+   "role": "condition"
+  },
+  {
+   "id": "t18",
+   "text": "or (b) The use of hand signals by the driver of the vehicle",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "t1",
+   "atoms": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "derived": [],
+   "justification": "“Upon approaching”: s and e approach each other within p.siren_warning_horizon (prim.closest_approach_within, “the centres of two road users approach each other at some time between the observation and the horizon”) to a closest-approach centre distance (prim.closest_approach_distance) below p.siren_warning_clearance: the index's mapping of “2. upon approaching” for the siblings of NRS 484B.267(2), reused for the same lead-in. The primitives are read only as the closing their contracts state, not as contact."
+  },
+  {
+   "span": "t2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
+    "ru.official_vehicle"
+   ],
+   "derived": [],
+   "justification": "“an authorized emergency vehicle”: ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle, admitted; “an official vehicle of a regulatory agency”: ru.official_vehicle, “a motor vehicle in official or contracted road service”, kind regulatory_agency (“regulatory agency” is no aggregate). Neither class shows a lamp or a duty now."
+  },
+  {
+   "span": "t3",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "“which is moving”: e not at rest (drv.motion.at_rest negated, “complete cessation from movement”); “or preparing to move”: read through subsection 4 (t16 to t18). Read at some observation since s's approach to e began, since clause (2) then has e stop."
+  },
+  {
+   "span": "t5",
+   "atoms": [
+    "sig.warning_lamp"
+   ],
+   "derived": [],
+   "source_spans": [
+    "t6"
+   ],
+   "justification": "sig.warning_lamp (“a warning lamp lit; colour ..., mode ..., facing ...”) of e, red, flashing, facing front: the borrowed words of NRS 484A.480(3), “at least one flashing red warning lamp visible from the front”. No siren is read."
+  },
+  {
+   "span": "t7",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "“any other vehicle”: ru.aggregate=DEF-NRS-484A-320::vehicle, admitted, s other than e; “the driver” read through the vehicle's controlled motion; “shall” marks the duty."
+  },
+  {
+   "span": "t8",
+   "atoms": [
+    "dev.human_direction",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "dev.human_direction, role police_officer for “a law enforcement officer”, governing (dev.governs) a st.travel_region s occupies (rel.occupies): the index's atoms for these words in NRS 484B.267(2)(d) and (2)(f)(1)."
+  },
+  {
+   "span": "t9",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
+    "ru.official_vehicle"
+   ],
+   "derived": [],
+   "justification": "“the authorized emergency vehicle or official vehicle of a regulatory agency”: the same e as t2, singled out by “the”, re-bound with t2's whole selection in the obligation."
+  },
+  {
+   "span": "t13",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "“Stops”: e is at rest at the observation, drv.motion.at_rest, “complete cessation from movement” (DEF-NRS-484A-255; e's stop is neither required nor prohibited by these words, and DEF-NRS-484A-260 concerns a prohibited stop)."
+  },
+  {
+   "span": "t14",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "“proceed as required”: the conduct of s, the road user the rule judges (ru.subject), as NRS 484B.607 requires it; what is required is carried by the compliance compositions on t15."
+  },
+  {
+   "span": "t16",
+   "atoms": [
+    "rel.visible",
+    "sig.turn_indicator"
+   ],
+   "derived": [],
+   "justification": "“any indication that is visible to an approaching driver”: e is visible from s (rel.visible, “an unobstructed line of sight from a's reference point to b's body”) and shows its sig.turn_indicator left or right, or the movement and hand signal of t17 and t18; “about to move” is read through these signals, as the index maps these words for NRS 484B.267(2)(a) and (e)."
+  },
+  {
+   "span": "t17",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "“A movement of the vehicle”: e not at rest (drv.motion.at_rest negated), the index's mapping for these words."
+  },
+  {
+   "span": "t18",
+   "atoms": [
+    "sig.hand_signal"
+   ],
+   "derived": [],
+   "justification": "“The use of hand signals by the driver of the vehicle”: e's sig.hand_signal of a meaning other than no_signal (“a driver's or rider's arm signal”)."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "t6",
+   "as": "definition",
+   "source": "DEF-NRS-484A-480-3",
+   "quote": "at least one flashing red warning lamp visible from the front"
+  },
+  {
+   "span": "t15",
+   "rule": "NRS_484B_607_1a",
+   "map": {
+    "s": "s"
+   },
+   "as": "compliance"
+  },
+  {
+   "span": "t15",
+   "rule": "NRS_484B_607_1b",
+   "map": {
+    "s": "s"
+   },
+   "as": "compliance"
+  },
+  {
+   "span": "t15",
+   "rule": "NRS_484B_607_1c",
+   "map": {
+    "s": "s"
+   },
+   "as": "compliance"
+  },
+  {
+   "span": "t15",
+   "rule": "NRS_484B_607_1d",
+   "map": {
+    "s": "s"
+   },
+   "as": "compliance"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "t4",
+   "why": "The arrival at or departure from a crash or other incident is named only as an instance of moving or preparing to move (“including, without limitation”); the duty is the same whether or not the vehicle's movement has that purpose.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [
+  {
+   "span": "t8",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle; some road user e other than s that is of ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle or a ru.official_vehicle of kind regulatory_agency, shows a lit sig.warning_lamp red, flashing, facing front, and with s approaches within p.siren_warning_horizon (prim.closest_approach_within) to a closest-approach centre distance (prim.closest_approach_distance) below p.siren_warning_clearance; e stops: it is at rest at the observation (drv.motion.at_rest, p.halt_speed_tolerance); and since(approach of s and e, approach of s and e and e moving or preparing to move): at some observation since s's approach to e last began, e was moving (not at rest) or preparing to move (rel.visible from s to e and e's sig.turn_indicator left or right, or e's sig.hand_signal other than no_signal). History before the recording is not counted: the search decides from what the recording holds. The duty does not arise where a dev.human_direction of role police_officer governs (dev.governs) a st.travel_region s occupies.",
+ "obligation": "s complies with NRS_484B_607_1a, NRS_484B_607_1b, NRS_484B_607_1c and NRS_484B_607_1d, each with its binder s mapped to s (a composed rule not engaged counts as complied with).",
+ "params": [
+  "p.siren_warning_horizon",
+  "p.siren_warning_clearance",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "t7",
+   "why": "“the driver” is read through the vehicle's controlled motion: the duty binds the vehicle's conduct whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "t5",
+   "why": "The lights are checked as an observed lamp in use (red, flashing, facing front); whether the lamp meets the equipment standards NRS 484A.480(3) refers to is not checked.",
+   "kind": "abstraction",
+   "abstraction": "equipment_specification_of_observed_use"
+  },
+  {
+   "span": "t16",
+   "why": "That the vehicle is “about to move” is read through what it shows of the movement: its motion, a turn indicator or a hand signal, visible from s.",
+   "kind": "observable_reading",
+   "category": "intention"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "e, of the authorized emergency vehicle aggregate, was moving with a lit red flashing front warning lamp as s approached and is now at rest wholly on the shoulder ahead of s on the same highway, the lamp lit; s and e approach each other within p.siren_warning_horizon to below p.siren_warning_clearance; s has approached e, e being a traffic incident, longer than p.perception_reaction_time without decelerating, violating NRS_484B_607_1a; no police officer's direction governs."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "the forbid scene, but s decelerates from the start of the approach, its speed complying with NRS_484B_600_1a, no road user lying in its path within its stopping distance and none approached to below p.conflict_clearance without its slowing, so that NRS_484B_607_1a to NRS_484B_607_1d are complied with (e overlaps no lane)."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "e, with its lamp lit, is still moving toward s: it has not stopped, so clause (2) does not apply."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "the forbid scene with e's kin.speed unobserved, so whether e has stopped is unknown.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "the forbid scene with a police officer's direction governing the lane s occupies."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "e, with its lamp lit, has been at rest on the shoulder ahead of s at every observation since s's approach to it began, showing no turn indicator and no hand signal: it was neither moving nor preparing to move during the approach, so clause (2) does not apply."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "NRS_484B_607_1a": "1f2cfa9a179d2e41d03c6143a0219e524566796fe68ca0a3422b36364434e2a1",
+  "NRS_484B_607_1b": "4bd7a50bf61721b162ae8d76d33e610ee4418afaf36748f29e4758a169d044f8",
+  "NRS_484B_607_1c": "e6895e44f8076dafd54470c6af74f7cec5baf1b4cae420a89db4b2359eb6257e",
+  "NRS_484B_607_1d": "caa4d3b38719e2de3303a7df32f0713f829a18358f4fdb9199609edc63ce3276"
+ },
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}
