@@ -743,7 +743,7 @@ class RegressionConfirmed(Base):
 
     def test_invalid_answers_past_the_infrastructure_limit_leave_the_repair_uncharged_and_hold_the_law(self):
         run, ledger, out, sends, to_user = self.run_answers(*self.INVALID)                     # the limit: 3 beyond the first
-        self.assertEqual(out, {L[2]: ["unavailable"]}, to_user)
+        self.assertEqual(out, {L[2]: ["review_unavailable"]}, to_user)
         self.assertEqual(len(sends), 4)
         self.assertEqual(br.infra_failures(run, L[2]), 4)
         st = run.label_states[L[2]]
