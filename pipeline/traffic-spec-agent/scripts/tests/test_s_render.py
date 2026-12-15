@@ -390,23 +390,33 @@ class Params(Base):
         self.assertEqual(r2.context["params"], self.lines(r2.prompt))
         self.assertEqual(s_render.shown_value({"value": 2, "unit": ""}), "2")
 
-    def test_reading_order_not_part_of_the_input(self):
-        shown = s_review.shown_reading(self.world.reading)
-        self.assertEqual([p["name"] for p in shown["params"]], sorted(p["name"] for p in self.world.reading["params"]))
-        self.assertGreater(len(self.renders["LAW-20-1"].context["params"]), 1)
+    def test_proposals_shown_in_a_copy_runs_order(self):
+        reading = {"params": [{"name": "p.z"}, {"name": "p.d", "proposed": "x"}, {"name": "p.a"}, {"name": "p.b", "proposed": "y"}],
+                   "declarations": [{"id": "int.b"}, {"id": "asm.a"}], "aggregates": []}
+        shown = s_review.shown_reading(reading)
+        self.assertEqual([p["name"] for p in shown["params"]], ["p.z", "p.a", "p.b", "p.d"])
+        self.assertEqual(shown["declarations"], reading["declarations"])
+        self.assertEqual(s_review.shown_reading(shown), shown)
+
+    def test_an_appended_proposal_changes_no_request(self):
+        names = [p["name"] for p in self.renders["LAW-20-1"].context["params"]]
+        self.assertGreater(len(names), 1)
+        proposed = [p for p in self.world.reading["params"] if p.get("proposed") and p["name"] in names]
+        self.assertTrue(proposed)
         given = copy.deepcopy(self.world.reading)
-        self.world.reading = shown
+        self.world.reading = s_review.shown_reading(given)
         before = {law: self.world.render(law).prompt for law in self.renders}
-        self.world.reading = s_review.shown_reading({k: list(reversed(given.get(k) or [])) for k in s_review.SHOWN_LISTS})
+        moved = [p for p in given["params"] if p["name"] != proposed[0]["name"]] + [proposed[0]]
+        self.world.reading = s_review.shown_reading({**given, "params": moved})
         for law in self.renders:
             self.assertEqual(self.world.render(law).prompt, before[law], law)
 
-    def test_reviewer_shows_the_sorted_reading(self):
-        reading = {"params": [{"name": "p.b"}, {"name": "p.a"}], "aggregates": [], "declarations": None}
+    def test_reviewer_shows_the_ordered_reading(self):
+        reading = {"params": [{"name": "p.b", "proposed": "x"}, {"name": "p.a", "proposed": "y"}], "aggregates": [], "declarations": None}
         with mock.patch.object(s_render, "render") as render:
             s_review.S().prepare("view", reading, "ledger", "LAW-20-1", {})
         self.assertEqual(render.call_args.args[1], s_review.shown_reading(reading))
-        self.assertEqual(render.call_args.args[1]["params"], [{"name": "p.a"}, {"name": "p.b"}])
+        self.assertEqual([p["name"] for p in render.call_args.args[1]["params"]], ["p.a", "p.b"])
 
 
 class ServedLaws(Base):

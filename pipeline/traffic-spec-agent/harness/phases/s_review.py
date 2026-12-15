@@ -129,16 +129,19 @@ def digest(model: str | None, aliases: dict | None = None) -> str:
                                       "files": {rel: _file_sha(rel) for rel in SOURCES}}, sort_keys=True).encode()).hexdigest()[:32]
 
 
-#: The lists of a reading S is shown, each with the field it is sorted by.
-SHOWN_LISTS = {"params": "name", "aggregates": "id", "declarations": "id"}
-
-
 def shown_reading(reading) -> dict:
-    """The reading as S is shown it (a `Reading` or its data): its parameters, aggregates and declarations,
-    each list sorted by name or id. The order the reading lists them in is not part of the input: a repair
-    that appends a parameter, or a copy run that rebuilds the reading, changes no law's request."""
+    """The reading as S is shown it (a `Reading` or its data): its aggregates and declarations as the reading
+    lists them, and its parameters in the order a copy run's reading lists them: the reviewed ones in the
+    reading's order, then the proposed ones sorted by name. A repair appends the parameter it proposes, and
+    the next copy run sorts it in among the proposals; shown in that order already, it changes no law's
+    request from one run to the next."""
     data = getattr(reading, "data", reading) or {}
-    return {k: sorted(data[k] or [], key=lambda e: e[f]) for k, f in SHOWN_LISTS.items() if k in data}
+    out = {k: data[k] for k in ("aggregates", "declarations") if k in data}
+    if "params" in data:
+        params = data["params"] or []
+        out["params"] = [p for p in params if not p.get("proposed")] + sorted((p for p in params if p.get("proposed")),
+                                                                              key=lambda p: p["name"])
+    return out
 
 
 def refusal(model: str | None, ontology=None) -> str | None:
