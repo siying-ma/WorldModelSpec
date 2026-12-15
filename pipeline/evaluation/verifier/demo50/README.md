@@ -108,7 +108,8 @@ profile takes the data in by that parser's ruling first, so those rules can deci
 ```python
 report = verify("trace.json", "manifest.json", intake="carla")
 report["intake"]          # the manifest's source, what was converted, what stayed absent and why, the entries removed,
-                          # the scenes given each assumption alias, the road users and devices given each state not given
+                          # the scenes given each assumption alias, the road users and devices given each state not given,
+                          # each reading value replaced for the source (`parameters`)
 ```
 
 The profile is not tied to one version of the parser's manifest: it reads the manifest it is given
@@ -153,10 +154,16 @@ A profile may also mark the lanes leaving the map. The `carla` profile (operator
 within 2 m of the map's extent, is given `enters_intersection` `null`: it enters none of the scene's
 intersections. A key the trace states is never changed.
 
+A profile may also give reading parameters that are properties of its source their value for that
+source, such as the step bound of `headingSince` (the largest gap between consecutive scenes it
+integrates across), which follows the source's scene period. The rules are then monitored under a copy
+of `data/reading.json` with those values, in the reading's units; the packaged reading is not changed,
+and the report's `intake.parameters` and notes name each value replaced.
+
 | profile | parser | ruling |
 |---|---|---|
 | `carla` | the CARLA scene-graph generator, any version of its manifest | operator, 2026-11-24: what CARLA does not produce is not present; operator, 2026-12-01: no hand signal, horn, siren, compression brake, open door, warning lamp or disabled vehicle, no device record of sidewalks, parking spaces or crosswalks, `st.ramp_lane` not present, and its two assumption aliases; operator, 2026-12-08: the district ids also give `asm.inside_business_or_residential_district`; operator, 2026-12-09: a lane whose entrance end lies at the map edge enters no intersection |
-| `nurec` | NuRec ClipGT data reconstructed from recorded drives (real world), any version of its manifest | operator, 2026-12-15: an atom the manifest declares absent is one the source did not check (one a review found absent it declares `exact`), so every class, kind and state declared absent stays absent; no state is given and no lane is marked as leaving the map; the `carla` profile's assumption, intention and fact aliases |
+| `nurec` | NuRec ClipGT data reconstructed from recorded drives (real world), any version of its manifest | operator, 2026-12-15: an atom the manifest declares absent is one the source did not check (one a review found absent it declares `exact`), so every class, kind and state declared absent stays absent; no state is given and no lane is marked as leaving the map; the `carla` profile's assumption, intention and fact aliases; scenes every 100 ms (some 101 ms), so the step bound of `headingSince` (`p.heading_since_step_carla_scene_graph`) is 110 ms |
 
 A verdict reached through an intake rests on the profile's ruling, not only on the trace. The
 report's `intake` block and its notes name the profile, so such a verdict can be told apart from one

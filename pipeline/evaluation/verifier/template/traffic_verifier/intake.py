@@ -80,6 +80,13 @@ from recorded drives (NuRec ClipGT): its manifest declares a class, kind or stat
 source did not check it, and declares `exact` what a review found absent, so no membership atom is
 converted, no state is given, and no lane is marked as leaving the map; it takes the CARLA profile's
 assumption, intention and fact aliases, which state what the ids mean whatever the source.
+
+A profile may also state the values of reading parameters that are properties of its source, such as
+the step bound of `headingSince`, the largest gap between consecutive scenes it integrates across,
+which follows the source's scene period: the rules are then monitored under a copy of the package's
+reading with each such parameter given the profile's value, in the reading's unit (`reading`); the
+package's reading is not changed, and the intake record names each value replaced. The NuRec profile
+gives that step bound 110 ms (operator, 2026-12-15): its scenes come every 100 ms, some 101 ms.
 """
 from __future__ import annotations
 
@@ -102,8 +109,9 @@ class Profile:
     entity carrying it, its field path in the trace format, the ontology's value for none), its
     aliases (data id, alias) of scene assumptions, declared intentions and declared facts, the reach
     (distance from every intersection, distance to the map's edge, in m) by which a lane leaving the map
-    enters none, if it marks such lanes, and whether a membership atom its manifests declare absent is
-    one the parser does not produce (`absent_membership`), converted to exact, or one it did not check."""
+    enters none, if it marks such lanes, whether a membership atom its manifests declare absent is
+    one the parser does not produce (`absent_membership`), converted to exact, or one it did not check,
+    and the reading values that are properties of its source (name, value, unit)."""
     name: str
     version: str
     value_attributes: tuple[str, ...]
@@ -115,6 +123,7 @@ class Profile:
     fact_aliases: tuple[tuple[str, str], ...] = ()
     offmap_exits: tuple[float, float] | None = None
     absent_membership: bool = True
+    parameters: tuple[tuple[str, object, str], ...] = ()
 
 
 #: the operator's value attributes (2026-11-24): a number, a time, a count, posture fields or a per-user reading
@@ -168,9 +177,12 @@ NUREC = Profile(
     ruling="operator 2026-12-15: in NuRec ClipGT data reconstructed from recorded drives, an atom the manifest "
            "declares absent is one the source did not check, and one a review found absent is declared exact: "
            "every road-user class, structure kind, device kind and state declared absent stays absent; the "
-           "assumption, intention and fact aliases are the CARLA profile's",
+           "assumption, intention and fact aliases are the CARLA profile's; "
+           "operator 2026-12-15: its scenes come every 100 ms (some 101 ms), so the step bound of headingSince is "
+           "110 ms",
     not_given=(), assumption_aliases=ASSUMPTION_ALIASES, intent_aliases=INTENT_ALIASES,
-    fact_aliases=FACT_ALIASES, absent_membership=False)
+    fact_aliases=FACT_ALIASES, absent_membership=False,
+    parameters=(("p.heading_since_step_carla_scene_graph", 110, "ms"),))
 PROFILES = {p.name: p for p in (CARLA, NUREC)}
 
 #: the per-entity unobserved lists of the trace format: scene key, list key, the entity's positive field
@@ -248,6 +260,31 @@ def mark_offmap_exits(scene: dict, d_int: float = 20.0, d_edge: float = 2.0, *, 
             x["lane"]["enters_intersection"] = None
             marked.append(x.get("id"))
     return marked
+
+
+def reading(name: str, src: Path, out: Path) -> tuple[Path, dict]:
+    """The reading the rules are monitored under with profile `name`: `src` itself when the profile states
+    no parameter the reading holds, else a copy written to `out` with each such parameter given the
+    profile's value; and the record {parameter: {"reading": value, "profile": value}}, a parameter the
+    reading does not hold recorded as {"reading": None}. A unit that differs from the reading's is refused."""
+    if name not in PROFILES:
+        raise IntakeError(f"no intake profile {name!r}; the package has {sorted(PROFILES)}")
+    data = json.loads(Path(src).read_text(encoding="utf-8"))
+    by_name = {p["name"]: p for p in data.get("params") or []}
+    record = {}
+    for pname, value, unit in PROFILES[name].parameters:
+        p = by_name.get(pname)
+        if p is None:
+            record[pname] = {"reading": None, "profile": value}
+            continue
+        if p.get("unit") != unit:
+            raise IntakeError(f"profile {name}: {pname} is in {unit}, the reading's in {p.get('unit')}")
+        record[pname] = {"reading": p.get("value"), "profile": value}
+        p["value"] = value
+    if not any(r["reading"] is not None for r in record.values()):
+        return Path(src), record
+    out.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+    return out, record
 
 
 class Intake:

@@ -259,6 +259,45 @@ class OffmapExits(unittest.TestCase):
         self.assertEqual(rec["offmap_exits"], {"lanes": [10, 11], "scenes": 2, "entries": 3})
 
 
+class Reading(unittest.TestCase):
+    STEP = "p.heading_since_step_carla_scene_graph"
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="intake_test_"))
+
+    def write(self, params) -> Path:
+        src = self.tmp / "reading.json"
+        src.write_text(json.dumps({"run": "r", "params": params}))
+        return src
+
+    def test_nurec_monitors_under_a_copy_with_its_scene_step(self):
+        src = self.write([{"name": self.STEP, "value": 50, "unit": "ms"}, {"name": "p.other", "value": 1, "unit": "s"}])
+        out, rec = intake.reading("nurec", src, self.tmp / "out.json")
+        self.assertEqual(out, self.tmp / "out.json")
+        self.assertEqual(rec, {self.STEP: {"reading": 50, "profile": 110}})
+        params = {p["name"]: p["value"] for p in json.loads(out.read_text())["params"]}
+        self.assertEqual(params, {self.STEP: 110, "p.other": 1})
+        self.assertEqual(json.loads(src.read_text())["params"][0]["value"], 50)
+
+    def test_a_profile_without_parameters_or_a_reading_without_them_keeps_the_package_reading(self):
+        src = self.write([{"name": "p.other", "value": 1, "unit": "s"}])
+        self.assertEqual(intake.reading("carla", src, self.tmp / "out.json"), (src, {}))
+        self.assertEqual(intake.reading("nurec", src, self.tmp / "out.json"),
+                         (src, {self.STEP: {"reading": None, "profile": 110}}))
+        self.assertFalse((self.tmp / "out.json").exists())
+
+    def test_a_unit_other_than_the_reading_s_is_refused(self):
+        src = self.write([{"name": self.STEP, "value": 0.05, "unit": "s"}])
+        with self.assertRaisesRegex(intake.IntakeError, "is in ms, the reading's in s"):
+            intake.reading("nurec", src, self.tmp / "out.json")
+
+    def test_the_packaged_reading_holds_each_profile_parameter_in_its_unit(self):
+        params = {p["name"]: p for p in json.loads((DATA / "reading.json").read_text())["params"]}
+        for prof in intake.PROFILES.values():
+            for name, _value, unit in prof.parameters:
+                self.assertEqual(params[name]["unit"], unit, (prof.name, name))
+
+
 class SameProfile(unittest.TestCase):
     def test_the_delivery_intake_states_the_same_profiles(self):
         src = TOOLS.parent / "overlays" / "intake.py"

@@ -141,10 +141,13 @@ did not check it, and `exact` where a review found it absent, so this profile co
 atom declared absent stays absent, no state is given and no lane is marked as leaving the map. It only
 adds the `carla` profile's aliases of assumption, intention and fact ids (for this data:
 `asm.business_or_residential_district` gives `asm.inside_business_or_residential_district`, and
-`fact.same_travel_group` gives `fact.travelling_in_same_organized_group`). The package's reading is the
-training run's and is not changed by an intake: a parameter whose value is a property of the CARLA
-data (such as the 50 ms scene step bound of `headingSince`, for 20 Hz scenes) keeps that value on
-10 Hz NuRec scenes, so a rule reading it says `unknown` there.
+`fact.same_travel_group` gives `fact.travelling_in_same_organized_group`). A reading parameter whose
+value is a property of the source takes the profile's value: the step bound of `headingSince`, the
+largest gap between consecutive scenes it integrates across, is 50 ms in the training run's reading
+(20 Hz CARLA scenes) and 110 ms for NuRec, whose scenes come every 100 ms, some 101 ms (operator,
+2026-12-15); with 50 ms every rule reading it says `unknown` on NuRec data. The rules are monitored
+under a copy of the package's reading with that value; the package's reading is not changed, and the
+report's `intake.parameters` and its notes name the value replaced.
 
 ### 1.4 Evaluate a dataset against its labels
 

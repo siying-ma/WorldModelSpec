@@ -17,7 +17,8 @@ keeps the trace whole. The report's `focus` says what was kept, or why the trace
 
 An intake (`intake.py`, off by default) takes the data in by its parser's profile first: the
 classes and kinds the source declares it cannot produce are read as not present, so the rules that
-ask about them can decide; the report's `intake` names what was converted.
+ask about them can decide, and the reading parameters that are properties of the source take the
+profile's values; the report's `intake` names what was converted and each value replaced.
 
 A rule whose verdicts rest on an approved abstraction (the monitor names it on the rule's line) is
 partial coverage: its verdict checks the conduct the rule states, not full compliance with the law.
@@ -40,7 +41,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import focus as focusing, normalize
+from . import focus as focusing, intake as intaking, normalize
 
 PKG = Path(__file__).resolve().parents[1]
 DATA = PKG / "data"
@@ -99,9 +100,10 @@ def _rule_report(rule: str, lines: list[dict]) -> dict:
             "abstractions": abstractions, "partial_coverage": bool(abstractions), "groundings": groundings}
 
 
-def _run_rule(rule: str, trace: Path, manifest: Path, timeout: float, all_road_users: bool) -> tuple[dict, dict | None]:
+def _run_rule(rule: str, trace: Path, manifest: Path, reading: Path, timeout: float,
+              all_road_users: bool) -> tuple[dict, dict | None]:
     cmd = [str(MONITOR), "--rules", rule, *([] if all_road_users else ["--subject-only"]), "--json",
-           "--manifest", str(manifest), "--reading", str(DATA / "reading.json"), str(trace)]
+           "--manifest", str(manifest), "--reading", str(reading), str(trace)]
     t0 = time.monotonic()
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
@@ -118,12 +120,12 @@ def _run_rule(rule: str, trace: Path, manifest: Path, timeout: float, all_road_u
     return rep, next((d for d in lines if d.get("kind") == "source"), None)
 
 
-def _explain(rep: dict, trace: Path, manifest: Path, timeout: float) -> None:
+def _explain(rep: dict, trace: Path, manifest: Path, reading: Path, timeout: float) -> None:
     """Attach to each violated grounding (at most MAX_EXPLAINED) why the rule is violated at the
     first observation of its first violated interval, as the explain program reports it."""
     for g in [g for g in rep.get("groundings", []) if g["violated_ms"]][:MAX_EXPLAINED]:
         at = g["violated_ms"][0][0]
-        cmd = [str(EXPLAIN), "--manifest", str(manifest), "--reading", str(DATA / "reading.json"),
+        cmd = [str(EXPLAIN), "--manifest", str(manifest), "--reading", str(reading),
                "--rule", rep["rule"], "--at", str(at)]
         for name, track in g["binding"].items():
             cmd += ["--bind", f"{name}={track}"]
@@ -135,14 +137,14 @@ def _explain(rep: dict, trace: Path, manifest: Path, timeout: float) -> None:
         g["explained_at_ms"] = at
 
 
-def _scan(rep: dict, trace: Path, manifest: Path, timeout: float) -> None:
+def _scan(rep: dict, trace: Path, manifest: Path, reading: Path, timeout: float) -> None:
     """Attach to every grounding of the rule (`scan`) the observations the explain program chooses
     itself, each with why it was chosen, the verdict there, the walked binder classes,
     applicability and obligation as trees, and their text: the first observation of each violated
     interval; else the first unknown and the engaged observation closest to a comparison's
     boundary; else, never engaged, the observation closest to applying."""
     for g in rep.get("groundings", []):
-        cmd = [str(EXPLAIN), "--manifest", str(manifest), "--reading", str(DATA / "reading.json"),
+        cmd = [str(EXPLAIN), "--manifest", str(manifest), "--reading", str(reading),
                "--rule", rep["rule"], "--scan", "--json"]
         for name, track in g["binding"].items():
             cmd += ["--bind", f"{name}={track}"]
@@ -205,6 +207,11 @@ def verify(trace, manifest=None, *, rules=None, law_ids=None, timeout: float = 6
             trace, manifest, more, taken = normalize.prepare(trace, manifest, tmp, DATA / "atom_ids.json", intake,
                                                              DATA / "kinds.json")
             notes += more
+        reading = DATA / "reading.json"
+        if intake:
+            reading, taken["parameters"] = intaking.reading(intake, reading, tmp / "reading.json")
+            notes += [f"intake {intake}: {name} is {v['profile']} for this source (the package's reading: {v['reading']})"
+                      for name, v in taken["parameters"].items() if v["reading"] is not None]
         focused = None
         if focus:
             trace, focused = focusing.apply(trace, tmp / "focused.json")
@@ -212,11 +219,11 @@ def verify(trace, manifest=None, *, rules=None, law_ids=None, timeout: float = 6
                          f"{focused['carriers']['kept']} of {focused['carriers']['of']} carrier(s)" if focused["applied"]
                          else f"focus not applied: {focused['reason']}")
         with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
-            done = list(pool.map(lambda r: _run_rule(r, trace, manifest, timeout, all_road_users), chosen))
+            done = list(pool.map(lambda r: _run_rule(r, trace, manifest, reading, timeout, all_road_users), chosen))
             if explain and EXPLAIN.exists():
-                list(pool.map(lambda d: _explain(d[0], trace, manifest, timeout), [d for d in done if d[0]["verdict"] == "violated"]))
+                list(pool.map(lambda d: _explain(d[0], trace, manifest, reading, timeout), [d for d in done if d[0]["verdict"] == "violated"]))
             if explain == "all" and EXPLAIN.exists():
-                list(pool.map(lambda d: _scan(d[0], trace, manifest, timeout), done))
+                list(pool.map(lambda d: _scan(d[0], trace, manifest, reading, timeout), done))
         source = next((s for _, s in done if s), None)
         by_law: dict[str, dict] = {}
         for rep, _ in done:
