@@ -8,7 +8,9 @@ the subject occupies at some observation or enters by a carrier it occupies (the
 observation; every lane entering a kept intersection; every carrier such a lane leads to
 (`lane.leads_to`: the paths through the intersection, turns included); and the left and right
 neighbours (`lane.left`, `lane.right`) of every carrier kept so far. A lane's place among its lanes
-(`lane.ordinal`, `lane.count`) is its own, so a kept lane keeps it.
+(`lane.ordinal`, `lane.count`) is its own, so a kept lane keeps it. A structure a declared fact
+names is kept whatever its kind: the target of an intent record and a region of a fact record, which
+the trace's admission requires to be structures of the scene.
 
 A dropped region that lists an unobserved kind (one the source cannot rule out, such as a crosswalk
 on any surface) is no longer a possible region of that kind; the record counts those regions.
@@ -39,7 +41,7 @@ def _observed(s: dict) -> bool:
 def plan(trace: Path) -> dict:
     """What the focus keeps of a trace: {"applied": bool, "reason"?, "drop": set of region ids, counts}."""
     ego, kind, masked, enters, leads, sides = None, {}, set(), {}, {}, {}
-    occupied, ego_occupied = set(), set()
+    occupied, ego_occupied, named = set(), set(), set()
     for s in _scenes(trace):
         subj = s.get("subject")
         if subj is None or (ego is not None and subj != ego):
@@ -62,6 +64,8 @@ def plan(trace: Path) -> dict:
             occupied.add(r)
             if t == ego:
                 ego_occupied.add(r)
+        named.update(d.get("target") for d in s.get("intents") or [])
+        named.update(r for f in s.get("facts") or [] for r in f.get("regions") or [])
     if ego is None:
         return {"applied": False, "reason": "the trace has no scene", "drop": set()}
     inter = {r for r, k in kind.items() if k == "intersection"}
@@ -70,7 +74,7 @@ def plan(trace: Path) -> dict:
     entering = {r for r, i in enters.items() if i in keep_inter}
     keep = (occupied | entering | set().union(*(leads.get(r, set()) for r in entering))) & carriers
     keep |= set().union(*(sides.get(r, set()) for r in keep)) & carriers
-    drop = (inter - keep_inter) | (carriers - keep)
+    drop = ((inter - keep_inter) | (carriers - keep)) - named
     return {"applied": True, "drop": drop, "dropped_with_unobserved_kinds": len(drop & masked),
             "intersections": {"kept": len(inter) - len(drop & inter), "of": len(inter)},
             "carriers": {"kept": len(carriers) - len(drop & carriers), "of": len(carriers)}}

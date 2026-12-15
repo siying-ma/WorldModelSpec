@@ -69,6 +69,14 @@ class Focus(unittest.TestCase):
         self.assertIn(200, kept[0])
         self.assertNotIn(100, kept[0])
 
+    def test_a_structure_a_declared_fact_names_is_kept(self):
+        s = scene(0, [[EGO, 10]], STRUCTS)
+        s["intents"] = [{"vehicle": OTHER, "target": 200, "source": "declared", "values": [["int.turn_left", True]]}]
+        s["facts"] = [{"id": "fact.example", "regions": [14], "value": True}]
+        kept, rec = run([s])
+        self.assertTrue({200, 14} <= kept[0])
+        self.assertEqual(rec["intersections"], {"kept": 2, "of": 2})
+
     def test_unobserved_occupancy_leaves_the_trace_whole(self):
         kept, rec = run([scene(0, [[EGO, 10]], STRUCTS), scene(100, [[EGO, 10]], STRUCTS, observed=[EGO])])
         self.assertFalse(rec["applied"])

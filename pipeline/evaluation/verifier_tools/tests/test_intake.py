@@ -12,6 +12,7 @@ tree), less its list of admitted manifest sources: the verifier takes in any ver
 from __future__ import annotations
 
 import csv
+import dataclasses
 import importlib.util
 import json
 import os
@@ -199,6 +200,30 @@ class Rule(unittest.TestCase):
             else:
                 self.assertIn(none, (False, ()), atom)
 
+    def test_nurec_keeps_what_its_source_did_not_check_absent_and_aliases_its_ids(self):
+        m = dict(manifest(ru__bus="absent", st__stop_line="absent", dev__stop_sign="absent", dev__traffic_signal="exact",
+                          sig__horn="absent", st__travel_region="absent"), facts=["fact.same_travel_group"])
+        scene = {"t": 0, "users": [{"track": 1, "classes": ["motor_vehicle"], "unobserved_classes": ["bus"]}],
+                 "structures": [{"id": 5, "kind": "lane", "unobserved_kinds": ["stop_line"]}],
+                 "assumptions": [["asm.business_or_residential_district", True]],
+                 "facts": [{"id": "fact.same_travel_group", "users": [1, 2], "value": False}]}
+        scenes, out, rec = prepare(self.tmp, m, [scene], profile="nurec")
+        for a in ("ru.bus", "st.stop_line", "dev.stop_sign", "sig.horn", "st.travel_region"):
+            self.assertEqual(out["atoms"][a], "absent", a)
+        self.assertEqual(out["atoms"]["dev.traffic_signal"], "exact")
+        self.assertEqual(rec["converted"], [])
+        self.assertEqual(rec["excepted"]["st.stop_line"], "not checked by the source")
+        self.assertEqual(rec["excepted"]["st.travel_region"], "abstract kind")
+        self.assertEqual(scenes[0]["users"][0]["unobserved_classes"], ["bus"])
+        self.assertEqual(scenes[0]["structures"][0]["unobserved_kinds"], ["stop_line"])
+        self.assertNotIn("horn", scenes[0]["users"][0].get("sig") or {})
+        self.assertEqual(scenes[0]["assumptions"], [["asm.business_or_residential_district", True],
+                                                    ["asm.inside_business_or_residential_district", True]])
+        self.assertEqual([f["id"] for f in scenes[0]["facts"]],
+                         ["fact.same_travel_group", "fact.travelling_in_same_organized_group"])
+        self.assertEqual(out["facts"], ["fact.same_travel_group", "fact.travelling_in_same_organized_group"])
+        self.assertEqual(out["source"], SOURCE + "+" + intake.NUREC.version)
+
     def test_an_unknown_profile_is_refused(self):
         with self.assertRaisesRegex(intake.IntakeError, "no intake profile"):
             prepare(self.tmp, manifest(), [{"t": 0}], profile="nuplan")
@@ -246,9 +271,14 @@ class SameProfile(unittest.TestCase):
         sys.modules["overlay_intake"] = mod      # a dataclass module must be registered while it is executed
         spec.loader.exec_module(mod)
         self.assertIn("PROFILES", text)
-        self.assertEqual(sorted(mod.PROFILES), sorted(intake.PROFILES))
+        self.assertLessEqual(set(mod.PROFILES), set(intake.PROFILES))     # a profile of data no delivery is built from has none
         for name, p in mod.PROFILES.items():      # the same rule; the delivery intake also admits its sources
-            self.assertEqual({k: v for k, v in vars(p).items() if k != "sources"}, vars(intake.PROFILES[name]), name)
+            ours = vars(intake.PROFILES[name])
+            self.assertEqual({k: v for k, v in vars(p).items() if k != "sources"},
+                             {k: v for k, v in ours.items() if k in vars(p)}, name)
+            defaults = {f.name: f.default for f in dataclasses.fields(intake.Profile)}
+            self.assertEqual({k: v for k, v in ours.items() if k not in vars(p)},
+                             {k: defaults[k] for k in ours if k not in vars(p)}, name)
         lanes = frozenset(json.loads((DATA / "kinds.json").read_text())["lane_kinds"])
         ours, theirs = exit_scenes(), exit_scenes()      # the lanes leaving the map: the same marks, the same scenes
         for a, b in zip(ours, theirs):

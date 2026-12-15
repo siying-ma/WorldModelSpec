@@ -88,7 +88,8 @@ is its own. The focus decides from occupancy, so it is applied only where every 
 subject and the occupancy of every road user present is observed (`occupancy_observed`); otherwise
 the trace is left whole. A dropped region that listed an unobserved kind (such as a possible
 crosswalk on any surface) is no longer a possible region of that kind. An intersection the subject is
-never seen in is dropped. The report's `focus` says
+never seen in is dropped, unless a declared fact names it: the target of an intent record and a
+region of a fact record are kept whatever their kind. The report's `focus` says
 what was kept, or why the trace was left whole; `--no-focus` (Python: `focus=False`) keeps the
 whole trace.
 
@@ -122,7 +123,9 @@ else the manifest declares absent stays absent:
   curvature, grade, sight distance), which no declaration can supply;
 - the abstract kind `st.travel_region`.
 
-Rules reading these stay `unknown`. Choosing a profile is the caller's statement that the data comes
+Rules reading these stay `unknown`. A profile whose source declares a class or kind absent only
+where it did not check it (`nurec`) converts none of them: they stay absent, and so do the trace's
+`unobserved_classes` and `unobserved_kinds` lists. Choosing a profile is the caller's statement that the data comes
 from its parser. A trace that lists positively a class its manifest declares absent is refused.
 `./verify --list` names the profiles.
 
@@ -140,7 +143,9 @@ parser's id and not the rules' one gets the rules' id beside it with the same va
 entry is kept, and no value is supplied to a scene that states none. The `carla` profile aliases
 `asm.way_within_business_or_residential_district` to `asm.business_or_residential_district` and
 `asm.way_outside_business_district` to `asm.outside_business_district`, and both district ids also to
-`asm.inside_business_or_residential_district` (operator, 2026-12-08).
+`asm.inside_business_or_residential_district` (operator, 2026-12-08). Declared intentions and facts are
+aliased the same way: `int.left_turn` to `int.turn_left`, `fact.same_travel_group` to
+`fact.travelling_in_same_organized_group`. The `nurec` profile takes the same aliases.
 
 A profile may also mark the lanes leaving the map. The `carla` profile (operator, 2026-12-09): a lane
 (or a kind refining it, `kinds.json` `lane_kinds`) that states a direction, `leads_to` `[]` and no
@@ -151,6 +156,7 @@ intersections. A key the trace states is never changed.
 | profile | parser | ruling |
 |---|---|---|
 | `carla` | the CARLA scene-graph generator, any version of its manifest | operator, 2026-11-24: what CARLA does not produce is not present; operator, 2026-12-01: no hand signal, horn, siren, compression brake, open door, warning lamp or disabled vehicle, no device record of sidewalks, parking spaces or crosswalks, `st.ramp_lane` not present, and its two assumption aliases; operator, 2026-12-08: the district ids also give `asm.inside_business_or_residential_district`; operator, 2026-12-09: a lane whose entrance end lies at the map edge enters no intersection |
+| `nurec` | NuRec ClipGT data reconstructed from recorded drives (real world), any version of its manifest | operator, 2026-12-15: an atom the manifest declares absent is one the source did not check (one a review found absent it declares `exact`), so every class, kind and state declared absent stays absent; no state is given and no lane is marked as leaving the map; the `carla` profile's assumption, intention and fact aliases |
 
 A verdict reached through an intake rests on the profile's ruling, not only on the trace. The
 report's `intake` block and its notes name the profile, so such a verdict can be told apart from one

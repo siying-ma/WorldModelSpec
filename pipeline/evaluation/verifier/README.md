@@ -6,7 +6,7 @@ formalized, and says, for every law, whether the trace violates it and why.
 
 | path | what it is |
 |---|---|
-| `demo50/` | The package built from pipeline run `demo50-1210-0932` after its label stage ended (2026-12-10 18:50, awaiting an operator decision), from the run's tree on 2026-12-13: 28 rules of the 22 demo laws, 21 concepts, the monitor, the explainer, the `verify` command with its optional intake, and its Python API. The run is a copy of `demo49-1209-0602` with the operator's readings and parameter values of 2026-12-10. The rules are generated, gated, reviewed by the rule reviewer and label-repaired to the end of the stage; seven laws ended blocked (NRS-484B-113-2, 223-1b, 227-1, 253, 257-1, 257-2 and 413-2), and their last rules are in the package. Its code, Core and explainer are those of main c07f57ea. Its own `README.md` is the reference for the package. |
+| `demo50/` | The package built from pipeline run `demo50-1210-0932` after its label stage ended (2026-12-10 18:50, awaiting an operator decision), from the run's tree on 2026-12-13: 28 rules of the 22 demo laws, 21 concepts, the monitor, the explainer, the `verify` command with its optional intake, and its Python API. The run is a copy of `demo49-1209-0602` with the operator's readings and parameter values of 2026-12-10. The rules are generated, gated, reviewed by the rule reviewer and label-repaired to the end of the stage; seven laws ended blocked (NRS-484B-113-2, 223-1b, 227-1, 253, 257-1, 257-2 and 413-2), and their last rules are in the package. Its code, Core and explainer are those of main c07f57ea; its Python and README were updated from `template/` on 2026-12-15 (the `nurec` intake profile, and the focus keeping every structure a declared fact names). Its own `README.md` is the reference for the package. |
 | `template/` | The package's command, Python API, `install.sh` and README, copied into every package that is built. Edit here, not in a package. |
 | `evaluate_cases.py` | Runs a package on every recorded case of a dataset and compares each law verdict with the case's label. |
 
@@ -134,6 +134,17 @@ declared fact `fact.same_travel_group` from each recording's metadata, which the
 receive; where both are in
 the tree, the verifier's tests check that the rule, lists, signals and aliases agree. A verdict reached through an
 intake rests on the profile's ruling as well as on the trace.
+
+For real-world data reconstructed from recorded drives (NuRec ClipGT), take the data in with
+`--intake nurec` (operator, 2026-12-15). That source declares a class, kind or state `absent` where it
+did not check it, and `exact` where a review found it absent, so this profile converts nothing: every
+atom declared absent stays absent, no state is given and no lane is marked as leaving the map. It only
+adds the `carla` profile's aliases of assumption, intention and fact ids (for this data:
+`asm.business_or_residential_district` gives `asm.inside_business_or_residential_district`, and
+`fact.same_travel_group` gives `fact.travelling_in_same_organized_group`). The package's reading is the
+training run's and is not changed by an intake: a parameter whose value is a property of the CARLA
+data (such as the 50 ms scene step bound of `headingSince`, for 20 Hz scenes) keeps that value on
+10 Hz NuRec scenes, so a rule reading it says `unknown` there.
 
 ### 1.4 Evaluate a dataset against its labels
 

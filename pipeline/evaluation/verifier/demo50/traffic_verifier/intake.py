@@ -21,7 +21,9 @@ classified with it is known not to be one. Every other `absent` atom stays absen
 (a number, a time, a count, posture or a per-road-user reading, which no declaration can supply), an
 abstract kind, and any other attribute. Any other atom the manifest does not list is not touched
 (normalization declares it absent). A trace that lists positively a class or kind its manifest
-declares absent contradicts its manifest and is refused.
+declares absent contradicts its manifest and is refused. A profile whose parser's `absent` means
+only that the source did not check (`absent_membership` false) converts no membership atom: every
+class and kind its manifest declares absent stays absent, and the trace's unobserved lists are kept.
 
 A profile may also name states its parser's road users or devices never give, each with the entity
 that carries it, its field in the trace format and the ontology's value for none: where the manifest
@@ -72,6 +74,12 @@ states and aliases as the pipeline's own intake of training deliveries
 addition admits only the manifest sources of the deliveries it was written for, and derives the
 declared fact `fact.same_travel_group` from each recording's metadata; the verifier receives a trace
 and a manifest and no metadata, so it does not derive that fact.
+
+The NuRec profile implements the operator's decision of 2026-12-15 for real-world data reconstructed
+from recorded drives (NuRec ClipGT): its manifest declares a class, kind or state absent where the
+source did not check it, and declares `exact` what a review found absent, so no membership atom is
+converted, no state is given, and no lane is marked as leaving the map; it takes the CARLA profile's
+assumption, intention and fact aliases, which state what the ids mean whatever the source.
 """
 from __future__ import annotations
 
@@ -92,9 +100,10 @@ class Profile:
     gets), the attributes its rule leaves `absent`, the membership atoms it treats as declared absent
     where a manifest does not list them, the ruling it implements, its states not given (atom, the
     entity carrying it, its field path in the trace format, the ontology's value for none), its
-    aliases (data id, alias) of scene assumptions, declared intentions and declared facts, and the reach
+    aliases (data id, alias) of scene assumptions, declared intentions and declared facts, the reach
     (distance from every intersection, distance to the map's edge, in m) by which a lane leaving the map
-    enters none, if it marks such lanes."""
+    enters none, if it marks such lanes, and whether a membership atom its manifests declare absent is
+    one the parser does not produce (`absent_membership`), converted to exact, or one it did not check."""
     name: str
     version: str
     value_attributes: tuple[str, ...]
@@ -105,6 +114,7 @@ class Profile:
     intent_aliases: tuple[tuple[str, str], ...] = ()
     fact_aliases: tuple[tuple[str, str], ...] = ()
     offmap_exits: tuple[float, float] | None = None
+    absent_membership: bool = True
 
 
 #: the operator's value attributes (2026-11-24): a number, a time, a count, posture fields or a per-user reading
@@ -153,7 +163,15 @@ CARLA = Profile(
            "intersections",
     not_given=NOT_GIVEN, assumption_aliases=ASSUMPTION_ALIASES, intent_aliases=INTENT_ALIASES,
     fact_aliases=FACT_ALIASES, offmap_exits=OFFMAP_EXITS)
-PROFILES = {p.name: p for p in (CARLA,)}
+NUREC = Profile(
+    name="nurec", version="nurec-intake-v1", value_attributes=VALUE_ATTRIBUTES, unlisted_absent=(),
+    ruling="operator 2026-12-15: in NuRec ClipGT data reconstructed from recorded drives, an atom the manifest "
+           "declares absent is one the source did not check, and one a review found absent is declared exact: "
+           "every road-user class, structure kind, device kind and state declared absent stays absent; the "
+           "assumption, intention and fact aliases are the CARLA profile's",
+    not_given=(), assumption_aliases=ASSUMPTION_ALIASES, intent_aliases=INTENT_ALIASES,
+    fact_aliases=FACT_ALIASES, absent_membership=False)
+PROFILES = {p.name: p for p in (CARLA, NUREC)}
 
 #: the per-entity unobserved lists of the trace format: scene key, list key, the entity's positive field
 LISTS = {"user": ("users", "unobserved_classes", "classes"),
@@ -255,10 +273,12 @@ class Intake:
             m = _membership(a, kinds)
             if a not in atoms and a not in p.unlisted_absent:
                 unlisted.append(a)
-            elif m and not (m == "structure" and a[3:] in kinds["abstract_structures"]):
-                converted[a] = m
-            elif m:
+            elif m and m == "structure" and a[3:] in kinds["abstract_structures"]:
                 excepted[a] = "abstract kind"
+            elif m and not p.absent_membership:
+                excepted[a] = "not checked by the source"
+            elif m:
+                converted[a] = m
             elif a in p.value_attributes:
                 excepted[a] = "value attribute"
             else:
