@@ -1,32 +1,16 @@
-# Feedback from iteration 2
+# Feedback from iteration 3
 
-`NRS_484B_607_1b`: revised by a repair session; validated beside this iteration's plan, and coded again if it passes
-`NRS_484B_607_1c`: revised by a repair session; validated beside this iteration's plan, and coded again if it passes
-`NRS_484B_267_2f_o1`: revised by a repair session; validated beside this iteration's plan, and coded again if it passes
-`NRS_484B_607_1a`: revised by a repair session; validated beside this iteration's plan, and coded again if it passes
-`NRS_484B_267_2f_o2`: not coded, composes or calls `NRS_484B_607_1a` (unpublished), `NRS_484B_607_1b` (unpublished), `NRS_484B_607_1c` (unpublished), not usable for building; kept for the next iteration, no attempt counted
-`NRS_484B_607_1b`: gate OK — 11 witnesses, 18 names, composes nothing
-`NRS_484B_607_1c`: gate OK — 14 witnesses, 18 names, composes nothing
-`NRS_484B_607_1a`: gate OK — 9 witnesses, 17 names, composes NRS_484B_600_1a
-`NRS_484B_267_2f_o1`: gate OK — 13 witnesses, 14 names, composes NRS_484B_267_1a,NRS_484B_267_1b_o1,NRS_484B_267_1b_o2,NRS_484B_267_1c
-`NRS-484B-607-1b` span s9 borrows from `DEF-NRS-484A-480-3` the words “at least one flashing red warning lamp visible from the front”
-`NRS-484B-607-1c` span s9 borrows from `DEF-NRS-484A-480-3` the words “at least one flashing red warning lamp visible from the front”
-`NRS-484B-607-1a` span s5 composes accepted `NRS_484B_600_1a` (as: compliance)
-`NRS-484B-607-1a` span s9 borrows from `DEF-NRS-484A-480-3` the words “at least one flashing red warning lamp visible from the front”
-`NRS-484B-267-2f` span t12 composes accepted `NRS_484B_267_1a` (as: compliance)
-`NRS-484B-267-2f` span t12 composes accepted `NRS_484B_267_1b_o1` (as: compliance)
-`NRS-484B-267-2f` span t12 composes accepted `NRS_484B_267_1b_o2` (as: compliance)
-`NRS-484B-267-2f` span t12 composes accepted `NRS_484B_267_1c` (as: compliance)
-`NRS-484B-267-2f` span t6 borrows from `DEF-NRS-484A-480-3` the words “at least one flashing red warning lamp visible from the front”
+`NRS_484B_267_2f_o2`: not coded — `NRS_484B_267_2f_o2` was planned on another version of `NRS_484B_607_1a`: the record of `NRS_484B_607_1a` it was planned on (version 4b0c5088b12c) was revised; its record now is version 1f2cfa9a179d; plan the law again with the record as it is now; no attempt counted; `NRS_484B_267_2f_o2` was planned on another version of `NRS_484B_607_1b`: the record of `NRS_484B_607_1b` it was planned on (version 4036fbbec4f6) was revised; its record now is version 4bd7a50bf617; plan the law again with the record as it is now; no attempt counted; `NRS_484B_267_2f_o2` was planned on another version of `NRS_484B_607_1c`: the record of `NRS_484B_607_1c` it was planned on (version 6075887040d8) was revised; its record now is version e6895e44f807; plan the law again with the record as it is now; no attempt counted
 
 ## Laws by state
 
-- planned: 267
+- planned: 266
+- returned: 1
+
+## Returned laws and why
+
+- `NRS-484B-267-2f` (attempt 0): `NRS_484B_267_2f_o2` was planned on another version of `NRS_484B_607_1a`: the record of `NRS_484B_607_1a` it was planned on (version 4b0c5088b12c) was revised; its record now is version 1f2cfa9a179d; plan the law again with the record as it is now; no attempt counted; `NRS_484B_267_2f_o2` was planned on another version of `NRS_484B_607_1b`: the record of `NRS_484B_607_1b` it was planned on (version 4036fbbec4f6) was revised; its record now is version 4bd7a50bf617; plan the law again with the record as it is now; no attempt counted; `NRS_484B_267_2f_o2` was planned on another version of `NRS_484B_607_1c`: the record of `NRS_484B_607_1c` it was planned on (version 6075887040d8) was revised; its record now is version e6895e44f807; plan the law again with the record as it is now; no attempt counted — accepted already and not to be re-planned: NRS_484B_267_2f_o1
 
 ## Concepts by state
 
 - accepted: 1
-
-## Nodes held for a later iteration, and why (no attempt counted)
-
-- `NRS_484B_267_2f_o2` held: composes or calls `NRS_484B_607_1a` (unpublished), `NRS_484B_607_1b` (unpublished), `NRS_484B_607_1c` (unpublished), not usable for building

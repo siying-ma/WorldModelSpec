@@ -1,10 +1,11 @@
 {
  "run": "full221t-1215-0949",
- "iteration": 2,
+ "iteration": 3,
  "status": "incomplete",
- "stop_reason": "the iteration bound (2) was reached",
+ "stop_reason": "the iteration bound (3) was reached",
  "laws": {
-  "planned": 267
+  "planned": 266,
+  "returned": 1
  },
  "accepted_nodes": 315,
  "accepted_concepts": 26,
@@ -319,7 +320,8 @@
     "NRS-484B-607-1d"
    ],
    "states": {
-    "planned": 5
+    "returned": 1,
+    "planned": 4
    },
    "acceptance": {
     "aligned": 0,
@@ -635,10 +637,10 @@
  "pending": {
   "awaiting_labels": [],
   "awaiting_label_repair": [],
-  "generating": [
+  "generating": [],
+  "to_plan": [
    "NRS-484B-267-2f"
   ],
-  "to_plan": [],
   "blocked": [],
   "failed": [],
   "awaiting_review": [
@@ -1183,11 +1185,11 @@
     "NRS-484D-220-1",
     "NRS-486-251-1"
    ],
-   "generating": [
-    "NRS-484B-267-2f"
-   ],
+   "generating": [],
    "waiting_provider": {},
-   "to_plan": {},
+   "to_plan": {
+    "NRS-484B-267-2f": "`NRS_484B_267_2f_o2` was planned on another version of `NRS_484B_607_1a`: the record of `NRS_484B_607_1a` it was planned on (version 4b0c5088b12c) was revised; its record now is version 1f2cfa9a179d; plan the law again with the record as it is now; no attempt counted; `NRS_484B_267_2f_o2` was planned on another version of `NRS_484B_607_1b`: the record of `NRS_484B_607_1b` it was planned on (version 4036fbbec4f6) was revised; its record now is version 4bd7a50bf617; plan the law again with the record as it is now; no attempt counted"
+   },
    "blocked": {},
    "partial": {},
    "failed": [],

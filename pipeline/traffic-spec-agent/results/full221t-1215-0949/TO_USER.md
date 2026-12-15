@@ -337,6 +337,8 @@ _Observed during iteration 1: these items record what the run reported then, not
 
 ## Iteration 2
 
+_Observed during iteration 2: these items record what the run reported then, not its current state (the aggregate downgrades that hold now are in `AGGREGATE_DOWNGRADES.md`)._
+
 - `NRS-484B-267-2f` (NRS_484B_267_2f_o1) coder's doubt on span t11: “proceed” is mapped to ru.subject (“the conduct of s, the road user the rule judges”). The only place the claim can be written is a conjunct `ru_subject s` in the obligation, beside the t12 compositions; it is true wherever s is the judged  — recorded in coder_doubts.jsonl; report results/full221t-1215-0949/iter-002/code/NRS_484B_267_2f_o1/node_report.json
 - `NRS-484B-267-2f` (NRS_484B_267_2f_o1) coder's doubt on span t8: The record reads “except when otherwise directed by a law enforcement officer” as any dev.human_direction of role police_officer governing a travel region s occupies, whatever its indication; the composed subsection 1 rules (whose verdicts  — recorded in coder_doubts.jsonl; report results/full221t-1215-0949/iter-002/code/NRS_484B_267_2f_o1/node_report.json
 - `NRS-484B-267-2f` (NRS_484B_267_2f_o1) coder's doubt on span t12: The obligation conjoins compliance with NRS_484B_267_1a, _1b_o1, _1b_o2 and _1c. The witnesses violate only through 1a; no witness drives 1b_o1, 1b_o2 or 1c to a violation (the gate accepted this), so those three compositions are exercised  — recorded in coder_doubts.jsonl; report results/full221t-1215-0949/iter-002/code/NRS_484B_267_2f_o1/node_report.json
@@ -534,3 +536,7 @@ _Observed during iteration 1: these items record what the run reported then, not
 - `NRS_484B_300_1` (rule-set reader, reported only): witness `no_effect_20_complied` expects compliant with its own set members; with the run's library library 195b2ff73625 as the members of #lawful:purpose:device_instruction it is not decided — real-library check not finished (stopped at the real-library check's own deadline of 300 s)
 - `NRS_484B_300_1` (rule-set reader, reported only): witness `no_effect_20_broken` expects violated with its own set members; with the run's library library 195b2ff73625 as the members of #lawful:purpose:device_instruction it is not decided — real-library check not finished (stopped at the real-library check's own deadline of 300 s)
 - subset run copied from `full221s-1213-1847`: listed 5 (planned 5); joined 0 (); inherited 262 (planned 262); inherited_revised 0 () — acceptance counts of subset runs are not comparable between runs
+
+## Iteration 3
+
+- subset run copied from `full221s-1213-1847`: listed 5 (planned 4, returned 1); joined 0 (); inherited 262 (planned 262); inherited_revised 0 () — acceptance counts of subset runs are not comparable between runs
