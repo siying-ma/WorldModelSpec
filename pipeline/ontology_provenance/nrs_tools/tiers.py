@@ -129,6 +129,7 @@ _TRAFFIC_INCIDENT_EDITS = [
  (" meeting the requirements of NRS 484D.185", _EQUIPMENT_REASON),
  ("(i) A crash scene; ", "the scene of a crash has no atom; a stalled vehicle and debris stay"),
  ("; or (l) A person who is out of his or her vehicle attending to a repair of the vehicle", "a person out of a vehicle to repair it is a purpose and a rare case"),
+ ("; (k) Debris on the roadway", "debris lying on the roadway, as against beside it, needs an overlap of two regions that no atom carries; the operator leaves the item out (decided 2026-12-15)"),
 ]
 for _i in ('NRS-484B-607-1a', 'NRS-484B-607-1b', 'NRS-484B-607-1c', 'NRS-484B-607-1d'):
     SCOPE_EDITS[_i] = _TRAFFIC_INCIDENT_EDITS

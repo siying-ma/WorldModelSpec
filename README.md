@@ -1,10 +1,9 @@
 # WorldModelSpec: the full training-split generation run
 
 This branch, `remote/full-train-generation`, launches one job on the server: the pipeline's generation stage over
-the 267 laws of the training split, as a **re-plan copy run** of the earlier run `full221r-1210-0949`. It copies every
-law that run formalized and plans 46 laws: 33 whose rules read a carrier without the "lanes first" guard, which the
-code now checks, the 3 laws whose gaps were decided, 7 laws that are back in the training split, and 3 laws whose
-rules build on re-planned ones. At its first launch it checks every copied rule against today's code: a
+the 267 laws of the training split, as a **re-plan copy run** of the earlier run `full221s-1213-1847`. It copies every
+law that run formalized and plans again the 5 laws it could not finish: the four lines whose gap was decided and one
+law that builds on them. At its first launch it checks every copied rule against today's code: a
 rule that no longer passes is planned again too. It plans, codes and checks with Claude, and uses OpenAI, through the
 inference hub, for the concept reviewer and the aggregate verifier. It reads no driving recordings and ends before the
 review stage; it is not a final result.
@@ -18,7 +17,7 @@ cd WorldModelSpec/pipeline/traffic-spec-agent
 bash setup.sh                                                   # Lean and Python packages, once per machine
 git config user.name "<name>" && git config user.email "<email>"   # the run commits and pushes checkpoints
 export PATH=$HOME/.elan/bin:$PATH
-bash launch/full221s/launch.sh
+bash launch/full221t/launch.sh
 ```
 
 Before you start: the server needs git, curl and Python 3.11 or newer as `python3` (`setup.sh` checks it). Log in to the Claude account to bill (`claude`, then `/login`; set `CLAUDE_CONFIG_DIR` first if
@@ -28,25 +27,25 @@ for an earlier run of this branch is kept as it is. Set `TMPDIR` to a directory 
 the clone (for example `export TMPDIR=$HOME/tmp`) and keep it set for every later command: the claude CLI writes
 its task output there, and inside the clone the coding gate reads it as a change to the tree.
 
-`launch.sh` first fetches the branch `runs/full221r-1210-0949` and unpacks that run's directory, at the commit
+`launch.sh` first fetches the branch `runs/full221s-1213-1847` and unpacks that run's directory, at the commit
 the script names, into `results/` (untracked; it is read once, at the first launch). Then it runs
 `launch/full221/preflight.sh` (clone at the branch tip and clean, accounts and keys, tools, disk, the 267 laws,
 TMPDIR outside the clone, the source run file for file, the Lean build, the doctor). If any check fails, nothing
-starts: send `preflight-<run id>.txt`. A run id defaults to `full221s-<MMDD-HHMM>`.
+starts: send `preflight-<run id>.txt`. A run id defaults to `full221t-<MMDD-HHMM>`.
 Keep the clone's normal all-branch fetch configuration: the launcher needs `origin/runs/<run id>` after each
 checkpoint to verify the run branch and to resume after a failed push. Do not clone with `--single-branch`.
 
-## The configuration (written in `launch/full221s/launch.sh`)
+## The configuration (written in `launch/full221t/launch.sh`)
 
 | Setting | Value |
 |---|---|
-| Laws | the 267 laws of the training split (`laws/example/train/laws.jsonl`): 221 copied from `full221r-1210-0949`, 46 planned |
+| Laws | the 267 laws of the training split (`laws/example/train/laws.jsonl`): 262 copied from `full221s-1213-1847`, 5 planned again |
 | Stage | generation only; the run records that its laws need a review before any label check, and no reviewer is named here |
 | Review coverage | `bounded`, fixed when the run starts (the only policy a new run takes) |
 | Workers | 16 Claude sessions at once |
 | Claude model | `claude-opus-5-5[1m]` (planning and coding effort high, judging medium) |
 | OpenAI model | `openai:openai/openai/gpt-6.1-sol` (the inference hub) for the concept reviewer and the aggregate verifier (effort high) |
-| Budget limits, whole run | Claude $400, OpenAI $30, total $430; aggregate verifier $20 |
+| Budget limits, whole run | Claude $100, OpenAI $20, total $120; aggregate verifier $10 |
 | Per-session limits | $20 per plan or coding session, $8 per repair, $2 per judge answer |
 
 The limits stop the run before a session that would not fit; they are not raised by the operator.
@@ -54,7 +53,7 @@ The limits stop the run before a session that would not fit; they are not raised
 Leave the models as the script writes them: they are the source run's, and the copied records were made under them.
 A resume keeps the run's saved models (`resume.sh` refuses either variable set in the shell).
 
-`launch/full221/launch.sh` starts a fresh run over all 267 laws; `launch/full221copy/launch.sh` and `launch/full221r/launch.sh` are the earlier copy runs. Do not start any of them unless we ask.
+`launch/full221/launch.sh` starts a fresh run over all 267 laws; `launch/full221copy/launch.sh`, `launch/full221r/launch.sh` and `launch/full221s/launch.sh` are the earlier copy runs. Do not start any of them unless we ask.
 
 ## Progress and resuming
 
@@ -82,7 +81,7 @@ resume continues the iteration from them. It accepts changes only to the files a
 file; it cannot tell which run wrote a record, so this clone serves this run only.
 
 Report as well if there has been no new checkpoint for 8 hours while the spend in `watch.log` has not moved for
-2 hours. The whole run is expected to take about a day.
+2 hours. The whole run is expected to take a few hours (about half an hour of it is the check of the copied rules at the first launch).
 
 ## A code amendment (only when we send one)
 
