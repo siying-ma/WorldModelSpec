@@ -52,6 +52,19 @@
    "text": "The stop required here is the stop of NRS 484A.255, complete cessation from movement. On a trace the vehicle has stopped only where its speed stays at or below the speed resolution for no shorter than a minimum stop duration; a single observation, or a stretch shorter than that duration, at or below the resolution followed by further movement is no stop. The minimum stop duration is a parameter of the reading.",
    "basis": "operator ruling answering the label repair's requests on NRS-484B-257-1 in demo51-1213-1015 (operator_queue: the plain label 'violated' of recording 420424a3a28d:52bf0dfd7ff0 against the stop convention; the deciding halt held for one observation at 7200 ms): the label stands",
    "decided_on": "2026-12-14"
+  },
+  {
+   "id": "r-223-1b-move-onset",
+   "status": "approved",
+   "scope": {
+    "law": "NRS-484B-223-1b",
+    "source": "NRS-484B-223-1b",
+    "quote": "Not be moved from that lane until the driver has given the appropriate turn signal",
+    "source_sha256": "98114e622ccb4364b13a1b4b17ac5cb64dc44843440b67a187a8fa9ecd95db0a"
+   },
+   "text": "The vehicle is moved from its lane when it begins to move out of the lane toward the neighbouring lane (the onset of its lateral movement), not when its footprint first overlaps the neighbouring lane. The driver has given the appropriate turn signal before that movement only where the signal of that side is already shown at an observation before the onset; a signal first shown at the onset or after it, while the vehicle is already moving out of the lane, is given with the movement or after it, not before it. The threshold that marks the onset of the lateral movement is a parameter of the reading.",
+   "basis": "operator ruling answering the label repair's request on NRS-484B-223-1b in demo52-1214-0521 (operator_queue: the plain label 'violated' of recording f2b357ca64f9:f0afb4c39a2b; the left signal is first shown at 37550 ms, after the vehicle has begun to steer out of its lane at about 37450 ms, and its footprint overlaps the neighbouring lane from 40900 ms): the label stands",
+   "decided_on": "2026-12-15"
   }
  ]
 }
