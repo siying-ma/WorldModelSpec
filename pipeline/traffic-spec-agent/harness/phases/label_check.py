@@ -543,9 +543,10 @@ DECIDING_FACTS_MAX = 8
 
 def deciding_facts(evidence: list[Evidence]) -> list[str]:
     """The facts that decided a recording's derivations, each in one line, taken from the Explain
-    reports as they are: every temporal operator with the extent its deciding operand held
-    (`held_from_ms`, `held_to_ms`, `held_observations`), the shortest first, and every margin Explain
-    gives for the observation it chose (its `choice_notes`). A pruned report is read whole from the
+    reports as they are: every temporal operator with the observation that decides it, the extent its
+    deciding operand held there (`held_from_ms`, `held_to_ms`, `held_observations`) and the comparisons of
+    that operand as Explain walks it there, both sides with their values (at most `OPERAND_COMPARISONS`),
+    the shortest hold first, and every margin Explain gives for the observation it chose (its `choice_notes`). A pruned report is read whole from the
     file the check kept (`artifact`), so the facts do not depend on the pruning. At most
     `DECIDING_FACTS_MAX` lines, two of them kept for margins; nothing is computed from the trace."""
     holds, margins = {}, []
@@ -555,7 +556,8 @@ def deciding_facts(evidence: list[Evidence]) -> list[str]:
             w = node.get("window")
             if isinstance(w, dict) and w.get("held_observations") is not None:
                 key = (rule, w.get("op"), w.get("decided_at_ms"), w.get("held_from_ms"), w.get("held_to_ms"))
-                holds.setdefault(key, (w["held_observations"], str(node.get("head", ""))[:80], node.get("value")))
+                holds.setdefault(key, (w["held_observations"], str(node.get("head", ""))[:80], node.get("value"),
+                                       operand_comparisons(node.get("children"))))
             for k, v in node.items():
                 if k == "choice_notes" and isinstance(v, list):
                     margins.extend(f"- {rule}: {n}" for n in v if "(margin " in str(n) and f"- {rule}: {n}" not in margins)
@@ -573,12 +575,39 @@ def deciding_facts(evidence: list[Evidence]) -> list[str]:
             except (OSError, json.JSONDecodeError):
                 report = e.report
         walk(report, e.rule)
-    lines = [f"- {rule}: `{op}` = {value} at {at} ms ({head}): its deciding operand held {lo}–{hi} ms, "
-             f"{n} observation(s)"
-             for (rule, op, at, lo, hi), (n, head, value)
+    lines = [f"- {rule}: `{op}` = {value}, decided at {at} ms ({head}): its deciding operand held {lo}–{hi} ms, "
+             f"{n} observation(s)" + "".join(f"; there `{h}` is {v} ({lt} {o} {rt})" for h, v, lt, o, rt in cmps)
+             for (rule, op, at, lo, hi), (n, head, value, cmps)
              in sorted(holds.items(), key=lambda kv: (kv[1][0], kv[0][0], kv[0][2] or 0))]
     margins = margins[:2]
     return lines[:DECIDING_FACTS_MAX - len(margins)] + margins
+
+
+#: The most comparisons of a deciding operand a line of `deciding_facts` gives.
+OPERAND_COMPARISONS = 2
+
+
+def operand_comparisons(children) -> list[tuple]:
+    """The comparisons of a temporal operator's operand as Explain walks it at the deciding observation
+    (its `children`, not those of a temporal operator nested in it): (head, value, left side, operator,
+    right side), each side as Explain prints it, at most `OPERAND_COMPARISONS`."""
+    out = []
+
+    def walk(node):
+        if len(out) >= OPERAND_COMPARISONS:
+            return
+        if isinstance(node, list):
+            for x in node:
+                walk(x)
+        elif isinstance(node, dict) and "window" not in node:
+            c = node.get("cmp")
+            if isinstance(c, dict):
+                out.append((str(node.get("head", ""))[:120], node.get("value"), (c.get("lhs") or {}).get("text"), c.get("op"),
+                            (c.get("rhs") or {}).get("text")))
+            walk(node.get("children"))
+
+    walk(children)
+    return out
 
 
 def render_evidence(chk: LawCheck, repair_goal: str | None = None) -> str:
@@ -625,7 +654,9 @@ def render_evidence(chk: LawCheck, repair_goal: str | None = None) -> str:
                        + (f", absent {', '.join(x.get('absent', []))}" if x.get("absent") else ""))
         facts = deciding_facts([e for e in chk.evidence if e.recording_id == s.recording_id and e.ok])
         if facts:
-            out.append("Deciding facts (read from the derivations below, shortest hold first):")
+            out.append("Deciding facts (read from the derivations below, shortest hold first; each temporal operator with the "
+                       "observation that decides it, how long its operand kept its value there, and the operand's comparisons "
+                       "there with both sides):")
             out += facts
         if s.blockers:
             out.append("Why it is unknown (each reason, its kind and who its evidence points at: `library` is a "

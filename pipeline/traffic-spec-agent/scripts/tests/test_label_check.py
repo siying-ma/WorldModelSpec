@@ -168,11 +168,28 @@ class DecidingFactsTests(unittest.TestCase):
     def test_the_shortest_hold_comes_first_with_its_extent_and_the_margin_follows(self):
         ev = [label_check.Evidence("ds:b", "R1", {"x": 1}, True, report=HALT_ONCE)]
         facts = label_check.deciding_facts(ev)
-        self.assertTrue(facts[0].startswith("- R1: `since` = true at 7200 ms"))
+        self.assertTrue(facts[0].startswith("- R1: `since` = true, decided at 7200 ms"))
         self.assertIn("held 7200–7200 ms, 1 observation(s)", facts[0])
         self.assertIn("held 50–9000 ms, 180 observation(s)", facts[1])
         self.assertEqual(facts[2], "- R1: " + HALT_ONCE["groundings"][0]["choice_notes"][0])
         self.assertEqual(len(facts), 3)                       # a note without a margin is not a fact
+
+    def test_the_operands_comparisons_at_the_deciding_observation_follow_its_hold(self):
+        dip = {"rule": "R1", "groundings": [{"scan": [{"obligation": {"head": "since", "value": "true", "children": [
+            {"head": "becomes true here (was not at the previous observation)", "value": "true",
+             "note": "(the operand at the deciding observation t=125750 ms:)",
+             "window": {"op": "rises", "decided_at_ms": 125750, "held_from_ms": 125750, "held_to_ms": 125750,
+                        "held_observations": 1},
+             "children": [{"head": "|kin_yaw_rate(x=track 25)| > p.yaw_rate_resolution", "value": "false",
+                           "cmp": {"lhs": {"term": "|kin_yaw_rate(x=track 25)|", "text": "0.298"}, "op": ">",
+                                   "rhs": {"term": "p.yaw_rate_resolution", "text": "0.500"}}},
+                          {"head": "since", "value": "true", "window": {"op": "since", "held_observations": 9},
+                           "children": [{"head": "inner", "value": "true",
+                                         "cmp": {"lhs": {"text": "1"}, "op": "<", "rhs": {"text": "2"}}}]}]}]}}]}]}
+        facts = label_check.deciding_facts([label_check.Evidence("ds:b", "R1", {"x": 25}, True, report=dip)])
+        self.assertEqual(facts[0], "- R1: `rises` = true, decided at 125750 ms (becomes true here (was not at the previous "
+                                   "observation)): its deciding operand held 125750–125750 ms, 1 observation(s); there "
+                                   "`|kin_yaw_rate(x=track 25)| > p.yaw_rate_resolution` is false (0.298 > 0.500)")
 
     def test_a_pruned_report_is_read_whole_from_the_kept_file(self):
         with tempfile.TemporaryDirectory() as d:
