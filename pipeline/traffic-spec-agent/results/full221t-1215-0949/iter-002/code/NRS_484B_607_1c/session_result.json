@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "3bdaba547eb546c6b66323442afa713b",
+ "result": {
+  "duration_api_ms": 242407,
+  "stop_reason": "end_turn",
+  "session_id": "198d1936-d461-4b16-b724-1c319524cd16",
+  "total_cost_usd": 1.82230796,
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 112372,
+   "cache_read_input_tokens": 974098,
+   "output_tokens": 28138,
+   "output_tokens_details": {
+    "thinking_tokens": 15418
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 112372,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 731,
+     "cache_read_input_tokens": 115470,
+     "cache_creation_input_tokens": 1689,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1689
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 28138,
+    "cacheReadInputTokens": 974098,
+    "cacheCreationInputTokens": 112372,
+    "webSearchRequests": 0,
+    "costUSD": 1.82230796,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 15418,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 112372,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The rule for NRS_484B_607_1c and its witnesses passed the gate with **`OK` on the first run** (14 witnesses; 1 of 6 runs used).\n\n**The rule** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_607_1c.lean`):\n- **Subject:** a vehicle.\n- **When it applies:** s is approaching some other road user e that counts as a traffic incident. \"Approaching\" means e is ahead within the distance s covers in `p.incident_approach_time`, and both are in travel regions on the same highway. e is an incident if it is one of:\n  - (a) an authorized emergency vehicle at rest with a red, flashing, front-facing lamp;\n  - (b) a tow car at rest with an amber flashing or blue steady lamp;\n  - (h) a vehicle that is at rest or slower than the nearby traffic, with an amber flashing lamp (this also covers (e), the public utility vehicle);\n  - (j) a stalled vehicle.\n- **Exception:** the duty does not apply where a police officer's direction governs a region s occupies.\n- **Duty:** s is at rest, or its stopping distance is within the gap to every road user in its path ahead. Stopping distance is reaction distance plus braking distance, using the ice, wet or dry deceleration depending on the road surface.\n\n**Choices the node left open:**\n- \"Twice the deceleration\" is written as `d + d`, because the node declares no literal 2.\n- The subject vehicle itself can count as part of the nearby traffic when comparing speeds, following the record's \"all such road users\".\n- I declared no narrowings and wrote no `node_report.json`, since no doubt about the node's mapping remains.\n\n**Witnesses:** besides the six planned ones, I added eight branches so every part of the rule changes at least one witness's verdict:\n- ice;\n- each incident type alone (emergency vehicle, blue-lamp tow car, slow car next to faster traffic, car at rest with an amber lamp, stalled car);\n- a tow car with no lamp lit, which is not applicable;\n- s at rest within the speed tolerance, which is compliant.\n\n`task_result.md` is in the working directory.",
+  "ttft_ms": 110459,
+  "type": "result",
+  "duration_ms": 360115,
+  "uuid": "bf60408c-e646-4750-9765-3b6cca55b421",
+  "ttft_stream_ms": 1146,
+  "time_to_request_ms": 290,
+  "first_content_frame_ms": 1146,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 28138,
+    "cacheReadInputTokens": 974098,
+    "cacheCreationInputTokens": 112372,
+    "webSearchRequests": 0,
+    "costUSD": 1.82230796,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 15418,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 112372,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.542Z",
+  "written_at": "2026-12-15T20:46:10.754Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

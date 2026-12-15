@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "3bdaba547eb546c6b66323442afa713b",
+ "result": {
+  "duration_api_ms": 48553,
+  "stop_reason": "end_turn",
+  "session_id": "9f17f7f0-73de-441d-be64-87289a8789c8",
+  "total_cost_usd": 2.4316551600000005,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 254523,
+   "cache_read_input_tokens": 253378,
+   "output_tokens": 6186,
+   "output_tokens_details": {
+    "thinking_tokens": 1333
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 254523,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 646,
+     "cache_read_input_tokens": 251093,
+     "cache_creation_input_tokens": 5715,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5715
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 6186,
+    "cacheReadInputTokens": 253378,
+    "cacheCreationInputTokens": 254523,
+    "webSearchRequests": 0,
+    "costUSD": 2.4316551600000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1333,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 254523,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I wrote the revised record for `NRS_484B_267_2f_o1` to `record.jsonl`. It has not been through the gate yet.\n\n**Why the gate refused it.** The gate returned VACUOUS because three leaves were never exercised: `rel.visible`, `sig.turn_indicator` and `sig.hand_signal`. These come from the \"preparing to move\" half of \"moving or preparing to move\" (t3). Clause (1), \"Approaches the driver's vehicle\" (t10), already requires the emergency vehicle to be moving. So wherever the node can apply, the \"moving\" half is already true, and the vehicle's signals can never change the verdict.\n\n**What I changed.**\n- **Preparing to move (t16, t18):** both spans are now residues of scope `none`. Each explains that clause (1) only applies to a vehicle that is moving, so whether it signals never matters for this node.\n- **Atoms dropped:** the three unused atoms are gone from the elements, the applicability and the parameters.\n- **What stays:** \"moving\" (t3 and t17) is still read as the vehicle not at rest. The approach (t10) is still read as the vehicle not at rest with the driver's vehicle ahead of it along its heading.\n- **t16 narrowing:** the narrowing that read \"about to move\" through visible signals is removed, since nothing reads that span any more.\n- **New scenario:** `branch_2` (expected `not_applicable`) has a stationary emergency vehicle with its lamp lit, its turn indicator on and a hand signal visible, while the driver closes on it. It is preparing to move, but clause (1) does not apply because it isn't approaching.\n\nThis is the coder's option (a). Option (b), dropping the motion requirement from \"approaches\", would have let a stationary vehicle count as approaching, which the words don't support.\n\nEverything else in the record is unchanged: the compositions with subsection 1, the police-officer exception, the parameters, and the other scenarios.",
+  "ttft_ms": 13983,
+  "type": "result",
+  "duration_ms": 48981,
+  "uuid": "2af8838e-3fee-4bb0-b143-255c34a87715",
+  "ttft_stream_ms": 1288,
+  "time_to_request_ms": 364,
+  "first_content_frame_ms": 1288,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 6186,
+    "cacheReadInputTokens": 253378,
+    "cacheCreationInputTokens": 254523,
+    "webSearchRequests": 0,
+    "costUSD": 2.4316551600000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1333,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 254523,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.542Z",
+  "written_at": "2026-12-15T20:38:33.439Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

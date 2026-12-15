@@ -1,0 +1,90 @@
+'TrafficSpec.Rules.NRS_484B_267_2f_o1.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_267_2f_o1.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":["equipment_specification_of_observed_use"],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"NRS_484B_267_2f_o1","intentions":[],"laws":["NRS-484B-267-2f"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":[],"residues":["The arrival at or departure from a crash or other incident is named only as an instance of moving or preparing to move (“including, without limitation”); the duty is the same whether or not the vehicle's movement has that purpose.","The definition of “preparing to move” (an indication visible to an approaching driver that the vehicle is about to move) fills only the second limb of t3's “moving or preparing to move”. Clause (1) applies only where the vehicle approaches the driver's vehicle (t10), which requires the vehicle itself to be moving; wherever this node can apply the “moving” limb already holds, so the duty of this node is the same whether or not any such indication is given or visible.","“The use of hand signals by the driver of the vehicle” is one indication of preparing to move; as for t16, clause (1) requires the vehicle to be approaching and so moving, so whether its driver gives a hand signal never changes whether this node applies or what it requires."],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":["equipment_specification_of_observed_use"],"applicability":{"and":[{"body":{"and":[{"not":{"same":[{"var":"e"},{"var":"s"}]}},{"and":[{"or":[{"args":[{"var":"e"},{"lit":"DEF-NRS-484A-020::authorized_emergency_vehicle"}],"atom":"ru_aggregate","params":[]},{"and":[{"args":[{"var":"e"}],"atom":"ru_official_vehicle","params":[]},{"args":[{"var":"e"},{"lit":"regulatory_agency"}],"atom":"ru_official_vehicle_kind","params":[]}]}]},{"and":[{"args":[{"var":"e"},{"lit":"red"},{"lit":"flashing"},{"lit":"front"}],"atom":"sig_warning_lamp","params":[]},{"and":[{"and":[{"args":[{"var":"e"},{"var":"s"}],"derived":"prim_closest_approach_within","params":[{"param":"p.siren_warning_horizon"}]},{"cmp":"lt","lhs":{"args":[{"var":"e"},{"var":"s"}],"params":[{"param":"p.siren_warning_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.siren_warning_clearance"}}]},{"and":[{"not":{"args":[{"var":"e"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]}},{"args":[{"var":"e"},{"var":"s"},{"lit":"ahead"}],"atom":"rel_bearing","params":[]}]}]}]}]}]},"exists_user":"e"},{"not":{"body":{"and":[{"args":[{"var":"d"},{"lit":"police_officer"}],"atom":"dev_human_direction_role","params":[]},{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"}]},"exists_device":{"lit":"human_direction"},"var":"d"}}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_267_2f_o1","intentions":[],"laws":["NRS-484B-267-2f"],"narrowings":[],"obligation":{"and":[{"args":[{"var":"s"}],"atom":"ru_subject","params":[]},{"and":[{"map":{"s":"s"},"rule":"NRS_484B_267_1a"},{"and":[{"map":{"s":"s"},"rule":"NRS_484B_267_1b_o1"},{"and":[{"map":{"s":"s"},"rule":"NRS_484B_267_1b_o2"},{"map":{"s":"s"},"rule":"NRS_484B_267_1c"}]}]}]}]},"permission":false,"purposes":[],"residues":["The arrival at or departure from a crash or other incident is named only as an instance of moving or preparing to move (“including, without limitation”); the duty is the same whether or not the vehicle's movement has that purpose.","The definition of “preparing to move” (an indication visible to an approaching driver that the vehicle is about to move) fills only the second limb of t3's “moving or preparing to move”. Clause (1) applies only where the vehicle approaches the driver's vehicle (t10), which requires the vehicle itself to be moving; wherever this node can apply the “moving” limb already holds, so the duty of this node is the same whether or not any such indication is given or visible.","“The use of hand signals by the driver of the vehicle” is one indication of preparing to move; as for t16, clause (1) requires the vehicle to be approaching and so moving, so whether its driver gives a hand signal never changes whether this node applies or what it requires."],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":["equipment_specification_of_observed_use"],"applicability":{"and":[{"body":{"and":[{"not":{"same":[{"var":"e"},{"var":"s"}]}},{"and":[{"or":[{"args":[{"var":"e"},{"lit":"DEF-NRS-484A-020::authorized_emergency_vehicle"}],"atom":"ru_aggregate","params":[]},{"and":[{"args":[{"var":"e"}],"atom":"ru_official_vehicle","params":[]},{"args":[{"var":"e"},{"lit":"regulatory_agency"}],"atom":"ru_official_vehicle_kind","params":[]}]}]},{"and":[{"args":[{"var":"e"},{"lit":"red"},{"lit":"flashing"},{"lit":"front"}],"atom":"sig_warning_lamp","params":[]},{"and":[{"and":[{"args":[{"var":"e"},{"var":"s"}],"derived":"prim_closest_approach_within","params":[{"param":"p.siren_warning_horizon"}]},{"cmp":"lt","lhs":{"args":[{"var":"e"},{"var":"s"}],"params":[{"param":"p.siren_warning_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.siren_warning_clearance"}}]},{"and":[{"not":{"cmp":"le","lhs":{"args":[{"var":"e"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}}},{"args":[{"var":"e"},{"var":"s"},{"lit":"ahead"}],"atom":"rel_bearing","params":[]}]}]}]}]}]},"exists_user":"e"},{"not":{"body":{"and":[{"args":[{"var":"d"},{"lit":"police_officer"}],"atom":"dev_human_direction_role","params":[]},{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"}]},"exists_device":{"lit":"human_direction"},"var":"d"}}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_267_2f_o1","intentions":[],"laws":["NRS-484B-267-2f"],"narrowings":[],"obligation":{"and":[{"args":[{"var":"s"}],"atom":"ru_subject","params":[]},{"and":[{"map":{"s":"s"},"rule":"NRS_484B_267_1a"},{"and":[{"map":{"s":"s"},"rule":"NRS_484B_267_1b_o1"},{"and":[{"map":{"s":"s"},"rule":"NRS_484B_267_1b_o2"},{"map":{"s":"s"},"rule":"NRS_484B_267_1c"}]}]}]}]},"permission":false,"purposes":[],"residues":["The arrival at or departure from a crash or other incident is named only as an instance of moving or preparing to move (“including, without limitation”); the duty is the same whether or not the vehicle's movement has that purpose.","The definition of “preparing to move” (an indication visible to an approaching driver that the vehicle is about to move) fills only the second limb of t3's “moving or preparing to move”. Clause (1) applies only where the vehicle approaches the driver's vehicle (t10), which requires the vehicle itself to be moving; wherever this node can apply the “moving” limb already holds, so the duty of this node is the same whether or not any such indication is given or visible.","“The use of hand signals by the driver of the vehicle” is one indication of preparing to move; as for t16, clause (1) requires the vehicle to be approaching and so moving, so whether its driver gives a hand signal never changes whether this node applies or what it requires."],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,ru_official_vehicle,ru_official_vehicle_kind,sig_warning_lamp,prim_closest_approach_within,prim_closest_approach_distance,drv_motion_at_rest,rel_bearing,dev_human_direction,dev_human_direction_role,st_travel_region,dev_governs,rel_occupies,ru_subject
+COMPOSES	NRS_484B_267_1a,NRS_484B_267_1b_o1,NRS_484B_267_1b_o2,NRS_484B_267_1c
+AGGREGATES	DEF-NRS-484A-320::vehicle	DEF-NRS-484A-020::authorized_emergency_vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	sig.warning_lamp
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+MANIFEST	branch_4	
+MANIFEST	branch_5	
+MANIFEST	branch_6	
+MANIFEST	branch_7	
+MANIFEST	branch_8	
+MANIFEST	branch_9	
+OCC	s	class s
+OCC	?e	applicability
+OCC	e	applicability
+OCC	e	applicability
+OCC	e	applicability
+OCC	e	applicability
+OCC	e,s	applicability
+OCC	e,s	applicability
+OCC	e	applicability
+OCC	e,s	applicability
+OCC	?d	applicability
+OCC	d	applicability
+OCC	?r	applicability
+OCC	d,r	applicability
+OCC	s,r	applicability
+OCC	s	obligation
+OCC	$,s	obligation
+OCC	$,s	obligation
+OCC	$,s	obligation
+OCC	$,s	obligation
+TIME	occurrences	0
+TIME	checks	223
+TIME	lint	102
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	239
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	260
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	239
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	254
+SCEN	branch_1	not_applicable	not_applicable	ok
+TIME	scenario:branch_1	249
+SCEN	branch_2	not_applicable	not_applicable	ok
+TIME	scenario:branch_2	237
+SCEN	branch_3	not_applicable	not_applicable	ok
+TIME	scenario:branch_3	249
+SCEN	branch_4	violated	violated	ok
+TIME	scenario:branch_4	238
+SCEN	branch_5	not_applicable	not_applicable	ok
+TIME	scenario:branch_5	253
+SCEN	branch_6	not_applicable	not_applicable	ok
+TIME	scenario:branch_6	248
+SCEN	branch_7	not_applicable	not_applicable	ok
+TIME	scenario:branch_7	245
+SCEN	branch_8	not_applicable	not_applicable	ok
+TIME	scenario:branch_8	245
+SCEN	branch_9	not_applicable	not_applicable	ok
+TIME	scenario:branch_9	246
+TIME	witnesses	3202
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484B_267_2f_o1.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_267_2f_o1.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484B_267_2f_o1	16	12
+TIME	adequacy_start	192
+TIME	adequacy	50989
+DONE

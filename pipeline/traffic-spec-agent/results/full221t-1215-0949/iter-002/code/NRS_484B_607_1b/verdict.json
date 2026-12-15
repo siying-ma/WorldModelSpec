@@ -1,0 +1,713 @@
+{
+ "verdict": "OK",
+ "details": [
+  "11 witnesses, 18 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [
+    "equipment_specification_of_observed_use"
+   ],
+   "applicability": {
+    "and": [
+     {
+      "body": {
+       "and": [
+        {
+         "not": {
+          "same": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "e"
+           }
+          ]
+         }
+        },
+        {
+         "and": [
+          {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "e"
+              }
+             ],
+             "derived": "drv_interaction_ahead_within_travel_time",
+             "params": [
+              {
+               "param": "p.incident_approach_time"
+              }
+             ]
+            },
+            {
+             "body": {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "r1"
+                 }
+                ],
+                "atom": "rel_occupies",
+                "params": []
+               },
+               {
+                "body": {
+                 "and": [
+                  {
+                   "args": [
+                    {
+                     "var": "e"
+                    },
+                    {
+                     "var": "r2"
+                    }
+                   ],
+                   "atom": "rel_occupies",
+                   "params": []
+                  },
+                  {
+                   "body": {
+                    "and": [
+                     {
+                      "args": [
+                       {
+                        "var": "r1"
+                       },
+                       {
+                        "var": "h"
+                       }
+                      ],
+                      "atom": "st_on_way",
+                      "params": []
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "r2"
+                       },
+                       {
+                        "var": "h"
+                       }
+                      ],
+                      "atom": "st_on_way",
+                      "params": []
+                     }
+                    ]
+                   },
+                   "exists_region": {
+                    "lit": "highway"
+                   },
+                   "var": "h"
+                  }
+                 ]
+                },
+                "exists_region": {
+                 "lit": "travel_region"
+                },
+                "var": "r2"
+               }
+              ]
+             },
+             "exists_region": {
+              "lit": "travel_region"
+             },
+             "var": "r1"
+            }
+           ]
+          },
+          {
+           "or": [
+            {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "e"
+                },
+                {
+                 "lit": "DEF-NRS-484A-020::authorized_emergency_vehicle"
+                }
+               ],
+               "atom": "ru_aggregate",
+               "params": []
+              },
+              {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "e"
+                  }
+                 ],
+                 "derived": "drv_motion_at_rest",
+                 "params": [
+                  {
+                   "param": "p.halt_speed_tolerance"
+                  }
+                 ]
+                },
+                {
+                 "args": [
+                  {
+                   "var": "e"
+                  },
+                  {
+                   "lit": "red"
+                  },
+                  {
+                   "lit": "flashing"
+                  },
+                  {
+                   "lit": "front"
+                  }
+                 ],
+                 "atom": "sig_warning_lamp",
+                 "params": []
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "or": [
+              {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "e"
+                  },
+                  {
+                   "lit": "DEF-NRS-484A-280::tow_car"
+                  }
+                 ],
+                 "atom": "ru_aggregate",
+                 "params": []
+                },
+                {
+                 "and": [
+                  {
+                   "args": [
+                    {
+                     "var": "e"
+                    }
+                   ],
+                   "derived": "drv_motion_at_rest",
+                   "params": [
+                    {
+                     "param": "p.halt_speed_tolerance"
+                    }
+                   ]
+                  },
+                  {
+                   "or": [
+                    {
+                     "args": [
+                      {
+                       "var": "e"
+                      },
+                      {
+                       "lit": "amber"
+                      },
+                      {
+                       "lit": "flashing"
+                      }
+                     ],
+                     "atom": "sig_warning_lamp",
+                     "params": []
+                    },
+                    {
+                     "args": [
+                      {
+                       "var": "e"
+                      },
+                      {
+                       "lit": "blue"
+                      },
+                      {
+                       "lit": "steady"
+                      }
+                     ],
+                     "atom": "sig_warning_lamp",
+                     "params": []
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "or": [
+                {
+                 "and": [
+                  {
+                   "args": [
+                    {
+                     "var": "e"
+                    },
+                    {
+                     "lit": "DEF-NRS-484A-320::vehicle"
+                    }
+                   ],
+                   "atom": "ru_aggregate",
+                   "params": []
+                  },
+                  {
+                   "and": [
+                    {
+                     "or": [
+                      {
+                       "args": [
+                        {
+                         "var": "e"
+                        }
+                       ],
+                       "derived": "drv_motion_at_rest",
+                       "params": [
+                        {
+                         "param": "p.halt_speed_tolerance"
+                        }
+                       ]
+                      },
+                      {
+                       "and": [
+                        {
+                         "body": {
+                          "and": [
+                           {
+                            "not": {
+                             "same": [
+                              {
+                               "var": "o"
+                              },
+                              {
+                               "var": "e"
+                              }
+                             ]
+                            }
+                           },
+                           {
+                            "and": [
+                             {
+                              "args": [
+                               {
+                                "var": "o"
+                               },
+                               {
+                                "lit": "DEF-NRS-484A-285::traffic"
+                               }
+                              ],
+                              "atom": "ru_aggregate",
+                              "params": []
+                             },
+                             {
+                              "and": [
+                               {
+                                "args": [
+                                 {
+                                  "var": "e"
+                                 },
+                                 {
+                                  "var": "o"
+                                 }
+                                ],
+                                "atom": "rel_same_direction",
+                                "params": [
+                                 {
+                                  "param": "p.following_heading_tolerance"
+                                 }
+                                ]
+                               },
+                               {
+                                "cmp": "le",
+                                "lhs": {
+                                 "args": [
+                                  {
+                                   "var": "e"
+                                  },
+                                  {
+                                   "var": "o"
+                                  }
+                                 ],
+                                 "measure": "rel_surface_gap"
+                                },
+                                "rhs": {
+                                 "param": "p.traffic_flow_reach"
+                                }
+                               }
+                              ]
+                             }
+                            ]
+                           }
+                          ]
+                         },
+                         "exists_user": "o"
+                        },
+                        {
+                         "cmp": "lt",
+                         "lhs": {
+                          "args": [
+                           {
+                            "var": "e"
+                           }
+                          ],
+                          "measure": "kin_speed"
+                         },
+                         "rhs": {
+                          "sub": [
+                           {
+                            "aggregate": "median",
+                            "of": {
+                             "args": [
+                              {
+                               "var": "o"
+                              }
+                             ],
+                             "measure": "kin_speed"
+                            },
+                            "var": "o",
+                            "where": {
+                             "and": [
+                              {
+                               "not": {
+                                "same": [
+                                 {
+                                  "var": "o"
+                                 },
+                                 {
+                                  "var": "e"
+                                 }
+                                ]
+                               }
+                              },
+                              {
+                               "and": [
+                                {
+                                 "args": [
+                                  {
+                                   "var": "o"
+                                  },
+                                  {
+                                   "lit": "DEF-NRS-484A-285::traffic"
+                                  }
+                                 ],
+                                 "atom": "ru_aggregate",
+                                 "params": []
+                                },
+                                {
+                                 "and": [
+                                  {
+                                   "args": [
+                                    {
+                                     "var": "e"
+                                    },
+                                    {
+                                     "var": "o"
+                                    }
+                                   ],
+                                   "atom": "rel_same_direction",
+                                   "params": [
+                                    {
+                                     "param": "p.following_heading_tolerance"
+                                    }
+                                   ]
+                                  },
+                                  {
+                                   "cmp": "le",
+                                   "lhs": {
+                                    "args": [
+                                     {
+                                      "var": "e"
+                                     },
+                                     {
+                                      "var": "o"
+                                     }
+                                    ],
+                                    "measure": "rel_surface_gap"
+                                   },
+                                   "rhs": {
+                                    "param": "p.traffic_flow_reach"
+                                   }
+                                  }
+                                 ]
+                                }
+                               ]
+                              }
+                             ]
+                            }
+                           },
+                           {
+                            "param": "p.traffic_flow_speed_shortfall"
+                           }
+                          ]
+                         }
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "args": [
+                      {
+                       "var": "e"
+                      },
+                      {
+                       "lit": "amber"
+                      },
+                      {
+                       "lit": "flashing"
+                      }
+                     ],
+                     "atom": "sig_warning_lamp",
+                     "params": []
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "and": [
+                  {
+                   "args": [
+                    {
+                     "var": "e"
+                    },
+                    {
+                     "lit": "DEF-NRS-484A-320::vehicle"
+                    }
+                   ],
+                   "atom": "ru_aggregate",
+                   "params": []
+                  },
+                  {
+                   "args": [
+                    {
+                     "var": "e"
+                    }
+                   ],
+                   "atom": "ru_disabled",
+                   "params": []
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "exists_user": "e"
+     },
+     {
+      "not": {
+       "body": {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "d"
+           },
+           {
+            "lit": "police_officer"
+           }
+          ],
+          "atom": "dev_human_direction_role",
+          "params": []
+         },
+         {
+          "body": {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "r3"
+              }
+             ],
+             "atom": "rel_occupies",
+             "params": []
+            },
+            {
+             "args": [
+              {
+               "var": "d"
+              },
+              {
+               "var": "r3"
+              }
+             ],
+             "atom": "dev_governs",
+             "params": []
+            }
+           ]
+          },
+          "exists_region": {
+           "lit": "travel_region"
+          },
+          "var": "r3"
+         }
+        ]
+       },
+       "exists_device": {
+        "lit": "human_direction"
+       },
+       "var": "d"
+      }
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_607_1b",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-607-1b"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "or": [
+     {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "derived": "drv_motion_at_rest",
+      "params": [
+       {
+        "param": "p.halt_speed_tolerance"
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "cmp": "le",
+        "lhs": {
+         "args": [
+          {
+           "var": "s"
+          }
+         ],
+         "measure": "kin_accel_longitudinal"
+        },
+        "rhs": {
+         "neg": {
+          "param": "p.conflict_response_deceleration"
+         }
+        }
+       },
+       {
+        "body": {
+         "implies": [
+          {
+           "not": {
+            "same": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "o"
+             }
+            ]
+           }
+          },
+          {
+           "not": {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "o"
+               }
+              ],
+              "derived": "prim_closest_approach_within",
+              "params": [
+               {
+                "param": "p.conflict_horizon"
+               }
+              ]
+             },
+             {
+              "cmp": "lt",
+              "lhs": {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "o"
+                }
+               ],
+               "params": [
+                {
+                 "param": "p.conflict_horizon"
+                }
+               ],
+               "quantity": "prim_closest_approach_distance"
+              },
+              "rhs": {
+               "param": "p.conflict_clearance"
+              }
+             }
+            ]
+           }
+          }
+         ]
+        },
+        "forall_user": "o"
+       }
+      ]
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [
+    "(e) “A public utility vehicle which is stopped or moving at a speed slower than the normal flow of traffic and is making use of flashing amber warning lights” adds no restriction and no extension: a public utility vehicle is a vehicle under DEF-NRS-484A-320 (“every device in, upon or by which any person or property is or may be transported or drawn upon a highway”; the run's reading admits the official-vehicle class as included in that aggregate), and (h) on s12 states the same conditions — stopped or slower than the normal flow, and flashing amber warning lights — for “Any vehicle”. Every road user (e) admits is admitted by (h), so the duty is the same whether or not the words of (e) hold; reading ru.official_vehicle kind utility could decide nothing on any consistent trace."
+   ],
+   "sampled_duration": false,
+   "surrogate": true
+  },
+  "context": "dac745a8bd0c57c01d7db53f",
+  "candidate_digest": "f87d712e60585de4802a06b065290a583d47246a9ec4ddd3d0a8b19a1f16c3ac"
+ }
+}

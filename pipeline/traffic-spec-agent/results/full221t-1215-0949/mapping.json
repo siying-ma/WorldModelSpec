@@ -1,4 +1,11 @@
 {
+ "(1) approaches the driver’s vehicle,": {
+  "atoms": [
+   "drv.motion.at_rest",
+   "rel.bearing"
+  ],
+  "node": "NRS_484B_267_2f_o1"
+ },
  "(1) has been designated on an official trails plan as an equestrian trail, multi-use trail, or other trail not intended for use by motorized vehicles": {
   "atoms": [
    "dev.governs",
@@ -273,7 +280,7 @@
   "atoms": [
    "drv.motion.at_rest"
   ],
-  "node": "NRS_484B_267_2d"
+  "node": "NRS_484B_267_2f_o1"
  },
  "(a) a movement of the vehicle;": {
   "atoms": [
@@ -316,7 +323,7 @@
    "drv.motion.at_rest",
    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle"
   ],
-  "node": "NRS_484B_607_1d"
+  "node": "NRS_484B_607_1a"
  },
  "(a) at any time from one-half hour after sunset to one-half hour before sunrise": {
   "atoms": [
@@ -341,6 +348,12 @@
    "kin.speed"
   ],
   "node": "NRS_484B_267_2a"
+ },
+ "(a) decrease the speed of the vehicle to a speed that is reasonable and proper": {
+  "atoms": [
+   "kin.accel_longitudinal"
+  ],
+  "node": "NRS_484B_607_1a"
  },
  "(a) drive a vehicle": {
   "atoms": [
@@ -540,7 +553,7 @@
    "ru.aggregate=DEF-NRS-484A-280::tow_car",
    "sig.warning_lamp"
   ],
-  "node": "NRS_484B_607_1d"
+  "node": "NRS_484B_607_1a"
  },
  "(b) a vehicle": {
   "atoms": [
@@ -625,7 +638,7 @@
   "atoms": [
    "drv.motion.at_rest"
   ],
-  "node": "NRS_484B_267_2b"
+  "node": "NRS_484B_607_1b"
  },
  "(b) said driver": {
   "atoms": [
@@ -985,6 +998,13 @@
   ],
   "node": "NRS_484B_287_1e"
  },
+ "(f) if the authorized emergency vehicle or official vehicle of a regulatory agency:": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
+   "ru.official_vehicle"
+  ],
+  "node": "NRS_484B_267_2f_o1"
+ },
  "(f) within 20 feet of a crosswalk": {
   "atoms": [
    "st.crosswalk",
@@ -1002,7 +1022,7 @@
    "ru.aggregate=DEF-NRS-484A-320::vehicle",
    "sig.warning_lamp"
   ],
-  "node": "NRS_484B_607_1d"
+  "node": "NRS_484B_607_1a"
  },
  "(i) within 50 feet of the nearest rail of a railroad": {
   "atoms": [
@@ -1016,7 +1036,7 @@
    "ru.aggregate=DEF-NRS-484A-320::vehicle",
    "ru.disabled"
   ],
-  "node": "NRS_484B_607_1d"
+  "node": "NRS_484B_607_1a"
  },
  "(j) within 20 feet of a driveway entrance to any fire station": {
   "atoms": [
@@ -1183,7 +1203,7 @@
    "st.on_way",
    "st.travel_region"
   ],
-  "node": "NRS_484B_607_1d"
+  "node": "NRS_484B_607_1a"
  },
  "1. whenever a driver of a vehicle": {
   "atoms": [
@@ -1246,10 +1266,9 @@
  "2. upon approaching": {
   "atoms": [
    "prim.closest_approach_distance",
-   "prim.closest_approach_within",
-   "rel.longitudinal_overlap"
+   "prim.closest_approach_within"
   ],
-  "node": "NRS_484B_267_2d"
+  "node": "NRS_484B_267_2f_o1"
  },
  "2. when overtaking or passing": {
   "atoms": [
@@ -1827,7 +1846,7 @@
    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
    "ru.official_vehicle"
   ],
-  "node": "NRS_484B_267_2d"
+  "node": "NRS_484B_267_2f_o1"
  },
  "an authorized emergency vehicle or an official vehicle of a regulatory agency,": {
   "atoms": [
@@ -2006,7 +2025,7 @@
   "atoms": [
    "sig.warning_lamp"
   ],
-  "node": "NRS_484B_607_1d"
+  "node": "NRS_484B_607_1a"
  },
  "and is posted with signage indicating \"no stopping, standing or parking\"; \"emergency vehicles only\"; or \"armored cars only\"": {
   "atoms": [
@@ -2020,7 +2039,7 @@
   "atoms": [
    "sig.warning_lamp"
   ],
-  "node": "NRS_484B_267_2d"
+  "node": "NRS_484B_267_2f_o1"
  },
  "and must be given the right-of-way": {
   "atoms": [
@@ -3548,7 +3567,7 @@
    "rel.occupies",
    "st.travel_region"
   ],
-  "node": "NRS_484B_267_2d"
+  "node": "NRS_484B_267_2f_o1"
  },
  "except when otherwise directed by a law enforcement officer:": {
   "atoms": [
@@ -4113,7 +4132,7 @@
    "rel.occupies",
    "st.travel_region"
   ],
-  "node": "NRS_484B_607_1d"
+  "node": "NRS_484B_607_1a"
  },
  "in the event cowl or parking lamps are not used.": {
   "atoms": [
@@ -5924,6 +5943,12 @@
   ],
   "node": "NRS_484B_257_2_o1"
  },
+ "proceed": {
+  "atoms": [
+   "ru.subject"
+  ],
+  "node": "NRS_484B_267_2f_o1"
+ },
  "proceeding in opposite directions": {
   "atoms": [
    "drv.interaction.passes_oncoming",
@@ -7059,7 +7084,7 @@
   "atoms": [
    "ru.aggregate=DEF-NRS-484A-320::vehicle"
   ],
-  "node": "NRS_484B_267_2d"
+  "node": "NRS_484B_267_2f_o1"
  },
  "the driver of any truck or combination of vehicles": {
   "atoms": [
@@ -7084,7 +7109,7 @@
   "atoms": [
    "ru.aggregate=DEF-NRS-484A-320::vehicle"
   ],
-  "node": "NRS_484B_607_1d"
+  "node": "NRS_484B_607_1a"
  },
  "the driver of the vehicle": {
   "atoms": [
@@ -7583,6 +7608,12 @@
    "drv.motion.at_rest"
   ],
   "node": "NRS_484B_267_2c"
+ },
+ "to stop; and": {
+  "atoms": [
+   "drv.motion.at_rest"
+  ],
+  "node": "NRS_484B_607_1c"
  },
  "to the driver of any vehicle immediately to the rear": {
   "atoms": [
@@ -8701,7 +8732,7 @@
   "atoms": [
    "drv.motion.at_rest"
   ],
-  "node": "NRS_484B_267_2d"
+  "node": "NRS_484B_267_2f_o1"
  },
  "which is stopped, standing or parked": {
   "atoms": [

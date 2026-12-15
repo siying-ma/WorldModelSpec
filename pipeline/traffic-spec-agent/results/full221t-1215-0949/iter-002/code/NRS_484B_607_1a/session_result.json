@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "3bdaba547eb546c6b66323442afa713b",
+ "result": {
+  "duration_api_ms": 228945,
+  "stop_reason": "end_turn",
+  "session_id": "25b0d6bc-a507-4ce9-a014-eeef3c2bba9e",
+  "total_cost_usd": 1.79863332,
+  "usage": {
+   "input_tokens": 26,
+   "cache_creation_input_tokens": 111765,
+   "cache_read_input_tokens": 1064786,
+   "output_tokens": 26397,
+   "output_tokens_details": {
+    "thinking_tokens": 14350
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 111765,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 958,
+     "cache_read_input_tokens": 109724,
+     "cache_creation_input_tokens": 2041,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2041
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 26397,
+    "cacheReadInputTokens": 1064786,
+    "cacheCreationInputTokens": 111765,
+    "webSearchRequests": 0,
+    "costUSD": 1.79863332,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 14350,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 111765,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_607_1a on the first counted run: 9 witnesses all pass, and the rule composes NRS_484B_600_1a.\n\nBefore that, I mistakenly ran the gate once on the unchanged skeletons. It returned CHECK_FAIL, but the harness did not count it against the budget because the files were still the skeletons.\n\n**Rule** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_607_1a.lean`), written as the record maps it, with no narrowings of my own:\n- **When it applies:** some other road user `e` must meet two conditions:\n  - **Approached:** `s` is coming up on `e`, and both are on travel regions of the same highway.\n  - **A traffic incident:** `e` meets one of the four limbs:\n    - (a) an authorized emergency vehicle at rest with a red flashing front lamp;\n    - (b) a tow car at rest with an amber flashing or a steady blue lamp;\n    - (h) any vehicle, stopped or slower than the flow, with an amber flashing lamp (this also covers limb (e));\n    - (j) a vehicle recorded as disabled.\n\n  It does not apply where a police officer directs traffic on a region `s` occupies.\n- **\"Slower than the flow\":** at least one other road user of the traffic travels `e`'s way within `p.traffic_flow_reach` of it, and `e`'s speed is below the median speed of all such road users by more than `p.traffic_flow_speed_shortfall`.\n- **The duty:** once `s` has been approaching an incident for `p.perception_reaction_time`, two things must hold:\n  - `s` complies with NRS_484B_600_1a;\n  - `s` has decelerated by more than `p.deceleration_resolution` at some point since this approach began.\n\n**Witnesses** (`library/TrafficSpecWitness/NRS_484B/NRS_484B_607_1a.lean`): the seven planned scenes, plus two I added so every limb is exercised:\n- **branch_4** (violated): a stopped tow car showing only a steady blue lamp.\n- **branch_5** (violated): a stopped utility vehicle with an amber flashing lamp and no traffic nearby, which tests the \"stopped\" half of limb (h).\n\nThe permit scene supplies every input NRS_484B_600_1a reads (sight distance, visibility, dry road, daylight, straight road, lane width), so that rule is compliant there.\n\nOne thing the node doesn't mention: the amber-lamp alternative in limb (b) adds nothing. A tow car is a vehicle, so a stopped tow car with an amber flashing lamp already qualifies under (h). I wrote it as the record states and the gate accepted it. I didn't file a `node_report.json` because it doesn't change any verdict, but I noted it in `task_result.md` in the working directory.",
+  "ttft_ms": 89545,
+  "type": "result",
+  "duration_ms": 373077,
+  "uuid": "aa950785-4de4-4514-8f62-5ae8761878d6",
+  "ttft_stream_ms": 1011,
+  "time_to_request_ms": 273,
+  "first_content_frame_ms": 1011,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 26397,
+    "cacheReadInputTokens": 1064786,
+    "cacheCreationInputTokens": 111765,
+    "webSearchRequests": 0,
+    "costUSD": 1.79863332,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 14350,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 111765,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.542Z",
+  "written_at": "2026-12-15T20:46:00.013Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,151 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "3bdaba547eb546c6b66323442afa713b",
+ "result": {
+  "duration_api_ms": 224004,
+  "stop_reason": "end_turn",
+  "session_id": "36cdd870-04c4-4a88-90c1-0caa92a9220f",
+  "total_cost_usd": 2.0146387800000003,
+  "usage": {
+   "input_tokens": 36,
+   "cache_creation_input_tokens": 122527,
+   "cache_read_input_tokens": 1682649,
+   "output_tokens": 25730,
+   "output_tokens_details": {
+    "thinking_tokens": 11854
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 122527,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 877,
+     "cache_read_input_tokens": 125233,
+     "cache_creation_input_tokens": 2081,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2081
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 36,
+    "outputTokens": 25730,
+    "cacheReadInputTokens": 1682649,
+    "cacheCreationInputTokens": 122527,
+    "webSearchRequests": 0,
+    "costUSD": 2.0146387800000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 11854,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 122527,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01Pd1zmWSDH9fy67quhcYKje",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221t-1215-0949 --node_id NRS_484B_607_1b --help 2>/dev/null | head -0",
+     "description": "(skip)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 21,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_607_1b on the first run it counted, with all 11 witnesses matching their expected verdicts. That used 1 of the 6 runs.\n\nI also ran the gate three times by mistake before editing anything. The harness didn't count those, because the files were still the untouched skeletons, and I've noted this in `task_result.md`.\n\n**The rule**\n- **Who it binds:** any road user in the vehicle aggregate.\n- **When it applies:** some other road user `e` is ahead of the vehicle, within the distance it covers in the incident approach time. Both are in travel regions on the same highway. `e` is also a traffic incident under one of four limbs:\n  - (a) an authorized emergency vehicle at rest showing a red flashing lamp facing front;\n  - (b) a tow car at rest showing an amber flashing lamp or a steady blue lamp;\n  - (h) any vehicle with an amber flashing lamp that is at rest or slower than the flow of traffic;\n  - (j) a disabled vehicle.\n  \n  \"Slower than the flow\" means `e`'s speed is below the median speed of nearby traffic going its way, less the shortfall parameter. It is false when no such traffic exists. Limb (e), public utility vehicles, is covered by (h), as the node's residue says.\n- **Exception:** the rule does not apply when a police officer's direction governs the region the vehicle is in.\n- **The duty (\"with caution\"):** the vehicle is at rest, or it is braking at least as hard as the response-deceleration parameter, or it comes into no serious conflict with any other road user. A serious conflict is a closest approach below the clearance within the conflict horizon.\n- **Narrowings:** none; every span is written as the record maps it.\n\n**Witnesses:** besides the six the node planned, I added five so every part of the rule changes at least one verdict:\n- `branch_3`: limb (a);\n- `branch_4`: limb (h) through slower-than-flow;\n- `branch_5`: the police exception;\n- `branch_6`: the obligation's at-rest limb;\n- `branch_7`: limb (h) through at-rest.\n\n**One thing to know:** the \"ahead within travel time\" concept is false when the vehicle's speed is zero. So the obligation's at-rest limb only matters when the vehicle is barely moving: above zero but within the 0.1 m/s standstill tolerance. `branch_6` uses 0.05 m/s. A fully stopped vehicle is outside the rule, so it is never in violation, which matches the record's intent. I didn't file this as a doubt.\n\nFiles are in the working directory:\n- task_result.md",
+  "ttft_ms": 51917,
+  "type": "result",
+  "duration_ms": 351595,
+  "uuid": "aa8c804a-f710-44b2-ae6b-43c7222b7965",
+  "tool_calls": {
+   "refused": {
+    "read_only": 0,
+    "sent": 0,
+    "may_change": 1
+   },
+   "not_refused": {
+    "read_only": 11,
+    "sent": 0,
+    "may_change": 8
+   }
+  },
+  "ttft_stream_ms": 1043,
+  "time_to_request_ms": 285,
+  "first_content_frame_ms": 1043,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 36,
+    "outputTokens": 25730,
+    "cacheReadInputTokens": 1682649,
+    "cacheCreationInputTokens": 122527,
+    "webSearchRequests": 0,
+    "costUSD": 2.0146387800000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 11854,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 122527,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.542Z",
+  "written_at": "2026-12-15T20:45:50.175Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

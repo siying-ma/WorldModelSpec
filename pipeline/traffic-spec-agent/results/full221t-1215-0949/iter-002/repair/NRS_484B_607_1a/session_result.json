@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "3bdaba547eb546c6b66323442afa713b",
+ "result": {
+  "duration_api_ms": 50491,
+  "stop_reason": "end_turn",
+  "session_id": "16bb808b-5f1e-4b4b-9129-5c56ca926271",
+  "total_cost_usd": 2.21256794,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 227976,
+   "cache_read_input_tokens": 225907,
+   "output_tokens": 7121,
+   "output_tokens_details": {
+    "thinking_tokens": 587
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 227976,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 648,
+     "cache_read_input_tokens": 223622,
+     "cache_creation_input_tokens": 6639,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6639
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 7121,
+    "cacheReadInputTokens": 225907,
+    "cacheCreationInputTokens": 227976,
+    "webSearchRequests": 0,
+    "costUSD": 2.21256794,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 587,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 227976,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I revised the `NRS_484B_607_1a` record in `record.jsonl` so that span s11 no longer has a mapping of its own. It hasn't been through the gate again yet.\n\n**Why the gate rejected it:** s11 (\"(e) A public utility vehicle …\") was mapped to `ru.official_vehicle` with kind `utility`. The run's reading counts that class as part of the `DEF-NRS-484A-320::vehicle` aggregate. s12 (\"(h) Any vehicle …\") states the same remaining conditions: stopped or slower than the normal flow of traffic, with flashing amber warning lights. So any utility vehicle that meets limb (e) also meets limb (h). No recording could ever turn on the s11 atoms, which is why the gate called them vacuous.\n\n**What changed:**\n- **s11 is now a no-effect note** (a residue of scope `none`) instead of an element. The note explains that limb (e) is fully covered by limb (h), so the duty is the same whether or not s11's words hold. That leaves `ru.official_vehicle` unclaimed.\n- **s12's explanation** now says it also covers the public utility vehicles of (e), and quotes the definition of \"vehicle\" to show why.\n- **The applicability text** drops the separate (e) clause and notes that (h) takes in every public utility vehicle of (e).\n\nEverything else in the record is word for word as before: the other spans' mappings, the compositions, the obligation, the parameters, the narrowings and the scenarios.\n\nFor whoever codes it next: the rule file the coder left still tests `ru_official_vehicle` and `ru_official_vehicle_kind … \"utility\"` in the s11+s12 limb. Under the revised record that limb should test only the vehicle aggregate. The coder's extra `branch_5` witness, a utility vehicle stopped with amber lamps, should still come out violated, because it is a vehicle under that aggregate.",
+  "ttft_ms": 6954,
+  "type": "result",
+  "duration_ms": 50933,
+  "uuid": "1bb5bbaf-32f0-46ef-b785-1aa24b01a21c",
+  "ttft_stream_ms": 1418,
+  "time_to_request_ms": 366,
+  "first_content_frame_ms": 1418,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 7121,
+    "cacheReadInputTokens": 225907,
+    "cacheCreationInputTokens": 227976,
+    "webSearchRequests": 0,
+    "costUSD": 2.21256794,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 587,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 227976,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2027-01-11T19:05:55.542Z",
+  "written_at": "2026-12-15T20:38:35.387Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}
