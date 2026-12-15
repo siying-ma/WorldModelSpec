@@ -174,7 +174,7 @@ class Doctor:
                   "recheck_concept.md": ("harness.phases.review", "PLACEHOLDERS_RECHECK_CONCEPT"),
                   "plan_aggregates.md": ("harness.phases.aggregate", "PLACEHOLDERS_PLAN_AGGREGATES"),
                   "verify_aggregate.md": ("harness.phases.aggregate", "PLACEHOLDERS_VERIFY_AGGREGATE"),
-                  "s_review.md": ("harness.phases.s_render", "PLACEHOLDERS")}
+                  "review_spec.md": ("harness.phases.s_render", "PLACEHOLDERS")}
         src = ("prompts/*.md → {placeholders}", "harness/phases/*.py → PLACEHOLDERS tables")
         bad, n = [], 0
         for tmpl, (mod, attr) in owners.items():
@@ -793,8 +793,8 @@ class Doctor:
         from jsonschema import Draft202012Validator
         from jsonschema.exceptions import SchemaError
         from harness.phases import s_checks, s_render
-        src = ("harness/phases/review_schemas/s_review.schema.json", "harness/phases/s_checks.py → schema(), MAX_CONDITIONS",
-               "harness/phases/s_render.py → SCHEMA, schema_block, assemble; prompts/s_review.md → {output_schema}")
+        src = ("harness/phases/review_schemas/review_spec.schema.json", "harness/phases/s_checks.py → schema(), MAX_CONDITIONS",
+               "harness/phases/s_render.py → SCHEMA, schema_block, assemble; prompts/review_spec.md → {output_schema}")
         bad = []
         if Path(s_render.SCHEMA).resolve() != Path(s_checks.SCHEMA_PATH).resolve():
             bad.append(f"the schema shown ({s_render.SCHEMA}) is not the file validated against ({s_checks.SCHEMA_PATH})")

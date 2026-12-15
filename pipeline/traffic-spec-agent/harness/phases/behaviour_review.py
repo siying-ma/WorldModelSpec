@@ -6,7 +6,7 @@ Reason: the label check judges a rule only on the recordings the data has; the r
 rules with the law's own words, so a rule that fits its recordings and misreads its law is not
 accepted.
 
-The reviewer (production v1: S, `s_review`). A call of a second vendor's model is shown the law,
+The reviewer (production v1: S, `review_spec`). A call of a second vendor's model is shown the law,
 its definitions, the conventions, the atom table and the law's rules as Lean evaluates them, and
 answers with a decomposition and ratings; the harness judges the answer by fixed rules
 (`reviewer.judge`). A review in the review stage takes the reviewer's `samples` (S: two): the first a
@@ -227,7 +227,7 @@ CONFIG_FIELDS = {"reviewer": lambda v: v is None or (isinstance(v, str) and bool
 #: `response_path`, `response_sha`, `usage_request`, `invalid`, `rejected`, `detail`), `recover(call_dir, opts) ->
 #: outcome | None` and
 #: `judge(text, rendered, policy, status) -> {problems, findings, holes, disposition}` and, optionally, the
-#: lists of `JUDGED_LISTS`. S registers `s` and its stand-in `s-test` (`s_review.register`).
+#: lists of `JUDGED_LISTS`. S registers `s` and its stand-in `s-test` (`review_spec.register`).
 IMPLEMENTATIONS: dict[str, Callable[[str | None, dict], object]] = {}
 
 #: The lists a judgment may give beside its findings and holes, each kept in the review row as given and
@@ -1069,7 +1069,7 @@ def s_input_key(rendered, reviewer, impl: str, base: dict) -> str:
     """What one call is asked on: the digest of the request's whole text (the rendered prompt sent as
     it is), the model (the name the run records the reviewer's model as, its `identity`, else the name
     its requests name, its `model`), the effort, the output bound, the implementation digest
-    (`s_review.digest`: the prompt, the schema, the renderer, the checks and the reviewer's constants),
+    (`review_spec.digest`: the prompt, the schema, the renderer, the checks and the reviewer's constants),
     Core and the ontology."""
     model = getattr(reviewer, "identity", None) or getattr(reviewer, "model", None)
     return _sha({"request": rendered.request_sha, "model": model, "effort": getattr(reviewer, "effort", None),
@@ -1305,7 +1305,7 @@ def render_for(view, reading, ledger, law: str, reviewer, base: dict, earlier: d
         return None, f"{code}: {getattr(e, 'detail', '') or e}"
     if list(getattr(rendered, "defects", None) or []):
         return None, "render_defect: " + "; ".join(str(x) for x in list(rendered.defects)[:4])
-    from .s_review import size_of
+    from .review_spec import size_of
     bound = getattr(reviewer, "input_bytes", None)
     if bound is None or size_of(rendered) > bound:
         return None, f"input_too_large: {size_of(rendered)} bytes, bound {bound}"
@@ -2864,5 +2864,5 @@ def transition_refusals(snap: dict, run_dir: Path | None = None) -> list[str]:
     return out
 
 
-from . import s_review as _s_review       # noqa: E402  (the production reviewer and its stand-in register themselves)
-_s_review.register()
+from . import review_spec as _review_spec      # noqa: E402  (the production reviewer and its stand-in register themselves)
+_review_spec.register()

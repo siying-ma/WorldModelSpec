@@ -216,9 +216,9 @@ class Stage(Base):
             self.assertEqual((len(fake.sends), "samples" in br.own_status(run, ledger, L[1])["row"]), (1, False))
 
     def test_the_production_reviewer_takes_two(self):
-        from harness.phases import s_review
-        self.assertEqual((s_review.SAMPLES, s_review.S.samples, s_review.STest.samples), (2, 2, 1))
-        self.assertEqual(br.samples_of(s_review.S()), 2)
+        from harness.phases import review_spec
+        self.assertEqual((review_spec.SAMPLES, review_spec.S.samples, review_spec.STest.samples), (2, 2, 1))
+        self.assertEqual(br.samples_of(review_spec.S()), 2)
 
 
 class Budget(unittest.TestCase):

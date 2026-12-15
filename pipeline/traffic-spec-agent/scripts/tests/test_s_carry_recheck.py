@@ -23,7 +23,7 @@ from unittest import mock
 
 from harness.phases import behaviour_review as br
 from harness.phases import s_checks as K
-from harness.phases import s_review
+from harness.phases import review_spec
 from scripts.tests import fake_reviewer
 from scripts.tests.fake_reviewer import CLEAR, answer, finding
 from scripts.tests.test_behaviour_review_stage import live_rows, rewrite, rworld, script
@@ -203,7 +203,7 @@ def real(fake):
         r = orig(view, reading, ledger, law, base)
         return SimpleNamespace(**{**vars(r), "context": {**OCTX, "law": law, "marks": r.context["marks"]}})
     fake.prepare = prepare
-    fake.judge = lambda text, rendered, policy, status=None: s_review.S.judge(fake, text, rendered, policy, status)
+    fake.judge = lambda text, rendered, policy, status=None: review_spec.S.judge(fake, text, rendered, policy, status)
     fake.kept = lambda d: fake.recover(d)
     return fake
 

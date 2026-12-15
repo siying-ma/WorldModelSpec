@@ -118,17 +118,17 @@ FORBIDDEN_FILES = frozenset({
     "harness/tools/split.py", "scripts/gen_ontology.py", handoff.DOCTOR_TOOL,
     "harness/phases/review.py", "prompts/review_concept.md", "prompts/adjudicate_concept.md", "prompts/recheck_concept.md",
     "harness/phases/aggregate.py", "harness/checks/aggregates.py", "prompts/verify_aggregate.md",
-    "harness/phases/behaviour_review.py", "harness/phases/s_review.py", "harness/phases/s_render.py", "harness/phases/s_checks.py",
-    "harness/phases/review_schemas/s_review.schema.json", "prompts/s_review.md", "harness/model/operator_readings.py"})
+    "harness/phases/behaviour_review.py", "harness/phases/review_spec.py", "harness/phases/s_render.py", "harness/phases/s_checks.py",
+    "harness/phases/review_schemas/review_spec.schema.json", "prompts/review_spec.md", "harness/model/operator_readings.py"})
 FORBIDDEN_DIRS = ("library/TrafficSpec/Core/", "ontology/")
 #: The reviewer's files, its billing and its wiring into the stages: changed by the transition that
 #: first enters a review stage only while nothing of the review exists (`first_entry_refusals`), so a
 #: run generated before its reviewer was registered enters its review on the registered code.
 FIRST_REVIEW_FILES = frozenset({
-    "harness/phases/behaviour_review.py", "harness/phases/s_review.py", "harness/phases/s_render.py", "harness/phases/s_checks.py",
+    "harness/phases/behaviour_review.py", "harness/phases/review_spec.py", "harness/phases/s_render.py", "harness/phases/s_checks.py",
     "harness/phases/review_repair.py", "harness/phases/review_schema.py", "harness/phases/label_repair.py",
     "harness/model/operator_readings.py",
-    "harness/phases/training_data.py", "harness/phases/feedback.py", "harness/loop.py", "harness/__main__.py", "prompts/s_review.md",
+    "harness/phases/training_data.py", "harness/phases/feedback.py", "harness/loop.py", "harness/__main__.py", "prompts/review_spec.md",
     "harness/store/budget.py", "harness/agents/session.py", "harness/agents/openai_runner.py"})
 FIRST_REVIEW_DIRS = ("harness/phases/review_schemas/",)
 #: The files `label_check.scoring_version` digests, by name and content, in its order.

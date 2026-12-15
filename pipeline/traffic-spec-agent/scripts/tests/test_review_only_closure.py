@@ -40,7 +40,7 @@ from scripts.tests.test_behaviour_review_stage import persist_of, review, script
 from scripts.tests.test_candidate import Base
 from scripts.tests.test_label_repair import L, N, RECS
 from scripts.tests.test_label_repair_session import repairing
-from scripts.tests.test_s_review_repair import law_sessions, revise
+from scripts.tests.test_review_spec_repair import law_sessions, revise
 
 QUOTE = "proceed slowly"
 ATOM = "st.lane_direction"

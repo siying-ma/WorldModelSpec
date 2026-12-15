@@ -589,8 +589,8 @@ class Gateway(Base):
 
     def s_send(self, call_dir=None):
         from types import SimpleNamespace
-        from harness.phases import s_review
-        reviewer = s_review.S(self.opts.reviewer_model)
+        from harness.phases import review_spec
+        reviewer = review_spec.S(self.opts.reviewer_model)
         return reviewer.send(SimpleNamespace(opts=self.opts), SimpleNamespace(prompt=PROMPT), call_dir or self.call_dir,
                              "/review/s_law:op-1", stop_fields={"law": "law"})
 

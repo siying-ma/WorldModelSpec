@@ -9,7 +9,7 @@ from pathlib import Path
 from scripts.diagnostics.doctor import Doctor
 
 REPO = Path(__file__).resolve().parents[2]
-PROMPT = REPO / "prompts" / "s_review.md"
+PROMPT = REPO / "prompts" / "review_spec.md"
 #: sha256 of the approved prompt, with its anchored re-review section.
 PROMPT_SHA256 = "a691546136082c7691021f9f33e77bb676197618612fb7f4e31fa4d09788a5ea"
 #: sha256 of the approved single-call prompt: the template a first review assembles (its anchored section removed).

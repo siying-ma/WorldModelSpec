@@ -937,8 +937,8 @@ class RecheckedEvidence(unittest.TestCase):
         self.old = {**row_of(self.old_a), "policy": "strict", "rendered_rules": "r0/rules.md"}
         self.ctx = anchored_ctx(self.old_a)
         self.run = type("Run", (), {"dir": self.dir})()
-        from harness.phases import s_review
-        patch = mock.patch.object(br, "reviewer_for", lambda run: s_review.S())
+        from harness.phases import review_spec
+        patch = mock.patch.object(br, "reviewer_for", lambda run: review_spec.S())
         patch.start()
         self.addCleanup(patch.stop)
 

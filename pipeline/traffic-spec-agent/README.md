@@ -59,7 +59,7 @@ removed, not kept.
 | `library/TrafficSpec/Rules/<Body>/<NodeId>.lean`, `library/TrafficSpecWitness/<Body>/<NodeId>.lean` | one rule and its witnesses per node; `Index.lean` and `TrafficSpecWitness.lean` are generated registries | agent-written, gate-accepted |
 | `laws/full_list/`, `laws/example/{train,test,demo,carla_smoke}/` | the corpus as posted law (`id`, `title`, `text`, `source`) with its definitions; `demo/` and `carla_smoke/` are reference-closed subsets of the training set (a first run; lines with standards of judgement, scored on simulator captures), made with `python -m nrs_tools.subset`, older subsets in git history; `laws/audit_and_scripts/` holds the analysis sidecars and the split record | input |
 | `library/TrafficSpec/Readings/<run>.json` | the parameter catalogue: every number a statute did not state, with its unit (the law's own units are accepted: ft, mph, min, …) and the convention its value comes from; `library/TrafficSpec/Readings/lasvegas.json` is this corpus's base reading; it starts empty and is filled by the planner's proposals, which the operator reviews (the pre-pipeline operator list is archived under `library/TrafficSpec/Readings/legacy/`). A figure a statute states is never a reading parameter: it is a literal on its law's span. The doctor's `reading figures` check lists every parameter whose value equals a figure some law states, until the entry carries a `figure_review` note | operator-written input |
-| `prompts/*.md` | eleven files: `plan`, `plan_aggregates`, `code`, `code_concept`, `concept_repair`, `node_repair`, the second vendor's `review_concept`, `verify_aggregate` and the rule reviewer's `s_review`, and the judges `adjudicate_concept` and `recheck_concept` | yes, law-free |
+| `prompts/*.md` | eleven files: `plan`, `plan_aggregates`, `code`, `code_concept`, `concept_repair`, `node_repair`, the second vendor's `review_concept`, `verify_aggregate` and the rule reviewer's `review_spec`, and the judges `adjudicate_concept` and `recheck_concept` | yes, law-free |
 | `harness/` | the loop, its phases and the modules they share, grouped by role (see *Harness structure*) | code |
 | `recorded/` | recorded driving data, shared by training and evaluation: the training dataset built from one delivery (`dataset`), the label contract (`labels`), the projection onto the active split (`projection`), verdict joins and scoring (`scoring`), what a manifest lets a rule decide (`decidability`) and the report-only source check (`source_check`); see *The training dataset* | code |
 | `scripts/gen_ontology.py`, `scripts/RegionKinds.lean`, `scripts/diagnostics/`, `scripts/setup_reviewer.sh` | the ontology generator, the exporter of the region kinds Core declares at each region argument, the doctor (`prompts vocabulary-free` holds the templates to injected context only: no vocabulary id, parameter or corpus-defined term in a rule) and the reviewer's one-time key setup | code |
@@ -74,7 +74,7 @@ modules the stages share sit in one folder each.
 | folder | modules | what it holds |
 |---|---|---|
 | `harness/` | `__main__.py`, `loop.py` | the CLI (`python -m harness …`) and the iteration driver: ledger transitions, dependency order, deferral, stop conditions |
-| `harness/phases/` | `plan.py`, `aggregate.py`, `validate.py`, `review.py`, `behaviour_review.py`, `s_review.py`, `s_render.py`, `s_checks.py`, `review_repair.py`, `training_data.py`, `code.py`, `integrate.py`, `feedback.py` | one module per stage of the loop (`behaviour_review.py` is the rule review stage: the registry of reviewer implementations, the review rows and credentials, the operations log, the operator's reconcile and acknowledge, and the review hook of a candidate; the rule reviewer S is `s_review.py` (on the run's reviewer model; its bounds and its implementation digest of that model, registered as `s` with its stand-in `s-test`), `s_render.py` (its request: the law, its definitions, the conventions, the atom table and the law's rules as Lean exports them) and `s_checks.py` (the answer's checks and the fixed rules that turn its ratings into findings, holes and a disposition); `review_repair.py` is the labels stage's repair of review findings on the two lines `training_data.py`'s frozen table decides; `plan.py` also runs the concept and node repair sessions; `validate.py` also holds the judge sessions' launcher and the contracts table every reviewer and judge is shown; `review.py` is the second vendor's review of concepts, its adjudication, the replay of earlier rulings and the dependency-defect reports) |
+| `harness/phases/` | `plan.py`, `aggregate.py`, `validate.py`, `review.py`, `behaviour_review.py`, `review_spec.py`, `s_render.py`, `s_checks.py`, `review_repair.py`, `training_data.py`, `code.py`, `integrate.py`, `feedback.py` | one module per stage of the loop (`behaviour_review.py` is the rule review stage: the registry of reviewer implementations, the review rows and credentials, the operations log, the operator's reconcile and acknowledge, and the review hook of a candidate; the rule reviewer S is `review_spec.py` (on the run's reviewer model; its bounds and its implementation digest of that model, registered as `s` with its stand-in `s-test`), `s_render.py` (its request: the law, its definitions, the conventions, the atom table and the law's rules as Lean exports them) and `s_checks.py` (the answer's checks and the fixed rules that turn its ratings into findings, holes and a disposition); `review_repair.py` is the labels stage's repair of review findings on the two lines `training_data.py`'s frozen table decides; `plan.py` also runs the concept and node repair sessions; `validate.py` also holds the judge sessions' launcher and the contracts table every reviewer and judge is shown; `review.py` is the second vendor's review of concepts, its adjudication, the replay of earlier rulings and the dependency-defect reports) |
 | `harness/model/` | `blueprint.py`, `corpus.py`, `definitions.py`, `mapping.py`, `nodeid.py`, `ontology.py`, `reading.py`, `units.py` | the pipeline's data: blueprint records, the corpus and its mechanically resolved definition graph, the mapping index, derived ids and paths, the closed set, the reading, the units (read from Core: factors, dimensions, spellings) and the parser of the figures a law states |
 | `harness/store/` | `paths.py`, `state.py`, `ledger.py`, `gaps.py`, `budget.py`, `owner.py`, `jsonl.py` | where things live and the run's state: options and run directories, the law, concept and node ledgers, the gap ledger, the durable spend record, the owner of the library and its processes, the append-only JSON-lines files |
 | `harness/lean/` | `lean.py`, `index_sync.py`, `skeleton.py`, `surface.py`, `render_formula.py`, `relations.py` | everything that reads or writes `library/`: lake calls, the registries, the skeletons, the Core surface, the formula renderer, the check of a trace's supplied relations against Core's computation |
@@ -735,7 +735,7 @@ because it composes a node of such a law stays blocked, uncharged, and keeps the
 of laws each waiting on the next is held for the operator (`TO_USER.md` names it); nothing is retried.
 
 **Status of the review stage.** This harness registers one production reviewer, the rule reviewer S
-(`s`, `harness/phases/s_review.py`), and its stand-in `s-test` for rehearsals and tests (it sends
+(`s`, `harness/phases/review_spec.py`), and its stand-in `s-test` for rehearsals and tests (it sends
 nothing; its rows carry the test credential, which no production run accepts). A run's reviewer is
 fixed when the run first enters its review stage: that `stage enter --kind review` names a registered
 implementation (`--behaviour_reviewer`; the launcher passes `BEHAVIOUR_REVIEWER`) and records its name
@@ -757,7 +757,7 @@ among them still needs `--prompts-approved` equal to the new prompts' digest (`P
 `scripts/run-generation.sh stage-enter`), so this entry is the operator's, never the launcher's
 automatic one. S refuses to be fixed while a file of its implementation is missing, its list of
 served model names or its input bound is not set, or the run's ontology has no approved list of
-titles. Its input bound (`INPUT_BYTES`, one constant in `harness/phases/s_review.py`, which the render
+titles. Its input bound (`INPUT_BYTES`, one constant in `harness/phases/review_spec.py`, which the render
 applies) is 850,000 bytes, by the operator's rule: well above every prompt measured (the largest so far
 426,435 bytes), and the largest prompt the model is sure to accept without counting tokens (one token
 per byte of the request, its JSON body allowed 5.5% above the prompt, plus the budget's framing tokens,
@@ -771,7 +771,7 @@ existing reservation and stop gates, so in-flight requests count against the sam
 An interrupted launch keeps completed reviews and stored answers for recovery, without resending them.
 For each
 generated law in the stage's scope, S makes two calls of a second vendor's model
-(`prompts/s_review.md`, the model, effort, bounds and samples fixed in `s_review.py`): the first is shown the law,
+(`prompts/review_spec.md`, the model, effort, bounds and samples fixed in `review_spec.py`): the first is shown the law,
 its definitions, the conventions, the atom table and the law's rules as Lean evaluates them, with
 their disclosed contracts and statuses and the operator's readings entries on the laws shown (see
 the readings record below), but no planner or coder rationale, label or other ruling; it
@@ -779,7 +779,7 @@ decomposes the law into obligations and conditions, rates the rules against each
 obligation's combination, and lists what the rules add. The second is shown, on the same rules, the
 first answer's obligations, conditions and added conditions by id (never its ratings: the prompt's
 anchored re-review section) and assesses each again. Each answer must validate against
-`harness/phases/review_schemas/s_review.schema.json` (the schema the prompt shows, checked by the
+`harness/phases/review_schemas/review_spec.schema.json` (the schema the prompt shows, checked by the
 doctor's `rule reviewer schema`), and its quotes, sources and rule locations are checked; the harness
 turns each answer's ratings into findings and holes by fixed rules (`s_checks.py`). The review's
 findings are the first answer's that the second flags at the same item and dimension (or the same

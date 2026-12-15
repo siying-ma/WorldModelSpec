@@ -283,25 +283,25 @@ class RunModel(unittest.TestCase):
     OTHER = "openai:openai/openai/gpt-7"
 
     def test_the_digest_is_of_the_model_and_its_allow_list(self):
-        from harness.phases import s_review
-        self.assertEqual(s_review.served_models(self.GW), ("gpt-6.1-sol", "openai/openai/gpt-6.1-sol"))
-        self.assertEqual(s_review.served_models(M), ("gpt-6.1-sol", "openai/openai/gpt-6.1-sol"))
-        self.assertEqual(s_review.served_models(self.OTHER), ("gpt-6.1-sol", "openai/openai/gpt-7"))
-        self.assertEqual(s_review.digest("openai:gpt-6.1-sol"), s_review.digest(M))         # the prefix only names the vendor
-        self.assertNotEqual(s_review.digest(self.GW), s_review.digest(M))                   # another name, no alias
-        self.assertEqual(s_review.digest(self.GW, {self.GW: M}), s_review.digest(M))         # a copy run's alias to its source's name
-        self.assertNotEqual(s_review.digest(self.OTHER), s_review.digest(M))
-        self.assertEqual(s_review.S(self.GW).model, "openai/openai/gpt-6.1-sol")
-        old = hashlib.sha256(json.dumps({"name": "s", "model": "gpt-6.1-sol", "effort": s_review.EFFORT,          # as S fixed it before
-                                         "max_output_tokens": s_review.MAX_OUTPUT_TOKENS, "answer_bytes": s_review.ANSWER_BYTES,
-                                         "samples": s_review.SAMPLES, "input_bytes": s_review.INPUT_BYTES,
-                                         "served_models": ["gpt-6.1-sol"], "label_role": s_review.LABEL_ROLE,
-                                         "files": {rel: s_review._file_sha(rel) for rel in s_review.SOURCES}},
+        from harness.phases import review_spec
+        self.assertEqual(review_spec.served_models(self.GW), ("gpt-6.1-sol", "openai/openai/gpt-6.1-sol"))
+        self.assertEqual(review_spec.served_models(M), ("gpt-6.1-sol", "openai/openai/gpt-6.1-sol"))
+        self.assertEqual(review_spec.served_models(self.OTHER), ("gpt-6.1-sol", "openai/openai/gpt-7"))
+        self.assertEqual(review_spec.digest("openai:gpt-6.1-sol"), review_spec.digest(M))         # the prefix only names the vendor
+        self.assertNotEqual(review_spec.digest(self.GW), review_spec.digest(M))                   # another name, no alias
+        self.assertEqual(review_spec.digest(self.GW, {self.GW: M}), review_spec.digest(M))         # a copy run's alias to its source's name
+        self.assertNotEqual(review_spec.digest(self.OTHER), review_spec.digest(M))
+        self.assertEqual(review_spec.S(self.GW).model, "openai/openai/gpt-6.1-sol")
+        old = hashlib.sha256(json.dumps({"name": "s", "model": "gpt-6.1-sol", "effort": review_spec.EFFORT,          # as S fixed it before
+                                         "max_output_tokens": review_spec.MAX_OUTPUT_TOKENS, "answer_bytes": review_spec.ANSWER_BYTES,
+                                         "samples": review_spec.SAMPLES, "input_bytes": review_spec.INPUT_BYTES,
+                                         "served_models": ["gpt-6.1-sol"], "label_role": review_spec.LABEL_ROLE,
+                                         "files": {review_spec.DIGEST_NAMES.get(rel, rel): review_spec._file_sha(rel) for rel in review_spec.SOURCES}},
                                         sort_keys=True).encode()).hexdigest()[:32]
-        self.assertEqual(s_review.digest(M), old)
+        self.assertEqual(review_spec.digest(M), old)
 
     def test_s_refuses_a_run_without_a_second_vendor_model(self):
-        from harness.phases import s_review
+        from harness.phases import review_spec
         for model in (None, "", "claude-opus-5"):
             with self.subTest(model=model):
                 self.assertIn("second vendor's API", br.entry_refusal(br.config_of({}), "s", model=model))
@@ -309,8 +309,8 @@ class RunModel(unittest.TestCase):
 
     def test_the_first_entry_fixes_the_runs_model_and_another_is_refused_after(self):
         fixed = br.fix_reviewer(br.config_of({}), "s", model=self.GW)
-        from harness.phases import s_review
-        self.assertEqual(fixed["implementation"], {"s": s_review.digest(self.GW)})
+        from harness.phases import review_spec
+        self.assertEqual(fixed["implementation"], {"s": review_spec.digest(self.GW)})
         self.assertIsNone(br.reviewer_refusal_of(fixed, model=self.GW))
         self.assertIsNone(br.entry_refusal(fixed, "s", model=self.GW))
         on_direct = br.fix_reviewer(br.config_of({}), "s", model=M)

@@ -10,8 +10,8 @@ run keeps one reviewer, and one model, for its life: the model as the run record
 requested name, or for a copy run the name its source recorded for the same model, `session.model_aliases`)
 and its effort, the output bound, the answer's byte bound, the input's
 byte bound, the samples of a review (`SAMPLES`), the served model names the operator approved
-(`SERVED_MODELS`), the prompt (`prompts/s_review.md`), the
-output schema (`review_schemas/s_review.schema.json`), and the sources of the renderer (`s_render`:
+(`SERVED_MODELS`), the prompt (`prompts/review_spec.md`), the
+output schema (`review_schemas/review_spec.schema.json`), and the sources of the renderer (`s_render`:
 the export program's template and the approved titles by ontology are in it) and of the checks
 (`s_checks`).
 
@@ -79,8 +79,12 @@ LABEL_ROLE = budget.ROLE_BEHAVIOUR_REVIEW
 #: The files the implementation digest reads, relative to the agent directory: the prompt, the schema, the
 #: renderer, the checks, and the operator readings module, whose code decides which entries of the
 #: operator's record reach the request and against which source text they are checked.
-SOURCES = ("prompts/s_review.md", "harness/phases/review_schemas/s_review.schema.json", "harness/phases/s_render.py",
+SOURCES = ("prompts/review_spec.md", "harness/phases/review_schemas/review_spec.schema.json", "harness/phases/s_render.py",
            "harness/phases/s_checks.py", "harness/model/operator_readings.py")
+#: The name the digest records a file of `SOURCES` under where it is not the file's path: the path the file had
+#: when the digest was fixed, so that renaming a file changes no digest (and no review's key).
+DIGEST_NAMES = {"prompts/review_spec.md": "prompts/s_review.md",
+                "harness/phases/review_schemas/review_spec.schema.json": "harness/phases/review_schemas/s_review.schema.json"}
 
 
 def _file_sha(rel: str) -> str | None:
@@ -120,13 +124,13 @@ def digest(model: str | None, aliases: dict | None = None) -> str:
     """The implementation digest of S on the run's reviewer model `model` under the run's aliases: the
     name the run records the model as (`identity`) and the served names the operator approved for it
     (`SERVED_MODELS` and that name; the other names of the allow-list are not hashed), the other
-    constants and the bytes of every file in `SOURCES` (a missing file named as missing). A run fixes it
+    constants and the bytes of every file in `SOURCES`, each under its `DIGEST_NAMES` name (a missing file named as missing). A run fixes it
     at its first review entry, so a later model is another implementation."""
     ident = identity(model, aliases)
     return hashlib.sha256(json.dumps({"name": NAME, "model": ident, "effort": EFFORT, "max_output_tokens": MAX_OUTPUT_TOKENS,
                                       "answer_bytes": ANSWER_BYTES, "samples": SAMPLES, "input_bytes": INPUT_BYTES,
                                       "served_models": sorted(_approved(ident)), "label_role": LABEL_ROLE,
-                                      "files": {rel: _file_sha(rel) for rel in SOURCES}}, sort_keys=True).encode()).hexdigest()[:32]
+                                      "files": {DIGEST_NAMES.get(rel, rel): _file_sha(rel) for rel in SOURCES}}, sort_keys=True).encode()).hexdigest()[:32]
 
 
 def shown_reading(reading) -> dict:

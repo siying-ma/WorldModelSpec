@@ -88,7 +88,7 @@ review's `behaviour_review.exempt_row`, no S call); `render_defect` for anything
 show as the whitelist says (a narrowing or a standard whose words are not its node's law's, a case
 reference out of the shown rules, an abstraction without a catalogue row, a construct written as raw
 JSON, a node without a record or an export, a rule set whose members Core did not report, an exported
-rule no shown rule composes or selects); `input_too_large` for a prompt over the reviewer's input bound (`s_review.INPUT_BYTES`);
+rule no shown rule composes or selects); `input_too_large` for a prompt over the reviewer's input bound (`review_spec.INPUT_BYTES`);
 `no_approved_list` for an ontology without approved titles; `export_failed` when the Lean program did not
 run; `operator_readings_refused` when the operator's record refuses (its schema, a duplicate id, an
 approved entry without its basis, a pending entry with an answer, conflicting approved rulings, or an
@@ -122,8 +122,8 @@ from ..model import corpus
 from ..store import paths
 
 #: The template of S's prompt and the output schema S is shown and validated against.
-TEMPLATE = paths.PROMPTS / "s_review.md"
-SCHEMA = paths.REPO / "harness" / "phases" / "review_schemas" / "s_review.schema.json"
+TEMPLATE = paths.PROMPTS / "review_spec.md"
+SCHEMA = paths.REPO / "harness" / "phases" / "review_schemas" / "review_spec.schema.json"
 #: The Core whose decoder names the atoms block lists.
 CORE = paths.CORE
 #: The placeholders of every render of S's template, each filled once.
@@ -1834,7 +1834,7 @@ def render(view, reading, ledger, law: str, base: dict | None = None, *, exporte
     """S's input for `law` on `view` (the run, or a candidate's view with its library in force), its
     readings `reading` (a `Reading` or its data) and its plan in `ledger`. `base` (the run's context base)
     is not read: the render reads Core, the ontology and the corpus itself. `exporter(view, nodes)` stands
-    in for `export` (tests); `max_bytes` for the reviewer's input bound (`s_review.INPUT_BYTES` when None); `earlier` the
+    in for `export` (tests); `max_bytes` for the reviewer's input bound (`review_spec.INPUT_BYTES` when None); `earlier` the
     items of an earlier answer to assess again, with its `answer_sha` (module docstring). RenderRefused (module docstring)
     when no input may be sent."""
     from ..loop import permission_only, plan_closure
@@ -1920,7 +1920,7 @@ def render(view, reading, ledger, law: str, base: dict | None = None, *, exporte
         assemble(section_for(template, True), {**blocks, EARLIER: earlier_block(s_checks.shown_items(located))})
     n = len(prompt.encode())
     if max_bytes is None:
-        from .s_review import INPUT_BYTES as max_bytes
+        from .review_spec import INPUT_BYTES as max_bytes
     limit = max_bytes
     if n > limit:
         raise RenderRefused("input_too_large", f"{law}: the prompt is {n} bytes, over {limit}", nbytes=n)

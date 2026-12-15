@@ -1525,8 +1525,8 @@ class Bound(unittest.TestCase):
     """One answer-byte constant of 262,144, kept by the reviewer and read by the checks; an output bound of 64,000."""
 
     def test_constants(self):
-        from harness.phases import s_review
-        self.assertEqual((s_review.ANSWER_BYTES, s_review.MAX_OUTPUT_TOKENS, K.answer_bytes()), (262144, 64000, 262144))
+        from harness.phases import review_spec
+        self.assertEqual((review_spec.ANSWER_BYTES, review_spec.MAX_OUTPUT_TOKENS, K.answer_bytes()), (262144, 64000, 262144))
         self.assertFalse(hasattr(K, "MAX_ANSWER_BYTES"))
 
     def test_at_and_over_the_bound(self):
@@ -1535,13 +1535,13 @@ class Bound(unittest.TestCase):
 
     def test_one_constant(self):
         from unittest import mock
-        from harness.phases import s_review
-        d0 = s_review.digest("gpt-6.1-sol")
-        with mock.patch.object(s_review, "ANSWER_BYTES", 10):
+        from harness.phases import review_spec
+        d0 = review_spec.digest("gpt-6.1-sol")
+        with mock.patch.object(review_spec, "ANSWER_BYTES", 10):
             self.assertEqual(len(K.response_problems("a" * 11, "completed")), 1)
-            self.assertNotEqual(s_review.digest("gpt-6.1-sol"), d0)
-        with mock.patch.object(s_review, "MAX_OUTPUT_TOKENS", 1):
-            self.assertNotEqual(s_review.digest("gpt-6.1-sol"), d0)
+            self.assertNotEqual(review_spec.digest("gpt-6.1-sol"), d0)
+        with mock.patch.object(review_spec, "MAX_OUTPUT_TOKENS", 1):
+            self.assertNotEqual(review_spec.digest("gpt-6.1-sol"), d0)
 
 
 class Judge(unittest.TestCase):
@@ -1553,8 +1553,8 @@ class Judge(unittest.TestCase):
 
     def judge(self, text, status="completed", policy="strict"):
         from types import SimpleNamespace
-        from harness.phases import s_review
-        return s_review.S().judge(text, SimpleNamespace(context=CTX), policy, status=status)
+        from harness.phases import review_spec
+        return review_spec.S().judge(text, SimpleNamespace(context=CTX), policy, status=status)
 
     def test_valid(self):
         a = answer([cond("c1", r=rating("major_deviation", loc=L("bind[0]"), scenario=None)), conduct(r=rating("major_deviation"))],
@@ -1579,8 +1579,8 @@ class Judge(unittest.TestCase):
 
     def test_stand_in(self):
         from types import SimpleNamespace
-        from harness.phases import s_review
-        t = s_review.STest()
+        from harness.phases import review_spec
+        t = review_spec.STest()
         self.assertEqual(set(t.judge(t.ANSWER, SimpleNamespace(context={}), "strict")), self.KEYS)
 
 
@@ -1904,14 +1904,14 @@ class ConditionalDisposition(RevisionTwo):
 
     def test_judge_returns_the_list(self):
         from types import SimpleNamespace
-        from harness.phases import s_review
+        from harness.phases import review_spec
         a = answer([cond("c1", r=rating("major_deviation", loc=L("bind[0]"), scenario=bd(words_premises=[OPEN]))),
                     conduct(r=rating("major_deviation", scenario=bd(words_premises=[OPEN])))])
-        j = s_review.S().judge(json.dumps(a), SimpleNamespace(context=CTX2), "bounded", status="completed")
+        j = review_spec.S().judge(json.dumps(a), SimpleNamespace(context=CTX2), "bounded", status="completed")
         self.assertEqual((len(j["reading_dependent"]), j["findings"], j["disposition"]), (2, [], "s_conditional"))
         self.assertNotIn("data_conditional", j)
         self.assertEqual(sorted(h["kind"] for h in j["holes"]), ["conditional_difference"] * 2)
-        j = s_review.S().judge("{", SimpleNamespace(context=CTX2), "bounded", status="completed")
+        j = review_spec.S().judge("{", SimpleNamespace(context=CTX2), "bounded", status="completed")
         self.assertEqual((j["reading_dependent"], j["disposition"]), ([], "s_failed"))
 
 

@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from harness import loop
 from harness.agents import openai_runner, session
 from harness.checks import aggregates as checks
-from harness.phases import aggregate, behaviour_review, review, s_review
+from harness.phases import aggregate, behaviour_review, review, review_spec
 from harness.phases import validate as validate_phase
 from harness.store import budget, jsonl, paths
 from harness.store.state import Options
@@ -65,18 +65,18 @@ def requested(model):
 
 def old_s_digest(model):
     name = requested(model)
-    served = sorted(set(s_review.SERVED_MODELS) | ({name} if name else set()))
-    return hashlib.sha256(json.dumps({"name": s_review.NAME, "model": name, "effort": s_review.EFFORT,
-                                      "max_output_tokens": s_review.MAX_OUTPUT_TOKENS, "answer_bytes": s_review.ANSWER_BYTES,
-                                      "samples": s_review.SAMPLES, "input_bytes": s_review.INPUT_BYTES, "served_models": served,
-                                      "label_role": s_review.LABEL_ROLE,
-                                      "files": {rel: s_review._file_sha(rel) for rel in s_review.SOURCES}},
+    served = sorted(set(review_spec.SERVED_MODELS) | ({name} if name else set()))
+    return hashlib.sha256(json.dumps({"name": review_spec.NAME, "model": name, "effort": review_spec.EFFORT,
+                                      "max_output_tokens": review_spec.MAX_OUTPUT_TOKENS, "answer_bytes": review_spec.ANSWER_BYTES,
+                                      "samples": review_spec.SAMPLES, "input_bytes": review_spec.INPUT_BYTES, "served_models": served,
+                                      "label_role": review_spec.LABEL_ROLE,
+                                      "files": {review_spec.DIGEST_NAMES.get(rel, rel): review_spec._file_sha(rel) for rel in review_spec.SOURCES}},
                                      sort_keys=True).encode()).hexdigest()[:32]
 
 
 def old_input_key(request_sha, model, impl, base):
-    return behaviour_review._sha({"request": request_sha, "model": requested(model), "effort": s_review.EFFORT,
-                                  "max_output_tokens": s_review.MAX_OUTPUT_TOKENS, "impl": impl, "core": base.get("core"),
+    return behaviour_review._sha({"request": request_sha, "model": requested(model), "effort": review_spec.EFFORT,
+                                  "max_output_tokens": review_spec.MAX_OUTPUT_TOKENS, "impl": impl, "core": base.get("core"),
                                   "ontology": base.get("ontology")})[:32]
 
 
@@ -84,7 +84,7 @@ def points(o) -> dict:
     """Every identity point a run's options decide, outside the aggregates (`Aggregates`)."""
     run = SimpleNamespace(opts=o, iteration=2)
     aliases = session.model_aliases(o)
-    reviewer = s_review.S(o.reviewer_model, aliases)
+    reviewer = review_spec.S(o.reviewer_model, aliases)
     impl = behaviour_review.implementation_digest("s", model=o.reviewer_model, aliases=aliases)
     return {"context_base": loop.context_base(o, SEM),
             "review_settings": review.review_settings(run, (), review.CONCEPT_REVIEW_SETTINGS)["opts"],
@@ -176,9 +176,9 @@ class FreshRuns(Runs):
                          "86f8a6bb775572fab8d1ca650edfe65442f163d007101003dafea36b69c0d6b7")
 
     def test_the_allow_list(self):
-        self.assertEqual(s_review.served_models(HUB), (DIRECT, "openai/openai/gpt-6.1-sol"))
-        self.assertEqual(s_review.served_models(DIRECT), (DIRECT, "openai/openai/gpt-6.1-sol"))
-        self.assertEqual(s_review.served_models("gpt-x"), (DIRECT, "gpt-x"))
+        self.assertEqual(review_spec.served_models(HUB), (DIRECT, "openai/openai/gpt-6.1-sol"))
+        self.assertEqual(review_spec.served_models(DIRECT), (DIRECT, "openai/openai/gpt-6.1-sol"))
+        self.assertEqual(review_spec.served_models("gpt-x"), (DIRECT, "gpt-x"))
 
     def test_a_copy_on_the_same_names_has_no_alias(self):
         for name in (DIRECT, HUB):
@@ -199,8 +199,8 @@ class CopyAcrossNames(Runs):
         self.assertEqual(session.model_identities(o), {"model": PLANNER, "reviewer_model": DIRECT, "aggregate_verifier_model": DIRECT})
         source = opts(reviewer_model=DIRECT, aggregate_verifier_model=DIRECT)
         self.assertEqual(points(o), old_points(source))
-        self.assertEqual(s_review.S(HUB, session.model_aliases(o)).model, "openai/openai/gpt-6.1-sol")   # the request names the route
-        self.assertEqual(s_review.served_models(HUB, session.model_aliases(o)), (DIRECT, "openai/openai/gpt-6.1-sol"))
+        self.assertEqual(review_spec.S(HUB, session.model_aliases(o)).model, "openai/openai/gpt-6.1-sol")   # the request names the route
+        self.assertEqual(review_spec.served_models(HUB, session.model_aliases(o)), (DIRECT, "openai/openai/gpt-6.1-sol"))
 
     def test_a_hub_copy_of_a_hub_source_has_no_alias(self):
         self.saved("src", HUB)
@@ -341,7 +341,7 @@ class Requests(Base):
         budget._BUDGETS.clear()
 
     def s_send(self, model, call_dir, aliases=None):
-        return s_review.S(model, aliases).send(SimpleNamespace(opts=self.opts), SimpleNamespace(prompt=PROMPT), call_dir,
+        return review_spec.S(model, aliases).send(SimpleNamespace(opts=self.opts), SimpleNamespace(prompt=PROMPT), call_dir,
                                                "/review/s_law:op-1", stop_fields={"law": "law"})
 
     def test_each_name_sends_its_route(self):

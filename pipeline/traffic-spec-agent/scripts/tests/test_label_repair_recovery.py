@@ -27,7 +27,7 @@ from scripts.tests.test_candidate import Base, node_rec
 from scripts.tests.test_label_repair import L, N
 from scripts.tests.test_label_repair_lifecycle import REC5, Responder
 from scripts.tests.test_label_repair_session import DIFF5, REQUEST, repairing, set_verdict
-from scripts.tests.test_s_review_repair import repair as review_line_repair, reviewed, revise, s_row
+from scripts.tests.test_review_spec_repair import repair as review_line_repair, reviewed, revise, s_row
 
 
 class Stop(BaseException):

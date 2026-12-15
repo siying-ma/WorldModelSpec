@@ -19,7 +19,7 @@ from harness.phases import label_repair, plan, review_repair
 from scripts.tests.test_candidate import Base, node_rec
 from scripts.tests.test_label_repair import L, N
 from scripts.tests.test_label_repair_session import DIFF5, repair as label_line_repair, repairing
-from scripts.tests.test_s_review_repair import repair, reviewed, s_row
+from scripts.tests.test_review_spec_repair import repair, reviewed, s_row
 
 SITUATION = "SITUATION-PROBE: the subject proceeds fast past the place the words name"
 WHY = "WITHDRAWN-PROBE: the words carry two duties the cut joins"

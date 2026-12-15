@@ -53,15 +53,15 @@ class Template(unittest.TestCase):
         tmp = Path(tempfile.mkdtemp(prefix="s_anch_"))
         self.addCleanup(shutil.rmtree, tmp, True)
         t, s = tmp / "t.md", tmp / "s.json"
-        t.write_text(sectioned((FIX / "s_review.md").read_text()))
-        schema = json.loads((FIX / "s_review.schema.json").read_text())
+        t.write_text(sectioned((FIX / "review_spec.md").read_text()))
+        schema = json.loads((FIX / "review_spec.schema.json").read_text())
         s.write_text(json.dumps(schema))
         self.assertFalse(s_render.anchoring_available(t, s))
         schema["properties"]["withdrawn"] = {"type": "array"}
         schema["$defs"]["extra"]["properties"]["id"] = {"type": "string"}
         s.write_text(json.dumps(schema))
         self.assertTrue(s_render.anchoring_available(t, s))
-        self.assertFalse(s_render.anchoring_available(FIX / "s_review.md", s))
+        self.assertFalse(s_render.anchoring_available(FIX / "review_spec.md", s))
 
     def test_installed_placeholders_follow_the_template(self):
         text = s_render.TEMPLATE.read_text(encoding="utf-8")
@@ -73,8 +73,8 @@ class Render(unittest.TestCase):
     def setUpClass(cls):
         cls.world = World()
         cls.tmp = Path(tempfile.mkdtemp(prefix="s_anch_"))
-        cls.template = cls.tmp / "s_review.md"
-        cls.template.write_text(sectioned((FIX / "s_review.md").read_text()))
+        cls.template = cls.tmp / "review_spec.md"
+        cls.template.write_text(sectioned((FIX / "review_spec.md").read_text()))
 
     @classmethod
     def tearDownClass(cls):

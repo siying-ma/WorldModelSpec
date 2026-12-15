@@ -16,8 +16,8 @@ from scripts.tests import fake_reviewer
 from scripts.tests import test_s24_a2_stage as a2
 from scripts.tests.test_review_handover import required_policy, unfixed_policy
 
-REVIEWER_FILES = ("harness/phases/behaviour_review.py", "harness/phases/s_review.py", "harness/store/budget.py",
-                  "harness/agents/session.py", "harness/loop.py", "harness/phases/review_schemas/s_review.schema.json")
+REVIEWER_FILES = ("harness/phases/behaviour_review.py", "harness/phases/review_spec.py", "harness/store/budget.py",
+                  "harness/agents/session.py", "harness/loop.py", "harness/phases/review_schemas/review_spec.schema.json")
 
 
 class FirstEntry(unittest.TestCase):
@@ -59,10 +59,10 @@ class FirstEntry(unittest.TestCase):
     def test_a_prompt_among_them_still_needs_approval(self):
         with a2.world() as w:
             self.world(w)
-            self.reviewer_code(w, REVIEWER_FILES + ("prompts/s_review.md",))
+            self.reviewer_code(w, REVIEWER_FILES + ("prompts/review_spec.md",))
             self.refused(w, "give --prompts-approved")
             rec = stage.enter("r", "review", "G0", "t1", reviewer="fake", prompts_approved=self.approved())
-            self.assertEqual({c["path"]: c["class"] for c in rec["rows"][1]["changed_files"]}["prompts/s_review.md"], "first_review")
+            self.assertEqual({c["path"]: c["class"] for c in rec["rows"][1]["changed_files"]}["prompts/review_spec.md"], "first_review")
 
     def test_another_file_keeps_its_refusal(self):
         with a2.world() as w:
@@ -143,14 +143,14 @@ class FirstEntry(unittest.TestCase):
             self.assertEqual(got, {"harness/loop.py": "unclassified", "harness/phases/s_checks.py": "forbidden"})
 
     def test_the_first_entry_files_are_the_approved_set(self):
-        reviewer = {"harness/phases/behaviour_review.py", "harness/phases/s_review.py", "harness/phases/s_render.py",
-                    "harness/phases/s_checks.py", "prompts/s_review.md", "harness/model/operator_readings.py"}
+        reviewer = {"harness/phases/behaviour_review.py", "harness/phases/review_spec.py", "harness/phases/s_render.py",
+                    "harness/phases/s_checks.py", "prompts/review_spec.md", "harness/model/operator_readings.py"}
         billing = {"harness/store/budget.py", "harness/agents/session.py", "harness/agents/openai_runner.py"}
         wiring = {f"harness/{p}" for p in ("loop.py", "__main__.py", "phases/feedback.py", "phases/label_repair.py",
                                             "phases/review_repair.py", "phases/review_schema.py", "phases/training_data.py")}
         self.assertEqual(stage.FIRST_REVIEW_FILES, reviewer | billing | wiring)
         self.assertEqual(stage.FIRST_REVIEW_DIRS, ("harness/phases/review_schemas/",))
-        self.assertTrue(reviewer | {"harness/phases/review_schemas/s_review.schema.json"} <= stage.FORBIDDEN_FILES)
+        self.assertTrue(reviewer | {"harness/phases/review_schemas/review_spec.schema.json"} <= stage.FORBIDDEN_FILES)
         eff = {}
         got = {c["path"]: c["class"] for c in stage.classify({}, {"harness/phases/training_data.py": "x"}, eff, eff, False, first_entry=True)}
         self.assertEqual(got, {"harness/phases/training_data.py": "first_review"})

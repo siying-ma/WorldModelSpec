@@ -42,7 +42,7 @@ import harness.model
 from harness.checks import gate
 from harness.model import operator_readings
 from harness.lean import index_sync, lean
-from harness.phases import integrate, s_render, s_review
+from harness.phases import integrate, s_render, review_spec
 from harness.store import paths
 
 FIX = Path(__file__).resolve().parent / "fixtures" / "s" / "smoke34"
@@ -142,8 +142,8 @@ class World:
     def patched(self):
         st = ExitStack()
         st.enter_context(mock.patch.object(s_render, "CORE", self.tmp / "core"))
-        st.enter_context(mock.patch.object(s_render, "TEMPLATE", FIX / "s_review.md"))
-        st.enter_context(mock.patch.object(s_render, "SCHEMA", FIX / "s_review.schema.json"))
+        st.enter_context(mock.patch.object(s_render, "TEMPLATE", FIX / "review_spec.md"))
+        st.enter_context(mock.patch.object(s_render, "SCHEMA", FIX / "review_spec.schema.json"))
         st.enter_context(mock.patch.object(operator_readings, "PATH", self.operator_readings))
         return st
 
@@ -393,10 +393,10 @@ class Params(Base):
     def test_proposals_shown_in_a_copy_runs_order(self):
         reading = {"params": [{"name": "p.z"}, {"name": "p.d", "proposed": "x"}, {"name": "p.a"}, {"name": "p.b", "proposed": "y"}],
                    "declarations": [{"id": "int.b"}, {"id": "asm.a"}], "aggregates": []}
-        shown = s_review.shown_reading(reading)
+        shown = review_spec.shown_reading(reading)
         self.assertEqual([p["name"] for p in shown["params"]], ["p.z", "p.a", "p.b", "p.d"])
         self.assertEqual(shown["declarations"], reading["declarations"])
-        self.assertEqual(s_review.shown_reading(shown), shown)
+        self.assertEqual(review_spec.shown_reading(shown), shown)
 
     def test_an_appended_proposal_changes_no_request(self):
         names = [p["name"] for p in self.renders["LAW-20-1"].context["params"]]
@@ -404,18 +404,18 @@ class Params(Base):
         proposed = [p for p in self.world.reading["params"] if p.get("proposed") and p["name"] in names]
         self.assertTrue(proposed)
         given = copy.deepcopy(self.world.reading)
-        self.world.reading = s_review.shown_reading(given)
+        self.world.reading = review_spec.shown_reading(given)
         before = {law: self.world.render(law).prompt for law in self.renders}
         moved = [p for p in given["params"] if p["name"] != proposed[0]["name"]] + [proposed[0]]
-        self.world.reading = s_review.shown_reading({**given, "params": moved})
+        self.world.reading = review_spec.shown_reading({**given, "params": moved})
         for law in self.renders:
             self.assertEqual(self.world.render(law).prompt, before[law], law)
 
     def test_reviewer_shows_the_ordered_reading(self):
         reading = {"params": [{"name": "p.b", "proposed": "x"}, {"name": "p.a", "proposed": "y"}], "aggregates": [], "declarations": None}
         with mock.patch.object(s_render, "render") as render:
-            s_review.S().prepare("view", reading, "ledger", "LAW-20-1", {})
-        self.assertEqual(render.call_args.args[1], s_review.shown_reading(reading))
+            review_spec.S().prepare("view", reading, "ledger", "LAW-20-1", {})
+        self.assertEqual(render.call_args.args[1], review_spec.shown_reading(reading))
         self.assertEqual([p["name"] for p in render.call_args.args[1]["params"]], ["p.a", "p.b"])
 
 
@@ -836,10 +836,10 @@ class Approved(Base):
     def test_input_bound_fits_the_model(self):
         """The input bound counted one token per byte of the request (its JSON body at most 5.5% above the
         prompt) with the budget's framing tokens stays under the model's 922,000 input tokens."""
-        from harness.phases import s_review
+        from harness.phases import review_spec
         from harness.store import budget
-        self.assertEqual(s_review.INPUT_BYTES, 850_000)
-        self.assertLessEqual(s_review.INPUT_BYTES * 1055 // 1000 + budget.FRAMING_TOKENS, 922_000)
+        self.assertEqual(review_spec.INPUT_BYTES, 850_000)
+        self.assertLessEqual(review_spec.INPUT_BYTES * 1055 // 1000 + budget.FRAMING_TOKENS, 922_000)
 
     def test_demo38_ontology_list(self):
         """The training ontology demo38 was generated on (the merged ontology without its adjacent-intersections entry)
@@ -982,7 +982,7 @@ class Refusals(Base):
         with self.assertRaises(s_render.RenderRefused) as cm:
             self.world.render("LAW-20-1", max_bytes=n - 1)
         self.assertEqual((cm.exception.code, cm.exception.bytes), ("input_too_large", n))
-        self.assertLessEqual(max(r.bytes for r in self.renders.values()), s_review.INPUT_BYTES)
+        self.assertLessEqual(max(r.bytes for r in self.renders.values()), review_spec.INPUT_BYTES)
 
     def test_defects_refuse(self):
         self.world.rules["LAW_20_1"]["abstractions"] = ["no_such_abstraction"]
@@ -1511,12 +1511,12 @@ class Assemble(unittest.TestCase):
     def test_template_fixture_is_the_approved_prompt(self):
         """The fixture template and schema are the approved prompt and schema; the template's placeholders are
         exactly S's, each once."""
-        t = (FIX / "s_review.md").read_text(encoding="utf-8")
+        t = (FIX / "review_spec.md").read_text(encoding="utf-8")
         self.assertEqual(re.findall(r"\{([a-z_]+)\}", t), ["law", "definitions", "conventions", "atoms", "rules", "readings",
                                                            "output_schema"])
-        self.assertEqual(hashlib.sha256((FIX / "s_review.md").read_bytes()).hexdigest(),
+        self.assertEqual(hashlib.sha256((FIX / "review_spec.md").read_bytes()).hexdigest(),
                          "53759bb73f0aa934fd1c2a221e90c4e0d3fccc867d76c6dc1beac4a7cb5a0332")
-        self.assertEqual(hashlib.sha256((FIX / "s_review.schema.json").read_bytes()).hexdigest(),
+        self.assertEqual(hashlib.sha256((FIX / "review_spec.schema.json").read_bytes()).hexdigest(),
                          "5f8228a9600585fdf7f5e7733d7dc7ef1d873b9a8fb590c00a07aea5581b9b6d")
 
 

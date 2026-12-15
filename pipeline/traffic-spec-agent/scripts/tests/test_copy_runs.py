@@ -743,16 +743,16 @@ class CopiedReviewEvidence(unittest.TestCase):
 
     def test_s_reads_a_kept_answer_whole_or_not_at_all(self):
         from harness.agents import session
-        from harness.phases import s_review
+        from harness.phases import review_spec
         d = Path(tempfile.mkdtemp(prefix="kept-"))
         try:
             text = json.dumps({"obligations": []})
             raw = json.dumps({"text": text, "text_sha256": hashlib.sha256(text.encode()).hexdigest(), "served_model": "m"}).encode()
             (d / session.RESPONSE_FILE).write_bytes(raw)
-            got = s_review.S().kept(d)
+            got = review_spec.S().kept(d)
             self.assertEqual((got.state, got.text, got.response_sha), ("answered", text, hashlib.sha256(raw).hexdigest()))
             (d / session.RESPONSE_FILE).write_text(json.dumps({"text": text, "text_sha256": "0" * 64}))
-            self.assertIsNone(s_review.S().kept(d))
+            self.assertIsNone(review_spec.S().kept(d))
         finally:
             shutil.rmtree(d)
 

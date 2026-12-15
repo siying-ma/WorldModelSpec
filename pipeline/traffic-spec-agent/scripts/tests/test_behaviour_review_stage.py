@@ -224,15 +224,15 @@ class Policy(Base):
             self.assertEqual(br.counts(run, ledger)["s_clear"], [])
 
     def test_the_production_reviewer_refuses_entry_until_its_list_is_fixed(self):
-        from harness.phases import s_review
-        self.assertEqual(s_review.SERVED_MODELS, ("gpt-6.1-sol",))                     # the operator's list, exact names
+        from harness.phases import review_spec
+        self.assertEqual(review_spec.SERVED_MODELS, ("gpt-6.1-sol",))                     # the operator's list, exact names
         self.assertIsNone(br.entry_refusal(br.config_of({}), "s", model="gpt-6.1-sol"))   # installed whole: S may be fixed
-        with mock.patch.object(s_review, "_file_sha", lambda rel: "x"):
-            with mock.patch.object(s_review, "SERVED_MODELS", ()):
+        with mock.patch.object(review_spec, "_file_sha", lambda rel: "x"):
+            with mock.patch.object(review_spec, "SERVED_MODELS", ()):
                 self.assertIn("SERVED_MODELS is empty", br.entry_refusal(br.config_of({}), "s", model="gpt-6.1-sol"))
-            with mock.patch.object(s_review, "SERVED_MODELS", ("gpt-6.1-sol",)):
+            with mock.patch.object(review_spec, "SERVED_MODELS", ("gpt-6.1-sol",)):
                 self.assertIsNone(br.entry_refusal(br.config_of({}), "s", model="gpt-6.1-sol"))
-                with mock.patch.object(s_review, "INPUT_BYTES", None):
+                with mock.patch.object(review_spec, "INPUT_BYTES", None):
                     self.assertIn("INPUT_BYTES", br.entry_refusal(br.config_of({}), "s", model="gpt-6.1-sol"))
                 import sys, types                                                     # the renderer's list of approved titles
                 fake_render = types.SimpleNamespace(ontology_refusal=lambda path: None if path.name == "ok.md" else "no_approved_list",

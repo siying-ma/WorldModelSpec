@@ -5,7 +5,7 @@ counter. A kept repair commits the loop's progress (the operator's lines and the
 in its candidate's snapshot, so a stop past its commit point resumes with no line, gap or committed
 result lost and nothing said or asked twice.
 
-The world is the joint repair's tests' (`test_s_review_repair.reviewed`, with a second law awaiting
+The world is the joint repair's tests' (`test_review_spec_repair.reviewed`, with a second law awaiting
 its label repair): the library, the candidate, the snapshot, the journal, the ledger, the routing,
 the label check and the gap ledger are the real ones; the reviewer is the stand-in with the
 production contracts, and the sessions are scripted."""
@@ -23,7 +23,7 @@ from harness.store.state import Run, commit_state, prog_paths
 from scripts.tests.test_behaviour_review_stage import Crash
 from scripts.tests.test_candidate import Base
 from scripts.tests.test_label_repair import L, N, RECS, spec
-from scripts.tests.test_s_review_repair import revise, reviewed, s_row
+from scripts.tests.test_review_spec_repair import revise, reviewed, s_row
 
 #: L-3 disagrees with one of its labels as well: it awaits its label repair beside L-5.
 RECS3 = RECS + [("r3b", L[3], "violation", False, spec(N[3], "compliant"))]

@@ -345,7 +345,7 @@ class Conditional(Base):
 
 
 class RealProducer(Base):
-    """The stage on the real checks: S's judge (`s_review.S.judge`, the rules of `s_checks`) on answers in the
+    """The stage on the real checks: S's judge (`review_spec.S.judge`, the rules of `s_checks`) on answers in the
     approved output form, judged on a context that shows an approved and a pending operator entry. Open
     premises (naming the pending entry, plainly or in brackets, an unknown entry, or none) give conditional rows
     the stage keeps and lists for the operator by entry or question. Their holes keep the review from clear
@@ -355,13 +355,13 @@ class RealProducer(Base):
 
     def world(self, **cfg):
         from types import SimpleNamespace
-        from harness.phases import s_review
+        from harness.phases import review_spec
         from scripts.tests import test_s_checks as C
         self.C = C
         w = rworld(kind="review", **cfg)
         run, ledger, fake, persist = w.__enter__()
         self.addCleanup(w.__exit__, None, None, None)
-        fake.judge = lambda text, rendered, policy, status=None: s_review.S().judge(
+        fake.judge = lambda text, rendered, policy, status=None: review_spec.S().judge(
             text, SimpleNamespace(context=C.CTX2), policy, status=status or "completed")
         return run, ledger, fake, persist
 

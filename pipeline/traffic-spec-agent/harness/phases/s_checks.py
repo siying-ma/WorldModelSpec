@@ -62,7 +62,7 @@ locations, the locations of a behaviour difference's `rule_basis` included.
 
 `check_answer(raw, status, ctx)` reads one received answer in a fixed order, each step only when
 the one before found nothing: the response status must be `completed` (an answer cut off by the
-output bound is not) and the answer at most `s_review.ANSWER_BYTES` UTF-8 bytes
+output bound is not) and the answer at most `review_spec.ANSWER_BYTES` UTF-8 bytes
 (`response_problems`); the text must be one JSON object; it must validate against the output
 schema; and `answer_problems` must find nothing. Any problem makes the whole answer invalid: the
 review is not complete, nothing of the answer is truncated or adopted, and its findings are only
@@ -349,7 +349,7 @@ from pathlib import Path
 from ..model import corpus
 
 #: The output schema S is shown and its answer is validated against, one file for both.
-SCHEMA_PATH = Path(__file__).resolve().parent / "review_schemas" / "s_review.schema.json"
+SCHEMA_PATH = Path(__file__).resolve().parent / "review_schemas" / "review_spec.schema.json"
 #: At most this many conditions in one answer; the schema alone admits obligations × conditions more.
 MAX_CONDITIONS = 400
 #: The response status of an answer that may be read.
@@ -392,9 +392,9 @@ DEVIATIONS = ("minor_deviation", "major_deviation")
 
 
 def answer_bytes() -> int:
-    """The answer's bound in UTF-8 bytes: the reviewer's one constant (`s_review.ANSWER_BYTES`)."""
-    from . import s_review
-    return s_review.ANSWER_BYTES
+    """The answer's bound in UTF-8 bytes: the reviewer's one constant (`review_spec.ANSWER_BYTES`)."""
+    from . import review_spec
+    return review_spec.ANSWER_BYTES
 
 
 def norm(text):

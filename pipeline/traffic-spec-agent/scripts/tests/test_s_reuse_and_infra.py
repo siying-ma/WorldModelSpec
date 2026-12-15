@@ -21,7 +21,7 @@ from unittest import mock
 
 from harness.phases import behaviour_review as br
 from harness.phases import candidate as cand
-from harness.phases import s_review
+from harness.phases import review_spec
 from scripts.tests.fake_reviewer import CLEAR, answer, finding, hole
 from scripts.tests.test_behaviour_review_stage import persist_of, reload, review, rworld, script
 from scripts.tests.test_candidate import Base, files, node_rec
@@ -115,16 +115,16 @@ class InputKey(Base):
         self.assertEqual(len({k, *changed}), 8)
 
     def test_the_implementation_digest_binds_the_prompt_the_schema_and_the_constants(self):
-        d = s_review.digest(M)
-        for rel in ("prompts/s_review.md", "harness/phases/review_schemas/s_review.schema.json", "harness/phases/s_render.py",
+        d = review_spec.digest(M)
+        for rel in ("prompts/review_spec.md", "harness/phases/review_schemas/review_spec.schema.json", "harness/phases/s_render.py",
                     "harness/phases/s_checks.py"):
-            real = s_review._file_sha
-            with self.subTest(rel), mock.patch.object(s_review, "_file_sha", lambda r, rel=rel, real=real: "x" if r == rel else real(r)):
-                self.assertNotEqual(s_review.digest(M), d)
+            real = review_spec._file_sha
+            with self.subTest(rel), mock.patch.object(review_spec, "_file_sha", lambda r, rel=rel, real=real: "x" if r == rel else real(r)):
+                self.assertNotEqual(review_spec.digest(M), d)
         for name, v in (("EFFORT", "low"), ("MAX_OUTPUT_TOKENS", 1), ("SERVED_MODELS", ("gpt-6.1-sol", "other"))):
-            with self.subTest(name), mock.patch.object(s_review, name, v):
-                self.assertNotEqual(s_review.digest(M), d)
-        self.assertNotEqual(s_review.digest("gpt-other"), d)                       # the run's model
+            with self.subTest(name), mock.patch.object(review_spec, name, v):
+                self.assertNotEqual(review_spec.digest(M), d)
+        self.assertNotEqual(review_spec.digest("gpt-other"), d)                       # the run's model
 
     def test_the_request_digest_is_of_the_whole_prompt_sent(self):
         from harness.phases import s_render
@@ -304,7 +304,7 @@ class IndexBuilt(unittest.TestCase):
         rendered = SimpleNamespace(prompt="p", defects=[], request_sha="r", bytes=1)
         prod = SimpleNamespace(prepare=mock.Mock(return_value=rendered), input_bytes=10, test_only=False)
         stand_in = SimpleNamespace(prepare=mock.Mock(return_value=rendered), input_bytes=10, test_only=True)
-        with mock.patch.object(br, "index_built") as built, mock.patch("harness.phases.s_review.size_of", return_value=1):
+        with mock.patch.object(br, "index_built") as built, mock.patch("harness.phases.review_spec.size_of", return_value=1):
             br.render_for(None, {}, None, "L", stand_in, {})
             self.assertEqual(built.call_count, 0)
             self.assertEqual(br.render_for(None, {}, None, "L", prod, {}), (rendered, None))
