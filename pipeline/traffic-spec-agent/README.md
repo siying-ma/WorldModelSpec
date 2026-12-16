@@ -82,10 +82,12 @@ modules the stages share sit in one folder each.
 | `harness/checks/` | `validate_a.py`, `gate.py`, `aggregates.py`, `reuse.py` | the deterministic acceptance checks: validator A, the gate, the aggregate validator, and the gate's structural reuse checks (literal instances of a catalogued body in Core's exported, unexpanded syntax) |
 | `harness/tools/` | `split.py`, `score_split.py`, `handoff.py`, `stage.py` | operator commands: the train/full Core swap, the test-run scorer, the export and verification of a split run's checkpoint, and a run's stage transitions and the amendment of its active stage, with the commands that read and restore a closed stage |
 
-Imports point one way. `model/` and `store/` import nothing else in the harness; `lean/` and
+At module level, imports point one way. `model/` and `store/` import only each other; `lean/` and
 `agents/` build on them; `checks/` builds on `model/`, `store/` and `lean/`; `phases/` uses all
-of these, and `loop.py` and `__main__.py` sit on top. A new module goes in the folder whose role it
-has, and imports only from the folders below it.
+of these, and `loop.py` and `__main__.py` sit on top. Some functions of the lower folders import a
+higher one inside the function, to reach a phase or the loop when they run (`store/` reaches
+`phases/`, `tools/`, `agents/` and `loop`; `lean/` and `agents/` reach `phases/`). A new module goes
+in the folder whose role it has, and imports at module level only from the folders below it.
 
 ## Core structure
 
