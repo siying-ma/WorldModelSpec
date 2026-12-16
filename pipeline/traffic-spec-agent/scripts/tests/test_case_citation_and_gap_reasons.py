@@ -193,7 +193,6 @@ class GapReasons(unittest.TestCase):
                   "nearest": ["`ru.motor_vehicle`: 'a self-propelled vehicle' admits vehicles of every use"]}
         self.assertEqual(validate_a.withdrawal_gap(legacy)["nearest"],
                          [{"id": "ru.motor_vehicle", "why": "'a self-propelled vehicle' admits vehicles of every use"}])
-        self.assertFalse(validate_a.WITHDRAW_LEGACY_SHAPE)
         for kind in ("atom", "operator"):
             out = validate_a.withdraw_reason_defects("TST_1", {**legacy, "kind": kind}, ONTO, set(), con)
             self.assertTrue(any("states `distinction` None" in e for e in out), (kind, out))

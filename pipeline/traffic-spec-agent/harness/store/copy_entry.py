@@ -205,12 +205,6 @@ def _files_digest(files: dict[Path, bytes]) -> str:
     return h.hexdigest()[:24]
 
 
-def corpus_digest(laws: Path) -> str:
-    """The digest of a corpus as a run's semantic input `corpus` computes it: each present file of
-    `corpus_files`, its path relative to the repository and its bytes, in path order; 24 hex digits."""
-    return _files_digest({p: p.read_bytes() for p in corpus_files(laws) if p.is_file()})
-
-
 def rows_of(text: str) -> dict[str, str]:
     """Each law of a corpus file's text by id, as its line stands (no trailing newline), in file order."""
     out = {}
@@ -814,7 +808,7 @@ def option_refusal(opts, new: bool, saved: dict | None) -> str | None:
         was = (saved or {}).get("copy_from")
         if src != was:
             return (f"the run's source is fixed at its first launch ({was!r}); this launch names {src!r}" if was else
-                    f"`--copy_from` names a source only at a run's first launch, and this run was started without one")
+                    "`--copy_from` names a source only at a run's first launch, and this run was started without one")
         return None
     if not src:
         return None

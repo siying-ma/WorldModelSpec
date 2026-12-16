@@ -841,7 +841,7 @@ class RealCorrespondence(unittest.TestCase):
         from harness.phases import s_checks
         d = s_checks.derive(a, ctx)
         return {"law_id": ctx["law_id"], "policy": "strict", "findings": d["findings"], "holes": d["holes"],
-                "disposition": s_checks.disposition(s_checks.answer_problems(a, ctx), d)}
+                "disposition": s_checks.disposition(s_checks.answer_problems(a, ctx), d, "strict")}
 
     def progress(self, old_a, new_a, ctx=None):
         """The target's progress on its re-check `new_a` against its review `old_a`, every rule part counted changed

@@ -73,8 +73,6 @@ LABELS_REFUSAL = "a labels stage is entered from a review stage only: no law is 
 UNSPLIT_REFUSAL = ("a staged run generates, reviews and checks labels in separate stages: a launch that both generates and "
                    "checks labels (neither --label_deferred nor --label_stage) is refused; launch with --label_deferred "
                    "in a generation stage")
-#: The states of a transition, in order; any launch is refused while the last transition is short of `done`.
-TRANSITION_STATES = ("prepared", "committed", "applied", "exported", "done")
 
 
 def is_machinery(rel: str | Path) -> bool:

@@ -127,7 +127,7 @@ class Base(unittest.TestCase):
         p = K.answer_problems(a, CTX)
         self.assertEqual(len(p), problems, p)
         d = K.derive(a, CTX)
-        return p, d, K.disposition(p, d)
+        return p, d, K.disposition(p, d, "strict")
 
     def kinds(self, d):
         return sorted(f["kind"] for f in d["findings"])
@@ -258,13 +258,13 @@ class Checks(Base):
         self.assertIn("conditions[1].quote: source 'atom:ev.stopped' is of kind 'atom'", p[0])
         bare = {k: v for k, v in CTX.items() if k != "kinds"}
         self.assertEqual(K.answer_problems(answer(), bare), ["the context gives no source kinds"])
-        self.assertEqual(K.disposition(K.answer_problems(answer(), bare), K.derive(answer(), bare)), "s_failed")
+        self.assertEqual(K.disposition(K.answer_problems(answer(), bare), K.derive(answer(), bare), "strict"), "s_failed")
         unkinded = dict(CTX, kinds={k: v for k, v in CTX["kinds"].items() if k != "T-1"})
         p = K.answer_problems(answer(), unkinded)
         self.assertEqual((len(p), all("'T-1' is of kind None" in x for x in p)), (3, True))
         unkinded = dict(CTX, kinds={k: v for k, v in CTX["kinds"].items() if k != "def:driver"})
         self.assertEqual(K.answer_problems(answer(), unkinded), [])
-        self.assertEqual(K.disposition([], K.derive(answer(), unkinded)), "s_incomplete")
+        self.assertEqual(K.disposition([], K.derive(answer(), unkinded), "strict"), "s_incomplete")
 
     def test_locations(self):
         self.run_answer(answer([cond("c1", r=rating(loc=L("bind[1]"))), conduct()]), 1)
@@ -452,11 +452,11 @@ class Table(Base):
 
     def test_disposition(self):
         empty = {"findings": [], "holes": [], "minor_under_abstraction": [], "extra_none": []}
-        self.assertEqual(K.disposition([], empty), "s_clear")
-        self.assertEqual(K.disposition(["x"], dict(empty, findings=[{}])), "s_failed")
-        self.assertEqual(K.disposition([], None), "s_failed")
-        self.assertEqual(K.disposition([], dict(empty, holes=[{}], findings=[{}])), "s_finding")
-        self.assertEqual(K.disposition([], dict(empty, holes=[{}])), "s_incomplete")
+        self.assertEqual(K.disposition([], empty, "strict"), "s_clear")
+        self.assertEqual(K.disposition(["x"], dict(empty, findings=[{}]), "strict"), "s_failed")
+        self.assertEqual(K.disposition([], None, "strict"), "s_failed")
+        self.assertEqual(K.disposition([], dict(empty, holes=[{}], findings=[{}]), "strict"), "s_finding")
+        self.assertEqual(K.disposition([], dict(empty, holes=[{}]), "strict"), "s_incomplete")
         with self.assertRaises(ValueError):
             K.disposition([], empty, policy="lenient")
 
@@ -508,7 +508,7 @@ class SectionNineGrounding(Base):
         a = answer([cond("c1", terms=[t]), conduct()])
         p = K.answer_problems(a, ctx)
         d = K.derive(a, ctx)
-        return p, d, K.disposition(p, d)
+        return p, d, K.disposition(p, d, "strict")
 
     def test_an_approved_section_nine_entry_grounds_a_term(self):
         self.assertTrue(K.approved_grounding(GCTX, S94G))
@@ -563,7 +563,7 @@ class Rendered(unittest.TestCase):
         self.assertEqual(list(VALIDATOR.iter_errors(a)), [])
         self.assertEqual(K.answer_problems(a, ctx), [])
         d = K.derive(a, ctx)
-        self.assertEqual((K.disposition([], d), d["approved_minor"][0]["approved"], [n["why"] for n in d["notes"]]),
+        self.assertEqual((K.disposition([], d, "strict"), d["approved_minor"][0]["approved"], [n["why"] for n in d["notes"]]),
                          ("s_clear", entry, ["no_behaviour_difference"]))
         bad = copy.deepcopy(a)
         bad["obligations"][0]["conditions"][0]["location"] = dict(loc0, path=loc0["path"] + ".none")
@@ -577,7 +577,7 @@ class Rendered(unittest.TestCase):
                                                                      grounding_source=src)]
             self.assertEqual(K.answer_problems(hole, ctx), [])
             d = K.derive(hole, ctx)
-            self.assertEqual(([h["kind"] for h in d["holes"]], d["findings"], K.disposition([], d)),
+            self.assertEqual(([h["kind"] for h in d["holes"]], d["findings"], K.disposition([], d, "strict")),
                              (["ungrounded"], [], "s_incomplete"), src)
         good = copy.deepcopy(a)                                                 # a term grounded in an atom row
         good["obligations"][0]["conditions"][0]["terms"][0].update(grounding=words(ctx["sources"][atom], 1, 4),
@@ -598,12 +598,12 @@ class Rendered(unittest.TestCase):
             minor["obligations"][0]["conditions"][1]["approved_abstraction"] = {"section": sec, "quote": quote}
             self.assertEqual(K.answer_problems(minor, ctx), [])
             d = K.derive(minor, ctx)
-            self.assertEqual(([f["kind"] for f in d["findings"]], [n["why"] for n in d["notes"]], K.disposition([], d)),
+            self.assertEqual(([f["kind"] for f in d["findings"]], [n["why"] for n in d["notes"]], K.disposition([], d, "strict")),
                              ([], ["no_behaviour_difference", "no_behaviour_difference"], "s_clear"), sec)
             self.assertEqual([w["kind"] for w in d["warnings"]], ["approval_not_credited"], sec)
         for sec in (S92, f"[{S92}]"):
             minor["obligations"][0]["conditions"][1]["approved_abstraction"] = {"section": sec, "quote": q}
-            self.assertEqual(K.disposition([], K.derive(minor, ctx)), "s_clear", sec)
+            self.assertEqual(K.disposition([], K.derive(minor, ctx), "strict"), "s_clear", sec)
         q81 = words(ctx["approved"][S81], 0, 8)
         sign, number = S81[0], S81[1:]                                         # the id is the section sign and its number
         for sec in (number, f"{S81} Operationalization", f"{sign} {number}", f" {S81}", f"{S81} ", f"[{S81}] Operationalization",
@@ -612,7 +612,7 @@ class Rendered(unittest.TestCase):
             d = K.derive(minor, ctx)
             self.assertEqual((d["approved_minor"], [w["kind"] for w in d["warnings"]]), ([], ["approval_not_credited"]), sec)
         minor["obligations"][0]["conditions"][1]["approved_abstraction"] = {"section": f"[{S81}]", "quote": q81}
-        self.assertEqual(K.disposition([], K.derive(minor, ctx)), "s_clear")
+        self.assertEqual(K.disposition([], K.derive(minor, ctx), "strict"), "s_clear")
 
 
 def derived(a, ctx=CTX):
@@ -741,9 +741,10 @@ class Bounded(Base):
 
     def test_names(self):
         self.assertEqual(K.POLICIES, ("strict", "bounded"))
-        self.assertEqual(set(K.CERTIFIED), {"s_clear", "s_conditional", "not_applicable_permission"})
-        self.assertTrue(set(K.CERTIFIED) < set(K.DISPOSITIONS))
-        self.assertEqual(len(K.DISPOSITIONS), 6)
+        from harness.phases import behaviour_review as br
+        self.assertEqual(set(br.CERTIFIED), {"s_clear", "s_conditional", "not_applicable_permission"})
+        self.assertTrue(set(br.CERTIFIED) < set(br.DISPOSITIONS))
+        self.assertEqual(len(br.DISPOSITIONS), 6)
 
 
 class Covers(Base):
@@ -1180,9 +1181,9 @@ class DerivationTable(Base):
         for k in ("approved_minor", "notes", "parameter_disputes", "corpus_questions", "warnings"):
             derived[k] = [{"kind": "x"}]
         derived["clusters"] = [["a", "b"]]
-        self.assertEqual(K.disposition([], derived), "s_clear")
-        self.assertEqual(K.disposition([], dict(derived, holes=[{"kind": "gap"}])), "s_incomplete")
-        self.assertEqual(K.disposition([], dict(derived, findings=[{}])), "s_finding")
+        self.assertEqual(K.disposition([], derived, "strict"), "s_clear")
+        self.assertEqual(K.disposition([], dict(derived, holes=[{"kind": "gap"}]), "strict"), "s_incomplete")
+        self.assertEqual(K.disposition([], dict(derived, findings=[{}]), "strict"), "s_finding")
 
 
 class ScenarioValidity(Base):
@@ -1686,7 +1687,7 @@ class Premises(RevisionTwo):
         got, problems = K.check_answer(json.dumps(a), "completed", CTX2)
         self.assertEqual((problems, got is not None), ([], True))
         d = K.derive(got, CTX2)
-        self.assertEqual((self.where(d)["notes"], d["findings"], K.disposition(problems, d)),
+        self.assertEqual((self.where(d)["notes"], d["findings"], K.disposition(problems, d, "strict")),
                          (["premise_quote"], [], "s_clear"))
         self.assertEqual(d["notes"][0]["behaviour_difference"]["words_premises"], [twice])
 
@@ -1985,7 +1986,7 @@ class R3Occurrence(unittest.TestCase):
             self.assertIsNone(got, cid)
             self.assertEqual([p.split(":")[0] for p in problems], case["unlocated"], cid)
             self.assertTrue(all("gives no occurrence" in p for p in problems), cid)
-            self.assertEqual(K.disposition(problems, None), "s_failed")
+            self.assertEqual(K.disposition(problems, None, "strict"), "s_failed")
             self.assertEqual(K.answer_problems(json.loads(raw), ctx), problems, cid)
 
     def test_valid_with_the_occurrence(self):
@@ -2280,7 +2281,7 @@ class PartMarks(RevisionTwo):
                    extras=[extra(lc={"quote": "an officer directs otherwise", "quote_source": "T-1"})])
         got, problems = K.check_answer(json.dumps(a), "completed", CTX_M)
         self.assertEqual((problems, got is not None), ([], True))
-        self.assertEqual(K.disposition(problems, K.derive(got, CTX_M)), "s_finding")
+        self.assertEqual(K.disposition(problems, K.derive(got, CTX_M), "strict"), "s_finding")
 
     def test_a_repeated_quote_keeps_the_whole_texts_occurrences(self):
         q = "A driver shall stop before entering the crosswalk"

@@ -719,7 +719,6 @@ def run_node_repair(run: Run, node, reasons: list[str], last_task: Path, law: co
     with one re-ask; `validation.txt` records the outcome, and a re-ask keeps the first attempt's
     record, verdict and the re-ask's prompt beside it (`_reask`). Returns the directory."""
     from ..checks import validate_a
-    from ..model.blueprint import Node
     d = run.iter / "repair" / node.id
     d.mkdir(parents=True, exist_ok=True)
     (d / "planned.json").write_text(json.dumps(node.raw, ensure_ascii=False, indent=1), encoding="utf-8")   # what the record keeps whatever the session writes

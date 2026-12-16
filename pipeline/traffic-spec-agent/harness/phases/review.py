@@ -28,7 +28,7 @@ from pathlib import Path
 
 from ..agents import render, session
 from ..lean import index_sync, lean, render_formula, surface
-from ..lean.surface import _decode_source, decoder_fields, decoder_keys, read_part, trace_schema, unread_keys
+from ..lean.surface import _decode_source, decoder_fields, decoder_keys, read_part, unread_keys
 from ..model import corpus, nodeid, ontology
 from ..model.blueprint import Node, span_offsets
 from ..model.reading import Reading
@@ -584,11 +584,6 @@ def rows_of(run_id: str) -> list[dict]:
         folded = [r for r in folded if str(r.get("subject", "")).startswith("drv.")
                   or nodeid.law_of(str(r.get("subject", "")))[0] not in listed]
     return folded + jsonl.read_strict(paths.run_dir(run_id) / "rulings.jsonl")
-
-
-def effective_rows_of(run_id: str) -> list[dict]:
-    """The rulings rows of the stored run `run_id` (`rows_of`) that no later row supersedes."""
-    return effective_rows(rows_of(run_id))
 
 
 def effective_rows(rows: list[dict]) -> list[dict]:

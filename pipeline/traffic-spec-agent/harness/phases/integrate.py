@@ -535,14 +535,6 @@ def entry_kind(entry) -> str:
     return "other"
 
 
-def admission_paused(run, ident: str, key: str) -> dict | None:
-    """The record's timeout entry when it has reached `ADMISSION_TIMEOUT_BOUND` under `key`, else None."""
-    hit = read_admission(run).get(ident)
-    if entry_kind(hit) == "timeout" and hit.get("key") == key and hit["timeouts"] >= ADMISSION_TIMEOUT_BOUND:
-        return hit
-    return None
-
-
 def recheck_contexts(run: Run, reading: Reading, base: dict, laws: dict, only: set[str] | None = None,
                      waiting=frozenset()) -> tuple[list[str], list[str], list[str]]:
     """Every accepted record of the run's effective view (its base chain's and its own) whose

@@ -206,7 +206,7 @@ def acknowledge(usage_file: Path, stop_id: str, record_sha: str, record: dict, r
 
 def _stopped_why(stopped: list[dict]) -> str:
     """Why the run's sends are refused: every open stop, by id and reason."""
-    return (f"the run's sends are stopped until the operator acknowledges each open stop: "
+    return ("the run's sends are stopped until the operator acknowledges each open stop: "
             + "; ".join(f"`{x['stop']}` ({x.get('reason')}: {str(x.get('why', ''))[:200]})" for x in stopped))
 
 

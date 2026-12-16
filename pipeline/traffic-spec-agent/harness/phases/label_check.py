@@ -689,8 +689,6 @@ def render_evidence(chk: LawCheck, repair_goal: str | None = None) -> str:
 REPAIR_GOALS = ("labelled semantic", "performance", "coverage")
 #: The statuses that decide a plain label: agreement or disagreement.
 DECIDED = ("match", "mismatch")
-#: The versions a run's comparison set is bound to; a launch on other values is refused.
-SET_VERSIONS = ("data_version", "label_contract", "scoring")
 
 
 def _digest(x) -> str:
@@ -1013,7 +1011,6 @@ def label_hook(ctx: Training, prior: dict[str, dict], plans: dict[str, list[str]
     check of a law whose inputs are unchanged (`reuse_key`) and compares it again with the check
     established now."""
     from .candidate import CheckResult
-    from ..model.blueprint import Node
 
     def hook(txn, aff) -> list:
         laws = sorted(set(aff.laws) | ({target} if target else set()))

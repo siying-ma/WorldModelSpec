@@ -50,7 +50,7 @@ class OperatorGrounding(unittest.TestCase):
     def judged(self, a, ctx=OCTX):
         p = K.answer_problems(a, ctx)
         d = K.derive(a, ctx) if not p else K.empty()
-        return p, d, K.disposition(p, None if p else d)
+        return p, d, K.disposition(p, None if p else d, "strict")
 
     def test_a_term_grounded_in_a_shown_approved_operator_entry_is_valid_and_no_hole(self):
         for source in ("r-corner", "[r-corner]"):

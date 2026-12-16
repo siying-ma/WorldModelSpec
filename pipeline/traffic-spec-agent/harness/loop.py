@@ -27,7 +27,7 @@ from .store.budget import BudgetPaused, RunPaused, RunStopped
 from .store import shared_failures
 from .store.shared_failures import DefectPaused, SharedFailures
 from .model.reading import Reading, declaration_entry, declared_items, reviewed_form
-from .store.state import (Availability, COVERAGE_CHANGED, FENCED, MISSING, OPERATOR, PLANNER_CODES, SUPERSEDED, UNPUBLISHED, USABLE, base_code)
+from .store.state import (Availability, COVERAGE_CHANGED, FENCED, OPERATOR, PLANNER_CODES, UNPUBLISHED, USABLE)
 from .store.state import (Options, Run, RUN_VERSION, acceptance_policy, acceptance_policy_refusal, chain_version_refusal, commit_state,
                           policy_defects, saved_version_refusal, snapshot_defects, stage_policy_refusal)
 from .model.mapping import MappingIndex
@@ -2383,7 +2383,7 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
     carried = [Node(d) for d in prog["carried"] if d["node_id"] not in run.all_nodes()]
     if opts.label_stage:                               # a label stage plans and codes nothing new: it checks and repairs
         return label_iteration(run, opts, prog, persist, ledger, concept_ledger, gap_ledger, by_id, defs, onto, training)
-    if opts.review_stage:                              # a review stage draws and checks properties: no plan, code or label
+    if opts.review_stage:                              # a review stage runs the rule reviewer: no plan, code or label
         return review_iteration(run, opts, prog, persist, ledger, concept_ledger)
 
     # --- aggregates: reconcile admissions before any repair, plan, validation or coding work.

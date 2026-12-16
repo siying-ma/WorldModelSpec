@@ -79,7 +79,6 @@ def write(run_id: str, stage_id: str, transition_id: str) -> dict:
     written once: an equal one already there is returned as it is, a different one is refused. The
     snapshot is then verified both ways against the stored export."""
     rd = paths.run_dir(run_id)
-    hd = rd / "handoff"
     raw = {name: (rd / name).read_bytes() for name in CONTROL if (rd / name).is_file()}
     if len(raw) < len(CONTROL):
         raise _refuse(f"`{run_id}` has no whole handoff export ({', '.join(n for n in CONTROL if n not in raw)} missing): "

@@ -413,7 +413,6 @@ class Cli:
         from .phases import label_check as lc
         from .store import owner
         from .store.state import Run
-        from .model.blueprint import Node
         from .loop import semantic_inputs
         from recorded import dataset as dataset_mod, source_check
         _refuse_stored_run(run_id, "scored")
@@ -692,7 +691,7 @@ class Cli:
         `reason`) is kept with its digest in the law's state, and the same record again changes nothing.
         It is an operator's action, not a stop: no stop, limit, count or credential changes. It takes
         the library, so never beside a live run.
-        `finding`, `redraft` and `limits` are not implemented in this harness and are refused."""
+        Any other decision is refused."""
         from .store.budget import AcknowledgeRefused
         from .store.state import Run
         from .phases import behaviour_review

@@ -496,11 +496,6 @@ def gap_reason_defects(nid: str, g: dict, onto: Ontology, concept_ids: set[str],
     return errs
 
 
-#: Whether a repair's withdrawal of kind `atom` or `operator` may leave out `distinction` and
-#: `changes`. The repair prompts ask for both, so it may not; what it states is checked either way.
-WITHDRAW_LEGACY_SHAPE = False
-
-
 def withdrawal_gap(wd: dict) -> dict:
     """A repair's withdrawal of kind `atom` or `operator` as the gap it files: its `missing` is the
     proposal, its `distinction` and `changes` are kept as stated, and each `nearest` entry is
@@ -521,20 +516,18 @@ def withdrawal_gap(wd: dict) -> dict:
 def withdraw_reason_defects(nid: str, wd: dict, onto: Ontology, concept_ids: set[str], constructors: set[str]) -> list[str]:
     """The reasons a repair's withdrawal of kind `atom` or `operator` states, held to the gap's own
     check (`gap_reason_defects` on `withdrawal_gap`) before it files a gap: a `distinction` of the
-    driving task (`GAP_DISTINCTIONS`), `changes`, and at least one nearest id with its `why`. While
-    `WITHDRAW_LEGACY_SHAPE` holds, a withdrawal that leaves out `distinction` or `changes` is not
-    returned for that. A withdrawal of another kind files no gap and is not checked here."""
+    driving task (`GAP_DISTINCTIONS`), `changes`, and at least one nearest id with its `why`. A
+    withdrawal of another kind files no gap and is not checked here."""
     if wd.get("kind") not in GAP_KINDS:
         return []
     g, errs = withdrawal_gap(wd), []
     span = wd.get("span")
-    if "distinction" in g or not WITHDRAW_LEGACY_SHAPE:
-        if g.get("distinction") not in GAP_DISTINCTIONS:
-            errs.append(f"{nid}: the withdrawal of span {span} states `distinction` {g.get('distinction')!r}; one of "
-                        f"{', '.join(sorted(GAP_DISTINCTIONS))}: the distinction of the driving task the missing {wd.get('kind')} would change")
+    if g.get("distinction") not in GAP_DISTINCTIONS:
+        errs.append(f"{nid}: the withdrawal of span {span} states `distinction` {g.get('distinction')!r}; one of "
+                    f"{', '.join(sorted(GAP_DISTINCTIONS))}: the distinction of the driving task the missing {wd.get('kind')} would change")
     if not g["nearest"]:
         errs.append(f"{nid}: the withdrawal of span {span} names no nearest id: name each with why it cannot carry the span")
-    return errs + gap_reason_defects(nid, g, onto, concept_ids, constructors, changes_required=not WITHDRAW_LEGACY_SHAPE)
+    return errs + gap_reason_defects(nid, g, onto, concept_ids, constructors, changes_required=True)
 
 
 def formula_constructors() -> set[str]:

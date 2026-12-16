@@ -14,7 +14,7 @@ from pathlib import Path
 from ..store import paths
 from ..model import nodeid
 from ..lean import lean, index_sync, relations
-from ..model.blueprint import Node, SCENARIOS, EXCEPTION_KINDS, standard_scenarios, unless_case_checks, no_effect_checks, normalize_verdict, NARROWING_KINDS, CONCEPT_NARROWING_KINDS, ABSTRACTION
+from ..model.blueprint import Node, EXCEPTION_KINDS, standard_scenarios, unless_case_checks, no_effect_checks, normalize_verdict, NARROWING_KINDS, CONCEPT_NARROWING_KINDS, ABSTRACTION
 from ..model.reading import Reading
 from . import reuse
 
@@ -1716,7 +1716,7 @@ class Cut:
         if not self.stopped:
             return []
         missing = not_run(self.rows)
-        return [f"the evaluation was stopped at its deadline; the rows printed before it decide this verdict"
+        return ["the evaluation was stopped at its deadline; the rows printed before it decide this verdict"
                 + (f"; not run, never counted as passed: {', '.join(missing)}" if missing else "")]
 
 

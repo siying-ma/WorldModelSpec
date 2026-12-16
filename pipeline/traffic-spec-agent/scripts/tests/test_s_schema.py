@@ -394,7 +394,7 @@ class SyntheticOccasionOrder(unittest.TestCase):
         x["obligations"][0]["conditions"][0]["occasion"] = {"event_quote": "", "each": "open", "quote": ""}
         self.assertNotEqual(errors(x), [])
         got, p = K.check_answer(json.dumps(x), "completed", CTX)
-        self.assertEqual((got, K.disposition(p, None)), (None, "s_failed"))
+        self.assertEqual((got, K.disposition(p, None, "strict")), (None, "s_failed"))
 
 
 if __name__ == "__main__":

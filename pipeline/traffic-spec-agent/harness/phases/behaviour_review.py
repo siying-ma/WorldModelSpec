@@ -258,18 +258,6 @@ class ReviewerUnavailable(RuntimeError):
         self.executed = executed
 
 
-class WrongChannel(ReviewerUnavailable):
-    """An answer from another model (`wrong_model`) or channel (`wrong_channel`) than the run fixed:
-    executed and settled, never adopted and never sent again; every real send of the run stops,
-    persistently, until the operator acknowledges the stop. `stop` is the stop row the reviewer wrote
-    with the call's settlement (`budget.Budget.settle`), or None when the harness writes it."""
-
-    def __init__(self, msg: str, reason: str = "wrong_model", stop: dict | None = None):
-        super().__init__(msg, executed=True)
-        self.reason = reason if reason in ("wrong_model", "wrong_channel") else "wrong_model"
-        self.stop = stop
-
-
 class RenderRefused(RuntimeError):
     """A law's request was not rendered (`code`: why). The renderer's own refusal is taken as well."""
 

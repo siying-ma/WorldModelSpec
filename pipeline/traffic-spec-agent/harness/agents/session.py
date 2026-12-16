@@ -213,8 +213,8 @@ def model_names(opts) -> dict[str, Optional[str]]:
     """The model a run's options (`Options`, or its saved options read raw) name for each role
     (`MODEL_ROLES`), as given; the aggregate verifier's is the reviewer's when none is named
     (`aggregate.verifier_of`)."""
-    return {"model": _opt(opts, "model"), "reviewer_model": _opt(opts, "reviewer_model"),
-            "aggregate_verifier_model": _opt(opts, "aggregate_verifier_model") or _opt(opts, "reviewer_model")}
+    names = {role: _opt(opts, role) for role in MODEL_ROLES}
+    return {**names, "aggregate_verifier_model": names["aggregate_verifier_model"] or names["reviewer_model"]}
 
 
 def declared_same(a: str, b: str, table: dict) -> bool:
@@ -541,8 +541,6 @@ def _account(ledger, token: str, row_label: str, name: str, effort, code: int, t
         ledger.unknown(token, row)
 
 
-#: What became of a call sent once (`call_once`, `recover_call`).
-CALL_STATES = ("answered", "not_executed", "unknown", "wrong_model")
 #: A once-sent call's files in its directory: its intent, written before the transport starts, and
 #: its answer, written before its cost is counted.
 CALL_FILE, RESPONSE_FILE = "call.json", "response.json"

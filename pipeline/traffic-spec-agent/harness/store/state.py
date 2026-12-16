@@ -135,7 +135,7 @@ class Options:
     label_deferred: bool = False                   # with `label_repair`: no training recording is read on this machine; a law whose plan is gated is kept, not accepted, and recorded `awaiting_labels` for a later launch with the recordings
     label_stage: bool = False                      # with `label_repair`: this launch only checks laws on the training recordings and repairs them; it plans and codes nothing new
     label_repair_budget: int = 10                  # label repairs over the whole run, all laws together (a count, not an amount: the run's spending limits still bound every session)
-    review_stage: bool = False                     # a review launch: properties drawn and checked, permission laws exempted; it plans, codes and label-checks nothing
+    review_stage: bool = False                     # a review launch: each law's rules reviewed by the rule reviewer, permission laws exempted; it plans, codes and label-checks nothing
     behaviour_reviewer: Optional[str] = None       # a review or labels launch may name the reviewer its run's first review entry fixed (none: that one); never a launch that generates
     review_coverage: str = "bounded"               # fixed at the run's start: `bounded` (no finding and only holes the review may leave open: `s_conditional`, counted apart and carried); `strict` is retired, refused for a new run and kept by a run that fixed it
     review_repair_attempts: int = 2                # review repairs rolled back per law, kept across restarts and stages
@@ -579,9 +579,6 @@ PIN_MISMATCH = "pin_mismatch"
 #: A law a normative reference of a record names whose node set changed since the record was planned
 #: (keyed by the law, not a node): a node added, withdrawn or renumbered.
 COVERAGE_CHANGED = "coverage_changed"
-#: Codes that end only by the operator (`OPERATOR`, a fenced node), by the planner (`SUPERSEDED`,
-#: `MISSING`), or by waiting for generation, a publication or a later admission check.
-WAITING_CODES = (UNPUBLISHED, REPLANNING, UNJUDGED)
 PLANNER_CODES = (SUPERSEDED, MISSING, PIN_MISMATCH, COVERAGE_CHANGED)
 
 
@@ -958,7 +955,6 @@ def commit_state(run: Run, ledger, concept_ledger, node_ledger, prog: dict | Non
     """One commit: the snapshot first, replaced atomically, then its projections (the three
     ledgers and the accepted records). A process stopped between the two leaves a snapshot that
     `Run.restore_state` projects again; what the snapshot does not hold did not happen."""
-    from dataclasses import asdict
     with _COMMIT_LOCK:
         snap = run.load_state() or {}
         from .ledger import _saved

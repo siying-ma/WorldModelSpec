@@ -372,9 +372,6 @@ BOUNDED_HOLES = ("cannot_rate", "ungrounded", "conditional_difference")
 CONDITIONAL_HOLE = "conditional_difference"
 #: The hole every note of an open premise contradicting its own difference adds, keyed the same way; never bounded.
 INCONSISTENT_HOLE = "open_premise_inconsistent"
-#: The finding kinds. `unsupported_minor` is no longer derived; it names the findings of earlier rows.
-FINDING_KINDS = ("deviation", "missing_condition", "unsupported_minor", "combination", "added_condition",
-                 "occasion", "order")
 #: Why an unapproved difference is a note, in the order its conditions are checked.
 NOTE_WHY = ("no_behaviour_difference", "verdicts_equal", "rule_basis_not_indexed", "parameter_not_shown",
             "parameter_value_mismatch", "reading_not_approved", "premise_quote", "premise_approval",
@@ -384,9 +381,6 @@ NOTE_WHY = ("no_behaviour_difference", "verdicts_equal", "rule_basis_not_indexed
 SINGLE_SAMPLE = "single_sample"
 #: The warnings of what `derive` handles where it occurs.
 WARNINGS = ("related_location_dropped", "approval_not_credited", "rated_as_dropped", "open_entry_unknown")
-DISPOSITIONS = ("s_clear", "s_conditional", "s_incomplete", "s_finding", "s_failed", "not_applicable_permission")
-#: The dispositions that are a review credential.
-CERTIFIED = ("s_clear", "s_conditional", "not_applicable_permission")
 #: The ratings of a condition an extra condition's `rated_as` may name.
 DEVIATIONS = ("minor_deviation", "major_deviation")
 
@@ -1087,7 +1081,7 @@ def bounded_hole(h):
     return h.get("kind") in BOUNDED_HOLES and located and isinstance(h.get("reason"), str) and bool(h["reason"].strip())
 
 
-def disposition(problems, derived, policy="strict"):
+def disposition(problems, derived, policy):
     """s_failed, s_finding, s_clear, s_incomplete or s_conditional of one answer under the coverage
     `policy` (module docstring)."""
     if policy not in POLICIES:
@@ -1450,8 +1444,6 @@ def covers(old_row, new_answer, ctx):
 #: The id the harness gives an added condition the answer names no id for: `x<k>`, k the least positive
 #: number whose id no other added condition of the answer and no earlier added condition shown takes.
 EXTRA_ID = "x{}"
-#: The kinds of item a withdrawal names.
-WITHDRAWN_ITEMS = ("obligation", "condition", "extra")
 
 
 def _earlier(ctx):
