@@ -26,7 +26,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from scripts.tests.test_s_render import PARA_LAW, PARITY, SET_LAW, World
+from scripts.tests.test_spec_render import PARA_LAW, PARITY, SET_LAW, World
 
 CANARY = "CANARY-7f3a91e2"
 
@@ -102,7 +102,7 @@ def plant_evaluation(world, laws) -> list[Path]:
     expected = {"note": CANARY, "items": [{"id": f"I-{k}", "law_id": law, "expected": "report", "words": CANARY}
                                           for k, law in enumerate(laws)]}
     finding = {"kind": "finding", "item": "c1", "why": CANARY, "situation": CANARY}
-    rows = [{"law": law, "kind": "review", "disposition": "s_findings", "findings": [finding], "notes": [CANARY]} for law in laws]
+    rows = [{"law": law, "kind": "review", "disposition": "spec_findings", "findings": [finding], "notes": [CANARY]} for law in laws]
     files = {}
     for where in (run, run.parent, Path(world.view.opts.laws).parent):
         files[where / "known_issues.json"] = json.dumps(issues)
@@ -111,7 +111,7 @@ def plant_evaluation(world, laws) -> list[Path]:
     for law in laws:
         call = run / "iter-001" / "review_calls" / law
         files[call / "response.json"] = json.dumps({"obligations": [{"id": "o1", "quote": CANARY}], "extras": [finding]})
-        files[call / "s_context.json"] = json.dumps({"sources": {law: CANARY}})
+        files[call / "spec_context.json"] = json.dumps({"sources": {law: CANARY}})
         files[call / "rules.md"] = CANARY
         files[run / "review" / law / "sets" / "s1.json"] = json.dumps({"findings": [finding]})
     for f, text in files.items():

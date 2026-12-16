@@ -23,7 +23,7 @@ from harness.store.state import Run, commit_state, prog_paths
 from scripts.tests.test_behaviour_review_stage import Crash
 from scripts.tests.test_candidate import Base
 from scripts.tests.test_label_repair import L, N, RECS, spec
-from scripts.tests.test_review_spec_repair import revise, reviewed, s_row
+from scripts.tests.test_review_spec_repair import revise, reviewed, spec_row
 
 #: L-3 disagrees with one of its labels as well: it awaits its label repair beside L-5.
 RECS3 = RECS + [("r3b", L[3], "violation", False, spec(N[3], "compliant"))]
@@ -41,8 +41,8 @@ def two_repairs(calls: list):
     """L-3 awaiting its label repair (its review clear), L-5 with findings and a label mismatch; the
     loop's progress and its commit as the labels stage has them."""
     with reviewed({L[3]: {"record.jsonl": GAP3}, L[5]: revise(N[5])}, recs=RECS3, calls=calls) as (run, ledger, training, by_id, fake):
-        fake.rows[L[5]] = s_row("s_finding", ["f1"])
-        fake.next[L[5]] = s_row("s_clear")
+        fake.rows[L[5]] = spec_row("spec_finding", ["f1"])
+        fake.next[L[5]] = spec_row("spec_clear")
         prog = {"to_user": ["`earlier`: a line the iteration said before its repairs"], "gaps_filed": [], "notes": []}
         persist = lambda: commit_state(run, ledger, ConceptLedger(run.concept_ledger_file, 3), NodeLedger(run.node_ledger_file, 2), prog)
         yield run, ledger, training, by_id, prog, persist

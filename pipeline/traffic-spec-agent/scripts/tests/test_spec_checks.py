@@ -1,4 +1,4 @@
-"""Answer checks, derivation and disposition of the rule reviewer S: every check (source kinds included) and every
+"""Answer checks, derivation and disposition of the spec reviewer S: every check (source kinds included) and every
 row of the derivation table, each with a valid and a failing instance; each validity condition of a behaviour
 difference; what invalidates a whole answer and what is handled where it occurs; alias resolution and the
 normalisation of quotes; the stable keys of findings and holes; presentation clusters; candidate findings; the bounded
@@ -16,8 +16,8 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
-from harness.phases import s_checks as K
-from harness.phases.s_render import entry_id
+from harness.phases import spec_checks as K
+from harness.phases.spec_render import entry_id
 
 VALIDATOR = Draft202012Validator(K.schema())
 
@@ -136,14 +136,14 @@ class Base(unittest.TestCase):
 class Checks(Base):
     def test_valid_clear(self):
         p, d, disp = self.run_answer(answer())
-        self.assertEqual((p, d["findings"], d["holes"], disp), ([], [], [], "s_clear"))
+        self.assertEqual((p, d["findings"], d["holes"], disp), ([], [], [], "spec_clear"))
 
     def test_duplicate_ids(self):
         """A condition id repeated within its obligation, or an obligation id repeated, invalidates the answer; an
         obligation id equal to one of its condition ids does not (a condition is named by the pair)."""
         p, _d, disp = self.run_answer(answer([cond("c1"), conduct("c1")]), 1)
         self.assertEqual(p, ["obligations[0].conditions[1].id 'c1' repeats obligations[0].conditions[0]"])
-        self.assertEqual(disp, "s_failed")
+        self.assertEqual(disp, "spec_failed")
         self.run_answer(answer([cond("o1"), conduct()]), 0)
         a = answer()
         a["obligations"].append(copy.deepcopy(a["obligations"][0]))
@@ -154,7 +154,7 @@ class Checks(Base):
         self.run_answer(answer([cond("c1", quote="A cyclist"), conduct()]), 1)
         p, _d, disp = self.run_answer(answer([cond("c1", quote_source="T-9"), conduct()]), 1)
         self.assertIn("not shown", p[0])
-        self.assertEqual(disp, "s_failed")
+        self.assertEqual(disp, "spec_failed")
 
     def test_normalised_quote(self):
         c = cond("c1", quote="A  driver\nshall stop before entering the ‘crosswalk’".replace("‘", "").replace("’", ""))
@@ -171,7 +171,7 @@ class Checks(Base):
         self.assertIn("occurrence 3", p[0])
         p, _d, disp = self.run_answer(answer([cond("c1", quote=q, occurrence=None), conduct()]), 1)
         self.assertIn("occurs 2 times", p[0])
-        self.assertEqual(disp, "s_failed")
+        self.assertEqual(disp, "spec_failed")
         self.run_answer(answer([cond("c1", quote="the signal is red", occurrence=None), conduct()]))
         ob = answer()
         del ob["obligations"][0]["occurrence"]
@@ -223,7 +223,7 @@ class Checks(Base):
         def_cond = cond("c1", quote="every person who drives", quote_source="def:driver")
         self.run_answer(answer([def_cond, conduct()]))                          # a definition quote is valid
         _p, d, disp = self.run_answer(answer([cond("c1"), conduct()]))          # an atom-row grounding is valid
-        self.assertEqual(disp, "s_clear")
+        self.assertEqual(disp, "spec_clear")
         self.assertEqual(answer()["obligations"][0]["conditions"][1]["terms"][0]["grounding_source"], "atom:ev.stopped")
         in_law = dict(TERM, grounding="A driver", grounding_source="T-1")
         in_conv = dict(TERM, grounding="Lane markings", grounding_source="conv.other")
@@ -231,23 +231,23 @@ class Checks(Base):
             _p, d, disp = self.run_answer(answer([cond("c1", terms=[t]), conduct()]))
             h = d["holes"]
             self.assertEqual((d["findings"], len(h), h[0]["kind"], h[0]["term"], h[0]["condition"], h[0]["location"], disp),
-                             ([], 1, "ungrounded", "driver", "c1", L("bind[0]"), "s_incomplete"))
+                             ([], 1, "ungrounded", "driver", "c1", L("bind[0]"), "spec_incomplete"))
             self.assertIn(f"grounded in {t['grounding_source']!r}, a source of kind {kind!r}", h[0]["reason"])
             _p, d, disp = self.run_answer(answer([cond("c1", r=rating("major_deviation", loc=L("bind[0]")), terms=[t]),
                                                   conduct()]))
-            self.assertEqual((self.kinds(d), [x["kind"] for x in d["holes"]], disp), (["deviation"], ["ungrounded"], "s_finding"))
+            self.assertEqual((self.kinds(d), [x["kind"] for x in d["holes"]], disp), (["deviation"], ["ungrounded"], "spec_finding"))
         p, _d, disp = self.run_answer(answer([cond("c1", terms=[dict(in_law, grounding="A cyclist")]), conduct()]), 1)
-        self.assertEqual((p, disp), (["obligations[0].conditions[0].terms[0].grounding: quote not found in 'T-1'"], "s_failed"))
+        self.assertEqual((p, disp), (["obligations[0].conditions[0].terms[0].grounding: quote not found in 'T-1'"], "spec_failed"))
         self.run_answer(answer([cond("c1", terms=[dict(in_law, grounding_source="T-9")]), conduct()]), 1)
         from_atom = cond("c1", quote="is stationary", quote_source="atom:ev.stopped")
         p, _d, disp = self.run_answer(answer([from_atom, conduct()]), 1)
         self.assertEqual((p, disp), (["obligations[0].conditions[0].quote: source 'atom:ev.stopped' is of kind 'atom', "
-                                      "not law or definition"], "s_failed"))
+                                      "not law or definition"], "spec_failed"))
         ob = answer()
         ob["obligations"][0].update(quote="Lane markings are read", quote_source="conv.other")
         p, _d, disp = self.run_answer(ob, 1)
         self.assertEqual((p, disp), (["obligations[0].quote: source 'conv.other' is of kind 'convention', not law or "
-                                      "definition"], "s_failed"))
+                                      "definition"], "spec_failed"))
         self.run_answer(answer(extras=[extra(lc={"quote": "every person who drives", "quote_source": "def:driver"})]))
         p, _d, _ = self.run_answer(answer(extras=[extra(lc={"quote": "Scope reading", "quote_source": "abs.scope"})]), 1)
         self.assertIn("law_context.quote: source 'abs.scope' is of kind 'convention'", p[0])
@@ -258,13 +258,13 @@ class Checks(Base):
         self.assertIn("conditions[1].quote: source 'atom:ev.stopped' is of kind 'atom'", p[0])
         bare = {k: v for k, v in CTX.items() if k != "kinds"}
         self.assertEqual(K.answer_problems(answer(), bare), ["the context gives no source kinds"])
-        self.assertEqual(K.disposition(K.answer_problems(answer(), bare), K.derive(answer(), bare), "strict"), "s_failed")
+        self.assertEqual(K.disposition(K.answer_problems(answer(), bare), K.derive(answer(), bare), "strict"), "spec_failed")
         unkinded = dict(CTX, kinds={k: v for k, v in CTX["kinds"].items() if k != "T-1"})
         p = K.answer_problems(answer(), unkinded)
         self.assertEqual((len(p), all("'T-1' is of kind None" in x for x in p)), (3, True))
         unkinded = dict(CTX, kinds={k: v for k, v in CTX["kinds"].items() if k != "def:driver"})
         self.assertEqual(K.answer_problems(answer(), unkinded), [])
-        self.assertEqual(K.disposition([], K.derive(answer(), unkinded), "strict"), "s_incomplete")
+        self.assertEqual(K.disposition([], K.derive(answer(), unkinded), "strict"), "spec_incomplete")
 
     def test_locations(self):
         self.run_answer(answer([cond("c1", r=rating(loc=L("bind[1]"))), conduct()]), 1)
@@ -272,7 +272,7 @@ class Checks(Base):
         self.run_answer(answer([cond("c1", r=rating(loc=L("bind[0]"), related_locations=[L("obl", "N2")])), conduct()]))
         _p, d, disp = self.run_answer(answer([cond("c1", r=rating(loc=L("bind[0]"), related_locations=[L("obl.x")])),
                                               conduct()]))                         # a related location is dropped
-        self.assertEqual(([w["kind"] for w in d["warnings"]], disp), (["related_location_dropped"], "s_clear"))
+        self.assertEqual(([w["kind"] for w in d["warnings"]], disp), (["related_location_dropped"], "spec_clear"))
         self.run_answer(answer([cond("c1"), conduct(order_rating=time_rating(loc=L("obl.within")))]), 1)
         self.run_answer(answer(comb=rating(loc=L("nope"))), 1)
         self.run_answer(answer(comb=rating("major_deviation", loc="missing")))
@@ -290,7 +290,7 @@ class Checks(Base):
         self.run_answer(big(10, 40))
         p, _d, disp = self.run_answer(big(11, 37), 1)
         self.assertIn("407 conditions", p[0])
-        self.assertEqual(disp, "s_failed")
+        self.assertEqual(disp, "spec_failed")
 
 
 class Table(Base):
@@ -300,12 +300,12 @@ class Table(Base):
 
     def test_minor_supported(self):
         _p, d, disp = self.one(cond("c1", r=rating("minor_deviation", loc=L("bind[0]"))))
-        self.assertEqual((d["findings"], disp), ([], "s_clear"))
+        self.assertEqual((d["findings"], disp), ([], "spec_clear"))
         self.assertEqual(d["approved_minor"][0]["approved"], "abs.observable")
         for sec in ("abs.scope", "[abs.scope]"):                                 # the id exactly, or as its heading shows it
             aa = {"section": sec, "quote": "the device state the trace shows"}
             _p, d, disp = self.one(cond("c1", r=rating("minor_deviation", loc=L("bind[0]"), approved_abstraction=aa)))
-            self.assertEqual((disp, d["approved_minor"][0]["approved"]), ("s_clear", "abs.scope"))
+            self.assertEqual((disp, d["approved_minor"][0]["approved"]), ("spec_clear", "abs.scope"))
 
     def test_minor_unsupported(self):
         """Credited only by an approved section with its own quote: another entry's quote, a section that is not
@@ -326,14 +326,14 @@ class Table(Base):
                    {"section": "9", "quote": "is read"},
                    {"section": "9", "quote": "nowhere in any source"}):
             _p, d, disp = self.one(cond("c1", r=rating("minor_deviation", loc=L("bind[0]"), approved_abstraction=aa)))
-            self.assertEqual((self.kinds(d), disp, d["approved_minor"]), ([], "s_clear", []), aa)
+            self.assertEqual((self.kinds(d), disp, d["approved_minor"]), ([], "spec_clear", []), aa)
             self.assertEqual([(n["kind"], n["rating"], n["distinction_changed"], n["why"]) for n in d["notes"]],
                              [("deviation", "minor_deviation", "none", "no_behaviour_difference")], aa)
             self.assertEqual([w["kind"] for w in d["warnings"]], ["approval_not_credited"], aa)
             r = rating("minor_deviation", loc=L("bind[0]"), approved_abstraction=aa, distinction_changed="road_users",
                        behaviour_difference=bd())
             _p, d, disp = self.one(cond("c1", r=r))
-            self.assertEqual((self.kinds(d), disp, d["findings"][0]["rating"]), (["deviation"], "s_finding", "minor_deviation"))
+            self.assertEqual((self.kinds(d), disp, d["findings"][0]["rating"]), (["deviation"], "spec_finding", "minor_deviation"))
 
     def test_major(self):
         _p, d, _ = self.one(cond("c1", r=rating("major_deviation", loc=L("bind[0]"))))
@@ -342,7 +342,7 @@ class Table(Base):
                           f["distinction_changed"], f["reading_dependent"]),
                          ("deviation", L("bind[0]"), "A driver", "T-1", "o1", "c1", "action", False))
         _p, d, disp = self.one(cond("c1", r=rating("major_deviation", loc="missing")))
-        self.assertEqual((self.kinds(d), disp), (["missing_condition"], "s_finding"))
+        self.assertEqual((self.kinds(d), disp), (["missing_condition"], "spec_finding"))
 
     def test_major_distinction_none(self):
         """A deviation that changes no distinction is a note even with a valid behaviour difference, a missing condition
@@ -354,7 +354,7 @@ class Table(Base):
                               (cond("c1"), rating("major_deviation", loc=L("obl"), distinction_changed="none"), "combination")):
             _p, d, disp = self.run_answer(answer([c, conduct()], comb=comb))
             self.assertEqual((self.kinds(d), [(n["kind"], n["why"]) for n in d["notes"]], disp),
-                             ([], [(kind, "distinction_none")], "s_clear"))
+                             ([], [(kind, "distinction_none")], "spec_clear"))
 
     def test_combination(self):
         _p, d, disp = self.run_answer(answer(comb=rating("major_deviation", loc=L("obl"),
@@ -362,20 +362,20 @@ class Table(Base):
         f = d["findings"][0]
         self.assertEqual((f["kind"], f["condition"], f["law_quote"], f["related_locations"], disp),
                          ("combination", None, "A driver shall stop before entering the crosswalk", [L("obl", "N2")],
-                          "s_finding"))
+                          "spec_finding"))
         _p, d, disp = self.run_answer(answer(comb=rating("cannot_rate", loc=L("obl"))))
-        self.assertEqual((d["findings"], d["holes"][0]["item"], disp), ([], "combination", "s_incomplete"))
+        self.assertEqual((d["findings"], d["holes"][0]["item"], disp), ([], "combination", "spec_incomplete"))
 
     def test_cannot_rate_hole(self):
         _p, d, disp = self.one(cond("c1", r=rating("cannot_rate", loc="missing")))
         self.assertEqual((d["findings"], len(d["holes"]), d["holes"][0]["kind"], disp),
-                         ([], 1, "cannot_rate", "s_incomplete"))
+                         ([], 1, "cannot_rate", "spec_incomplete"))
 
     def test_occasion_major_missing(self):
         _p, d, disp = self.one(conduct(occasion_rating=time_rating("major_deviation", loc="missing")))
         f = d["findings"][0]
         self.assertEqual((self.kinds(d), f["location"], f["distinction_changed"], f["law_quote"], disp),
-                         (["occasion"], "missing", "time_or_order", "entering the crosswalk", "s_finding"))
+                         (["occasion"], "missing", "time_or_order", "entering the crosswalk", "spec_finding"))
         _p, d, _ = self.one(conduct(occasion={"event_quote": "", "each": "open", "quote": ""},
                                     occasion_rating=time_rating("major_deviation", loc="missing")))
         self.assertEqual(d["findings"][0]["law_quote"], "shall stop")
@@ -384,11 +384,11 @@ class Table(Base):
         _p, d, disp = self.one(conduct(order_rating=time_rating("major_deviation", loc=L("obl.implies[1].within.length"))))
         f = d["findings"][0]
         self.assertEqual((f["kind"], f["location"], f["law_quote"], f["condition"], disp),
-                         ("order", L("obl.implies[1].within.length"), "entering the crosswalk", "c2", "s_finding"))
+                         ("order", L("obl.implies[1].within.length"), "entering the crosswalk", "c2", "spec_finding"))
 
     def test_time_minor_and_cannot_rate(self):
         _p, d, disp = self.one(conduct(order_rating=time_rating("minor_deviation")))
-        self.assertEqual((disp, d["approved_minor"][0]["item"]), ("s_clear", "order"))
+        self.assertEqual((disp, d["approved_minor"][0]["item"]), ("spec_clear", "order"))
         aa = {"section": "conv.other", "quote": "Lane markings"}
         _p, d, _ = self.one(conduct(occasion_rating=time_rating("minor_deviation", approved_abstraction=aa)))
         self.assertEqual((self.kinds(d), [(n["kind"], n["distinction_changed"], n["why"]) for n in d["notes"]]),
@@ -397,13 +397,13 @@ class Table(Base):
                                                                 behaviour_difference=bd())))
         self.assertEqual((self.kinds(d), d["findings"][0]["distinction_changed"]), (["occasion"], "time_or_order"))
         _p, d, disp = self.one(conduct(order_rating=time_rating("cannot_rate")))
-        self.assertEqual((d["holes"][0]["item"], disp), ("order", "s_incomplete"))
+        self.assertEqual((d["holes"][0]["item"], disp), ("order", "spec_incomplete"))
 
     def test_main_missing_suppresses_sub_items(self):
         c = conduct(r=rating("major_deviation", loc="missing"),
                     occasion_rating=time_rating("major_deviation", loc="missing"), order_rating=time_rating("cannot_rate"))
         _p, d, disp = self.one(c)
-        self.assertEqual((self.kinds(d), d["holes"], disp), (["missing_condition"], [], "s_finding"))
+        self.assertEqual((self.kinds(d), d["holes"], disp), (["missing_condition"], [], "spec_finding"))
         self.assertEqual(d["findings"][0]["attached"]["order_rating"]["rating"], "cannot_rate")
         c = conduct(r=rating("major_deviation", loc=L("obl.implies[1]")),
                     occasion_rating=time_rating("major_deviation", loc="missing"), order_rating=time_rating("cannot_rate"))
@@ -418,21 +418,21 @@ class Table(Base):
             t = dict(TERM, status=st, grounding="", grounding_source="")
             _p, d, disp = self.one(cond("c1", r=r, terms=[TERM, t]))
             self.assertEqual((d["findings"], [h["kind"] for h in d["holes"]], d["holes"][0]["term"], disp),
-                             ([], [st], "driver", "s_incomplete"))
+                             ([], [st], "driver", "spec_incomplete"))
         t = dict(TERM, status="gap", grounding="", grounding_source="")
         _p, d, disp = self.one(cond("c1", r=rating("major_deviation", loc=L("bind[0]")), terms=[t]))
-        self.assertEqual((self.kinds(d), len(d["holes"]), disp), (["deviation"], 1, "s_finding"))
+        self.assertEqual((self.kinds(d), len(d["holes"]), disp), (["deviation"], 1, "spec_finding"))
 
     def test_added_condition(self):
         _p, d, disp = self.run_answer(answer(extras=[extra("place")]))
         f = d["findings"][0]
         self.assertEqual((f["kind"], f["location"], f["law_quote"], f["quote_source"], f["distinction_changed"], disp),
-                         ("added_condition", L("app"), None, None, "place", "s_finding"))
+                         ("added_condition", L("app"), None, None, "place", "spec_finding"))
         _p, d, _ = self.run_answer(answer(extras=[extra("road_users", {"quote": "an officer directs", "quote_source": "T-1"})]))
         self.assertEqual((d["findings"][0]["law_quote"], d["findings"][0]["quote_source"]), ("an officer directs", "T-1"))
         _p, d, disp = self.run_answer(answer(extras=[extra("none")]))
         self.assertEqual((d["findings"], [(n["kind"], n["why"]) for n in d["notes"]], disp),
-                         ([], [("added_condition", "distinction_none")], "s_clear"))
+                         ([], [("added_condition", "distinction_none")], "spec_clear"))
 
     def test_occasion_and_added_condition_both_kept(self):
         a = answer([cond("c1"), conduct(occasion_rating=time_rating("major_deviation", loc=L("obl.implies[1].within.length")))],
@@ -448,15 +448,15 @@ class Table(Base):
         _p, d, _ = self.one(cond("c1", r=rating("major_deviation", loc=L("bind[0]"), rating_under_proposed_reading=same)))
         self.assertFalse(d["findings"][0]["reading_dependent"])
         _p, d, disp = self.one(cond("c1", r=rating(loc=L("bind[0]"), rating_under_proposed_reading=dict(prop, rating="major_deviation"))))
-        self.assertEqual((d["findings"], disp), ([], "s_clear"))
+        self.assertEqual((d["findings"], disp), ([], "spec_clear"))
 
     def test_disposition(self):
         empty = {"findings": [], "holes": [], "minor_under_abstraction": [], "extra_none": []}
-        self.assertEqual(K.disposition([], empty, "strict"), "s_clear")
-        self.assertEqual(K.disposition(["x"], dict(empty, findings=[{}]), "strict"), "s_failed")
-        self.assertEqual(K.disposition([], None, "strict"), "s_failed")
-        self.assertEqual(K.disposition([], dict(empty, holes=[{}], findings=[{}]), "strict"), "s_finding")
-        self.assertEqual(K.disposition([], dict(empty, holes=[{}]), "strict"), "s_incomplete")
+        self.assertEqual(K.disposition([], empty, "strict"), "spec_clear")
+        self.assertEqual(K.disposition(["x"], dict(empty, findings=[{}]), "strict"), "spec_failed")
+        self.assertEqual(K.disposition([], None, "strict"), "spec_failed")
+        self.assertEqual(K.disposition([], dict(empty, holes=[{}], findings=[{}]), "strict"), "spec_finding")
+        self.assertEqual(K.disposition([], dict(empty, holes=[{}]), "strict"), "spec_incomplete")
         with self.assertRaises(ValueError):
             K.disposition([], empty, policy="lenient")
 
@@ -513,7 +513,7 @@ class SectionNineGrounding(Base):
     def test_an_approved_section_nine_entry_grounds_a_term(self):
         self.assertTrue(K.approved_grounding(GCTX, S94G))
         p, d, disp = self.run_g(S94G, "read through the vehicle's controlled motion")
-        self.assertEqual((p, d["holes"], disp), ([], [], "s_clear"))
+        self.assertEqual((p, d["holes"], disp), ([], [], "spec_clear"))
 
     def test_other_conventions_stay_holes(self):
         changed = dict(GCTX, approved=dict(GCTX["approved"], **{S94G: GTEXT[S94G] + " Another sentence."}))
@@ -522,13 +522,13 @@ class SectionNineGrounding(Base):
                                    (S94G, "read through the vehicle's controlled motion", changed)):
             p, d, disp = self.run_g(source, words, ctx)
             self.assertFalse(K.approved_grounding(ctx, source), source)
-            self.assertEqual((p, [h["kind"] for h in d["holes"]], disp), ([], ["ungrounded"], "s_incomplete"), source)
+            self.assertEqual((p, [h["kind"] for h in d["holes"]], disp), ([], ["ungrounded"], "spec_incomplete"), source)
             self.assertIn(f"grounded in {source!r}, a source of kind 'convention'", d["holes"][0]["reason"])
 
     def test_the_grounding_must_be_in_the_entry(self):
         p, _d, disp = self.run_g(S94G, "read from the driver's licence")
         self.assertEqual((p, disp), ([f"obligations[0].conditions[0].terms[0].grounding: quote not found in {S94G!r}"],
-                                     "s_failed"))
+                                     "spec_failed"))
 
 
 class Rendered(unittest.TestCase):
@@ -564,7 +564,7 @@ class Rendered(unittest.TestCase):
         self.assertEqual(K.answer_problems(a, ctx), [])
         d = K.derive(a, ctx)
         self.assertEqual((K.disposition([], d, "strict"), d["approved_minor"][0]["approved"], [n["why"] for n in d["notes"]]),
-                         ("s_clear", entry, ["no_behaviour_difference"]))
+                         ("spec_clear", entry, ["no_behaviour_difference"]))
         bad = copy.deepcopy(a)
         bad["obligations"][0]["conditions"][0]["location"] = dict(loc0, path=loc0["path"] + ".none")
         self.assertEqual(len(K.answer_problems(bad, ctx)), 1)
@@ -578,7 +578,7 @@ class Rendered(unittest.TestCase):
             self.assertEqual(K.answer_problems(hole, ctx), [])
             d = K.derive(hole, ctx)
             self.assertEqual(([h["kind"] for h in d["holes"]], d["findings"], K.disposition([], d, "strict")),
-                             (["ungrounded"], [], "s_incomplete"), src)
+                             (["ungrounded"], [], "spec_incomplete"), src)
         good = copy.deepcopy(a)                                                 # a term grounded in an atom row
         good["obligations"][0]["conditions"][0]["terms"][0].update(grounding=words(ctx["sources"][atom], 1, 4),
                                                                     grounding_source=atom)
@@ -599,11 +599,11 @@ class Rendered(unittest.TestCase):
             self.assertEqual(K.answer_problems(minor, ctx), [])
             d = K.derive(minor, ctx)
             self.assertEqual(([f["kind"] for f in d["findings"]], [n["why"] for n in d["notes"]], K.disposition([], d, "strict")),
-                             ([], ["no_behaviour_difference", "no_behaviour_difference"], "s_clear"), sec)
+                             ([], ["no_behaviour_difference", "no_behaviour_difference"], "spec_clear"), sec)
             self.assertEqual([w["kind"] for w in d["warnings"]], ["approval_not_credited"], sec)
         for sec in (S92, f"[{S92}]"):
             minor["obligations"][0]["conditions"][1]["approved_abstraction"] = {"section": sec, "quote": q}
-            self.assertEqual(K.disposition([], K.derive(minor, ctx), "strict"), "s_clear", sec)
+            self.assertEqual(K.disposition([], K.derive(minor, ctx), "strict"), "spec_clear", sec)
         q81 = words(ctx["approved"][S81], 0, 8)
         sign, number = S81[0], S81[1:]                                         # the id is the section sign and its number
         for sec in (number, f"{S81} Operationalization", f"{sign} {number}", f" {S81}", f"{S81} ", f"[{S81}] Operationalization",
@@ -612,7 +612,7 @@ class Rendered(unittest.TestCase):
             d = K.derive(minor, ctx)
             self.assertEqual((d["approved_minor"], [w["kind"] for w in d["warnings"]]), ([], ["approval_not_credited"]), sec)
         minor["obligations"][0]["conditions"][1]["approved_abstraction"] = {"section": f"[{S81}]", "quote": q81}
-        self.assertEqual(K.disposition([], K.derive(minor, ctx), "strict"), "s_clear")
+        self.assertEqual(K.disposition([], K.derive(minor, ctx), "strict"), "spec_clear")
 
 
 def derived(a, ctx=CTX):
@@ -694,7 +694,7 @@ class Keys(Base):
 
 class Bounded(Base):
     """Under bounded, an answer with no finding whose every hole is located, explained and of kind cannot_rate or
-    ungrounded, with one assessment rated, is s_conditional; a gap, an invalid answer or no rated assessment is not."""
+    ungrounded, with one assessment rated, is spec_conditional; a gap, an invalid answer or no rated assessment is not."""
 
     def disp(self, a, policy="bounded"):
         p = K.answer_problems(a, CTX)
@@ -707,42 +707,42 @@ class Bounded(Base):
                   answer([cond("c1", terms=[dict(TERM, grounding="A driver", grounding_source="T-1")]), conduct()]),
                   answer([cond("c1"), conduct(order_rating=time_rating("cannot_rate"))]),
                   answer(comb=rating("cannot_rate", loc=L("obl")))):
-            self.assertEqual((self.disp(a, "strict"), self.disp(a)), ("s_incomplete", "s_conditional"))
+            self.assertEqual((self.disp(a, "strict"), self.disp(a)), ("spec_incomplete", "spec_conditional"))
 
     def test_clear_and_finding_unchanged(self):
-        self.assertEqual(self.disp(answer()), "s_clear")
+        self.assertEqual(self.disp(answer()), "spec_clear")
         a = answer([cond("c1", r=rating("cannot_rate", loc=L("bind[0]"))), conduct(r=rating("major_deviation", loc="missing"))])
-        self.assertEqual(self.disp(a), "s_finding")
+        self.assertEqual(self.disp(a), "spec_finding")
 
     def test_gap_is_never_bounded(self):
         t = dict(TERM, status="gap", grounding="", grounding_source="")
-        self.assertEqual(self.disp(answer([cond("c1", terms=[t]), conduct()])), "s_incomplete")
+        self.assertEqual(self.disp(answer([cond("c1", terms=[t]), conduct()])), "spec_incomplete")
 
     def test_nothing_rated_is_not_bounded(self):
         cr = rating("cannot_rate", loc="missing")
         a = answer([cond("c1", r=cr), conduct(r=cr, occasion_rating=time_rating("cannot_rate", loc="missing"),
                                               order_rating=time_rating("cannot_rate", loc="missing"))], comb=cr)
         d = K.derive(a, CTX)
-        self.assertEqual((d["assessed"], self.disp(a)), (0, "s_incomplete"))
+        self.assertEqual((d["assessed"], self.disp(a)), (0, "spec_incomplete"))
         a["obligations"][0]["combination"] = rating(loc=L("obl"))
-        self.assertEqual((K.derive(a, CTX)["assessed"], self.disp(a)), (1, "s_conditional"))
+        self.assertEqual((K.derive(a, CTX)["assessed"], self.disp(a)), (1, "spec_conditional"))
 
     def test_unlocated_or_unexplained_hole_is_not_bounded(self):
         hole = {"kind": "cannot_rate", "at": ["T-1", 0, 8], "reason": "why"}
         base = {"findings": [], "holes": [hole], "assessed": 1}
-        self.assertEqual(K.disposition([], base, "bounded"), "s_conditional")
+        self.assertEqual(K.disposition([], base, "bounded"), "spec_conditional")
         for h in (dict(hole, at=None), dict(hole, reason="  "), dict(hole, reason=None), dict(hole, kind="gap")):
-            self.assertEqual(K.disposition([], dict(base, holes=[h]), "bounded"), "s_incomplete", h)
+            self.assertEqual(K.disposition([], dict(base, holes=[h]), "bounded"), "spec_incomplete", h)
 
     def test_invalid_is_failed_under_both(self):
         a = answer([cond("c1", quote="A cyclist", r=rating("cannot_rate", loc=L("bind[0]"))), conduct()])
-        self.assertEqual((self.disp(a, "strict"), self.disp(a)), ("s_failed", "s_failed"))
-        self.assertEqual(K.disposition(["the response status is 'incomplete'"], None, "bounded"), "s_failed")
+        self.assertEqual((self.disp(a, "strict"), self.disp(a)), ("spec_failed", "spec_failed"))
+        self.assertEqual(K.disposition(["the response status is 'incomplete'"], None, "bounded"), "spec_failed")
 
     def test_names(self):
         self.assertEqual(K.POLICIES, ("strict", "bounded"))
         from harness.phases import behaviour_review as br
-        self.assertEqual(set(br.CERTIFIED), {"s_clear", "s_conditional", "not_applicable_permission"})
+        self.assertEqual(set(br.CERTIFIED), {"spec_clear", "spec_conditional", "not_applicable_permission"})
         self.assertTrue(set(br.CERTIFIED) < set(br.DISPOSITIONS))
         self.assertEqual(len(br.DISPOSITIONS), 6)
 
@@ -1015,7 +1015,7 @@ class Received(unittest.TestCase):
             a, p = K.check_answer(raw, st, CTX)
             self.assertEqual((a, len(p)), (None, 1), st)
             self.assertIn("not 'completed'", p[0])
-            self.assertEqual(K.disposition(p, None, "bounded"), "s_failed")
+            self.assertEqual(K.disposition(p, None, "bounded"), "spec_failed")
 
     def test_size(self):
         cap = K.answer_bytes()
@@ -1063,14 +1063,14 @@ class DerivationTable(Base):
 
     def test_full_match_gives_nothing(self):
         _p, d, disp = self.main(rating(loc=L("bind[0]")))
-        self.assertEqual((lists(d), d["clusters"], disp), (NOTHING, [], "s_clear"))
+        self.assertEqual((lists(d), d["clusters"], disp), (NOTHING, [], "spec_clear"))
 
     def test_credited_minor_is_an_approved_minor(self):
         """Kept with its difference and its approval, and no finding even where the difference changes a verdict."""
         r = rating("minor_deviation", loc=L("bind[0]"), behaviour_difference=bd())
         _p, d, disp = self.main(r)
         m = d["approved_minor"][0]
-        self.assertEqual((lists(d), disp), (dict(NOTHING, approved_minor=1), "s_clear"))
+        self.assertEqual((lists(d), disp), (dict(NOTHING, approved_minor=1), "spec_clear"))
         self.assertEqual((m["approved"], m["quote"], m["reason"], m["behaviour_difference"], m["item"], m["condition"]),
                          ("abs.observable", "read through the conduct it refers to", "why", BD, "condition", "c1"))
 
@@ -1078,25 +1078,25 @@ class DerivationTable(Base):
         aa = {"section": "conv.other", "quote": "read from the map the trace carries"}
         _p, d, disp = self.main(rating("minor_deviation", loc=L("bind[0]"), approved_abstraction=aa,
                                        distinction_changed="place", behaviour_difference=bd()))
-        self.assertEqual((lists(d), disp), (dict(NOTHING, findings=1, warnings=1), "s_finding"))
+        self.assertEqual((lists(d), disp), (dict(NOTHING, findings=1, warnings=1), "spec_finding"))
         w = d["warnings"][0]
         self.assertEqual((w["kind"], w["item"], w["condition"], w["location"]),
                          ("approval_not_credited", "condition", "c1", L("bind[0]")))
         _p, d, disp = self.main(rating("minor_deviation", loc=L("bind[0]"), approved_abstraction=aa))
         self.assertEqual((lists(d), d["notes"][0]["why"], disp), (dict(NOTHING, notes=1, warnings=1),
-                                                                   "no_behaviour_difference", "s_clear"))
+                                                                   "no_behaviour_difference", "spec_clear"))
 
     def test_valid_rule_difference_is_a_finding(self):
         _p, d, disp = self.main(rating("major_deviation", loc=L("bind[0]")))
         f = d["findings"][0]
-        self.assertEqual((lists(d), disp), (dict(NOTHING, findings=1), "s_finding"))
+        self.assertEqual((lists(d), disp), (dict(NOTHING, findings=1), "spec_finding"))
         self.assertEqual((f["kind"], f["rating"], f["behaviour_difference"], f["distinction_changed"]),
                          ("deviation", "major_deviation", BD, "action"))
 
     def test_valid_parameter_value_difference_is_a_parameter_dispute(self):
         s = bd(parameters=[{"name": "stop_speed", "value": "0.1 m/s"}], concerns="parameter_value")
         _p, d, disp = self.main(rating("major_deviation", loc=L("bind[0]"), scenario=s))
-        self.assertEqual((lists(d), disp), (dict(NOTHING, parameter_disputes=1), "s_clear"))
+        self.assertEqual((lists(d), disp), (dict(NOTHING, parameter_disputes=1), "spec_clear"))
         self.assertEqual((d["parameter_disputes"][0]["kind"], d["parameter_disputes"][0]["behaviour_difference"]),
                          ("deviation", s))
 
@@ -1104,7 +1104,7 @@ class DerivationTable(Base):
         s = bd(concerns="corpus", corpus_source="def:driver")
         _p, d, disp = self.main(rating("major_deviation", loc=L("bind[0]"), scenario=s))
         self.assertEqual((lists(d), disp, d["corpus_questions"][0]["corpus_source"]),
-                         (dict(NOTHING, corpus_questions=1), "s_clear", "def:driver"))
+                         (dict(NOTHING, corpus_questions=1), "spec_clear", "def:driver"))
 
     def test_unapproved_difference_without_a_valid_scenario_is_a_note(self):
         for r, why in ((rating("major_deviation", loc=L("bind[0]"), scenario=None), "no_behaviour_difference"),
@@ -1112,31 +1112,31 @@ class DerivationTable(Base):
                        (rating("major_deviation", loc=L("bind[0]"), distinction_changed="none"), "distinction_none")):
             _p, d, disp = self.main(r)
             n = d["notes"][0]
-            self.assertEqual((lists(d), disp), (dict(NOTHING, notes=1), "s_clear"), why)
+            self.assertEqual((lists(d), disp), (dict(NOTHING, notes=1), "spec_clear"), why)
             self.assertEqual((n["kind"], n["item"], n["location"], n["law_quote"], n["reason"], n["rating"], n["why"]),
                              ("deviation", "condition", L("bind[0]"), "A driver", "why", "major_deviation", why))
 
     def test_holes(self):
         _p, d, disp = self.main(rating("cannot_rate", loc=L("bind[0]")))
-        self.assertEqual((lists(d), d["holes"][0]["kind"], disp), (dict(NOTHING, holes=1), "cannot_rate", "s_incomplete"))
+        self.assertEqual((lists(d), d["holes"][0]["kind"], disp), (dict(NOTHING, holes=1), "cannot_rate", "spec_incomplete"))
         for t, kind in ((dict(TERM, status="ungrounded", grounding="", grounding_source=""), "ungrounded"),
                         (dict(TERM, status="gap", grounding="", grounding_source=""), "gap"),
                         (dict(TERM, grounding="Lane markings", grounding_source="conv.other"), "ungrounded")):
             _p, d, disp = self.run_answer(answer([cond("c1", terms=[t]), conduct()]))
-            self.assertEqual((lists(d), d["holes"][0]["kind"], disp), (dict(NOTHING, holes=1), kind, "s_incomplete"))
+            self.assertEqual((lists(d), d["holes"][0]["kind"], disp), (dict(NOTHING, holes=1), kind, "spec_incomplete"))
 
     def test_a_note_never_replaces_a_hole(self):
         t = dict(TERM, status="gap", grounding="", grounding_source="")
         _p, d, disp = self.run_answer(answer([cond("c1", r=rating("major_deviation", loc=L("bind[0]"), scenario=None),
                                                    terms=[t]), conduct()]))
-        self.assertEqual((lists(d), disp), (dict(NOTHING, notes=1, holes=1), "s_incomplete"))
+        self.assertEqual((lists(d), disp), (dict(NOTHING, notes=1, holes=1), "spec_incomplete"))
 
     def test_credited_extra_is_an_approved_minor(self):
         aa = {"section": "abs.scope", "quote": "read from the device state"}
         _p, d, disp = self.run_answer(answer(extras=[extra("place", approved_abstraction=aa)]))
         m = d["approved_minor"][0]
         self.assertEqual((lists(d), disp, m["item"], m["approved"], m["behaviour_difference"]),
-                         (dict(NOTHING, approved_minor=1), "s_clear", "extra", "abs.scope", BD))
+                         (dict(NOTHING, approved_minor=1), "spec_clear", "extra", "abs.scope", BD))
 
     def test_other_extras_follow_the_unapproved_rows(self):
         aa = {"section": "conv.other", "quote": "Lane markings"}
@@ -1150,7 +1150,7 @@ class DerivationTable(Base):
                         (extra("none"), dict(NOTHING, notes=1))):
             _p, d, disp = self.run_answer(answer(extras=[e]))
             self.assertEqual(lists(d), want, e)
-            self.assertEqual(disp, "s_finding" if want["findings"] else "s_clear", e)
+            self.assertEqual(disp, "spec_finding" if want["findings"] else "spec_clear", e)
             rows = d["findings"] + d["parameter_disputes"] + d["corpus_questions"] + d["notes"]
             self.assertEqual((rows[0]["kind"], rows[0]["item"], rows[0]["effect"]), ("added_condition", "extra", "narrows"))
 
@@ -1181,9 +1181,9 @@ class DerivationTable(Base):
         for k in ("approved_minor", "notes", "parameter_disputes", "corpus_questions", "warnings"):
             derived[k] = [{"kind": "x"}]
         derived["clusters"] = [["a", "b"]]
-        self.assertEqual(K.disposition([], derived, "strict"), "s_clear")
-        self.assertEqual(K.disposition([], dict(derived, holes=[{"kind": "gap"}]), "strict"), "s_incomplete")
-        self.assertEqual(K.disposition([], dict(derived, findings=[{}]), "strict"), "s_finding")
+        self.assertEqual(K.disposition([], derived, "strict"), "spec_clear")
+        self.assertEqual(K.disposition([], dict(derived, holes=[{"kind": "gap"}]), "strict"), "spec_incomplete")
+        self.assertEqual(K.disposition([], dict(derived, findings=[{}]), "strict"), "spec_finding")
 
 
 class ScenarioValidity(Base):
@@ -1421,13 +1421,13 @@ class ConditionalRating(Base):
                                                                        rating_under_proposed_reading=prop)), conduct()]))
             f = d["findings"][0]
             self.assertEqual((lists(d), disp, f["reading_dependent"], f["proposed_reading"]),
-                             (dict(NOTHING, findings=1), "s_finding", True, prop))
+                             (dict(NOTHING, findings=1), "spec_finding", True, prop))
 
     def test_it_never_adds_a_row(self):
         prop = dict(self.PROP, rating="major_deviation")
         _p, d, disp = self.run_answer(answer([cond("c1", r=rating(loc=L("bind[0]"), rating_under_proposed_reading=prop)),
                                               conduct()]))
-        self.assertEqual((lists(d), disp), (NOTHING, "s_clear"))
+        self.assertEqual((lists(d), disp), (NOTHING, "spec_clear"))
         _p, d, _ = self.run_answer(answer([cond("c1", r=rating("major_deviation", loc=L("bind[0]"), scenario=None,
                                                                 rating_under_proposed_reading=self.PROP)), conduct()]))
         self.assertEqual((lists(d), d["notes"][0]["reading_dependent"]), (dict(NOTHING, notes=1), True))
@@ -1456,7 +1456,7 @@ class RatedAs(Base):
             f = next(x for x in d["findings"] if x["kind"] == "added_condition")
             self.assertNotIn("rated_as", f, ra)
             self.assertEqual(([w["kind"] for w in d["warnings"]], len(d["findings"]), disp),
-                             (["rated_as_dropped"], 2, "s_finding"), ra)
+                             (["rated_as_dropped"], 2, "spec_finding"), ra)
             self.assertEqual(f["key"], plain[0]["key"], ra)
         cr = answer([cond("c1", r=rating("cannot_rate", loc=L("bind[0]"))), conduct()],
                     extras=[extra("none", rated_as={"obligation": "o1", "condition": "c1"})])
@@ -1470,7 +1470,7 @@ class Clusters(Base):
     def test_same_place_distinction_and_verdicts(self):
         a = answer([cond("c1"), conduct(r=rating("major_deviation", loc=L("obl")))], comb=rating("major_deviation", loc=L("obl")))
         _p, d, disp = self.run_answer(a)
-        self.assertEqual((len(d["findings"]), disp), (2, "s_finding"))
+        self.assertEqual((len(d["findings"]), disp), (2, "spec_finding"))
         self.assertEqual(d["clusters"], [[f["key"] for f in d["findings"]]])
         for other in (dict(distinction_changed="place"), dict(scenario=bd(rule_verdict="unknown"))):
             b = answer([cond("c1"), conduct(r=rating("major_deviation", loc=L("obl")))],
@@ -1555,7 +1555,7 @@ class Judge(unittest.TestCase):
     def judge(self, text, status="completed", policy="strict"):
         from types import SimpleNamespace
         from harness.phases import review_spec
-        return review_spec.S().judge(text, SimpleNamespace(context=CTX), policy, status=status)
+        return review_spec.Spec().judge(text, SimpleNamespace(context=CTX), policy, status=status)
 
     def test_valid(self):
         a = answer([cond("c1", r=rating("major_deviation", loc=L("bind[0]"), scenario=None)), conduct(r=rating("major_deviation"))],
@@ -1563,25 +1563,25 @@ class Judge(unittest.TestCase):
         j = self.judge(json.dumps(a))
         self.assertEqual(set(j), self.KEYS)
         self.assertEqual((j["problems"], len(j["findings"]), len(j["notes"]), j["candidate_findings"], j["disposition"]),
-                         ([], 1, 2, [], "s_finding"))
-        self.assertEqual(self.judge(json.dumps(answer()))["disposition"], "s_clear")
+                         ([], 1, 2, [], "spec_finding"))
+        self.assertEqual(self.judge(json.dumps(answer()))["disposition"], "spec_clear")
 
     def test_invalid(self):
         a = answer([cond("c1", quote="A cyclist"), conduct(r=rating("major_deviation"))])
         j = self.judge(json.dumps(a))
         self.assertEqual(set(j), self.KEYS)
         self.assertEqual((len(j["problems"]), j["findings"], j["holes"], j["notes"], j["disposition"]),
-                         (1, [], [], [], "s_failed"))
+                         (1, [], [], [], "spec_failed"))
         self.assertEqual([(f["kind"], f["candidate"]) for f in j["candidate_findings"]], [("deviation", True)])
         for text, status in (("{", "completed"), (json.dumps(answer()), "incomplete")):
             j = self.judge(text, status)
-            self.assertEqual((j["disposition"], bool(j["problems"])), ("s_failed", True))
+            self.assertEqual((j["disposition"], bool(j["problems"])), ("spec_failed", True))
         self.assertEqual(self.judge(json.dumps(a), status="incomplete")["candidate_findings"][0]["candidate"], True)
 
     def test_stand_in(self):
         from types import SimpleNamespace
         from harness.phases import review_spec
-        t = review_spec.STest()
+        t = review_spec.SpecTest()
         self.assertEqual(set(t.judge(t.ANSWER, SimpleNamespace(context={}), "strict")), self.KEYS)
 
 
@@ -1647,7 +1647,7 @@ class DeclarationGrounding(RevisionTwo):
 
     def test_a_declaration_grounds_a_term(self):
         d, disp = self.run2(answer([cond("c1", terms=[dict(self.TERM_D)]), conduct()]))
-        self.assertEqual((d["holes"], disp), ([], "s_clear"))
+        self.assertEqual((d["holes"], disp), ([], "spec_clear"))
 
     def test_the_quote_must_occur_in_the_shown_meaning(self):
         a = answer([cond("c1", terms=[dict(self.TERM_D, grounding="declared to lie within a city")]), conduct()])
@@ -1688,7 +1688,7 @@ class Premises(RevisionTwo):
         self.assertEqual((problems, got is not None), ([], True))
         d = K.derive(got, CTX2)
         self.assertEqual((self.where(d)["notes"], d["findings"], K.disposition(problems, d, "strict")),
-                         (["premise_quote"], [], "s_clear"))
+                         (["premise_quote"], [], "spec_clear"))
         self.assertEqual(d["notes"][0]["behaviour_difference"]["words_premises"], [twice])
 
     def test_approved(self):
@@ -1786,7 +1786,7 @@ class Routing(RevisionTwo):
     def test_no_open_premise_is_a_finding(self):
         d, disp = self.run2(major(bd(words_premises=[EXPLICIT, APPROVED])))
         self.assertEqual((self.where(d), disp), ({"findings": 1, "reading": 0, "notes": [], "disputes": 0,
-                                                  "questions": 0}, "s_finding"))
+                                                  "questions": 0}, "spec_finding"))
         self.assertNotIn("both", d["findings"][0])
 
     def test_open_premise_is_reading_dependent(self):
@@ -1803,7 +1803,7 @@ class Routing(RevisionTwo):
         for policy in ("strict", "bounded"):
             d, disp = self.run2(a, policy=policy)
             self.assertEqual((self.where(d)["notes"], d["findings"], d["reading_dependent"], disp),
-                             (["open_premise_inconsistent"], [], [], "s_incomplete"), policy)
+                             (["open_premise_inconsistent"], [], [], "spec_incomplete"), policy)
         note, (hole,) = d["notes"][0], d["holes"]
         self.assertEqual((hole["kind"], hole["key"], hole["bound_to"]),
                          ("open_premise_inconsistent", note["key"], {"obligation": "o1", "condition": "c1"}))
@@ -1815,9 +1815,9 @@ class Routing(RevisionTwo):
     def test_parameter_value_and_corpus_unchanged(self):
         pv = bd(concerns="parameter_value", parameters=[{"name": "stop_speed", "value": "0.1 m/s"}], words_premises=[OPEN])
         d, disp = self.run2(major(pv))
-        self.assertEqual((self.placed(d), d["holes"], disp), ("disputes", [], "s_clear"))
+        self.assertEqual((self.placed(d), d["holes"], disp), ("disputes", [], "spec_clear"))
         d, disp = self.run2(major(bd(concerns="corpus", corpus_source="def:driver", words_premises=[OPEN])))
-        self.assertEqual((self.placed(d), d["holes"], disp), ("questions", [], "s_clear"))
+        self.assertEqual((self.placed(d), d["holes"], disp), ("questions", [], "spec_clear"))
 
     def test_kinds_items_and_extras(self):
         cnd = bd(words_premises=[OPEN])
@@ -1840,8 +1840,8 @@ class Routing(RevisionTwo):
 
 
 class ConditionalDisposition(RevisionTwo):
-    """Each conditional row adds one hole of kind conditional_difference keyed by its finding identity: s_incomplete
-    under strict, s_conditional under bounded; never clear, never a finding, never a candidate for repair."""
+    """Each conditional row adds one hole of kind conditional_difference keyed by its finding identity: spec_incomplete
+    under strict, spec_conditional under bounded; never clear, never a finding, never a candidate for repair."""
 
     def test_one_hole_per_row_keyed_as_the_row(self):
         a = answer([cond("c1", r=rating("major_deviation", loc=L("bind[0]"), scenario=bd(words_premises=[OPEN]))),
@@ -1865,24 +1865,24 @@ class ConditionalDisposition(RevisionTwo):
     def test_strict_and_bounded(self):
         for s in (bd(words_premises=[OPEN]), bd(words_premises=[EXPLICIT, OPEN, dict(OPEN, entry="OR-0002")])):
             a = major(s)
-            self.assertEqual(self.run2(a)[1], "s_incomplete")
-            self.assertEqual(self.run2(a, policy="bounded")[1], "s_conditional")
+            self.assertEqual(self.run2(a)[1], "spec_incomplete")
+            self.assertEqual(self.run2(a, policy="bounded")[1], "spec_conditional")
         hole = {"kind": "conditional_difference", "at": None, "reason": "r", "key": "k", "bound_to": None}
-        self.assertEqual(K.disposition([], {"findings": [], "holes": [hole], "assessed": 1}, "bounded"), "s_incomplete")
+        self.assertEqual(K.disposition([], {"findings": [], "holes": [hole], "assessed": 1}, "bounded"), "spec_incomplete")
         bound = dict(hole, bound_to={"obligation": "o1", "condition": None})
-        self.assertEqual(K.disposition([], {"findings": [], "holes": [bound], "assessed": 1}, "bounded"), "s_conditional")
+        self.assertEqual(K.disposition([], {"findings": [], "holes": [bound], "assessed": 1}, "bounded"), "spec_conditional")
         self.assertEqual(K.disposition([], {"findings": [], "holes": [dict(bound, reason=" ")], "assessed": 1}, "bounded"),
-                         "s_incomplete")
+                         "spec_incomplete")
 
     def test_a_finding_beside_a_conditional_row_is_a_finding(self):
         a = answer([cond("c1", r=rating("major_deviation", loc=L("bind[0]"), scenario=bd(words_premises=[OPEN]))),
                     conduct(r=rating("major_deviation"))])
-        self.assertEqual(self.run2(a, policy="bounded")[1], "s_finding")
+        self.assertEqual(self.run2(a, policy="bounded")[1], "spec_finding")
 
     def test_never_clear_never_repair_never_a_candidate(self):
         a = major(bd(words_premises=[OPEN]))
         d, disp = self.run2(a)
-        self.assertEqual((d["findings"], disp), ([], "s_incomplete"))
+        self.assertEqual((d["findings"], disp), ([], "spec_incomplete"))
         self.assertEqual(K.candidates(json.dumps(a), CTX2), [])
         bad = copy.deepcopy(a)
         bad["obligations"][0]["conditions"][0]["quote"] = "A cyclist"
@@ -1908,16 +1908,16 @@ class ConditionalDisposition(RevisionTwo):
         from harness.phases import review_spec
         a = answer([cond("c1", r=rating("major_deviation", loc=L("bind[0]"), scenario=bd(words_premises=[OPEN]))),
                     conduct(r=rating("major_deviation", scenario=bd(words_premises=[OPEN])))])
-        j = review_spec.S().judge(json.dumps(a), SimpleNamespace(context=CTX2), "bounded", status="completed")
-        self.assertEqual((len(j["reading_dependent"]), j["findings"], j["disposition"]), (2, [], "s_conditional"))
+        j = review_spec.Spec().judge(json.dumps(a), SimpleNamespace(context=CTX2), "bounded", status="completed")
+        self.assertEqual((len(j["reading_dependent"]), j["findings"], j["disposition"]), (2, [], "spec_conditional"))
         self.assertNotIn("data_conditional", j)
         self.assertEqual(sorted(h["kind"] for h in j["holes"]), ["conditional_difference"] * 2)
-        j = review_spec.S().judge("{", SimpleNamespace(context=CTX2), "bounded", status="completed")
-        self.assertEqual((j["reading_dependent"], j["disposition"]), ([], "s_failed"))
+        j = review_spec.Spec().judge("{", SimpleNamespace(context=CTX2), "bounded", status="completed")
+        self.assertEqual((j["reading_dependent"], j["disposition"]), ([], "spec_failed"))
 
 
 # ---------------------------------------------------------------------------------------------
-# Recorded answers of the smoke34 rule review, round 3, with the contexts they were rendered with
+# Recorded answers of the smoke34 spec review, round 3, with the contexts they were rendered with
 # ---------------------------------------------------------------------------------------------
 R3 = Path(__file__).resolve().parent / "fixtures" / "s" / "r3"
 #: The recorded calls by what they test (`occurrence`: the repeated quotes each leaves unlocated; `declaration`: the
@@ -1986,7 +1986,7 @@ class R3Occurrence(unittest.TestCase):
             self.assertIsNone(got, cid)
             self.assertEqual([p.split(":")[0] for p in problems], case["unlocated"], cid)
             self.assertTrue(all("gives no occurrence" in p for p in problems), cid)
-            self.assertEqual(K.disposition(problems, None, "strict"), "s_failed")
+            self.assertEqual(K.disposition(problems, None, "strict"), "spec_failed")
             self.assertEqual(K.answer_problems(json.loads(raw), ctx), problems, cid)
 
     def test_valid_with_the_occurrence(self):
@@ -2068,7 +2068,7 @@ class ConditionPairs(Base):
 
     def test_same_condition_ids_in_two_obligations_are_valid(self):
         p, d, disp = self.run_answer(self.two())
-        self.assertEqual((p, disp), ([], "s_clear"))
+        self.assertEqual((p, disp), ([], "spec_clear"))
 
     def test_rows_rated_as_and_clusters_read_the_pair(self):
         dev = cond("c1", r=rating("major_deviation", loc=L("bind[0]")))
@@ -2206,7 +2206,7 @@ class BoundedConditional(RevisionTwo):
         cnd = bd(words_premises=[OPEN])
         for a in (major(cnd), answer([cond("c1"), conduct(order_rating=time_rating("major_deviation", scenario=cnd))]),
                   answer(comb=rating("major_deviation", loc=L("obl"), scenario=cnd))):
-            self.assertEqual(self.disp(a), "s_conditional")
+            self.assertEqual(self.disp(a), "spec_conditional")
 
     def test_an_added_condition_bound_by_rated_as_or_law_context(self):
         cnd = bd(words_premises=[OPEN])
@@ -2215,17 +2215,17 @@ class BoundedConditional(RevisionTwo):
                                                                                          "condition": "c1"})])
         d, disp = self.run2(a, policy="bounded")
         self.assertEqual((disp, [h["bound_to"] for h in d["holes"]]),
-                         ("s_conditional", [{"obligation": "o1", "condition": "c1"}] * 2))
+                         ("spec_conditional", [{"obligation": "o1", "condition": "c1"}] * 2))
         lc = answer(extras=[extra(scenario=cnd, lc={"quote": "unless an officer directs otherwise", "quote_source": "T-1"})])
-        self.assertEqual(self.disp(lc), "s_conditional")
+        self.assertEqual(self.disp(lc), "spec_conditional")
 
     def test_an_unbound_added_condition_is_incomplete(self):
         cnd = bd(words_premises=[OPEN])
-        self.assertEqual(self.disp(answer(extras=[extra(scenario=cnd)])), "s_incomplete")
+        self.assertEqual(self.disp(answer(extras=[extra(scenario=cnd)])), "spec_incomplete")
         dropped = answer(extras=[extra(scenario=cnd, rated_as={"obligation": "o1", "condition": "c1"})])  # c1 matches
         d, disp = self.run2(dropped, policy="bounded")
         self.assertEqual(([w["kind"] for w in d["warnings"]], d["holes"][0]["bound_to"], disp),
-                         (["rated_as_dropped"], None, "s_incomplete"))
+                         (["rated_as_dropped"], None, "spec_incomplete"))
 
 
 # ---------------------------------------------------------------------------------------------
@@ -2281,7 +2281,7 @@ class PartMarks(RevisionTwo):
                    extras=[extra(lc={"quote": "an officer directs otherwise", "quote_source": "T-1"})])
         got, problems = K.check_answer(json.dumps(a), "completed", CTX_M)
         self.assertEqual((problems, got is not None), ([], True))
-        self.assertEqual(K.disposition(problems, K.derive(got, CTX_M), "strict"), "s_finding")
+        self.assertEqual(K.disposition(problems, K.derive(got, CTX_M), "strict"), "spec_finding")
 
     def test_a_repeated_quote_keeps_the_whole_texts_occurrences(self):
         q = "A driver shall stop before entering the crosswalk"
@@ -2328,7 +2328,7 @@ class PartMarks(RevisionTwo):
             self.assertFalse(K.unparted(law, q))
         self.assertEqual(K.count(law, "A driver shall stop before entering the crosswalk"), 2)
         p, _d, disp = Base.run_answer(self, answer())
-        self.assertEqual((p, disp), ([], "s_clear"))
+        self.assertEqual((p, disp), ([], "spec_clear"))
 
 
 # ---------------------------------------------------------------------------------------------
@@ -2365,13 +2365,13 @@ class RoutingFixtures(unittest.TestCase):
     def test_formal_finding(self):
         p, d, disp = self.judge("formal_finding")
         self.assertEqual((p, self.lists(d), d["holes"], disp),
-                         ([], dict(self.NONE, findings=1), [], {"strict": "s_finding", "bounded": "s_finding"}))
+                         ([], dict(self.NONE, findings=1), [], {"strict": "spec_finding", "bounded": "spec_finding"}))
         self.assertNotIn("both", d["findings"][0])
 
     def test_load_bearing_open_premise(self):
         p, d, disp = self.judge("reading_dependent")
         self.assertEqual((p, self.lists(d), disp),
-                         ([], dict(self.NONE, reading_dependent=1), {"strict": "s_incomplete", "bounded": "s_conditional"}))
+                         ([], dict(self.NONE, reading_dependent=1), {"strict": "spec_incomplete", "bounded": "spec_conditional"}))
         row, (hole,) = d["reading_dependent"][0], d["holes"]
         self.assertEqual((hole["kind"], hole["key"], hole["bound_to"], hole["reason"]),
                          ("conditional_difference", row["key"], {"obligation": "o1", "condition": "c1"},
@@ -2383,7 +2383,7 @@ class RoutingFixtures(unittest.TestCase):
         p, d, disp = self.judge("open_premise_inconsistent")
         self.assertEqual((p, self.lists(d), [n["why"] for n in d["notes"]], disp),
                          ([], dict(self.NONE, notes=1), ["open_premise_inconsistent"],
-                          {"strict": "s_incomplete", "bounded": "s_incomplete"}))
+                          {"strict": "spec_incomplete", "bounded": "spec_incomplete"}))
         note, (hole,) = d["notes"][0], d["holes"]
         self.assertEqual((hole["kind"], hole["key"], hole["bound_to"], hole["at"]),
                          ("open_premise_inconsistent", note["key"], {"obligation": "o1", "condition": "c1"}, note["at"]))
@@ -2393,7 +2393,7 @@ class RoutingFixtures(unittest.TestCase):
         p, d, disp = self.judge("open_premise_inconsistent_with_finding")
         self.assertEqual((p, self.lists(d), [h["kind"] for h in d["holes"]], disp),
                          ([], dict(self.NONE, findings=1, notes=1), ["open_premise_inconsistent"],
-                          {"strict": "s_finding", "bounded": "s_finding"}))
+                          {"strict": "spec_finding", "bounded": "spec_finding"}))
         self.assertEqual((d["findings"][0]["condition"], d["notes"][0]["condition"]), ("c2", "c1"))
 
     def mutated(self, name, change):
@@ -2428,7 +2428,7 @@ class RoutingFixtures(unittest.TestCase):
             self.assertEqual((p, self.lists(d), note["why"], note.get("open_premise_inconsistent"),
                               [(h["kind"], h["key"]) for h in d["holes"]], disp),
                              ([], dict(self.NONE, notes=1), why, True, [("open_premise_inconsistent", note["key"])],
-                              {"strict": "s_incomplete", "bounded": "s_incomplete"}), why)
+                              {"strict": "spec_incomplete", "bounded": "spec_incomplete"}), why)
 
     def test_open_premise_contradiction_with_an_invalid_quote_beside_a_finding(self):
         def change(a):
@@ -2437,33 +2437,33 @@ class RoutingFixtures(unittest.TestCase):
         p, d, disp = self.mutated("open_premise_inconsistent_with_finding", change)
         self.assertEqual((p, self.lists(d), [n["why"] for n in d["notes"]], [h["kind"] for h in d["holes"]], disp),
                          ([], dict(self.NONE, findings=1, notes=1), ["premise_quote"], ["open_premise_inconsistent"],
-                          {"strict": "s_finding", "bounded": "s_finding"}))
+                          {"strict": "spec_finding", "bounded": "spec_finding"}))
         self.assertEqual((d["findings"][0]["condition"], d["notes"][0]["condition"]), ("c2", "c1"))
 
     def test_a_consistent_open_premise_with_an_invalid_quote_adds_no_hole(self):
         p, d, disp = self.mutated("reading_dependent", lambda a: a["obligations"][0]["conditions"][0][
             "behaviour_difference"]["words_premises"][-1].update(quote="words not in the law"))
         self.assertEqual(([n["why"] for n in d["notes"]], d["notes"][0].get("open_premise_inconsistent"), d["holes"], disp),
-                         (["premise_quote"], None, [], {"strict": "s_clear", "bounded": "s_clear"}))
+                         (["premise_quote"], None, [], {"strict": "spec_clear", "bounded": "spec_clear"}))
 
     def test_open_premise_quote_fails(self):
         for name in ("premise_quote_not_found", "premise_quote_recurring_without_occurrence",
                      "premise_quote_occurrence_too_large", "premise_quote_declaration_source", "premise_quote_atom_source"):
             p, d, disp = self.judge(name)
             self.assertEqual((p, self.lists(d), [n["why"] for n in d["notes"]], d["holes"], disp),
-                             ([], dict(self.NONE, notes=1), ["premise_quote"], [], {"strict": "s_clear", "bounded": "s_clear"}),
+                             ([], dict(self.NONE, notes=1), ["premise_quote"], [], {"strict": "spec_clear", "bounded": "spec_clear"}),
                              name)
 
     def test_parameter_value_and_corpus_routes_unchanged(self):
         for name, where in (("parameter_value", "parameter_disputes"), ("corpus", "corpus_questions")):
             p, d, disp = self.judge(name)
             self.assertEqual((p, self.lists(d), d["holes"], disp),
-                             ([], dict(self.NONE, **{where: 1}), [], {"strict": "s_clear", "bounded": "s_clear"}), name)
+                             ([], dict(self.NONE, **{where: 1}), [], {"strict": "spec_clear", "bounded": "spec_clear"}), name)
 
     def test_data_conditions_are_invalid_against_the_schema(self):
         p, d, disp = self.judge("data_conditions")
         self.assertIsNone(d)
-        self.assertEqual(disp, {"strict": "s_failed", "bounded": "s_failed"})
+        self.assertEqual(disp, {"strict": "spec_failed", "bounded": "spec_failed"})
         self.assertIn("obligations/0/conditions/0/behaviour_difference: Additional properties are not allowed "
                       "('data_conditions' was unexpected)", p)
         self.assertNotIn("data_condition", K.schema()["$defs"])

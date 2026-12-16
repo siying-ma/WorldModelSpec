@@ -1,22 +1,22 @@
-"""Checks of one answer of the rule reviewer S beyond its schema, the deterministic derivation of
+"""Checks of one answer of the spec reviewer beyond its schema, the deterministic derivation of
 findings, notes and holes from its ratings, the disposition of the answer under the run's coverage
 policy, and whether a new answer still covers the conditions an earlier answer's findings stood on.
 No model is called here.
 
-Reason: the harness, not the model, decides what an S answer establishes; these fixed rules turn a
+Reason: the harness, not the model, decides what a spec reviewer answer establishes; these fixed rules turn a
 rating into a finding, a note or a hole and a set of them into a disposition, the same way for every
-law. What they establish is a behaviour difference S describes with quotes, rule locations,
-parameters and approved readings that are valid against what S was shown; they do not prove that the
-situation can occur, that S listed every necessary condition, or that S placed the cause correctly.
+law. What they establish is a behaviour difference the spec reviewer describes with quotes, rule locations,
+parameters and approved readings that are valid against what the spec reviewer was shown; they do not prove that the
+situation can occur, that the spec reviewer listed every necessary condition, or that the spec reviewer placed the cause correctly.
 
-The context `ctx` is the `s_context` of the rendering of the call: `sources` ({source id: text},
+The context `ctx` is the `spec_context` of the rendering of the call: `sources` ({source id: text},
 every source a `quote_source`, a `grounding_source` or a `corpus_source` may name: the law and every
 other law text the rendering shows, each definition, each atom contract, each entry of the ontology's
 reading sections and each catalogue row, and each displayed declaration with its shown meaning as
 text), `kinds` ({source id: "law" | "definition" | "atom" | "convention" | "declaration"}, the kind of
 each source),
 `index` (every rendered location, `{"rule": node id, "path": path}`), `aliases` (a list of `{"rule",
-"alias", "path"}`: another name S may use for a rendered quantifier or time-wrapper node, mapped to
+"alias", "path"}`: another name the spec reviewer may use for a rendered quantifier or time-wrapper node, mapped to
 that node's location in `index`), `params` (a list of `{"name", "shown"}`, one per parameter line the
 rendering shows, `shown` the value and unit as that line displays them), `approved` ({entry id:
 text}, the approved abstractions and scope readings that may permit a difference), `operator_entries`
@@ -78,7 +78,7 @@ candidates (`candidates`).
   from has a kind there;
 - every quote is found in its named source, which must be a key of `sources`: an obligation's and a
   condition's `quote` in its `quote_source`, and an extra condition's `law_context.quote` in its
-  `quote_source`. Each of these sources is of kind law or definition: S decomposes the law from its
+  `quote_source`. Each of these sources is of kind law or definition: the spec reviewer decomposes the law from its
   words, and a condition is quoted from the law or a shown definition. These quotes locate what they
   quote: one that occurs more than once in its source must give its `occurrence`, and a given
   `occurrence` must not exceed the number of matches. No occurrence is ever assumed for them: a
@@ -154,7 +154,7 @@ the difference's own `words_verdict` marks its row `open_premise_inconsistent: t
 of kind `open_premise_inconsistent` (below), whatever its difference concerns and whatever other
 condition fails first: the answer contradicts itself on that row and its review is unfinished, and
 no other defect of the row hides that. The answer's other rows are judged as ever, and a finding
-among them still makes the disposition `s_finding`. An `open` premise's `entry`, when given, must name a pending entry of
+among them still makes the disposition `spec_finding`. An `open` premise's `entry`, when given, must name a pending entry of
 `operator_entries` (exactly or in square brackets), and is written as that entry's id in the row's
 behaviour difference; any other is dropped from it with the warning `open_entry_unknown`, and the
 premise stays open.
@@ -188,7 +188,7 @@ entry grounds a term as the operator's ruling on the words it is about, under th
 check proves only that the entry is shown approved and that the grounding's words are in its text. A
 pending operator entry grounds nothing. A declaration grounds
 a term only as what a source declares, never as an approved reading. A
-note is an assessed doubt S could not support with a behaviour difference; a hole is necessary
+note is an assessed doubt the spec reviewer could not support with a behaviour difference; a hole is necessary
 evidence that is missing or cannot be assessed; a note never replaces a hole. Each conditional row
 adds one hole of kind `conditional_difference`, with the row's item, obligation, condition, law
 quote, source, location, related locations and `at`, the reason "the difference the words and the
@@ -261,19 +261,19 @@ the schema, and on any error.
 
 `disposition(problems, derived, policy)`, the policy being the run's coverage policy, reads only the
 problems, the findings and the holes:
-- `s_failed` when there are problems (or nothing was derived);
-- else `s_finding` when there is a finding;
-- else `s_clear` when there is no hole;
-- else, under `strict`, `s_incomplete`;
-- else, under `bounded`, `s_conditional` when every hole is bounded (of kind cannot_rate or
+- `spec_failed` when there are problems (or nothing was derived);
+- else `spec_finding` when there is a finding;
+- else `spec_clear` when there is no hole;
+- else, under `strict`, `spec_incomplete`;
+- else, under `bounded`, `spec_conditional` when every hole is bounded (of kind cannot_rate or
   ungrounded, located: `at` given, and explained: a non-empty reason; or of kind
   conditional_difference, explained and bound, so that the scope of the unfinished review is known:
   bound to the law's words by `at`, or to an obligation by `bound_to`) and at least one assessment
-  was rated other than cannot_rate; otherwise `s_incomplete`. A gap term is never bounded: it is a
+  was rated other than cannot_rate; otherwise `spec_incomplete`. A gap term is never bounded: it is a
   vocabulary gap for the operator. A hole `open_premise_inconsistent` is never bounded: the answer
-  contradicts itself on its row, so neither `s_clear` nor `s_conditional` is possible while it stands.
+  contradicts itself on its row, so neither `spec_clear` nor `spec_conditional` is possible while it stands.
 An answer that is invalid, a call that failed and an input too large to send never reach a bounded
-outcome: the first two are `s_failed`, the last is `s_incomplete` given by the stage without a call.
+outcome: the first two are `spec_failed`, the last is `spec_incomplete` given by the stage without a call.
 `not_applicable_permission` is given by the stage to a law whose every node is a permission, never
 by `disposition`.
 
@@ -348,7 +348,7 @@ from pathlib import Path
 from ..model import corpus
 from ..store.common import sha_json_compact as _sha
 
-#: The output schema S is shown and its answer is validated against, one file for both.
+#: The output schema the spec reviewer is shown and its answer is validated against, one file for both.
 SCHEMA_PATH = Path(__file__).resolve().parent / "review_schemas" / "review_spec.schema.json"
 #: At most this many conditions in one answer; the schema alone admits obligations × conditions more.
 MAX_CONDITIONS = 400
@@ -679,7 +679,7 @@ def _operator_ids(ctx, status):
 
 
 def _premise_invalid(p, ctx):
-    """True when an explicit, open or approved premise is not supported by what S was shown (module
+    """True when an explicit, open or approved premise is not supported by what the spec reviewer was shown (module
     docstring): an explicit or open one by its quote in a law or definition source, an approved one by
     its entry."""
     sources, kinds = ctx.get("sources") or {}, ctx.get("kinds") or {}
@@ -1078,19 +1078,19 @@ def bounded_hole(h):
 
 
 def disposition(problems, derived, policy):
-    """s_failed, s_finding, s_clear, s_incomplete or s_conditional of one answer under the coverage
+    """spec_failed, spec_finding, spec_clear, spec_incomplete or spec_conditional of one answer under the coverage
     `policy` (module docstring)."""
     if policy not in POLICIES:
         raise ValueError(f"unknown coverage policy {policy!r}; the policies are {', '.join(POLICIES)}")
     if problems or derived is None:
-        return "s_failed"
+        return "spec_failed"
     if derived["findings"]:
-        return "s_finding"
+        return "spec_finding"
     if not derived["holes"]:
-        return "s_clear"
+        return "spec_clear"
     if policy == "bounded" and derived.get("assessed", 0) > 0 and all(bounded_hole(h) for h in derived["holes"]):
-        return "s_conditional"
-    return "s_incomplete"
+        return "spec_conditional"
+    return "spec_incomplete"
 
 
 # ---------------------------------------------------------------------------------------------

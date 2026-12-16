@@ -135,9 +135,9 @@ class Options:
     label_deferred: bool = False                   # with `label_repair`: no training recording is read on this machine; a law whose plan is gated is kept, not accepted, and recorded `awaiting_labels` for a later launch with the recordings
     label_stage: bool = False                      # with `label_repair`: this launch only checks laws on the training recordings and repairs them; it plans and codes nothing new
     label_repair_budget: int = 10                  # label repairs over the whole run, all laws together (a count, not an amount: the run's spending limits still bound every session)
-    review_stage: bool = False                     # a review launch: each law's rules reviewed by the rule reviewer, permission laws exempted; it plans, codes and label-checks nothing
+    review_stage: bool = False                     # a review launch: each law's rules reviewed by the spec reviewer, permission laws exempted; it plans, codes and label-checks nothing
     behaviour_reviewer: Optional[str] = None       # a review or labels launch may name the reviewer its run's first review entry fixed (none: that one); never a launch that generates
-    review_coverage: str = "bounded"               # fixed at the run's start: `bounded` (no finding and only holes the review may leave open: `s_conditional`, counted apart and carried); `strict` is retired, refused for a new run and kept by a run that fixed it
+    review_coverage: str = "bounded"               # fixed at the run's start: `bounded` (no finding and only holes the review may leave open: `spec_conditional`, counted apart and carried); `strict` is retired, refused for a new run and kept by a run that fixed it
     review_repair_attempts: int = 2                # review repairs rolled back per law, kept across restarts and stages
     review_property_attempts: int = 2              # failed reviews per law (`property_failures`) before the law stops
     review_infra_attempts: int = 3                 # per law: a call refused before it was sent, or a check that did not run

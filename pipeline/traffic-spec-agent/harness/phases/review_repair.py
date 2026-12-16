@@ -45,27 +45,27 @@ candidate's rules, and, when that call reports a regression, a second call of th
   flags its item in its dimension (or its added condition's id), reviewed but not fixed when it still
   does, uncovered (not assessed) when its item is withdrawn, dropped, unrated or cannot_rate, pending
   when a re-check that is not anchored cannot be read by id and the correspondence by span cannot choose;
-- each rule part the candidate changed (`s_render.changed_parts`, from the law's committed rendering
+- each rule part the candidate changed (`spec_render.changed_parts`, from the law's committed rendering
   and the candidate's): a finding or a hole the re-check reports there that is no listed finding and no
   hole of the row, on an item the row did not already rate a deviation or a hole (as a finding, a hole or
-  a note of any sample: `s_checks.rated_items`, by the item's ids; such an entry is pre-existing, a note),
+  a note of any sample: `spec_checks.rated_items`, by the item's ids; such an entry is pre-existing, a note),
   is a regression when the second sample holds a finding or a hole at the same place
   (`behaviour_review.confirm_regressions`); one the first sample alone holds is a note, and so is a hole
-  the run's coverage policy lets an `s_conditional` credential carry (under `bounded`, a located and
+  the run's coverage policy lets an `spec_conditional` credential carry (under `bounded`, a located and
   explained cannot_rate or ungrounded hole).
 Everything else the re-check reports is a note. Every reached law's review must be preserved: no
 regression (`behaviour_review.non_regression`). The target's staged row (`behaviour_review.after_recheck`:
 the listed findings not resolved, the row's holes, the re-check's notes appended) is judged here against
-the row the target had when the repair began (`s_progress`), instead of by the hook's `repair_goal`,
+the row the target had when the repair began (`spec_progress`), instead of by the hook's `repair_goal`,
 because a kept joint or review-line candidate need not yet be clean:
 - it regresses when the review failed or the re-check found a regression;
 - it improves when a listed finding is resolved, nothing regressed and no listed finding is pending or
-  uncovered; a kept candidate short of clean commits its row, still `s_finding` on the findings left, as
+  uncovered; a kept candidate short of clean commits its row, still `spec_finding` on the findings left, as
   the law's review: the next repair is measured against it, the repair list never grows from a re-check,
   and it is no credential; the next repair is shown each listed finding that re-check still found as the
   re-check describes it, under the listed finding's key (`findings_as_rechecked`);
 - it is clean when `behaviour_review.repair_goal` holds: every listed finding resolved, no regression,
-  and the row's holes leave it `s_clear`, or under the run's `bounded` policy `s_conditional`
+  and the row's holes leave it `spec_clear`, or under the run's `bounded` policy `spec_conditional`
   (conditional differences aside: a row left with conditional differences only is clean for the repair
   and stays the operator's);
 - a pending or uncovered listed finding is neither progress nor regression: the candidate fails its
@@ -86,7 +86,7 @@ from pathlib import Path
 
 from . import training_data
 
-FINDING = "s_finding"
+FINDING = "spec_finding"
 DISPUTE_KINDS = ("words", "reading", "parameter")
 DISPUTE_FILE = "review_dispute.json"
 WITHOUT_DATA = "accepted_without_training_data"
@@ -249,7 +249,7 @@ class SProgress:
     why: str = ""
 
 
-def s_progress(old: dict, new: dict) -> SProgress:
+def spec_progress(old: dict, new: dict) -> SProgress:
     """The review side of a candidate (see the module's description), read from the re-check the target's
     staged row `new` records (`recheck`) against its row `old` when the repair began: what regressed, whether
     it improved, whether it is clean, and the listed findings that are uncovered or pending. A pending or
@@ -303,7 +303,7 @@ def staged_row(txn, law: str) -> dict | None:
 def review_check(run, ledger, plans: dict, law: str, old: dict | None, attempt_initiator: str, record: dict, adopt: tuple[str, ...] = ()):
     """The candidate hook of a repair's review side: the review hook over every law the change reaches
     (`behaviour_review.review_hook`, the operations under `attempt_initiator`), the target `law` re-checked
-    whole when its row `old` stands on findings, and that result judged by `s_progress` (passing when
+    whole when its row `old` stands on findings, and that result judged by `spec_progress` (passing when
     nothing regressed and every listed finding is still assessed), kept in `record` (`progress`) for the
     keep rule and the next session's evidence. A target with no finding keeps the hook's own non-regression.
     `adopt`: the initiators of the same attempt's earlier verifications, whose answers on an unchanged
@@ -323,9 +323,9 @@ def review_check(run, ledger, plans: dict, law: str, old: dict | None, attempt_i
         if not mine or mine[0].status == "unavailable":
             return out
         new = staged_row(txn, law)
-        if new is None or new.get("disposition") == "s_failed":
+        if new is None or new.get("disposition") == "spec_failed":
             return out
-        p = s_progress(old, new)
+        p = spec_progress(old, new)
         record["progress"] = p
         ok = not p.regressed and not p.uncovered and not p.pending
         return [r for r in out if r is not mine[0]] + [CheckResult("review_non_regression", law, "pass" if ok else "fail", [p.why[:300]])]
@@ -341,9 +341,9 @@ def keep(line: str, record: dict, label_cmp: dict | None) -> tuple[bool, str]:
     side improved, the review in the same way (`SProgress.improved`) or the labels by meeting their
     goal."""
     p: SProgress | None = record.get("progress")
-    s_up = bool(p and p.improved)
+    spec_up = bool(p and p.improved)
     # compare(..., goal) also sets ok=False when the label goal simply did not improve.
-    # That is not a regression: S may improve while the labels stay unchanged.
+    # That is not a regression: the spec reviewer may improve while the labels stay unchanged.
     l_bad = bool(label_cmp and (label_cmp.get("lost") or label_cmp.get("undecided")))
     l_up = bool(line == "joint" and label_cmp and not l_bad and label_cmp.get("goal_met"))
     why = "; ".join(x for x in ((p.why if p else "no review of the target"),
@@ -355,7 +355,7 @@ def keep(line: str, record: dict, label_cmp: dict | None) -> tuple[bool, str]:
     if line == "review":
         ok = bool(p and (p.improved or p.clean))
         return ok, why if ok else f"the re-check resolved no listed finding ({why})"
-    if s_up or l_up:
+    if spec_up or l_up:
         return True, why
     return False, f"neither the review nor the label check improved ({why})"
 
@@ -386,7 +386,7 @@ def _recheck_row(run, row: dict) -> dict:
 
 def _recheck_findings(run, rc: dict, policy: str | None) -> list[dict] | None:
     """The findings of the re-check `rc` as the run's reviewer judges its kept answer (`response_path`,
-    whose digest must be the re-check's `answer_sha`) on its kept context (`s_context`); None when the
+    whose digest must be the re-check's `answer_sha`) on its kept context (`spec_context`); None when the
     answer, its context or the run's reviewer is not available, or the answer does not validate."""
     import hashlib
     from types import SimpleNamespace
@@ -397,7 +397,7 @@ def _recheck_findings(run, rc: dict, policy: str | None) -> list[dict] | None:
         if hashlib.sha256(raw).hexdigest() != rc.get("answer_sha"):
             return None
         record = json.loads(raw)
-        ctx = json.loads((d / str(rc["s_context"])).read_text(encoding="utf-8"))
+        ctx = json.loads((d / str(rc["spec_context"])).read_text(encoding="utf-8"))
         reviewer = behaviour_review.reviewer_for(run)
     except (KeyError, OSError, ValueError, TypeError, behaviour_review.ReviewerUnavailable):
         return None
@@ -405,19 +405,19 @@ def _recheck_findings(run, rc: dict, policy: str | None) -> list[dict] | None:
         return None
     judged = reviewer.judge(record["text"], SimpleNamespace(context=ctx), policy or behaviour_review.DEFAULT_COVERAGE,
                             status=record.get("status", "completed"))
-    if judged.get("problems") or judged.get("disposition") == "s_failed":
+    if judged.get("problems") or judged.get("disposition") == "spec_failed":
         return None
     return [f for f in judged.get("findings") or [] if isinstance(f, dict) and not f.get("candidate")]
 
 
 def _rechecked_as(listed: list[dict], reviewed: set[str], fresh: list[dict]) -> dict[str, dict]:
     """{listed key: the re-check's finding} for each listed finding a re-check anchored on the law's review
-    still found (`reviewed`), matched as that re-check matched them (`s_checks.anchored_changes`): a finding
+    still found (`reviewed`), matched as that re-check matched them (`spec_checks.anchored_changes`): a finding
     on an item of the decomposition to the re-check's next finding on the same item (its obligation and, but
     for a combination, its condition id) in the same dimension; an added condition to the re-check's added
     condition with its id, else, for one without an id, in the same node with the same distinction and
     effect; each one to one, in order."""
-    from . import s_checks
+    from . import spec_checks
     used: set[int] = set()
     out: dict[str, dict] = {}
 
@@ -429,17 +429,17 @@ def _rechecked_as(listed: list[dict], reviewed: set[str], fresh: list[dict]) -> 
         return g is not None
     on = [(str(f.get("key")), f) for f in listed if str(f.get("key")) in reviewed]
     for k, f in on:
-        if not s_checks._is_extra(f):
-            place = (s_checks._place_of(f), s_checks.DIMENSION.get(f.get("item")))
-            take(k, [g for g in fresh if not s_checks._is_extra(g)
-                     and (s_checks._place_of(g), s_checks.DIMENSION.get(g.get("item"))) == place])
-    extras = [g for g in fresh if s_checks._is_extra(g)]
+        if not spec_checks._is_extra(f):
+            place = (spec_checks._place_of(f), spec_checks.DIMENSION.get(f.get("item")))
+            take(k, [g for g in fresh if not spec_checks._is_extra(g)
+                     and (spec_checks._place_of(g), spec_checks.DIMENSION.get(g.get("item"))) == place])
+    extras = [g for g in fresh if spec_checks._is_extra(g)]
     for k, f in on:
-        if s_checks._is_extra(f) and f.get("extra"):
+        if spec_checks._is_extra(f) and f.get("extra"):
             take(k, [g for g in extras if g.get("extra") == f["extra"]])
     for k, f in on:
-        if s_checks._is_extra(f) and not f.get("extra"):
-            take(k, [g for g in extras if s_checks._extra_ident(g) == s_checks._extra_ident(f)])
+        if spec_checks._is_extra(f) and not f.get("extra"):
+            take(k, [g for g in extras if spec_checks._extra_ident(g) == spec_checks._extra_ident(f)])
     return out
 
 

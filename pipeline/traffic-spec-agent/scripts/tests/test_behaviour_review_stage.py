@@ -151,7 +151,7 @@ class Policy(Base):
             self.assertEqual(br.config_defects(cfg), [])
             fixed = br.fix_reviewer(cfg, "fake", model=None)                          # what the first review entry writes
             self.assertEqual((fixed["reviewer"], fixed["implementation"], fixed["test_only"]),
-                             ("fake", {"s": fake_reviewer.FAKE.digest()}, True))
+                             ("fake", {"spec": fake_reviewer.FAKE.digest()}, True))
             self.assertEqual(br.config_defects(fixed), [])
             self.assertTrue(br.config_defects({**fixed, "implementation": {"properties": "a", "check": "b"}}))   # the earlier shape
             t0 = loop.first_stage(run, replace(opts, mode="test", base_run="b"), {"base_run": "d"})
@@ -209,7 +209,7 @@ class Policy(Base):
     def test_another_implementation_and_a_production_run_refuse_the_stand_in(self):
         with rworld() as (run, ledger, fake, persist):
             script(fake, L[1], CLEAR)
-            self.assertEqual(review(run, ledger, L[1], persist), "s_clear")
+            self.assertEqual(review(run, ledger, L[1], persist), "spec_clear")
             self.assertTrue(br.status(run, ledger, L[1])["ok"])
             fake_reviewer.install("fake-v2")
             self.assertIn("another implementation", br.reviewer_refusal(run))
@@ -221,30 +221,30 @@ class Policy(Base):
             stage(run, "review")
             loop.accept_ready(run, replace(run.opts, label_repair=False), ledger, None, [])
             self.assertEqual(br.counts(run, ledger)["test_credentials"], [L[1]])     # never counted as a review
-            self.assertEqual(br.counts(run, ledger)["s_clear"], [])
+            self.assertEqual(br.counts(run, ledger)["spec_clear"], [])
 
     def test_the_production_reviewer_refuses_entry_until_its_list_is_fixed(self):
         from harness.phases import review_spec
         self.assertEqual(review_spec.SERVED_MODELS, ("gpt-6.1-sol",))                     # the operator's list, exact names
-        self.assertIsNone(br.entry_refusal(br.config_of({}), "s", model="gpt-6.1-sol"))   # installed whole: S may be fixed
+        self.assertIsNone(br.entry_refusal(br.config_of({}), "spec", model="gpt-6.1-sol"))   # installed whole: S may be fixed
         with mock.patch.object(review_spec, "_file_sha", lambda rel: "x"):
             with mock.patch.object(review_spec, "SERVED_MODELS", ()):
-                self.assertIn("SERVED_MODELS is empty", br.entry_refusal(br.config_of({}), "s", model="gpt-6.1-sol"))
+                self.assertIn("SERVED_MODELS is empty", br.entry_refusal(br.config_of({}), "spec", model="gpt-6.1-sol"))
             with mock.patch.object(review_spec, "SERVED_MODELS", ("gpt-6.1-sol",)):
-                self.assertIsNone(br.entry_refusal(br.config_of({}), "s", model="gpt-6.1-sol"))
+                self.assertIsNone(br.entry_refusal(br.config_of({}), "spec", model="gpt-6.1-sol"))
                 with mock.patch.object(review_spec, "INPUT_BYTES", None):
-                    self.assertIn("INPUT_BYTES", br.entry_refusal(br.config_of({}), "s", model="gpt-6.1-sol"))
+                    self.assertIn("INPUT_BYTES", br.entry_refusal(br.config_of({}), "spec", model="gpt-6.1-sol"))
                 import sys, types                                                     # the renderer's list of approved titles
                 fake_render = types.SimpleNamespace(ontology_refusal=lambda path: None if path.name == "ok.md" else "no_approved_list",
                                                     anchoring_available=lambda: True)
-                with mock.patch.dict(sys.modules, {"harness.phases.s_render": fake_render}), \
-                        mock.patch("harness.phases.s_render", fake_render, create=True):
-                    self.assertEqual(br.entry_refusal(br.config_of({}), "s", Path("other.md"), model="gpt-6.1-sol"), "no_approved_list")
-                    self.assertIsNone(br.entry_refusal(br.config_of({}), "s", Path("ok.md"), model="gpt-6.1-sol"))
-                from harness.phases import s_render
-                with mock.patch.object(s_render, "anchoring_available", lambda: False):
-                    self.assertIn("offers no anchored re-review", br.entry_refusal(br.config_of({}), "s", model="gpt-6.1-sol"))   # two samples need it
-        self.assertIsNone(br.entry_refusal(br.config_of({}), "s-test", model=None))
+                with mock.patch.dict(sys.modules, {"harness.phases.spec_render": fake_render}), \
+                        mock.patch("harness.phases.spec_render", fake_render, create=True):
+                    self.assertEqual(br.entry_refusal(br.config_of({}), "spec", Path("other.md"), model="gpt-6.1-sol"), "no_approved_list")
+                    self.assertIsNone(br.entry_refusal(br.config_of({}), "spec", Path("ok.md"), model="gpt-6.1-sol"))
+                from harness.phases import spec_render
+                with mock.patch.object(spec_render, "anchoring_available", lambda: False):
+                    self.assertIn("offers no anchored re-review", br.entry_refusal(br.config_of({}), "spec", model="gpt-6.1-sol"))   # two samples need it
+        self.assertIsNone(br.entry_refusal(br.config_of({}), "spec-test", model=None))
 
 
 class Staged(Base):
@@ -262,16 +262,16 @@ class Staged(Base):
             for k in (1, 2):
                 script(fake, L[k], CLEAR)
             done = br.review_iteration(run, ledger, persist, [])
-            self.assertEqual(sorted(done["reviewed"]), [f"{L[1]}:s_clear", f"{L[2]}:s_clear"])
+            self.assertEqual(sorted(done["reviewed"]), [f"{L[1]}:spec_clear", f"{L[2]}:spec_clear"])
             self.assertEqual(done["exempted"], [f"{L[3]}:not_applicable_permission"])
             self.assertEqual(ledger.entries[L[3]].state, "accepted")
             self.assertEqual(br.work(run, ledger), {"review": [], "exempt": [], "repair": []})
             self.assertTrue(all("candidate" in r["where"] for r in live_rows(run).values()))
-            self.assertEqual({r["schema"] for r in live_rows(run).values()}, {"s_review/1"})
+            self.assertEqual({r["schema"] for r in live_rows(run).values()}, {"review_spec/1"})
             stage(run, "labels")
             self.assertEqual(sorted(loop.label_ready(run, ledger)), [L[1], L[2]])
             snap = jsonl.read_json(run.state_file, {})
-            self.assertEqual(snap["review_states"][L[1]]["certificate"]["disposition"], "s_clear")
+            self.assertEqual(snap["review_states"][L[1]]["certificate"]["disposition"], "spec_clear")
             self.assertEqual(len(fake.sends), 2)                                      # k = 1: one call per law
 
     def test_old_run_with_review_none_is_unchanged(self):
@@ -288,14 +288,14 @@ class Staged(Base):
 
 
 class Evidence(Base):
-    """Only committed, keyed `s_review/1` rows are review evidence."""
+    """Only committed, keyed `review_spec/1` rows are review evidence."""
 
     def test_other_rows_and_rulings_are_not_evidence(self):
         with rworld(kind="labels") as (run, ledger, fake, persist):
             jsonl.append_atomic(run.dir / "rulings.jsonl", {"subject": N[1], "law": L[1], "state": "upheld"})
             for schema, source in (("bp_review/2", br.SOURCE), (br.SCHEMA, "fixture_replay")):
                 jsonl.append_atomic(run.dir / br.EVIDENCE_FILE, {"schema": schema, "source": source, "law": L[1], "kind": "review",
-                                                                 "disposition": "s_clear"})
+                                                                 "disposition": "spec_clear"})
             self.assertEqual(live_rows(run), {})
             run.review_states[L[1]] = {"last": {"row": "0" * 64}, "certificate": {"row": "0" * 64}}
             self.assertEqual(br.own_status(run, ledger, L[1])["class"], "not_run")
@@ -318,8 +318,8 @@ class Evidence(Base):
             script(fake, L[1], CLEAR)
             review(run, ledger, L[1], persist)
             row = br.own_status(run, ledger, L[1])["row"]
-            self.assertEqual((row["schema"], row["kind"], row["disposition"], row["policy"]), ("s_review/1", "review", "s_clear", "bounded"))
-            for k in ("check_key", "s_input_key", "operation", "request_sha", "answer_sha", "served_model", "problems", "findings", "holes"):
+            self.assertEqual((row["schema"], row["kind"], row["disposition"], row["policy"]), ("review_spec/1", "review", "spec_clear", "bounded"))
+            for k in ("check_key", "spec_input_key", "operation", "request_sha", "answer_sha", "served_model", "problems", "findings", "holes"):
                 self.assertIn(k, row)
             o = br.read_ops(run)[row["operation"]]
             self.assertEqual((o["state"], o["law"], o["request_sha"]), ("answered", L[1], row["request_sha"]))
@@ -344,17 +344,17 @@ class Carried(Base):
             first = br.own_status(run, ledger, L[1])["row"]
             with mock.patch.object(br, "check_key", lambda *a, **k: "another-key"):    # the review's dependencies changed
                 self.assertEqual(br.own_status(run, ledger, L[1])["class"], "stale")
-                self.assertEqual(review(run, ledger, L[1], persist), "s_clear")    # the request is the same: carried
+                self.assertEqual(review(run, ledger, L[1], persist), "spec_clear")    # the request is the same: carried
                 row = br.own_status(run, ledger, L[1])["row"]
-            self.assertEqual((row["kind"], row["carries"], row["s_input_key"]), ("carried", br.row_sha(first), first["s_input_key"]))
+            self.assertEqual((row["kind"], row["carries"], row["spec_input_key"]), ("carried", br.row_sha(first), first["spec_input_key"]))
             self.assertEqual(len(fake.sends), 1)
 
     def test_a_carried_finding_is_never_asked_again(self):
         with rworld(kind="review") as (run, ledger, fake, persist):
             script(fake, L[1], finds)
-            self.assertEqual(review(run, ledger, L[1], persist), "s_finding")
+            self.assertEqual(review(run, ledger, L[1], persist), "spec_finding")
             with mock.patch.object(br, "check_key", lambda *a, **k: "another-key"):
-                self.assertEqual(review(run, ledger, L[1], persist), "s_finding")
+                self.assertEqual(review(run, ledger, L[1], persist), "spec_finding")
             self.assertEqual(len(fake.sends), 1)                                      # no asking until clear
 
     def test_a_changed_input_is_reviewed_again(self):
@@ -362,9 +362,9 @@ class Carried(Base):
             script(fake, L[1], CLEAR, finds)
             review(run, ledger, L[1], persist)
             rewrite(N[1], "v2")
-            self.assertEqual(review(run, ledger, L[1], persist), "s_finding")
+            self.assertEqual(review(run, ledger, L[1], persist), "spec_finding")
             self.assertEqual([s[1] for s in fake.sends], [((N[1], "v1"),), ((N[1], "v2"),)])
-            self.assertEqual(run.review_states[L[1]]["s_calls"], 2)
+            self.assertEqual(run.review_states[L[1]]["spec_calls"], 2)
 
 
 class Acceptance(Base):
@@ -391,13 +391,13 @@ class Acceptance(Base):
 
 
 class Coverage(Base):
-    """Holes: `bounded` (every new run's policy) certifies `s_conditional`, never clear, carried to every
+    """Holes: `bounded` (every new run's policy) certifies `spec_conditional`, never clear, carried to every
     law that reaches it; the retired `strict`, kept by the runs that fixed it, waits for the operator."""
 
     def test_strict_holds_a_review_with_holes(self):
         with rworld(kind="review", coverage="strict") as (run, ledger, fake, persist):
             script(fake, L[1], answer(holes=[hole()]))
-            self.assertEqual(review(run, ledger, L[1], persist), "s_incomplete")
+            self.assertEqual(review(run, ledger, L[1], persist), "spec_incomplete")
             self.assertFalse(br.status(run, ledger, L[1])["ok"])
             self.assertEqual(br.route_holds(run, ledger, []), [L[1]])
             self.assertEqual(ledger.entries[L[1]].state, "blocked")
@@ -407,20 +407,20 @@ class Coverage(Base):
         with rworld(nodes, kind="labels", coverage="bounded") as (run, ledger, fake, persist):
             script(fake, L[1], answer(holes=[hole()]))
             script(fake, L[2], CLEAR)
-            self.assertEqual(review(run, ledger, L[1], persist), "s_conditional")
-            self.assertEqual(review(run, ledger, L[2], persist), "s_clear")
+            self.assertEqual(review(run, ledger, L[1], persist), "spec_conditional")
+            self.assertEqual(review(run, ledger, L[2], persist), "spec_clear")
             s1, s2 = br.status(run, ledger, L[1]), br.status(run, ledger, L[2])
             self.assertEqual((s1["ok"], s1["strict"]), (True, False))
             self.assertEqual((s2["ok"], s2["strict"], s2["inherited_from"]), (True, False, [L[1]]))
             loop.accept_ready(run, replace(run.opts, label_repair=False), ledger, None, [])
             self.assertEqual(run.review_states[L[2]]["review_condition"], {"inherited_from": [L[1]]})
             c = br.counts(run, ledger)
-            self.assertEqual((c["s_clear"], c["s_conditional"]), ([], []))           # a test credential counts as neither
+            self.assertEqual((c["spec_clear"], c["spec_conditional"]), ([], []))           # a test credential counts as neither
 
     def test_a_failed_answer_is_never_bounded(self):
         with rworld(kind="review", coverage="bounded", property_attempts=1) as (run, ledger, fake, persist):
             script(fake, L[1], answer(holes=[hole()], problems=["a quote is not in the law"]))
-            self.assertEqual(review(run, ledger, L[1], persist), "s_failed")
+            self.assertEqual(review(run, ledger, L[1], persist), "spec_failed")
             self.assertFalse(br.status(run, ledger, L[1])["ok"])
             self.assertEqual(br.route_holds(run, ledger, []), [L[1]])
 
@@ -435,7 +435,7 @@ class Incomplete(Base):
         for why, make in cases.items():
             with self.subTest(why), rworld(kind="review") as (run, ledger, fake, persist):
                 make(fake)
-                self.assertEqual(review(run, ledger, L[1], persist), "s_incomplete")
+                self.assertEqual(review(run, ledger, L[1], persist), "spec_incomplete")
                 self.assertEqual(fake.sends, [])
                 self.assertEqual(br.read_ops(run), {})
                 self.assertEqual(br.route_holds(run, ledger, []), [L[1]])
@@ -464,8 +464,8 @@ class Permissions(Base):
             from harness.loop import context_base, semantic_inputs
             ledger.entries[L[1]].nodes = []
             row = br.exempt_row(run, None, ledger, L[1], context_base(run.opts, semantic_inputs(run.opts)), {"stage": "R1"}, "R1",
-                                {"s": fake.digest()})
-            self.assertEqual((row["disposition"], row["why"]), ("s_incomplete", "the plan is empty"))
+                                {"spec": fake.digest()})
+            self.assertEqual((row["disposition"], row["why"]), ("spec_incomplete", "the plan is empty"))
 
 
 class Limits(Base):
@@ -475,11 +475,11 @@ class Limits(Base):
         with rworld(kind="review", property_attempts=2) as (run, ledger, fake, persist):
             bad = answer(problems=["the answer quotes words the law does not have"])
             script(fake, L[1], bad, bad)
-            self.assertEqual(review(run, ledger, L[1], persist), "s_failed")
+            self.assertEqual(review(run, ledger, L[1], persist), "spec_failed")
             self.assertIn(L[1], br.work(run, ledger)["review"])
             fresh = reload(run, ledger)
             self.assertEqual(fresh.review_states[L[1]]["property_failures"], 1)
-            self.assertEqual(review(fresh, ledger, L[1], persist_of(fresh, ledger)), "s_failed")
+            self.assertEqual(review(fresh, ledger, L[1], persist_of(fresh, ledger)), "spec_failed")
             self.assertNotIn(L[1], br.work(fresh, ledger)["review"])
             self.assertEqual(review(fresh, ledger, L[1], persist_of(fresh, ledger)), "held")
             self.assertEqual(len(fake.sends), 2)
@@ -512,7 +512,7 @@ class Limits(Base):
             self.assertEqual(review(fresh, ledger, L[2], persist_of(fresh, ledger)), "stopped")
             self.assertEqual(len(fake.sends), 1)
             self.assertTrue(any("stopped run-wide" in x for x in br.transition_refusals({}, run.dir)))
-            op = fresh.review_states[L[1]]["s_op"]
+            op = fresh.review_states[L[1]]["spec_op"]
             self.assertEqual(br.read_ops(fresh)[op]["state"], "wrong_model")         # settled and unusable
 
     def test_a_budget_pause_propagates_and_judges_nothing(self):
@@ -522,8 +522,8 @@ class Limits(Base):
                 review(run, ledger, L[1], persist)
             st = jsonl.read_json(run.state_file, {})["review_states"][L[1]]
             self.assertEqual((st.get("last"), st.get("infra_failures", 0), st.get("property_failures", 0)), (None, 0, 0))
-            self.assertEqual(br.read_ops(run)[st["s_op"]]["state"], "not_executed")
-            self.assertEqual(review(run, ledger, L[1], persist), "s_clear")
+            self.assertEqual(br.read_ops(run)[st["spec_op"]]["state"], "not_executed")
+            self.assertEqual(review(run, ledger, L[1], persist), "spec_clear")
 
 
 class Resume(Base):
@@ -547,10 +547,10 @@ class Resume(Base):
                 fresh = reload(run, ledger)
                 if k == 1:                                                           # the attempt committed, the call never made
                     self.assertEqual(len(fake.sends), 0)
-                    self.assertEqual(review(fresh, ledger, L[1], persist_of(fresh, ledger)), "s_clear")
+                    self.assertEqual(review(fresh, ledger, L[1], persist_of(fresh, ledger)), "spec_clear")
                     self.assertEqual(len(fake.sends), 1)
                     continue
-                self.assertEqual(br.own_status(fresh, ledger, L[1])["class"], "s_clear")
+                self.assertEqual(br.own_status(fresh, ledger, L[1])["class"], "spec_clear")
                 self.assertEqual(len(fake.sends), 1)
 
     def test_an_answer_stored_before_its_row_is_adopted_not_asked_again(self):
@@ -560,9 +560,9 @@ class Resume(Base):
                 with self.assertRaises(Crash):
                     review(run, ledger, L[1], persist)
             fresh = reload(run, ledger)
-            self.assertEqual(review(fresh, ledger, L[1], persist_of(fresh, ledger)), "s_clear")
+            self.assertEqual(review(fresh, ledger, L[1], persist_of(fresh, ledger)), "spec_clear")
             self.assertEqual(len(fake.sends), 1)
-            self.assertEqual(fresh.review_states[L[1]]["s_calls"], 1)
+            self.assertEqual(fresh.review_states[L[1]]["spec_calls"], 1)
 
 
 @contextmanager
@@ -606,7 +606,7 @@ class LabelRepair(Base):
             self.assertEqual(label_repair_of(run, ledger, training, by_id), "committed")
             self.assertEqual(ledger.entries[L[5]].state, "accepted")
             s = br.own_status(run, ledger, L[5])
-            self.assertEqual((s["ok"], s["class"]), (True, "s_clear"))
+            self.assertEqual((s["ok"], s["class"]), (True, "spec_clear"))
             self.assertIn("candidate", s["row"]["where"])
             self.assertEqual(fake.sends[-1][1], ((N[5], "v2"),))
             snap = jsonl.read_json(run.state_file, {})

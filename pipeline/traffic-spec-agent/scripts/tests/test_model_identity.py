@@ -32,7 +32,7 @@ from harness.store import budget, jsonl, paths
 from harness.store.state import Options
 from harness.tools import stage as stage_tool
 from test_aggregate_gate import DEF, ONTO, TABLE, AID, FakeRun, Verifier, record
-from test_s_send import Base, PROMPT, result
+from test_spec_send import Base, PROMPT, result
 
 DIRECT, HUB = "gpt-6.1-sol", "openai:openai/openai/gpt-6.1-sol"
 PLANNER = "claude-opus-5-5[1m]"
@@ -70,7 +70,7 @@ def old_s_digest(model):
                                       "max_output_tokens": review_spec.MAX_OUTPUT_TOKENS, "answer_bytes": review_spec.ANSWER_BYTES,
                                       "samples": review_spec.SAMPLES, "input_bytes": review_spec.INPUT_BYTES, "served_models": served,
                                       "label_role": review_spec.LABEL_ROLE,
-                                      "files": {review_spec.DIGEST_NAMES.get(rel, rel): review_spec._file_sha(rel) for rel in review_spec.SOURCES}},
+                                      "files": {rel: review_spec._file_sha(rel) for rel in review_spec.SOURCES}},
                                      sort_keys=True).encode()).hexdigest()[:32]
 
 
@@ -84,14 +84,14 @@ def points(o) -> dict:
     """Every identity point a run's options decide, outside the aggregates (`Aggregates`)."""
     run = SimpleNamespace(opts=o, iteration=2)
     aliases = session.model_aliases(o)
-    reviewer = review_spec.S(o.reviewer_model, aliases)
-    impl = behaviour_review.implementation_digest("s", model=o.reviewer_model, aliases=aliases)
+    reviewer = review_spec.Spec(o.reviewer_model, aliases)
+    impl = behaviour_review.implementation_digest("spec", model=o.reviewer_model, aliases=aliases)
     return {"context_base": loop.context_base(o, SEM),
             "review_settings": review.review_settings(run, (), review.CONCEPT_REVIEW_SETTINGS)["opts"],
             "answer_reviewer": validate_phase.answer_digest(run, "p", o.reviewer_model, "high"),
             "answer_planner": validate_phase.answer_digest(run, "p"),
-            "s_digest": impl["s"],
-            "s_input_key": behaviour_review.s_input_key(SimpleNamespace(request_sha="r"), reviewer, impl["s"], SEM)}
+            "spec_digest": impl["spec"],
+            "spec_input_key": behaviour_review.spec_input_key(SimpleNamespace(request_sha="r"), reviewer, impl["spec"], SEM)}
 
 
 def old_points(o) -> dict:
@@ -100,7 +100,7 @@ def old_points(o) -> dict:
     d = old_s_digest(o.reviewer_model)
     return {"context_base": old_context_base(o, SEM), "review_settings": old_review_opts(o),
             "answer_reviewer": old_answer_digest(run, "p", o.reviewer_model, "high"), "answer_planner": old_answer_digest(run, "p"),
-            "s_digest": d, "s_input_key": old_input_key("r", o.reviewer_model, d, SEM)}
+            "spec_digest": d, "spec_input_key": old_input_key("r", o.reviewer_model, d, SEM)}
 
 
 class Runs(unittest.TestCase):
@@ -199,7 +199,7 @@ class CopyAcrossNames(Runs):
         self.assertEqual(session.model_identities(o), {"model": PLANNER, "reviewer_model": DIRECT, "aggregate_verifier_model": DIRECT})
         source = opts(reviewer_model=DIRECT, aggregate_verifier_model=DIRECT)
         self.assertEqual(points(o), old_points(source))
-        self.assertEqual(review_spec.S(HUB, session.model_aliases(o)).model, "openai/openai/gpt-6.1-sol")   # the request names the route
+        self.assertEqual(review_spec.Spec(HUB, session.model_aliases(o)).model, "openai/openai/gpt-6.1-sol")   # the request names the route
         self.assertEqual(review_spec.served_models(HUB, session.model_aliases(o)), (DIRECT, "openai/openai/gpt-6.1-sol"))
 
     def test_a_hub_copy_of_a_hub_source_has_no_alias(self):
@@ -244,8 +244,8 @@ class CopyAcrossNames(Runs):
         self.saved("c", HUB, copy_from="src")
         got = stage_tool._reviewer_model("c")
         self.assertEqual(got, {"model": HUB, "aliases": {HUB: DIRECT}})
-        fixed = behaviour_review.fix_reviewer(behaviour_review.config_of({}), "s", **got)
-        self.assertEqual(fixed["implementation"], {"s": old_s_digest(DIRECT)})
+        fixed = behaviour_review.fix_reviewer(behaviour_review.config_of({}), "spec", **got)
+        self.assertEqual(fixed["implementation"], {"spec": old_s_digest(DIRECT)})
         self.assertIsNone(behaviour_review.reviewer_refusal_of(fixed, **got))
         self.assertIn("another implementation", behaviour_review.reviewer_refusal_of(fixed, model=HUB))
         self.assertEqual(stage_tool._reviewer_model("missing"), {"model": None, "aliases": {}})
@@ -253,7 +253,7 @@ class CopyAcrossNames(Runs):
     def test_the_launch_refusal_reads_the_aliases(self):
         self.saved("src", DIRECT)
         o = self.copy("src", HUB, label_repair=True, review_stage=True, review_coverage="bounded")
-        fixed = behaviour_review.fix_reviewer(behaviour_review.config_of({"review_coverage": "bounded"}), "s", model=DIRECT)
+        fixed = behaviour_review.fix_reviewer(behaviour_review.config_of({"review_coverage": "bounded"}), "spec", model=DIRECT)
         from scripts.tests import test_behaviour_review_stage as stage_t
         row = {"stage_id": "R1", "launch_kinds": ["review"], "acceptance_policy": {**stage_t.policy(), "review_config": fixed}}
         self.assertIsNone(loop.stage_launch_refusal(row, o))
@@ -340,9 +340,9 @@ class Requests(Base):
         self.opts = Options(**{**self.opts.__dict__, "openai_budget_usd": 50.0})
         budget._BUDGETS.clear()
 
-    def s_send(self, model, call_dir, aliases=None):
-        return review_spec.S(model, aliases).send(SimpleNamespace(opts=self.opts), SimpleNamespace(prompt=PROMPT), call_dir,
-                                               "/review/s_law:op-1", stop_fields={"law": "law"})
+    def spec_send(self, model, call_dir, aliases=None):
+        return review_spec.Spec(model, aliases).send(SimpleNamespace(opts=self.opts), SimpleNamespace(prompt=PROMPT), call_dir,
+                                               "/review/spec_law:op-1", stop_fields={"law": "law"})
 
     def test_each_name_sends_its_route(self):
         for model, aliases, route, served in ((HUB, None, "openai/openai/gpt-6.1-sol", DIRECT),
@@ -350,7 +350,7 @@ class Requests(Base):
                                               (DIRECT, None, DIRECT, "openai/openai/gpt-6.1-sol")):
             self.transport((0, result(model=served), False))
             d = self.d / "t" / (route.replace("/", "_") + ("_alias" if aliases else ""))
-            out = self.s_send(model, d, aliases)
+            out = self.spec_send(model, d, aliases)
             self.assertEqual(out.state, "answered")
             self.assertEqual(json.loads(self.sent[-1])["model"], route)
             intent = json.loads((d / "call.json").read_text())

@@ -95,7 +95,7 @@ removed, not kept.
 **Where not to spend (operator, 2026-11-02).** Three things are not done to raise acceptance:
 - the old node behaviour review is not brought back: it was removed on 2026-11-09, with its
   Stage A and Stage B judges and the `feedback` option, and runs it could have touched (run
-  version 2 and earlier) are refused by this harness. Its successor, the rule review (S),
+  version 2 and earlier) are refused by this harness. Its successor, the spec review,
   runs in a run's review stage, after generation and before the label check. The concept review
   (reviewer, adjudicator, replay) and the aggregate verifier stay;
 - no judge layer is added: a doubtful ruling is fixed at its cause (a convention, a prompt rule,
@@ -196,7 +196,7 @@ feature is not better for being there, and one whose use cannot be stated is rem
   parameter the pipeline chooses) names no verdict and is not compared: such a recording is labelled
   by an independent human study, outside the simulation and formalization pipelines, and its label
   then counts as a plain label. A disputed label is the operator's to decide.
-- **The rule reviewer (S).** After generation, a second vendor's model reviews each law in two
+- **The spec reviewer.** After generation, a second vendor's model reviews each law in two
   calls. The first decomposes the law from its words, definitions and conventions, compares the
   rendered rules with each condition, checks their combination, and lists what the rules add. The
   second assesses the first's decomposition again, item by item, without being shown its ratings.
@@ -205,15 +205,15 @@ feature is not better for being there, and one whose use cannot be stated is rem
   the law's repair list, and no later check adds to it. The model sees the rules; this is not a
   blind decomposition. It sees the rules' operative semantics and disclosed contracts and statuses,
   but not planner or coder rationales, labels or rulings. The harness validates the answer and
-  turns ratings into findings or identified holes by fixed rules. A deviation is a finding only when the answer describes a situation that the words and the rules decide differently, with its quotes, rule locations, parameters and approved readings valid against what was shown; the review reports it as a behaviour difference S describes, never as a confirmed counterexample. A difference that a shown approved entry specifically permits, within that permission, is an approved minor deviation and no finding, even where it changes a situation's verdict; a claim the rules declare permits nothing. A suspicion S assessed without establishing a behaviour difference is recorded as a note, which neither drives repair nor blocks acceptance; necessary evidence that is missing or cannot be assessed remains a coverage hole as before. A difference that only a parameter's value decides is a parameter dispute for the operator's parameter review; a question about a posted definition or the atom table is reported once for the run. An answer that fails validation leaves the review incomplete; its findings are candidates only. Unknown or ungrounded
+  turns ratings into findings or identified holes by fixed rules. A deviation is a finding only when the answer describes a situation that the words and the rules decide differently, with its quotes, rule locations, parameters and approved readings valid against what was shown; the review reports it as a behaviour difference the spec reviewer describes, never as a confirmed counterexample. A difference that a shown approved entry specifically permits, within that permission, is an approved minor deviation and no finding, even where it changes a situation's verdict; a claim the rules declare permits nothing. A suspicion the spec reviewer assessed without establishing a behaviour difference is recorded as a note, which neither drives repair nor blocks acceptance; necessary evidence that is missing or cannot be assessed remains a coverage hole as before. A difference that only a parameter's value decides is a parameter dispute for the operator's parameter review; a question about a posted definition or the atom table is reported once for the run. An answer that fails validation leaves the review incomplete; its findings are candidates only. Unknown or ungrounded
   meaning cannot silently become a match. Quotes, sources and indexed rule locations are checked.
-  This review is a model assessment, not an execution certificate. An s_clear credential means
-  that the configured review found no finding or hole. An s_conditional credential requires at
+  This review is a model assessment, not an execution certificate. An spec_clear credential means
+  that the configured review found no finding or hole. An spec_conditional credential requires at
   least one substantive assessment, no findings, and only holes the review may leave open: located
   and explained cannot_rate or ungrounded holes, or explained conditional_difference holes bound
-  to the reviewed words or an obligation. It is counted apart from s_clear and inherited by
+  to the reviewed words or an obligation. It is counted apart from spec_clear and inherited by
   readers. A gap hole, an open_premise_inconsistent hole, any other non-bounded hole, or a failed
-  or empty assessment prevents an s_conditional credential. An accepted law needs current
+  or empty assessment prevents an spec_conditional credential. An accepted law needs current
   credentials for itself and its dependencies and an accepted label check; permission-only laws
   use their separate exemption in R.
 
@@ -273,7 +273,7 @@ feature is not better for being there, and one whose use cannot be stated is rem
   stands only when both samples hold it at the same place, as a review's finding does. Status
   documentation must name the actual registered implementation and available commands: a
   prototype, a planned interface or a pending review is never described as production acceptance.
-  **Status:** the harness registers the rule reviewer S as `s` (with the test stand-in `s-test`,
+  **Status:** the harness registers the spec reviewer as `spec` (with the test stand-in `spec-test`,
   whose credential no production run accepts); its input bound is 850,000 bytes. A
   run's reviewer is fixed at its first review entry, the one transition that may bring the
   reviewer's files onto a run generated on code without them: only while nothing of the review

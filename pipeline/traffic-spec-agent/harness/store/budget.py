@@ -94,7 +94,7 @@ FRAMING_TOKENS = 2048
 #: The label part that names the aggregate verifier's requests.
 ROLE_AGGREGATE = "/aggregates/verify_"
 #: The label part that names the behaviour reviewer's requests.
-ROLE_BEHAVIOUR_REVIEW = "/review/s_"
+ROLE_BEHAVIOUR_REVIEW = "/review/spec_"
 VENDORS = ("openai", "anthropic")
 #: The operator's price table a run reads when its options name none (`model_prices`).
 DEFAULT_PRICES = paths.REPO / "config" / "model_prices.json"

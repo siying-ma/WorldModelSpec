@@ -19,7 +19,7 @@ from unittest import mock
 
 from harness import loop
 from harness.phases import behaviour_review as br
-from harness.phases import s_checks as K
+from harness.phases import spec_checks as K
 from harness.store import paths, stages
 from harness.store.state import Options, stage_policy_refusal
 from harness.tools import stage
@@ -231,27 +231,27 @@ class Disposition(unittest.TestCase):
         for h in (hole(), hole("ungrounded"), {"kind": "conditional_difference", "at": None, "bound_to": "o1", "reason": "open"},
                   {"kind": "conditional_difference", "at": ["law", 0, 4], "reason": "open"}):
             with self.subTest(h=h):
-                self.assertEqual(K.disposition([], {"findings": [], "holes": [h], "assessed": 1}, "bounded"), "s_conditional")
-                self.assertEqual(K.disposition([], {"findings": [], "holes": [h], "assessed": 0}, "bounded"), "s_incomplete")
+                self.assertEqual(K.disposition([], {"findings": [], "holes": [h], "assessed": 1}, "bounded"), "spec_conditional")
+                self.assertEqual(K.disposition([], {"findings": [], "holes": [h], "assessed": 0}, "bounded"), "spec_incomplete")
 
     def test_a_gap_or_an_inconsistent_premise_is_incomplete(self):
         for h in (hole("gap"), hole(K.INCONSISTENT_HOLE), hole(at=None), hole(reason=" "),
                   {"kind": "conditional_difference", "at": None, "reason": "open"}):
             with self.subTest(h=h):
-                self.assertEqual(K.disposition([], {"findings": [], "holes": [hole(), h], "assessed": 3}, "bounded"), "s_incomplete")
+                self.assertEqual(K.disposition([], {"findings": [], "holes": [hole(), h], "assessed": 3}, "bounded"), "spec_incomplete")
 
     def test_empty_or_failed_answers_are_never_conditional(self):
-        self.assertEqual(K.disposition(["the answer is no JSON object"], None, "bounded"), "s_failed")
+        self.assertEqual(K.disposition(["the answer is no JSON object"], None, "bounded"), "spec_failed")
         self.assertEqual(K.disposition(["a quote is not in the law"], {"findings": [], "holes": [hole()], "assessed": 1}, "bounded"),
-                         "s_failed")
-        self.assertEqual(K.disposition([], None, "bounded"), "s_failed")
-        self.assertEqual(K.disposition([], {"findings": [], "holes": [hole()], "assessed": 0}, "bounded"), "s_incomplete")
+                         "spec_failed")
+        self.assertEqual(K.disposition([], None, "bounded"), "spec_failed")
+        self.assertEqual(K.disposition([], {"findings": [], "holes": [hole()], "assessed": 0}, "bounded"), "spec_incomplete")
 
     def test_a_historical_strict_row_replays_as_it_was(self):
         derived = {"findings": [], "holes": [hole(), hole("ungrounded")], "assessed": 4}
         self.assertTrue(all(K.bounded_hole(h) for h in derived["holes"]))
-        self.assertEqual(K.disposition([], derived, "strict"), "s_incomplete")
-        self.assertEqual(K.disposition([], derived, "bounded"), "s_conditional")
+        self.assertEqual(K.disposition([], derived, "strict"), "spec_incomplete")
+        self.assertEqual(K.disposition([], derived, "bounded"), "spec_conditional")
         self.assertIn("strict", br.COVERAGE_POLICIES)
         self.assertEqual(br.config_defects({**required_policy()["review_config"], "coverage": "strict"}), [])
 
@@ -262,16 +262,16 @@ class RepairGoal(unittest.TestCase):
         return {"disposition": disposition, "holes": list(holes), "policy": policy, "problems": [], "findings": list(findings)}
 
     def test_bounded_accepts_s_conditional_and_refuses_a_new_hole(self):
-        was = {"class": "s_finding", "row": self.row("s_finding", [hole()], findings=[{"key": "f1"}])}
-        ok, why = br.repair_goal(was, self.row("s_conditional", [hole()]))
+        was = {"class": "spec_finding", "row": self.row("spec_finding", [hole()], findings=[{"key": "f1"}])}
+        ok, why = br.repair_goal(was, self.row("spec_conditional", [hole()]))
         self.assertTrue(ok, why)
-        became = dict(self.row("s_conditional", [hole()]),   # the finding became a hole on the part the candidate changed
+        became = dict(self.row("spec_conditional", [hole()]),   # the finding became a hole on the part the candidate changed
                       recheck={"regressions": [{"entry": "hole", **hole("ungrounded"), "location": {"rule": "N", "path": "obl"}}]})
         ok, why = br.repair_goal(was, became)
         self.assertFalse(ok)
         self.assertIn("new findings or holes", why)
-        self.assertFalse(br.repair_goal(was, self.row("s_conditional", [hole()], policy="strict"))[0])
-        self.assertTrue(br.repair_goal(was, self.row("s_clear", []))[0])
+        self.assertFalse(br.repair_goal(was, self.row("spec_conditional", [hole()], policy="strict"))[0])
+        self.assertTrue(br.repair_goal(was, self.row("spec_clear", []))[0])
 
 
 if __name__ == "__main__":

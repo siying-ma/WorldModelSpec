@@ -1,10 +1,10 @@
-"""Anchored re-review of the rule reviewer S, the renderer and the review hook: the template's anchored section
+"""Anchored re-review of the spec reviewer S, the renderer and the review hook: the template's anchored section
 (kept without its marker lines for an anchored render, removed whole for every other), the earlier items located on
 the sources a render shows and filled into the section, the context's `earlier`, the digest of the prompt without
 them (`plain_sha`), whether the anchored review is offered (`anchoring_available`); and in the review hook, the
 re-review of a law with a committed row anchored on that row's answer, an unchanged input carried on the request
 without the earlier items, and the review stage's first review never anchored. No Lean, no model: the renderer runs
-on the smoke34 fixture of `test_s_render`, the hook on the label repair world of `test_behaviour_review_stage` with
+on the smoke34 fixture of `test_spec_render`, the hook on the label repair world of `test_behaviour_review_stage` with
 the scripted reviewer offering an anchored review."""
 import hashlib
 import json
@@ -16,8 +16,8 @@ from types import SimpleNamespace
 from unittest import mock
 
 from harness.phases import behaviour_review as br
-from harness.phases import s_checks, s_render
-from scripts.tests.test_s_render import FIX, PARITY, World
+from harness.phases import spec_checks, spec_render
+from scripts.tests.test_spec_render import FIX, PARITY, World
 
 SECTION = "## Section\nRe-review the items below.\n{earlier}\n"
 
@@ -25,54 +25,54 @@ SECTION = "## Section\nRe-review the items below.\n{earlier}\n"
 def sectioned(template: str) -> str:
     """`template` with a test section inserted before its output heading."""
     at = template.index("## Output\n")
-    return template[:at] + s_render.ANCHOR_BEGIN + "\n" + SECTION + s_render.ANCHOR_END + "\n" + template[at:]
+    return template[:at] + spec_render.ANCHOR_BEGIN + "\n" + SECTION + spec_render.ANCHOR_END + "\n" + template[at:]
 
 
 class Template(unittest.TestCase):
     def test_section_kept_or_removed(self):
         base = "A {law}\n\n## Output\n{output_schema}\n"
         t = sectioned(base)
-        self.assertTrue(s_render.anchored_section(t))
-        self.assertEqual(s_render.section_for(t, False), base)
-        self.assertEqual(s_render.section_for(t, True), "A {law}\n\n" + SECTION + "## Output\n{output_schema}\n")
-        self.assertEqual(s_render.section_for(base, False), base)
-        with self.assertRaises(s_render.RenderRefused):
-            s_render.section_for(base, True)
+        self.assertTrue(spec_render.anchored_section(t))
+        self.assertEqual(spec_render.section_for(t, False), base)
+        self.assertEqual(spec_render.section_for(t, True), "A {law}\n\n" + SECTION + "## Output\n{output_schema}\n")
+        self.assertEqual(spec_render.section_for(base, False), base)
+        with self.assertRaises(spec_render.RenderRefused):
+            spec_render.section_for(base, True)
 
     def test_malformed_sections_are_none(self):
-        b, e = s_render.ANCHOR_BEGIN, s_render.ANCHOR_END
+        b, e = spec_render.ANCHOR_BEGIN, spec_render.ANCHOR_END
         for t in (f"{e}\n{{earlier}}\n{b}\n", f"{b}\nno placeholder\n{e}\n", f"{b}\n{{earlier}}\n{e}\n{{earlier}}\n",
                   f"{b}\n{{earlier}}\n", f"x {b}\n{{earlier}}\n{e}\n"):
-            self.assertFalse(s_render.anchored_section(t), t)
+            self.assertFalse(spec_render.anchored_section(t), t)
 
     def test_assemble_fills_earlier(self):
-        out = s_render.assemble(SECTION, {"earlier": s_render.earlier_block({"obligations": []})})
+        out = spec_render.assemble(SECTION, {"earlier": spec_render.earlier_block({"obligations": []})})
         self.assertIn('```json\n{\n "obligations": []\n}\n```\n', out)
 
     def test_offered_only_with_section_and_schema(self):
-        tmp = Path(tempfile.mkdtemp(prefix="s_anch_"))
+        tmp = Path(tempfile.mkdtemp(prefix="spec_anch_"))
         self.addCleanup(shutil.rmtree, tmp, True)
         t, s = tmp / "t.md", tmp / "s.json"
         t.write_text(sectioned((FIX / "review_spec.md").read_text()))
         schema = json.loads((FIX / "review_spec.schema.json").read_text())
         s.write_text(json.dumps(schema))
-        self.assertFalse(s_render.anchoring_available(t, s))
+        self.assertFalse(spec_render.anchoring_available(t, s))
         schema["properties"]["withdrawn"] = {"type": "array"}
         schema["$defs"]["extra"]["properties"]["id"] = {"type": "string"}
         s.write_text(json.dumps(schema))
-        self.assertTrue(s_render.anchoring_available(t, s))
-        self.assertFalse(s_render.anchoring_available(FIX / "review_spec.md", s))
+        self.assertTrue(spec_render.anchoring_available(t, s))
+        self.assertFalse(spec_render.anchoring_available(FIX / "review_spec.md", s))
 
     def test_installed_placeholders_follow_the_template(self):
-        text = s_render.TEMPLATE.read_text(encoding="utf-8")
-        self.assertEqual(s_render.PLACEHOLDERS, s_render.BASE_PLACEHOLDERS + (("earlier",) if s_render.anchored_section(text) else ()))
+        text = spec_render.TEMPLATE.read_text(encoding="utf-8")
+        self.assertEqual(spec_render.PLACEHOLDERS, spec_render.BASE_PLACEHOLDERS + (("earlier",) if spec_render.anchored_section(text) else ()))
 
 
 class Render(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.world = World()
-        cls.tmp = Path(tempfile.mkdtemp(prefix="s_anch_"))
+        cls.tmp = Path(tempfile.mkdtemp(prefix="spec_anch_"))
         cls.template = cls.tmp / "review_spec.md"
         cls.template.write_text(sectioned((FIX / "review_spec.md").read_text()))
 
@@ -84,11 +84,11 @@ class Render(unittest.TestCase):
     def setUp(self):
         self.world.reset()
         self.law = PARITY[0]
-        self.text = s_render._laws(self.world.view)[self.law]["text"]
+        self.text = spec_render._laws(self.world.view)[self.law]["text"]
 
     def render(self, **kw):
-        with self.world.patched(), mock.patch.object(s_render, "TEMPLATE", self.template):
-            return s_render.render(self.world.view, self.world.reading, self.world.ledger, self.law, {}, exporter=self.world.exporter,
+        with self.world.patched(), mock.patch.object(spec_render, "TEMPLATE", self.template):
+            return spec_render.render(self.world.view, self.world.reading, self.world.ledger, self.law, {}, exporter=self.world.exporter,
                                    **kw)
 
     def earlier(self, quote=None):
@@ -110,13 +110,13 @@ class Render(unittest.TestCase):
         r, plain = self.render(earlier=self.earlier()), self.world.render(self.law)
         self.assertEqual(r.plain_sha, plain.request_sha)
         self.assertNotEqual(r.request_sha, plain.request_sha)
-        self.assertNotIn(s_render.ANCHOR_BEGIN, r.prompt)
+        self.assertNotIn(spec_render.ANCHOR_BEGIN, r.prompt)
         e = r.context["earlier"]
         self.assertEqual(e["answer_sha"], "e" * 64)
-        self.assertEqual(e["obligations"][0]["at"], s_checks.span(r.context, self.law, self.text[:24], 1))
+        self.assertEqual(e["obligations"][0]["at"], spec_checks.span(r.context, self.law, self.text[:24], 1))
         self.assertEqual(e["dropped"], [])
-        shown = s_checks.shown_items(e)
-        self.assertIn(s_render.earlier_block(shown).rstrip("\n"), r.prompt)
+        shown = spec_checks.shown_items(e)
+        self.assertIn(spec_render.earlier_block(shown).rstrip("\n"), r.prompt)
         self.assertNotIn('"at"', r.prompt[r.prompt.index("## Section"):r.prompt.index("## Output")])
         self.assertEqual(r.bytes, len(r.prompt.encode()))
 
@@ -168,7 +168,7 @@ class Hook(unittest.TestCase):
             row = br.own_status(run, ledger, L[5])["row"]
             self.assertEqual(row["kind"], "review")
             self.assertEqual(br.input_key_of(row), row["plain_input_key"])
-            self.assertNotEqual(row["plain_input_key"], row["s_input_key"])
+            self.assertNotEqual(row["plain_input_key"], row["spec_input_key"])
 
     def test_unchanged_input_carried_on_the_plain_request(self):
         from scripts.tests.test_behaviour_review_stage import labelled
@@ -206,7 +206,7 @@ class Hook(unittest.TestCase):
         self.assertIsNone(br.earlier_for(SimpleNamespace(dir=Path("/nonexistent")), fake, {"kind": "review"}))
         fake = SimpleNamespace(anchoring=lambda: True)
         self.assertIsNone(br.earlier_for(SimpleNamespace(dir=Path("/nonexistent")), fake,
-                                         {"kind": "review", "disposition": "s_failed", "operation": "o", "answer_sha": "a"}))
+                                         {"kind": "review", "disposition": "spec_failed", "operation": "o", "answer_sha": "a"}))
 
 
 if __name__ == "__main__":

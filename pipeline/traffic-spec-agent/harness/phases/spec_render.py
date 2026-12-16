@@ -1,6 +1,6 @@
-"""The input of the single-scorer rule reviewer S for one law: the law, the posted definitions that apply
+"""The input of the single-scorer spec reviewer for one law: the law, the posted definitions that apply
 to it, the modelling conventions, the table of atoms and the law's rules as Lean evaluates them, with the
-readings those rules disclose; and the context S's answer is checked against. No model runs here.
+readings those rules disclose; and the context the spec reviewer's answer is checked against. No model runs here.
 
 What is rendered (the whitelist). The rules are the law's plan closure (its plan's nodes and every node
 they reach along execution compositions, `loop.plan_closure`) and, where a rule reads a rule-set
@@ -8,12 +8,12 @@ operator (`requiredBy`, `lawful`), every rule Core selects as a member of that s
 members reach (`RuleSet.dependencies` over the run's registered rules, concepts expanded, the library the
 monitor evaluates against). Each rule is the gate's export of its value, `Rule.toJson
 (Concept.expandRule allConcepts r)`, printed by a Lean program run on the view's library (`export`); no
-Lean source, doc comment or definition name reaches S. A rule is shown under its id, roots first (the
+Lean source, doc comment or definition name reaches the spec reviewer. A rule is shown under its id, roots first (the
 plan's nodes that are not permissions), each under a line naming it a root, a composed node (and which
 rule composes it), or a member of a rule set (and which rule reads that set). A node the law's verdict
 does not read (`rated_nodes`: a permission of the plan that no rule reached from a root composes, and what
 only it composes) is shown by its heading and the line "not composed: not rated" only: none of its parts
-is shown or indexed. Of a rated rule's value S sees the fields `S_FIELDS` only: the binder classes, the
+is shown or indexed. Of a rated rule's value the spec reviewer sees the fields `SPEC_FIELDS` only: the binder classes, the
 applicability and the obligation as formula trees, every case (`case[i]`, named by its position; every
 `rule_case` reference to a shown rule's case rewritten to that position), and the header fields. Every
 formula node carries a path (`node id` + path is a location); the index of the context lists every
@@ -57,12 +57,12 @@ quoted, and no quotation crosses from one part to another. Every text is shown w
 
 The conventions are ontology sections 8 and 9 in full, every entry under a heading naming its id
 (`§<section>.<k>`, the k-th bold-titled paragraph, `§<section>.0` the paragraphs before the first), and
-each catalogue row by the id in its first cell. The entries S may cite as permitting a minor deviation
+each catalogue row by the id in its first cell. The entries the spec reviewer may cite as permitting a minor deviation
 (`approved`) are those whose titles the operator approved for that ontology file, keyed by its
 sha256 (`APPROVED_TITLES_BY_ONTOLOGY`), and every catalogue row; an ontology without a list refuses.
 The atoms are ontology sections 1-7, 10 and 11 with the names Core's decoder accepts.
 
-The context (`Rendered.context`): `sources` (every id S may cite: the law, each other law shown, each
+The context (`Rendered.context`): `sources` (every id the spec reviewer may cite: the law, each other law shown, each
 definition shown, each atom row, each convention entry and catalogue row, each declaration shown with its
 shown meaning as its text; a later id replaces an earlier one), `kinds` (each source's kind: law,
 definition, atom, convention or declaration), `index` ([{rule, path}] of every
@@ -84,7 +84,7 @@ and the paths that refer to a changed rule, directly or through a rule set.
 
 Refusals (`RenderRefused(code)`), each made before any call: `permission_exempt` for a law whose plan
 is all permissions (`loop.permission_only`: never rendered; whether it holds the exemption is the
-review's `behaviour_review.exempt_row`, no S call); `render_defect` for anything the render cannot
+review's `behaviour_review.exempt_row`, no spec reviewer call); `render_defect` for anything the render cannot
 show as the whitelist says (a narrowing or a standard whose words are not its node's law's, a case
 reference out of the shown rules, an abstraction without a catalogue row, a construct written as raw
 JSON, a node without a record or an export, a rule set whose members Core did not report, an exported
@@ -99,10 +99,10 @@ substituted again.
 Anchored re-review. The template may hold a section that only a re-review anchored on an earlier
 answer is shown: from the line `ANCHOR_BEGIN` to the line `ANCHOR_END`, each once and on a line of its
 own, with the placeholder `{earlier}` inside it and nowhere else (`anchored_section`). A render given
-earlier items (`render(..., earlier=)`, `s_checks.earlier_items` of that answer with its `answer_sha`)
-locates them on the sources it shows (`s_checks.locate_earlier`); when any is shown, the prompt keeps
+earlier items (`render(..., earlier=)`, `spec_checks.earlier_items` of that answer with its `answer_sha`)
+locates them on the sources it shows (`spec_checks.locate_earlier`); when any is shown, the prompt keeps
 the section without its two marker lines and fills `{earlier}` with the items shown, as JSON without
-their spans (`earlier_block`, `s_checks.shown_items`), and the context carries them with their spans,
+their spans (`earlier_block`, `spec_checks.shown_items`), and the context carries them with their spans,
 the dropped ones and the `answer_sha` as `earlier`. Every other render removes the section with its
 marker lines, so its prompt is the template's text without the section. `plain_sha` is the digest of
 the prompt the same render gives without earlier items: what decides whether an input changed. The
@@ -121,12 +121,12 @@ from ..model import corpus
 from ..store import paths
 from ..store.common import flat, sha_bytes
 
-#: The template of S's prompt and the output schema S is shown and validated against.
+#: The template of the spec reviewer's prompt and the output schema the spec reviewer is shown and validated against.
 TEMPLATE = paths.PROMPTS / "review_spec.md"
 SCHEMA = paths.REPO / "harness" / "phases" / "review_schemas" / "review_spec.schema.json"
 #: The Core whose decoder names the atoms block lists.
 CORE = paths.CORE
-#: The placeholders of every render of S's template, each filled once.
+#: The placeholders of every render of the spec reviewer's template, each filled once.
 BASE_PLACEHOLDERS = ("law", "definitions", "conventions", "atoms", "rules", "readings", "output_schema")
 #: The placeholder of the anchored section, and the marker lines that delimit that section.
 EARLIER = "earlier"
@@ -149,7 +149,7 @@ class RenderRefused(ValueError):
 
 @dataclass(frozen=True)
 class Rendered:
-    """S's input for one law: the prompt, the context its answer is checked against, the prompt's
+    """The spec reviewer's input for one law: the prompt, the context its answer is checked against, the prompt's
     sha256 and size in bytes, the defects found (always empty: a defect refuses the render), and the
     rules block of the prompt (`rules`: what a repair of its findings is shown to resolve the indexed
     locations), and the digest of the prompt the same render gives without earlier items (`plain_sha`;
@@ -482,8 +482,8 @@ def aliases(rid: str, idx: dict) -> list[dict]:
     return [{"rule": rid, "alias": a, "path": ps[0]} for a, ps in got.items() if len(ps) == 1 and a not in idx]
 
 
-#: The fields of a rule value S is shown; `render_node` renders these and no other.
-S_FIELDS = ("id", "laws", "binders", "applicability", "obligation", "cases", "permission", "purposes", "assumptions",
+#: The fields of a rule value the spec reviewer is shown; `render_node` renders these and no other.
+SPEC_FIELDS = ("id", "laws", "binders", "applicability", "obligation", "cases", "permission", "purposes", "assumptions",
             "intentions", "facts", "surrogate", "abstractions", "sampled_duration")
 #: A `rule_case` reference to a case of a rule that is not rendered: the case's position is unknown.
 CASE_UNKNOWN = "case[?]"
@@ -521,7 +521,7 @@ def _listed(xs):
 
 
 def render_node(rule, names=None, plain=None, bodies=None, cnames=None):
-    """(text, {path: node}, unresolved case references) of one rule value under S_FIELDS: its header
+    """(text, {path: node}, unresolved case references) of one rule value under SPEC_FIELDS: its header
     fields, the binder classes, the applicability and the obligation, and its cases, each `case[i]` (its
     kind) with the trees `case[i].when` and `case[i].shown`. With `plain` (the rule before its concepts were
     expanded), `bodies` and `cnames` (`concept_marks`), each line whose node is a concept's expanded body
@@ -879,7 +879,7 @@ def approved_titles(onto) -> tuple[str, ...]:
 
 
 def approved_entries(onto) -> dict:
-    """{id: text} of every entry S may cite as permitting a minor deviation: the entries whose title is
+    """{id: text} of every entry the spec reviewer may cite as permitting a minor deviation: the entries whose title is
     approved for the ontology (chosen by title, never by position), and every catalogue row."""
     titles = approved_titles(onto)
     out = {i: text for _n, i, title, text in convention_entries(onto) if title in titles}
@@ -888,7 +888,7 @@ def approved_entries(onto) -> dict:
 
 
 def ontology_refusal(path) -> str | None:
-    """Why S may not review under the ontology file at `path` (it has no approved list), or None."""
+    """Why the spec reviewer may not review under the ontology file at `path` (it has no approved list), or None."""
     try:
         approved_titles(ontology(path))
     except RenderRefused as e:
@@ -1265,10 +1265,10 @@ def narrowing_key(n: dict) -> tuple[str, str, str]:
 
 
 def disclosed_rule(rule: dict, record: dict) -> tuple[dict, dict]:
-    """(rule, counts) S is shown of a node: the exported value under S_FIELDS, its narrowings the node
+    """(rule, counts) the spec reviewer is shown of a node: the exported value under SPEC_FIELDS, its narrowings the node
     record's followed by those of the rule value the record lacks (the coder's additions), one per gate
     narrowing key, each keeping its span, kind, category and abstraction only."""
-    out = {k: json.loads(json.dumps(v)) for k, v in rule.items() if k in S_FIELDS}
+    out = {k: json.loads(json.dumps(v)) for k, v in rule.items() if k in SPEC_FIELDS}
     rec = [n for n in record.get("narrowings") or [] if isinstance(n, dict)]
     lean = [n for n in rule.get("narrowings") or [] if isinstance(n, dict)]
     seen, kept, added = set(), [], 0
@@ -1637,7 +1637,7 @@ def readings_block(rules, reading: dict, onto, entries: list[dict] = ()) -> tupl
 
 
 def source_rows(law, applicable, onto, served=(), parts=(), declarations=()):
-    """[(source id, kind, text)] of every source S may cite, in order: the law, each other law a composed
+    """[(source id, kind, text)] of every source the spec reviewer may cite, in order: the law, each other law a composed
     rule serves (`served`), each other part of its provision shown by its words (`parts`, [(law id, the
     words shown)]), each definition shown, each atom contract, each entry of sections 8 and 9, each
     catalogue row, each declaration shown (`declarations`, its meaning as the readings block shows it)."""
@@ -1678,7 +1678,7 @@ def _placeholders(template: str) -> tuple[str, ...]:
     return BASE_PLACEHOLDERS + ((EARLIER,) if anchored_section(template) else ())
 
 
-#: The placeholders of S's template as installed, each filled once: the anchored section's only where
+#: The placeholders of the spec reviewer's template as installed, each filled once: the anchored section's only where
 #: the template holds it.
 PLACEHOLDERS = _placeholders(TEMPLATE.read_text(encoding="utf-8")) if TEMPLATE.is_file() else BASE_PLACEHOLDERS
 
@@ -1788,8 +1788,8 @@ def export(view, nodes: list[str], timeout: float = 900.0) -> dict:
     records (as a review program registers them); RenderRefused `export_failed` when it did not run."""
     from ..lean import index_sync, lean
     reg = index_sync.registry_source(sorted(view.all_nodes()), sorted(view.all_concepts()))
-    with tempfile.TemporaryDirectory(prefix="s_export_") as t:
-        prog = Path(t) / "s_export.lean"
+    with tempfile.TemporaryDirectory(prefix="spec_export_") as t:
+        prog = Path(t) / "spec_export.lean"
         prog.write_text(program_text(reg, list(nodes)), encoding="utf-8")
         try:
             with lean.evaluation_lock(paths.LIBRARY):
@@ -1826,7 +1826,7 @@ def _definitions(view, law_id: str) -> dict:
 
 def render(view, reading, ledger, law: str, base: dict | None = None, *, exporter=None, max_bytes: int | None = None,
            earlier: dict | None = None) -> Rendered:
-    """S's input for `law` on `view` (the run, or a candidate's view with its library in force), its
+    """The spec reviewer's input for `law` on `view` (the run, or a candidate's view with its library in force), its
     readings `reading` (a `Reading` or its data) and its plan in `ledger`. `base` (the run's context base)
     is not read: the render reads Core, the ontology and the corpus itself. `exporter(view, nodes)` stands
     in for `export` (tests); `max_bytes` for the reviewer's input bound (`review_spec.INPUT_BYTES` when None); `earlier` the
@@ -1906,13 +1906,13 @@ def render(view, reading, ledger, law: str, base: dict | None = None, *, exporte
     template = TEMPLATE.read_text(encoding="utf-8")
     located = None
     if earlier is not None:
-        from . import s_checks
-        located = s_checks.locate_earlier(earlier, {"sources": {i: t for i, _k, t in rows}, "kinds": {i: k for i, k, _t in rows}})
+        from . import spec_checks
+        located = spec_checks.locate_earlier(earlier, {"sources": {i: t for i, _k, t in rows}, "kinds": {i: k for i, k, _t in rows}})
         if not (located["obligations"] or located["rule_extra_conditions"]):
             located = None
     plain = assemble(section_for(template, False), blocks)
     prompt = plain if located is None else \
-        assemble(section_for(template, True), {**blocks, EARLIER: earlier_block(s_checks.shown_items(located))})
+        assemble(section_for(template, True), {**blocks, EARLIER: earlier_block(spec_checks.shown_items(located))})
     n = len(prompt.encode())
     if max_bytes is None:
         from .review_spec import INPUT_BYTES as max_bytes

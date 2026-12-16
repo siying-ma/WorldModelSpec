@@ -1,4 +1,4 @@
-"""The rule review of a run whose acceptance policy says `review: required`: every law's rules are
+"""The spec review of a run whose acceptance policy says `review: required`: every law's rules are
 reviewed by the registered reviewer, after generation and before the law is label-checked, and a law
 is accepted only when its review and its label route both allow it.
 
@@ -6,28 +6,28 @@ Reason: the label check judges a rule only on the recordings the data has; the r
 rules with the law's own words, so a rule that fits its recordings and misreads its law is not
 accepted.
 
-The reviewer (production v1: S, `review_spec`). A call of a second vendor's model is shown the law,
+The reviewer (production v1: the spec reviewer, `review_spec`). A call of a second vendor's model is shown the law,
 its definitions, the conventions, the atom table and the law's rules as Lean evaluates them, and
 answers with a decomposition and ratings; the harness judges the answer by fixed rules
-(`reviewer.judge`). A review in the review stage takes the reviewer's `samples` (S: two): the first a
+(`reviewer.judge`). A review in the review stage takes the reviewer's `samples` (the spec reviewer: two): the first a
 plain review, the second (`second_sample`) a re-review anchored on the first answer's items, never shown
 its ratings; the review's findings and holes are those both samples hold at the same place, every other
-finding or hole of either a note (`s_checks.combine_samples`), and the row records both samples
+finding or hole of either a note (`spec_checks.combine_samples`), and the row records both samples
 (`samples`) while its operation, answer and kept evidence are the first's, the decomposition a later
-re-check is anchored on. A first answer that fails validation is the review's (`s_failed`); a second one
+re-check is anchored on. A first answer that fails validation is the review's (`spec_failed`); a second one
 that fails, or that cannot be asked, leaves the review incomplete: no row, an infrastructure failure
-retried under the law's limit. The judgment is invalid as a whole (`s_failed`), or findings and holes and a disposition:
-`s_clear` (no finding, no hole), `s_conditional` (no finding, at least one substantive assessment,
-and only holes the review may leave open, `s_checks.bounded_hole`), `s_finding`, `s_incomplete`
+retried under the law's limit. The judgment is invalid as a whole (`spec_failed`), or findings and holes and a disposition:
+`spec_clear` (no finding, no hole), `spec_conditional` (no finding, at least one substantive assessment,
+and only holes the review may leave open, `spec_checks.bounded_hole`), `spec_finding`, `spec_incomplete`
 (another hole, or a request not sent: a render defect, an input beyond the reviewer's bound),
-`s_failed`. The coverage policy of every new run is `bounded`; `strict`, under which any hole is
-`s_incomplete`, is the policy of runs fixed before it was retired, read and replayed as they were. A
+`spec_failed`. The coverage policy of every new run is `bounded`; `strict`, under which any hole is
+`spec_incomplete`, is the policy of runs fixed before it was retired, read and replayed as they were. A
 permission-only law is not reviewed: its exemption is `not_applicable_permission`. Certified:
-`s_clear`, `s_conditional`, `not_applicable_permission` (`CERTIFIED`); `s_conditional` is counted
+`spec_clear`, `spec_conditional`, `not_applicable_permission` (`CERTIFIED`); `spec_conditional` is counted
 apart and carried, as a condition, to every law that reaches it.
 
-A finding is a behaviour difference S describes: a situation the words and the rules decide
-differently, its quotes, locations, parameters and approved readings valid against what S was shown;
+A finding is a behaviour difference the spec reviewer describes: a situation the words and the rules decide
+differently, its quotes, locations, parameters and approved readings valid against what the spec reviewer was shown;
 it is never a confirmed counterexample, and the review is a model assessment. The disposition, the
 credentials, acceptance and repair stand on the findings and holes alone. The row keeps beside them
 what the judgment gives apart (`JUDGED_LISTS`): notes, approved minor differences and warnings
@@ -37,22 +37,22 @@ are kept in cluster order, every finding present); the candidate findings of an 
 failed validation, which are never findings; and the conditional differences, which hold only on a
 reading the shown material leaves open (`reading_dependent`): listed for the operator, grouped by the
 pending readings entry or the open question they depend on (`conditional_groups`), never repaired.
-That S gives under the open premise's other meaning a verdict other than the words' is a necessary
+That the spec reviewer gives under the open premise's other meaning a verdict other than the words' is a necessary
 check only: it does not show that the other meaning is one the words reasonably bear. Each
-conditional difference also adds a hole (`s_checks.CONDITIONAL_HOLE`) that keeps the row from clear,
+conditional difference also adds a hole (`spec_checks.CONDITIONAL_HOLE`) that keeps the row from clear,
 and so does an open premise whose other meaning gives the words' own verdict, a contradiction inside
-the answer (`s_checks.INCONSISTENT_HOLE`, listed with the other holes and never bounded); a repair is
+the answer (`spec_checks.INCONSISTENT_HOLE`, listed with the other holes and never bounded); a repair is
 never shown either hole nor measured on it (`repair_holes`, `repair_disposition`).
 
 Keys. `check_key`: what the review of a law depends on, cheap to compute: the law's roots and plan,
 the dependency context of every node of its plan closure (records, files, concepts, reading values),
 the library of a rule-set operator, the reviewer's implementation digest and, when any applies, the
-digest of the operator's readings entries on the laws of its plan closure (`readings_digest`). `s_input_key`: what one
+digest of the operator's readings entries on the laws of its plan closure (`readings_digest`). `spec_input_key`: what one
 call is asked on: the rendered request's digest, the model, the effort, the output bound, the
 implementation digest (the prompt, the schema, the renderer and the checks among it), Core and the
-ontology. A stale row (its `check_key` changed) is rendered again; when its `s_input_key` is the last
-row's, a `carried` row reuses that row's judgment (`s_clear`, `s_conditional`, `s_finding` or
-`s_incomplete`), with no call: it names the row it carries and the original call's kept evidence (its
+ontology. A stale row (its `check_key` changed) is rendered again; when its `spec_input_key` is the last
+row's, a `carried` row reuses that row's judgment (`spec_clear`, `spec_conditional`, `spec_finding` or
+`spec_incomplete`), with no call: it names the row it carries and the original call's kept evidence (its
 call directory, response, rules and context), and it is a reuse of that one answer, never a new
 sample. When the last row's key differs only by the implementation digest (`request_unchanged`: the request
 the same byte for byte, which holds the law's rendering, the operator's entries shown, the prompt and the output
@@ -67,7 +67,7 @@ of another run (a source run whose evidence a subset run copied): a run's own ro
 An operator's `rereview` of a law (`rereview`, recorded with who and why in the law's state)
 makes its next review, in the review stage or in a candidate's check, send a fresh call instead.
 
-Rows. `review_evidence.jsonl` in the run's directory holds rows of `schema` `s_review/1` and `source`
+Rows. `review_evidence.jsonl` in the run's directory holds rows of `schema` `review_spec/1` and `source`
 `behaviour_property`, of the kinds `review` (a review's judgment, a candidate's re-check, or a request not sent), `carried`
 (an unchanged input: it names the `review` row it carries) and `exempt` (a permission-only law); no
 other row is read. A law's committed snapshot points at its last row (`review_states[law]["last"]`)
@@ -111,11 +111,11 @@ hold is a regression (`non_regression`), unless the law's row already rated it a
 the anchored re-check; at the same span of the law's words with the same distinction as such an entry or a
 listed finding the re-check resolves, whatever its id; or on a condition a still-listed added condition is
 rated as; never in the item of a finding an earlier re-check resolved), or it is a hole the run's coverage
-policy lets an `s_conditional` credential carry (under `bounded`, `s_checks.bounded_hole`); anything else it
+policy lets an `spec_conditional` credential carry (under `bounded`, `spec_checks.bounded_hole`); anything else it
 reports is a note. A regression
 must be confirmed as a review's finding is: the second sample, asked on the same request anchored on the same
 row, must hold a finding or a hole at its place, a new added condition at the same path
-(`s_checks.combine_samples`, `confirm_regressions`); one the first sample alone holds is a note. The listed findings are resolved by the first sample alone, and no second
+(`spec_checks.combine_samples`, `confirm_regressions`); one the first sample alone holds is a note. The listed findings are resolved by the first sample alone, and no second
 sample is asked when the first reports no regression. The second sample's operation is the slot beside the
 first's (`second_op`), its answer stored and adopted like any call's, and the row's re-check records both
 samples (`recheck.samples`) and the regressions of the first sample only (`single_sample_regressions`); a
@@ -130,7 +130,7 @@ exemption stays. A failed, unknown or unsent review keeps the candidate from com
 with no prior result is not reviewed there: it becomes stale with the commit and returns to the review
 stage's work.
 
-Limits (persistent): `property_failures` (answers judged `s_failed`, or an answered operation failed
+Limits (persistent): `property_failures` (answers judged `spec_failed`, or an answered operation failed
 on a changed input: `property_attempts`), in `review_states`; the infrastructure count (a call not
 executed or of unknown outcome, a stored answer lost, a request the export or the renderer's
 infrastructure could not build, a second sample of a review that could not be asked or whose answer
@@ -138,7 +138,7 @@ failed validation, a candidate's re-check answer that failed validation: `infra_
 first), `review_states`' `infra_failures`
 plus the law's rows of the run's append-only infrastructure log (`review_infra.jsonl`), which no
 resume, candidate or rollback resets (`infra_failures`). A render defect or an input beyond the bound
-is no infrastructure failure: it is the row `s_incomplete`. An answer from another model, and a
+is no infrastructure failure: it is the row `spec_incomplete`. An answer from another model, and a
 request the API rejected as such (400, 404, 422, not executed: `api_rejected`), stop every send of
 the run (one stop row of the usage file), never a law's failure, until the operator acknowledges the
 stop; the rejected slot is settled at what its evidence shows and never resent under its id, and the
@@ -167,7 +167,7 @@ from ..store import jsonl
 from ..store.budget import RunPaused
 from ..store.common import now as _now, sha_json as _sha
 
-SCHEMA = "s_review/1"
+SCHEMA = "review_spec/1"
 SOURCE = "behaviour_property"
 EVIDENCE_FILE = "review_evidence.jsonl"
 #: The operations log, one per iteration directory (`iter-NNN/review_operations.jsonl`), read in
@@ -178,19 +178,19 @@ CALLS_DIR = "review_calls"
 #: Where a subset run keeps the review evidence its entry copied from its source run: the copied operations
 #: (`COPIED_DIR/review_operations.jsonl`) and their calls' files, each at its path in the source under it.
 COPIED_DIR = "copied_review"
-#: Beside each call's files: the rules block of the request as S was shown it, and the context its
+#: Beside each call's files: the rules block of the request as the spec reviewer was shown it, and the context its
 #: answer is judged on (`Rendered.rules`, `Rendered.context`), kept for the repair that answers it.
 RULES_FILE = "rules.md"
-CONTEXT_FILE = "s_context.json"
+CONTEXT_FILE = "spec_context.json"
 #: The run's append-only log of the review's infrastructure failures that no call records.
 INFRA_FILE = "review_infra.jsonl"
 #: The stop reason of a request the API rejected as such.
 REJECTED_STOP = "api_rejected"
-CERTIFIED = ("s_clear", "s_conditional", "not_applicable_permission")
-DISPOSITIONS = ("s_clear", "s_conditional", "s_incomplete", "s_finding", "s_failed", "not_applicable_permission")
+CERTIFIED = ("spec_clear", "spec_conditional", "not_applicable_permission")
+DISPOSITIONS = ("spec_clear", "spec_conditional", "spec_incomplete", "spec_finding", "spec_failed", "not_applicable_permission")
 #: The dispositions a later row may carry when its input did not change: a judgment of the words
 #: against the same request; a failed or unsent review is never carried.
-CARRIED = ("s_clear", "s_conditional", "s_finding", "s_incomplete")
+CARRIED = ("spec_clear", "spec_conditional", "spec_finding", "spec_incomplete")
 #: The outcomes of an operation whose execution is not known: its law waits for the operator's reconcile.
 UNRESOLVED = ("pending", "unknown")
 #: How a hold for review calls of unknown outcome begins (`hold_reason`), the calls named after it.
@@ -210,8 +210,8 @@ DEFAULT_LIMITS = {"repair_attempts": 2, "property_attempts": 2, "infra_attempts"
 #: A run's review configuration in a stage's policy, with the test of a legal value: the first stage fixes the
 #: coverage and the limits with no reviewer (None), the first review entry the reviewer, its digest and `test_only`.
 CONFIG_FIELDS = {"reviewer": lambda v: v is None or (isinstance(v, str) and bool(v)),
-                 "implementation": lambda v: v is None or (isinstance(v, dict) and set(v) == {"s"} and isinstance(v["s"], str)
-                                                           and bool(v["s"])),
+                 "implementation": lambda v: v is None or (isinstance(v, dict) and set(v) == {"spec"} and isinstance(v["spec"], str)
+                                                           and bool(v["spec"])),
                  "coverage": lambda v: v in COVERAGE_POLICIES,
                  "test_only": lambda v: isinstance(v, bool),
                  "repair_attempts": lambda v: isinstance(v, int) and not isinstance(v, bool) and v >= 0,
@@ -227,12 +227,12 @@ CONFIG_FIELDS = {"reviewer": lambda v: v is None or (isinstance(v, str) and bool
 #: `response_path`, `response_sha`, `usage_request`, `invalid`, `rejected`, `detail`), `recover(call_dir, opts) ->
 #: outcome | None` and
 #: `judge(text, rendered, policy, status) -> {problems, findings, holes, disposition}` and, optionally, the
-#: lists of `JUDGED_LISTS`. S registers `s` and its stand-in `s-test` (`review_spec.register`).
+#: lists of `JUDGED_LISTS`. The spec reviewer registers `spec` and its stand-in `spec-test` (`review_spec.register`).
 IMPLEMENTATIONS: dict[str, Callable[[str | None, dict], object]] = {}
 
 #: The lists a judgment may give beside its findings and holes, each kept in the review row as given and
 #: none of them read by a disposition, a credential, an acceptance, a repair or the correspondence of old
-#: findings: `notes` (differences S assessed without establishing a behaviour difference),
+#: findings: `notes` (differences the spec reviewer assessed without establishing a behaviour difference),
 #: `approved_minor` (differences a shown approved entry permits), `parameter_disputes` (behaviour
 #: differences only a parameter's value decides: the operator's parameter review), `corpus_questions`
 #: (behaviour differences that lie in a posted definition or the atom table: reported once for the run,
@@ -245,7 +245,7 @@ IMPLEMENTATIONS: dict[str, Callable[[str | None, dict], object]] = {}
 JUDGED_LISTS = ("notes", "approved_minor", "parameter_disputes", "corpus_questions", "warnings", "clusters", "candidate_findings",
                 "reading_dependent")
 #: What every operator line of a reading-dependent difference states about the check that made it one.
-LIMITATION = ("that S gives under the open premise's other meaning a verdict other than the words' is a necessary check "
+LIMITATION = ("that the spec reviewer gives under the open premise's other meaning a verdict other than the words' is a necessary check "
               "only: it does not show that the other meaning is one the words reasonably bear")
 
 
@@ -268,7 +268,7 @@ class RenderRefused(RuntimeError):
 
 def _refused_types() -> tuple:
     try:
-        from .s_render import RenderRefused as theirs
+        from .spec_render import RenderRefused as theirs
     except ImportError:
         return (RenderRefused,)
     return (RenderRefused, theirs)
@@ -282,11 +282,11 @@ def register(name: str, factory: Callable[[str | None, dict], object]) -> None:
 
 def implementation_digest(name: str | None, *, model: str | None, aliases: dict | None = None) -> dict | None:
     """The registered implementation's digest on the run's reviewer model `model` under the run's model
-    aliases `aliases`, as a stage's policy fixes it (`{"s": digest}`), or None when `name` is not
+    aliases `aliases`, as a stage's policy fixes it (`{"spec": digest}`), or None when `name` is not
     registered."""
     if not name or name not in IMPLEMENTATIONS:
         return None
-    return {"s": str(IMPLEMENTATIONS[name](model, aliases or {}).digest())}
+    return {"spec": str(IMPLEMENTATIONS[name](model, aliases or {}).digest())}
 
 
 def own_refusal(name: str, ontology=None, *, model: str | None, aliases: dict | None = None) -> str | None:
@@ -574,7 +574,7 @@ def row_sha(row: dict) -> str:
 
 
 def read_rows(f: Path) -> dict[str, dict]:
-    """The review rows of an evidence file, by digest: only `schema` s_review/1 and `source`
+    """The review rows of an evidence file, by digest: only `schema` review_spec/1 and `source`
     behaviour_property; any other row is not review evidence."""
     try:
         rows = jsonl.read_strict(f)
@@ -604,9 +604,9 @@ def exempt_row(view, reading, ledger, law: str, base: dict, where: dict, stage_i
     bad += [i for i in plan if not (nodes.get(i) or {}).get("permission")]
     bad += [f"{i}: segment `{s.get('id')}` not in the law's text" for i in plan for s in (nodes.get(i) or {}).get("segmentation", [])
             if s.get("text") and " ".join(str(s["text"]).split()) not in flat]
-    disp = "not_applicable_permission" if not bad else "s_incomplete"
+    disp = "not_applicable_permission" if not bad else "spec_incomplete"
     return _row(law, "exempt", where, stage_id, credential(config(view)), roots=[], plan=sorted(plan),
-                check_key=check_key(view, reading, law, plan, [], None, impl["s"], base, kind="exempt"),
+                check_key=check_key(view, reading, law, plan, [], None, impl["spec"], base, kind="exempt"),
                 impl=impl, disposition=disp, holes=[], findings=[], problems=[], why="; ".join(bad[:3]))
 
 
@@ -677,7 +677,7 @@ def own_status(run, ledger, law: str, base: dict | None = None, reading=None, ro
         return out("stale", "the reviewer's implementation is not the one the row was made with", row=row)
     base = base or context_base(run.opts, semantic_inputs(run.opts))
     reading = reading or Reading(run.reading_file)
-    key = check_key(run, reading, law, list(e.nodes), row.get("roots") or [], None, impl["s"], base,
+    key = check_key(run, reading, law, list(e.nodes), row.get("roots") or [], None, impl["spec"], base,
                     kind="exempt" if row["kind"] == "exempt" else "check")
     if key != row.get("check_key"):
         return out("stale", "what the review depends on changed since (a rule, a concept, a reading, a composed node)", row=row)
@@ -700,8 +700,8 @@ EXEMPTIONS = ("not_applicable_permission",)
 def status(run, ledger, law: str, base: dict | None = None, reading=None) -> dict:
     """Whether the review allows `law` to be accepted: `ok` when it and every law its nodes reach hold
     a current credential (a reached law whose credential is stale, an exemption's included, holds it);
-    `strict` when its own is `s_clear` and no reached law is `s_conditional`; `inherited_from`, the
-    reached laws whose credential is `s_conditional` (a condition carried to this law). A reached
+    `strict` when its own is `spec_clear` and no reached law is `spec_conditional`; `inherited_from`, the
+    reached laws whose credential is `spec_conditional` (a condition carried to this law). A reached
     exemption (`EXEMPTIONS`) carries no condition: the law's own review renders the exempt law's rules
     in its closure and keys on them. It is listed in `exemption_dependencies` (its type, its
     law, its current credential), and is never counted as strictly reviewed: `strict` speaks of this
@@ -721,11 +721,11 @@ def status(run, ledger, law: str, base: dict | None = None, reading=None) -> dic
         if not s["ok"]:
             return {"ok": False, "class": "dependency_unreviewed", "strict": False, "inherited_from": [], "exemption_dependencies": [],
                     "waits": dep, "why": f"`{dep}`, which it reaches, holds no current review credential ({s['class']}: {s.get('why', '')[:160]})"}
-        if s["class"] == "s_conditional":
+        if s["class"] == "spec_conditional":
             inherited.append(dep)
         elif s["class"] in EXEMPTIONS:
             exempt.append({"type": s["class"], "law": dep, "credential": row_sha(s["row"]), "check_key": s["row"].get("check_key")})
-    return {"ok": True, "class": own["class"], "strict": own["class"] == "s_clear" and not inherited, "inherited_from": inherited,
+    return {"ok": True, "class": own["class"], "strict": own["class"] == "spec_clear" and not inherited, "inherited_from": inherited,
             "exemption_dependencies": exempt}
 
 
@@ -773,7 +773,7 @@ def gate_route(view, routed, said: list[str]) -> list[str]:
 
 
 def propagate(run, ledger) -> dict[str, list[str]]:
-    """The review condition of every accepted law that reaches an `s_conditional` law
+    """The review condition of every accepted law that reaches an `spec_conditional` law
     (`review_states[law]["review_condition"]`), recomputed so it holds exactly while it does. (On a
     merge with the parameter condition this is its second kind, in the same propagation.)"""
     out = {}
@@ -836,10 +836,10 @@ def hold_reason(run, law: str, s: dict, run_wide: bool = True) -> str | None:
         return (f"the reviewer did not run {n} time(s): its retries are spent "
                 f"(limit {cfg.get('infra_attempts')} beyond the first)")
     cls = s["class"]
-    if cls == "s_failed" and int(st.get("property_failures", 0)) >= cfg.get("property_attempts", 1):
+    if cls == "spec_failed" and int(st.get("property_failures", 0)) >= cfg.get("property_attempts", 1):
         return (f"its review failed {st.get('property_failures')} time(s) (limit {cfg.get('property_attempts')}): "
                 f"{str(s.get('why', ''))[:200]}")
-    if cls in ("s_incomplete", "damaged", "unavailable"):
+    if cls in ("spec_incomplete", "damaged", "unavailable"):
         return f"its review needs your decision ({cls}): {str(s.get('why', ''))[:240]}"
     return None
 
@@ -860,11 +860,11 @@ def work(run, ledger) -> dict[str, list[str]]:
         s = own_status(run, ledger, law)
         if hold_reason(run, law, s):
             continue
-        if s["class"] in ("not_run", "stale", "s_failed") or ((run.review_states or {}).get(law) or {}).get("rereview"):
+        if s["class"] in ("not_run", "stale", "spec_failed") or ((run.review_states or {}).get(law) or {}).get("rereview"):
             out["review"].append(law)
-        elif s["class"] == "s_finding":
+        elif s["class"] == "spec_finding":
             findings.append(law)
-    out["repair"] = ([law for law in label_repair.awaiting(run, ledger) if own_status(run, ledger, law)["class"] == "s_finding"]
+    out["repair"] = ([law for law in label_repair.awaiting(run, ledger) if own_status(run, ledger, law)["class"] == "spec_finding"]
                      if training_data.written(run.dir) else findings)
     out["exempt"] = [law for law in candidates(run, ledger, permissions=True)
                      if own_status(run, ledger, law)["class"] in ("not_run", "stale")]
@@ -996,7 +996,7 @@ def read_ops(run_or_dir) -> dict[str, dict]:
         if r.get("event") == "open":
             out.setdefault(op, {**{k: v for k, v in r.items() if k != "event"}, "state": "pending"})
         elif op in out:
-            out[op].update({k: v for k, v in r.items() if k not in ("event", "op", "law", "request_sha", "s_input_key", "call_dir")})
+            out[op].update({k: v for k, v in r.items() if k not in ("event", "op", "law", "request_sha", "spec_input_key", "call_dir")})
     return out
 
 
@@ -1020,7 +1020,7 @@ def _keep_request(d: Path, rendered) -> None:
 
 
 #: The fields of a judged row that point at its call's kept evidence; a carried row keeps them.
-EVIDENCE_FIELDS = ("call_dir", "response_path", "rendered_rules", "s_context")
+EVIDENCE_FIELDS = ("call_dir", "response_path", "rendered_rules", "spec_context")
 #: The other fields a carried row keeps of the row it carries: the samples of its review (`samples`), the
 #: first answer's count of substantive assessments (`assessed`), and the rules block and context the law's
 #: rules were last rendered with (`current_rules`, `current_context`: a re-check's, else the review's own), and
@@ -1031,7 +1031,7 @@ CARRIED_FIELDS = ("samples", "assessed", "current_rules", "current_context", "re
 def call_files(run, op: str) -> dict:
     """The kept evidence of the operation `op`, as paths relative to the run: its call directory and
     response (`call_dir`, `response_path`), and its rules block and context (the row's `rendered_rules`
-    and `s_context`), each only when its file exists."""
+    and `spec_context`), each only when its file exists."""
     o = read_ops(run).get(op) or {}
     rel = o.get("call_dir")
     if not rel:
@@ -1039,13 +1039,13 @@ def call_files(run, op: str) -> dict:
     out = {"call_dir": rel}
     if o.get("response_path") and (Path(run.dir) / o["response_path"]).is_file():
         out["response_path"] = o["response_path"]
-    for k, name in (("rendered_rules", RULES_FILE), ("s_context", CONTEXT_FILE)):
+    for k, name in (("rendered_rules", RULES_FILE), ("spec_context", CONTEXT_FILE)):
         if (Path(run.dir) / rel / name).is_file():
             out[k] = str(Path(rel) / name)
     return out
 
 
-def s_input_key(rendered, reviewer, impl: str, base: dict) -> str:
+def spec_input_key(rendered, reviewer, impl: str, base: dict) -> str:
     """What one call is asked on: the digest of the request's whole text (the rendered prompt sent as
     it is), the model (the name the run records the reviewer's model as, its `identity`, else the name
     its requests name, its `model`), the effort, the output bound, the implementation digest
@@ -1085,7 +1085,7 @@ def call(run, reviewer, law: str, rendered, key: str, op: str, send: bool = True
             return "held", None
         if have["state"] in UNSENT:                     # it never ran: nothing to adopt or fail; a new slot is the caller's
             return have["state"], None
-        if have.get("request_sha") != rendered.request_sha or have.get("s_input_key") != key:
+        if have.get("request_sha") != rendered.request_sha or have.get("spec_input_key") != key:
             if have["state"] != "failed":
                 _op_event(run, op, "outcome", state="failed", why="asked again on another input: never resent under its id",
                           was=have["state"])
@@ -1103,7 +1103,7 @@ def call(run, reviewer, law: str, rendered, key: str, op: str, send: bool = True
     from ..store import budget
     label = f"{run.opts.run_id}{getattr(reviewer, 'label_role', budget.ROLE_BEHAVIOUR_REVIEW)}{law}:{op}"
     _keep_request(d, rendered)
-    _op_event(run, op, "open", law=law, request_sha=rendered.request_sha, s_input_key=key, call_dir=str(d.relative_to(run.dir)),
+    _op_event(run, op, "open", law=law, request_sha=rendered.request_sha, spec_input_key=key, call_dir=str(d.relative_to(run.dir)),
               label=label)
     from ..agents import session
     refused = getattr(session, "CallRefused", None)
@@ -1143,10 +1143,10 @@ def _s_row(view, law: str, where: dict, stage_id, plan, roots, closure, ck: str,
 
 def judge_answer(reviewer, got, rendered, policy: str) -> dict:
     """The reviewer's judgment of an answered call; an answer the call itself marks invalid (its status
-    not completed, or cut off) is `s_failed`, billed and never adopted. The kept response's status is
+    not completed, or cut off) is `spec_failed`, billed and never adopted. The kept response's status is
     judged again by the reviewer's checks (a stand-in's outcome carries none: `completed`)."""
     if getattr(got, "invalid", None):
-        return {"problems": [f"the call's answer is invalid: {got.invalid}"], "findings": [], "holes": [], "disposition": "s_failed"}
+        return {"problems": [f"the call's answer is invalid: {got.invalid}"], "findings": [], "holes": [], "disposition": "spec_failed"}
     return reviewer.judge(got.text, rendered, policy, status=getattr(got, "status", "completed"))
 
 
@@ -1201,7 +1201,7 @@ def _judged_row(view, law, where, stage_id, plan, roots, closure, ck, impl, poli
     found = [f for f in (judged.get("findings") or []) if not problems and not (isinstance(f, dict) and f.get("candidate"))]
     lists["candidate_findings"] += [{**f, "candidate": True} if isinstance(f, dict) else f for f in (judged.get("findings") or [])
                                     if problems or (isinstance(f, dict) and f.get("candidate"))]
-    return _s_row(view, law, where, stage_id, plan, roots, closure, ck, impl, policy, s_input_key=key, operation=op, **(files or {}),
+    return _s_row(view, law, where, stage_id, plan, roots, closure, ck, impl, policy, spec_input_key=key, operation=op, **(files or {}),
                   request_sha=rendered.request_sha, answer_sha=getattr(got, "response_sha", None),
                   served_model=getattr(got, "served_model", None), problems=problems,
                   findings=in_cluster_order(found, lists["clusters"]), holes=list(judged.get("holes") or []), **lists,
@@ -1214,7 +1214,7 @@ def _carried_row(view, law, where, stage_id, plan, roots, closure, ck, impl, pol
     (`carries`), its operation and the original call's kept evidence (`EVIDENCE_FIELDS`), and is marked a
     reuse (`reuse`: no call, no new sample), with the judgment's findings, holes and other lists."""
     origin = prev.get("carries") or prev_sha
-    return _s_row(view, law, where, stage_id, plan, roots, closure, ck, impl, policy, s_input_key=key, carries=origin,
+    return _s_row(view, law, where, stage_id, plan, roots, closure, ck, impl, policy, spec_input_key=key, carries=origin,
                   operation=prev.get("operation"), request_sha=prev.get("request_sha"), answer_sha=prev.get("answer_sha"),
                   served_model=prev.get("served_model"), findings=prev.get("findings", []), holes=prev.get("holes", []),
                   **{k: prev[k] for k in JUDGED_LISTS if k in prev},
@@ -1270,7 +1270,7 @@ def index_built() -> None:
 def render_for(view, reading, ledger, law: str, reviewer, base: dict, earlier: dict | None = None) -> tuple[object | None, str | None]:
     """The law's rendered request on the library in force (anchored on `earlier`, the items of an
     earlier answer, when given: `earlier_for`), its index built first (`index_built`), or None with the
-    code of why it is not sent (`s_incomplete`): a render defect, an input beyond the bound, any other
+    code of why it is not sent (`spec_incomplete`): a render defect, an input beyond the bound, any other
     refusal of the renderer; `ReviewerUnavailable` for a refusal of `INFRA_RENDER` or an index that does
     not build."""
     if not getattr(reviewer, "test_only", False):
@@ -1293,22 +1293,22 @@ def render_for(view, reading, ledger, law: str, reviewer, base: dict, earlier: d
 
 
 def plain_input_key(rendered, reviewer, impl: str, base: dict) -> str:
-    """`s_input_key` of the request a review not anchored on an earlier answer would send on the same
+    """`spec_input_key` of the request a review not anchored on an earlier answer would send on the same
     inputs (the render's `plain_sha`; the request itself when it has none): what decides whether a
     law's input changed, so an anchored request on unchanged inputs carries the earlier row."""
     from types import SimpleNamespace
-    return s_input_key(SimpleNamespace(request_sha=getattr(rendered, "plain_sha", None) or rendered.request_sha), reviewer, impl, base)
+    return spec_input_key(SimpleNamespace(request_sha=getattr(rendered, "plain_sha", None) or rendered.request_sha), reviewer, impl, base)
 
 
 def input_key_of(row: dict) -> str | None:
     """The input key a row's judgment was asked on, read as `plain_input_key` reads it: the row's
-    `plain_input_key` (an anchored call), else its `s_input_key`."""
-    return row.get("plain_input_key") or row.get("s_input_key")
+    `plain_input_key` (an anchored call), else its `spec_input_key`."""
+    return row.get("plain_input_key") or row.get("spec_input_key")
 
 
 def earlier_for(run, reviewer, row: dict | None) -> dict | None:
     """The items a re-review of a law whose committed row is `row` is asked to assess again
-    (`s_checks.earlier_items` of the row's answer on the context it was judged on, with the row's
+    (`spec_checks.earlier_items` of the row's answer on the context it was judged on, with the row's
     `answer_sha`), or None, when the reviewer offers no anchored re-review (`anchoring`), the row is no
     judged review or carried row with a credential or finding result (`CARRIED`, no problem), or its
     stored answer or kept context cannot be read back unchanged: the law is then reviewed afresh."""
@@ -1317,8 +1317,8 @@ def earlier_for(run, reviewer, row: dict | None) -> dict | None:
             or row.get("disposition") not in CARRIED or row.get("problems") or not row.get("operation") or not row.get("answer_sha"):
         return None
     got = stored_answer(run, reviewer, read_ops(run).get(row["operation"]) or {})
-    f = Path(run.dir) / str(row.get("s_context") or "")
-    if got is None or getattr(got, "response_sha", None) != row["answer_sha"] or not row.get("s_context") or not f.is_file():
+    f = Path(run.dir) / str(row.get("spec_context") or "")
+    if got is None or getattr(got, "response_sha", None) != row["answer_sha"] or not row.get("spec_context") or not f.is_file():
         return None
     try:
         answer, ctx = json.loads(got.text), json.loads(f.read_text(encoding="utf-8"))
@@ -1326,8 +1326,8 @@ def earlier_for(run, reviewer, row: dict | None) -> dict | None:
         return None
     if not isinstance(answer, dict) or not isinstance(ctx, dict):
         return None
-    from . import s_checks
-    return {**s_checks.earlier_items(answer, ctx), "answer_sha": row["answer_sha"]}
+    from . import spec_checks
+    return {**spec_checks.earlier_items(answer, ctx), "answer_sha": row["answer_sha"]}
 
 
 def stored_answer(run, reviewer, o: dict):
@@ -1358,7 +1358,7 @@ def _prev_row(states: dict, law: str, rows: dict) -> tuple[dict | None, str | No
     """The law's last row when its judgment may be carried, and its digest."""
     sha = ((states.get(law) or {}).get("last") or {}).get("row")
     row = rows.get(sha) if sha else None
-    if row is None or row.get("kind") not in ("review", "carried") or row.get("disposition") not in CARRIED or not row.get("s_input_key"):
+    if row is None or row.get("kind") not in ("review", "carried") or row.get("disposition") not in CARRIED or not row.get("spec_input_key"):
         return None, None
     return row, sha
 
@@ -1368,7 +1368,7 @@ def _prev_row(states: dict, law: str, rows: dict) -> tuple[dict | None, str | No
 RECHECK_FIELDS = ("recheck", "resolved_findings", "current_rules", "current_context")
 #: The dispositions of a row whose stored answers may be judged again under another implementation
 #: (`recheck_stored`): a judgment a review carries, and a first answer that failed validation.
-RECHECKED = CARRIED + ("s_failed",)
+RECHECKED = CARRIED + ("spec_failed",)
 
 
 def _stored_row(states: dict, law: str, rows: dict) -> tuple[dict | None, str | None]:
@@ -1379,9 +1379,9 @@ def _stored_row(states: dict, law: str, rows: dict) -> tuple[dict | None, str | 
     sha = ((states.get(law) or {}).get("last") or {}).get("row")
     row = rows.get(sha) if sha else None
     if row is None or row.get("kind") not in ("review", "carried") or row.get("disposition") not in RECHECKED \
-            or not row.get("s_input_key") or not (row.get("impl") or {}).get("s") or not row.get("operation") \
+            or not row.get("spec_input_key") or not (row.get("impl") or {}).get("spec") or not row.get("operation") \
             or not row.get("answer_sha") or any(row.get(k) for k in RECHECK_FIELDS) \
-            or (row["disposition"] == "s_failed" and row.get("samples")):
+            or (row["disposition"] == "spec_failed" and row.get("samples")):
         return None, None
     return row, sha
 
@@ -1391,7 +1391,7 @@ def request_unchanged(row: dict, rendered, reviewer, base: dict) -> bool:
     is today's byte for byte (`request_sha`: the law's rendering, the operator's entries shown, the prompt and the
     output schema, all of which the request holds), and its input key recomputed on today's request under the
     row's own implementation digest is its key (the same model, effort, output bound, Core and ontology)."""
-    old = (row.get("impl") or {}).get("s")
+    old = (row.get("impl") or {}).get("spec")
     return bool(old) and row.get("request_sha") == rendered.request_sha \
         and input_key_of(row) == plain_input_key(rendered, reviewer, old, base)
 
@@ -1407,7 +1407,7 @@ def _stored_judged(run, reviewer, op: str, answer_sha: str | None, rendered, pol
     if got is None or getattr(got, "state", None) != "answered" or getattr(got, "response_sha", None) != answer_sha:
         return None
     judged = judge_answer(reviewer, got, rendered, policy)
-    return None if judged.get("disposition") == "s_failed" else (got, judged)
+    return None if judged.get("disposition") == "spec_failed" else (got, judged)
 
 
 def recheck_stored(run, ledger, law: str, reviewer, txn, base: dict, impl: str, cfg: dict, rendered, key: str, rows: dict,
@@ -1428,10 +1428,10 @@ def recheck_stored(run, ledger, law: str, reviewer, txn, base: dict, impl: str, 
       second slot);
     - (None, None) otherwise: the law is reviewed afresh."""
     prev, prev_sha = _stored_row(run.review_states, law, rows)
-    if prev is None or prev["impl"]["s"] == impl or not carry_fits(prev, cfg) or rereview_pending(run.review_states, law) \
+    if prev is None or prev["impl"]["spec"] == impl or not carry_fits(prev, cfg) or rereview_pending(run.review_states, law) \
             or not request_unchanged(prev, rendered, reviewer, base):
         return None, None
-    want, failed = samples_of(reviewer), prev["disposition"] == "s_failed"
+    want, failed = samples_of(reviewer), prev["disposition"] == "spec_failed"
     stored = list(prev.get("samples") or [])
     if not failed and len(stored or [None]) != want:
         return None, None
@@ -1440,7 +1440,7 @@ def recheck_stored(run, ledger, law: str, reviewer, txn, base: dict, impl: str, 
     if first is None:
         return None, None
     got, judged = first
-    rechecked = {"impl_was": prev["impl"]["s"], "impl": impl, "row": prev_sha, "disposition_was": prev["disposition"]}
+    rechecked = {"impl_was": prev["impl"]["spec"], "impl": impl, "row": prev_sha, "disposition_was": prev["disposition"]}
     if failed and want == 2:
         return None, {"got": got, "op": prev["operation"], "judged": judged, "rechecked": rechecked,
                       "slot_of": op_id(f"stage:{common[3]}:{law}:stored-{_sha(prev['operation'])[:12]}", law)}
@@ -1448,9 +1448,9 @@ def recheck_stored(run, ledger, law: str, reviewer, txn, base: dict, impl: str, 
         return None, None
     row = _judged_row(*common, rendered, key, prev["operation"], got, judged, call_files(run, prev["operation"]))
     if want == 2:
-        from . import s_checks
+        from . import spec_checks
         s1 = stored[1]
-        earlier = {**s_checks.earlier_items(json.loads(got.text), rendered.context), "answer_sha": got.response_sha}
+        earlier = {**spec_checks.earlier_items(json.loads(got.text), rendered.context), "answer_sha": got.response_sha}
         view, reading, ctx = _on(run, txn)
         try:
             with ctx:
@@ -1458,17 +1458,17 @@ def recheck_stored(run, ledger, law: str, reviewer, txn, base: dict, impl: str, 
         except (ReviewerUnavailable, OSError, KeyError, ValueError):
             return None, None
         if second is None or second.request_sha != s1.get("request_sha") \
-                or plain_input_key(second, reviewer, impl, base) != s_input_key(rendered, reviewer, impl, base):
+                or plain_input_key(second, reviewer, impl, base) != spec_input_key(rendered, reviewer, impl, base):
             return None, None
         other = _stored_judged(run, reviewer, s1.get("operation"), s1.get("answer_sha"), second, policy)
         if other is None:
             return None, None
-        row = two_sample_row(common[0], law, row, second, s_input_key(second, reviewer, impl, base), s1["operation"], other[0],
+        row = two_sample_row(common[0], law, row, second, spec_input_key(second, reviewer, impl, base), s1["operation"], other[0],
                              other[1], call_files(run, s1["operation"]), policy)
     origin = prev.get("carries") or prev_sha
     return ({**row, "kind": "carried", "carries": origin, "reuse": True, "rechecked": rechecked,
              "why": f"its request is unchanged: its stored answer(s) judged again by the checks of implementation {impl[:12]} "
-                    f"(made under {prev['impl']['s'][:12]}, then {prev['disposition']}); it carries row {origin[:16]}"
+                    f"(made under {prev['impl']['spec'][:12]}, then {prev['disposition']}); it carries row {origin[:16]}"
                     + (f"; {row['why']}" if row.get("why") else "")}, None)
 
 
@@ -1491,14 +1491,14 @@ def review_law(run, ledger, law: str, reviewer, persist: Callable[[], None], to_
         return "unreconciled"
     base = context_base(run.opts, semantic_inputs(run.opts))
     where, stage_id = _where(run, txn)
-    impl = {"s": str(reviewer.digest())}
+    impl = {"spec": str(reviewer.digest())}
     plan = list(ledger.entries[law].nodes)
     view, reading, ctx = _on(run, txn)
     try:
         with ctx:
             roots = roots_of(view, ledger, law)
             closure = plan_closure(view, plan)
-            ck = check_key(view, reading, law, plan, roots, None, impl["s"], base)
+            ck = check_key(view, reading, law, plan, roots, None, impl["spec"], base)
             rendered, why = render_for(view, reading, ledger, law, reviewer, base)
     except (ReviewerUnavailable, OSError, KeyError, ValueError) as e:
         n = note_infra(run, law, getattr(e.__cause__, "code", None) or getattr(e, "code", None) or type(e).__name__, str(e), where)
@@ -1509,17 +1509,17 @@ def review_law(run, ledger, law: str, reviewer, persist: Callable[[], None], to_
     row = None
     common = (view, law, where, stage_id, plan, roots, closure, ck, impl, cfg["coverage"])
     if rendered is None:
-        row = _s_row(*common, disposition="s_incomplete", why=why)
+        row = _s_row(*common, disposition="spec_incomplete", why=why)
     else:
-        key = s_input_key(rendered, reviewer, impl["s"], base)
+        key = spec_input_key(rendered, reviewer, impl["spec"], base)
         rows = read_rows(evidence_file(run))
         prev, prev_sha = _prev_row(run.review_states, law, rows)
         if prev is not None and input_key_of(prev) == key and carry_fits(prev, cfg) and not rereview_pending(run.review_states, law):
             row, adopted = _carried_row(*common, key, prev, prev_sha), None
         else:
-            row, adopted = recheck_stored(run, ledger, law, reviewer, txn, base, impl["s"], cfg, rendered, key, rows, common)
+            row, adopted = recheck_stored(run, ledger, law, reviewer, txn, base, impl["spec"], cfg, rendered, key, rows, common)
         if row is None:
-            got, op = (adopted["got"], adopted["op"]) if adopted else (None, st.get("s_op"))
+            got, op = (adopted["got"], adopted["op"]) if adopted else (None, st.get("spec_op"))
             if adopted is None and op and op != (rows.get((st.get("last") or {}).get("row")) or {}).get("operation"):
                 state, got = call(run, reviewer, law, rendered, key, op, send=False)      # the open attempt: its answer, never a resend
                 if state == "held":
@@ -1538,9 +1538,9 @@ def review_law(run, ledger, law: str, reviewer, persist: Callable[[], None], to_
             if got is None:
                 if int(st.get("property_failures", 0)) >= cfg["property_attempts"]:
                     return "held"
-                n = int(st.get("s_calls", 0)) + 1
+                n = int(st.get("spec_calls", 0)) + 1
                 op = op_id(f"stage:{stage_id}:{law}:{n}", law)
-                st.update(s_calls=n, s_op=op)
+                st.update(spec_calls=n, spec_op=op)
                 persist()                             # the attempt is counted before the call: a stop never gives a free one
                 state, got = call(run, reviewer, law, rendered, key, op)
                 if state == "wrong_model":
@@ -1564,10 +1564,10 @@ def review_law(run, ledger, law: str, reviewer, persist: Callable[[], None], to_
                     return "unavailable"
             judged = adopted["judged"] if adopted else judge_answer(reviewer, got, rendered, cfg["coverage"])
             row = _judged_row(*common, rendered, key, op, got, judged, call_files(run, op))
-            if row["disposition"] == "s_failed":
+            if row["disposition"] == "spec_failed":
                 st["property_failures"] = int(st.get("property_failures", 0)) + 1
             elif samples_of(reviewer) > 1:
-                state, row, said = second_sample(run, ledger, law, reviewer, txn, base, impl["s"], cfg, row, got, rendered, op, st, where,
+                state, row, said = second_sample(run, ledger, law, reviewer, txn, base, impl["spec"], cfg, row, got, rendered, op, st, where,
                                                  slot_of=adopted["slot_of"] if adopted else None)
                 if row is None:
                     persist()
@@ -1579,10 +1579,10 @@ def review_law(run, ledger, law: str, reviewer, persist: Callable[[], None], to_
     if row["kind"] != "carried":
         consume_rereview(run.review_states, law, row)
     persist()
-    from .s_checks import INCONSISTENT_HOLE
+    from .spec_checks import INCONSISTENT_HOLE
     inconsistent = sum(1 for h in row.get("holes") or [] if isinstance(h, dict) and h.get("kind") == INCONSISTENT_HOLE)
     to_user.append(f"`{law}`: review {row['disposition']}" + (f" — {row['why']}" if row.get("why") else "")
-                   + (f"; {len(row['findings'])} finding(s), each a behaviour difference S describes, not a confirmed counterexample"
+                   + (f"; {len(row['findings'])} finding(s), each a behaviour difference the spec reviewer describes, not a confirmed counterexample"
                       if row.get("findings") else "")
                    + (f"; {len(row['candidate_findings'])} candidate finding(s) of an answer that failed validation (the review is "
                       "incomplete)" if row.get("candidate_findings") else "")
@@ -1618,7 +1618,7 @@ RECHECK_ENDED = UNSENT + ("failed",)
 def sample_record(k: int, row: dict) -> dict:
     """What a review row records of one of its samples: its number, operation, request, input key, answer, served
     model, own disposition, counts of findings and holes, and its call's kept evidence."""
-    return {"sample": k, **{f: row.get(f) for f in ("operation", "request_sha", "s_input_key", "answer_sha", "served_model", "disposition")},
+    return {"sample": k, **{f: row.get(f) for f in ("operation", "request_sha", "spec_input_key", "answer_sha", "served_model", "disposition")},
             "findings": len(row.get("findings") or []), "holes": len(row.get("holes") or []),
             **{f: row[f] for f in EVIDENCE_FIELDS if row.get(f)}}
 
@@ -1627,19 +1627,19 @@ def second_sample(run, ledger, law: str, reviewer, txn, base: dict, impl: str, c
                   st: dict, where: dict, slot_of: str | None = None) -> tuple[str, dict | None, str]:
     """The second sample of a review whose first answer `got` (asked on `rendered` under the slot `op`) was judged
     valid into the row `first`: the law rendered again with the first answer's items to assess again
-    (`s_checks.earlier_items`, with its digest), sent once under the slot beside the first's (`second_op`; beside
+    (`spec_checks.earlier_items`, with its digest), sent once under the slot beside the first's (`second_op`; beside
     `slot_of` instead when given: a first answer stored by an earlier implementation, `recheck_stored`; a new
     slot after one that ended with no answer to adopt: `SAMPLE_ENDED`), or its stored answer adopted; judged; and
-    combined with the first (`s_checks.combine_samples`). Returns ("answered", the combined row, "") or, when no
+    combined with the first (`spec_checks.combine_samples`). Returns ("answered", the combined row, "") or, when no
     combined row can be given, (the review's outcome, None, the operator's line): the review is incomplete, no
     row is written and nothing of the first answer alone is credited. A request that could not be rendered, or
     whose inputs are no longer the first's, a call not sent or lost, and an answer that fails validation (its
     slot recorded failed, never adopted) count in the law's infrastructure count and are retried under its
     limit; a call of unknown outcome waits for the operator's reconcile; an answer from another model and a
     request the API rejected stop every send of the run."""
-    from . import s_checks
+    from . import spec_checks
     answer = json.loads(got.text)
-    earlier = {**s_checks.earlier_items(answer, rendered.context), "answer_sha": got.response_sha}
+    earlier = {**spec_checks.earlier_items(answer, rendered.context), "answer_sha": got.response_sha}
     view, reading, ctx = _on(run, txn)
     try:
         with ctx:
@@ -1647,11 +1647,11 @@ def second_sample(run, ledger, law: str, reviewer, txn, base: dict, impl: str, c
     except (ReviewerUnavailable, OSError, KeyError, ValueError) as e:
         why = f"{getattr(e.__cause__, 'code', None) or getattr(e, 'code', None) or type(e).__name__}: {e}"
         second = None
-    if second is None or plain_input_key(second, reviewer, impl, base) != s_input_key(rendered, reviewer, impl, base):
+    if second is None or plain_input_key(second, reviewer, impl, base) != spec_input_key(rendered, reviewer, impl, base):
         n = note_infra(run, law, "second_sample", why or "the law's inputs changed between its two samples", where)
         return "unavailable", None, (f"`{law}`: its second review sample could not be asked ({str(why or 'its inputs changed')[:200]}); "
                                      f"nothing judged, an infrastructure failure ({n} of {cfg['infra_attempts']} retries beyond the first)")
-    key = s_input_key(second, reviewer, impl, base)
+    key = spec_input_key(second, reviewer, impl, base)
     beside = second_op(slot_of or op)
     slot = fresh_slot(run, beside, SAMPLE_ENDED)
     state, got1 = call(run, reviewer, law, second, key, slot)
@@ -1669,7 +1669,7 @@ def second_sample(run, ledger, law: str, reviewer, txn, base: dict, impl: str, c
         return "stopped", None, (f"`{law}`: the API rejected its second review sample {slot} as such (nothing executed): every send of "
                                  f"the run is stopped until you acknowledge stop `{stop['stop']}` (review_decide acknowledge)")
     judged = judge_answer(reviewer, got1, second, cfg["coverage"]) if state == "answered" else None
-    if judged is None or judged["disposition"] == "s_failed":
+    if judged is None or judged["disposition"] == "spec_failed":
         if judged is not None:
             _op_event(run, slot, "outcome", state="failed", why="the second sample's answer failed validation: never adopted; the next "
                                                                 "attempt asks a new slot")
@@ -1685,12 +1685,12 @@ def second_sample(run, ledger, law: str, reviewer, txn, base: dict, impl: str, c
 def two_sample_row(view, law: str, first: dict, second, key: str, slot: str, got1, judged: dict, files: dict, policy: str) -> dict:
     """The row of a review of two valid samples: the first's row `first`, and the second answer `got1` asked on
     `second` (input key `key`, slot `slot`, kept evidence `files`) and judged `judged`, combined
-    (`s_checks.combine_samples`): the findings and holes both hold, every other one a note, both samples recorded."""
-    from . import s_checks
-    comb = s_checks.combine_samples(first, judged, json.loads(got1.text), second.context, policy)
+    (`spec_checks.combine_samples`): the findings and holes both hold, every other one a note, both samples recorded."""
+    from . import spec_checks
+    comb = spec_checks.combine_samples(first, judged, json.loads(got1.text), second.context, policy)
     one = _judged_row(view, law, first["where"], first["stage_id"], first["plan"], first["roots"], first["closure"], first["check_key"],
                       first["impl"], first["policy"], second, key, slot, got1, judged, files)
-    alone = sum(1 for n in comb["notes"] if n.get("why") == s_checks.SINGLE_SAMPLE)
+    alone = sum(1 for n in comb["notes"] if n.get("why") == spec_checks.SINGLE_SAMPLE)
     return {**first, "findings": in_cluster_order(comb["findings"], comb["clusters"]), "holes": comb["holes"],
             "clusters": comb["clusters"], "notes": list(first.get("notes") or []) + comb["notes"],
             "disposition": comb["disposition"], "samples": [sample_record(0, first), sample_record(1, one)],
@@ -1708,7 +1708,7 @@ def _parameters(x: dict) -> list[str]:
 
 
 def dispute_lines(law: str, row: dict) -> list[str]:
-    """The operator's lines for a judged row's parameter disputes: a behaviour difference S describes
+    """The operator's lines for a judged row's parameter disputes: a behaviour difference the spec reviewer describes
     that only the value of a shown parameter decides, for the operator's parameter review; it drives no
     repair."""
     return [f"parameter dispute for your parameter review: `{law}`, {x.get('item') or x.get('kind')} at {_where_in_rules(x.get('location'))} — "
@@ -2041,7 +2041,7 @@ def exempt_law(run, ledger, law: str, reviewer, persist: Callable[[], None], to_
     base = context_base(run.opts, semantic_inputs(run.opts))
     view, reading, ctx = _on(run, txn)
     with ctx:
-        row = exempt_row(view, reading, ledger, law, base, where, stage_id, {"s": str(reviewer.digest())})
+        row = exempt_row(view, reading, ledger, law, base, where, stage_id, {"spec": str(reviewer.digest())})
     jsonl.append_atomic(evidence_file(run), row)
     publish(run.review_states, law, row)
     if row["disposition"] == "not_applicable_permission":
@@ -2159,26 +2159,26 @@ def prior(run, ledger) -> dict[str, dict]:
 
 def repair_holes(row: dict | None) -> list:
     """The holes of a row a repair is shown and measured on: every hole but those a conditional
-    difference adds (`s_checks.CONDITIONAL_HOLE`) and those an open premise contradicting its own
-    difference adds (`s_checks.INCONSISTENT_HOLE`). A conditional difference rests on a reading the
+    difference adds (`spec_checks.CONDITIONAL_HOLE`) and those an open premise contradicting its own
+    difference adds (`spec_checks.INCONSISTENT_HOLE`). A conditional difference rests on a reading the
     shown material leaves open, which is the operator's to decide; a contradiction inside the answer
     is the reviewer's, which no change to the rules removes. So no repair is shown either or asked to
     remove it, and each still keeps the row from clear."""
-    from .s_checks import CONDITIONAL_HOLE, INCONSISTENT_HOLE
+    from .spec_checks import CONDITIONAL_HOLE, INCONSISTENT_HOLE
     return [h for h in ((row or {}).get("holes") or [])
             if not (isinstance(h, dict) and h.get("kind") in (CONDITIONAL_HOLE, INCONSISTENT_HOLE))]
 
 
 def repair_disposition(row: dict) -> str:
     """The disposition a repair is measured on: the row's own, except that a row with no problem and
-    no finding whose holes are all ones a repair is not shown (`repair_holes`) counts as `s_clear`.
-    The row keeps its own disposition (`s_incomplete` or `s_conditional`): those holes still block
+    no finding whose holes are all ones a repair is not shown (`repair_holes`) counts as `spec_clear`.
+    The row keeps its own disposition (`spec_incomplete` or `spec_conditional`): those holes still block
     clear and wait for the operator."""
     now = row.get("disposition")
     holes = list(row.get("holes") or [])
-    if now in ("s_incomplete", "s_conditional") and holes and not repair_holes(row) \
+    if now in ("spec_incomplete", "spec_conditional") and holes and not repair_holes(row) \
             and not row.get("problems") and not row.get("findings"):
-        return "s_clear"
+        return "spec_clear"
     return now
 
 
@@ -2189,14 +2189,14 @@ def non_regression(was: dict, row: dict) -> tuple[bool, str]:
     that the law did not hold, on an item its review did not already rate a deviation or a hole
     (`regressions`), confirmed by its second sample when the reviewer takes two
     (`confirm_regressions`); what the re-check reports elsewhere, its first sample alone, or a hole there that
-    the run's coverage policy lets an `s_conditional` credential carry, is a note. A row
+    the run's coverage policy lets an `spec_conditional` credential carry, is a note. A row
     carried on an unchanged input made no re-check: the rules it was shown did not change, so nothing regressed. A
-    row that is neither carried nor re-checked (a request not sent: `s_incomplete`) preserves nothing. No
+    row that is neither carried nor re-checked (a request not sent: `spec_incomplete`) preserves nothing. No
     other uncredentialed law has a prior result to keep here."""
     now = row["disposition"]
     if was.get("class") in EXEMPTIONS:
         return now == was["class"], f"its exemption ({was['class']}) is now {now}"
-    if not was.get("ok") and was.get("class") != "s_finding":
+    if not was.get("ok") and was.get("class") != "spec_finding":
         return True, f"no review credential before ({was.get('class')}); now {now}"
     if now not in CARRIED:
         return False, f"its review was {was.get('class')} and is now {now}"
@@ -2220,8 +2220,8 @@ def regressed(row: dict) -> str:
 def repair_goal(was: dict, row: dict) -> tuple[bool, str]:
     """The target of a review repair, on the candidate's row of the law (`after_recheck`): no regression
     (`regressed`), every finding of the law's repair list resolved (the row keeps the listed findings
-    the re-check did not resolve), and the law's own holes leaving it `s_clear`, or under `bounded` (every
-    new run's policy) `s_conditional`; under the retired `strict` only `s_clear`; read as a repair is
+    the re-check did not resolve), and the law's own holes leaving it `spec_clear`, or under `bounded` (every
+    new run's policy) `spec_conditional`; under the retired `strict` only `spec_clear`; read as a repair is
     measured (`repair_disposition`): a conditional difference, or an open premise contradicting its own
     difference, is neither asked of the repair nor counted against it, and the row it stands in stays the
     operator's."""
@@ -2231,12 +2231,12 @@ def repair_goal(was: dict, row: dict) -> tuple[bool, str]:
     if row.get("findings"):
         return False, f"the finding is not cleared: {len(row['findings'])} listed finding(s) remain"
     now = repair_disposition(row)
-    if now == "s_clear":
-        return True, ("the finding is cleared: s_clear" if now == row["disposition"] else
+    if now == "spec_clear":
+        return True, ("the finding is cleared: spec_clear" if now == row["disposition"] else
                       f"the finding is cleared; the review is {row['disposition']} only on holes no repair is shown, "
                       "left to the operator")
-    if now == "s_conditional" and row.get("policy") == "bounded":
-        return True, "the finding is cleared: s_conditional"
+    if now == "spec_conditional" and row.get("policy") == "bounded":
+        return True, "the finding is cleared: spec_conditional"
     return False, f"the finding is not cleared: the review is now {now}"
 
 
@@ -2265,30 +2265,30 @@ def on_changed(entry: dict, changed: dict) -> bool:
 
 def changed_parts(old_rules: str, new_rules: str, old_ctx: dict | None = None, new_ctx: dict | None = None) -> dict:
     """{rule id: sorted paths} of the rule parts a re-check counts changed between the rules block `old_rules`
-    and `new_rules` of a law (each with its context): `s_render.changed_parts` with every rule's head (its role
+    and `new_rules` of a law (each with its context): `spec_render.changed_parts` with every rule's head (its role
     line, header fields, binder names, narrowings, standards and the rule sets it reads) taken as the new
-    block's. A path is changed only when its rendered subtree differs or is new, or for `s_render.changed_parts`'
+    block's. A path is changed only when its rendered subtree differs or is new, or for `spec_render.changed_parts`'
     other reasons (a concept read whose body changed, a shown parameter value or declaration its subtree names,
     a reference to a changed rule); a rule new in the block has every path changed. An edit of a head alone (a
     standard's list of parameters, say) changes no path."""
-    from . import s_render
-    old, new = s_render.rule_parts(old_rules), s_render.rule_parts(new_rules)
+    from . import spec_render
+    old, new = spec_render.rule_parts(old_rules), spec_render.rule_parts(new_rules)
     lines = []
     for r, part in old.items():
         lines += [f"#### Rule {r}", *(new.get(r) or part)["head"], *(f"{p}  {t}" for p, t in part["tree"])]
-    return s_render.changed_parts("\n".join(lines), new_rules, old_ctx, new_ctx)
+    return spec_render.changed_parts("\n".join(lines), new_rules, old_ctx, new_ctx)
 
 
 def changed_since(run, row: dict, rendered) -> dict:
     """The rule parts of the law's rendering `rendered` (on the candidate) that changed since the rendering
     its committed row records (`current_rules` and `current_context`, else the row's own `rendered_rules` and
-    `s_context`; files relative to the run): `changed_parts`. When the earlier rules block is not kept, every
+    `spec_context`; files relative to the run): `changed_parts`. When the earlier rules block is not kept, every
     part is counted changed ({"*": ["*"]})."""
     def kept(*names):
         rel = next((row.get(n) for n in names if row.get(n)), None)
         f = Path(run.dir) / str(rel) if rel else None
         return f.read_text(encoding="utf-8") if f is not None and f.is_file() else None
-    rules, ctx = kept("current_rules", "rendered_rules"), kept("current_context", "s_context")
+    rules, ctx = kept("current_rules", "rendered_rules"), kept("current_context", "spec_context")
     if rules is None:
         return {"*": ["*"]}
     return changed_parts(rules, getattr(rendered, "rules", "") or "", json.loads(ctx) if ctx else None,
@@ -2298,20 +2298,20 @@ def changed_since(run, row: dict, rendered) -> dict:
 def recheck(listed: dict, fresh: dict, answer, ctx, changed: dict, policy: str) -> tuple[dict, list]:
     """(judgment, notes) of a re-check `fresh` (its answer `answer`, judged on `ctx`) against the law's row
     `listed`, whose findings are the law's repair list, on the rule parts the candidate changed (`changed`).
-    Each listed finding is read through `s_checks.finding_changes` (by id when the re-check is anchored on the
+    Each listed finding is read through `spec_checks.finding_changes` (by id when the re-check is anchored on the
     row's answer): `resolved` when the re-check no longer flags its item in its dimension (or its added
     condition's id), `reviewed` (not fixed) when it still does, `uncovered` when its item is withdrawn,
     dropped, unrated or cannot_rate, `pending` when a correspondence by span cannot choose (a re-check not
     anchored). A finding of the re-check that is no listed finding, and a hole the row does not hold
-    (`s_checks.same_hole`), is a regression when it lies on a changed part (`on_changed`) and is not
+    (`spec_checks.same_hole`), is a regression when it lies on a changed part (`on_changed`) and is not
     pre-existing (`pre_existing`); a pre-existing entry is a note (`RECHECK_RATED`) wherever it lies. A conditional
     difference's and an inconsistent open premise's holes are excepted, and so, under the coverage `policy`
-    `bounded`, is a hole an `s_conditional` credential may carry (`s_checks.bounded_hole`: a located and
+    `bounded`, is a hole an `spec_conditional` credential may carry (`spec_checks.bounded_hole`: a located and
     explained cannot_rate or ungrounded hole). Everything else the re-check reports (its other findings and
     holes, and its own notes) is a note, never a finding."""
-    from . import s_checks
-    ch = s_checks.finding_changes(listed, fresh, answer, ctx)
-    by_item = s_checks.anchored_on(listed, ctx)
+    from . import spec_checks
+    ch = spec_checks.finding_changes(listed, fresh, answer, ctx)
+    by_item = spec_checks.anchored_on(listed, ctx)
     before = pre_existing(listed, fresh, ch.reviewed, ctx)
     new, held, op = set(ch.new), set(ch.held), fresh.get("operation")
     regressions, notes = [], []
@@ -2325,17 +2325,17 @@ def recheck(listed: dict, fresh: dict, answer, ctx, changed: dict, policy: str) 
         elif k in new or k in held:
             notes.append(note(f, "finding"))
     have = list(listed.get("holes") or [])
-    from .s_checks import CONDITIONAL_HOLE, INCONSISTENT_HOLE
+    from .spec_checks import CONDITIONAL_HOLE, INCONSISTENT_HOLE
     for h in fresh.get("holes") or []:
-        if any(s_checks.same_hole(g, h, by_item) for g in have):
+        if any(spec_checks.same_hole(g, h, by_item) for g in have):
             continue
-        carried = policy == "bounded" and s_checks.bounded_hole(h)
+        carried = policy == "bounded" and spec_checks.bounded_hole(h)
         if h.get("kind") not in (CONDITIONAL_HOLE, INCONSISTENT_HOLE) and not carried and on_changed(h, changed) and not before(h):
             regressions.append({"entry": "hole", **h})
         else:
             notes.append(note(h, "hole"))
     notes += [{**n, "recheck": op} for n in fresh.get("notes") or [] if isinstance(n, dict)]
-    rc = {**{k: fresh.get(k) for k in ("operation", "request_sha", "s_input_key", "answer_sha", "served_model", "disposition")},
+    rc = {**{k: fresh.get(k) for k in ("operation", "request_sha", "spec_input_key", "answer_sha", "served_model", "disposition")},
           **{k: fresh[k] for k in EVIDENCE_FIELDS if fresh.get(k)}, "anchored": by_item,
           "resolved": list(ch.resolved), "reviewed": list(ch.reviewed), "uncovered": list(ch.uncovered), "pending": list(ch.pending),
           "unconfirmed": ch.evidence(), "regressions": regressions, "changed": changed}
@@ -2345,36 +2345,36 @@ def recheck(listed: dict, fresh: dict, answer, ctx, changed: dict, policy: str) 
 def pre_existing(listed: dict, fresh: dict, reviewed, ctx):
     """Whether an entry (a finding or a hole) of the re-check `fresh`, judged on `ctx`, is one the law's row
     `listed` already rated a deviation or a hole; `reviewed` are the keys of the listed findings the re-check
-    flags again. Only a re-check anchored on the row (`s_checks.anchored_on`) has one; an entry is so when:
+    flags again. Only a re-check anchored on the row (`spec_checks.anchored_on`) has one; an entry is so when:
     - its item, by the ids the anchored re-check keeps, is an item of the row's findings, holes, notes of any
       sample (a re-check's included) or other unapproved differences that the context shows again
-      (`s_checks.rated_items`);
+      (`spec_checks.rated_items`);
     - its span in the law's words and the distinction it says changed (for a hole, its kind) are those of
       such an entry of the row, a listed finding the re-check resolves included, whatever item id either
-      carries (`s_checks.rated_places`): an old difference rated again under a new id;
+      carries (`spec_checks.rated_places`): an old difference rated again under a new id;
     - its item is a condition that an added condition the re-check still lists (flagged again under its id)
-      is rated as in the re-check (`s_checks.rated_as_items`).
+      is rated as in the re-check (`spec_checks.rated_as_items`).
     None of these holds for an entry in the item and item kind of a finding an earlier re-check resolved
-    (`s_checks.resolved_items`): flagged again, it is what the repair removed come back."""
-    from . import s_checks
-    ids = s_checks.rated_items(listed, ctx) | s_checks.rated_as_items(listed, fresh, reviewed, ctx)
-    places, gone = s_checks.rated_places(listed, ctx), s_checks.resolved_items(listed, ctx)
+    (`spec_checks.resolved_items`): flagged again, it is what the repair removed come back."""
+    from . import spec_checks
+    ids = spec_checks.rated_items(listed, ctx) | spec_checks.rated_as_items(listed, fresh, reviewed, ctx)
+    places, gone = spec_checks.rated_places(listed, ctx), spec_checks.resolved_items(listed, ctx)
 
     def before(x):
-        i = s_checks.item_of(x)
+        i = spec_checks.item_of(x)
         if i is not None and (i, x.get("item")) in gone:
             return False
-        return (i is not None and i in ids) or s_checks.rating_place(x) in places
+        return (i is not None and i in ids) or spec_checks.rating_place(x) in places
     return before
 
 
 def _assessed(row: dict) -> int:
     """A row's count of substantive assessments (`assessed`); for a row that does not record it, one when it
-    stands on findings or is `s_conditional` (both rest on an assessment), else none."""
+    stands on findings or is `spec_conditional` (both rest on an assessment), else none."""
     a = row.get("assessed")
     if isinstance(a, int) and not isinstance(a, bool):
         return a
-    return 1 if row.get("findings") or row.get("disposition") == "s_conditional" else 0
+    return 1 if row.get("findings") or row.get("disposition") == "spec_conditional" else 0
 
 
 def after_recheck(run, listed: dict, fresh: dict, answer, rendered, policy: str) -> dict:
@@ -2383,14 +2383,14 @@ def after_recheck(run, listed: dict, fresh: dict, answer, rendered, policy: str)
     listed form (the repair list never grows from a re-check), and those it resolved added to the row's
     `resolved_findings` (each naming the re-check, `resolved_by`: no longer listed, kept so a later re-check
     reads a finding flagged again on its item as come back, `pre_existing`), the row's own holes, its
-    disposition (`s_finding` while a listed finding is left; the row's own when it listed none; once every listed finding is resolved,
-    `s_checks.disposition` of its holes with the review's count of assessments), its notes with the
+    disposition (`spec_finding` while a listed finding is left; the row's own when it listed none; once every listed finding is resolved,
+    `spec_checks.disposition` of its holes with the review's count of assessments), its notes with the
     re-check's appended (`recheck`), and its judgment (`recheck`). It keeps the review's operation, answer,
     samples, lists and kept evidence, so a later re-check is anchored on the same decomposition and a repair
     resolves the listed findings' locations on the rules that review was shown; the re-check's input keys,
     check key and place, and the rendering it was asked on (`current_rules`, `current_context`), against which
     the next change is measured."""
-    from . import s_checks
+    from . import spec_checks
     rc, notes = recheck(listed, fresh, answer, rendered.context, changed_since(run, listed, rendered), policy)
     resolved = set(rc["resolved"])
     findings = [f for f in listed.get("findings") or [] if str(f.get("key")) not in resolved]
@@ -2402,13 +2402,13 @@ def after_recheck(run, listed: dict, fresh: dict, answer, rendered, policy: str)
     keep = {k: listed[k] for k in ("operation", "request_sha", "answer_sha", "served_model", "samples") + JUDGED_LISTS + EVIDENCE_FIELDS
             if k in listed}
     if findings or not listed.get("findings"):        # the findings left, or none listed: the row's holes and findings as they were
-        disp = "s_finding" if findings else listed.get("disposition")
+        disp = "spec_finding" if findings else listed.get("disposition")
     else:
-        disp = s_checks.disposition([], {"findings": [], "holes": holes, "assessed": _assessed(listed)}, policy)
+        disp = spec_checks.disposition([], {"findings": [], "holes": holes, "assessed": _assessed(listed)}, policy)
     return {**fresh, **keep, "findings": in_cluster_order(findings, clusters), "holes": holes, "clusters": clusters,
             "notes": list(listed.get("notes") or []) + notes, "candidate_findings": [], "assessed": _assessed(listed),
             "resolved_findings": history,
-            "disposition": disp, "current_rules": fresh.get("rendered_rules"), "current_context": fresh.get("s_context"), "recheck": rc,
+            "disposition": disp, "current_rules": fresh.get("rendered_rules"), "current_context": fresh.get("spec_context"), "recheck": rc,
             "why": (f"re-check: {len(resolved)} of {len(listed.get('findings') or [])} listed finding(s) resolved, "
                     f"{len(rc['regressions'])} regression(s) on changed rule parts, {len(notes)} note(s)")}
 
@@ -2418,30 +2418,30 @@ def confirm_regressions(row: dict, first: dict, second: dict, second_answer, ctx
     into the row `first`) once its regressions are read against the re-check's second sample (`second`, its
     judgment, from the answer `second_answer`), asked on the same request, whose context is `ctx`. A regression
     stands only when the second sample holds a finding or a hole at its place, by the rule of a review's two
-    samples (`s_checks.combine_samples`). Both samples are anchored on the same earlier answer, the one named by
+    samples (`spec_checks.combine_samples`). Both samples are anchored on the same earlier answer, the one named by
     `ctx`'s earlier items, so they share the ids of its items: the regressions are read as the findings and holes
     of an answer with those ids, and an added condition is matched by its id only when that id is one of the
     earlier added conditions' (an id an answer gives a condition of its own names nothing in the other sample);
     otherwise by its node, distinction, effect and the path its location names. A finding on an item neither
     sample was shown agrees with nothing, and a re-check not anchored (no earlier items) confirms no finding. Each regression the second
-    sample does not hold is a note of the first sample only (`s_checks.single_note`). Resolution of the listed
+    sample does not hold is a note of the first sample only (`spec_checks.single_note`). Resolution of the listed
     findings is the first sample's and is not read again. The row's re-check (`recheck`) keeps the confirmed
     regressions (`regressions`), the others (`single_sample_regressions`) and both samples (`samples`); the
     row's notes gain the unconfirmed ones."""
-    from . import s_checks
+    from . import spec_checks
     rc = dict(row["recheck"])
     reg = list(rc.get("regressions") or [])
-    shared = set(s_checks.earlier_extra_ids(ctx))
+    shared = set(spec_checks.earlier_extra_ids(ctx))
     views = [(x, {**x, "extra": None} if x.get("entry") == "finding" and x.get("extra") and x["extra"] not in shared else x)
              for x in reg]
     anchor = ((ctx or {}).get("earlier") or {}).get("answer_sha") if isinstance(ctx, dict) else None
     one = {"answer_sha": anchor, "assessed": 0, "findings": [v for x, v in views if x.get("entry") == "finding"],
            "holes": [v for x, v in views if x.get("entry") == "hole"]}
-    comb = s_checks.combine_samples(one, second, second_answer, ctx, row.get("policy") or DEFAULT_COVERAGE, extra_place=True)
+    comb = spec_checks.combine_samples(one, second, second_answer, ctx, row.get("policy") or DEFAULT_COVERAGE, extra_place=True)
     held = comb["findings"] + comb["holes"]
     confirmed = [x for x, v in views if any(v is k for k in held)]
     alone = [x for x, v in views if not any(v is k for k in held)]
-    notes = [{**s_checks.single_note(x, 0, x.get("entry")), "recheck": rc.get("operation")} for x in alone]
+    notes = [{**spec_checks.single_note(x, 0, x.get("entry")), "recheck": rc.get("operation")} for x in alone]
     rc.update(regressions=confirmed, single_sample_regressions=alone, samples=[sample_record(0, first), sample_record(1, second)])
     return {**row, "recheck": rc, "notes": list(row.get("notes") or []) + notes,
             "why": f"{row.get('why')}; a second sample holds {len(confirmed)} of the {len(reg)} regression(s), "
@@ -2449,7 +2449,7 @@ def confirm_regressions(row: dict, first: dict, second: dict, second_answer, ctx
 
 
 def invalid_recheck(run, law: str, slot: str, judged: dict, cfg: dict, where: dict, what: str) -> str:
-    """A candidate's re-check answer under `slot` that fails validation (`judged` is `s_failed`): the re-check
+    """A candidate's re-check answer under `slot` that fails validation (`judged` is `spec_failed`): the re-check
     did not take place, so the answer judges nothing of the candidate, which is neither kept nor rolled back
     for it. The slot is recorded failed, never adopted, and the failure counted in the law's infrastructure
     count (`note_infra`), never as a repair attempt; its cost stays charged. Returns "" while the count is
@@ -2486,7 +2486,7 @@ def recheck_second(run, reviewer, law: str, rendered, key: str, op: str, cfg: di
         state, got = call(run, reviewer, law, rendered, key, slot)
     while state == "answered":
         judged = judge_answer(reviewer, got, rendered, cfg["coverage"])
-        if judged["disposition"] != "s_failed":
+        if judged["disposition"] != "spec_failed":
             return "answered", (slot, got, judged), ""
         exhausted = invalid_recheck(run, law, slot, judged, cfg, where, "its re-check's second sample")
         if exhausted:
@@ -2531,7 +2531,7 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
                 goal: str | None = None, initiator: str | None = None, adopt: tuple[str, ...] = ()):
     """The review check of a candidate (`review_non_regression`, a `candidate.Hook`), run with the
     candidate's library in force: for every law the change reaches (and `target`) that holds a
-    credential, an exemption or an s_finding result, an unchanged `check_key` passes; otherwise the law
+    credential, an exemption or an spec_finding result, an unchanged `check_key` passes; otherwise the law
     is rendered on the candidate, an unchanged input carried, a changed one reviewed again under the operation
     `initiator` (its stored answer adopted on a resume, a changed input failed, never resent), and the
     row staged in the candidate's copies, published only with the commit. A changed input is re-checked
@@ -2567,7 +2567,7 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
         except ReviewerUnavailable as e:
             return [CheckResult("review_non_regression", law, "unavailable", [str(e)]) for law in laws]
         cfg = config(run)
-        impl = {"s": str(reviewer.digest())}
+        impl = {"spec": str(reviewer.digest())}
         init = initiator or _initiator(txn)
         where, stage_id = {"candidate": txn.id}, (_stage(run) or {}).get("stage_id")
         res = lambda law, status, *why: out.append(CheckResult("review_non_regression", law, status, [str(w)[:300] for w in why if w]))
@@ -2577,7 +2577,7 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
                 continue
             was = prior_status.get(law) or {"ok": False, "class": "not_run"}
             whole = law == target and goal == "finding"
-            if not whole and not was.get("ok") and was.get("class") != "s_finding":
+            if not whole and not was.get("ok") and was.get("class") != "spec_finding":
                 res(law, "pass", f"no review credential before ({was.get('class')}): not reviewed here; it returns to the review "
                                  "stage's work once its rules change")
                 continue
@@ -2593,7 +2593,7 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
             else:
                 roots = roots_of(view, txn.ledger, law)
                 closure = plan_closure(view, plan)
-                ck = check_key(view, txn.reading, law, plan, roots, None, impl["s"], base)
+                ck = check_key(view, txn.reading, law, plan, roots, None, impl["spec"], base)
                 if not whole and (was.get("row") or {}).get("check_key") == ck:
                     res(law, "pass", "what its review depends on is unchanged")
                     continue
@@ -2612,10 +2612,10 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
                                             "the first; never a repair attempt)")
                     continue
                 if rendered is None:
-                    row = _s_row(*common, disposition="s_incomplete", why=why)
+                    row = _s_row(*common, disposition="spec_incomplete", why=why)
                 else:
-                    key = s_input_key(rendered, reviewer, impl["s"], base)
-                    plain = plain_input_key(rendered, reviewer, impl["s"], base)
+                    key = spec_input_key(rendered, reviewer, impl["spec"], base)
+                    plain = plain_input_key(rendered, reviewer, impl["spec"], base)
                     prev = was.get("row") if (was.get("row") or {}).get("kind") in ("review", "carried") else None
                     if prev is not None and input_key_of(prev) == plain and prev.get("disposition") in CARRIED \
                             and not rereview_pending(view.review_states, law):
@@ -2624,12 +2624,12 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
                         ops = read_ops(run) if adopt else {}
                         op = next((o for o in (fresh_slot(run, op_id(a, law), RECHECK_ENDED) for a in adopt)
                                    if (ops.get(o) or {}).get("state") == "answered" and ops[o].get("request_sha") == rendered.request_sha
-                                   and ops[o].get("s_input_key") == key), None) or fresh_slot(run, op_id(init, law), RECHECK_ENDED)
+                                   and ops[o].get("spec_input_key") == key), None) or fresh_slot(run, op_id(init, law), RECHECK_ENDED)
                         exhausted = ""
                         while True:                   # an answer that fails validation is no re-check: asked again from a new slot
                             state, got = call(run, reviewer, law, rendered, key, op)
                             judged = judge_answer(reviewer, got, rendered, cfg["coverage"]) if state == "answered" else None
-                            if judged is None or judged["disposition"] != "s_failed":
+                            if judged is None or judged["disposition"] != "spec_failed":
                                 break
                             exhausted = invalid_recheck(run, law, op, judged, cfg, where, "its re-check")
                             if exhausted:
@@ -2676,7 +2676,7 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
             if row["kind"] != "carried":
                 consume_rereview(view.review_states, law, row)
             txn.review_touched.add(law)
-            if row["disposition"] == "s_failed":
+            if row["disposition"] == "spec_failed":
                 res(law, "fail", f"its review failed: {row.get('why')}")
                 continue
             ok, why = repair_goal(was, row) if whole else non_regression(was, row)
@@ -2686,17 +2686,17 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
 
 
 def counts(run, ledger) -> dict[str, list[str]]:
-    """The laws by their review standing, for the report: accepted `s_clear` (strict: no
-    `s_conditional` reached), accepted under a review condition (its own `s_conditional` or one
+    """The laws by their review standing, for the report: accepted `spec_clear` (strict: no
+    `spec_conditional` reached), accepted under a review condition (its own `spec_conditional` or one
     inherited), permission laws generated and not reviewed (with `via_readers`, a derived label only,
-    where a reader with an `s_clear` credential reaches it), awaiting review, a finding to repair,
+    where a reader with an `spec_clear` credential reaches it), awaiting review, a finding to repair,
     held for the operator, reviews incomplete or failed; and, for each accepted law, the exemptions it
     reaches (`exemption_dependencies`), never counted among the reviewed. A test stand-in's
     acceptances are counted apart (`test_credentials`) and as nothing else. Under `review: required`
     it adds the operator's lists of the current rows (`operator_lists`): `parameter_disputes`,
     `corpus_questions` and `reading_dependent`."""
-    keys = ("s_clear", "s_conditional", "generated_not_reviewed", "via_readers", "awaiting_review", "review_repair",
-            "review_held", "s_incomplete", "s_failed", "test_credentials", "exemption_dependencies")
+    keys = ("spec_clear", "spec_conditional", "generated_not_reviewed", "via_readers", "awaiting_review", "review_repair",
+            "review_held", "spec_incomplete", "spec_failed", "test_credentials", "exemption_dependencies")
     out = {k: [] for k in keys}
     if not required(run):
         return out
@@ -2713,15 +2713,15 @@ def counts(run, ledger) -> dict[str, list[str]]:
                                               for d in s.get("exemption_dependencies", [])]
             if s["class"] == "not_applicable_permission":
                 out["generated_not_reviewed"].append(law)
-                if any(own_status(run, ledger, r)["class"] == "s_clear" for r in readers(run, ledger, law)):
+                if any(own_status(run, ledger, r)["class"] == "spec_clear" for r in readers(run, ledger, law)):
                     out["via_readers"].append(law)
             elif s.get("strict"):
-                out["s_clear"].append(law)
+                out["spec_clear"].append(law)
             else:
-                out["s_conditional"].append(law)
+                out["spec_conditional"].append(law)
         else:
             cls = own_status(run, ledger, law)["class"] if (run.review_states.get(law) or {}).get("last") else None
-            if cls in ("s_incomplete", "s_failed"):
+            if cls in ("spec_incomplete", "spec_failed"):
                 out[cls].append(law)
             if (run.review_states.get(law) or {}).get("held") and e.state == "blocked":
                 out["review_held"].append(law)
@@ -2807,7 +2807,7 @@ def conditional_lines(lists: dict) -> list[str]:
     out = []
     for g in lists.get("reading_dependent") or []:
         head = (f"open reading entry `{g['entry']}`" if g["entry"] else "open reading question (no pending entry)")
-        out.append(f"{head} for your decision: \u201c{g['question'][:300]}\u201d — S describes {len(g['rows'])} behaviour difference(s) "
+        out.append(f"{head} for your decision: \u201c{g['question'][:300]}\u201d — the spec reviewer describes {len(g['rows'])} behaviour difference(s) "
                    f"that hold only on a reading of it: {where(g)}; they are not findings and drive no repair; "
                    f"{LIMITATION}")
     return out

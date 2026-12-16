@@ -2378,7 +2378,7 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
     carried = [Node(d) for d in prog["carried"] if d["node_id"] not in run.all_nodes()]
     if opts.label_stage:                               # a label stage plans and codes nothing new: it checks and repairs
         return label_iteration(run, opts, prog, persist, ledger, concept_ledger, gap_ledger, by_id, defs, onto, training)
-    if opts.review_stage:                              # a review stage runs the rule reviewer: no plan, code or label
+    if opts.review_stage:                              # a review stage runs the spec reviewer: no plan, code or label
         return review_iteration(run, opts, prog, persist, ledger, concept_ledger)
 
     # --- aggregates: reconcile admissions before any repair, plan, validation or coding work.
@@ -3637,7 +3637,7 @@ def repairs_down(results: dict[str, list[str]] | None) -> bool:
     """Whether a repair of `label_repair.run_repairs` (law -> each repair's result) had a part that did
     not run (`unavailable`: a session whose launches are spent, the planner, a coder or the toolchain),
     nothing of its law judged or charged: the iteration's sessions are down. A repair whose only part
-    that did not run is the rule reviewer's re-check (`review_unavailable`) is not: the reviewer's own
+    that did not run is the spec reviewer's re-check (`review_unavailable`) is not: the reviewer's own
     retries bound it and hold the law once they are spent."""
     return any("unavailable" in rs for rs in (results or {}).values())
 

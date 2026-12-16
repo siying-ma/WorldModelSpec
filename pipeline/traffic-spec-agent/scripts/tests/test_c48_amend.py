@@ -326,7 +326,7 @@ class AmendInLabels(unittest.TestCase):
             self.assertIsNone(stage_policy_refusal(active, handoff._options("r")))     # the saved options still name strict
 
     def test_a_reviewer_file_is_never_taken(self):
-        for rel in ("harness/phases/review_spec.py", "harness/phases/s_render.py", "harness/phases/behaviour_review.py",
+        for rel in ("harness/phases/review_spec.py", "harness/phases/spec_render.py", "harness/phases/behaviour_review.py",
                     "harness/phases/review_schemas/review_spec.schema.json", "prompts/review_spec.md"):
             with self.subTest(rel), world() as w:
                 l0 = self.labels_record(w)

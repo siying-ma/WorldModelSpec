@@ -183,13 +183,13 @@ class SavedOutcomeFormat(ConceptRecovery):
 
 
 class SentCallRecovery(unittest.TestCase):
-    """A rule review's call whose answer was cut off after a success status is recovered with its
+    """A spec review's call whose answer was cut off after a success status is recovered with its
     evidence: the status, the request id and the partial body kept, the reservation held until the
     operator reconciles it, a conservative reconciliation still occupying the budget and reported
     apart, and the call never sent again."""
 
     def setUp(self):
-        from scripts.tests import test_s_send as ts
+        from scripts.tests import test_spec_send as ts
         self.ts = ts
         self.case = ts.Evidence("test_a_body_cut_off_after_a_success_status_keeps_its_evidence_and_its_reservation")
         self.case.setUp()
@@ -217,7 +217,7 @@ class SentCallRecovery(unittest.TestCase):
             c.send()
         held = c.bound()
         rec = {"executed": True, "cost_source": "reservation", "basis": "operator_conservative", "actual_charge": "unknown"}
-        budget.for_run(c.opts, c.d / "t").settle(out.usage_request, budget.usage_row("/review/s_law:op-1", "openai", "gpt-x", None, {}, None),
+        budget.for_run(c.opts, c.d / "t").settle(out.usage_request, budget.usage_row("/review/spec_law:op-1", "openai", "gpt-x", None, {}, None),
                                                  reconciled=rec)
         after = session.recover_call(c.call_dir, c.opts)
         self.assertEqual((after.state, after.cost_source), ("unknown", "reservation"))

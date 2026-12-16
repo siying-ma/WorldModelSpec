@@ -51,7 +51,7 @@ class LabelLine(Base):
 
     def test_a_clean_law_with_label_evidence_is_on_the_label_line(self):
         with labelled() as (run, ledger, training, by_id, fake, persist):
-            self.assertEqual(br.own_status(run, ledger, L[5])["class"], "s_clear")
+            self.assertEqual(br.own_status(run, ledger, L[5])["class"], "spec_clear")
             self.assertEqual(run.label_states[L[5]]["state"], "awaiting_label_repair")
             self.assertEqual(review_repair.line_of(run, ledger, L[5]), "label")
             self.assertIn(L[5], label_repair.awaiting(run, ledger))
@@ -72,7 +72,7 @@ class LabelLine(Base):
             self.assertTrue(all(dict(s[1]).get(N[5]) == "v2" for s in new))      # on the candidate's rules
             for law in (L[1], L[5]):
                 s = br.own_status(run, ledger, law)
-                self.assertEqual((s["ok"], s["class"]), (True, "s_clear"), law)
+                self.assertEqual((s["ok"], s["class"]), (True, "spec_clear"), law)
                 self.assertIn("candidate", s["row"]["where"])
             self.assertEqual(ledger.entries[L[5]].state, "accepted")
             prompt = next(run.dir.glob(f"iter-*/label_repair/{L[5]}/repair-01/prompt.md")).read_text()
@@ -97,7 +97,7 @@ class LabelLine(Base):
                 self.assertEqual(live_rows(run), rows)                            # nothing of the candidate published
                 self.assertEqual((label_repair.paths.LIBRARY / RULE5).read_text(), before)
                 for law in (L[1], L[5]):
-                    self.assertEqual(br.own_status(run, ledger, law)["class"], "s_clear", law)
+                    self.assertEqual(br.own_status(run, ledger, law)["class"], "spec_clear", law)
                 self.assertNotEqual(ledger.entries[L[5]].state, "accepted")
 
     def test_a_carried_review_is_kept_on_label_progress(self):
@@ -110,7 +110,7 @@ class LabelLine(Base):
                 self.assertEqual(repair(run, ledger, training, by_id), "committed")
             self.assertEqual(len(fake.sends), sent)                               # the request unchanged: no call
             s = br.own_status(run, ledger, L[5])
-            self.assertEqual((s["ok"], s["class"], s["row"]["kind"]), (True, "s_clear", "carried"))
+            self.assertEqual((s["ok"], s["class"], s["row"]["kind"]), (True, "spec_clear", "carried"))
             self.assertIn("a comment", (label_repair.paths.LIBRARY / RULE5).read_text())
             self.assertEqual((run.label_states[L[5]]["outcome"], ledger.entries[L[5]].state), ("aligned", "accepted"))
 

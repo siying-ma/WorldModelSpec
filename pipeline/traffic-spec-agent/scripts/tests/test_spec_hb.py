@@ -12,12 +12,12 @@ import unittest
 
 from harness.phases import behaviour_review as br
 from harness.phases import candidate as cand
-from harness.phases import s_checks
+from harness.phases import spec_checks
 from scripts.tests.fake_reviewer import CLEAR, answer, finding, hole
 from scripts.tests.test_behaviour_review_stage import live_rows, review, rworld, script
 from scripts.tests.test_candidate import Base, Txn, files, node_rec
 from scripts.tests.test_label_repair import L, N
-from scripts.tests import test_s_checks as samples
+from scripts.tests import test_spec_checks as samples
 
 COMPOSES_1 = [{"span": "o1", "rule": N[1], "map": {"v": "v"}, "as": "condition"}]
 
@@ -79,7 +79,7 @@ class Scope(Base):
             self.assertEqual(res[L[1]].status, "pass")
             self.assertEqual(len(fake.sends), sent)
             row = staged[L[1]]
-            self.assertEqual((row["kind"], row["disposition"]), ("carried", "s_clear"))
+            self.assertEqual((row["kind"], row["disposition"]), ("carried", "spec_clear"))
 
 
 class NonRegression(Base):
@@ -98,10 +98,10 @@ class NonRegression(Base):
 
                 def judge(text, rendered, policy, status=None):
                     a = json.loads(text)
-                    problems = s_checks.schema_problems(a) + s_checks.answer_problems(a, rendered.context)
-                    derived = s_checks.derive(a, rendered.context)
+                    problems = spec_checks.schema_problems(a) + spec_checks.answer_problems(a, rendered.context)
+                    derived = spec_checks.derive(a, rendered.context)
                     return {**derived, "problems": problems,
-                            "disposition": s_checks.disposition(problems, derived, policy)}
+                            "disposition": spec_checks.disposition(problems, derived, policy)}
 
                 fake.prepare, fake.judge = prepare, judge
                 old = samples.answer([samples.cond("c1"), samples.conduct(
@@ -109,7 +109,7 @@ class NonRegression(Base):
                 new = samples.answer([samples.cond("c1"), samples.conduct(
                     quote="shall stop" if narrowed else "shall stop before entering the crosswalk")])
                 script(fake, L[1], old)
-                self.assertEqual(review(run, ledger, L[1], persist), "s_finding")
+                self.assertEqual(review(run, ledger, L[1], persist), "spec_finding")
                 script(fake, L[1], new)
                 was = br.own_status(run, ledger, L[1])["row"]
                 res, staged = hb(run, ledger, [v2(1)])
@@ -123,10 +123,10 @@ class NonRegression(Base):
     def test_an_affected_finding_law_cannot_swap_findings_at_equal_count(self):
         with rworld(kind="labels") as (run, ledger, fake, persist):
             script(fake, L[1], answer(finding("old")))
-            self.assertEqual(review(run, ledger, L[1], persist), "s_finding")
+            self.assertEqual(review(run, ledger, L[1], persist), "spec_finding")
             before, sent = live_rows(run), len(fake.sends)
             script(fake, L[1], answer(finding("new")))
-            # No repair target: another affected law used to be skipped because s_finding
+            # No repair target: another affected law used to be skipped because spec_finding
             # is not an acceptance credential. Its new finding must now roll back too.
             res, _ = hb(run, ledger, [v2(1)])
             self.assertEqual(res[L[1]].status, "fail")
@@ -229,15 +229,15 @@ class Target(Base):
     def test_the_goal(self):
         """The target's re-check is anchored on its review's items: the listed finding resolved and nothing new on the
         changed rule part is the goal; the finding still flagged, or a new hole on the changed part, is not."""
-        from scripts.tests.test_review_only_closure import anchoring, s_answer, s_finding
-        cases = {"cleared": ("strict", s_answer(L[1]), "pass"), "still a finding": ("strict", s_answer(L[1], s_finding(L[1], "f2")), "fail"),
-                 "bounded, a new hole": ("bounded", {**s_answer(L[1]), "holes": [hole("h1")]}, "fail"),
-                 "strict, a hole": ("strict", {**s_answer(L[1]), "holes": [hole("h1")]}, "fail")}
+        from scripts.tests.test_review_only_closure import anchoring, spec_answer, spec_finding
+        cases = {"cleared": ("strict", spec_answer(L[1]), "pass"), "still a finding": ("strict", spec_answer(L[1], spec_finding(L[1], "f2")), "fail"),
+                 "bounded, a new hole": ("bounded", {**spec_answer(L[1]), "holes": [hole("h1")]}, "fail"),
+                 "strict, a hole": ("strict", {**spec_answer(L[1]), "holes": [hole("h1")]}, "fail")}
         for why, (cov, after, want) in cases.items():
             with self.subTest(why), rworld(kind="labels", coverage=cov) as (run, ledger, fake, persist):
                 anchoring(fake)
-                script(fake, L[1], s_answer(L[1], s_finding(L[1], "f1")))
-                self.assertEqual(review(run, ledger, L[1], persist), "s_finding")
+                script(fake, L[1], spec_answer(L[1], spec_finding(L[1], "f1")))
+                self.assertEqual(review(run, ledger, L[1], persist), "spec_finding")
                 script(fake, L[1], after)
                 res, _ = hb(run, ledger, [v2(1)], target=L[1], goal="finding", initiator="repair:L-1:review:1")
                 self.assertEqual(res[L[1]].status, want, res[L[1]].details)

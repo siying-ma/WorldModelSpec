@@ -1,11 +1,11 @@
-"""The operator's decisions on the rule review's deterministic part, with the scripted S-shaped
+"""The operator's decisions on the spec review's deterministic part, with the scripted S-shaped
 reviewer (no model, no Lean):
 
 - the run-wide send gate in the usage file and `review_decide acknowledge`: one persisted stop
   confirmed at a time, bound to its record, idempotent, refused while a call's outcome is unknown or
   kept evidence is lost, changing nothing else, followed by the launch checks;
 - a reached exemption carries no review condition, is listed per reader, and invalidates the reader
-  when it no longer holds; an `s_conditional` is carried;
+  when it no longer holds; an `spec_conditional` is carried;
 - a finding is repaired before the labels, and spent repairs are reported with both sides;
 - the Core digest names Core's files by their fixed logical names, so every copy of one Core keys alike."""
 import hashlib
@@ -67,14 +67,14 @@ class Gate(Base):
             self.assertEqual(review(run, ledger, L[1], persist), "stopped")
             stops = br.run_stops(run)
             self.assertEqual([(s["reason"], s["law"]) for s in stops], [("wrong_model", L[1])])
-            op = run.review_states[L[1]]["s_op"]
+            op = run.review_states[L[1]]["spec_op"]
             self.assertEqual((stops[0]["call"], br.read_ops(run)[op]["state"]), (op, "wrong_model"))
             b = a_budget(run)
-            for label in ("iter-001/plan/batch:L1", "iter-001/code/node:L1", "/aggregates/verify_x:L1", "/review/s_L1:x"):
+            for label in ("iter-001/plan/batch:L1", "iter-001/code/node:L1", "/aggregates/verify_x:L1", "/review/spec_L1:x"):
                 with self.subTest(role=label), self.assertRaisesRegex(RunStopped, stops[0]["stop"]):
                     b.reserve_session("m", 1.0, label)
             with self.assertRaises(RunStopped):
-                b.reserve("m", 30, 10, "/review/s_L1:y")
+                b.reserve("m", 30, 10, "/review/spec_L1:y")
             self.assertTrue(issubclass(RunStopped, budget.RunPaused))         # the run pauses, as at a spent limit,
             self.assertFalse(issubclass(RunStopped, BudgetPaused))           # and is never reported as one
             self.assertEqual(budget.fold(jsonl.read_strict(usage(run)))[0], {"openai": 0.0, "anthropic": 0.0})   # a stop is no spend
@@ -82,7 +82,7 @@ class Gate(Base):
     def test_a_settlement_and_its_stop_are_one_step_for_every_other_holder(self):
         with rworld(kind="review") as (run, ledger, fake, persist):
             mine, other = a_budget(run), a_budget(run)
-            token = mine.reserve_session("m", 1.0, "/review/s_L1:x")
+            token = mine.reserve_session("m", 1.0, "/review/spec_L1:x")
             real = jsonl.append_atomic
             wrote, seen = threading.Event(), {}
 
@@ -102,7 +102,7 @@ class Gate(Base):
             t = threading.Thread(target=reserve_meanwhile)
             t.start()
             with mock.patch.object(budget.jsonl, "append_atomic", slow):
-                mine.settle(token, budget.usage_row("/review/s_L1:x", "anthropic", "m", None, {}, 0.5),
+                mine.settle(token, budget.usage_row("/review/spec_L1:x", "anthropic", "m", None, {}, 0.5),
                             stop=budget.stop_row("wrong_channel", "the session ran on another channel", law=L[1]))
             t.join(5)
             self.assertEqual(seen.get("got"), "stopped")
@@ -161,19 +161,19 @@ class Acknowledge(Base):
         with rworld(kind="review") as (run, ledger, fake, persist):
             script(fake, L[2], "unknown")
             self.assertEqual(review(run, ledger, L[2], persist), "unavailable")
-            op = run.review_states[L[2]]["s_op"]
+            op = run.review_states[L[2]]["spec_op"]
             sid = self.stopped(run, ledger, fake, persist)
             before = usage_bytes(run)
             with self.assertRaisesRegex(AcknowledgeRefused, "reconcile first"):
                 br.acknowledge(run, sid, record(self.tmp, run, sid))
             self.assertEqual(usage_bytes(run), before)                       # nothing released or known
-            jsonl.append_atomic(usage(run), {"request": "q1", "state": "pending", "label": "/review/s_other:z", "vendor": "openai",
+            jsonl.append_atomic(usage(run), {"request": "q1", "state": "pending", "label": "/review/spec_other:z", "vendor": "openai",
                                              "model": "m", "reserved_usd": 1.0})
             self.assertEqual(br.reconcile(run, op, False), "not_executed")
             persist()
             with self.assertRaisesRegex(AcknowledgeRefused, r"request q1 .*no known outcome"):
                 br.acknowledge(run, sid, record(self.tmp, run, sid))     # another reviewer request still unknown
-            jsonl.append_atomic(usage(run), {"request": "q1", "state": "settled", "label": "/review/s_other:z", "vendor": "openai",
+            jsonl.append_atomic(usage(run), {"request": "q1", "state": "settled", "label": "/review/spec_other:z", "vendor": "openai",
                                              "cost_usd": 0.4})
             self.assertFalse(br.acknowledge(run, sid, record(self.tmp, run, sid))["again"])
 
@@ -194,17 +194,17 @@ class Acknowledge(Base):
                              (st_before, spend, cfg))                        # no count, spend, limit, model or reviewer changed
             br.acknowledge(run, second, record(self.tmp, run, second))
             a_budget(run).reserve_session("m", 1.0, "iter-001/plan/batch:L1")
-            stopped_op = run.review_states[L[1]]["s_op"]
+            stopped_op = run.review_states[L[1]]["spec_op"]
             script(fake, L[1], CLEAR)
-            self.assertEqual(review(run, ledger, L[1], persist), "s_clear")  # a new slot, never the stopped one again
-            self.assertEqual((len(fake.sends), run.review_states[L[1]]["s_calls"]), (2, 2))
+            self.assertEqual(review(run, ledger, L[1], persist), "spec_clear")  # a new slot, never the stopped one again
+            self.assertEqual((len(fake.sends), run.review_states[L[1]]["spec_calls"]), (2, 2))
             self.assertEqual(br.read_ops(run)[stopped_op]["state"], "wrong_model")   # settled, unused
 
     def test_a_lost_answer_needs_a_real_recovery(self):
         with rworld(kind="review") as (run, ledger, fake, persist):
             script(fake, L[1], CLEAR)
             review(run, ledger, L[1], persist)
-            kept = run.dir / br.read_ops(run)[run.review_states[L[1]]["s_op"]]["response_path"]
+            kept = run.dir / br.read_ops(run)[run.review_states[L[1]]["spec_op"]]["response_path"]
             sid = self.stopped(run, ledger, fake, persist, L[2])
             saved = kept.read_bytes()
             kept.unlink()
@@ -274,10 +274,10 @@ class Dependencies(Base):
             review(run, ledger, L[1], persist)
             br.exempt_law(run, ledger, L[2], fake, persist, [])
             script(fake, L[3], answer(holes=[hole()]))
-            self.assertEqual(review(run, ledger, L[3], persist), "s_conditional")
+            self.assertEqual(review(run, ledger, L[3], persist), "spec_conditional")
             for k in (4, 5):
                 script(fake, L[k], CLEAR)
-                self.assertEqual(review(run, ledger, L[k], persist), "s_clear")
+                self.assertEqual(review(run, ledger, L[k], persist), "spec_clear")
             s4, s5 = br.status(run, ledger, L[4]), br.status(run, ledger, L[5])
             self.assertEqual((s4["ok"], s4["strict"], s4["inherited_from"]), (True, False, [L[3]]))
             self.assertEqual((s5["ok"], s5["strict"], s5["inherited_from"]), (True, True, []))
@@ -301,7 +301,7 @@ class Dependencies(Base):
             (paths.LIBRARY / rel).write_text(files("node", N[2], "v2")[rel])        # the exempt law's rule changes
             self.assertEqual(br.status(run, ledger, L[5])["class"], "stale")
             self.assertEqual(br.own_status(run, ledger, L[2])["class"], "stale")
-            self.assertEqual(review(run, ledger, L[5], persist), "s_clear")         # its own review made again
+            self.assertEqual(review(run, ledger, L[5], persist), "spec_clear")         # its own review made again
             s = br.status(run, ledger, L[5])
             self.assertEqual((s["ok"], s["class"], s["waits"]), (False, "dependency_unreviewed", L[2]))
 
@@ -313,7 +313,7 @@ class Order(Base):
 
     def test_a_finding_is_repaired_with_the_labels(self):
         with labelled(first={L[5]: answer(finding())}) as (run, ledger, training, by_id, fake, persist):
-            self.assertEqual(br.own_status(run, ledger, L[5])["class"], "s_finding")
+            self.assertEqual(br.own_status(run, ledger, L[5])["class"], "spec_finding")
             self.assertEqual(review_repair.line_of(run, ledger, L[5]), "joint")
             self.assertIn(L[5], label_repair.awaiting(run, ledger))
             self.assertEqual(br.work(run, ledger)["repair"], [L[5]])
@@ -410,7 +410,7 @@ class CoreDigest(Base):
     def test_a_review_key_is_the_same_inside_a_candidate(self):
         with rworld(kind="review") as (run, ledger, fake, persist):
             script(fake, L[1], CLEAR)
-            self.assertEqual(review(run, ledger, L[1], persist), "s_clear")
+            self.assertEqual(review(run, ledger, L[1], persist), "spec_clear")
             want = br.own_status(run, ledger, L[1])["row"]["check_key"]
             with cand.SCHEDULING.pause(timeout=60):
                 txn = cand.Candidate.open(run, hooks=())

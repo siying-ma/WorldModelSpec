@@ -57,7 +57,9 @@ class NoFeedbackOption(unittest.TestCase):
         seen = []
         with Results(), mock.patch.object(loop, "run_loop", lambda o: seen.append(o) or {"status": "complete"}):
             from harness.__main__ import Cli
-            Cli().loop("new", label_repair=True)
+            Cli().loop("new", label_repair=True, label_dataset="ds")
+            with self.assertRaisesRegex(SystemExit, "--label_dataset"):
+                Cli().loop("other", label_repair=True)              # no dataset named and none saved
         self.assertEqual([o.label_repair for o in seen], [True])
 
     def test_the_policy_is_label_repair_held_whole(self):
@@ -314,7 +316,7 @@ class OtherCommands(unittest.TestCase):
 
     def test_label_check(self):
         from harness.__main__ import Cli
-        self.check(lambda rid: Cli().label_check(rid))
+        self.check(lambda rid: Cli().label_check(rid, "ds"))
 
     def test_reopen(self):
         from harness.__main__ import Cli

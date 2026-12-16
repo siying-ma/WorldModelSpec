@@ -59,12 +59,12 @@ removed, not kept.
 | `library/TrafficSpec/Rules/<Body>/<NodeId>.lean`, `library/TrafficSpecWitness/<Body>/<NodeId>.lean` | one rule and its witnesses per node; `Index.lean` and `TrafficSpecWitness.lean` are generated registries | agent-written, gate-accepted |
 | `laws/full_list/`, `laws/example/{train,test,demo,carla_smoke}/` | the corpus as posted law (`id`, `title`, `text`, `source`) with its definitions; `demo/` and `carla_smoke/` are reference-closed subsets of the training set (a first run; lines with standards of judgement, scored on simulator captures), made with `python -m nrs_tools.subset`, older subsets in git history; `laws/audit_and_scripts/` holds the analysis sidecars and the split record | input |
 | `library/TrafficSpec/Readings/<run>.json` | the parameter catalogue: every number a statute did not state, with its unit (the law's own units are accepted: ft, mph, min, …) and the convention its value comes from; `library/TrafficSpec/Readings/lasvegas.json` is this corpus's base reading; it starts empty and is filled by the planner's proposals, which the operator reviews (the pre-pipeline operator list is archived under `library/TrafficSpec/Readings/legacy/`). A figure a statute states is never a reading parameter: it is a literal on its law's span. The doctor's `reading figures` check lists every parameter whose value equals a figure some law states, until the entry carries a `figure_review` note | operator-written input |
-| `prompts/*.md` | eleven files: `plan`, `plan_aggregates`, `code`, `code_concept`, `concept_repair`, `node_repair`, the second vendor's `review_concept`, `verify_aggregate` and the rule reviewer's `review_spec`, and the judges `adjudicate_concept` and `recheck_concept` | yes, law-free |
+| `prompts/*.md` | eleven files: `plan`, `plan_aggregates`, `code`, `code_concept`, `concept_repair`, `node_repair`, the second vendor's `review_concept`, `verify_aggregate` and the spec reviewer's `review_spec`, and the judges `adjudicate_concept` and `recheck_concept` | yes, law-free |
 | `harness/` | the loop, its phases and the modules they share, grouped by role (see *Harness structure*) | code |
 | `recorded/` | recorded driving data, shared by training and evaluation: the training dataset built from one delivery (`dataset`), the label contract (`labels`), the projection onto the active split (`projection`), verdict joins and scoring (`scoring`), what a manifest lets a rule decide (`decidability`) and the report-only source check (`source_check`); see *The training dataset* | code |
 | `scripts/gen_ontology.py`, `scripts/RegionKinds.lean`, `scripts/MaskDependencies.lean`, `scripts/export_deferred_gaps.py`, `scripts/diagnostics/`, `scripts/setup_reviewer.sh` | the ontology generator, the exporter of the region kinds Core declares at each region argument, the exporter of the masks that leave an atom unknown (what a manifest must mask beside an atom for Core to leave it unknown, and which other masks do; derived by evaluating Core, cached under `library/.lake/mask_dependencies/`, and read by validator A's check of the `blind` scenario), the writer of the operator's carried-over gaps (`config/deferred_gaps.jsonl`, from an earlier run's gap ledger at a fixed commit: `python -m scripts.export_deferred_gaps --commit <commit> --run <source run> --ids <id>,…`), the doctor (`prompts vocabulary-free` holds the templates to injected context only: no vocabulary id, parameter or corpus-defined term in a rule) and the reviewer's one-time key setup | code |
 | `library/TrafficSpec/Gaps/proposals.jsonl`, `decisions.jsonl` | what the frozen vocabulary cannot carry (kinds `atom` and `operator`, proposed by plan and repair sessions, and `scope`, filed by the harness for a duty only laws outside the corpus give), decided by the operator (`retired` when the ontology or Core now carries it, `rejected` when the span is carried as it is); one ledger for every run, each plan shown only the gaps on its own corpus's laws (and its base run's); ids come from `counter.txt` beside it, which only grows. Pending gaps of an earlier run are carried over only through the operator's `config/deferred_gaps.jsonl` (`harness/store/deferred_gaps.py`; an empty file carries none): a new run binds each row on a law of its corpus to that law's text, refuses to start on a row that no longer matches, and fixes the list and its rows in its own directory (`deferred_gaps.json`); every gap view of the run shows each row as a pending context row under its source identity (`<source run>:<source id>`) until the run files the gap itself | operator-decided |
-| `results/<run>/` | per-run artifacts: `copy.json` (a subset run's source, its digests and what was copied, written once at the run's first launch), `copied_review/` (a subset run's review evidence copied from its source: the copied operations log and their calls' files), `options.json`, `reading.json` (the run's reading, with the admitted aggregates), `definition_resolution.json`, `aggregate_selection.jsonl`, `aggregate_certificates.jsonl`, `rulings.jsonl`, `review_evidence.jsonl` (the rule review's rows: every row is evidence; only a row the run's state points at, whose key equals the key computed now, is a review credential), `training_data.json` (which laws have training data, written once when the labels stage first fixes its comparison set, then only read and verified on every read), `recheck_answers.jsonl` (each valid concept recheck answer, under the digest of its full prompt, model and effort, taken again in any later iteration or restart of the run instead of a new session; never a ruling), the law, concept and node ledgers (`ledger.jsonl`, `concept_ledger.jsonl`, `node_ledger.jsonl`), `accepted_nodes.jsonl`, `accepted_concepts.jsonl`, `state.json` (the run's authoritative state: the current iteration's progress, the ledgers, the accepted and held records, the aggregate failures and the concept versions found defective), `mapping.json`, `AUTO_NOTES.md`, `TO_USER.md`, `coder_doubts.jsonl` (each doubt a node coder left in its task's `node_report.json` on a passing gate, and each defect of such a report's form, also listed in `TO_USER.md`; recorded only, it changes no verdict), `summary.json`, `review_infra.jsonl` (the rule review's infrastructure failures, append only), `usage.jsonl` (each session's spend, a `pending` row before a reviewer request and a `settled` row after it), `validator_fault.txt` (only when the validator itself failed), `handoff/` (a split run's checkpoint manifest and file list, see *Remote generation, review and local label check*), and per iteration `iter-NNN/{plan,repair,validate,review,code,integrate}` (a coding task's directory keeps its `baseline.json` and `toolchain.jsonl`, each lake or Lean call of its gates with the attribution), with the rule review's operations log `iter-NNN/review_operations.jsonl` and each call's files under `iter-NNN/review_calls/` (append only, never rolled back with a candidate) | run output |
+| `results/<run>/` | per-run artifacts: `copy.json` (a subset run's source, its digests and what was copied, written once at the run's first launch), `copied_review/` (a subset run's review evidence copied from its source: the copied operations log and their calls' files), `options.json`, `reading.json` (the run's reading, with the admitted aggregates), `definition_resolution.json`, `aggregate_selection.jsonl`, `aggregate_certificates.jsonl`, `rulings.jsonl`, `review_evidence.jsonl` (the spec review's rows: every row is evidence; only a row the run's state points at, whose key equals the key computed now, is a review credential), `training_data.json` (which laws have training data, written once when the labels stage first fixes its comparison set, then only read and verified on every read), `recheck_answers.jsonl` (each valid concept recheck answer, under the digest of its full prompt, model and effort, taken again in any later iteration or restart of the run instead of a new session; never a ruling), the law, concept and node ledgers (`ledger.jsonl`, `concept_ledger.jsonl`, `node_ledger.jsonl`), `accepted_nodes.jsonl`, `accepted_concepts.jsonl`, `state.json` (the run's authoritative state: the current iteration's progress, the ledgers, the accepted and held records, the aggregate failures and the concept versions found defective), `mapping.json`, `AUTO_NOTES.md`, `TO_USER.md`, `coder_doubts.jsonl` (each doubt a node coder left in its task's `node_report.json` on a passing gate, and each defect of such a report's form, also listed in `TO_USER.md`; recorded only, it changes no verdict), `summary.json`, `review_infra.jsonl` (the spec review's infrastructure failures, append only), `usage.jsonl` (each session's spend, a `pending` row before a reviewer request and a `settled` row after it), `validator_fault.txt` (only when the validator itself failed), `handoff/` (a split run's checkpoint manifest and file list, see *Remote generation, review and local label check*), and per iteration `iter-NNN/{plan,repair,validate,review,code,integrate}` (a coding task's directory keeps its `baseline.json` and `toolchain.jsonl`, each lake or Lean call of its gates with the attribution), with the spec review's operations log `iter-NNN/review_operations.jsonl` and each call's files under `iter-NNN/review_calls/` (append only, never rolled back with a candidate) | run output |
 
 ## Harness structure
 
@@ -74,7 +74,7 @@ modules the stages share sit in one folder each.
 | folder | modules | what it holds |
 |---|---|---|
 | `harness/` | `__main__.py`, `loop.py` | the CLI (`python -m harness …`) and the iteration driver: ledger transitions, dependency order, deferral, stop conditions |
-| `harness/phases/` | `plan.py`, `aggregate.py`, `validate.py`, `review.py`, `behaviour_review.py`, `review_spec.py`, `s_render.py`, `s_checks.py`, `review_repair.py`, `training_data.py`, `label_check.py`, `label_repair.py`, `candidate.py`, `case_requests.py`, `observable_view.py`, `code.py`, `integrate.py`, `feedback.py` | one module per stage of the loop (`label_check.py` is the label check, deterministic, no model; `label_repair.py` the label repair of one law; `candidate.py` the candidate transaction, a set of changes to the run's library checked on an isolated copy with everything they reach and published whole or not at all; `case_requests.py` the returns asked of a node that does not declare a case another node reads; `observable_view.py` the operator's report of the run's observable readings and identity-class carriers; `behaviour_review.py` is the rule review stage: the registry of reviewer implementations, the review rows and credentials, the operations log, the operator's reconcile and acknowledge, and the review hook of a candidate; the rule reviewer S is `review_spec.py` (on the run's reviewer model; its bounds and its implementation digest of that model, registered as `s` with its stand-in `s-test`), `s_render.py` (its request: the law, its definitions, the conventions, the atom table and the law's rules as Lean exports them) and `s_checks.py` (the answer's checks and the fixed rules that turn its ratings into findings, holes and a disposition); `review_repair.py` is the labels stage's repair of review findings on the two lines `training_data.py`'s frozen table decides; `plan.py` also runs the concept and node repair sessions; `validate.py` also holds the judge sessions' launcher and the contracts table every reviewer and judge is shown; `review.py` is the second vendor's review of concepts, its adjudication, the replay of earlier rulings and the dependency-defect reports) |
+| `harness/phases/` | `plan.py`, `aggregate.py`, `validate.py`, `review.py`, `behaviour_review.py`, `review_spec.py`, `spec_render.py`, `spec_checks.py`, `review_repair.py`, `training_data.py`, `label_check.py`, `label_repair.py`, `candidate.py`, `case_requests.py`, `observable_view.py`, `code.py`, `integrate.py`, `feedback.py` | one module per stage of the loop (`label_check.py` is the label check, deterministic, no model; `label_repair.py` the label repair of one law; `candidate.py` the candidate transaction, a set of changes to the run's library checked on an isolated copy with everything they reach and published whole or not at all; `case_requests.py` the returns asked of a node that does not declare a case another node reads; `observable_view.py` the operator's report of the run's observable readings and identity-class carriers; `behaviour_review.py` is the spec review stage: the registry of reviewer implementations, the review rows and credentials, the operations log, the operator's reconcile and acknowledge, and the review hook of a candidate; the spec reviewer is `review_spec.py` (on the run's reviewer model; its bounds and its implementation digest of that model, registered as `s` with its stand-in `spec-test`), `spec_render.py` (its request: the law, its definitions, the conventions, the atom table and the law's rules as Lean exports them) and `spec_checks.py` (the answer's checks and the fixed rules that turn its ratings into findings, holes and a disposition); `review_repair.py` is the labels stage's repair of review findings on the two lines `training_data.py`'s frozen table decides; `plan.py` also runs the concept and node repair sessions; `validate.py` also holds the judge sessions' launcher and the contracts table every reviewer and judge is shown; `review.py` is the second vendor's review of concepts, its adjudication, the replay of earlier rulings and the dependency-defect reports) |
 | `harness/model/` | `blueprint.py`, `corpus.py`, `definitions.py`, `mapping.py`, `nodeid.py`, `ontology.py`, `reading.py`, `units.py`, `acquisition.py`, `operator_readings.py` | the pipeline's data: blueprint records, the corpus and its mechanically resolved definition graph, the mapping index, derived ids and paths, the closed set, the reading, the units (read from Core: factors, dimensions, spellings) and the parser of the figures a law states, the operator's acquisition profiles (`config/acquisition_profiles.json`) and readings record (`config/operator_readings.json`, read only) |
 | `harness/store/` | `paths.py`, `state.py`, `ledger.py`, `gaps.py`, `deferred_gaps.py`, `budget.py`, `owner.py`, `jsonl.py`, `stages.py`, `snapshot.py`, `copy_entry.py`, `shared_failures.py` | where things live and the run's state: options and run directories, the law, concept and node ledgers, the gap ledger, the pending gaps carried over from an earlier run, the durable spend record, the owner of the library and its processes, the append-only JSON-lines files, a run's stages (`stages.jsonl`) and the immutable snapshot of a closed stage, a subset run's entry (what it copies from its source run, once), and a gate failure repeated across laws and sessions |
 | `harness/lean/` | `lean.py`, `index_sync.py`, `skeleton.py`, `surface.py`, `render_formula.py`, `relations.py` | everything that reads or writes `library/`: lake calls, the registries, the skeletons, the Core surface, the formula renderer, the check of a trace's supplied relations against Core's computation |
@@ -357,7 +357,7 @@ same data version twice, or datasets of different splits are refused. One folder
 **The concept reviewer's session.** `--reviewer_model <model>` is required: a model of another
 vendor than the agents', such as an OpenAI model (`--allow_same_vendor` overrides the check;
 `OPENAI_API_KEY` must be set in the loop's shell, and no Claude session is launched with it; only
-`--dry_run` runs without a reviewer). The rule reviewer S calls the same model (see *Status of the
+`--dry_run` runs without a reviewer). The spec reviewer calls the same model (see *Status of the
 review stage*). The aggregate verifier is configured on its own: `--aggregate_verifier_model` (also
 required), `--aggregate_verifier_effort` and `--aggregate_verifier_budget_usd`. A concept the gate
 accepts is reviewed in one tool session (`session.run_tools`, from `harness/phases/review.py`) with
@@ -406,7 +406,7 @@ asked again in the same directory takes it back instead of a new session.
 
 **Rulings.** Every concept ruling is kept in `results/<run>/rulings.jsonl` (append-only; a ruling
 is identified by its challenge or its structural finding, and a re-judgment appends a row that
-supersedes the previous one). The rule review writes no ruling there: its rows are kept in
+supersedes the previous one). The spec review writes no ruling there: its rows are kept in
 `review_evidence.jsonl`. An operator who finds a ruling wrongly upheld sets its `ruling` to `retired`.
 `--review_effort` (high) sets the reviewer's reasoning effort.
 
@@ -660,7 +660,7 @@ A training run is generated, reviewed and label-checked, in that order, in stage
 the run at the same time, and may be split between two machines. The **remote machine** generates:
 it plans, codes and gates laws, with the concept review and the aggregate verifier, and reads no
 training recording (`--label_deferred`). The review stage (`--review_stage`) runs on any machine
-that holds the reviewer's pinned dependencies and reads no training recording: the rule reviewer
+that holds the reviewer's pinned dependencies and reads no training recording: the spec reviewer
 compares each generated law's rules with the law's words. The **local machine** holds the training
 recordings: it label-checks every law with training data whose review allows it, repairs review
 findings and label mismatches, and accepts a law only when its review and its label check both
@@ -706,16 +706,16 @@ because it composes a node of such a law stays blocked, uncharged, and keeps the
 `complete` as well) or `complete`. A cycle
 of laws each waiting on the next is held for the operator (`TO_USER.md` names it); nothing is retried.
 
-**Status of the review stage.** This harness registers one production reviewer, the rule reviewer S
-(`s`, `harness/phases/review_spec.py`), and its stand-in `s-test` for rehearsals and tests (it sends
+**Status of the review stage.** This harness registers one production reviewer, the spec reviewer
+(`spec`, `harness/phases/review_spec.py`), and its stand-in `spec-test` for rehearsals and tests (it sends
 nothing; its rows carry the test credential, which no production run accepts). A run's reviewer is
 fixed when the run first enters its review stage: that `stage enter --kind review` names a registered
 implementation (`--behaviour_reviewer`; the launcher passes `BEHAVIOUR_REVIEWER`) and records its name
 and implementation digest in the new stage's policy; every later review entry keeps it, registered as
-fixed (`stage enter` refuses otherwise). S calls the run's reviewer model (`--reviewer_model`, as the
+fixed (`stage enter` refuses otherwise). The spec reviewer calls the run's reviewer model (`--reviewer_model`, as the
 concept reviewer does, a gateway's model written `openai:<name>`), and its digest is of that model, so
 a run never moves to another model: a later entry or launch on another reviewer model is refused. An
-answer may report the name requested (less `openai:`) or a name of S's approved list (`SERVED_MODELS`:
+answer may report the name requested (less `openai:`) or a name of the spec reviewer's approved list (`SERVED_MODELS`:
 `gpt-6.1-sol`), compared exactly; any other name stops the run's sends (`wrong_model`, the stop naming
 the reported model). A run that requires the review generates without one and
 then waits at its generation stage's checkpoint (`awaiting_review`). The transition that first
@@ -727,7 +727,7 @@ stage fixed no reviewer, the run holds no review row, review operation or review
 gate, scoring and generated-prompt digests, Core and the ontology are unchanged. A changed prompt
 among them still needs `--prompts-approved` equal to the new prompts' digest (`PROMPTS_APPROVED` of
 `scripts/run-generation.sh stage-enter`), so this entry is the operator's, never the launcher's
-automatic one. S refuses to be fixed while a file of its implementation is missing, its list of
+automatic one. The spec reviewer refuses to be fixed while a file of its implementation is missing, its list of
 served model names or its input bound is not set, or the run's ontology has no approved list of
 titles. Its input bound (`INPUT_BYTES`, one constant in `harness/phases/review_spec.py`, which the render
 applies) is 850,000 bytes, by the operator's rule: well above every prompt measured (the largest so far
@@ -742,7 +742,7 @@ records and progress writes remain serialized on one read-only candidate; the tr
 existing reservation and stop gates, so in-flight requests count against the same unchanged budgets.
 An interrupted launch keeps completed reviews and stored answers for recovery, without resending them.
 For each
-generated law in the stage's scope, S makes two calls of a second vendor's model
+generated law in the stage's scope, the spec reviewer makes two calls of a second vendor's model
 (`prompts/review_spec.md`, the model, effort, bounds and samples fixed in `review_spec.py`): the first is shown the law,
 its definitions, the conventions, the atom table and the law's rules as Lean evaluates them, with
 their disclosed contracts and statuses and the operator's readings entries on the laws shown (see
@@ -752,25 +752,25 @@ obligation's combination, and lists what the rules add. The second is shown, on 
 first answer's obligations, conditions and added conditions by id (never its ratings: the prompt's
 anchored re-review section) and assesses each again. Each answer must validate against
 `harness/phases/review_schemas/review_spec.schema.json` (the schema the prompt shows, checked by the
-doctor's `rule reviewer schema`), and its quotes, sources and rule locations are checked; the harness
-turns each answer's ratings into findings and holes by fixed rules (`s_checks.py`). The review's
+doctor's `spec reviewer schema`), and its quotes, sources and rule locations are checked; the harness
+turns each answer's ratings into findings and holes by fixed rules (`spec_checks.py`). The review's
 findings are the first answer's that the second flags at the same item and dimension (or the same
-added-condition id), its holes those both answers hold at the same place (`s_checks.combine_samples`);
+added-condition id), its holes those both answers hold at the same place (`spec_checks.combine_samples`);
 every other finding or hole of either answer is a `single_sample` note. A second answer that fails
 validation, or a second call not sent, leaves the review incomplete: no row, the first answer kept and
 adopted on the next attempt, the failure counted in the law's infrastructure retries. The harness
 records one row of `review_evidence.jsonl` with both calls (`samples`) and its disposition:
-- `s_clear`: no finding and no hole;
-- `s_conditional`: under the coverage policy `bounded`: no finding, at least one assessment rated
-  other than `cannot_rate`, and only holes the review may leave open (`s_checks.bounded_hole`): a
+- `spec_clear`: no finding and no hole;
+- `spec_conditional`: under the coverage policy `bounded`: no finding, at least one assessment rated
+  other than `cannot_rate`, and only holes the review may leave open (`spec_checks.bounded_hole`): a
   `cannot_rate` or `ungrounded` hole located and explained, or a `conditional_difference` hole
-  explained and bound to the law's words or to an obligation; it is counted apart from `s_clear`
+  explained and bound to the law's words or to an obligation; it is counted apart from `spec_clear`
   and carried, as a condition, to every law that reaches it. A gap hole, an
   `open_premise_inconsistent` hole, any other hole, or a failed or empty answer never gives it;
-- `s_finding`: a finding; it waits for its repair in the local stage;
-- `s_incomplete`: a hole that is not bounded (under the retired `strict` policy, any hole), or a
+- `spec_finding`: a finding; it waits for its repair in the local stage;
+- `spec_incomplete`: a hole that is not bounded (under the retired `strict` policy, any hole), or a
   request not sent (a render defect, a request over the input bound); it waits for the operator;
-- `s_failed`: an answer invalid as a whole; the law is reviewed again while its attempts last
+- `spec_failed`: an answer invalid as a whole; the law is reviewed again while its attempts last
   (`REVIEW_PROPERTY_ATTEMPTS`), then waits for the operator.
 The coverage policy is fixed in the run's first stage and copied by every transition. `bounded` is
 the only policy a new run takes: `review_coverage` defaults to it, and a new run that asks for
@@ -785,19 +785,19 @@ unchanged, and the run's saved options, which still name `strict`, are read as i
 before the migration. Without the authorization that entry is refused with the option to use; the
 authorization is refused on any later entry, and on a run under `bounded`, which needs none.
 A law whose every node is a permission is not reviewed: it gets the exemption
-`not_applicable_permission`, never counted as reviewed. `s_clear`, `s_conditional` and
+`not_applicable_permission`, never counted as reviewed. `spec_clear`, `spec_conditional` and
 `not_applicable_permission` are credentials. Unknown or ungrounded meaning never counts as a match.
 This review is a model assessment, not an execution certificate.
 
-A finding is a behaviour difference S describes: an unapproved difference (a `major_deviation`
+A finding is a behaviour difference the spec reviewer describes: an unapproved difference (a `major_deviation`
 rating, a condition the rules add with no shown approval, or a minor rating whose approval does not
 hold) for which the answer gives a situation that the
 words and the rules decide differently, its quotes, rule locations, parameters and approved readings
-valid against what S was shown. It is never reported as a confirmed counterexample. The row keeps
+valid against what the spec reviewer was shown. It is never reported as a confirmed counterexample. The row keeps
 beside the findings and holes what changes neither the disposition, a credential, acceptance nor a
 repair:
 - `approved_minor`: differences a shown approved entry permits, with the entry and its quote;
-- `notes`: differences S assessed without establishing a behaviour difference, each with why;
+- `notes`: differences the spec reviewer assessed without establishing a behaviour difference, each with why;
 - `parameter_disputes`: behaviour differences only a parameter's value decides; each is a line of
   `TO_USER.md` for the operator's parameter review, beside the parameter proposals;
 - `corpus_questions`: behaviour differences that lie in a posted definition or the atom table;
@@ -807,26 +807,26 @@ repair:
 - `warnings`: parts of the answer dropped or not credited;
 - `clusters`: lists of finding keys; the findings are kept in cluster order, every one present, and
   a cluster counts nothing;
-- `candidate_findings`: the findings of an answer that failed validation (`s_failed`): the review is
+- `candidate_findings`: the findings of an answer that failed validation (`spec_failed`): the review is
   incomplete, and they are never findings, never repaired and never read by the correspondence of
   old findings;
 - `reading_dependent`: behaviour differences that hold only on a reading the shown material leaves
   open. Its open premise quotes the words whose meaning is open, from the law or a shown definition,
   with their occurrence where they recur (a quote not found makes the difference a note,
-  `premise_quote`, as for an explicit premise); it states the question, the meaning S's verdict
+  `premise_quote`, as for an explicit premise); it states the question, the meaning the spec reviewer's verdict
   assumes, another meaning and the words' verdict under it, and, when the operator registered it,
   its pending entry of the readings record. Such a difference is not a finding: `summary.json` lists
   them (`review.reading_dependent`, grouped by pending entry id, or by the question's text when no
   entry is named), and `TO_USER.md` has one line per group. That the two verdicts differ is a
   necessary check only: it does not show that the other meaning is one the words reasonably bear.
-  Each also adds a hole of kind `conditional_difference`, which keeps the review from `s_clear`:
-  `s_conditional` when the difference is bound to the law's words or to an obligation,
-  `s_incomplete` otherwise (and always under the retired `strict`).
+  Each also adds a hole of kind `conditional_difference`, which keeps the review from `spec_clear`:
+  `spec_conditional` when the difference is bound to the law's words or to an obligation,
+  `spec_incomplete` otherwise (and always under the retired `strict`).
 An open premise whose other meaning gives the words' own verdict contradicts the difference it is
 stated for: that difference is a note (`open_premise_inconsistent`), whatever it concerns, and adds a
 hole of kind `open_premise_inconsistent`, listed with the other holes. That hole is never bounded,
-so the review is `s_incomplete` while it stands, under either policy; a finding elsewhere in the same
-answer is kept and makes it `s_finding`.
+so the review is `spec_incomplete` while it stands, under either policy; a finding elsewhere in the same
+answer is kept and makes it `spec_finding`.
 A repair is shown the findings and holes only, never a conditional difference nor either of these
 two holes: a repair is neither asked to remove such a hole nor charged for one, and a repair that
 leaves only such holes meets its goal while the law waits for the operator.
@@ -866,14 +866,14 @@ review's two samples; a new added condition only at the same path), is a regress
 candidate back. A finding or hole the review already rated is pre-existing, a note wherever it lies
 (`behaviour_review.pre_existing`): one on an item the review rated a deviation or a hole, whether as a
 finding, a hole or a note (one sample's only and a re-check's included), read by the ids the anchored
-re-check keeps (an obligation's or condition's id, an added condition's id: `s_checks.rated_items`);
+re-check keeps (an obligation's or condition's id, an added condition's id: `spec_checks.rated_items`);
 one on the same words of the law (span) with the same distinction as such an entry or a listed finding
-the re-check resolves, whatever id it carries (`s_checks.rated_places`); and one on a condition that an
-added condition the re-check still lists is rated as (`s_checks.rated_as_items`). A finding flagged
+the re-check resolves, whatever id it carries (`spec_checks.rated_places`); and one on a condition that an
+added condition the re-check still lists is rated as (`spec_checks.rated_as_items`). A finding flagged
 again on the item of a finding an earlier re-check resolved is never pre-existing: what a repair
 removed has come back. One only the
-first call holds, a hole there that the run's coverage policy lets an `s_conditional` credential carry (under
-`bounded`, a located and explained cannot_rate or ungrounded hole: `s_checks.bounded_hole`), and
+first call holds, a hole there that the run's coverage policy lets an `spec_conditional` credential carry (under
+`bounded`, a located and explained cannot_rate or ungrounded hole: `spec_checks.bounded_hole`), and
 anything else it reports, is a note, and the repair list never grows from a re-check. A listed finding
 that the re-check of a kept candidate still found is shown to the law's next repair as that re-check
 describes it (its reason, behaviour difference and rule locations, on the rules that re-check was
@@ -1319,7 +1319,7 @@ sent. `--claude_budget_usd` limits Claude's sessions the same way, each reserved
   ambiguous server error, a response without usage), kept at its reservation.
 - **Never sent:** a request refused before execution, settled at zero.
 
-A call sent once (the rule reviewer's) is reserved at its request body's byte bound, no input token
+A call sent once (the spec reviewer's) is reserved at its request body's byte bound, no input token
 counted with the provider: each byte of the body (plus the budget's framing tokens) as an input token
 and its output limit, at the model's dearest (long-context) prices, with no cache discount; it is sent
 with `service_tier: default`, and settled from its reported usage, priced whole in the tier its
@@ -1464,9 +1464,9 @@ is no posted law or definition refuses; it is never dropped. A run does not star
 refuses, nor on one with such an entry on a law of its corpus. Its effects:
 - its digest is one of a run's semantic inputs when the file exists: adding, changing or removing it
   makes every run started before unresumable, and no stage transition enters it;
-- the reviewer S is shown every applying entry on the law under review or on a law a rated rule
+- the spec reviewer is shown every applying entry on the law under review or on a law a rated rule
   serves, under its id and status, and its answer may cite an approved entry or name a pending one;
-  the module is part of S's implementation digest;
+  the module is part of the spec reviewer's implementation digest;
 - the digest of the entries on the laws a review shows (the law and the laws its plan closure
   states) enters that review's key, so a changed entry makes the review stale; a law no entry
   reaches keeps its key.
@@ -1494,7 +1494,7 @@ node repair) a node may not gain a dependency on a node not usable for building
 (`Run.provider_code`, in the transaction's own view of the plans). These checks are what make a dependency the text states mechanically a
 declared composition: the cycle and fence checks see declared compositions only. The source,
 fetched whole from the corpus with the definitions that apply to it, is shown to the planner, the
-repair, the coder and the rule reviewer S, and joins the node's dependency context.
+repair, the coder and the spec reviewer, and joins the node's dependency context.
 
 **No effect.** A node a normative reference names that provides nothing otherwise for the referring
 node's duty is a `no_effect` entry on the reference span (`{span, rule, map, reason, why}`, reason

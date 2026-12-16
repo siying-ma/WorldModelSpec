@@ -1,4 +1,4 @@
-"""The prompt of the rule reviewer S: the approved text byte for byte (pinned by its digest, so no design document
+"""The prompt of the spec reviewer S: the approved text byte for byte (pinned by its digest, so no design document
 is read here), its placeholders, the text a first review is shown (the template without its anchored section: the
 approved single-call prompt byte for byte), and the doctor's law-free and vocabulary-free checks on it."""
 import hashlib
@@ -22,10 +22,10 @@ class Text(unittest.TestCase):
         self.assertEqual(hashlib.sha256(PROMPT.read_bytes()).hexdigest(), PROMPT_SHA256)
 
     def test_first_review_text(self):
-        from harness.phases import s_render
+        from harness.phases import spec_render
         text = PROMPT.read_text(encoding="utf-8")
-        self.assertTrue(s_render.anchored_section(text))
-        self.assertEqual(hashlib.sha256(s_render.section_for(text, False).encode()).hexdigest(), FIRST_REVIEW_SHA256)
+        self.assertTrue(spec_render.anchored_section(text))
+        self.assertEqual(hashlib.sha256(spec_render.section_for(text, False).encode()).hexdigest(), FIRST_REVIEW_SHA256)
 
     def test_placeholders(self):
         text = PROMPT.read_text(encoding="utf-8")

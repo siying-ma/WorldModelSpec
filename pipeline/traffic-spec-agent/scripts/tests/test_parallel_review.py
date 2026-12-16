@@ -9,7 +9,7 @@ from harness.phases import behaviour_review as br
 from harness.store import jsonl, paths
 from harness.store.budget import BudgetPaused
 from scripts.tests.test_behaviour_review_stage import Base, node_rec, reload, rworld, script
-from scripts.tests.test_s_two_samples import s_answer, two_samples
+from scripts.tests.test_spec_two_samples import spec_answer, two_samples
 
 
 class ParallelReview(Base):
@@ -25,11 +25,11 @@ class ParallelReview(Base):
                     return send(run, rendered, call_dir, label, **kw)
                 fake.send = capture
                 for law in ledger.entries:
-                    script(fake, law, s_answer(law), s_answer(law))
+                    script(fake, law, spec_answer(law), spec_answer(law))
                 br.review_iteration(run, ledger, persist, [])
                 rows = {law: br.own_status(run, ledger, law)['row'] for law in ledger.entries}
                 outcomes.append((requests, {law: {k: row[k] for k in
-                                 ('check_key', 's_input_key', 'disposition', 'findings', 'holes', 'samples')}
+                                 ('check_key', 'spec_input_key', 'disposition', 'findings', 'holes', 'samples')}
                                  for law, row in rows.items()}))
         # The candidate directories differ by launch, so compare sample identity and judgments,
         # not the physical location of the kept evidence.
@@ -68,7 +68,7 @@ class ParallelReview(Base):
                 return prepare(*args, **kw)
 
             for law in ledger.entries:
-                script(fake, law, s_answer(law), s_answer(law))
+                script(fake, law, spec_answer(law), spec_answer(law))
             fake.send, fake.prepare = together, in_candidate
             snapshots = []
             def save():
@@ -121,7 +121,7 @@ class ParallelReview(Base):
 
                 fake.send = measured
                 for law in ledger.entries:
-                    script(fake, law, s_answer(law))
+                    script(fake, law, spec_answer(law))
                 done = br.review_iteration(run, ledger, persist, [])
                 self.assertEqual(len(done['reviewed']), 6)
                 self.assertEqual(state['peak'], peak)
@@ -134,7 +134,7 @@ class ParallelReview(Base):
             send = fake.send
             failing = sorted(ledger.entries)[0]
             for law in ledger.entries:
-                script(fake, law, s_answer(law))
+                script(fake, law, spec_answer(law))
 
             def limited(run, rendered, *args, **kw):
                 barrier.wait(timeout=10)
@@ -162,7 +162,7 @@ class ParallelReview(Base):
             send = fake.send
             failing = sorted(ledger.entries)[0]
             for law in ledger.entries:
-                script(fake, law, s_answer(law), s_answer(law))
+                script(fake, law, spec_answer(law), spec_answer(law))
 
             def limited(run, rendered, *args, **kw):
                 law = rendered.context['law']
@@ -201,7 +201,7 @@ class ParallelReview(Base):
             two_samples(fake)
             first, last = sorted(ledger.entries)[0], sorted(ledger.entries)[-1]
             for law in ledger.entries:
-                script(fake, law, s_answer(law), s_answer(law))
+                script(fake, law, spec_answer(law), spec_answer(law))
 
             def crash(run, rendered, *args, **kw):
                 law = rendered.context['law']

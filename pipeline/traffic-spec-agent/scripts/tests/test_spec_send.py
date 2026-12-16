@@ -112,7 +112,7 @@ class Base(unittest.TestCase):
 
     def send(self, prompt=PROMPT, call_dir=None, **kw):
         return session.call_once(prompt, call_dir or self.call_dir, self.opts, model="gpt-x", effort="high",
-                                 max_output_tokens=CAP, label="/review/s_law:op-1", served_models=kw.pop("served", SERVED), **kw)
+                                 max_output_tokens=CAP, label="/review/spec_law:op-1", served_models=kw.pop("served", SERVED), **kw)
 
     def rows(self):
         return jsonl.read_strict(self.d / "t" / "usage.jsonl")
@@ -587,16 +587,16 @@ class Gateway(Base):
         self.opts = Options(**{**self.opts.__dict__, "reviewer_model": self.GW, "openai_budget_usd": 50.0})
         budget._BUDGETS.clear()
 
-    def s_send(self, call_dir=None):
+    def spec_send(self, call_dir=None):
         from types import SimpleNamespace
         from harness.phases import review_spec
-        reviewer = review_spec.S(self.opts.reviewer_model)
+        reviewer = review_spec.Spec(self.opts.reviewer_model)
         return reviewer.send(SimpleNamespace(opts=self.opts), SimpleNamespace(prompt=PROMPT), call_dir or self.call_dir,
-                             "/review/s_law:op-1", stop_fields={"law": "law"})
+                             "/review/spec_law:op-1", stop_fields={"law": "law"})
 
     def test_the_gateway_name_is_what_s_sends_and_prices(self):
         self.transport((0, result(model="openai/openai/gpt-6.1-sol"), False))
-        out = self.s_send()
+        out = self.spec_send()
         self.assertEqual((out.state, out.served_model), ("answered", "openai/openai/gpt-6.1-sol"))
         sent = json.loads(self.sent[0])
         self.assertEqual((sent["model"], sent["max_output_tokens"], sent["reasoning"]), ("openai/openai/gpt-6.1-sol", 64000, {"effort": "high"}))
@@ -608,15 +608,15 @@ class Gateway(Base):
 
     def test_the_base_name_is_accepted_and_any_other_stops_naming_it(self):
         self.transport((0, result(model="gpt-6.1-sol"), False))
-        self.assertEqual(self.s_send(self.d / "t" / "op-base").state, "answered")
+        self.assertEqual(self.spec_send(self.d / "t" / "op-base").state, "answered")
         self.transport((0, result(model="gpt-6.1-sol-2026-11-01"), False))
-        out = self.s_send(self.d / "t" / "op-dated")
+        out = self.spec_send(self.d / "t" / "op-dated")
         self.assertEqual(out.state, "wrong_model")
         stop, = budget.open_stops(self.rows())
         self.assertEqual((stop["reason"], stop["served_model"], stop["law"]), ("wrong_model", "gpt-6.1-sol-2026-11-01", "law"))
         self.assertIn("gpt-6.1-sol-2026-11-01", stop["why"])
         with self.assertRaises(budget.RunStopped):
-            self.s_send(self.d / "t" / "op-next")
+            self.spec_send(self.d / "t" / "op-next")
 
 
 class Archive(Base):
@@ -764,13 +764,13 @@ class Recovery(Base):
 
     def test_a_call_without_a_kept_answer_is_held_then_reconciled(self):
         b = budget.Budget(self.d / "t" / "usage.jsonl", 5.0, PRICES)          # a process that ended during the call
-        token = b.reserve_bound("gpt-x", 100, CAP, "/review/s_law:op-1")
-        jsonl.write_atomic(self.call_dir / "call.json", json.dumps({"request": token, "label": "/review/s_law:op-1", "model": "gpt-x",
+        token = b.reserve_bound("gpt-x", 100, CAP, "/review/spec_law:op-1")
+        jsonl.write_atomic(self.call_dir / "call.json", json.dumps({"request": token, "label": "/review/spec_law:op-1", "model": "gpt-x",
                                                                    "served_models": list(SERVED), "reserved_usd": b.reserved[token][1]}))
         out = session.recover_call(self.call_dir, self.opts)
         self.assertEqual((out.state, out.cost_usd, out.usage_request), ("unknown", None, token))
         led = budget.for_run(self.opts, self.d / "t")
-        led.settle(token, budget.usage_row("/review/s_law:op-1", "openai", "gpt-x", None, {}, 0.01),
+        led.settle(token, budget.usage_row("/review/spec_law:op-1", "openai", "gpt-x", None, {}, 0.01),
                    reconciled={"executed": True, "by": "operator"})
         out = session.recover_call(self.call_dir, self.opts)
         self.assertEqual(out.state, "unknown")

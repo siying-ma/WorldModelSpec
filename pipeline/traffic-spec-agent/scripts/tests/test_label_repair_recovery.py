@@ -27,7 +27,7 @@ from scripts.tests.test_candidate import Base, node_rec
 from scripts.tests.test_label_repair import L, N
 from scripts.tests.test_label_repair_lifecycle import REC5, Responder
 from scripts.tests.test_label_repair_session import DIFF5, REQUEST, repairing, set_verdict
-from scripts.tests.test_review_spec_repair import repair as review_line_repair, reviewed, revise, s_row
+from scripts.tests.test_review_spec_repair import repair as review_line_repair, reviewed, revise, spec_row
 
 
 class Stop(BaseException):
@@ -333,8 +333,8 @@ class HeldRoute(Base):
 
     def test_a_kept_candidate_the_review_holds_is_published_awaiting_its_review(self):
         with reviewed({L[5]: revise(N[5])}) as (run, ledger, training, by_id, fake):
-            fake.rows[L[5]] = s_row("s_finding", ["f1", "f2"])
-            fake.next[L[5]] = s_row("s_finding", ["f2"])                 # one finding cleared, one left
+            fake.rows[L[5]] = spec_row("spec_finding", ["f1", "f2"])
+            fake.next[L[5]] = spec_row("spec_finding", ["f2"])                 # one finding cleared, one left
             set_verdict(training, "r5a", N[5], "compliant")                # every label now matches
             set_verdict(training, "r5b", N[5], "violated")
             self.assertEqual(review_line_repair(run, ledger, training, by_id, L[5]), "committed")

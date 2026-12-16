@@ -163,14 +163,14 @@ class Reconciled(unittest.TestCase):
         self.tmp.cleanup()
 
     def unknown_request(self, b):
-        t = b.reserve_bound("gpt-x", 100, 1000, "/review/s_x")
-        b.unknown(t, usage_row("/review/s_x", "openai", "gpt-x", None, {}, None))
+        t = b.reserve_bound("gpt-x", 100, 1000, "/review/spec_x")
+        b.unknown(t, usage_row("/review/spec_x", "openai", "gpt-x", None, {}, None))
         return t
 
     def test_an_unknown_request_is_settled_at_the_reconciled_cost(self):
         b = Budget(self.f, 5.0, PRICES)
         t = self.unknown_request(b)
-        b.settle(t, usage_row("/review/s_x", "openai", "gpt-x", None, {}, 0.004), reconciled={"executed": True, "by": "operator"})
+        b.settle(t, usage_row("/review/spec_x", "openai", "gpt-x", None, {}, 0.004), reconciled={"executed": True, "by": "operator"})
         self.assertAlmostEqual(b.spent, 0.004)
         self.assertAlmostEqual(Budget(self.f, 5.0, PRICES).spent, 0.004)
         rows = jsonl.read_strict(self.f)
@@ -277,7 +277,7 @@ class Tiers(unittest.TestCase):
         self.assertAlmostEqual(self.b.bound("gpt-t", edge + 1, 100), (272001 * 4.0 + 100 * 15.0) / 1e6)
 
     def test_the_body_reservation_is_recorded_with_the_body_digest(self):
-        t = self.b.reserve_body("gpt-t", 1000, 64000, "/review/s_x", {"create_sha256": "a" * 64})
+        t = self.b.reserve_body("gpt-t", 1000, 64000, "/review/spec_x", {"create_sha256": "a" * 64})
         row = jsonl.read_strict(self.b.file)[0]
         self.assertEqual((row["request"], row["state"], row["create_sha256"]), (t, "pending", "a" * 64))
         self.assertAlmostEqual(row["reserved_usd"], self.b.body_bound("gpt-t", 1000, 64000))
@@ -295,10 +295,10 @@ class Conservative(unittest.TestCase):
 
     def test_an_unpriced_answer_occupies_its_reservation_and_stops_every_send(self):
         b = Budget(self.f, 5.0, TIERED)
-        t = b.reserve_body("gpt-t", 1000, 64000, "/review/s_x")
+        t = b.reserve_body("gpt-t", 1000, 64000, "/review/spec_x")
         held = b.reserved[t][1]
         stop = budget.stop_row("unpriced", "no service tier reported", request=t)
-        self.assertAlmostEqual(b.settle_conservative(t, usage_row("/review/s_x", "openai", "gpt-t", None, {}, None), "no service tier",
+        self.assertAlmostEqual(b.settle_conservative(t, usage_row("/review/spec_x", "openai", "gpt-t", None, {}, None), "no service tier",
                                                      stop=stop), held)
         rows = jsonl.read_strict(self.f)
         self.assertEqual([r["state"] for r in rows], ["pending", "settled", "stop"])
@@ -329,13 +329,13 @@ class Conservative(unittest.TestCase):
 
     def test_a_reconciled_conservative_amount_keeps_occupying_the_budget_and_is_reported_apart(self):
         b = Budget(self.f, 1.0, TIERED)
-        t = b.reserve_body("gpt-t", 1000, 64000, "/review/s_x")
+        t = b.reserve_body("gpt-t", 1000, 64000, "/review/spec_x")
         held = b.reserved[t][1]
-        b.unknown(t, usage_row("/review/s_x", "openai", "gpt-t", None, {}, None))
+        b.unknown(t, usage_row("/review/spec_x", "openai", "gpt-t", None, {}, None))
         done = b.reserve_body("gpt-t", 0, 1000, "r")
         b.settle(done, usage_row("r", "openai", "gpt-t", None, {"input_tokens": 0, "output_tokens": 1000}, 0.01))
         rec = {"executed": True, "cost_source": "reservation", "basis": "operator_conservative", "actual_charge": "unknown", "by": "operator"}
-        b.settle(t, usage_row("/review/s_x", "openai", "gpt-t", None, {}, None), reconciled=rec)
+        b.settle(t, usage_row("/review/spec_x", "openai", "gpt-t", None, {}, None), reconciled=rec)
         row = jsonl.read_strict(self.f)[-1]
         self.assertEqual((row["cost_usd"], row["cost_source"], row["basis"], row["actual_charge"], row["reconciled"]),
                          (held, "reservation", "operator_conservative", "unknown", rec))

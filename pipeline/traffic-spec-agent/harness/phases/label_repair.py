@@ -1558,7 +1558,7 @@ class Unavailable(RuntimeError):
 
 def unavailable_checks(results) -> Unavailable:
     """The `Unavailable` of a candidate's checks some of which did not run: review-only when every one
-    that did not run is the rule reviewer's re-check (`review_non_regression`)."""
+    that did not run is the spec reviewer's re-check (`review_non_regression`)."""
     down = [r for r in results if r.status == "unavailable"]
     return Unavailable("; ".join(f"{r.check} {r.subject}: {(r.details or [''])[0]}" for r in down)[:400],
                        review_only=all(r.check == "review_non_regression" for r in down))
@@ -1757,7 +1757,7 @@ def repair_law(run, ledger, training, law: corpus.Law, defs: list[dict], onto, g
     `requested`, `gap`, `dependency_report` (a report on a concept, judged; when its ruling, or that
     of a coder's report, is not finished, the repair stays active and is taken up again without a new
     session), `refused` (an unreadable output), `unavailable` (a part did not run; nothing charged),
-    `review_unavailable` (only the rule reviewer's re-check did not run; nothing charged),
+    `review_unavailable` (only the spec reviewer's re-check did not run; nothing charged),
     `waiting` (a change composes a node of a law not yet accepted; nothing charged, `Waiting`), and,
     on the joint and review lines (`review_repair.line_of`), `dispute` (the session disputed a review
     finding: the law is held for the operator). A law with no repair line is refused (`ValueError`)

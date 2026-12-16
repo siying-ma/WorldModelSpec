@@ -1,4 +1,4 @@
-"""The installed output schema of the rule reviewer S: the approved file byte for byte, a valid draft 2020-12
+"""The installed output schema of the spec reviewer S: the approved file byte for byte, a valid draft 2020-12
 schema whose bounds agree with the answer checks; the approved valid and rejected instances (the single-call
 contract's eighteen, the occasion and order addition's eleven, with every required conduct carrying its occasion,
 order and their two ratings, the behaviour difference, approval and `rated_as` cases of the precision revision, the
@@ -12,8 +12,8 @@ import unittest
 
 from jsonschema import Draft202012Validator
 
-from harness.phases import s_checks as K
-from harness.phases.s_render import entry_id
+from harness.phases import spec_checks as K
+from harness.phases.spec_render import entry_id
 
 #: sha256 of the approved single-call output schema.
 SCHEMA_SHA256 = "71b8ea303ac7dc113e0d2d2103399e7346eb0a0ea0297527096b9b8a534e66f0"
@@ -394,7 +394,7 @@ class SyntheticOccasionOrder(unittest.TestCase):
         x["obligations"][0]["conditions"][0]["occasion"] = {"event_quote": "", "each": "open", "quote": ""}
         self.assertNotEqual(errors(x), [])
         got, p = K.check_answer(json.dumps(x), "completed", CTX)
-        self.assertEqual((got, K.disposition(p, None, "strict")), (None, "s_failed"))
+        self.assertEqual((got, K.disposition(p, None, "strict")), (None, "spec_failed"))
 
 
 if __name__ == "__main__":

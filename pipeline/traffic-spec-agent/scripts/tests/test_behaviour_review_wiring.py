@@ -1,10 +1,10 @@
-"""The rule review's commands held to their contracts, without a model: `review_decide reconcile`
+"""The spec review's commands held to their contracts, without a model: `review_decide reconcile`
 names one operation slot of the law, binds its record, settles that slot only and commits it;
 `review_decide <run> - reconcile` settles one request of any role whose outcome is not known, at the
 record's cost, appended once through the budget, and every such request is listed among the run's stops;
 `review_decide rereview` records the operator's request for a fresh review with who and why and commits
 it; the decisions not implemented are refused; the summary counts the review's standing apart; a test
-stand-in `s-test` is registered beside the production reviewer and refuses nothing."""
+stand-in `spec-test` is registered beside the production reviewer and refuses nothing."""
 import contextlib
 import hashlib
 import io
@@ -56,7 +56,7 @@ class Reconcile(unittest.TestCase):
         with stage.rworld(kind="labels") as (run, ledger, fake, persist):
             stage.script(fake, L[1], "unknown", CLEAR)
             self.assertEqual(stage.review(run, ledger, L[1], persist), "unavailable")
-            op = run.review_states[L[1]]["s_op"]
+            op = run.review_states[L[1]]["spec_op"]
             rid = run.opts.run_id
             for over, why in (({"op": "stage:R1:other|x|s0"}, "names no operation"), ({"law": L[2]}, f"not `{L[2]}`"),
                               ({"executed": "no"}, "`executed`"), ({"reason": ""}, "`reason`"),
@@ -78,13 +78,13 @@ class Reconcile(unittest.TestCase):
             fresh = stage.reload(run, ledger)
             self.assertEqual(br.read_ops(fresh)[op]["state"], "not_executed")
             self.assertEqual(jsonl.read_json(run.state_file, {})["review_states"][L[1]]["infra_failures"], 2)   # committed
-            self.assertEqual(stage.review(fresh, ledger, L[1], stage.persist_of(fresh, ledger)), "s_clear")
+            self.assertEqual(stage.review(fresh, ledger, L[1], stage.persist_of(fresh, ledger)), "spec_clear")
 
     def test_an_executed_call_with_its_answer_is_kept_for_its_initiator(self):
         with stage.rworld(kind="labels") as (run, ledger, fake, persist):
             stage.script(fake, L[1], "unknown")
             stage.review(run, ledger, L[1], persist)
-            op = run.review_states[L[1]]["s_op"]
+            op = run.review_states[L[1]]["spec_op"]
             d = run.dir / br.read_ops(run)[op]["call_dir"]
             d.mkdir(parents=True, exist_ok=True)
             (d / "response.json").write_text(json.dumps(CLEAR, sort_keys=True))
@@ -93,14 +93,14 @@ class Reconcile(unittest.TestCase):
             self.assertEqual(code, 0, text)
             self.assertIn("answered", text)
             fresh = stage.reload(run, ledger)
-            self.assertEqual(stage.review(fresh, ledger, L[1], stage.persist_of(fresh, ledger)), "s_clear")
+            self.assertEqual(stage.review(fresh, ledger, L[1], stage.persist_of(fresh, ledger)), "spec_clear")
             self.assertEqual(len(fake.sends), 1)
 
     def test_the_cost_fields_are_validated_and_the_record_reaches_the_settlement(self):
         with stage.rworld(kind="labels") as (run, ledger, fake, persist):
             stage.script(fake, L[1], "unknown")
             stage.review(run, ledger, L[1], persist)
-            op = run.review_states[L[1]]["s_op"]
+            op = run.review_states[L[1]]["spec_op"]
             o = br.read_ops(run)[op]
             jsonl.append_atomic(br.usage_file(run), {"request": "q1", "state": "pending", "label": o["label"], "vendor": "openai",
                                                      "model": "gpt-6.1-sol", "reserved_usd": 0.2})
@@ -240,7 +240,7 @@ class RequestReconcile(unittest.TestCase):
         with stage.rworld(kind="review") as (run, ledger, fake, persist):
             stage.script(fake, L[1], "unknown")
             self.assertEqual(stage.review(run, ledger, L[1], persist), "unavailable")
-            op = run.review_states[L[1]]["s_op"]
+            op = run.review_states[L[1]]["spec_op"]
             o = br.read_ops(run)[op]
             jsonl.append_atomic(br.usage_file(run), {"request": "q1", "state": "pending", "label": o["label"], "vendor": "openai",
                                                      "model": M, "reserved_usd": 0.2})
@@ -254,21 +254,21 @@ class RequestReconcile(unittest.TestCase):
 
 class Registry(unittest.TestCase):
 
-    def test_s_and_its_stand_in_are_registered(self):
-        self.assertIn("s", br.IMPLEMENTATIONS)
-        self.assertTrue(br.is_test_only("s-test"))
-        self.assertFalse(br.is_test_only("s"))
-        self.assertNotEqual(br.implementation_digest("s", model=M), br.implementation_digest("s-test", model=M))
-        self.assertIsNone(br.entry_refusal(br.config_of({}), "s-test", model=None))
-        self.assertEqual(br.config_defects(br.fix_reviewer(br.config_of({}), "s-test", model=None)), [])
+    def test_spec_and_its_stand_in_are_registered(self):
+        self.assertIn("spec", br.IMPLEMENTATIONS)
+        self.assertTrue(br.is_test_only("spec-test"))
+        self.assertFalse(br.is_test_only("spec"))
+        self.assertNotEqual(br.implementation_digest("spec", model=M), br.implementation_digest("spec-test", model=M))
+        self.assertIsNone(br.entry_refusal(br.config_of({}), "spec-test", model=None))
+        self.assertEqual(br.config_defects(br.fix_reviewer(br.config_of({}), "spec-test", model=None)), [])
 
     def test_the_stand_in_reviews_a_law_with_no_call(self):
         with stage.rworld(kind="review") as (run, ledger, fake, persist):
             stage.stage(run, "review")
-            run_cfg = br.fix_reviewer(br.config_of({}), "s-test", model=br.run_model(run))
+            run_cfg = br.fix_reviewer(br.config_of({}), "spec-test", model=br.run_model(run))
             with mock.patch.object(br, "config", lambda r: run_cfg):
-                reviewer = br.IMPLEMENTATIONS["s-test"](br.run_model(run))
-                self.assertEqual(br.review_law(run, ledger, L[1], reviewer, persist, []), "s_clear")
+                reviewer = br.IMPLEMENTATIONS["spec-test"](br.run_model(run))
+                self.assertEqual(br.review_law(run, ledger, L[1], reviewer, persist, []), "spec_clear")
                 self.assertEqual(br.own_status(run, ledger, L[1])["row"]["credential"], "test")
 
 
@@ -291,29 +291,29 @@ class RunModel(unittest.TestCase):
         self.assertNotEqual(review_spec.digest(self.GW), review_spec.digest(M))                   # another name, no alias
         self.assertEqual(review_spec.digest(self.GW, {self.GW: M}), review_spec.digest(M))         # a copy run's alias to its source's name
         self.assertNotEqual(review_spec.digest(self.OTHER), review_spec.digest(M))
-        self.assertEqual(review_spec.S(self.GW).model, "openai/openai/gpt-6.1-sol")
-        old = hashlib.sha256(json.dumps({"name": "s", "model": "gpt-6.1-sol", "effort": review_spec.EFFORT,          # as S fixed it before
+        self.assertEqual(review_spec.Spec(self.GW).model, "openai/openai/gpt-6.1-sol")
+        old = hashlib.sha256(json.dumps({"name": "spec", "model": "gpt-6.1-sol", "effort": review_spec.EFFORT,          # as S fixed it before
                                          "max_output_tokens": review_spec.MAX_OUTPUT_TOKENS, "answer_bytes": review_spec.ANSWER_BYTES,
                                          "samples": review_spec.SAMPLES, "input_bytes": review_spec.INPUT_BYTES,
                                          "served_models": ["gpt-6.1-sol"], "label_role": review_spec.LABEL_ROLE,
-                                         "files": {review_spec.DIGEST_NAMES.get(rel, rel): review_spec._file_sha(rel) for rel in review_spec.SOURCES}},
+                                         "files": {rel: review_spec._file_sha(rel) for rel in review_spec.SOURCES}},
                                         sort_keys=True).encode()).hexdigest()[:32]
         self.assertEqual(review_spec.digest(M), old)
 
-    def test_s_refuses_a_run_without_a_second_vendor_model(self):
+    def test_spec_refuses_a_run_without_a_second_vendor_model(self):
         from harness.phases import review_spec
         for model in (None, "", "claude-opus-5"):
             with self.subTest(model=model):
-                self.assertIn("second vendor's API", br.entry_refusal(br.config_of({}), "s", model=model))
-        self.assertIsNone(br.entry_refusal(br.config_of({}), "s", model=self.GW))
+                self.assertIn("second vendor's API", br.entry_refusal(br.config_of({}), "spec", model=model))
+        self.assertIsNone(br.entry_refusal(br.config_of({}), "spec", model=self.GW))
 
     def test_the_first_entry_fixes_the_runs_model_and_another_is_refused_after(self):
-        fixed = br.fix_reviewer(br.config_of({}), "s", model=self.GW)
+        fixed = br.fix_reviewer(br.config_of({}), "spec", model=self.GW)
         from harness.phases import review_spec
-        self.assertEqual(fixed["implementation"], {"s": review_spec.digest(self.GW)})
+        self.assertEqual(fixed["implementation"], {"spec": review_spec.digest(self.GW)})
         self.assertIsNone(br.reviewer_refusal_of(fixed, model=self.GW))
-        self.assertIsNone(br.entry_refusal(fixed, "s", model=self.GW))
-        on_direct = br.fix_reviewer(br.config_of({}), "s", model=M)
+        self.assertIsNone(br.entry_refusal(fixed, "spec", model=self.GW))
+        on_direct = br.fix_reviewer(br.config_of({}), "spec", model=M)
         self.assertIsNone(br.reviewer_refusal_of(on_direct, model=self.GW, aliases={self.GW: M}))   # a copy run's alias
         for other in (M, "gpt-5-2025-08-07", self.OTHER):
             with self.subTest(other=other):
@@ -331,7 +331,7 @@ class RunModel(unittest.TestCase):
         from dataclasses import replace
         from harness import loop
         from harness.store.state import Options
-        pol = {**stage.policy(), "review_config": br.fix_reviewer(br.config_of({"review_coverage": "bounded"}), "s", model=self.GW)}
+        pol = {**stage.policy(), "review_config": br.fix_reviewer(br.config_of({"review_coverage": "bounded"}), "spec", model=self.GW)}
         opts = Options(run_id="t", laws=Path("l"), ontology=Path("o"), reading=Path("r"), label_repair=True, review_stage=True,
                        review_coverage="bounded", reviewer_model=self.GW)
         row = {"stage_id": "R1", "launch_kinds": ["review"], "acceptance_policy": pol}

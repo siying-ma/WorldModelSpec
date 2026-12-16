@@ -175,7 +175,7 @@ def write_status(run: Run, ledger: Ledger, status: str, reason: str, stop: str =
     stage is limited to a scope (`scope_report`) has `scope` with `n/N` and the laws out of it, and
     its reason begins `scope n/N`; its `complete` is the scope's (`complete_for: "scope"`), never the run's.
     A run under `review: required` adds `review`, its laws by review standing (`behaviour_review.counts`):
-    `s_clear`, `s_conditional` (counted apart, never as clear), permission laws generated and not
+    `spec_clear`, `spec_conditional` (counted apart, never as clear), permission laws generated and not
     reviewed, awaiting review, a finding to repair, held, reviews incomplete or failed, and a test
     stand-in's acceptances apart, with the operator's lists of the current review rows:
     `parameter_disputes` (each with its law, item, location, parameters and reason, for the parameter

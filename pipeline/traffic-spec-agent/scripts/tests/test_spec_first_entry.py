@@ -138,13 +138,13 @@ class FirstEntry(unittest.TestCase):
             got = {c["path"]: c["class"] for c in stage.classify({}, {"harness/loop.py": "x", "harness/tools/split.py": "y"}, eff, eff,
                                                                  False, first_entry=True)}
             self.assertEqual(got, {"harness/loop.py": "first_review", "harness/tools/split.py": "forbidden"})
-            got = {c["path"]: c["class"] for c in stage.classify({}, {"harness/loop.py": "x", "harness/phases/s_checks.py": "y"}, eff,
+            got = {c["path"]: c["class"] for c in stage.classify({}, {"harness/loop.py": "x", "harness/phases/spec_checks.py": "y"}, eff,
                                                                  eff, False)}
-            self.assertEqual(got, {"harness/loop.py": "unclassified", "harness/phases/s_checks.py": "forbidden"})
+            self.assertEqual(got, {"harness/loop.py": "unclassified", "harness/phases/spec_checks.py": "forbidden"})
 
     def test_the_first_entry_files_are_the_approved_set(self):
-        reviewer = {"harness/phases/behaviour_review.py", "harness/phases/review_spec.py", "harness/phases/s_render.py",
-                    "harness/phases/s_checks.py", "prompts/review_spec.md", "harness/model/operator_readings.py"}
+        reviewer = {"harness/phases/behaviour_review.py", "harness/phases/review_spec.py", "harness/phases/spec_render.py",
+                    "harness/phases/spec_checks.py", "prompts/review_spec.md", "harness/model/operator_readings.py"}
         billing = {"harness/store/budget.py", "harness/agents/session.py", "harness/agents/openai_runner.py"}
         wiring = {f"harness/{p}" for p in ("loop.py", "__main__.py", "phases/feedback.py", "phases/label_repair.py",
                                             "phases/review_repair.py", "phases/review_schema.py", "phases/training_data.py")}

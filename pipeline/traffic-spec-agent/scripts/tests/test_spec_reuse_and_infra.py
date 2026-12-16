@@ -3,10 +3,10 @@
 - infrastructure: a request the export could not build counts in the law's persistent infrastructure
   count (the run's append-only log), never as a repair or a property attempt; no resume and no new
   candidate resets it; once its retries are spent the law is held; a render defect is no
-  infrastructure failure (`s_incomplete`), counted apart;
+  infrastructure failure (`spec_incomplete`), counted apart;
 - reuse: the call's input key binds the request's whole text, the model, the effort, the output bound
   and the implementation digest (prompt, schema, renderer, checks); a row carried on an unchanged input
-  (`s_finding` or `s_incomplete` too) points at the original call's kept evidence and is a reuse, never
+  (`spec_finding` or `spec_incomplete` too) points at the original call's kept evidence and is a reuse, never
   a new call or sample; the operator's `rereview` makes the next review, in the review stage or a
   candidate's check, send a fresh call, recorded with who and why;
 - rejection inside a candidate: a request the API rejected stops every send of the run, the rest of
@@ -26,7 +26,7 @@ from scripts.tests.fake_reviewer import CLEAR, answer, finding, hole
 from scripts.tests.test_behaviour_review_stage import persist_of, reload, review, rworld, script
 from scripts.tests.test_candidate import Base, files, node_rec
 from scripts.tests.test_label_repair import L, N
-from scripts.tests.test_s_hb import COMPOSES_1, hb, v2
+from scripts.tests.test_spec_hb import COMPOSES_1, hb, v2
 #: The reviewer model a run names.
 M = "gpt-6.1-sol"
 
@@ -41,7 +41,7 @@ class Infrastructure(Base):
     def test_an_export_failure_counts_persistently_and_is_never_a_repair_attempt(self):
         with rworld(kind="labels", infra_attempts=2) as (run, ledger, fake, persist):
             script(fake, L[1], CLEAR)
-            self.assertEqual(review(run, ledger, L[1], persist), "s_clear")
+            self.assertEqual(review(run, ledger, L[1], persist), "spec_clear")
             fake.refuse[L[1]] = "export_failed"
             for n in (1, 2):                                                          # two candidates, each new
                 res, staged = hb(run, ledger, [v2(1)])
@@ -53,7 +53,7 @@ class Infrastructure(Base):
             self.assertEqual(br.infra_failures(fresh, L[1]), 2)
             self.assertEqual([r["cause"] for r in br.infra_events(fresh, L[1])], ["export_failed", "export_failed"])
             st = fresh.review_states[L[1]]
-            self.assertEqual((st.get("property_failures", 0), st.get("s_calls", 0)), (0, 1))   # no attempt of any other kind
+            self.assertEqual((st.get("property_failures", 0), st.get("spec_calls", 0)), (0, 1))   # no attempt of any other kind
             res, _ = hb(fresh, ledger, [v2(1)])
             self.assertEqual(br.infra_failures(fresh, L[1]), 3)                     # beyond the first: 2 retries spent
             renders = len(fake.renders)
@@ -77,7 +77,7 @@ class Infrastructure(Base):
     def test_a_render_defect_is_s_incomplete_and_counted_apart(self):
         with rworld(kind="review") as (run, ledger, fake, persist):
             fake.defects[L[2]] = ["an unknown narrowing kind"]
-            self.assertEqual(review(run, ledger, L[2], persist), "s_incomplete")
+            self.assertEqual(review(run, ledger, L[2], persist), "spec_incomplete")
             fake.refuse[L[1]] = "export_failed"
             self.assertEqual(review(run, ledger, L[1], persist), "unavailable")
             self.assertEqual((br.infra_failures(run, L[2]), br.infra_failures(run, L[1])), (0, 1))
@@ -104,20 +104,20 @@ class InputKey(Base):
         rendered = SimpleNamespace(request_sha="a" * 64)
         reviewer = SimpleNamespace(model="m", effort="high", max_output_tokens=10)
         base = {"core": "c", "ontology": "o"}
-        k = br.s_input_key(rendered, reviewer, "impl", base)
-        changed = [br.s_input_key(SimpleNamespace(request_sha="b" * 64), reviewer, "impl", base),
-                   br.s_input_key(rendered, SimpleNamespace(model="m2", effort="high", max_output_tokens=10), "impl", base),
-                   br.s_input_key(rendered, SimpleNamespace(model="m", effort="low", max_output_tokens=10), "impl", base),
-                   br.s_input_key(rendered, SimpleNamespace(model="m", effort="high", max_output_tokens=11), "impl", base),
-                   br.s_input_key(rendered, reviewer, "impl2", base),
-                   br.s_input_key(rendered, reviewer, "impl", {**base, "core": "c2"}),
-                   br.s_input_key(rendered, reviewer, "impl", {**base, "ontology": "o2"})]
+        k = br.spec_input_key(rendered, reviewer, "impl", base)
+        changed = [br.spec_input_key(SimpleNamespace(request_sha="b" * 64), reviewer, "impl", base),
+                   br.spec_input_key(rendered, SimpleNamespace(model="m2", effort="high", max_output_tokens=10), "impl", base),
+                   br.spec_input_key(rendered, SimpleNamespace(model="m", effort="low", max_output_tokens=10), "impl", base),
+                   br.spec_input_key(rendered, SimpleNamespace(model="m", effort="high", max_output_tokens=11), "impl", base),
+                   br.spec_input_key(rendered, reviewer, "impl2", base),
+                   br.spec_input_key(rendered, reviewer, "impl", {**base, "core": "c2"}),
+                   br.spec_input_key(rendered, reviewer, "impl", {**base, "ontology": "o2"})]
         self.assertEqual(len({k, *changed}), 8)
 
     def test_the_implementation_digest_binds_the_prompt_the_schema_and_the_constants(self):
         d = review_spec.digest(M)
-        for rel in ("prompts/review_spec.md", "harness/phases/review_schemas/review_spec.schema.json", "harness/phases/s_render.py",
-                    "harness/phases/s_checks.py"):
+        for rel in ("prompts/review_spec.md", "harness/phases/review_schemas/review_spec.schema.json", "harness/phases/spec_render.py",
+                    "harness/phases/spec_checks.py"):
             real = review_spec._file_sha
             with self.subTest(rel), mock.patch.object(review_spec, "_file_sha", lambda r, rel=rel, real=real: "x" if r == rel else real(r)):
                 self.assertNotEqual(review_spec.digest(M), d)
@@ -127,8 +127,8 @@ class InputKey(Base):
         self.assertNotEqual(review_spec.digest("gpt-other"), d)                       # the run's model
 
     def test_the_request_digest_is_of_the_whole_prompt_sent(self):
-        from harness.phases import s_render
-        r = s_render.Rendered("the whole prompt", {}, s_render.sha("the whole prompt"), 16)
+        from harness.phases import spec_render
+        r = spec_render.Rendered("the whole prompt", {}, spec_render.sha("the whole prompt"), 16)
         self.assertEqual(r.request_sha, __import__("hashlib").sha256(b"the whole prompt").hexdigest())
 
 
@@ -141,18 +141,18 @@ class Reuse(Base):
             self.assertEqual(row.get(k), orig.get(k), k)
         raw = (run.dir / row["response_path"]).read_bytes()
         self.assertEqual(__import__("hashlib").sha256(raw).hexdigest(), row["answer_sha"])
-        self.assertEqual((br.read_ops(run), run.review_states[L[1]]["s_calls"]), (ops, calls))   # no call, no sample
+        self.assertEqual((br.read_ops(run), run.review_states[L[1]]["spec_calls"]), (ops, calls))   # no call, no sample
         self.assertEqual(len(fake.sends), 1)
 
     def test_a_carried_row_points_at_the_original_evidence_and_is_no_new_sample(self):
-        for judged, disposition, coverage in ((answer(finding()), "s_finding", "bounded"),
-                                              (answer(holes=[hole()]), "s_conditional", "bounded"),
-                                              (answer(holes=[hole()]), "s_incomplete", "strict")):    # a run under the retired strict
+        for judged, disposition, coverage in ((answer(finding()), "spec_finding", "bounded"),
+                                              (answer(holes=[hole()]), "spec_conditional", "bounded"),
+                                              (answer(holes=[hole()]), "spec_incomplete", "strict")):    # a run under the retired strict
             with self.subTest(disposition), rworld(kind="review", coverage=coverage) as (run, ledger, fake, persist):
                 script(fake, L[1], judged)
                 self.assertEqual(review(run, ledger, L[1], persist), disposition)
                 orig = br.own_status(run, ledger, L[1])["row"]
-                ops, calls = dict(br.read_ops(run)), run.review_states[L[1]]["s_calls"]
+                ops, calls = dict(br.read_ops(run)), run.review_states[L[1]]["spec_calls"]
                 self.assertTrue((run.dir / orig["response_path"]).is_file())
                 self.assertEqual(review(run, ledger, L[1], persist), disposition)
                 self.check(run, ledger, fake, orig, br.own_status(run, ledger, L[1])["row"], ops, calls, disposition)
@@ -160,11 +160,11 @@ class Reuse(Base):
     def test_a_candidates_carried_finding_points_at_the_original_evidence(self):
         with rworld(kind="labels") as (run, ledger, fake, persist):
             script(fake, L[1], answer(finding()))
-            self.assertEqual(review(run, ledger, L[1], persist), "s_finding")
+            self.assertEqual(review(run, ledger, L[1], persist), "spec_finding")
             orig = br.own_status(run, ledger, L[1])["row"]
-            ops, calls = dict(br.read_ops(run)), run.review_states[L[1]]["s_calls"]
+            ops, calls = dict(br.read_ops(run)), run.review_states[L[1]]["spec_calls"]
             _res, staged = hb(run, ledger, [record_only(1)])
-            self.check(run, ledger, fake, orig, staged[L[1]], ops, calls, "s_finding")
+            self.check(run, ledger, fake, orig, staged[L[1]], ops, calls, "spec_finding")
 
 
 class Rereview(Base):
@@ -183,8 +183,8 @@ class Rereview(Base):
     def test_the_review_stage_sends_a_fresh_call_instead_of_carrying(self):
         with rworld(kind="review") as (run, ledger, fake, persist):
             script(fake, L[1], answer(finding()), CLEAR)
-            self.assertEqual(review(run, ledger, L[1], persist), "s_finding")
-            self.assertEqual(review(run, ledger, L[1], persist), "s_finding")         # unchanged input: carried, no call
+            self.assertEqual(review(run, ledger, L[1], persist), "spec_finding")
+            self.assertEqual(review(run, ledger, L[1], persist), "spec_finding")         # unchanged input: carried, no call
             self.assertEqual((br.own_status(run, ledger, L[1])["row"]["kind"], len(fake.sends)), ("carried", 1))
             self.assertNotIn(L[1], br.work(run, ledger)["review"])
             got = br.rereview(run, L[1], self.record(run, L[1]))
@@ -193,7 +193,7 @@ class Rereview(Base):
             fresh = reload(run, ledger)
             self.assertEqual(fresh.review_states[L[1]]["rereview"]["reason"], "a second, independent look at the finding")
             self.assertIn(L[1], br.work(fresh, ledger)["review"])
-            self.assertEqual(review(fresh, ledger, L[1], persist_of(fresh, ledger)), "s_clear")
+            self.assertEqual(review(fresh, ledger, L[1], persist_of(fresh, ledger)), "spec_clear")
             self.assertEqual(len(fake.sends), 2)
             st = fresh.review_states[L[1]]
             row = br.own_status(fresh, ledger, L[1])["row"]

@@ -174,7 +174,7 @@ class Doctor:
                   "recheck_concept.md": ("harness.phases.review", "PLACEHOLDERS_RECHECK_CONCEPT"),
                   "plan_aggregates.md": ("harness.phases.aggregate", "PLACEHOLDERS_PLAN_AGGREGATES"),
                   "verify_aggregate.md": ("harness.phases.aggregate", "PLACEHOLDERS_VERIFY_AGGREGATE"),
-                  "review_spec.md": ("harness.phases.s_render", "PLACEHOLDERS")}
+                  "review_spec.md": ("harness.phases.spec_render", "PLACEHOLDERS")}
         src = ("prompts/*.md → {placeholders}", "harness/phases/*.py → PLACEHOLDERS tables")
         bad, n = [], 0
         for tmpl, (mod, attr) in owners.items():
@@ -780,27 +780,27 @@ class Doctor:
         return Result("operator readings record", OK, f"{len(record.effective())} effective entr(y/ies) ({pending} pending) of "
                       f"{len(record.entries)}, each resolving against the corpus", listed + src)
 
-    def s_schema_consistent(self) -> Result:
-        """The rule reviewer's output schema is one object for what S is shown and what its answer is
+    def spec_schema_consistent(self) -> Result:
+        """The spec reviewer's output schema is one object for what the spec reviewer is shown and what its answer is
         validated against: a valid Draft 2020-12 schema; every object in it closed, by
         `additionalProperties: false` or `unevaluatedProperties: false` on itself or on a schema that
         applies it in place (`allOf`, `anyOf`, `oneOf`, `not`, `if`/`then`/`else`, `$ref`), every
         definition reached through such a closed schema or closed itself; the schema text the rendered
         prompt shows parses to the validator's own schema object; and the answer check's bound on
-        conditions (`s_checks.MAX_CONDITIONS`) is reachable within the schema's bounds and bites below
+        conditions (`spec_checks.MAX_CONDITIONS`) is reachable within the schema's bounds and bites below
         them."""
         sys.path.insert(0, str(self.repo))
         from jsonschema import Draft202012Validator
         from jsonschema.exceptions import SchemaError
-        from harness.phases import s_checks, s_render
-        src = ("harness/phases/review_schemas/review_spec.schema.json", "harness/phases/s_checks.py → schema(), MAX_CONDITIONS",
-               "harness/phases/s_render.py → SCHEMA, schema_block, assemble; prompts/review_spec.md → {output_schema}")
+        from harness.phases import spec_checks, spec_render
+        src = ("harness/phases/review_schemas/review_spec.schema.json", "harness/phases/spec_checks.py → schema(), MAX_CONDITIONS",
+               "harness/phases/spec_render.py → SCHEMA, schema_block, assemble; prompts/review_spec.md → {output_schema}")
         bad = []
-        if Path(s_render.SCHEMA).resolve() != Path(s_checks.SCHEMA_PATH).resolve():
-            bad.append(f"the schema shown ({s_render.SCHEMA}) is not the file validated against ({s_checks.SCHEMA_PATH})")
-        text = Path(s_checks.SCHEMA_PATH).read_text(encoding="utf-8")
+        if Path(spec_render.SCHEMA).resolve() != Path(spec_checks.SCHEMA_PATH).resolve():
+            bad.append(f"the schema shown ({spec_render.SCHEMA}) is not the file validated against ({spec_checks.SCHEMA_PATH})")
+        text = Path(spec_checks.SCHEMA_PATH).read_text(encoding="utf-8")
         schema = json.loads(text)
-        validator = s_checks._validator()
+        validator = spec_checks._validator()
         if schema.get("$schema") != "https://json-schema.org/draft/2020-12/schema":
             bad.append(f"`$schema` is {schema.get('$schema')!r}, not Draft 2020-12")
         if type(validator) is not Draft202012Validator:
@@ -856,11 +856,11 @@ class Doctor:
         if open_:
             bad.append(f"{len(open_)} open object schema(s): {', '.join(sorted(set(open_))[:6])}")
 
-        others = {k: f"<{k}>" for k in s_render.PLACEHOLDERS if k != "output_schema"}
-        template = Path(s_render.TEMPLATE).read_text(encoding="utf-8")
-        shown_file = Path(s_render.SCHEMA)
+        others = {k: f"<{k}>" for k in spec_render.PLACEHOLDERS if k != "output_schema"}
+        template = Path(spec_render.TEMPLATE).read_text(encoding="utf-8")
+        shown_file = Path(spec_render.SCHEMA)
         shown_text = shown_file.read_text(encoding="utf-8") if shown_file.is_file() else ""
-        shown = s_render.assemble(template, {**others, "output_schema": s_render.schema_block(shown_text)})
+        shown = spec_render.assemble(template, {**others, "output_schema": spec_render.schema_block(shown_text)})
         blocks = re.findall(r"```json\n(.*?)\n```", shown, flags=re.S)
         if len(blocks) != 1:
             bad.append(f"the rendered prompt shows {len(blocks)} JSON blocks, not the one schema")
@@ -876,16 +876,16 @@ class Doctor:
             bad.append(f"obligations or their conditions lack an item bound: {bounds}")
         else:
             o_min, o_max, c_min, c_max = bounds
-            m = s_checks.MAX_CONDITIONS
+            m = spec_checks.MAX_CONDITIONS
             if o_min < 1 or c_min < 1:
                 bad.append(f"an answer may hold no obligation or an obligation no condition (minItems {o_min}, {c_min})")
             if not c_max <= m < o_max * c_max:
                 bad.append(f"MAX_CONDITIONS {m} does not lie in [{c_max}, {o_max} × {c_max}): the schema's bound on one "
                            "obligation's conditions or the answer check's bound would never bite")
         if bad:
-            return Result("rule reviewer schema", FAIL, "; ".join(bad[:5]), src)
-        return Result("rule reviewer schema", OK, f"Draft 2020-12, {len(seen)} schema positions walked, every object closed; the "
-                                                  f"prompt shows the validator's schema; MAX_CONDITIONS {s_checks.MAX_CONDITIONS} within "
+            return Result("spec reviewer schema", FAIL, "; ".join(bad[:5]), src)
+        return Result("spec reviewer schema", OK, f"Draft 2020-12, {len(seen)} schema positions walked, every object closed; the "
+                                                  f"prompt shows the validator's schema; MAX_CONDITIONS {spec_checks.MAX_CONDITIONS} within "
                                                   "the schema's bounds", src)
 
     def checks(self) -> list[Callable[[], Result]]:
@@ -894,7 +894,7 @@ class Doctor:
                                    self.definition_resolution_report,
                                    self.placeholders_supplied, self.skeleton_tokens,
                                    self.sessions_are_isolated, self.prompts_are_law_free, self.prompts_are_vocabulary_free,
-                                   self.s_schema_consistent,
+                                   self.spec_schema_consistent,
                                    self.frozen_artifacts_are_law_free, self.ontology_is_neutral,
                                    self.rule_files_carry_only_posted_law_ids, self.code_cites_no_document,
                                    self.captures_stay_out_of_the_rule_tree, self.repo_paths_resolve,

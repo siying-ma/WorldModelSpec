@@ -2,7 +2,7 @@
 loop's own pass (`loop.label_route`, then `label_repair.run_repairs`): a law whose review stands on
 findings and that has no label evidence to repair is repaired on its findings alone (`review_repair`
 line `review`), its candidate re-reviewed anchored on the law's committed row (the earlier answer's
-items shown again and the new answer read by id, `s_checks.anchored_changes`), kept when it improves
+items shown again and the new answer read by id, `spec_checks.anchored_changes`), kept when it improves
 and nothing regresses, and accepted once the review goal is met:
 - a law without training data is never label-checked and is accepted as
   `accepted_without_training_data`;
@@ -32,7 +32,7 @@ from harness import loop
 from harness.agents import session
 from harness.model import nodeid
 from harness.phases import behaviour_review as br
-from harness.phases import label_repair, review_repair, s_checks, training_data
+from harness.phases import label_repair, review_repair, spec_checks, training_data
 from harness.store.gaps import GapLedger
 from scripts.tests import fake_reviewer
 from scripts.tests import test_label_repair as tlr
@@ -56,12 +56,12 @@ def at(law: str) -> list:
     return [law, 0, len(QUOTE)]
 
 
-def s_finding(law: str, key: str, condition: str = "C1") -> dict:
+def spec_finding(law: str, key: str, condition: str = "C1") -> dict:
     return {"key": key, "kind": "deviation", "item": "condition", "obligation": "O1", "condition": condition, "at": at(law),
             "law_quote": QUOTE, "quote_source": law, "distinction_changed": "action", "reason": "the rule decides another action"}
 
 
-def s_answer(law: str, *findings) -> dict:
+def spec_answer(law: str, *findings) -> dict:
     """An S-shaped answer: the law's one obligation and condition, rated, and `findings`."""
     return {"obligations": [{"id": "O1", "quote": QUOTE, "quote_source": law,
                              "conditions": [{"id": "C1", "kind": "required_conduct", "quote": QUOTE, "quote_source": law,
@@ -108,7 +108,7 @@ def closing(first: dict, recs=RECS_U, repair_attempts: int = 2):
         stage(run, "labels", repair_attempts=repair_attempts)
         persist = persist_of(run, ledger)
         for law in (L[1], L[2], L[3], L[5]):
-            script(fake, law, first.get(law, s_answer(law)))
+            script(fake, law, first.get(law, spec_answer(law)))
             review(run, ledger, law, persist)
         s.enter_context(mock.patch.object(session, "run", law_sessions({L[2]: revise(N[2]), L[5]: revise(N[5])})))
         yield run, ledger, training, by_id, fake, seen, persist
@@ -139,13 +139,13 @@ def rule_text(law_node: str) -> str:
 class ReviewOnlyClosure(Base):
 
     def test_without_training_data_finding_repaired_anchored_and_accepted_apart(self):
-        with closing({L[2]: s_answer(L[2], s_finding(L[2], "f1"))}) as (run, ledger, training, by_id, fake, seen, persist):
+        with closing({L[2]: spec_answer(L[2], spec_finding(L[2], "f1"))}) as (run, ledger, training, by_id, fake, seen, persist):
             without_data(run, ledger, L[2])
             was = br.own_status(run, ledger, L[2])["row"]
-            self.assertEqual(was["disposition"], "s_finding")
-            script(fake, L[2], s_answer(L[2]))                                   # the re-review clears the finding
+            self.assertEqual(was["disposition"], "spec_finding")
+            script(fake, L[2], spec_answer(L[2]))                                   # the re-review clears the finding
             to_user = []
-            with mock.patch.object(s_checks, "anchored_changes", wraps=s_checks.anchored_changes) as anchored:
+            with mock.patch.object(spec_checks, "anchored_changes", wraps=spec_checks.anchored_changes) as anchored:
                 out = repairs(run, ledger, training, by_id, to_user)
             self.assertEqual(out, {L[2]: ["committed"]})
             self.assertEqual([sha for law, sha in seen if law == L[2]][-1], was["answer_sha"])   # anchored on the committed row
@@ -154,7 +154,7 @@ class ReviewOnlyClosure(Base):
             self.assertEqual((st["state"], st["repairs"], ledger.entries[L[2]].state), (review_repair.WITHOUT_DATA, 1, "accepted"))
             self.assertNotIn("check", st)                                        # never label-checked
             s = br.own_status(run, ledger, L[2])
-            self.assertEqual((s["ok"], s["class"]), (True, "s_clear"))
+            self.assertEqual((s["ok"], s["class"]), (True, "spec_clear"))
             self.assertEqual(br.input_key_of(s["row"]), s["row"]["plain_input_key"])
             counted = review_repair.accepted_counts(run, ledger)
             self.assertEqual(counted[review_repair.WITHOUT_DATA], [L[2]])
@@ -164,7 +164,7 @@ class ReviewOnlyClosure(Base):
             self.assertNotIn("## Label mismatches", prompt)
 
     def test_data_unknown_labels_get_no_label_repair_and_the_findings_are_repaired(self):
-        with closing({L[5]: s_answer(L[5], s_finding(L[5], "f1"))}) as (run, ledger, training, by_id, fake, seen, persist):
+        with closing({L[5]: spec_answer(L[5], spec_finding(L[5], "f1"))}) as (run, ledger, training, by_id, fake, seen, persist):
             to_user = []
             routed_by_labels(run, ledger, training, L[5], to_user)
             st = run.label_states[L[5]]
@@ -179,8 +179,8 @@ class ReviewOnlyClosure(Base):
             self.assertEqual(review_repair.attempt_limit(run, L[5]), 2)          # the review configuration's
             self.assertEqual(label_repair.awaiting(run, ledger), [L[5]])
             was = br.own_status(run, ledger, L[5])["row"]
-            script(fake, L[5], s_answer(L[5]))
-            with mock.patch.object(s_checks, "anchored_changes", wraps=s_checks.anchored_changes) as anchored:
+            script(fake, L[5], spec_answer(L[5]))
+            with mock.patch.object(spec_checks, "anchored_changes", wraps=spec_checks.anchored_changes) as anchored:
                 out = repairs(run, ledger, training, by_id, to_user)
             self.assertEqual(out, {L[5]: ["committed"]})
             self.assertEqual([sha for law, sha in seen if law == L[5]][-1], was["answer_sha"])
@@ -210,10 +210,10 @@ class ReviewOnlyClosure(Base):
 
         for law, k in ((L[2], 2), (L[5], 5)):
             # f1 resolved, a new finding beside it: on f1's words, in another distinction (f1 rated again would be no regression)
-            regress = s_answer(law, {**s_finding(law, "f9", condition="C2"), "distinction_changed": "place"})
-            for second, want in ((s_answer(law), ["rolled_back", "committed"]), (regress, ["rolled_back", "rolled_back"])):
+            regress = spec_answer(law, {**spec_finding(law, "f9", condition="C2"), "distinction_changed": "place"})
+            for second, want in ((spec_answer(law), ["rolled_back", "committed"]), (regress, ["rolled_back", "rolled_back"])):
                 with self.subTest(law=law, second="clear" if second is not regress else "regress"), \
-                        closing({law: s_answer(law, s_finding(law, "f1"))}) as (run, ledger, training, by_id, fake, seen, persist):
+                        closing({law: spec_answer(law, spec_finding(law, "f1"))}) as (run, ledger, training, by_id, fake, seen, persist):
                     to_user = []
                     setup(law, run, ledger, training, to_user)
                     was = br.own_status(run, ledger, law)["row"]

@@ -33,7 +33,7 @@ def writing_commands(cli):
             "verify": lambda: cli.verify("r"),
             "split": lambda: cli.split("train"),
             "gate": lambda: cli.gate("r", "L_1"),
-            "label_check": lambda: cli.label_check("r"),
+            "label_check": lambda: cli.label_check("r", "ds"),
             "handoff export": lambda: cli.handoff("export", "r")}
 
 

@@ -1,4 +1,4 @@
-"""A scripted rule reviewer for tests, shaped as S: no model, no Lean. Its request is the law's id and
+"""A scripted spec reviewer for tests, shaped as S: no model, no Lean. Its request is the law's id and
 the mark (`-- <mark>`) the test library writes in each rule file of the law's plan closure, in
 whichever library is in force (the run's or a candidate's), so a rule change is a changed request.
 Its answers are scripted per law, one per call, in order: a judgment (`answer(...)`), an outcome
@@ -53,7 +53,7 @@ def mark_of(rule: str) -> str | None:
 class Fake:
     test_only = True                       # its rows carry the test credential: no production run accepts it
     model, effort, max_output_tokens, input_bytes = "fake-model", "high", 100, 10_000
-    label_role = "/review/s_"
+    label_role = "/review/spec_"
 
     def __init__(self, impl: str = "fake-v1"):
         self.impl = impl
@@ -148,8 +148,8 @@ class Fake:
         problems = a.get("problems") or []
         findings = [self.placed(f, rendered) for f in a.get("findings") or []]
         holes = [self.placed(h, rendered) for h in a.get("holes") or []]
-        disp = ("s_failed" if problems else "s_finding" if findings else
-                ("s_conditional" if policy == "bounded" else "s_incomplete") if holes else "s_clear")
+        disp = ("spec_failed" if problems else "spec_finding" if findings else
+                ("spec_conditional" if policy == "bounded" else "spec_incomplete") if holes else "spec_clear")
         return {"problems": problems, "findings": findings if not problems else [], "holes": holes if not problems else [],
                 "disposition": disp}
 

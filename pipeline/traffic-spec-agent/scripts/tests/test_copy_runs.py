@@ -107,7 +107,7 @@ def with_review_and_labels(st: dict) -> dict:
         if e["law"] == C:
             e.update(state="accepted", attempts=1, dependency_returns=1, repeats={"x": 1})
     st["label_states"] = {C: {"state": "accepted", "outcome": "aligned", "nodes": ["L_22"], "repairs": 0, "note": MARK}}
-    st["review_states"] = {C: {"state": "s_clear", "note": MARK}}
+    st["review_states"] = {C: {"state": "spec_clear", "note": MARK}}
     rewrite_source(st)
     rd = paths.run_dir("S")
     for rel in SOURCE_ONLY_FILES:
@@ -666,7 +666,7 @@ class CopiedReviewEvidence(unittest.TestCase):
             for law in (A, C):
                 row = rows[st["review_states"][law]["last"]["row"]]
                 self.assertIn(row["operation"], ops)
-                self.assertTrue((rd / row["rendered_rules"]).is_file() and (rd / row["s_context"]).is_file())
+                self.assertTrue((rd / row["rendered_rules"]).is_file() and (rd / row["spec_context"]).is_file())
             self.assertEqual(br.integrity_defects(Run.load("N")), [])
             rec = json.loads((rd / "copy.json").read_text())
             self.assertEqual(sorted(rec["review"]), [A, C])
@@ -685,8 +685,8 @@ class CopiedReviewEvidence(unittest.TestCase):
                         self.assertFalse(br.ready(run, ledger, law))
                 self.assertEqual(br.prior(run, ledger)[A]["class"], "not_run")          # a candidate's review check holds no result for it
                 # (a) an unchanged input: carried in the review stage with no reviewer call
-                self.assertEqual(br.review_law(run, ledger, A, fake, persist, []), "s_clear")
-                self.assertEqual(br.review_law(run, ledger, C, fake, persist, []), "s_finding")
+                self.assertEqual(br.review_law(run, ledger, A, fake, persist, []), "spec_clear")
+                self.assertEqual(br.review_law(run, ledger, C, fake, persist, []), "spec_finding")
                 self.assertEqual(fake.sends, [])
                 rows = br.read_rows(rd / br.EVIDENCE_FILE)
                 for law in (A, C):
@@ -696,14 +696,14 @@ class CopiedReviewEvidence(unittest.TestCase):
                         self.assertNotIn("copied_from", row)
                         self.assertEqual(rows[row["carries"]].get("copied_from"), "S")
                 self.assertTrue(br.status(run, ledger, A)["ok"])
-                self.assertEqual(br.own_status(run, ledger, C)["class"], "s_finding")
+                self.assertEqual(br.own_status(run, ledger, C)["class"], "spec_finding")
                 self.assertTrue(stage_tool.review_held(rd, stages.active_stage(rd)))   # the run's own review exists now
                 # (b) a changed input (a copied law's rule changed): reviewed afresh, one call
                 rule = paths.LIBRARY / nodeid.rule_path("L_20_o1")
                 rule.write_text("-- changed\n" + rule.read_text())
                 run.review_states[A] = json.loads(json.dumps(copy_state()["review_states"][A]))
                 fake.answers[A] = [CLEAR]
-                self.assertEqual(br.review_law(run, ledger, A, fake, persist, []), "s_clear")
+                self.assertEqual(br.review_law(run, ledger, A, fake, persist, []), "spec_clear")
                 self.assertEqual([s[0] for s in fake.sends], [A])
                 row = br.read_rows(rd / br.EVIDENCE_FILE)[run.review_states[A]["last"]["row"]]
                 self.assertEqual(row["kind"], "review")
@@ -711,7 +711,7 @@ class CopiedReviewEvidence(unittest.TestCase):
                 self.assertEqual(br.read_ops(rd)[row["operation"]]["state"], "answered")   # its own slot, no copied id taken
                 # (c) the listed law, re-planned here, has no evidence: reviewed afresh
                 fake.answers[D] = [CLEAR]
-                self.assertEqual(br.review_law(run, ledger, D, fake, persist, []), "s_clear")
+                self.assertEqual(br.review_law(run, ledger, D, fake, persist, []), "spec_clear")
                 self.assertEqual([s[0] for s in fake.sends], [A, D])
 
     def test_a_copied_row_judged_under_another_credential_is_reviewed_afresh(self):
@@ -741,7 +741,7 @@ class CopiedReviewEvidence(unittest.TestCase):
             self.assertEqual(read, [run.dir / o["call_dir"]])
             self.assertIsNone(br.stored_answer(run, mock.Mock(spec=["recover"]), o))   # a reviewer that cannot read it as kept
 
-    def test_s_reads_a_kept_answer_whole_or_not_at_all(self):
+    def test_spec_reads_a_kept_answer_whole_or_not_at_all(self):
         from harness.agents import session
         from harness.phases import review_spec
         d = Path(tempfile.mkdtemp(prefix="kept-"))
@@ -749,10 +749,10 @@ class CopiedReviewEvidence(unittest.TestCase):
             text = json.dumps({"obligations": []})
             raw = json.dumps({"text": text, "text_sha256": hashlib.sha256(text.encode()).hexdigest(), "served_model": "m"}).encode()
             (d / session.RESPONSE_FILE).write_bytes(raw)
-            got = review_spec.S().kept(d)
+            got = review_spec.Spec().kept(d)
             self.assertEqual((got.state, got.text, got.response_sha), ("answered", text, hashlib.sha256(raw).hexdigest()))
             (d / session.RESPONSE_FILE).write_text(json.dumps({"text": text, "text_sha256": "0" * 64}))
-            self.assertIsNone(review_spec.S().kept(d))
+            self.assertIsNone(review_spec.Spec().kept(d))
         finally:
             shutil.rmtree(d)
 

@@ -19,7 +19,7 @@ from harness.phases import label_repair, plan, review_repair
 from scripts.tests.test_candidate import Base, node_rec
 from scripts.tests.test_label_repair import L, N
 from scripts.tests.test_label_repair_session import DIFF5, repair as label_line_repair, repairing
-from scripts.tests.test_review_spec_repair import repair, reviewed, s_row
+from scripts.tests.test_review_spec_repair import repair, reviewed, spec_row
 
 SITUATION = "SITUATION-PROBE: the subject proceeds fast past the place the words name"
 WHY = "WITHDRAWN-PROBE: the words carry two duties the cut joins"
@@ -27,7 +27,7 @@ WHY = "WITHDRAWN-PROBE: the words carry two duties the cut joins"
 
 def found(keys, law):
     """A review row standing on findings, each with its behaviour difference."""
-    row = s_row("s_finding", keys, law=law)
+    row = spec_row("spec_finding", keys, law=law)
     for f in row["findings"]:
         f["behaviour_difference"] = {"situation": SITUATION, "words_verdict": "breaks", "rule_verdict": "complies"}
     return row

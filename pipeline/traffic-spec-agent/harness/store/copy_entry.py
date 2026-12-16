@@ -404,7 +404,7 @@ def review_evidence(source: str, snap: dict, laws) -> tuple[dict, dict, dict[str
     """The review evidence the copied laws `laws` bring from `source` (its committed snapshot `snap`):
     for each law whose last row is a judgment a review carries (a `review` or `carried` row of a disposition
     of `behaviour_review.CARRIED`, with its input key) or a first answer that failed validation (a `review` row
-    `s_failed` with its input key, operation and answer: the run's review carries nothing of it, and judges its
+    `spec_failed` with its input key, operation and answer: the run's review carries nothing of it, and judges its
     answer again only under another implementation, `behaviour_review.recheck_stored`), that row and the row it
     carries, the operations of
     the law either row names (by id, or by a path under the operation's call directory) with their events,
@@ -439,10 +439,10 @@ def review_evidence(source: str, snap: dict, laws) -> tuple[dict, dict, dict[str
         if row is None:
             skipped[law] = "its last row is not in the source's evidence"
             continue
-        failed = row.get("kind") == "review" and row.get("disposition") == "s_failed" and bool(row.get("operation")) \
+        failed = row.get("kind") == "review" and row.get("disposition") == "spec_failed" and bool(row.get("operation")) \
             and bool(row.get("answer_sha"))
         if not ((row.get("kind") in ("review", "carried") and row.get("disposition") in br.CARRIED) or failed) \
-                or not row.get("s_input_key"):
+                or not row.get("spec_input_key"):
             continue                                  # an exemption, an unsent review: nothing a review carries or judges again
         chain = [row]
         if row["kind"] == "carried":

@@ -269,7 +269,7 @@ class ReviewerFixedAtReview(unittest.TestCase):
             fixed = rec["rows"][1]["acceptance_policy"]["review_config"]               # in the transition's journal rows
             self.assertEqual(self.config(w, r1), fixed)
             self.assertEqual((fixed["reviewer"], fixed["implementation"], fixed["test_only"]),
-                             ("fake", {"s": fake_reviewer.FAKE.digest()}, True))
+                             ("fake", {"spec": fake_reviewer.FAKE.digest()}, True))
             g0 = self.config(w, "G0")
             self.assertEqual({k: fixed[k] for k in ("coverage", *br.DEFAULT_LIMITS)}, {k: g0[k] for k in ("coverage", *br.DEFAULT_LIMITS)})
             self.assertEqual((g0["reviewer"], g0["implementation"], g0["test_only"]), (None, None, False))
@@ -325,7 +325,7 @@ class LabelStageHold(brs.Base):
     def test_spent_repairs_are_held_in_the_labels_stage(self):
         with brs.labelled(first={L[5]: brs.finds}) as (run, ledger, training, by_id, fake, persist):
             from harness.phases import label_repair, review_repair
-            self.assertEqual(br.own_status(run, ledger, L[5])["class"], "s_finding")
+            self.assertEqual(br.own_status(run, ledger, L[5])["class"], "spec_finding")
             run.label_states[L[5]]["repairs"] = review_repair.attempt_limit(run, L[5])
             persist()                                                                  # its one repair counter spent
             self.assertEqual(ledger.entries[L[5]].state, "planned")

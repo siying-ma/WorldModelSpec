@@ -1,4 +1,4 @@
-"""The doctor's check of the rule reviewer's output schema (`s_schema_consistent`): it passes on the installed
+"""The doctor's check of the spec reviewer's output schema (`spec_schema_consistent`): it passes on the installed
 schema, and fails on an open object, a condition bound outside the schema's bounds, a validator of another
 draft, and a prompt that shows another schema than the one validated against."""
 import contextlib
@@ -10,7 +10,7 @@ from unittest import mock
 
 from jsonschema import Draft7Validator, Draft202012Validator
 
-from harness.phases import s_checks, s_render
+from harness.phases import spec_checks, spec_render
 from scripts.diagnostics.doctor import Doctor
 
 REPO = Path(__file__).resolve().parents[2]
@@ -19,7 +19,7 @@ REPO = Path(__file__).resolve().parents[2]
 class SSchemaConsistent(unittest.TestCase):
     def setUp(self):
         self.doctor = Doctor(REPO, REPO / "library")
-        self.schema = json.loads(s_checks.SCHEMA_PATH.read_text(encoding="utf-8"))
+        self.schema = json.loads(spec_checks.SCHEMA_PATH.read_text(encoding="utf-8"))
 
     def check_with(self, schema=None, validator=None, **patches):
         """The check with the schema file read as `schema` and the answer validated by `validator`."""
@@ -27,18 +27,18 @@ class SSchemaConsistent(unittest.TestCase):
         real = Path.read_text
 
         def read_text(p, *a, **k):
-            return text if text is not None and p.name == s_checks.SCHEMA_PATH.name else real(p, *a, **k)
+            return text if text is not None and p.name == spec_checks.SCHEMA_PATH.name else real(p, *a, **k)
 
         v = validator or Draft202012Validator(schema if schema is not None else self.schema)
         with contextlib.ExitStack() as stack:
             stack.enter_context(mock.patch.object(Path, "read_text", read_text))
-            stack.enter_context(mock.patch.object(s_checks, "_validator", lambda: v))
+            stack.enter_context(mock.patch.object(spec_checks, "_validator", lambda: v))
             for name, value in patches.items():
-                stack.enter_context(mock.patch.object(s_checks, name, value))
-            return self.doctor.s_schema_consistent()
+                stack.enter_context(mock.patch.object(spec_checks, name, value))
+            return self.doctor.spec_schema_consistent()
 
     def test_installed_schema_passes(self):
-        r = self.doctor.s_schema_consistent()
+        r = self.doctor.spec_schema_consistent()
         self.assertEqual(r.status, "ok", r.detail)
 
     def test_an_open_object_fails(self):
@@ -74,16 +74,16 @@ class SSchemaConsistent(unittest.TestCase):
         self.assertIn("Draft7Validator", r.detail)
 
     def test_the_prompt_showing_another_schema_fails(self):
-        with mock.patch.object(s_render, "schema_block", lambda t: "```json\n{}\n```"):
-            r = self.doctor.s_schema_consistent()
+        with mock.patch.object(spec_render, "schema_block", lambda t: "```json\n{}\n```"):
+            r = self.doctor.spec_schema_consistent()
         self.assertEqual(r.status, "FAIL")
         self.assertIn("prompt shows", r.detail)
 
     def test_a_validator_of_another_schema_fails(self):
         s = copy.deepcopy(self.schema)
         s["properties"]["obligations"]["maxItems"] = 23
-        with mock.patch.object(s_checks, "_validator", lambda: Draft202012Validator(s)):
-            r = self.doctor.s_schema_consistent()
+        with mock.patch.object(spec_checks, "_validator", lambda: Draft202012Validator(s)):
+            r = self.doctor.spec_schema_consistent()
         self.assertEqual(r.status, "FAIL")
         self.assertIn("validator's schema object", r.detail)
 

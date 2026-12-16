@@ -24,7 +24,7 @@ from scripts.tests.test_training_data import fixed_of
 def reviewed(run, ledger, fake, persist, *ks):
     for k in ks:
         script(fake, L[k], CLEAR)
-        assert review(run, ledger, L[k], persist) == "s_clear"
+        assert review(run, ledger, L[k], persist) == "spec_clear"
 
 
 def table(run, with_data=(1,)):
@@ -68,7 +68,7 @@ class ReviewStageStop(Base):
             reviewed(run, ledger, fake, persist, 1)
             for k in (2, 3):
                 script(fake, L[k], answer(finding("f1")))
-                self.assertEqual(review(run, ledger, L[k], persist), "s_finding")
+                self.assertEqual(review(run, ledger, L[k], persist), "spec_finding")
             status, why = self.stop(run, ledger)
             self.assertEqual(status, "awaiting_labels")
             self.assertIn(f"3 law(s) await the labels stage: {[L[1], L[2], L[3]]}", why)
@@ -80,7 +80,7 @@ class ReviewStageStop(Base):
         with rworld(kind="review") as (run, ledger, fake, persist):
             for k in (1, 2, 3):
                 script(fake, L[k], answer(finding("f1")))
-                self.assertEqual(review(run, ledger, L[k], persist), "s_finding")
+                self.assertEqual(review(run, ledger, L[k], persist), "spec_finding")
             status, why = self.stop(run, ledger)
             self.assertEqual(status, "awaiting_labels")
             self.assertIn("to repair their review findings", why)

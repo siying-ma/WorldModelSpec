@@ -1,16 +1,16 @@
-"""Anchored re-review of the rule reviewer S, the harness side (`s_checks`): the ids of added conditions, the earlier
+"""Anchored re-review of the spec reviewer S, the harness side (`spec_checks`): the ids of added conditions, the earlier
 items an answer is asked to assess again and how they are located on a new context, the checks that every earlier
 item is given again on the same words or withdrawn, and the comparison of an anchored answer with the row it is
 anchored on by id (covered, uncovered, reviewed, resolved, new), with the fallback to the span correspondence for an
-answer anchored on another row. Every context is built by hand on the helpers of `test_s_checks`; nothing renders,
+answer anchored on another row. Every context is built by hand on the helpers of `test_spec_checks`; nothing renders,
 nothing is sent."""
 import copy
 import unittest
 
 from jsonschema import Draft202012Validator
 
-from harness.phases import s_checks as K
-from scripts.tests.test_s_checks import CTX, L, answer, cond, conduct, extra, rating
+from harness.phases import spec_checks as K
+from scripts.tests.test_spec_checks import CTX, L, answer, cond, conduct, extra, rating
 
 SHA = "a" * 64
 
@@ -24,7 +24,7 @@ def earlier_answer(c1=None, extras=None):
 
 def row_of(a, ctx=CTX, sha=SHA):
     d = K.derive(a, ctx)
-    return {"law_id": "T-1", "answer_sha": sha, "findings": d["findings"], "holes": d["holes"], "disposition": "s_finding"}
+    return {"law_id": "T-1", "answer_sha": sha, "findings": d["findings"], "holes": d["holes"], "disposition": "spec_finding"}
 
 
 def anchored_ctx(a, ctx=CTX, sha=SHA):

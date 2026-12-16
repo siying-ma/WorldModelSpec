@@ -27,7 +27,7 @@ def unknown(run, ledger, fake, persist, law=L[1]):
     """A review call of `law` whose outcome is unknown, its reservation pending in the usage file."""
     script(fake, law, "unknown")
     assert review(run, ledger, law, persist) == "unavailable"
-    op = run.review_states[law]["s_op"]
+    op = run.review_states[law]["spec_op"]
     o = br.read_ops(run)[op]
     jsonl.append_atomic(br.usage_file(run), {"request": "q1", "state": "pending", "label": o["label"], "vendor": "openai",
                                              "model": "gpt-6.1-sol", "reserved_usd": 0.2})
@@ -46,10 +46,10 @@ class Slots(Base):
             script(fake, L[1], answering)
             review(run, ledger, L[1], persist)
             self.assertEqual(seen["events"], ["open"])
-            op = run.review_states[L[1]]["s_op"]
+            op = run.review_states[L[1]]["spec_op"]
             e = events(run)
             self.assertEqual([(x["op"], x["event"]) for x in e], [(op, "open"), (op, "outcome")])
-            self.assertIn("/review/s_", e[0]["label"])
+            self.assertIn("/review/spec_", e[0]["label"])
             self.assertTrue(e[0]["call_dir"].startswith("iter-"))                    # never under a rolled-back or digested tree
 
     def test_the_rules_and_context_are_kept_with_the_call_and_named_by_the_row(self):
@@ -62,9 +62,9 @@ class Slots(Base):
             row = br.own_status(run, ledger, L[1])["row"]
             o = br.read_ops(run)[row["operation"]]
             self.assertEqual(row["rendered_rules"], str(Path(o["call_dir"]) / br.RULES_FILE))
-            self.assertEqual(row["s_context"], str(Path(o["call_dir"]) / br.CONTEXT_FILE))
+            self.assertEqual(row["spec_context"], str(Path(o["call_dir"]) / br.CONTEXT_FILE))
             self.assertEqual(review_repair.rendered_rules(run, row), fake.prepare(run, None, ledger, L[1], {}).rules)
-            self.assertEqual(json.loads((run.dir / row["s_context"]).read_text())["law"], L[1])
+            self.assertEqual(json.loads((run.dir / row["spec_context"]).read_text())["law"], L[1])
 
     def test_a_stored_answer_bound_to_another_input_is_failed_and_never_resent(self):
         with rworld(kind="review", property_attempts=2) as (run, ledger, fake, persist):
@@ -73,13 +73,13 @@ class Slots(Base):
                 with self.assertRaises(Crash):
                     review(run, ledger, L[1], persist)                                # answered, its row never written
             fresh = reload(run, ledger)
-            first = fresh.review_states[L[1]]["s_op"]
+            first = fresh.review_states[L[1]]["spec_op"]
             rewrite(N[1], "v2")                                                       # the slot's input is no longer the law's
-            self.assertEqual(review(fresh, ledger, L[1], persist_of(fresh, ledger)), "s_finding")
+            self.assertEqual(review(fresh, ledger, L[1], persist_of(fresh, ledger)), "spec_finding")
             ops = br.read_ops(fresh)
             self.assertEqual(ops[first]["state"], "failed")
             self.assertEqual(fresh.review_states[L[1]]["property_failures"], 1)       # counted
-            self.assertNotEqual(fresh.review_states[L[1]]["s_op"], first)
+            self.assertNotEqual(fresh.review_states[L[1]]["spec_op"], first)
             self.assertEqual([s[1] for s in fake.sends], [((N[1], "v1"),), ((N[1], "v2"),)])   # the old slot never sent again
 
 
@@ -100,8 +100,8 @@ class Reconcile(Base):
             self.assertEqual(run.review_states[L[1]]["infra_failures"], 2)
             persist()
             script(fake, L[1], CLEAR)
-            self.assertEqual(review(run, ledger, L[1], persist), "s_clear")        # a new slot, never the old one
-            self.assertNotEqual(run.review_states[L[1]]["s_op"], op)
+            self.assertEqual(review(run, ledger, L[1], persist), "spec_clear")        # a new slot, never the old one
+            self.assertNotEqual(run.review_states[L[1]]["spec_op"], op)
 
     def test_executed_bills_its_cost_and_keeps_the_stored_answer(self):
         with rworld(kind="review") as (run, ledger, fake, persist):
@@ -116,7 +116,7 @@ class Reconcile(Base):
             self.assertEqual((unresolved, round(spent["openai"], 6)), ({}, 0.15))
             persist()
             sends = len(fake.sends)
-            self.assertEqual(review(run, ledger, L[1], persist), "s_clear")         # adopted, never sent again
+            self.assertEqual(review(run, ledger, L[1], persist), "spec_clear")         # adopted, never sent again
             self.assertEqual(len(fake.sends), sends)
             self.assertEqual(br.own_status(run, ledger, L[1])["row"]["operation"], op)
             with self.assertRaisesRegex(ValueError, "known outcome"):
@@ -173,7 +173,7 @@ class Reconcile(Base):
         with rworld(kind="review") as (run, ledger, fake, persist):
             script(fake, L[1], "unknown")
             review(run, ledger, L[1], persist)
-            op = run.review_states[L[1]]["s_op"]
+            op = run.review_states[L[1]]["spec_op"]
             with self.assertRaisesRegex(ValueError, "no reservation"):
                 br.reconcile(run, op, True, None, fake, record={"op": op, "executed": True, "cost_source": "reservation"})
 
@@ -212,7 +212,7 @@ class Reconcile(Base):
         with rworld(kind="review") as (run, ledger, fake, persist):
             script(fake, L[1], "unknown")
             review(run, ledger, L[1], persist)
-            op = run.review_states[L[1]]["s_op"]
+            op = run.review_states[L[1]]["spec_op"]
             with self.assertRaisesRegex(ValueError, "no reservation"):
                 br.reconcile(run, op, True, 0.1, fake, record={"op": op, "executed": True, "cost_source": "reservation", "cost_usd": 0.1})
             rec = {"op": op, "executed": True, "cost_usd": 0.1, "cost_source": "channel", "basis": "evidence", "actual_charge": 0.1}
@@ -229,10 +229,10 @@ class Reconcile(Base):
                                                                                "actual_charge": "unknown"}), "failed")
             persist()
             script(fake, L[1], CLEAR)
-            self.assertEqual(review(run, ledger, L[1], persist), "s_clear")
-            self.assertNotEqual(run.review_states[L[1]]["s_op"], op)
+            self.assertEqual(review(run, ledger, L[1], persist), "spec_clear")
+            self.assertNotEqual(run.review_states[L[1]]["spec_op"], op)
             self.assertEqual([s[2] for s in fake.sends].count(o["label"]), 1)          # sent once, before the reconcile
-            self.assertEqual(br.call(run, fake, L[1], SimpleNamespace(request_sha=o["request_sha"]), o["s_input_key"], op)[0], "failed")
+            self.assertEqual(br.call(run, fake, L[1], SimpleNamespace(request_sha=o["request_sha"]), o["spec_input_key"], op)[0], "failed")
             self.assertEqual([s[2] for s in fake.sends].count(o["label"]), 1)
 
     def test_executed_without_an_answer_ends_failed_and_counts(self):
@@ -342,7 +342,7 @@ class Integrity(Base):
         with rworld(kind="review") as (run, ledger, fake, persist):
             script(fake, L[1], CLEAR)
             review(run, ledger, L[1], persist)
-            o = br.read_ops(run)[run.review_states[L[1]]["s_op"]]
+            o = br.read_ops(run)[run.review_states[L[1]]["spec_op"]]
             self.assertEqual(br.integrity_defects(run), [])
             (run.dir / o["response_path"]).write_text("{}")
             self.assertTrue(any("changed" in x for x in br.integrity_defects(run)))
@@ -350,7 +350,7 @@ class Integrity(Base):
 
 
 class Outcomes(Base):
-    """An answer the call marks invalid is billed and `s_failed`. A request the API rejects as such (not
+    """An answer the call marks invalid is billed and `spec_failed`. A request the API rejects as such (not
     executed) stops every send of the run once, never a law's failure; the operator's acknowledgement,
     once the configuration is fixed, lets the law's next review send from a new slot, the law
     unchanged. A rejection whose execution is not known waits for the reconcile."""
@@ -358,9 +358,9 @@ class Outcomes(Base):
     def test_an_invalid_answer_is_failed(self):
         with rworld(kind="review") as (run, ledger, fake, persist):
             script(fake, L[1], {"_outcome": "invalid"})
-            self.assertEqual(review(run, ledger, L[1], persist), "s_failed")
+            self.assertEqual(review(run, ledger, L[1], persist), "spec_failed")
             self.assertEqual(run.review_states[L[1]]["property_failures"], 1)
-            self.assertTrue(br.read_ops(run)[run.review_states[L[1]]["s_op"]]["invalid"])
+            self.assertTrue(br.read_ops(run)[run.review_states[L[1]]["spec_op"]]["invalid"])
 
     def rejected(self, run, ledger, fake, persist, workers: int = 1):
         """One review iteration in which the first law's request is rejected by the API, the laws
@@ -377,7 +377,7 @@ class Outcomes(Base):
         with rworld(kind="review", property_attempts=1) as (run, ledger, fake, persist):
             done, _ = self.rejected(run, ledger, fake, persist, workers=3)
             # the three requests were sent together: the two answered before the rejection stand
-            self.assertEqual(done["reviewed"], [f"{L[1]}:stopped", f"{L[2]}:s_clear", f"{L[3]}:s_clear"])
+            self.assertEqual(done["reviewed"], [f"{L[1]}:stopped", f"{L[2]}:spec_clear", f"{L[3]}:spec_clear"])
             self.assertEqual(sorted(x[0] for x in fake.sends), [L[1], L[2], L[3]])
             self.assertEqual([(x["reason"], x["law"]) for x in br.run_stops(run)], [(br.REJECTED_STOP, L[1])])
             self.assertEqual({e.state for e in ledger.entries.values()}, {"planned"})
@@ -391,7 +391,7 @@ class Outcomes(Base):
             self.assertEqual([x[0] for x in fake.sends], [L[1]])                     # the second law is never sent
             stops = br.run_stops(run)
             self.assertEqual([(x["reason"], x["law"]) for x in stops], [(br.REJECTED_STOP, L[1])])   # one stop for the run
-            op = run.review_states[L[1]]["s_op"]
+            op = run.review_states[L[1]]["spec_op"]
             self.assertEqual((stops[0]["op"], br.read_ops(run)[op]["state"]), (op, "rejected"))
             st = run.review_states[L[1]]
             self.assertEqual((st.get("property_failures", 0), br.infra_failures(run, L[1]), st.get("last")), (0, 0, None))
@@ -406,7 +406,7 @@ class Outcomes(Base):
         import tempfile
         with rworld(kind="review", property_attempts=1) as (run, ledger, fake, persist), tempfile.TemporaryDirectory() as t:
             self.rejected(run, ledger, fake, persist)
-            first = run.review_states[L[1]]["s_op"]
+            first = run.review_states[L[1]]["spec_op"]
             sid = br.run_stops(run)[0]["stop"]
             rec = Path(t) / "ack.json"
             rec.write_text(json.dumps({"run_id": run.opts.run_id, "stop": sid, "decision": "acknowledge",
@@ -416,8 +416,8 @@ class Outcomes(Base):
             fresh = reload(run, ledger)
             self.assertEqual(sorted(br.work(fresh, ledger)["review"]), [L[1], L[2], L[3]])
             done = br.review_iteration(fresh, ledger, persist_of(fresh, ledger), [])
-            self.assertEqual(done["reviewed"], [f"{L[1]}:s_clear", f"{L[2]}:s_clear", f"{L[3]}:s_clear"])
-            second = fresh.review_states[L[1]]["s_op"]
+            self.assertEqual(done["reviewed"], [f"{L[1]}:spec_clear", f"{L[2]}:spec_clear", f"{L[3]}:spec_clear"])
+            second = fresh.review_states[L[1]]["spec_op"]
             self.assertNotEqual(second, first)                                       # a new slot, its own call directory
             ops = br.read_ops(fresh)
             self.assertNotEqual(ops[first]["call_dir"], ops[second]["call_dir"])
@@ -447,7 +447,7 @@ class Outcomes(Base):
         with rworld(kind="review") as (run, ledger, fake, persist):
             script(fake, L[1], {"_outcome": "rejected_unknown"})
             self.assertEqual(review(run, ledger, L[1], persist), "unavailable")
-            op = run.review_states[L[1]]["s_op"]
+            op = run.review_states[L[1]]["spec_op"]
             self.assertEqual(br.read_ops(run)[op]["state"], "unknown")
             self.assertEqual(br.run_stops(run), [])
             self.assertIn("no known outcome", br.hold_reason(run, L[1], br.own_status(run, ledger, L[1])))
@@ -466,13 +466,13 @@ class Outcomes(Base):
                 budget.write_stop(br.usage_file(run_), "unpriced", "the response reports no service tier", **(stop_fields or {}))
                 return SimpleNamespace(**{**vars(got), "cost_usd": None, "cost_source": "reservation", "tier": None})
             with mock.patch.object(fake, "send", unpriced):
-                self.assertEqual(review(run, ledger, L[1], persist), "s_finding")
+                self.assertEqual(review(run, ledger, L[1], persist), "spec_finding")
                 self.assertEqual(review(run, ledger, L[2], persist), "stopped")
             self.assertEqual([x[0] for x in fake.sends], [L[1]])
-            o = br.read_ops(run)[run.review_states[L[1]]["s_op"]]
+            o = br.read_ops(run)[run.review_states[L[1]]["spec_op"]]
             self.assertEqual((o["state"], o["cost_usd"], o["cost_source"]), ("answered", None, "reservation"))
             self.assertNotIn("tier", o)
-            self.assertEqual(br.own_status(run, ledger, L[1])["row"]["operation"], run.review_states[L[1]]["s_op"])
+            self.assertEqual(br.own_status(run, ledger, L[1])["row"]["operation"], run.review_states[L[1]]["spec_op"])
             self.assertEqual([x["reason"] for x in br.run_stops(run)], ["unpriced"])
             self.assertTrue(any(x["kind"] == "unpriced" and "acknowledge" in x["clears"] for x in feedback.active_stops(run)))
 
@@ -484,7 +484,7 @@ class Outcomes(Base):
             script(fake, L[1], session.CallRefused("x: its input tokens could not be counted, nothing was sent: HTTP 500"))
             self.assertEqual(review(run, ledger, L[1], persist), "unavailable")
             st = run.review_states[L[1]]
-            self.assertEqual((br.read_ops(run)[st["s_op"]]["state"], br.infra_failures(run, L[1]), st.get("property_failures", 0),
+            self.assertEqual((br.read_ops(run)[st["spec_op"]]["state"], br.infra_failures(run, L[1]), st.get("property_failures", 0),
                               st.get("last")), ("not_executed", 1, 0, None))
             self.assertEqual(br.run_stops(run), [])
 
@@ -492,16 +492,16 @@ class Outcomes(Base):
         with rworld(kind="review", property_attempts=1) as (run, ledger, fake, persist):
             script(fake, L[1], "not_executed", CLEAR)
             self.assertEqual(review(run, ledger, L[1], persist), "unavailable")
-            first = run.review_states[L[1]]["s_op"]
+            first = run.review_states[L[1]]["spec_op"]
             rewrite(N[1], "v2")
-            self.assertEqual(review(run, ledger, L[1], persist), "s_clear")
+            self.assertEqual(review(run, ledger, L[1], persist), "spec_clear")
             self.assertEqual(br.read_ops(run)[first]["state"], "not_executed")
             self.assertEqual(run.review_states[L[1]].get("property_failures", 0), 0)
 
 
 class Judge(Base):
     """The status the kept response reports reaches the reviewer's checks; an answer the call marks
-    invalid is s_failed with the call's reason, never judged."""
+    invalid is spec_failed with the call's reason, never judged."""
 
     def outcome(self, **kw):
         from harness.agents import session
@@ -514,7 +514,7 @@ class Judge(Base):
         class R:
             def judge(self, text, rendered, policy, status=None):
                 seen.append(status)
-                return {"problems": [], "findings": [], "holes": [], "disposition": "s_clear"}
+                return {"problems": [], "findings": [], "holes": [], "disposition": "spec_clear"}
         br.judge_answer(R(), self.outcome(status="completed"), None, "strict")
         self.assertEqual(seen, ["completed"])
 
@@ -523,7 +523,7 @@ class Judge(Base):
             def judge(self, *a, **k):
                 raise AssertionError("an invalid answer is never judged")
         got = br.judge_answer(R(), self.outcome(status="incomplete", invalid="the response status is 'incomplete'"), None, "strict")
-        self.assertEqual(got["disposition"], "s_failed")
+        self.assertEqual(got["disposition"], "spec_failed")
         self.assertIn("'incomplete'", got["problems"][0])
 
 
@@ -592,7 +592,7 @@ class Overloaded(Base):
             script(fake, L[1], CLEAR)
             with self.send_through_transport(run, fake, (503, self.OVERLOADED)):
                 self.assertEqual(review(run, ledger, L[1], persist), "unavailable")
-                first = run.review_states[L[1]]["s_op"]
+                first = run.review_states[L[1]]["spec_op"]
                 o = br.read_ops(run)[first]
                 self.assertEqual(o["state"], "not_executed")
                 self.assertIn("server_is_overloaded", o["detail"])
@@ -601,8 +601,8 @@ class Overloaded(Base):
                 self.assertEqual(br.run_stops(run), [])
                 rows = [r for r in jsonl.read_strict(br.usage_file(run)) if r.get("request") == o["usage_request"]]
                 self.assertEqual([(r["state"], r.get("cost_usd")) for r in rows], [("pending", None), ("settled", 0.0)])
-                self.assertEqual(review(run, ledger, L[1], persist), "s_clear")
-            second = run.review_states[L[1]]["s_op"]
+                self.assertEqual(review(run, ledger, L[1], persist), "spec_clear")
+            second = run.review_states[L[1]]["spec_op"]
             self.assertNotEqual(second, first)
             self.assertEqual(br.read_ops(run)[first]["state"], "not_executed")
 
@@ -610,6 +610,6 @@ class Overloaded(Base):
         with rworld(kind="review") as (run, ledger, fake, persist):
             with self.send_through_transport(run, fake, (503, b'{"error": {"message": "unavailable"}}')):
                 self.assertEqual(review(run, ledger, L[1], persist), "unavailable")
-            op = run.review_states[L[1]]["s_op"]
+            op = run.review_states[L[1]]["spec_op"]
             self.assertEqual(br.read_ops(run)[op]["state"], "unknown")
             self.assertIn("no known outcome", br.hold_reason(run, L[1], br.own_status(run, ledger, L[1])))
