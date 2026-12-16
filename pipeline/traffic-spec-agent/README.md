@@ -62,8 +62,8 @@ removed, not kept.
 | `prompts/*.md` | eleven files: `plan`, `plan_aggregates`, `code`, `code_concept`, `concept_repair`, `node_repair`, the second vendor's `review_concept`, `verify_aggregate` and the rule reviewer's `review_spec`, and the judges `adjudicate_concept` and `recheck_concept` | yes, law-free |
 | `harness/` | the loop, its phases and the modules they share, grouped by role (see *Harness structure*) | code |
 | `recorded/` | recorded driving data, shared by training and evaluation: the training dataset built from one delivery (`dataset`), the label contract (`labels`), the projection onto the active split (`projection`), verdict joins and scoring (`scoring`), what a manifest lets a rule decide (`decidability`) and the report-only source check (`source_check`); see *The training dataset* | code |
-| `scripts/gen_ontology.py`, `scripts/RegionKinds.lean`, `scripts/diagnostics/`, `scripts/setup_reviewer.sh` | the ontology generator, the exporter of the region kinds Core declares at each region argument, the doctor (`prompts vocabulary-free` holds the templates to injected context only: no vocabulary id, parameter or corpus-defined term in a rule) and the reviewer's one-time key setup | code |
-| `library/TrafficSpec/Gaps/proposals.jsonl`, `decisions.jsonl` | what the frozen vocabulary cannot carry (kinds `atom` and `operator`, proposed by plan and repair sessions, and `scope`, filed by the harness for a duty only laws outside the corpus give), decided by the operator (`retired` when the ontology or Core now carries it, `rejected` when the span is carried as it is); one ledger for every run, each plan shown only the gaps on its own corpus's laws (and its base run's); ids come from `counter.txt` beside it, which only grows | operator-decided |
+| `scripts/gen_ontology.py`, `scripts/RegionKinds.lean`, `scripts/MaskDependencies.lean`, `scripts/export_deferred_gaps.py`, `scripts/diagnostics/`, `scripts/setup_reviewer.sh` | the ontology generator, the exporter of the region kinds Core declares at each region argument, the exporter of the masks that leave an atom unknown (what a manifest must mask beside an atom for Core to leave it unknown, and which other masks do; derived by evaluating Core, cached under `library/.lake/mask_dependencies/`, and read by validator A's check of the `blind` scenario), the writer of the operator's carried-over gaps (`config/deferred_gaps.jsonl`, from an earlier run's gap ledger at a fixed commit: `python -m scripts.export_deferred_gaps --commit <commit> --run <source run> --ids <id>,…`), the doctor (`prompts vocabulary-free` holds the templates to injected context only: no vocabulary id, parameter or corpus-defined term in a rule) and the reviewer's one-time key setup | code |
+| `library/TrafficSpec/Gaps/proposals.jsonl`, `decisions.jsonl` | what the frozen vocabulary cannot carry (kinds `atom` and `operator`, proposed by plan and repair sessions, and `scope`, filed by the harness for a duty only laws outside the corpus give), decided by the operator (`retired` when the ontology or Core now carries it, `rejected` when the span is carried as it is); one ledger for every run, each plan shown only the gaps on its own corpus's laws (and its base run's); ids come from `counter.txt` beside it, which only grows. Pending gaps of an earlier run are carried over only through the operator's `config/deferred_gaps.jsonl` (`harness/store/deferred_gaps.py`; an empty file carries none): a new run binds each row on a law of its corpus to that law's text, refuses to start on a row that no longer matches, and fixes the list and its rows in its own directory (`deferred_gaps.json`); every gap view of the run shows each row as a pending context row under its source identity (`<source run>:<source id>`) until the run files the gap itself | operator-decided |
 | `results/<run>/` | per-run artifacts: `copy.json` (a subset run's source, its digests and what was copied, written once at the run's first launch), `copied_review/` (a subset run's review evidence copied from its source: the copied operations log and their calls' files), `options.json`, `reading.json` (the run's reading, with the admitted aggregates), `definition_resolution.json`, `aggregate_selection.jsonl`, `aggregate_certificates.jsonl`, `rulings.jsonl`, `review_evidence.jsonl` (the rule review's rows: every row is evidence; only a row the run's state points at, whose key equals the key computed now, is a review credential), `training_data.json` (which laws have training data, written once when the labels stage first fixes its comparison set, then only read and verified on every read), `recheck_answers.jsonl` (each valid concept recheck answer, under the digest of its full prompt, model and effort, taken again in any later iteration or restart of the run instead of a new session; never a ruling), the law, concept and node ledgers (`ledger.jsonl`, `concept_ledger.jsonl`, `node_ledger.jsonl`), `accepted_nodes.jsonl`, `accepted_concepts.jsonl`, `state.json` (the run's authoritative state: the current iteration's progress, the ledgers, the accepted and held records, the aggregate failures and the concept versions found defective), `mapping.json`, `AUTO_NOTES.md`, `TO_USER.md`, `coder_doubts.jsonl` (each doubt a node coder left in its task's `node_report.json` on a passing gate, and each defect of such a report's form, also listed in `TO_USER.md`; recorded only, it changes no verdict), `summary.json`, `review_infra.jsonl` (the rule review's infrastructure failures, append only), `usage.jsonl` (each session's spend, a `pending` row before a reviewer request and a `settled` row after it), `validator_fault.txt` (only when the validator itself failed), `handoff/` (a split run's checkpoint manifest and file list, see *Remote generation, review and local label check*), and per iteration `iter-NNN/{plan,repair,validate,review,code,integrate}` (a coding task's directory keeps its `baseline.json` and `toolchain.jsonl`, each lake or Lean call of its gates with the attribution), with the rule review's operations log `iter-NNN/review_operations.jsonl` and each call's files under `iter-NNN/review_calls/` (append only, never rolled back with a candidate) | run output |
 
 ## Harness structure
@@ -74,13 +74,13 @@ modules the stages share sit in one folder each.
 | folder | modules | what it holds |
 |---|---|---|
 | `harness/` | `__main__.py`, `loop.py` | the CLI (`python -m harness …`) and the iteration driver: ledger transitions, dependency order, deferral, stop conditions |
-| `harness/phases/` | `plan.py`, `aggregate.py`, `validate.py`, `review.py`, `behaviour_review.py`, `review_spec.py`, `s_render.py`, `s_checks.py`, `review_repair.py`, `training_data.py`, `code.py`, `integrate.py`, `feedback.py` | one module per stage of the loop (`behaviour_review.py` is the rule review stage: the registry of reviewer implementations, the review rows and credentials, the operations log, the operator's reconcile and acknowledge, and the review hook of a candidate; the rule reviewer S is `review_spec.py` (on the run's reviewer model; its bounds and its implementation digest of that model, registered as `s` with its stand-in `s-test`), `s_render.py` (its request: the law, its definitions, the conventions, the atom table and the law's rules as Lean exports them) and `s_checks.py` (the answer's checks and the fixed rules that turn its ratings into findings, holes and a disposition); `review_repair.py` is the labels stage's repair of review findings on the two lines `training_data.py`'s frozen table decides; `plan.py` also runs the concept and node repair sessions; `validate.py` also holds the judge sessions' launcher and the contracts table every reviewer and judge is shown; `review.py` is the second vendor's review of concepts, its adjudication, the replay of earlier rulings and the dependency-defect reports) |
-| `harness/model/` | `blueprint.py`, `corpus.py`, `definitions.py`, `mapping.py`, `nodeid.py`, `ontology.py`, `reading.py`, `units.py` | the pipeline's data: blueprint records, the corpus and its mechanically resolved definition graph, the mapping index, derived ids and paths, the closed set, the reading, the units (read from Core: factors, dimensions, spellings) and the parser of the figures a law states |
-| `harness/store/` | `paths.py`, `state.py`, `ledger.py`, `gaps.py`, `budget.py`, `owner.py`, `jsonl.py` | where things live and the run's state: options and run directories, the law, concept and node ledgers, the gap ledger, the durable spend record, the owner of the library and its processes, the append-only JSON-lines files |
+| `harness/phases/` | `plan.py`, `aggregate.py`, `validate.py`, `review.py`, `behaviour_review.py`, `review_spec.py`, `s_render.py`, `s_checks.py`, `review_repair.py`, `training_data.py`, `label_check.py`, `label_repair.py`, `candidate.py`, `case_requests.py`, `observable_view.py`, `code.py`, `integrate.py`, `feedback.py` | one module per stage of the loop (`label_check.py` is the label check, deterministic, no model; `label_repair.py` the label repair of one law; `candidate.py` the candidate transaction, a set of changes to the run's library checked on an isolated copy with everything they reach and published whole or not at all; `case_requests.py` the returns asked of a node that does not declare a case another node reads; `observable_view.py` the operator's report of the run's observable readings and identity-class carriers; `behaviour_review.py` is the rule review stage: the registry of reviewer implementations, the review rows and credentials, the operations log, the operator's reconcile and acknowledge, and the review hook of a candidate; the rule reviewer S is `review_spec.py` (on the run's reviewer model; its bounds and its implementation digest of that model, registered as `s` with its stand-in `s-test`), `s_render.py` (its request: the law, its definitions, the conventions, the atom table and the law's rules as Lean exports them) and `s_checks.py` (the answer's checks and the fixed rules that turn its ratings into findings, holes and a disposition); `review_repair.py` is the labels stage's repair of review findings on the two lines `training_data.py`'s frozen table decides; `plan.py` also runs the concept and node repair sessions; `validate.py` also holds the judge sessions' launcher and the contracts table every reviewer and judge is shown; `review.py` is the second vendor's review of concepts, its adjudication, the replay of earlier rulings and the dependency-defect reports) |
+| `harness/model/` | `blueprint.py`, `corpus.py`, `definitions.py`, `mapping.py`, `nodeid.py`, `ontology.py`, `reading.py`, `units.py`, `acquisition.py`, `operator_readings.py` | the pipeline's data: blueprint records, the corpus and its mechanically resolved definition graph, the mapping index, derived ids and paths, the closed set, the reading, the units (read from Core: factors, dimensions, spellings) and the parser of the figures a law states, the operator's acquisition profiles (`config/acquisition_profiles.json`) and readings record (`config/operator_readings.json`, read only) |
+| `harness/store/` | `paths.py`, `state.py`, `ledger.py`, `gaps.py`, `deferred_gaps.py`, `budget.py`, `owner.py`, `jsonl.py`, `stages.py`, `snapshot.py`, `copy_entry.py`, `shared_failures.py` | where things live and the run's state: options and run directories, the law, concept and node ledgers, the gap ledger, the pending gaps carried over from an earlier run, the durable spend record, the owner of the library and its processes, the append-only JSON-lines files, a run's stages (`stages.jsonl`) and the immutable snapshot of a closed stage, a subset run's entry (what it copies from its source run, once), and a gate failure repeated across laws and sessions |
 | `harness/lean/` | `lean.py`, `index_sync.py`, `skeleton.py`, `surface.py`, `render_formula.py`, `relations.py` | everything that reads or writes `library/`: lake calls, the registries, the skeletons, the Core surface, the formula renderer, the check of a trace's supplied relations against Core's computation |
-| `harness/agents/` | `runner.py`, `session.py`, `render.py`, `openai_runner.py` | agent sessions (launch, relaunch on refusal, jail and allow-list), prompt filling and JSON extraction; `openai_runner.py` makes one OpenAI Responses API call per tool-less session, in JSON mode, and one request at a time of a reviewer's tool session (`session.run_tools`) |
-| `harness/checks/` | `validate_a.py`, `gate.py`, `aggregates.py` | the deterministic acceptance checks: validator A, the gate, the aggregate validator |
-| `harness/tools/` | `split.py`, `score_split.py`, `handoff.py` | operator commands: the train/full Core swap, the test-run scorer, and the export and verification of a split run's checkpoint |
+| `harness/agents/` | `runner.py`, `session.py`, `render.py`, `openai_runner.py`, `shell_guard.py` | agent sessions (launch, relaunch on refusal, jail and allow-list), prompt filling and JSON extraction; `shell_guard.py` is the PreToolUse hook that runs a session's shell call only when its whole argument list equals a command of its allow-list; `openai_runner.py` makes one OpenAI Responses API call per tool-less session, in JSON mode, and one request at a time of a reviewer's tool session (`session.run_tools`) |
+| `harness/checks/` | `validate_a.py`, `gate.py`, `aggregates.py`, `reuse.py` | the deterministic acceptance checks: validator A, the gate, the aggregate validator, and the gate's structural reuse checks (literal instances of a catalogued body in Core's exported, unexpanded syntax) |
+| `harness/tools/` | `split.py`, `score_split.py`, `handoff.py`, `stage.py` | operator commands: the train/full Core swap, the test-run scorer, the export and verification of a split run's checkpoint, and a run's stage transitions and the amendment of its active stage, with the commands that read and restore a closed stage |
 
 Imports point one way. `model/` and `store/` import nothing else in the harness; `lean/` and
 `agents/` build on them; `checks/` builds on `model/`, `store/` and `lean/`; `phases/` uses all
@@ -199,7 +199,7 @@ is appended through the budget's reconciled settlement under the request's own l
 and a request already settled, not in the usage file, or held by a review call of unknown outcome (its
 slot is reconciled instead) is refused with nothing written. `rereview` (a record with `run_id`, `law`, `decision: rereview`, `by`
 and `reason`) makes the law's next review send a fresh call instead of carrying its earlier answer;
-it is not a stop. `finding`, `redraft` and `limits` are not implemented and are refused.
+it is not a stop. Any other decision is refused.
 
 ```bash
 python -m harness stage handover <run> --to <review|labels> [--dataset <dataset>] [--behaviour_reviewer <name>]   # may the launcher enter that stage itself now (exit 0), or why the run waits (1) or needs the operator (4)
@@ -222,8 +222,8 @@ cd library && lake build monitor && lake exe monitor --manifest <case>/manifest.
 python -m harness split --use train                        # before the next training run
 ```
 
-The harness has no feedback mode: a gated node is accepted on its gate, and with `--label_repair` its
-law is accepted once the label check routes it there; `--feedback` is refused as an unknown option.
+A gated node is accepted on its gate, and with `--label_repair` its law is accepted once the label
+check routes it there. `loop` refuses an option that `Options` (`harness/store/state.py`) does not define.
 Pass the other run options explicitly rather than relying on the defaults: `--workers` is 4 (up to four concepts
 or nodes coded, and up to four laws reviewed, at a time; set it to the parallelism wanted), `--max_iterations` is 3, and
 `--plan_batch` is 8 (`--plan_batch 1` plans each law in its own session, root laws first, so a law
@@ -353,98 +353,69 @@ comparison set then records each dataset's data version, index digest and split 
 `data_version` and `index` are digests over those, in key order. Two datasets of one delivery, the
 same data version twice, or datasets of different splits are refused. One folder reads exactly as before.
 
-**The behaviour review and its two judges.** The node behaviour review and its two judges are retired
-(run version 3): a gated node is accepted, and its law is checked by the label check; the concept review
-below is unchanged, and the aggregate verifier takes its own `--aggregate_verifier_model`,
-`--aggregate_verifier_effort` and `--aggregate_verifier_budget_usd`. The rest of this section describes
-the retired review for the shared mechanics the concept review refers to. `--reviewer_model <model>` is required (a model of
-another vendor than the agents', such as an OpenAI model; `--allow_same_vendor` overrides the check;
+**The concept reviewer's session.** `--reviewer_model <model>` is required: a model of another
+vendor than the agents', such as an OpenAI model (`--allow_same_vendor` overrides the check;
 `OPENAI_API_KEY` must be set in the loop's shell, and no Claude session is launched with it; only
-`--dry_run` runs without it). The *behaviour review*, one per node the gate accepts, writes each
-divergence between the rule and the law as a trace in the decoder's format, a grounding of the
-rule's binders, and a *case*: a formula of the specification language (`{case_language}`, generated
-from `Core/Language/Export.lean`) over the catalogue of atoms and primitives a case may name
-(`{case_vocabulary}`, generated from the active Core and the run's ontology), true at one
-observation `at`, that states the facts the law's verdict turns on. A case names concrete classes,
-never an aggregate, a parameter, an assumption, a rule or a concept; its units must agree (Core's
-dimension check, `DimCheck` in `Certificate.lean`, with the units of `Dimensions.lean`, generated
-from the units ATOMS.md states). A Lean program
-(`Certificate.record`, one `CERT` line per divergence it is given, run on each check and on each
-submitted divergence) decodes the trace and the case strictly,
-runs the trace check (`Core/Evidence/TraceLint.lean`: identity, a static map, valid geometry,
-path length, heading against yaw rate — exact, no tolerance; the occupancy of an observed track
-is not written by the reviewer but derived from its footprint and the boundaries, over closed
-sets, before the check; a fresh hand-written trace holding a key the decoder does not read is refused,
-naming the key; a relation Core can compute from the scene is never supplied: a fresh trace
-that supplies one is refused, and a saved trace replayed later has it stripped and the case
-certified again, invalid when it rested on the supplied value), the witness check, the case check and the case at `at`, and then the rule's verdict at
-`at` with each referenced aggregate's membership forced true and false; when the case is not true at
-`at`, it names the conjunct that is not, and within a conjunct over every road user the fact and
-the user. The reviewer runs this program itself before it answers. Its session has two function
-tools and no other:
-- `check_divergence` runs one divergence, in a directory of its own under `review/checks/`, and
-  returns what the harness would make of it, with the messages. No judge is asked. The check and
-  the submitted answer decide each divergence by one function (`divergence_status`), so the status
-  a check reports is what the review does with that divergence.
-- `submit_review` runs the schema checks and the same program on the exact answer. An answer with
-  a schema defect, or a divergence that cannot be evaluated, comes back while submissions remain;
-  the last submission stands.
+`--dry_run` runs without a reviewer). The rule reviewer S calls the same model (see *Status of the
+review stage*). The aggregate verifier is configured on its own: `--aggregate_verifier_model` (also
+required), `--aggregate_verifier_effort` and `--aggregate_verifier_budget_usd`. A concept the gate
+accepts is reviewed in one tool session (`session.run_tools`, from `harness/phases/review.py`) with
+two function tools and no other:
+- `run_instance` runs one divergence, in a directory of its own under the review directory's
+  `checks/`, and returns what the harness makes of it with the messages: `confirmed`,
+  `agrees`, `unusable` or `schema defects`. No adjudicator is asked.
+- `submit_review` runs the schema checks and the same program on every divergence of the exact
+  answer. An answer with a schema defect, or a divergence that cannot be evaluated, comes back while
+  submissions remain; the last submission stands.
 
-A concept is reviewed by one session.
+Both run one Lean program over the divergences they are given (`execute_concept_divergences`). It
+decodes each trace, derives the occupancy of every observed track from its footprint and the
+boundaries (`TraceLint.completeOccupancy`), runs the trace check (`TraceLint.checkTrace` in
+`Core/Evidence/TraceLint.lean`: exact, with no tolerance), and then runs the concept, as the
+divergence's instance names it (`Concept.asRule`), at the observation `at`. A fresh trace holding a
+key the decoder does not read is refused, naming the key. A relation Core can compute from the scene
+is never supplied (`harness/lean/relations.py`): a fresh trace that supplies one is refused, and a
+saved trace replayed later has it stripped and is run again.
 
 `--review_checks` (8) and `--review_submissions` (3) are counted apart, so a submission is always
 possible once the checks are spent; a session may make up to four requests more than its checks and
-submissions, for answers that call no tool. A divergence is run once per session (a divergence with
-a schema defect is not run at all): the rule, the concepts and the reading do not change while the
-session runs. Each launch keeps its evidence in its own directories (`review/checks/L<launch>/`,
-`review/submissions/L<launch>/`). Each request is reserved and recorded on its own
-(`<label>:<subject>:L<launch>.r<n>` in `usage.jsonl`; the judges' rows also carry the node), and the
-session has one deadline, `--session_timeout`. A request the API refuses or fails relaunches the
-whole session, as for any session, with no retry inside the request (the first relaunch after the
-API failed a request, a 5xx, a timeout or a lost answer, comes after a minute); the API's reason, sanitized,
-is kept in the session's stream. A certificate program that does not run defers at stage
-`certificate`, for a rule or a concept; the diagnosis of a case that is not true is an aid only,
-and when it does not run the certificate stands without it. A case whose execution refutes the
-reviewer (the rule already gives the verdict claimed for the law) is an advisory, unless it extends a
-case to extend: that one is judged again; a challenge that
-is still defective leaves the review undecided, and unless another case is upheld it defers the law at stage
-`reviewer`, as an invalid judge does below. Before the reviewer is asked, the harness computes the
-history the rule's verdict at an observation reads (nested windows added up, one observation more
-per `rises`, a window ahead counted ahead, a concept read with its call's values) and states it with
-the parameters. A message on a sparsely sampled look-back names the rule's time and distance
-parameters with their values. Every advisory or divergence
-situation of the reviewer that names a proposed parameter of the rule by its id is copied to
-`TO_USER.md` under that parameter's review line, labelled with what became of it (information
-only; it routes nothing). An admitted divergence goes to *stage A*
-(a tool-less session of the agents' vendor), which decides the law's
-verdict on the rendered case from the law, the posted definitions that apply to it and the case's
-contracts — never seeing the rule, the record, the reviewer's prose or any mapping. Where the
-rule's verdict at `at` differs (compliant and not applicable count alike), *stage B*
-decides whether the mismatch is a defect (`upheld`, the only outcome that
-returns the node), a disclosed reading the words permit, a size-dependent mismatch on a reviewed
-parameter (dismissed) or an unreviewed one (`parameter_question`, a question in `TO_USER.md`; the
-node proceeds), or a membership the aggregate gate admitted (`verified_aggregate`, available only
-when the forced memberships mechanically show it). A rule unknown only because an admitted
-aggregate leaves a class unresolved is an advisory before either judge. A judge whose answer stays
-invalid after one re-ask defers the law (its node is coded again next iteration, no attempt
-counted); a second consecutive deferral closes it (`judge_protocol_failure`). Each digest hashes
-the exact request a judge was sent; within a review, a stage A or stage B request identical to one
-already answered takes that answer back instead of a new session, each stage on its own digest.
+submissions, for answers that call no tool. A divergence is run once per session (one with a schema
+defect is not run at all): the concept, the reading and Core do not change while the session runs.
+Each launch keeps its evidence in its own directories (`checks/L<launch>/`,
+`submissions/L<launch>/`). Each request is reserved and recorded on its own
+(`review_concept:<concept>:L<launch>.r<n>` in `usage.jsonl`), and the session has one deadline,
+`--session_timeout`. A request the API refuses or fails relaunches the whole session, as for any
+session, with no retry inside the request (the first relaunch after the API failed a request, a
+5xx, a timeout or a lost answer, comes after a minute); the API's reason, sanitized, is kept in the
+session's stream.
 
-**Rulings.** Every ruling is kept in `results/<run>/rulings.jsonl` (append-only; a concept ruling
+A review that cannot decide defers the concept, at one of four stages:
+- `certificate`: the review's Lean program did not run. The concept is held, nothing is counted, and
+  `TO_USER.md` asks for the loop to be run again later.
+- `reviewer`: no usable answer came, or a challenge could not be evaluated and no item is upheld;
+  `evidence`: a challenge to carry over was not extended. The concept is coded again next
+  iteration; after `--session_retries` + 1 consecutive deferrals at one stage, it is held and every
+  law that reaches it waits for the operator, uncharged.
+- `concept_adjudication`: the adjudicator's answer stays invalid after one re-ask, and an item is
+  never upheld by default. A second consecutive deferral closes the concept
+  (`judge_protocol_failure`).
+
+A judge's valid answer is kept with the digest of its prompt, model and effort, and the same request
+asked again in the same directory takes it back instead of a new session.
+
+**Rulings.** Every concept ruling is kept in `results/<run>/rulings.jsonl` (append-only; a ruling
 is identified by its challenge or its structural finding, and a re-judgment appends a row that
-supersedes the previous one). Since run version 3 only concept rulings are written; a node has no
-obligations. An operator who finds a ruling wrongly upheld sets its `ruling` to `retired`.
+supersedes the previous one). The rule review writes no ruling there: its rows are kept in
+`review_evidence.jsonl`. An operator who finds a ruling wrongly upheld sets its `ruling` to `retired`.
 `--review_effort` (high) sets the reviewer's reasoning effort.
 
-**The concept review.** A concept the gate accepts is reviewed the way a rule is: the second vendor
-(`prompts/review_concept.md`) reads the contract, the record with the coder's readings, and the body
-rendered as prose, and writes every situation in which the body decides differently from the
+**The concept review.** The second vendor (`prompts/review_concept.md`) reads the contract, the
+record with the coder's readings, and the body rendered as prose, and writes every situation in which the body decides differently from the
 contract as a trace with an instance (a spelling for each literal formal, a value for each
 parameter, a value for each `nat` formal, a track for each track formal) and the observation `at`
 the verdict is read at; the harness runs the concept on it as a rule (`Concept.asRule`), so a
 divergence counts only where the body's executed verdict at `at` differs from the contract's. The reviewer runs each divergence first with `run_instance`, and submits with
-`submit_review`, under the same counts as the rule review. One on which the body gives the
+`submit_review`, under the counts above. One on which the body gives the
 contract's verdict is an advisory, and a challenge that still cannot be run
 (a schema defect, a trace that does not decode, an incomplete trace) defers the concept at stage
 `reviewer` unless an item is upheld. The record shown names the literal formals the instance fills
