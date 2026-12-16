@@ -13,7 +13,7 @@ the repository's history (`tests/r9_library.py`). After them, `intake.py` applie
 post-processing under this tree's ontology.
 
 ```
-python -m unittest discover -s pipeline/evaluation/overlays/tests      # from pipeline/traffic-spec-agent/
+python -m unittest discover -s pipeline/evaluation/overlays/tests      # from pipeline/traffic-spec-agent/; development only, not versioned
 ```
 
 ## `delivery_1108_to_c42.py`

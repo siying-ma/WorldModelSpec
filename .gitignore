@@ -30,3 +30,13 @@ pipeline/traffic-spec-agent/archive/
 pipeline/traffic-spec-agent/logs/
 pipeline/DesignFile
 pipeline/datasets/
+
+# Test scripts: development only, never part of the delivered pipeline. They stay in each working
+# copy and are not versioned; scripts/tests/README.md keeps the folder.
+pipeline/traffic-spec-agent/scripts/tests/*
+!pipeline/traffic-spec-agent/scripts/tests/README.md
+pipeline/evaluation/verifier_tools/tests/
+pipeline/evaluation/overlays/tests/
+pipeline/evaluation/lib/test_*.py
+pipeline/ontology_provenance/nrs_tools/test_*.py
+pipeline/theorem_proving/dag/test_*.py
