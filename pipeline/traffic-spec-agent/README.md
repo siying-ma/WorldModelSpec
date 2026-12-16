@@ -1495,7 +1495,7 @@ node repair) a node may not gain a dependency on a node not usable for building
 (`Run.provider_code`, in the transaction's own view of the plans). These checks are what make a dependency the text states mechanically a
 declared composition: the cycle and fence checks see declared compositions only. The source,
 fetched whole from the corpus with the definitions that apply to it, is shown to the planner, the
-repair, the coder, the reviewer and both judges, and joins the node's dependency context.
+repair, the coder and the rule reviewer S, and joins the node's dependency context.
 
 **No effect.** A node a normative reference names that provides nothing otherwise for the referring
 node's duty is a `no_effect` entry on the reference span (`{span, rule, map, reason, why}`, reason
