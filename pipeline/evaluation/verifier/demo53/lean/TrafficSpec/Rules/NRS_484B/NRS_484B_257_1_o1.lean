@@ -20,7 +20,7 @@
     s1: atoms ['ru.aggregate=DEF-NRS-484A-285::traffic', 'dev.human_direction', 'dev.traffic_signal', 'dev.inoperative', 'dev.governs', 'st.lane_enters', 'st.intersection'], derived []
     s3: atoms ['dev.stop_sign', 'dev.yield_sign', 'dev.governs', 'st.lane_enters', 'st.intersection', 'st.travel_region', 'st.lane', 'rel.occupies'], derived []
     s4: atoms ['ru.aggregate=DEF-NRS-484A-320::vehicle'], derived []
-    s5: atoms ['st.stop_line', 'st.crosswalk', 'st.entrance_of', 'st.intersection', 'rel.occupies', 'prim.region_offset_along', 'st.region_geometry'], derived ['drv.position.halted_at_region', 'drv.position.halted_short_of_region']
+    s5: atoms ['st.stop_line', 'st.crosswalk', 'st.entrance_of', 'st.intersection', 'rel.occupies', 'prim.region_offset_along', 'st.region_geometry'], derived ['drv.position.halted_at_region', 'drv.position.halted_short_of_region', 'drv.motion.halted']
     s6: atoms [], derived ['drv.motion.halted', 'drv.motion.slowing']
 
   How each is written.
@@ -50,6 +50,12 @@
     the body is within p.stop_point_tolerance of the place (st_region_geometry_distance) and not past
     it (prim_region_offset_along ≥ 0, and the footprint off a crosswalk or j). Several marks of the
     governing kind: the act at any one of them.
+    Minimum stop duration (the record's reading of 'stop'): each halt by a position concept counts
+    only conjoined with `restedLong`, `sinceRise (drv_motion_halted p.speed_resolution) ≥
+    p.min_stop_duration`, read at that observation itself (no window behind it). Where x is moving
+    the position concept is false, so the conjunction never reads an undefined sinceRise; a rest
+    held from the first observation is timed from it (Core's sinceRise). The yield sign's
+    "slowed or stopped" (`slowNear`) keeps drv_motion_halted without a duration, as the record says.
     The search is `since (¬ reset) act` read at the observation before the event: the act at some
     observation no later than it with no reset after. A reset is x's previous occurrence of the
     event for the same place (E1: `rises (occupies x j)`; E2: `rises (occupies x k)`, `resetWalk`) or
@@ -83,6 +89,7 @@ def vX : Arg := .var "x"
 
 /-- The reading's parameters; no value of any of them lives in this file. -/
 def pDecelResolution : Term := .param "p.decel_resolution"
+def pMinStopDuration : Term := .param "p.min_stop_duration"
 def pSpeedResolution : Term := .param "p.speed_resolution"
 def pStopPointTolerance : Term := .param "p.stop_point_tolerance"
 
@@ -191,9 +198,15 @@ def slowNear (r : String) : Formula :=
                (.derived "drv_motion_halted" [vX] [pSpeedResolution]))
       (.and (.cmp (dist r) .le pStopPointTolerance) (.cmp (offsetAlong r "c") .ge zeroMetres)))
 
+/-- x has been at rest for at least p.min_stop_duration: the time since drv.motion.halted last
+    became true, read at this observation (a rest from the first observation is timed from it). -/
+def restedLong : Formula :=
+  .cmp (.sinceRise (.derived "drv_motion_halted" [vX] [pSpeedResolution])) .ge pMinStopDuration
+
 /-- The act done at stop line `l`. -/
 def lineDone (l : String) : Formula :=
-  .or (.derived "drv_position_halted_at_region" [vX, .var l] [pSpeedResolution, pStopPointTolerance])
+  .or (.and (.derived "drv_position_halted_at_region" [vX, .var l] [pSpeedResolution, pStopPointTolerance])
+            restedLong)
       (slowNear l)
 
 /-- The act at a pavement stop line marking c. -/
@@ -202,7 +215,8 @@ def lineAct : Formula :=
 
 /-- The act short of region `r` (a crosswalk, or j), along c. -/
 def shortAct (r : String) : Formula :=
-  .or (.derived "drv_position_halted_short_of_region" [vX, .var "c", .var r] [pSpeedResolution, pStopPointTolerance])
+  .or (.and (.derived "drv_position_halted_short_of_region" [vX, .var "c", .var r] [pSpeedResolution, pStopPointTolerance])
+            restedLong)
       (.and (.not (occ r)) (slowNear r))
 
 /-- The act before some crosswalk marking c. -/

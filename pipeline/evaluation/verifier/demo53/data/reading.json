@@ -23,12 +23,20 @@
    "source": "operator decision, 2026-12-10"
   },
   {
+   "name": "p.approach_view_distance",
+   "value": 50,
+   "unit": "m",
+   "convention": "sight distance along a crossing highway, from the point of it nearest a vehicle stopped on an approach, at or above which the driver has a view of approaching traffic on it: the stopping sight distance of a vehicle approaching on that highway at an urban design speed of 40 km/h",
+   "source": "AASHTO A Policy on Geometric Design of Highways and Streets, 2018, Table 3-1 (stopping sight distance 50 m at 40 km/h)",
+   "proposed": "copied demo52-1214-0521"
+  },
+  {
    "name": "p.basic_speed_decel_dry",
    "value": 4.5,
    "unit": "m/s^2",
    "convention": "deceleration of the stopping-distance model on a dry surface",
    "source": "braking studies of passenger cars on dry pavement (comfortable hard braking)",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
   },
   {
    "name": "p.basic_speed_decel_ice",
@@ -36,7 +44,7 @@
    "unit": "m/s^2",
    "convention": "deceleration of the stopping-distance model on an icy or snow-covered surface",
    "source": "tyre-road friction on ice and packed snow (friction coefficient about 0.15)",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
   },
   {
    "name": "p.basic_speed_decel_wet",
@@ -44,7 +52,7 @@
    "unit": "m/s^2",
    "convention": "deceleration of the stopping-distance model on a wet surface or in precipitation",
    "source": "AASHTO Green Book, stopping sight distance (deceleration 3.4 m/s^2 for wet pavement)",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
   },
   {
    "name": "p.basic_speed_lateral_accel",
@@ -52,7 +60,7 @@
    "unit": "m/s^2",
    "convention": "lateral acceleration on a curve (speed squared times curvature) beyond which a speed is not reasonable for the curve: driver comfort limit of side friction",
    "source": "AASHTO Green Book, side friction factors for horizontal curves and driver comfort studies",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
   },
   {
    "name": "p.basic_speed_reaction_time",
@@ -60,7 +68,7 @@
    "unit": "s",
    "convention": "perception-brake reaction time of the stopping-sight-distance model: the time a vehicle keeps its speed before braking",
    "source": "AASHTO Green Book, stopping sight distance (brake reaction time 2.5 s)",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
   },
   {
    "name": "p.caravan_entry_headway",
@@ -68,7 +76,7 @@
    "unit": "s",
    "convention": "total time headway an entering vehicle needs, ahead of and behind it, at the follower's speed",
    "source": "a two-second following headway behind the entering vehicle plus a 1.75 s lead gap ahead of it (merging gap-acceptance practice); the 4.0 s value (two seconds on both sides) judged insufficient caravan gaps of about 30.3 to 31.0 m at 6.1 to 6.5 m/s that the label evidence takes as sufficient",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
   },
   {
    "name": "p.caravan_entry_vehicle_length",
@@ -76,7 +84,7 @@
    "unit": "m",
    "convention": "length of the design vehicle that must fit into the space between consecutive caravan members",
    "source": "AASHTO Green Book passenger-car design vehicle (P)",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
   },
   {
    "name": "p.course_reversal_min_angle",
@@ -84,7 +92,7 @@
    "unit": "deg",
    "convention": "heading change beyond which a movement counts as a reversal of course rather than a perpendicular turn: the bisector between a perpendicular exit and a reversed course, the same bisector convention as p.left_turn_min_angle",
    "source": "bisector convention of the catalogue's turn angles",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
   },
   {
    "name": "p.course_reversal_window",
@@ -92,7 +100,7 @@
    "unit": "s",
    "convention": "longest time a reversal of course takes, including one made in several movements (a three-point turn) at manoeuvring speed: the window over which the heading change of a U-turn is integrated",
    "source": "observed durations of three-point turns; AASHTO Green Book minimum turning paths",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
   },
   {
    "name": "p.crest_vicinity_distance",
@@ -100,7 +108,7 @@
    "unit": "m",
    "convention": "ground distance from a crest within which a road user is upon its approach or near it: the stretch on either side of the crest of a crest vertical curve over which the view along the road is restricted, taken as the stopping sight distance at urban arterial design speed",
    "source": "AASHTO Green Book stopping sight distance and crest vertical curves",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
   },
   {
    "name": "p.curvature_resolution",
@@ -108,7 +116,7 @@
    "unit": "1/m",
    "convention": "horizontal curvature at or below which a roadway counts as straight: the noise floor of a curvature estimated from mapped centrelines (a radius beyond which an alignment is treated as a tangent)",
    "source": "AASHTO Green Book horizontal alignment; map centreline fitting error",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
   },
   {
    "name": "p.decel_resolution",
@@ -116,7 +124,7 @@
    "unit": "m/s^2",
    "convention": "longitudinal deceleration at or below which a measured acceleration counts as none: the noise floor of accelerations estimated from tracked positions or vehicle accelerometers",
    "source": "naturalistic driving study practice (accelerometer noise floor of about 0.03 g)",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
   },
   {
    "name": "p.following_headway_dry",
@@ -124,7 +132,7 @@
    "unit": "s",
    "convention": "time-headway rule on a dry surface: gap at least the follower's speed times this headway",
    "source": "three-second rule recommended as the minimum following time in good conditions by current state driver handbooks and NHTSA driver guidance (the older two-second rule is the bare minimum it replaced); label evidence: recording cbce131a50e3:54ca96053b99, labelled violated, is judged compliant under 2 s at every observation while x follows track 28",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
   },
   {
    "name": "p.following_headway_ice",
@@ -132,7 +140,7 @@
    "unit": "s",
    "convention": "time-headway rule on an icy or snow-covered surface",
    "source": "driver handbooks' extended following time on ice and snow",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
   },
   {
    "name": "p.following_headway_wet",
@@ -140,7 +148,7 @@
    "unit": "s",
    "convention": "time-headway rule on a wet surface",
    "source": "driver handbooks' doubling of the following time on wet roads",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
   },
   {
    "name": "p.lane_change_headway",
@@ -148,7 +156,7 @@
    "unit": "s",
    "convention": "time headway a lane change leaves to each road user in the lane moved into: the longitudinal gap between the bodies at least the speed of the one behind times this headway (critical lead and lag gaps of lane-change gap acceptance)",
    "source": "freeway lane-changing gap-acceptance studies (Toledo, Koutsopoulos and Ben-Akiva 2003 on NGSIM-type data; critical lead and lag gaps of about one second)",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
   },
   {
    "name": "p.left_turn_min_angle",
@@ -156,7 +164,15 @@
    "unit": "deg",
    "convention": "heading change since entering an intersection beyond which the movement counts as a left turn rather than a through movement: the bisector between a through and a perpendicular exit leg",
    "source": "turning-movement count classification by exit leg (ITE Manual of Transportation Engineering Studies)",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
+  },
+  {
+   "name": "p.min_stop_duration",
+   "value": 0.5,
+   "unit": "s",
+   "convention": "minimum stop duration: the shortest time a vehicle's measured speed must stay at or below the stop-detection resolution, timed from the observation it comes to rest, for its motion to show complete cessation rather than the speed trough of a rolling stop; a vehicle that decelerates to and re-accelerates from the resolution at 0.4 m/s^2 or more spends less than this time below it",
+   "source": "operator reading of NRS-484B-257-1 (the required stop lasts no shorter than a minimum stop duration); kinematic bound 2 x 0.1 m/s / 0.4 m/s^2 = 0.5 s",
+   "proposed": "copied demo52-1214-0521"
   },
   {
    "name": "p.passing_manoeuvre_window",
@@ -164,7 +180,7 @@
    "unit": "s",
    "convention": "longest time a heavy vehicle's passing manoeuvre spends on either side of the moment it is moving past the passed vehicle out of that vehicle's line: the closing up and pulling out before it leaves the line, and the occupancy of the passing lane after it last travelled behind the passed vehicle in its line",
    "source": "passing sight distance elements of highway geometric design guidance (initial manoeuvre and passing-lane occupancy times), lengthened for heavy passing vehicles",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
   },
   {
    "name": "p.right_turn_min_angle",
@@ -172,7 +188,7 @@
    "unit": "deg",
    "convention": "heading change to the right since entering an intersection or entrance beyond which the movement counts as a right turn rather than a through movement: the bisector between a through and a perpendicular exit leg",
    "source": "geometry of a four-leg intersection (through leg at 0 degrees, perpendicular leg at 90 degrees)",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
   },
   {
    "name": "p.same_direction_tolerance",
@@ -180,7 +196,7 @@
    "unit": "ratio",
    "convention": "cosine of the largest heading difference at which two road users count as travelling in the same direction",
    "source": "car-following pair extraction practice in trajectory analysis",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
   },
   {
    "name": "p.speed_resolution",
@@ -188,7 +204,7 @@
    "unit": "m/s",
    "convention": "stop detection: a measured speed at or below this resolution counts as no movement",
    "source": "stop-detection thresholds of naturalistic-driving and stop-compliance studies",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
   },
   {
    "name": "p.stop_point_tolerance",
@@ -196,7 +212,7 @@
    "unit": "m",
    "convention": "stop-point tolerance of the approach convention: the ground distance between a vehicle's body and a stopping mark within which a halt counts as made at the mark, and beyond which the vehicle is outside the mark's stopping zone: the longitudinal positioning spread of drivers stopping at a line plus localisation error",
    "source": "MUTCD 2009 section 3B.16 (stop line set back about 4 ft from a crosswalk) and stop-line positioning studies",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
   },
   {
    "name": "p.turn_heading_cos",
@@ -204,7 +220,7 @@
    "unit": "ratio",
    "convention": "cosine of the heading departure from the roadway's direction beyond which a vehicle is turning rather than keeping or changing lane (lane-change heading angles stay well below it)",
    "source": "heading-angle distributions of lane changes in trajectory studies",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
   },
   {
    "name": "p.yaw_rate_resolution",
@@ -212,19 +228,15 @@
    "unit": "deg/s",
    "convention": "yaw rate at or below which a heading counts as not changing: the noise floor of the yaw-rate measurement",
    "source": "noise floor of a vehicle yaw-rate measurement (automotive yaw-rate sensors and simulator ground-truth angular velocity resolve well below 0.5 deg/s); a gentle lane change yaws at only about 1 to 2 deg/s, so a floor of 2 deg/s exceeds the yaw rate of the manoeuvre itself and hides its beginning",
-   "proposed": "demo50-1210-0932/iter-004 NRS_484B_413_2",
-   "history": [
-    {
-     "from": 2.0,
-     "to": 0.5,
-     "unit": "deg/s",
-     "origin": "demo50-1210-0932/iter-004 NRS_484B_413_2",
-     "run": "demo50-1210-0932",
-     "iteration": 4,
-     "record": "NRS_484B_413_2",
-     "law": "NRS-484B-413-2"
-    }
-   ]
+   "proposed": "copied demo52-1214-0521"
+  },
+  {
+   "name": "p.yield_braking_lag",
+   "value": 0.5,
+   "unit": "s",
+   "convention": "time a vehicle already moving within an intersection toward another body keeps its speed before its full deceleration takes effect, its driver already facing the conflict: the brake-system actuation lag, without a perception-reaction time",
+   "source": "brake actuation lag of passenger-car braking systems (about 0.3 to 0.5 s) in accident-reconstruction stopping-distance models",
+   "proposed": "copied demo52-1214-0521"
   },
   {
    "name": "p.yield_conflict_centre_distance",
@@ -232,7 +244,15 @@
    "unit": "m",
    "convention": "centre distance at the projected closest approach below which the two bodies' paths conflict: the length of the passenger-car design vehicle, so two cars whose centres pass closer than a car length may touch",
    "source": "AASHTO A Policy on Geometric Design of Highways and Streets, 2018, Table 2-1a (P design vehicle, 19 ft)",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
+  },
+  {
+   "name": "p.yield_conflict_clearance",
+   "value": 1.0,
+   "unit": "m",
+   "convention": "clearance between the bodies of two road users (nearest points of their footprints) below which their passage is a near collision giving rise to the danger of a crash: the minimum clearance a driver keeps to a vehicle passing alongside; zero is contact",
+   "source": "lateral passing-clearance convention of traffic engineering (about 1 m between vehicle bodies)",
+   "proposed": "copied demo52-1214-0521"
   },
   {
    "name": "p.yield_conflict_horizon",
@@ -240,7 +260,15 @@
    "unit": "s",
    "convention": "time horizon of the constant-velocity projection within which a projected closest approach of two road users counts as a conflict giving rise to the danger of a crash: the critical headway a minor movement needs to cross or turn across a major stream",
    "source": "Highway Capacity Manual, 6th ed., Exhibit 20-11 (critical headway for a major-street left turn, about 4.1 s)",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
+  },
+  {
+   "name": "p.turning_pause_tolerance",
+   "value": 0.5,
+   "unit": "s",
+   "convention": "longest time a road user's yaw rate may read at or below p.yaw_rate_resolution within one turning movement and the movement still count as one: the time the yaw rate spends within the noise band as the steering passes through centre within a manoeuvre (a lane change's reversal of steering, a momentary relaxation of the wheel within a turn) or at an isolated noisy sample; a pause at least this long separates two movements",
+   "source": "yaw-rate profiles of lane changes and turns: the yaw rate crosses zero once mid-manoeuvre at a yaw acceleration of several deg/s^2, passing through a band of plus or minus 0.5 deg/s in roughly 0.1 to 0.3 s, and an isolated sample at the noise floor lasts one sampling period (50 ms at 20 Hz); separate manoeuvres are seconds apart",
+   "proposed": "demo53-1215-1114/iter-003 NRS_484B_413_2"
   }
  ],
  "aggregates": [
@@ -281,7 +309,7 @@
     }
    ],
    "certificate": "55856b8cfdf3367e65e956b3c5cb34fcbe588e0316b3b0603b6c3ec4b086c0c7",
-   "admitted": "demo50-1210-0932/iter-000"
+   "admitted": "demo53-1215-1114/iter-000"
   },
   {
    "id": "DEF-NRS-484A-130::motor_vehicle",
@@ -309,7 +337,7 @@
     "ru.vehicle_combination"
    ],
    "certificate": "004a76858c1cfcff7b834cc6e143a0c073120ee5d50718f5f2b397b5a463cf09",
-   "admitted": "demo50-1210-0932/iter-000"
+   "admitted": "demo53-1215-1114/iter-000"
   },
   {
    "id": "DEF-NRS-484A-285::traffic",
@@ -396,7 +424,7 @@
     }
    ],
    "certificate": "0d31eb4cf78078b0552c09fbfb2b3e3a7c66ce36d5b7985ad3821e23793091f3",
-   "admitted": "demo50-1210-0932/iter-000"
+   "admitted": "demo53-1215-1114/iter-000"
   },
   {
    "id": "DEF-NRS-484A-305::truck",
@@ -697,7 +725,7 @@
     }
    ],
    "certificate": "2a78c3008d6f099abc191bc535769cdd7024fbf9c5a76a9c7ef9f4fa1f89c086",
-   "admitted": "demo50-1210-0932/iter-000"
+   "admitted": "demo53-1215-1114/iter-000"
   },
   {
    "id": "DEF-NRS-484A-320::vehicle",
@@ -725,19 +753,19 @@
    ],
    "unresolved": [],
    "certificate": "929c129aa35c4aebaac24f96be3871ce837d68dee650c0a8d25c3fb6b5db017f",
-   "admitted": "demo50-1210-0932/iter-000"
+   "admitted": "demo53-1215-1114/iter-000"
   }
  ],
  "declarations": [
   {
    "id": "asm.inside_city_limits",
    "meaning": "the reading declares that the ways of the scene lie inside the territorial limits of an incorporated city",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
   },
   {
    "id": "asm.outside_business_district",
    "meaning": "the reading declares that the ways of the scene lie outside every territory the jurisdiction classes as a business district",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
   },
   {
    "id": "fact.travelling_in_same_organized_group",
@@ -746,17 +774,17 @@
    "subjects": "user_pair",
    "true_when": "the source's record of an organized group travelling together at the scene (an organizer's or escort's manifest, or the scenario author's assignment) lists both road users as its members",
    "false_when": "the source holds a complete member list of every organized group travelling at the scene and no list holds both road users, or holds that no organized group travels at the scene",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
   },
   {
    "id": "int.turn_left",
    "meaning": "the source's current plan for the road user includes a turn to the left at the target region",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
   },
   {
    "id": "asm.inside_business_or_residential_district",
    "meaning": "the reading declares that the ways of the scene lie within a territory the jurisdiction classes as a business district or as a residential district",
-   "proposed": "copied demo49-1209-0602"
+   "proposed": "copied demo52-1214-0521"
   }
  ],
  "_fields": {

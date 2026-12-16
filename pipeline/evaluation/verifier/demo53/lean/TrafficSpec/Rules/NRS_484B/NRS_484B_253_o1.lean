@@ -20,7 +20,7 @@
   Elements (span → atoms, derived):
     s1: atoms ['ru.aggregate=DEF-NRS-484A-320::vehicle'], derived []
     s2: atoms ['rel.occupies', 'st.intersection', 'st.lane_enters', 'st.travel_region', 'st.lane'], derived []
-    s4: atoms ['ru.aggregate=DEF-NRS-484A-320::vehicle', 'rel.occupies', 'st.intersection', 'prim.closest_approach_within', 'prim.closest_approach_distance', 'rel.contact'], derived ['drv.motion.halted']
+    s4: atoms ['ru.aggregate=DEF-NRS-484A-320::vehicle', 'rel.occupies', 'st.intersection', 'prim.closest_approach_within', 'prim.closest_approach_distance', 'rel.contact'], derived ['drv.motion.halted', 'drv.motion.yawing_left']
     s5: atoms ['st.lane_direction', 'st.lane_enters', 'rel.occupies', 'st.intersection', 'st.travel_region', 'st.lane'], derived []
 
   How each is written:
@@ -42,12 +42,14 @@
         p.yield_conflict_horizon (prim_closest_approach_within) at a centre distance below
         p.yield_conflict_centre_distance (prim_closest_approach_distance).
     s4: the obligation negates the applicability's whole selection (j, c1, y) conjoined with x
-        occupying j, not at rest (drv_motion_halted with p.speed_resolution), in the s6 projected
-        conflict with that y, and staying not at rest up to the first observation at which the
-        projected conflict no longer holds or the bodies of x and y touch (rel_contact): the strong
-        `until` (not halted) (not conflict, or contact), false where neither comes within the
-        trace. Violated where it holds for some such y; a halt while the conflict lasts grants
-        precedence.
+        occupying j, not at rest (drv_motion_halted with p.speed_resolution), its heading turning
+        to the left (drv_motion_yawing_left with p.yaw_rate_resolution: proceeding with the left
+        turn s9 permits only once x has yielded), in the s6 projected conflict with that y, and
+        staying not at rest up to the first observation at which the projected conflict no longer
+        holds or the bodies of x and y touch (rel_contact): the strong `until` (not halted) (not
+        conflict, or contact), false where neither comes within the trace. Violated where it holds
+        for some such y; a halt while the conflict lasts grants precedence; motion that is no left
+        turn (yaw rate at most the resolution) takes no precedence.
     s9: the node's residue (meets_duty, changes no verdict of this node): no formula.
   No choice beyond the record's: no narrowing is declared.
 
@@ -63,6 +65,7 @@ def vX : Arg := .var "x"
 /-- The reading's parameters; no value of any of them lives in this file. -/
 def pSameDirectionTolerance : Term := .param "p.same_direction_tolerance"
 def pSpeedResolution : Term := .param "p.speed_resolution"
+def pYawRateResolution : Term := .param "p.yaw_rate_resolution"
 def pYieldConflictCentreDistance : Term := .param "p.yield_conflict_centre_distance"
 def pYieldConflictHorizon : Term := .param "p.yield_conflict_horizon"
 
@@ -147,12 +150,16 @@ def selection (extra : Formula) : Formula :=
 /-- x is not at rest (drv.motion.halted false). -/
 def moving : Formula := .not (.derived "drv_motion_halted" [vX] [pSpeedResolution])
 
-/-- s4 'yield the right-of-way' not granted: x moves within j (not at rest) while its projected
-    closest approach to y is a conflict (s6), and stays in motion at every observation up to the
-    first at which that conflict no longer holds or the bodies of x and y touch (rel.contact). -/
+/-- x's heading is turning to the left (drv.motion.yawing_left): x proceeds with its left turn. -/
+def yawingLeft : Formula := .derived "drv_motion_yawing_left" [vX] [pYawRateResolution]
+
+/-- s4 'yield the right-of-way' not granted: x moves within j (not at rest) with its heading turning
+    to the left while its projected closest approach to y is a conflict (s6), and stays in motion
+    at every observation up to the first at which that conflict no longer holds or the bodies of x
+    and y touch (rel.contact). -/
 def notYielding : Formula :=
   and3 (occ "x" "j") moving
-    (.and hazard
+    (and3 yawingLeft hazard
       (.until moving (.or (.not hazard) (.atom "rel_contact" [vX, .var "y"] []))))
 
 /-- Class of `x`: ru.aggregate=DEF-NRS-484A-320::vehicle -/
@@ -163,8 +170,8 @@ def applicability : Formula := selection .tt
 
 /-- Obligation: s4 (obligation): shall yield the right-of-way to any vehicle; s6 (standard): or so close thereto as to constitute an immediate hazard,; s9 (exception, meets_duty: beside the duty): may make such left turn
     — for every such j, c1 and y (the applicability's whole selection, repeated), not (x moving
-    within j into a projected conflict with y and staying in motion until it has passed or the
-    bodies touch). s9 is the node's residue: no formula. -/
+    within j, its heading turning left, into a projected conflict with y and staying in motion
+    until it has passed or the bodies touch). s9 is the node's residue: no formula. -/
 def obligation : Formula := .not (selection notYielding)
 
 def rule : Rule :=

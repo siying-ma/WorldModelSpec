@@ -53,17 +53,22 @@
           carrier c2 of j (same `approach` guard) that no stop sign and no yield sign governs.
     s12 — y occupies j now and at every observation since it occupied c2 on approach.
     s13 — or y occupies c2 on approach now and the hazard below holds.
-    s10/s13 — hazard(x, y): `prim_closest_approach_within x y [h]` and
+    s13 — hazard(x, y): `prim_closest_approach_within x y [h]` and
           `prim_closest_approach_distance x y [h] < D`, h = p.yield_conflict_horizon,
           D = p.yield_conflict_centre_distance.
-    s10 — yielding is granting precedence: cannotStop(x, y): `kin_speed x` times
-          `prim_closest_approach_time x y [h]` is at most x's stopping distance, a `Term.cond` on
-          `drv_motion_slowing x [p.decel_resolution, p.speed_resolution]`: where slowing,
-          kin_speed x squared divided by (p.basic_speed_decel_dry + p.basic_speed_decel_dry)
-          ("twice", written as a sum: no literal two is the text's); otherwise
-          `drv_motion_stopping_distance x [p.basic_speed_reaction_time, p.basic_speed_decel_dry]`.
+    s10 — yielding is granting precedence on the bodies' passage:
+          contact(x, y): `rel_contact x y`;
+          conflict(x, y): `prim_closest_approach_within x y [h]` and either
+          `prim_closest_approach_distance x y [h] < D` or that distance added to itself below
+          `kin_extent x length + kin_extent y length` ("doubled", written as a sum: no literal two
+          is the text's; kin_extent reads the full length);
+          givingWay(x, y): `drv_motion_slowing x [p.decel_resolution, p.speed_resolution]` and
+          `kin_speed x * kin_speed x <= -(kin_accel_longitudinal x + kin_accel_longitudinal x) *
+          rel_surface_gap x y longitudinal` ("twice the magnitude of that deceleration": x is
+          slowing, so its longitudinal acceleration is negative and its negation the magnitude).
     Obligation: for every intersection j selected as in the applicability and every such y,
-          not (x occupies j, x not at rest, hazard(x, y), cannotStop(x, y)).
+          not (x occupies j, x not at rest, contact(x, y) or (conflict(x, y) and not
+          givingWay(x, y))).
     s8  — residue (concessive), not written.
 
   No magnitude below is this file's own: parameters name the reading, literals are the text's.
@@ -76,8 +81,6 @@ namespace TrafficSpec.Rules.NRS_484B_257_2_o2
 def vX : Arg := .var "x"
 
 /-- The reading's parameters; no value of any of them lives in this file. -/
-def pBasicSpeedDecelDry : Term := .param "p.basic_speed_decel_dry"
-def pBasicSpeedReactionTime : Term := .param "p.basic_speed_reaction_time"
 def pDecelResolution : Term := .param "p.decel_resolution"
 def pSpeedResolution : Term := .param "p.speed_resolution"
 def pYieldConflictCentreDistance : Term := .param "p.yield_conflict_centre_distance"
@@ -141,28 +144,41 @@ def selX (j : String) : Formula := selXWith controlled j
 /-- s9/s14: x is not at rest. -/
 def moving : Formula := .not (.derived "drv_motion_halted" [vX] [pSpeedResolution])
 
-/-- s10/s13: the closest approach of x and y under constant velocities falls within the horizon at a
+/-- s13: the closest approach of x and y under constant velocities falls within the horizon at a
     centre distance below the conflict distance. -/
 def hazard : Formula :=
   .and (.derived "prim_closest_approach_within" [vX, .var "y"] [pYieldConflictHorizon])
     (.cmp (.quantity "prim_closest_approach_distance" [vX, .var "y"] [pYieldConflictHorizon])
       .lt pYieldConflictCentreDistance)
 
+/-- s10: the centre distance of x and y at their closest approach within the horizon. -/
+def closestDistance : Term :=
+  .quantity "prim_closest_approach_distance" [vX, .var "y"] [pYieldConflictHorizon]
+
+/-- s10: a conflict of x with y is projected: their centres approach within the horizon to a centre
+    distance below the conflict distance, or, doubled, below the sum of the two bodies' lengths. -/
+def conflict : Formula :=
+  .and (.derived "prim_closest_approach_within" [vX, .var "y"] [pYieldConflictHorizon])
+    (.or (.cmp closestDistance .lt pYieldConflictCentreDistance)
+      (.cmp (.add closestDistance closestDistance) .lt
+        (.add (.measure "kin_extent" [vX, .lit "length"]) (.measure "kin_extent" [.var "y", .lit "length"]))))
+
+/-- s10: the bodies of x and y touch or overlap. -/
+def contact : Formula := .atom "rel_contact" [vX, .var "y"] []
+
 /-- s10: x's speed. -/
 def speedX : Term := .measure "kin_speed" [vX]
 
-/-- s10: x's stopping distance: speed squared over twice the dry deceleration where x is already
-    slowing, the stopping-distance model with reaction time otherwise. -/
-def stoppingDistance : Term :=
-  .cond (.derived "drv_motion_slowing" [vX] [pDecelResolution, pSpeedResolution])
-    (.div (.mul speedX speedX) (.add pBasicSpeedDecelDry pBasicSpeedDecelDry))
-    (.quantity "drv_motion_stopping_distance" [vX] [pBasicSpeedReactionTime, pBasicSpeedDecelDry])
+/-- s10: x's longitudinal acceleration, signed along its heading. -/
+def accelX : Term := .measure "kin_accel_longitudinal" [vX]
 
-/-- s10: x can no longer stop short of the conflict: its travel at present speed until the closest
-    approach is at most its stopping distance. -/
-def cannotStop : Formula :=
-  .cmp (.mul speedX (.quantity "prim_closest_approach_time" [vX, .var "y"] [pYieldConflictHorizon]))
-    .le stoppingDistance
+/-- s10: x gives way to y: it is slowing, and at its present deceleration it comes to rest within the
+    gap between its body and y's along its heading (speed squared at most twice the deceleration's
+    magnitude times that gap). -/
+def givingWay : Formula :=
+  .and (.derived "drv_motion_slowing" [vX] [pDecelResolution, pSpeedResolution])
+    (.cmp (.mul speedX speedX) .le
+      (.mul (.neg (.add accelX accelX)) (.measure "rel_surface_gap" [vX, .var "y", .lit "longitudinal"])))
 
 /-- s11, s12, s13: y is a vehicle other than x, not so obligated (its approach carrier c2 of `j` is
     governed by no stop sign and no yield sign), and is within `j` continuously since occupying c2, or
@@ -188,14 +204,15 @@ def applicability : Formula :=
         (.existsUser "y" (owed "j"))))
 
 /-- Obligation: for every intersection j selected as in the applicability and every vehicle y owed
-    the yield there, not (x occupies j, x is not at rest, the closest approach conflicts, and x can
-    no longer stop short of it). -/
+    the yield there, not (x occupies j, x is not at rest, and its body touches y's, or a conflict
+    with y is projected and x is not giving way). -/
 def obligation : Formula :=
   .forallRegion (.lit "intersection") "j"
     (.implies (selXWith controlledBy "j")
       (.forallUser "y"
         (.implies (owed "j")
-          (.not (.and (occ "x" "j") (.and moving (.and hazard cannotStop)))))))
+          (.not (.and (occ "x" "j")
+            (.and moving (.or contact (.and conflict (.not givingWay)))))))))
 
 def rule : Rule :=
   { id := "NRS_484B_257_2_o2"
@@ -209,9 +226,9 @@ def rule : Rule :=
     facts := []
     operationalizations :=
       [ { standard := "cautiously, yielding"
-          concepts := ["drv.motion.slowing", "drv.motion.stopping_distance", "kin.speed", "prim.closest_approach_distance", "prim.closest_approach_time", "prim.closest_approach_within"]
-          params := ["p.yield_conflict_horizon", "p.yield_conflict_centre_distance", "p.decel_resolution", "p.speed_resolution", "p.basic_speed_decel_dry", "p.basic_speed_reaction_time"]
-          convention := "Yielding is granting precedence (DEF-NRS-484A-210 'unless one grants precedence to the other'; NRS-484B-257-1 'yield the right-of-way'): x fails to yield to a vehicle owed the yield only where, moving within the intersection while in conflict with it (closest approach of the two centres, under constant velocities, within the gap-acceptance horizon p.yield_conflict_horizon at a centre distance below p.yield_conflict_centre_distance), x can no longer stop short of that conflict: the distance x covers at its present speed until the closest approach (kin.speed times prim.closest_approach_time) is at most its stopping distance, which, where x is already braking (drv.motion.slowing with p.decel_resolution and p.speed_resolution), is its speed squared over twice p.basic_speed_decel_dry, and otherwise drv.motion.stopping_distance with p.basic_speed_reaction_time and p.basic_speed_decel_dry. A vehicle braking or waiting so that the other passes first, and able to stop short of the conflict, grants precedence and is not judged by the constant-velocity forecast alone; the same stopping-distance model as NRS_484B_257_1_o2's yielding."
+          concepts := ["drv.motion.slowing", "kin.accel_longitudinal", "kin.extent", "kin.speed", "prim.closest_approach_distance", "prim.closest_approach_within", "rel.contact", "rel.surface_gap"]
+          params := ["p.yield_conflict_horizon", "p.yield_conflict_centre_distance", "p.decel_resolution", "p.speed_resolution"]
+          convention := "Yielding is granting precedence (DEF-NRS-484A-210 'unless one grants precedence to the other'; NRS-484B-257-1 'yield the right-of-way'), judged on the bodies' passage and on what x does, not on what x could still do. x, moving within the intersection, fails to yield to a vehicle y owed the yield where its body touches y's (rel.contact: the bodies touch or overlap), or where a conflict with y is projected and x is not giving way. A conflict is projected where, under constant velocities, the centres of x and y approach each other within the gap-acceptance horizon p.yield_conflict_horizon (prim.closest_approach_within) to a centre distance (prim.closest_approach_distance) below p.yield_conflict_centre_distance (half the sum of two passenger-car design lengths) or below half the sum of the two bodies' own lengths (kin.extent, length), so that a long body whose centre passes far from y's centre is still in conflict with it. x gives way only where it is braking (drv.motion.slowing with p.decel_resolution and p.speed_resolution) hard enough that, at its present deceleration (kin.accel_longitudinal), it comes to rest within the gap between its body and y's along its heading (rel.surface_gap, longitudinal component): its speed (kin.speed) squared at most twice the magnitude of that deceleration times that gap. Being able to stop is not giving way: a vehicle that advances without braking into a conflict projected within the critical headway accepts a gap shorter than a minor movement needs and does not grant precedence; one that brakes too gently to stop before y's body does not either."
           surrogate := false }
       , { standard := "approaching so closely as to constitute an immediate hazard"
           concepts := ["prim.closest_approach_distance", "prim.closest_approach_within", "rel.occupies", "st.lane_enters"]

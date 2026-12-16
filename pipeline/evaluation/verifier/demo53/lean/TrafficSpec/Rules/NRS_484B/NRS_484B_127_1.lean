@@ -12,15 +12,18 @@
 
   Elements (span → atoms, derived):
     c1: atoms ['ru.aggregate=DEF-NRS-484A-320::vehicle'], derived []
-    c2: atoms ['ru.aggregate=DEF-NRS-484A-320::vehicle'], derived ['drv.interaction.following']
+    c2: atoms ['ru.aggregate=DEF-NRS-484A-320::vehicle'], derived ['drv.interaction.following', 'drv.motion.backing']
 
   How each is written:
     c1: binder x, class `ru_aggregate x DEF-NRS-484A-320::vehicle`; 'driver' is the record's
         observable (agency) reading, not restated.
     c2: "another vehicle" is a user quantifier `y`, distinct from x (`.same` negated), of the same
         admitted aggregate, followed by x (`drv_interaction_following x y` with
-        p.same_direction_tolerance). The applicability is that some such y exists; the obligation
-        quantifies over every such y, so the gap is kept to each vehicle x follows.
+        p.same_direction_tolerance). That x proceeds after y rather than retreating from it is
+        x not moving backward: `not (drv_motion_backing x)` with p.speed_resolution. The
+        applicability is that x is not backing and some such y exists; the obligation quantifies
+        over every such y, with x not backing in the antecedent beside the following, so the gap
+        is kept to each vehicle x follows.
     c3 (operationalization, surrogate): `rel_surface_gap x y` (the distance, no component
         selector: the contract's 'distance between the nearest points') `≥ kin_speed x ×
         headway`, the headway a `Term.cond`: p.following_headway_ice where env_ice_or_snow, else
@@ -41,6 +44,7 @@ def pFollowingHeadwayDry : Term := .param "p.following_headway_dry"
 def pFollowingHeadwayIce : Term := .param "p.following_headway_ice"
 def pFollowingHeadwayWet : Term := .param "p.following_headway_wet"
 def pSameDirectionTolerance : Term := .param "p.same_direction_tolerance"
+def pSpeedResolution : Term := .param "p.speed_resolution"
 
 def zeroMetres : Term := .lit Q.zero .metre
 
@@ -61,8 +65,13 @@ def followedVehicle : Formula :=
     (.and (.atom "ru_aggregate" [vY, .lit aggVehicle] [])
       (.derived "drv_interaction_following" [vX, vY] [pSameDirectionTolerance]))
 
-/-- Applicability: some such y is followed by x at the judged observation. -/
-def applicability : Formula := .existsUser "y" followedVehicle
+/-- c2: x proceeds after the vehicle ahead rather than retreating from it: x is not moving
+    backward (drv.motion.backing with p.speed_resolution, negated). -/
+def notBacking : Formula := .not (.derived "drv_motion_backing" [vX] [pSpeedResolution])
+
+/-- Applicability: x is not moving backward, and some such y is followed by x at the judged
+    observation. -/
+def applicability : Formula := .and notBacking (.existsUser "y" followedVehicle)
 
 /-- c3: the headway selected by the surface — ice/snow, else wet, else dry. -/
 def headway : Term :=
@@ -74,8 +83,9 @@ def gapKept : Formula :=
   .cmp (.measure "rel_surface_gap" [vX, vY]) .ge
     (.mul (.measure "kin_speed" [vX]) headway)
 
-/-- Obligation (c2 + c3): for every vehicle y that x follows, the time-headway gap is kept. -/
-def obligation : Formula := .forallUser "y" (.implies followedVehicle gapKept)
+/-- Obligation (c2 + c3): for every vehicle y that x follows, x not moving backward, the
+    time-headway gap is kept. -/
+def obligation : Formula := .forallUser "y" (.implies (.and followedVehicle notBacking) gapKept)
 
 def rule : Rule :=
   { id := "NRS_484B_127_1"

@@ -6,7 +6,7 @@ formalized, and says, for every law, whether the trace violates it and why.
 
 | path | what it is |
 |---|---|
-| `demo50/` | The package built from pipeline run `demo50-1210-0932` after its label stage ended (2026-12-10 18:50, awaiting an operator decision), from the run's tree on 2026-12-13: 28 rules of the 22 demo laws, 21 concepts, the monitor, the explainer, the `verify` command with its optional intake, and its Python API. The run is a copy of `demo49-1209-0602` with the operator's readings and parameter values of 2026-12-10. The rules are generated, gated, reviewed by the rule reviewer and label-repaired to the end of the stage; seven laws ended blocked (NRS-484B-113-2, 223-1b, 227-1, 253, 257-1, 257-2 and 413-2), and their last rules are in the package. Its code, Core and explainer are those of main c07f57ea; its Python and README were updated from `template/` on 2026-12-15 (the `nurec` intake profile, and the focus keeping every structure a declared fact names). Its own `README.md` is the reference for the package. |
+| `demo53/` | The package built from pipeline run `demo53-1215-1114` after its label stage ended (2026-12-15 20:10, awaiting an operator decision), from the run's tree on 2026-12-15: 28 rules of the 22 demo laws, 23 concepts, the monitor, the explainer, the `verify` command with its optional intake, and its Python API. The run is a copy of `demo52-1214-0521` (the last of the copy runs demo50, demo51 and demo52) with the operator's readings of 2026-12-15. The rules are generated, gated, reviewed by the rule reviewer and label-repaired to the end of the stage; 21 laws were accepted (NRS-484B-400-2a without training data) and one ended blocked: NRS-484B-223-1b, whose one mismatched recording the operator ruled an extreme boundary case (section 2); its last rule is in the package. Its code, Core and explainer are those of main 38f09f9c; its Python and README are `template/` of main 584209c0. Its own `README.md` is the reference for the package. |
 | `template/` | The package's command, Python API, `install.sh` and README, copied into every package that is built. Edit here, not in a package. |
 | `evaluate_cases.py` | Runs a package on every recorded case of a dataset and compares each law verdict with the case's label. |
 
@@ -19,7 +19,7 @@ Building packages and testing the explainer live next door, in `../verifier_tool
 Requirements: Linux or macOS, `bash`, `curl`, `git`, Python 3.8+, about 2 GB of disk.
 
 ```bash
-cd demo50
+cd demo53
 ./install.sh
 ```
 
@@ -102,8 +102,8 @@ by the parser's profile first:
 
 ```bash
 ./verify TRACE.json --manifest MANIFEST.json --intake carla
-python3 evaluate_cases.py demo50 /path/to/delivery/work/demo-train --intake carla
-python3 evaluate_cases.py demo50 /path/to/delivery/work/demo-train --manifest NEW_MANIFEST.json --intake carla
+python3 evaluate_cases.py demo53 /path/to/delivery/work/demo-train --intake carla
+python3 evaluate_cases.py demo53 /path/to/delivery/work/demo-train --manifest NEW_MANIFEST.json --intake carla
 ```
 
 The profile is not tied to one version of the manifest. It reads the manifest it is given: each
@@ -161,8 +161,8 @@ A dataset is a directory with one sub-directory per recording. Each recording ho
 | `metadata.json` | read when there is no `label.json`, as in a delivery's `work/<set>/` folder: `law_id` and `expected_label` |
 
 ```bash
-python3 evaluate_cases.py demo50 /path/to/cases --law NRS-484B-600-1e
-python3 evaluate_cases.py demo50 /path/to/cases --case 'C230222-*' --explain all --out results.jsonl
+python3 evaluate_cases.py demo53 /path/to/cases --law NRS-484B-600-1e
+python3 evaluate_cases.py demo53 /path/to/cases --case 'C230222-*' --explain all --out results.jsonl
 ```
 
 Every selected case gets exactly one status, so the denominator never shrinks:
@@ -208,7 +208,7 @@ Options:
 ### 1.5 From Python
 
 ```python
-import sys; sys.path.insert(0, "/path/to/demo50")
+import sys; sys.path.insert(0, "/path/to/demo53")
 from traffic_verifier import verify
 rep = verify("trace.json", "manifest.json", law_ids=["NRS-484B-600-1e"], timeout=600, jobs=2,
              explain="all",              # True: violations only (default); "all": every grounding; False: none
@@ -221,14 +221,14 @@ rep["laws"]["NRS-484B-600-1e"]["rules"][0]["groundings"][0]["scan"]   # the expl
 
 ```bash
 python3 ../verifier_tools/make_package.py <run> --out <dir>        # then <dir>/install.sh
-python3 ../verifier_tools/make_package.py demo50-1210-0932 --pipeline /local-scratch2/sma407/demo50-local/pipeline/traffic-spec-agent --out demo50
+python3 ../verifier_tools/make_package.py demo53-1215-1114 --pipeline /local-scratch2/sma407/demo53c-local/pipeline/traffic-spec-agent --out demo53
 ```
 
 `--pipeline` names the pipeline tree that holds the run, when the run was made in its own clone.
 
 The package takes the run's accepted rules and concepts, its reading, the full split's Core,
 the monitor and the explainer from the pipeline library, and `template/`.
-`demo50/` is the builder's output as is: nothing was changed or left out after it was built.
+`demo53/` is the builder's output as is: nothing was changed or left out after it was built.
 
 ### 1.7 Time and memory
 
@@ -245,7 +245,7 @@ the monitor and the explainer from the pipeline library, and `template/`.
 
 
 
-## 2. Lane adjacency and lane changes (demo50)
+## 2. Lane adjacency and lane changes (demo53)
 
 Two laws read a lane change: NRS-484B-223-1b (with the safety gap of its move) and NRS-484B-413-2,
 whose course change is a lane change or a turn at an intersection or a driveway or alley entrance.
@@ -283,7 +283,17 @@ again while the vehicle straddles the two lanes.
   100 ft travelled, and the last 300 ft where the trace declares the vehicle outside a business or
   residential district. The distance is counted back from the onset: the latest observation at or
   before the lane change or turn at which the vehicle began to turn (`drv.motion.turning`, its yaw
-  rate above `p.yaw_rate_resolution`), or the lane change or turn itself where it has not turned.
+  rate above `p.yaw_rate_resolution`) after not turning for at least `p.turning_pause_tolerance`
+  (0.5 s in the package's reading), so that a shorter dip of the yaw rate within one movement starts
+  no new one; or the lane change or turn itself where it has not turned.
+
+**A known boundary of NRS-484B-223-1b.** The signal is judged where the footprint first overlaps the
+next lane. A signal turned on during a slow drift toward that lane, before the footprint reaches it,
+counts as given. The operator reads the move as begun when the lateral movement begins; the package
+does not detect that onset. A missing signal, or one turned on at or after the observation the
+footprint reaches the next lane, is a violation. The one training recording at this boundary (the
+signal on 0.65 s after the drift began and 3.35 s before the footprint reached the next lane) is
+judged compliant against its label `violated`.
 
 The earlier package's limit, a vehicle already straddling two lanes that drives on into the next
 piece of a lane it overlaps being read as a new lane change, has not been rechecked on recordings

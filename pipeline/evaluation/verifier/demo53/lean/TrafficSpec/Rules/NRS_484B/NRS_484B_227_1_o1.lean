@@ -15,8 +15,8 @@
 
   Elements (span → atoms, derived):
     s2: atoms ['ru.aggregate=DEF-NRS-484A-320::vehicle'], derived []
-    s3: atoms ['rel.occupies', 'st.roadway', 'st.lane', 'st.shoulder', 'st.highway', 'st.on_way', 'st.median_or_divider'], derived []
-    s4: atoms ['st.lane_direction', 'st.lane', 'st.roadway', 'st.shoulder', 'rel.occupies'], derived ['drv.motion.speed_along_carrier', 'drv.motion.halted']
+    s3: atoms ['rel.occupies', 'st.roadway', 'st.lane', 'st.shoulder', 'st.sidewalk', 'st.highway', 'st.on_way', 'st.median_or_divider'], derived []
+    s4: atoms ['st.lane_direction', 'st.lane', 'st.roadway', 'st.shoulder', 'st.sidewalk', 'st.highway', 'st.on_way', 'st.median_or_divider', 'rel.occupies'], derived ['drv.motion.speed_along_carrier', 'drv.motion.halted']
     s7: atoms ['st.median_or_divider', 'st.intersection', 'rel.occupies', 'st.lane', 'st.roadway'], derived ['drv.motion.turning', 'drv.motion.heading_departs_carrier']
 
   No magnitude below is this file's own: parameters name the reading, literals are the text's.
@@ -40,7 +40,7 @@ def zeroMetres : Term := .lit Q.zero .metre
     s2: `ru_aggregate x "DEF-NRS-484A-320::vehicle"`.
     s3: a divided highway is a `highway` region h on which (`st_on_way`) some `median_or_divider`
         region lies; x is upon it where its footprint overlaps (`rel_occupies`) a `lane`, a
-        `roadway` or a `shoulder` region that lies on such an h.
+        `roadway`, a `shoulder` or a `sidewalk` region that lies on such an h.
     s7 (lifts_duty, negated in the applicability): `.since inPassage atOpening`. `atOpening`: x's
         footprint overlaps an `intersection`, or a `median_or_divider` region carrying the opening
         attribute (`st_median_or_divider_opening`). `since` holds where `atOpening` holds at the
@@ -52,12 +52,15 @@ def zeroMetres : Term := .lit Q.zero .metre
         `roadway` c it occupies. The record does not tie the opening, the intersection or the
         passage carrier to h; neither does the formula. The exception speaks of x, not of the selected carrier, so it stays in the
         applicability alone (rule 3c).
-    s4: for every carrier c that x occupies and that lies on a divided highway (the applicability's
-        selection, written again in full): a lane — every lane x occupies; a roadway only where x
-        occupies no lane (st.lane_direction's guard) — `drv_motion_speed_along_carrier x c` is not
-        below `-p.speed_resolution`; and, for every `shoulder` s that x's footprint overlaps and
-        that lies on a divided highway (written again in full), x is at rest:
-        `drv_motion_halted x` with p.speed_resolution.
+    s4: the record's four conditions, in its order. (1) where x is not at rest
+        (`drv_motion_halted x` with p.speed_resolution false), x's footprint overlaps some `lane`
+        or some `roadway` lying on a divided highway (written in full); (2) for every `shoulder` s
+        that x's footprint overlaps and that lies on a divided highway (written again in full), x
+        is at rest: `drv_motion_halted x` with p.speed_resolution; (3) likewise for every
+        `sidewalk` w; (4) for every carrier c that x occupies and that lies on a divided highway
+        (the applicability's selection, written again in full): a lane — every lane x occupies; a
+        roadway only where x occupies no lane (st.lane_direction's guard) —
+        `drv_motion_speed_along_carrier x c` is not below `-p.speed_resolution`.
   No choice beyond the record's was made.
 -/
 
@@ -109,23 +112,36 @@ def clsX : Formula := .atom "ru_aggregate" [vX, .lit "DEF-NRS-484A-320::vehicle"
 
 /-- Applicability: s3 (trigger): driven upon a divided highway; s7 (exception, lifts_duty: negated): except through an opening in the barrier or dividing section or space or at a crossover or intersection established by a public authority. -/
 def applicability : Formula :=
-  .and (.or (onDividedCarrier "lane") (.or (onDividedCarrier "roadway") (onDividedCarrier "shoulder")))
+  .and (.or (onDividedCarrier "lane")
+         (.or (onDividedCarrier "roadway")
+           (.or (onDividedCarrier "shoulder") (onDividedCarrier "sidewalk"))))
     (.not throughOpening)
+
+/-- x at rest. -/
+def halted : Formula := .derived "drv_motion_halted" [vX] [pSpeedResolution]
 
 /-- Obligation: s4 (obligation): must be driven only upon the right-hand roadway -/
 def obligation : Formula :=
   .and
+    -- (1) not at rest: upon a lane or roadway of the divided highway
+    (.implies (.not halted) (.or (onDividedCarrier "lane") (onDividedCarrier "roadway")))
     (.and
-      (.forallRegion (.lit "lane") "c"
-        (.implies (.and (occ "c") (onDivided "c")) (alongCarrier "c")))
-      (.forallRegion (.lit "roadway") "c"
-        (.implies
-          (.and (.and (occ "c") (onDivided "c"))
-                (.not (.existsRegion (.lit "lane") "l" (occ "l"))))
-          (alongCarrier "c"))))
-    (.forallRegion (.lit "shoulder") "s"
-      (.implies (.and (occ "s") (onDivided "s"))
-        (.derived "drv_motion_halted" [vX] [pSpeedResolution])))
+      -- (2) on a shoulder of the divided highway: at rest
+      (.forallRegion (.lit "shoulder") "s"
+        (.implies (.and (occ "s") (onDivided "s")) halted))
+      (.and
+        -- (3) on a sidewalk of the divided highway: at rest
+        (.forallRegion (.lit "sidewalk") "w"
+          (.implies (.and (occ "w") (onDivided "w")) halted))
+        -- (4) along the designated direction of each carrier occupied, lane first
+        (.and
+          (.forallRegion (.lit "lane") "c"
+            (.implies (.and (occ "c") (onDivided "c")) (alongCarrier "c")))
+          (.forallRegion (.lit "roadway") "c"
+            (.implies
+              (.and (.and (occ "c") (onDivided "c"))
+                    (.not (.existsRegion (.lit "lane") "l" (occ "l"))))
+              (alongCarrier "c"))))))
 
 def rule : Rule :=
   { id := "NRS_484B_227_1_o1"

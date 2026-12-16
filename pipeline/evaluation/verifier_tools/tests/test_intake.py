@@ -23,7 +23,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TOOLS = HERE.parent
-DELIVERED = Path(os.environ.get("DELIVERED", TOOLS.parent / "verifier" / "demo50")).resolve()
+DELIVERED = Path(os.environ.get("DELIVERED", TOOLS.parent / "verifier" / "demo53")).resolve()
 DATA = DELIVERED / "data"
 sys.path.insert(0, str(DELIVERED))
 from traffic_verifier import intake, normalize  # noqa: E402

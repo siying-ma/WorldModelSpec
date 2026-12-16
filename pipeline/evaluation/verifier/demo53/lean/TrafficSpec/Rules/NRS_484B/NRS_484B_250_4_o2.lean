@@ -22,7 +22,7 @@
     s3: atoms ['dev.traffic_signal', 'dev.governs', 'st.lane_enters', 'st.travel_region', 'st.intersection'], derived []
     s4: atoms ['dev.inoperative'], derived []
     s5: atoms ['ru.aggregate=DEF-NRS-484A-320::vehicle'], derived []
-    s7: atoms ['rel.occupies', 'st.lane_enters', 'st.lane', 'st.travel_region', 'st.intersection', 'st.stop_line', 'st.crosswalk', 'st.entrance_of'], derived ['drv.position.halted_at_region', 'drv.position.halted_short_of_region']
+    s7: atoms ['rel.occupies', 'st.lane_enters', 'st.lane', 'st.travel_region', 'st.intersection', 'st.stop_line', 'st.crosswalk', 'st.entrance_of', 'prim.region_offset_along', 'st.highway', 'st.on_way', 'st.sight_along_way', 'kin.path_length'], derived ['drv.position.halted_at_region', 'drv.position.halted_short_of_region', 'drv.motion.halted']
     s8: atoms ['rel.occupies', 'st.intersection'], derived ['drv.motion.halted']
     s10: atoms ['ru.aggregate=DEF-NRS-484A-320::vehicle', 'rel.occupies', 'st.lane_enters', 'st.travel_region', 'st.lane'], derived ['drv.motion.halted']
     s11: atoms ['rel.occupies', 'st.intersection'], derived []
@@ -41,7 +41,7 @@
     s8  x proceeds: x occupies j (the selection) and is not at rest (`¬ drv_motion_halted x` with
         p.speed_resolution), in the applicability and again inside the negated conflict of the
         obligation, as the record states it.
-    s10 y is a vehicle, not x, occupying an approach carrier c2 of j (lanes first, `approach`), and
+    s10 y is a vehicle, not x, occupying an approach carrier c2 of j (lanes-first guard, `approach`), and
         `since (x occupies j ∧ y occupies c2) (x's entry ∧ since (y occupies c2) (y at rest ∧ y
         occupies c2))`: at x's entry observation y had already been at rest at some observation
         while occupying c2 continuously, and y has kept occupying c2 since.
@@ -53,27 +53,41 @@
         is written as the disjunction of the two comparisons (equivalent), and "below half the
         sum" as twice the distance below the sum (`dist + dist < len x + len y`), so no literal
         divisor enters the rule.
-    s7  the stretch after the stop (B). x's approach carrier c of j is taken lanes first (`approach`
-        in the applicability, `approachAll` for every such c in the obligation). The stop at c's
-        place (`stopAt c j`), in the words' order: some `stop_line` l with
+    s7  the stretch after the stop (B). x's approach carrier c of j (and y's c2, s10) is ranged
+        over by one quantifier over `travel_region` with the lanes-first guard (`approachOf`:
+        `rel_occupies u c ∧ st_lane_enters c j ∧ (c is a lane ∨ ¬ some lane l with rel_occupies
+        u l ∧ st_lane_enters l j)`; "c is a lane" is `existsRegion lane L (same L c)`):
+        `approach` in the applicability, `approachAll` for every such c in the obligation. The stop
+        at c's place (`stopAt c j`), in the words' order: some `stop_line` l with
         `st_stop_line_marked_by l pavement ∧ st_entrance_of l c` and
         `drv_position_halted_at_region x l`; or, where no such line marks c (`noLine`), some
-        `crosswalk` k with `st_entrance_of k c` and `drv_position_halted_short_of_region x c k`; or,
-        where neither marks c, `drv_position_halted_short_of_region x c j`; each with
-        p.speed_resolution and p.stop_point_tolerance. `onC c j` is `rel_occupies x c ∧
-        ¬ rel_occupies x j`. The stretch: `since (onC c j) (stopAt c j ∧ onC c j)` (x has kept to c
-        and out of j since a stop observation; a halt elsewhere is no stop and begins none) and
-        `until (onC c j) (<entry into j with the dark head>)` (x keeps to c and out of j until it
-        enters j, the head's state read at that entry observation, s4).
-    s8  in (B) x proceeds on c, out of j, not at rest (`conflictB`).
+        `crosswalk` k with `st_entrance_of k c` and `drv_position_halted_short_of_region x c k`
+        (each with p.speed_resolution and p.stop_point_tolerance); or, where neither marks c
+        (`noLine ∧ noCrosswalk`), a view stop (`viewStop`): `drv_motion_halted x`, `¬ rel_occupies
+        x j`, `prim_region_offset_along x j c > 0`, and `view`: for every `highway` h with
+        `st_on_way j h ∧ ¬ st_on_way c h`, `st_sight_along_way x h ≥ p.approach_view_distance`.
+        The stop (`stopAtSome j`) is `stopAt c j` for some approach carrier c of j x occupies at
+        the stop observation (`approach`, lanes first).
+        "Nearest": `nearerView c' j` is x with the view along c' and no view stop on c' within the
+        last p.stop_point_tolerance of its path (`onceWithin .path`, i.e. the path travelled since
+        its last view stop on c' exceeds the tolerance). `onApproach j` is `¬ rel_occupies x j` and
+        x occupies some approach carrier of j (`approach`, lanes first, not necessarily the
+        carrier of the stop); `keepOn j` is `onApproach j` and, for every approach carrier c' of j
+        x occupies (`approachAll`) that neither mark marks, `¬ nearerView c' j`. The stretch:
+        `since (keepOn j) (stopAtSome j ∧ keepOn j)` (x has kept on approach carriers of j and out
+        of j since a stop observation, a change of carrier within the entry ending nothing, and,
+        after a view stop, has reached no nearer point with the view; a halt elsewhere is no stop
+        and begins none) and `until (keepOn j) (<entry into j with the dark head>)` (likewise until
+        it enters j, the head's state read at that entry observation, s4).
+    s8  in (B) x proceeds on an approach carrier of j, out of j, not at rest (`conflictB`).
     s10 in (B) y's continuous occupation of c2 since its halt is anchored at x's stop:
-        `since (onC c j ∧ y occupies c2) (stopAt c j ∧ onC c j ∧ since (y occupies c2) (y at rest ∧
-        y occupies c2))`. Which stop observation the `since` reaches back to does not change the
-        value: y keeps occupying c2 throughout, so it holds at x's last stop observation exactly
-        where it holds at some stop observation.
-  The obligation restates the whole selection of j (rule 3c), of c and of y: for every intersection
-  j, for (A) where selected and for (B) through every approach carrier c selected, for every owed
-  y, no conflict.
+        `since (keepOn j ∧ y occupies c2) (stopAtSome j ∧ keepOn j ∧ since (y occupies c2) (y at
+        rest ∧ y occupies c2))`. Which stop observation the `since` reaches back to does not change
+        the value: y keeps occupying c2 throughout, so it holds at x's last stop observation
+        exactly where it holds at some stop observation.
+  The obligation restates the whole selection of j (rule 3c) and of y: for every intersection j,
+  for (A) where selected and for (B) where selected (the stop at the place of some approach
+  carrier, then keepOn to the entry), for every owed y, no conflict.
 
   No magnitude below is this file's own: parameters name the reading, literals are the text's.
 -/
@@ -85,6 +99,7 @@ namespace TrafficSpec.Rules.NRS_484B_250_4_o2
 def vX : Arg := .var "x"
 
 /-- The reading's parameters; no value of any of them lives in this file. -/
+def pApproachViewDistance : Term := .param "p.approach_view_distance"
 def pSpeedResolution : Term := .param "p.speed_resolution"
 def pStopPointTolerance : Term := .param "p.stop_point_tolerance"
 def pYieldConflictCentreDistance : Term := .param "p.yield_conflict_centre_distance"
@@ -106,22 +121,24 @@ def enters (c j : String) : Formula := .atom "st_lane_enters" [.var c, .var j] [
 /-- Road user `u` at rest. -/
 def halted (u : String) : Formula := .derived "drv_motion_halted" [.var u] [pSpeedResolution]
 
+/-- The lanes-first guard on a travel region `c` entering `j` that `u` occupies: `c` is a lane
+    (`st_lane`, some lane `L` is `c`), or `u` occupies no lane `l` that enters `j`. -/
+def lanesFirst (u j c l L : String) : Formula :=
+  .or (.existsRegion (.lit "lane") L (.same (.var L) (.var c)))
+    (.not (.existsRegion (.lit "lane") l (.and (occ u l) (enters l j))))
+
+/-- `c` is an approach carrier of `j` that `u` occupies, taken lanes first. -/
+def approachOf (u j c l L : String) : Formula :=
+  .and (occ u c) (.and (enters c j) (lanesFirst u j c l L))
+
 /-- Some approach carrier `c` of `j` that `u` occupies, taken lanes first, satisfies `φ`
-    (`φ` reads `c`; `l` names the guard's lane variable). -/
+    (`φ` reads `c`): one quantifier over travel regions with the lanes-first guard. -/
 def approach (u j c l : String) (φ : Formula) : Formula :=
-  .or
-    (.existsRegion (.lit "lane") c (.and (occ u c) (.and (enters c j) φ)))
-    (.and
-      (.not (.existsRegion (.lit "lane") l (.and (occ u l) (enters l j))))
-      (.existsRegion (.lit "travel_region") c (.and (occ u c) (.and (enters c j) φ))))
+  .existsRegion (.lit "travel_region") c (.and (approachOf u j c l (l ++ "L")) φ)
 
 /-- Every approach carrier `c` of `j` that `u` occupies, taken lanes first, satisfies `φ`. -/
 def approachAll (u j c l : String) (φ : Formula) : Formula :=
-  .and
-    (.forallRegion (.lit "lane") c (.implies (.and (occ u c) (enters c j)) φ))
-    (.implies
-      (.not (.existsRegion (.lit "lane") l (.and (occ u l) (enters l j))))
-      (.forallRegion (.lit "travel_region") c (.implies (.and (occ u c) (enters c j)) φ)))
+  .forallRegion (.lit "travel_region") c (.implies (approachOf u j c l (l ++ "L")) φ)
 
 /-- s3/s4: `j` is controlled by some traffic signal head, uncovered and inoperative, that governs
     a travel region `d` entering `j` (whichever approach of `j` it is) or governs `j` itself. -/
@@ -146,34 +163,75 @@ def lineMarks (l c : String) : Formula :=
   .and (.atom "st_stop_line_marked_by" [.var l, .lit "pavement"] [])
     (.atom "st_entrance_of" [.var l, .var c] [])
 
+/-- s7: no pavement stop line marks carrier `c`. -/
+def noLine (c : String) : Formula := .not (.existsRegion (.lit "stop_line") "l0" (lineMarks "l0" c))
+
+/-- s7: no crosswalk marks carrier `c`. -/
+def noCrosswalk (c : String) : Formula :=
+  .not (.existsRegion (.lit "crosswalk") "k0" (.atom "st_entrance_of" [.var "k0", .var c] []))
+
+/-- s7: x does not occupy `j` and occupies some approach carrier of `j` (lanes first), not
+    necessarily the carrier of its stop. -/
+def onApproach (j : String) : Formula :=
+  .and (.not (occ "x" j)) (approach "x" j "ca" "cal" .tt)
+
+/-- s7: x has a view of approaching traffic on the through highway: along every highway `h` on
+    which `j` lies and `c` does not, its sight distance is at least p.approach_view_distance. -/
+def view (c j : String) : Formula :=
+  .forallRegion (.lit "highway") "h"
+    (.implies
+      (.and (.atom "st_on_way" [.var j, .var "h"] []) (.not (.atom "st_on_way" [.var c, .var "h"] [])))
+      (.cmp (.measure "st_sight_along_way" [vX, .var "h"]) .ge pApproachViewDistance))
+
+/-- s7: a view stop on `c`: x at rest, its footprint off `j`, `j` ahead of it along `c`, with the
+    view. -/
+def viewStop (c j : String) : Formula :=
+  .and (halted "x")
+    (.and (.not (occ "x" j))
+      (.and (.cmp (.quantity "prim_region_offset_along" [vX, .var j, .var c] []) .gt zeroMetres)
+        (view c j)))
+
+/-- s7: x has the view along `c`, having travelled more than p.stop_point_tolerance since its
+    last view stop on `c` (no view stop on `c` within that path behind): a point nearer `j` than
+    the view stop affording the view (x off `j` is stated by `keepOn`). -/
+def nearerView (c j : String) : Formula :=
+  .and (view c j)
+    (.not (.onceWithin .path pStopPointTolerance "x" (viewStop c j)))
+
 /-- s7: x makes the stop at the place the words name for its approach carrier `c` of `j`, in the
     words' order: at a pavement stop line marking `c`; only where none marks `c`, short of a
-    crosswalk marking `c`; only where neither marks `c`, short of `j`. -/
+    crosswalk marking `c`; only where neither marks `c`, a view stop. -/
 def stopAt (c j : String) : Formula :=
-  let noLine : Formula := .not (.existsRegion (.lit "stop_line") "l0" (lineMarks "l0" c))
   .or
     (.existsRegion (.lit "stop_line") "l"
       (.and (lineMarks "l" c)
         (.derived "drv_position_halted_at_region" [vX, .var "l"] [pSpeedResolution, pStopPointTolerance])))
     (.or
-      (.and noLine
+      (.and (noLine c)
         (.existsRegion (.lit "crosswalk") "k"
           (.and (.atom "st_entrance_of" [.var "k", .var c] [])
             (.derived "drv_position_halted_short_of_region" [vX, .var c, .var "k"]
               [pSpeedResolution, pStopPointTolerance]))))
-      (.and noLine
-        (.and (.not (.existsRegion (.lit "crosswalk") "k0" (.atom "st_entrance_of" [.var "k0", .var c] [])))
-          (.derived "drv_position_halted_short_of_region" [vX, .var c, .var j]
-            [pSpeedResolution, pStopPointTolerance]))))
+      (.and (noLine c) (.and (noCrosswalk c) (viewStop c j))))
 
-/-- s7: x occupies its approach carrier `c` and not `j`. -/
-def onC (c j : String) : Formula := .and (occ "x" c) (.not (occ "x" j))
+/-- s7: x makes the stop at the place of some approach carrier `c` of `j` it occupies there
+    (lanes first). -/
+def stopAtSome (j : String) : Formula := approach "x" j "c" "cl" (stopAt "c" j)
 
-/-- s7/s4 (B): x has kept to `c` and out of `j` since it made the stop at `c`'s place, and keeps so
-    until it enters `j`, `j` then controlled by a dark signal. -/
-def selB (c j : String) : Formula :=
-  .and (.since (onC c j) (.and (stopAt c j) (onC c j)))
-    (.until (onC c j) (entry j))
+/-- s7 (keepOn): x is off `j` on some approach carrier of `j`, and, for every approach carrier
+    `c'` of `j` it occupies that neither mark marks, is at no point nearer `j` affording the view
+    along `c'` (the view stop is at the point nearest `j`). -/
+def keepOn (j : String) : Formula :=
+  .and (onApproach j)
+    (approachAll "x" j "cn" "cnl"
+      (.implies (.and (noLine "cn") (noCrosswalk "cn")) (.not (nearerView "cn" j))))
+
+/-- s7/s4 (B): x has kept on approach carriers of `j` and out of `j` since it made the stop at the
+    place of an approach carrier of `j` (a change of carrier within the entry ends nothing), and
+    keeps so until it enters `j`, `j` then controlled by a dark signal. -/
+def selB (j : String) : Formula :=
+  .and (.since (keepOn j) (.and (stopAtSome j) (keepOn j)))
+    (.until (keepOn j) (entry j))
 
 /-- s10/s11: `y` is a vehicle other than x owed the yield at `j`: within `j`, or on an approach
     carrier of `j` where, at x's entry, it had already been at rest while occupying that carrier
@@ -187,16 +245,16 @@ def owed (y j : String) : Formula :=
             (.and (.rises (occ "x" j))
               (.since (occ y "c2") (.and (halted y) (occ y "c2"))))))))
 
-/-- s10/s11 in (B): `y` is a vehicle other than x owed the yield while x proceeds on `c` toward
-    `j`: within `j`, or on an approach carrier of `j` where, at x's stop, it had already been at rest
-    while occupying that carrier continuously, and has kept occupying it since. -/
-def owedB (y c j : String) : Formula :=
+/-- s10/s11 in (B): `y` is a vehicle other than x owed the yield while x proceeds toward `j`
+    after its stop: within `j`, or on an approach carrier of `j` where, at x's stop, it had already
+    been at rest while occupying that carrier continuously, and has kept occupying it since. -/
+def owedB (y j : String) : Formula :=
   .and (vehicle y)
     (.and (.not (.same vX (.var y)))
       (.or (occ y j)
         (approach y j "c2" "c2l"
-          (.since (.and (onC c j) (occ y "c2"))
-            (.and (.and (stopAt c j) (onC c j))
+          (.since (.and (keepOn j) (occ y "c2"))
+            (.and (.and (stopAtSome j) (keepOn j))
               (.since (occ y "c2") (.and (halted y) (occ y "c2"))))))))
 
 /-- Road user `u`'s full length. -/
@@ -216,10 +274,10 @@ def conflict (y j : String) : Formula :=
     (.and (.not (halted "x"))
       (.or (.atom "rel_contact" [vX, .var y] []) (projected y)))
 
-/-- s8/s9 in (B): x proceeds on its approach carrier `c`, out of `j`, into contact with, or a
+/-- s8/s9 in (B): x proceeds on an approach carrier of `j`, out of `j`, into contact with, or a
     projected conflict with the body of, `y`. -/
-def conflictB (y c j : String) : Formula :=
-  .and (onC c j)
+def conflictB (y j : String) : Formula :=
+  .and (onApproach j)
     (.and (.not (halted "x"))
       (.or (.atom "rel_contact" [vX, .var y] []) (projected y)))
 
@@ -232,8 +290,7 @@ def applicability : Formula :=
     (.existsRegion (.lit "intersection") "j"
       (.or
         (.and (selected "j") (.existsUser "y" (owed "y" "j")))
-        (approach "x" "j" "c" "cl"
-          (.and (selB "c" "j") (.existsUser "y" (owedB "y" "c" "j"))))))
+        (.and (selB "j") (.existsUser "y" (owedB "y" "j")))))
 
 /-- Obligation: s8 (obligation): the driver shall proceed; s9 (standard): cautiously, yielding -/
 def obligation : Formula :=
@@ -241,9 +298,8 @@ def obligation : Formula :=
     (.and
       (.implies (selected "j")
         (.forallUser "y" (.implies (owed "y" "j") (.not (conflict "y" "j")))))
-      (approachAll "x" "j" "c" "cl"
-        (.implies (selB "c" "j")
-          (.forallUser "y" (.implies (owedB "y" "c" "j") (.not (conflictB "y" "c" "j")))))))
+      (.implies (selB "j")
+        (.forallUser "y" (.implies (owedB "y" "j") (.not (conflictB "y" "j"))))))
 
 def rule : Rule :=
   { id := "NRS_484B_250_4_o2"

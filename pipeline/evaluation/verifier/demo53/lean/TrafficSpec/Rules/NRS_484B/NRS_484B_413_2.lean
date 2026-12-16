@@ -43,9 +43,13 @@
         each `not onceWithin(.path, d, x, not signal S)` with d the literal 100 ft / 300 ft (a .path
         window reads kin.path_length).
     Onset (s7, the same for a lane change and a turn): with TURN = drv_motion_turning(x;
-        p.yaw_rate_resolution), the signal windows W are read at the latest rise of TURN at or before
-        the recognition, `(not rises TURN) since (rises TURN and W)`, or, where TURN has risen at no
-        observation so far (`not (tt since rises TURN)`), at the recognition itself.
+        p.yaw_rate_resolution) and BEGIN = rises(onceWithin(.time, p.turning_pause_tolerance, x,
+        TURN)) (x turning here after it turned at no observation of the last
+        p.turning_pause_tolerance behind the observation before; a shorter pause of the yaw rate
+        within the movement keeps the onceWithin true and starts no new movement), the signal
+        windows W are read at the latest observation at or before the recognition at which BEGIN
+        holds, `(not BEGIN) since (BEGIN and W)`, or, where BEGIN has held at no observation so
+        far (`not (tt since BEGIN)`), at the recognition itself.
     The obligation restates each selection (lanes l, m with the lane-change concept; regions r with
     the entry and the turn's rise) so it speaks of the same course change.
   No choice beyond the record's reading was made: no narrowing of my own.
@@ -62,6 +66,7 @@ def pHeadingSinceStepCarlaSceneGraph : Term := .param "p.heading_since_step_carl
 def pLeftTurnMinAngle : Term := .param "p.left_turn_min_angle"
 def pRightTurnMinAngle : Term := .param "p.right_turn_min_angle"
 def pTurnHeadingCos : Term := .param "p.turn_heading_cos"
+def pTurningPauseTolerance : Term := .param "p.turning_pause_tolerance"
 def pYawRateResolution : Term := .param "p.yaw_rate_resolution"
 
 def zeroMetres : Term := .lit Q.zero .metre
@@ -121,11 +126,16 @@ def givenContinuously (side : String) : Formula :=
 /-- s7: x's heading is changing (its yaw rate above the resolution). -/
 def turning : Formula := .derived "drv_motion_turning" [vX] [pYawRateResolution]
 
+/-- s7: x begins turning here: turning here after it turned at no observation of the last
+    p.turning_pause_tolerance behind the observation before (that window cut at the recording's
+    first observation); a shorter pause within the movement is no new beginning. -/
+def begins : Formula := .rises (.onceWithin .time pTurningPauseTolerance "x" turning)
+
 /-- The signal judged at the onset of the course change recognized here: the latest observation at
     which x began turning, or, where it began turning at no observation so far, here. -/
 def atOnset (side : String) : Formula :=
-  .or (.since (.not (.rises turning)) (.and (.rises turning) (givenContinuously side)))
-      (.and (.not (.since .tt (.rises turning))) (givenContinuously side))
+  .or (.since (.not begins) (.and begins (givenContinuously side)))
+      (.and (.not (.since .tt begins)) (givenContinuously side))
 
 def turnDuty : Formula :=
   .and (.implies turnLeftAt (atOnset "left")) (.implies turnRightAt (atOnset "right"))

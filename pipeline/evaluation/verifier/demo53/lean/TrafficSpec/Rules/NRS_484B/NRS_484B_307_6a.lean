@@ -18,7 +18,7 @@
   Elements (span → atoms, derived):
     s2: atoms ['dev.traffic_signal'], derived []
     s4: atoms ['ru.aggregate=DEF-NRS-484A-285::traffic', 'ru.aggregate=DEF-NRS-484A-320::vehicle', 'rel.occupies', 'st.on_way', 'st.highway'], derived []
-    s5: atoms ['dev.traffic_signal', 'dev.governs', 'rel.occupies', 'st.lane_enters', 'st.lane', 'st.roadway', 'st.travel_region', 'st.intersection'], derived []
+    s5: atoms ['dev.traffic_signal', 'dev.governs', 'rel.occupies', 'st.lane_enters', 'st.travel_region', 'st.intersection', 'st.lane'], derived []
     s7: atoms ['ru.aggregate=DEF-NRS-484A-285::traffic', 'ru.aggregate=DEF-NRS-484A-320::vehicle'], derived []
     s8: atoms ['rel.occupies', 'st.intersection', 'st.lane_enters'], derived []
     s9: atoms ['dev.traffic_signal'], derived []
@@ -31,18 +31,20 @@
     s8     The entry into j: `rises (rel_occupies x j)` over every `intersection` j (`entry`). No
            carrier, governance or highway relation is read at the entry observation.
     s5     'facing the signal', x on approach to j under h at one observation (`onApproach`): x
-           does not occupy j; h controls j (`controls`): h governs some `travel_region` c that is
-           no `intersection` (`notIntersection`, a kind test through `same`) and that enters j
-           (`dev_governs h c`, `st_lane_enters c j`), or h governs j itself (`dev_governs h j`);
-           and x occupies a carrier a that h governs and that lies on a highway (`carrierUnder`:
-           `rel_occupies x a`, `dev_governs h a`, `onHighway a`), whether or not a itself enters
-           j. The carrier is taken lane first: a `lane` a; or, only where x occupies no lane at
-           all (`laneGuard`), a travel region a that is neither a lane (`notLane`) nor an
-           intersection (`notIntersection`). That non-lane carrier is written as two disjoint
-           quantifiers, `roadway` a and `travel_region` a that is neither lane, roadway nor
-           intersection (`notRoadway`), so that each kind the record names (st.roadway among
-           them) is read; together they are exactly the record's "travel region a that is
-           neither a lane nor an intersection" (a roadway is neither).
+           does not occupy j, and either (A) h controls j (`controls`): h governs some
+           `travel_region` c that is no `intersection` (`notIntersection`, a kind test through
+           `same`) and that enters j (`dev_governs h c`, `st_lane_enters c j`), or h governs j
+           itself (`dev_governs h j`); and x occupies some `travel_region` a that is no
+           `intersection` (`notIntersection`), that h governs and that lies on a highway
+           (`carrierUnder`: `rel_occupies x a`, `dev_governs h a`, `onHighway a`), whether or not
+           a itself enters j. No kind of carrier is preferred: a lane, roadway, shoulder or
+           bicycle lane or path x occupies that h governs is such a carrier whatever else x
+           occupies, so x faces every head governing a carrier it occupies. Or (B) h governs j
+           itself and x occupies a lane-first approach carrier of j that no head governs
+           (`junctionCarrier`): some `travel_region` a3, no `intersection`, with
+           `rel_occupies x a3`, `onHighway a3`, `st_lane_enters a3 j`, a3 a `lane` (kind test
+           through `same`) or x occupying no `lane` that enters j, and no `traffic_signal` g with
+           `dev_governs g a3`.
     s2     'a steady yellow signal alone': `dev_traffic_signal_shows h circular_yellow` and h shows
            none of the other states of the dev.traffic_signal contract (circular green and red,
            flashing red and yellow, dark, unknown, and every arrow of every direction): `yellowAlone`.
@@ -58,9 +60,8 @@
            faced(h,j)), so it is violated through any head so faced.
     s6     residue (the node's).
 
-  Choices the record left open: none beyond the encoding notes above (the previous-observation
-  reading through `rises (not χ)`, as the record's shape states, and the disjoint roadway /
-  other-carrier quantifiers, equivalent to the record's words).
+  Choices the record left open: none beyond the encoding note above (the previous-observation
+  reading through `rises (not χ)`, as the record's shape states).
 
   No magnitude below is this file's own: parameters name the reading, literals are the text's.
 -/
@@ -104,18 +105,6 @@ def otherStates : List String :=
 def yellowAlone (h : String) : Formula :=
   .and (shows h "circular_yellow") (.not (anyOf (otherStates.map (shows h))))
 
-/-- x occupies no lane (lane first). -/
-def laneGuard : Formula :=
-  .not (.existsRegion (.lit "lane") "l" (occ "l"))
-
-/-- Region `a` is no lane. -/
-def notLane (a : String) : Formula :=
-  .not (.existsRegion (.lit "lane") "l2" (.same (.var "l2") (.var a)))
-
-/-- Region `a` is no roadway. -/
-def notRoadway (a : String) : Formula :=
-  .not (.existsRegion (.lit "roadway") "r" (.same (.var "r") (.var a)))
-
 /-- Region `a` is no intersection (bound by `i`). -/
 def notIntersection (i a : String) : Formula :=
   .not (.existsRegion (.lit "intersection") i (.same (.var i) (.var a)))
@@ -132,19 +121,31 @@ def controls (h j : String) : Formula :=
 def carrierUnder (h a : String) : Formula :=
   .and (occ a) (.and (governs h a) (onHighway a))
 
-/-- x is on approach to j under h: x does not occupy j, h controls j, and x occupies a lane-first
-    carrier, lying on a highway, that h governs. -/
+/-- (B) h governs j itself, and x occupies an approach carrier a3 of j (no intersection, on a
+    highway, entering j; a lane, or x occupying no lane that enters j) that no traffic signal head
+    governs. -/
+def junctionCarrier (h j : String) : Formula :=
+  .and (governs h j)
+    (.existsRegion (.lit "travel_region") "a3"
+      (.and (notIntersection "i3" "a3")
+        (.and (occ "a3")
+          (.and (onHighway "a3")
+            (.and (enters "a3" j)
+              (.and
+                (.or (.existsRegion (.lit "lane") "l3" (.same (.var "l3") (.var "a3")))
+                     (.not (.existsRegion (.lit "lane") "l4" (.and (occ "l4") (enters "l4" j)))))
+                (.not (.existsDevice (.lit "traffic_signal") "g" (governs "g" "a3")))))))))
+
+/-- x is on approach to j under h: x does not occupy j, and either (A) h controls j and x occupies
+    some travel region, no intersection, of whatever kind, lying on a highway, that h governs, or
+    (B) `junctionCarrier`. -/
 def onApproach (h j : String) : Formula :=
   .and (.not (occ j))
-    (.and (controls h j)
-      (.or
-        (.existsRegion (.lit "lane") "a" (carrierUnder h "a"))
-        (.and laneGuard
-          (.or
-            (.existsRegion (.lit "roadway") "a" (carrierUnder h "a"))
-            (.existsRegion (.lit "travel_region") "a"
-              (.and (notLane "a")
-                (.and (notRoadway "a") (.and (notIntersection "i2" "a") (carrierUnder h "a")))))))))
+    (.or
+      (.and (controls h j)
+        (.existsRegion (.lit "travel_region") "a"
+          (.and (notIntersection "i2" "a") (carrierUnder h "a"))))
+      (junctionCarrier h j))
 
 /-- Since some observation at which h showed yellow alone, x has been on approach to j under h. -/
 def yellowPhase (h j : String) : Formula :=

@@ -23,7 +23,7 @@
     s2: atoms ['ru.aggregate=DEF-NRS-484A-320::vehicle', 'rel.occupies', 'st.intersection', 'st.on_way', 'st.highway', 'st.travel_region', 'st.lane'], derived []
     s4: atoms ['ru.aggregate=DEF-NRS-484A-320::vehicle', 'rel.bearing'], derived []
     s6: atoms ['ru.aggregate=DEF-NRS-484A-320::vehicle', 'rel.bearing'], derived []
-    s9: atoms ['dev.traffic_signal', 'dev.stop_sign', 'dev.yield_sign', 'dev.governs', 'st.lane_enters', 'st.intersection', 'st.travel_region'], derived []
+    s9: atoms ['dev.traffic_signal', 'dev.pedestrian_signal', 'dev.lane_control_signal', 'dev.speed_limit_beacon', 'dev.crossing_warning_signal', 'dev.stop_sign', 'dev.yield_sign', 'dev.speed_limit_sign', 'dev.regulatory_sign', 'dev.zone_sign', 'dev.railway_signal_or_gate', 'dev.temporary_traffic_control', 'dev.governs', 'st.lane_enters', 'st.intersection', 'st.travel_region'], derived []
     s10: atoms ['st.lane_direction', 'rel.occupies', 'st.travel_region', 'st.lane'], derived []
     s11: atoms ['sig.turn_indicator', 'sig.hand_signal'], derived []
     s13: atoms [], derived ['drv.motion.turned_left_since_entering']
@@ -62,13 +62,39 @@
     s4/s6 'on the left' / 'on the right': at x's entry observation, `rel_bearing x y right` and
       `rel_bearing y x left` (both, as the record states).
     s5 (operationalization): for every such j and y (the whole selection written again in the
-      obligation), not (`rel_occupies x j`, and either (a) `rel_contact x y`, whatever x's motion,
-      or (b) not `drv_motion_halted x` with p.speed_resolution,
-      `prim_closest_approach_within x y` with p.yield_conflict_horizon, and the distance of
-      `prim_closest_approach_distance x y` with that horizon is below
-      p.yield_conflict_centre_distance). No bound from the bodies' lengths.
-    s9 (lifts_duty, a property of j, so part of j's selection in both formulas): no device of kind
-      traffic_signal, stop_sign or yield_sign `dev_governs` j, or governs a travel_region that enters j.
+      obligation), not (`rel_occupies x j`, and either (a) not `drv_motion_halted x` with
+      p.speed_resolution and `untilWithin .time p.yield_conflict_horizon x (rel_occupies x j)
+        (rel_occupies x j ∧ g < p.yield_conflict_clearance ∧ (g = 0 ∨ g < sd))`, or (c) below,
+      read whether x is moving or at rest at this observation), with
+      g = `rel_surface_gap x y` and sd = `drv_motion_stopping_distance x` (reaction_time
+      p.yield_braking_lag, deceleration p.basic_speed_decel_dry), both read at that observation:
+      within the horizon ahead of this observation, an observation at which x occupies j and the
+      clearance between the bodies (`rel_surface_gap` read without a component: the distance
+      between the nearest points, zero where they touch) is below the clearance and either is zero
+      (a crash, x moving or at rest there) or is below x's stopping distance there (x moving onto
+      y's body faster than it could stop within it), x occupying j at every observation from this
+      one up to it ((a), `bodyConflict`); or ((c), `wentFirst`) the danger of a crash arose
+      (`danger`: the centres approach each other within p.yield_conflict_horizon,
+      `prim_closest_approach_within x y`, to a closest distance below
+      p.yield_conflict_centre_distance, `prim_closest_approach_distance x y`, both with horizon
+      p.yield_conflict_horizon) at an observation at which x occupied j, x occupying j at every
+      observation from that one up to this (`since (rel_occupies x j) (rel_occupies x j ∧
+      danger)`: an observation of x's current run on j, its entry or later), and at this
+      observation x's body lies in y's path ahead of y (`inPathAhead`): `rel_bearing y x ahead`
+      (longitudinal component positive: x ahead of y in y's frame) and `rel_surface_gap y x
+      lateral` zero
+      (x's body overlaps the strip y's body sweeps along its heading). The centre projection is
+      read only in (c), beside x's body in y's path ahead of y, never alone. (c) does not read
+      x's motion: a halt with x's body in y's path ahead of y after the danger arose fails at
+      every observation at which x stands there.
+    s9 (lifts_duty, a property of j, so part of j's selection in both formulas): no official
+      traffic-control device controls j: no device of kind traffic_signal, pedestrian_signal,
+      lane_control_signal, speed_limit_beacon, crossing_warning_signal, stop_sign, yield_sign,
+      speed_limit_sign, regulatory_sign, zone_sign, railway_signal_or_gate or
+      temporary_traffic_control `dev_governs` j itself (`governsJ`), and no device of kind
+      traffic_signal, lane_control_signal, stop_sign, yield_sign, regulatory_sign or
+      temporary_traffic_control governs a travel_region that enters j (`governsApproach`,
+      `st_lane_enters`).
     s10–s13 (lifts_duty, a property of the pair, part of the pair's selection): not (the carriers'
       `st_lane_direction`s have a dot product below −p.same_direction_tolerance, and (x declares
       int.turn_left at j, or y's `sig_turn_indicator` is left, or y's `sig_hand_signal` is left, or
@@ -92,12 +118,15 @@ namespace TrafficSpec.Rules.NRS_484B_250_2
 def vX : Arg := .var "x"
 
 /-- The reading's parameters; no value of any of them lives in this file. -/
+def pBasicSpeedDecelDry : Term := .param "p.basic_speed_decel_dry"
 def pHeadingSinceStepCarlaSceneGraph : Term := .param "p.heading_since_step_carla_scene_graph"
 def pLeftTurnMinAngle : Term := .param "p.left_turn_min_angle"
 def pSameDirectionTolerance : Term := .param "p.same_direction_tolerance"
 def pSimultaneousEntryTime : Term := .param "p.simultaneous_entry_time"
 def pSpeedResolution : Term := .param "p.speed_resolution"
+def pYieldBrakingLag : Term := .param "p.yield_braking_lag"
 def pYieldConflictCentreDistance : Term := .param "p.yield_conflict_centre_distance"
+def pYieldConflictClearance : Term := .param "p.yield_conflict_clearance"
 def pYieldConflictHorizon : Term := .param "p.yield_conflict_horizon"
 
 def zeroMetres : Term := .lit Q.zero .metre
@@ -237,29 +266,80 @@ def pairs (j y : String) : Formula :=
                         (.and (entryHighway y "c2" j) (.not (runFromHighway y "c1" j))))
                   (.not (leftTurnExceptionHighway j y))))))))
 
-/-- s9: a device of the kind governs j or a travel region entering j. -/
-def controlledBy (kind j : String) : Formula :=
+/-- The disjunction of a list of formulas. -/
+def anyOf : List Formula → Formula
+  | [] => .ff
+  | [φ] => φ
+  | φ :: rest => .or φ (anyOf rest)
+
+/-- s9: the official traffic-control device kinds that control j where they govern j itself. -/
+def junctionKinds : List String :=
+  [ "traffic_signal", "pedestrian_signal", "lane_control_signal", "speed_limit_beacon"
+  , "crossing_warning_signal", "stop_sign", "yield_sign", "speed_limit_sign", "regulatory_sign"
+  , "zone_sign", "railway_signal_or_gate", "temporary_traffic_control" ]
+
+/-- s9: the kinds that control j where they govern a travel region entering j. -/
+def approachKinds : List String :=
+  [ "traffic_signal", "lane_control_signal", "stop_sign", "yield_sign", "regulatory_sign"
+  , "temporary_traffic_control" ]
+
+/-- s9: a device of the kind governs j itself. -/
+def governsJ (kind j : String) : Formula :=
+  .existsDevice (.lit kind) "d" (governs "d" j)
+
+/-- s9: a device of the kind governs a travel region entering j. -/
+def governsApproach (kind j : String) : Formula :=
   .existsDevice (.lit kind) "d"
-    (.or (governs "d" j)
-      (.existsRegion (.lit "travel_region") "cg" (.and (enters "cg" j) (governs "d" "cg"))))
+    (.existsRegion (.lit "travel_region") "cg" (.and (enters "cg" j) (governs "d" "cg")))
 
 def uncontrolled (j : String) : Formula :=
-  .not (.or (controlledBy "traffic_signal" j)
-          (.or (controlledBy "stop_sign" j) (controlledBy "yield_sign" j)))
+  .not (.or (anyOf (junctionKinds.map fun k => governsJ k j))
+          (anyOf (approachKinds.map fun k => governsApproach k j)))
 
 /-- The other vehicle y, as the applicability selects it at j. -/
 def other (j y : String) : Formula :=
   .and (.not (.same (.var "x") (.var y))) (.and (vehicle y) (pairs j y))
 
-/-- s5: within j, x's body touches y's, or x moves on while, under constant velocities, the two
-    centres come within the horizon closer than the conflict centre distance. -/
+/-- s5 (a): within p.yield_conflict_horizon ahead, x occupying j at every observation up to it,
+    there is an observation at which x occupies j and the clearance between the bodies of x and y
+    is below p.yield_conflict_clearance and either is zero (the bodies touch or overlap) or is
+    below x's stopping distance there. -/
+def bodyConflict (j y : String) : Formula :=
+  let gap : Term := .measure "rel_surface_gap" [.var "x", .var y]
+  let stopDist : Term :=
+    .quantity "drv_motion_stopping_distance" [.var "x"] [pYieldBrakingLag, pBasicSpeedDecelDry]
+  let close : Formula :=
+    .and (occ "x" j)
+      (.and (.cmp gap .lt pYieldConflictClearance)
+        (.or (.cmp gap .eq zeroMetres) (.cmp gap .lt stopDist)))
+  .untilWithin .time pYieldConflictHorizon "x" (occ "x" j) close
+
+/-- s5 (c): the danger of a crash: under their velocities here the centres of x and y approach
+    each other within p.yield_conflict_horizon to a closest distance below
+    p.yield_conflict_centre_distance. -/
+def danger (y : String) : Formula :=
+  .and (.derived "prim_closest_approach_within" [.var "x", .var y] [pYieldConflictHorizon])
+    (.cmp (.quantity "prim_closest_approach_distance" [.var "x", .var y] [pYieldConflictHorizon])
+      .lt pYieldConflictCentreDistance)
+
+/-- s5 (c): x's body lies in y's path ahead of y: x ahead of y in y's frame, and the clearance
+    between the bodies of y and x has no component across y's heading. -/
+def inPathAhead (y : String) : Formula :=
+  .and (.atom "rel_bearing" [.var y, .var "x", .lit "ahead"] [])
+    (.cmp (.measure "rel_surface_gap" [.var y, .var "x", .lit "lateral"]) .eq zeroMetres)
+
+/-- s5 (c): the danger arose at an observation of x's current run on j (its entry or later, x
+    occupying j at every observation since), and x's body now lies in y's path ahead of y. -/
+def wentFirst (j y : String) : Formula :=
+  .and (.since (occ "x" j) (.and (occ "x" j) (danger y))) (inPathAhead y)
+
+/-- s5: x occupies j, and either (a) x moves on within j (it is not at rest) and its body comes
+    into conflict with y's, or (c), whether x is moving or at rest, x has taken y's path ahead of
+    y after the danger arose. -/
 def conflict (j y : String) : Formula :=
-  let dist : Term := .quantity "prim_closest_approach_distance" [.var "x", .var y] [pYieldConflictHorizon]
   .and (occ "x" j)
-    (.or (.atom "rel_contact" [.var "x", .var y] [])
-      (.and (.not (.derived "drv_motion_halted" [.var "x"] [pSpeedResolution]))
-        (.and (.derived "prim_closest_approach_within" [.var "x", .var y] [pYieldConflictHorizon])
-          (.cmp dist .lt pYieldConflictCentreDistance))))
+    (.or (.and (.not (.derived "drv_motion_halted" [.var "x"] [pSpeedResolution])) (bodyConflict j y))
+      (wentFirst j y))
 
 /-- Class of `x`: ru.aggregate=DEF-NRS-484A-320::vehicle -/
 def clsX : Formula := vehicle "x"
@@ -271,8 +351,9 @@ def applicability : Formula :=
       (.and (uncontrolled "j")
         (.existsUser "y" (other "j" "y"))))
 
-/-- Obligation: for every j and y the applicability selects, x does not move into a projected
-    conflict with y within j (s5). -/
+/-- Obligation: for every j and y the applicability selects, x does not move on within j into a
+    close approach of its body to y's, nor go or stand in y's path ahead of y once their approach
+    gave rise to the danger of a crash (s5). -/
 def obligation : Formula :=
   .forallRegion (.lit "intersection") "j"
     (.forallUser "y"
@@ -296,13 +377,13 @@ def rule : Rule :=
           convention := "Two entries into j are at approximately the same time where the observation at which y's footprint began to overlap j lies within p.simultaneous_entry_time before or after the observation at which x's did (a time window, kin.time): the departure headway within which two vehicles reach a junction together."
           surrogate := false }
       , { standard := "shall yield the right-of-way"
-          concepts := ["drv.motion.halted", "prim.closest_approach_distance", "prim.closest_approach_within", "rel.contact", "rel.occupies", "st.intersection"]
-          params := ["p.speed_resolution", "p.yield_conflict_horizon", "p.yield_conflict_centre_distance"]
-          convention := "'Right-of-way' is, by DEF-NRS-484A-210, 'the right of one vehicle ... to proceed in a lawful manner in preference to another vehicle ... approaching under such circumstances of direction, speed and proximity as to give rise to the danger of a crash unless one grants precedence to the other'. Within j (rel.occupies, st.intersection) the danger of a crash is present where the bodies of x and y touch or overlap (rel.contact: a crash), or where, under constant velocities, the closest approach of their centres falls within p.yield_conflict_horizon (prim.closest_approach_within; the critical headway a minor movement needs to cross a major stream) at a centre distance (prim.closest_approach_distance) below p.yield_conflict_centre_distance (the passenger-car design length, so that two vehicles whose centres pass closer than a car length may touch). No bound is taken from the bodies' lengths alone, which ignore their widths and orientations. x grants y precedence where it is at rest (drv.motion.halted with p.speed_resolution) and its body does not touch y's; it fails to grant precedence where it moves on within j into such a conflict, or where its body touches y's within j, whether x is moving or has stopped in y's path."
+          concepts := ["drv.motion.halted", "drv.motion.stopping_distance", "kin.time", "prim.closest_approach_distance", "prim.closest_approach_within", "rel.bearing", "rel.occupies", "rel.surface_gap", "st.intersection"]
+          params := ["p.speed_resolution", "p.yield_conflict_horizon", "p.yield_conflict_clearance", "p.yield_conflict_centre_distance", "p.yield_braking_lag", "p.basic_speed_decel_dry"]
+          convention := "'Right-of-way' is, by DEF-NRS-484A-210, 'the right of one vehicle ... to proceed in a lawful manner in preference to another vehicle ... approaching under such circumstances of direction, speed and proximity as to give rise to the danger of a crash unless one grants precedence to the other'. To yield it, x lets y proceed first through the place where their paths meet: x stays out of y's path ahead of y until y has passed, and proceeds behind y without touching it. x withholds precedence where it occupies j and either (a) or (c) holds. (a) x moves on within j (it is not at rest, drv.motion.halted with p.speed_resolution false) and the danger of a crash is realised on the bodies: without leaving j, within p.yield_conflict_horizon after that observation (a time window ahead, kin.time; the critical headway a minor movement needs to cross a major stream), there is an observation at which x occupies j and the clearance between the bodies of x and y (rel.surface_gap: the distance between their nearest points, each footprint read with its own heading and extent, zero where they touch or overlap) is zero (a crash, whether x is then still moving or has come to rest in y's path) or is below p.yield_conflict_clearance (the minimum clearance a driver keeps to a vehicle passing alongside) and below the distance x needs to come to rest from its speed there (drv.motion.stopping_distance with p.yield_braking_lag and p.basic_speed_decel_dry). (c) x takes y's path before y although the circumstances gave rise to the danger of a crash: the danger arose — at x's entry into j or at some later observation while x has occupied j since, under their velocities there (before either reacts) the centres of x and y approach each other within p.yield_conflict_horizon (prim.closest_approach_within) to a closest distance below p.yield_conflict_centre_distance (prim.closest_approach_distance, the length of the passenger-car design vehicle) — and at this observation x's body lies in y's path ahead of y, whether x is then moving or at rest there: x lies ahead of y in y's frame (rel.bearing, longitudinal component positive) and the clearance between the bodies of y and x has no component across y's heading (rel.surface_gap of y and x, lateral component zero: x's body overlaps the strip y's body sweeps along its heading). Precedence is read on the order in which the two bodies take the place where their paths meet, never on how much either slows nor on whether x is moving: x's own slowing, or its coming to rest, does not show that it granted precedence while its body goes or stands in y's path ahead of y, and y's braking or stopping short of x's path is y made to grant precedence to x, whatever clearance the braking leaves. A halt grants precedence only where it keeps x out of y's path ahead of y. The centre projection only establishes that the danger arose; it is never read alone: a crossing in which x keeps out of y's path ahead of y, or one whose velocities never projected the centres within the centre distance, is no failure. x at rest within j out of y's path ahead of y, or slowing or going on beside y's path, out of y's path ahead of y, while y passes without touching it, grants precedence."
           surrogate := false } ]
     residues := []  -- the node's, verbatim; not yours to change
-    narrowings := []
+    narrowings := []  -- one { span := "<span id>", why := "<why>", kind := "reading" } per reading you chose on a carried span (kind no_atom / no_operator where the words cannot be stated), explained in the header; the record's own narrowings are not restated
     surrogate := false
-    abstractions := [] }
+    abstractions := [] }  -- the record's approved abstractions: the rule is partial coverage where any is listed
 
 end TrafficSpec.Rules.NRS_484B_250_2

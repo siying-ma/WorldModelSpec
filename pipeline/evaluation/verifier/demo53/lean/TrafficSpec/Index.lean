@@ -18,15 +18,15 @@ import TrafficSpec.Rules.NRS_484B.NRS_484B_400_2a
 import TrafficSpec.Rules.NRS_484B.NRS_484B_250_4_o1
 import TrafficSpec.Rules.NRS_484B.NRS_484B_307_6a
 import TrafficSpec.Rules.NRS_484B.NRS_484B_257_1_o1
-import TrafficSpec.Rules.NRS_484B.NRS_484B_257_1_o2
 import TrafficSpec.Rules.NRS_484B.NRS_484B_253_o1
 import TrafficSpec.Rules.NRS_484B.NRS_484B_253_o2
 import TrafficSpec.Rules.NRS_484B.NRS_484B_257_2_o2
-import TrafficSpec.Rules.NRS_484B.NRS_484B_257_2_o1
 import TrafficSpec.Rules.NRS_484B.NRS_484B_250_1
 import TrafficSpec.Rules.NRS_484B.NRS_484B_250_2
 import TrafficSpec.Rules.NRS_484B.NRS_484B_227_1_o3
 import TrafficSpec.Rules.NRS_484B.NRS_484B_127_2
+import TrafficSpec.Rules.NRS_484B.NRS_484B_257_1_o2
+import TrafficSpec.Rules.NRS_484B.NRS_484B_257_2_o1
 import TrafficSpec.Concepts.motion.halted
 import TrafficSpec.Concepts.motion.speed_along_carrier
 import TrafficSpec.Concepts.interaction.following
@@ -48,6 +48,8 @@ import TrafficSpec.Concepts.position.halted_at_region
 import TrafficSpec.Concepts.position.halted_short_of_region
 import TrafficSpec.Concepts.motion.turned_left_off_carrier
 import TrafficSpec.Concepts.interaction.passing_from_behind
+import TrafficSpec.Concepts.interaction.following_in_line_of_traffic
+import TrafficSpec.Concepts.interaction.passing_from_line_of_traffic
 namespace TrafficSpec
 def allRules : List Rule := [
   TrafficSpec.Rules.NRS_484B_220_1.rule,
@@ -69,15 +71,15 @@ def allRules : List Rule := [
   TrafficSpec.Rules.NRS_484B_250_4_o1.rule,
   TrafficSpec.Rules.NRS_484B_307_6a.rule,
   TrafficSpec.Rules.NRS_484B_257_1_o1.rule,
-  TrafficSpec.Rules.NRS_484B_257_1_o2.rule,
   TrafficSpec.Rules.NRS_484B_253_o1.rule,
   TrafficSpec.Rules.NRS_484B_253_o2.rule,
   TrafficSpec.Rules.NRS_484B_257_2_o2.rule,
-  TrafficSpec.Rules.NRS_484B_257_2_o1.rule,
   TrafficSpec.Rules.NRS_484B_250_1.rule,
   TrafficSpec.Rules.NRS_484B_250_2.rule,
   TrafficSpec.Rules.NRS_484B_227_1_o3.rule,
-  TrafficSpec.Rules.NRS_484B_127_2.rule
+  TrafficSpec.Rules.NRS_484B_127_2.rule,
+  TrafficSpec.Rules.NRS_484B_257_1_o2.rule,
+  TrafficSpec.Rules.NRS_484B_257_2_o1.rule
 ]
 def allConcepts : List Concept := [
   TrafficSpec.Concepts.motion.halted.concept,
@@ -100,6 +102,8 @@ def allConcepts : List Concept := [
   TrafficSpec.Concepts.position.halted_at_region.concept,
   TrafficSpec.Concepts.position.halted_short_of_region.concept,
   TrafficSpec.Concepts.motion.turned_left_off_carrier.concept,
-  TrafficSpec.Concepts.interaction.passing_from_behind.concept
+  TrafficSpec.Concepts.interaction.passing_from_behind.concept,
+  TrafficSpec.Concepts.interaction.following_in_line_of_traffic.concept,
+  TrafficSpec.Concepts.interaction.passing_from_line_of_traffic.concept
 ]
 end TrafficSpec
