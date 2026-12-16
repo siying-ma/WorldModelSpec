@@ -14,6 +14,7 @@
   slot."""
 import json
 import tempfile
+import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -257,6 +258,57 @@ class CandidateRejection(Base):
             ops = br.read_ops(run)
             first = br.op_id("repair:L-1:label:1", L[1])
             self.assertEqual((ops[first]["state"], ops[first + "|r1"]["state"]), ("rejected", "answered"))
+
+
+class IndexBuilt(unittest.TestCase):
+    """Before S renders a request, the index of the library in force is built once per library and index text:
+    a copy run's source records registered but not built, and a candidate's copy of that build, export nothing."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.lib = Path(self.tmp.name) / "library"
+        (self.lib / "TrafficSpec").mkdir(parents=True)
+        (self.lib / "TrafficSpec" / "Index.lean").write_text("import A\n")
+        br._INDEX_BUILT.clear()
+        self.stack = [mock.patch("harness.store.paths.LIBRARY", self.lib),
+                      mock.patch("harness.lean.lean.evaluation_lock", mock.MagicMock())]
+        for m in self.stack:
+            m.start()
+
+    def tearDown(self):
+        for m in self.stack:
+            m.stop()
+        br._INDEX_BUILT.clear()
+        self.tmp.cleanup()
+
+    def test_built_once_per_index_and_again_when_it_changes(self):
+        with mock.patch("harness.lean.lean.lake_build", return_value=(0, "ok")) as build:
+            br.index_built()
+            br.index_built()
+            self.assertEqual(build.call_args_list, [mock.call(self.lib, ["TrafficSpec.Index"])])
+            (self.lib / "TrafficSpec" / "Index.lean").write_text("import A\nimport B\n")
+            br.index_built()
+            self.assertEqual(build.call_count, 2)
+
+    def test_a_failed_build_is_an_infrastructure_failure_and_is_tried_again(self):
+        with mock.patch("harness.lean.lean.lake_build", return_value=(1, "error: object file missing")) as build:
+            with self.assertRaises(br.ReviewerUnavailable) as cm:
+                br.index_built()
+            self.assertIs(cm.exception.executed, False)
+            self.assertIn("TrafficSpec.Index", str(cm.exception))
+            with self.assertRaises(br.ReviewerUnavailable):
+                br.index_built()
+            self.assertEqual(build.call_count, 2)
+
+    def test_the_production_reviewer_renders_on_a_built_index_and_the_stand_in_does_not_build(self):
+        rendered = SimpleNamespace(prompt="p", defects=[], request_sha="r", bytes=1)
+        prod = SimpleNamespace(prepare=mock.Mock(return_value=rendered), input_bytes=10, test_only=False)
+        stand_in = SimpleNamespace(prepare=mock.Mock(return_value=rendered), input_bytes=10, test_only=True)
+        with mock.patch.object(br, "index_built") as built, mock.patch("harness.phases.s_review.size_of", return_value=1):
+            br.render_for(None, {}, None, "L", stand_in, {})
+            self.assertEqual(built.call_count, 0)
+            self.assertEqual(br.render_for(None, {}, None, "L", prod, {}), (rendered, None))
+            self.assertEqual(built.call_count, 1)
 
 
 if __name__ == "__main__":

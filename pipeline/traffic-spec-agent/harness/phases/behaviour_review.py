@@ -1262,11 +1262,39 @@ def consume_rereview(states: dict, law: str, row: dict) -> None:
 INFRA_RENDER = ("export_failed", "permission_exempt")
 
 
+#: The libraries whose index `index_built` has built, each with the digest of the index it built.
+_INDEX_BUILT: set[tuple[str, str]] = set()
+
+
+def index_built() -> None:
+    """Build the index of the library in force (`TrafficSpec.Index`, every accepted rule and concept the
+    renderer's export imports), once per library and index text, exclusive of every other evaluation. A
+    copy run registers its source's records in the index without building them, and a candidate's library
+    is a copy of the production library's build: without this the export finds no object file for a
+    record accepted in the source's labels stage. `ReviewerUnavailable` (nothing sent) when the build fails."""
+    from ..lean import lean
+    from ..store import paths
+    lib = paths.LIBRARY
+    idx = lib / "TrafficSpec" / "Index.lean"
+    key = (str(lib.resolve()), hashlib.sha256(idx.read_bytes()).hexdigest() if idx.is_file() else "")
+    if key in _INDEX_BUILT:
+        return
+    with lean.evaluation_lock(lib, exclusive=True):
+        code, out = lean.lake_build(lib, ["TrafficSpec.Index"])
+    if code != 0:
+        raise ReviewerUnavailable(f"the library's index could not be built (lake build TrafficSpec.Index exited {code}: "
+                                  f"{out[-300:]})", executed=False)
+    _INDEX_BUILT.add(key)
+
+
 def render_for(view, reading, ledger, law: str, reviewer, base: dict, earlier: dict | None = None) -> tuple[object | None, str | None]:
     """The law's rendered request on the library in force (anchored on `earlier`, the items of an
-    earlier answer, when given: `earlier_for`), or None with the code of why it is not sent
-    (`s_incomplete`): a render defect, an input beyond the bound, any other refusal of the renderer;
-    `ReviewerUnavailable` for a refusal of `INFRA_RENDER`."""
+    earlier answer, when given: `earlier_for`), its index built first (`index_built`), or None with the
+    code of why it is not sent (`s_incomplete`): a render defect, an input beyond the bound, any other
+    refusal of the renderer; `ReviewerUnavailable` for a refusal of `INFRA_RENDER` or an index that does
+    not build."""
+    if not getattr(reviewer, "test_only", False):
+        index_built()
     try:
         rendered = reviewer.prepare(view, reading, ledger, law, base, **({"earlier": earlier} if earlier is not None else {}))
     except _refused_types() as e:
