@@ -53,6 +53,8 @@ import subprocess
 from pathlib import Path
 
 from . import jsonl, paths
+from ..model.nodeid import record_files as _library_files
+from .common import sha_file_or_none as _sha, sha_json as _obj_sha
 
 COPY_FILE = "copy.json"
 REPLAN_FILE = "replan.json"
@@ -139,14 +141,6 @@ def result_holds(source: str, ledger: dict[str, dict]) -> dict[str, str]:
         if free >= 0 and kind in RESULT_STAGE_KINDS:
             out[law] = sid
     return out
-
-
-def _sha(p: Path) -> str | None:
-    return hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
-
-
-def _obj_sha(x) -> str:
-    return hashlib.sha256(json.dumps(x, sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest()
 
 
 def replan_file(laws: Path) -> Path:
@@ -329,11 +323,6 @@ def subset_command(run_id: str, source: str, corpus: Path | str, laws, concepts=
 # ---------------------------------------------------------------------------------------------
 # What the source offers, and why it may not be copied
 # ---------------------------------------------------------------------------------------------
-def _library_files(kind: str, ident: str) -> tuple[str, str]:
-    from ..model import nodeid
-    if kind == "concept":
-        return nodeid.concept_path(ident), nodeid.concept_witness_path(ident)
-    return nodeid.rule_path(ident), nodeid.witness_path(ident)
 
 
 def _param_names(rec: dict) -> list[str]:

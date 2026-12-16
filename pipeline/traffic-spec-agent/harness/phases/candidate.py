@@ -49,7 +49,6 @@ Its life:
 from __future__ import annotations
 
 import copy
-import hashlib
 import json
 import os
 import shutil
@@ -70,6 +69,7 @@ from ..model.blueprint import ConceptRecord, Node
 from ..model.reading import Reading, declared_items, same_meaning
 from ..store import jsonl, owner, paths
 from ..store.state import Run
+from ..store.common import sha_bytes as _sha_bytes, sha_file_or_none as _file_sha, sha_json as _sha_json
 
 JOURNAL = "candidate_journal.json"
 #: The candidate's own task directories (a coding session for it, a plan inside it), beside its tree.
@@ -273,10 +273,6 @@ def stored(old: dict, record: dict) -> dict:
     return rec
 
 
-def _ws(s) -> str:
-    return " ".join(str(s or "").split())
-
-
 def interface(rec: dict) -> dict:
     """What a concept's callers rely on under its id: its contract's text, verbatim, its kind, its formals
     (name, sort and the admissible values of a literal formal), its parameters (name and unit), and the
@@ -327,12 +323,7 @@ def same_id_defects(old: dict, new: dict) -> list[str]:
 
 
 def _sha(x) -> str:
-    data = x if isinstance(x, bytes) else json.dumps(x, sort_keys=True, ensure_ascii=False, default=str).encode()
-    return hashlib.sha256(data).hexdigest()
-
-
-def _file_sha(p: Path) -> str | None:
-    return hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
+    return _sha_bytes(x) if isinstance(x, bytes) else _sha_json(x)
 
 
 #: The per-file digest of the production tree a candidate opened on (`production_baseline`'s `tree`

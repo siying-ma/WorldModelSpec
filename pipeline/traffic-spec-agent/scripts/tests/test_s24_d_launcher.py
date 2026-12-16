@@ -118,7 +118,7 @@ class Staged(unittest.TestCase):
     def setUp(self):
         self.setUp_base()
         a = self.agent
-        for rel in ("store/stages.py", "store/jsonl.py", "tools/handoff.py"):
+        for rel in ("store/stages.py", "store/jsonl.py", "store/common.py", "tools/handoff.py"):
             (a / "harness" / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(REAL / rel, a / "harness" / rel)
         (a / "harness" / "tools" / "__init__.py").write_text("")

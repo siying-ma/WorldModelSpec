@@ -30,12 +30,12 @@ labels it, and its label then counts as a plain label. The definition in force i
 started with."""
 from __future__ import annotations
 
-import hashlib
 import json
 from pathlib import Path
 from typing import Callable
 
 from ..store import jsonl
+from ..store.common import sha_json_compact as _digest
 
 TABLE_FILE = "training_data.json"
 
@@ -43,10 +43,6 @@ TABLE_FILE = "training_data.json"
 class TableError(ValueError):
     """The frozen table is missing, unreadable, not of its shape, not the one its digests record, or
     does not list a law asked about."""
-
-
-def _digest(x) -> str:
-    return hashlib.sha256(json.dumps(x, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
 
 
 def definition_name(fn=None) -> str:

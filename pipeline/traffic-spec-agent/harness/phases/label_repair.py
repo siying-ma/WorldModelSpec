@@ -57,7 +57,6 @@ regression there keeps it from being committed.
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import re
 import shutil
@@ -78,6 +77,7 @@ from ..model.blueprint import ConceptRecord, Node, normalize_concept
 from ..store import jsonl, paths
 from . import candidate as candidate_phase
 from . import label_check, review
+from ..store.common import sha_bytes
 
 REQUEST_TYPES = ("semantic", "performance", "coverage", "generation")
 #: Where a change request goes, by its object: the outer loop's request file, or the operator's queue.
@@ -1104,7 +1104,7 @@ SOURCES = "sources.json"
 
 
 def _text_sha(text: str) -> str:
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+    return sha_bytes(text.encode("utf-8"))
 
 
 def keep_sources(txn, kind: str, ident: str, task: Path) -> None:

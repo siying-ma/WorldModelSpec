@@ -83,6 +83,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from . import labels, projection
+from .projection import _sha
 
 LAYOUT = "one-delivery-v2"
 SET = "demo-train"
@@ -97,10 +98,6 @@ REBUILD = "rebuild the dataset from one delivery (python -m recorded.dataset bui
 
 class DatasetError(ValueError):
     pass
-
-
-def _sha(b: bytes) -> str:
-    return hashlib.sha256(b).hexdigest()
 
 
 def _inside(root: Path, rel: str, what: str) -> Path:

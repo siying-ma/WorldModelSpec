@@ -26,6 +26,8 @@ from ..model.blueprint import Node
 from ..model.reading import Reading
 from ..store.state import Run
 from .code import rollback, rollback_concept, node_dir, concept_dir, _files_digest
+from ..model.nodeid import record_files as _files
+from ..store.common import sha_json as _digest
 
 
 def _witness_harness(reading_json: Path) -> str:
@@ -192,12 +194,6 @@ def verify_library(work: Path, reading: Reading, only_nodes: list[str] | None = 
     return ("verified" if not fails else "failed"), fails, owners
 
 
-def _files(kind: str, ident: str) -> list[str]:
-    if kind == "concept":
-        return [nodeid.concept_path(ident), nodeid.concept_witness_path(ident)]
-    return [nodeid.rule_path(ident), nodeid.witness_path(ident)]
-
-
 def run_integrate(run: Run, accepted_now: list[Node], reading: Reading, baselines: dict[str, dict],
                   concepts_now: list[str] | None = None, concept_baselines: dict[str, dict] | None = None,
                   concept_refs: dict[str, set[str]] | None = None, held: dict[str, str] | None = None) -> dict:
@@ -345,9 +341,6 @@ def run_integrate(run: Run, accepted_now: list[Node], reading: Reading, baseline
 # ---------------------------------------------------------------------------------------------
 # A candidate's dependency context: what its verdicts were established on
 # ---------------------------------------------------------------------------------------------
-def _digest(x) -> str:
-    import hashlib
-    return hashlib.sha256(json.dumps(x, sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest()
 
 
 def semantic_record(rec: dict) -> dict:

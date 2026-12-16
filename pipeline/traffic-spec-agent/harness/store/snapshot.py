@@ -24,16 +24,9 @@ import threading
 from pathlib import Path
 
 from . import jsonl, paths, stages
+from .common import sha_bytes as _sha_bytes, sha_file as _sha
 
 CONTROL = ("handoff/manifest.json", "handoff/files.txt")
-
-
-def _sha_bytes(b: bytes) -> str:
-    return hashlib.sha256(b).hexdigest()
-
-
-def _sha(p: Path) -> str:
-    return _sha_bytes(p.read_bytes())
 
 
 def _write_bytes(path: Path, data: bytes) -> None:

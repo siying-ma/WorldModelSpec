@@ -160,12 +160,12 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-import time
 from pathlib import Path
 from typing import Callable
 
 from ..store import jsonl
 from ..store.budget import RunPaused
+from ..store.common import now as _now, sha_json as _sha
 
 SCHEMA = "s_review/1"
 SOURCE = "behaviour_property"
@@ -276,14 +276,6 @@ def _refused_types() -> tuple:
 
 def register(name: str, factory: Callable[[str | None, dict], object]) -> None:
     IMPLEMENTATIONS[name] = factory
-
-
-def _sha(x) -> str:
-    return hashlib.sha256(json.dumps(x, sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest()
-
-
-def _now() -> str:
-    return time.strftime("%Y-%m-%dT%H:%M:%S")
 
 
 # -- the run's policy --------------------------------------------------------------------------------

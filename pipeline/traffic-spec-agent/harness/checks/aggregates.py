@@ -33,13 +33,13 @@ its membership unknown.
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import re
 from pathlib import Path
 
 from ..model import corpus, definitions as definitions_mod
 from ..model.ontology import NOT_KINDS, Ontology
+from ..store.common import sha_json_strict as digest, ws as _ws
 
 REPRESENTATIONS = ("aggregate", "not_aggregate", "gap")
 STATUSES = ("included", "excluded", "covered", "unresolved")
@@ -79,10 +79,6 @@ def law_local(aid: str) -> bool:
 
 def road_user_classes(onto: Ontology) -> list[str]:
     return sorted(a for a in onto.atom_ids if a.startswith("ru.") and a not in NOT_CLASSES)
-
-
-def _ws(s) -> str:
-    return " ".join(str(s or "").split())
 
 
 def _verbatim(words: str, text: str) -> bool:
@@ -271,10 +267,6 @@ def _cover_defects(c: dict, where: str, cls: list, onto: Ontology, classes: set[
     if not _ws(c.get("reason")):
         errs.append(f"{where}: a covered status explains why every member the words admit carries a covering class")
     return errs
-
-
-def digest(obj) -> str:
-    return hashlib.sha256(json.dumps(obj, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
 def ontology_digest(onto: Ontology) -> str:

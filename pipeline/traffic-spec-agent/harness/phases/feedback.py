@@ -10,6 +10,7 @@ from ..store.copy_entry import origin_counts, origin_line
 from ..store.gaps import GapLedger
 from ..store.ledger import GATE_COST_BOUND, Ledger
 from ..store.state import Run
+from ..store.common import flat as one_line
 
 
 def gate_costs(ledger: Ledger, concept_ledger=None) -> dict:
@@ -323,10 +324,6 @@ def active_stops(run: Run, status: str = "", reason: str = "") -> list[dict]:
 
 #: The heading of the section that opens the operator's file with the run's active stops.
 STOPS_HEAD = "## Active stops"
-
-
-def one_line(text) -> str:
-    return " ".join(str(text).split())
 
 
 def write_stops_section(run: Run, stops: list[dict]) -> None:

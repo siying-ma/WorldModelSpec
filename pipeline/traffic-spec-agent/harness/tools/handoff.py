@@ -43,6 +43,7 @@ from pathlib import Path
 from ..store import jsonl, paths, stages
 from ..store.state import (READABLE_RUN_VERSIONS, acceptance_policy, acceptance_policy_refusal, policy_defects, run_version_refusal,
                            saved_version_refusal, snapshot_defects, stage_policy_refusal)
+from ..store.common import sha_file as _sha
 
 #: The files whose content decides a run's results, relative to the agent directory.
 CODE_PATTERNS = ("harness/**/*.py", "harness/phases/review_schemas/*.json", "recorded/**/*.py", "prompts/*", "ontology/*", "config/*",
@@ -55,10 +56,6 @@ CODE_PATTERNS = ("harness/**/*.py", "harness/phases/review_schemas/*.json", "rec
 DOCTOR_TOOL = "../ontology_provenance/nrs_tools/atoms_train.py"
 #: Names never exported: process locks and owner records, build caches, and this machine's import record.
 NEVER = (".lake", "__pycache__", ".run.owner.json", ".run.lock", "imported.json")
-
-
-def _sha(p: Path) -> str:
-    return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
 def code_files() -> list[Path]:

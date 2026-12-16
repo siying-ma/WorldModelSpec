@@ -19,11 +19,11 @@ A declaration is withdrawn by the operator removing its row in a later baseline,
 filed for it is rejected or retired. A live gap so decided while the list still declares the same
 source identity and occurrence is a conflict, which the start of a new gap round refuses."""
 from __future__ import annotations
-import hashlib
 import json
 import re
 from pathlib import Path
 from . import jsonl
+from .common import sha_bytes
 
 DECLARATIONS = Path(__file__).resolve().parents[2] / "config" / "deferred_gaps.jsonl"
 FIXED = "deferred_gaps.json"
@@ -98,7 +98,7 @@ def digest(path: Path | None = None) -> str:
 
 
 def _digest(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()[:24]
+    return sha_bytes(data)[:24]
 
 
 def binding_defects(row: dict, text: str | None) -> list[str]:

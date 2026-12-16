@@ -61,6 +61,7 @@ from pathlib import Path
 
 from recorded import dataset as dataset_mod
 from recorded import labels, scoring, source_check
+from ..store.common import sha_file_or_none as _file_sha, sha_json_strict as _digest
 
 OUTCOMES = ("aligned", "mismatch", "incomplete", "failed", "undecided", "unverified")
 FAILED = ("deadline", "crash", "incomplete", "contract_failed")
@@ -691,11 +692,6 @@ REPAIR_GOALS = ("labelled semantic", "performance", "coverage")
 DECIDED = ("match", "mismatch")
 
 
-def _digest(x) -> str:
-    import hashlib
-    return hashlib.sha256(json.dumps(x, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
-
-
 def contract_version() -> str:
     return _digest(labels.CONTRACT)
 
@@ -710,11 +706,6 @@ def scoring_version() -> str:
     for f in (Path(scoring.__file__), Path(labels.__file__), Path(__file__), paths.LIBRARY / "Explain.lean"):
         h.update(f.name.encode()); h.update(f.read_bytes() if f.is_file() else b"(missing)")
     return h.hexdigest()
-
-
-def _file_sha(p: Path) -> str | None:
-    import hashlib
-    return hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
 
 
 def bound_limits(lim: Limits) -> dict:

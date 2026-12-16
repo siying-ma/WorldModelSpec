@@ -75,15 +75,12 @@ from ..model.reading import Reading
 from ..store import jsonl, paths
 from ..store.state import Run
 from . import validate as validate_phase
+from ..store.common import ws as _ws
 
 PLACEHOLDERS_PLAN_AGGREGATES = ("definitions", "uses", "classes", "selection", "aggregate_gate_feedback")
 BATCH_PAIRS = 20                 # the (definition, term) pairs one selection session is asked at most, but for one larger definition
 PLACEHOLDERS_VERIFY_AGGREGATE = ("definition", "classes", "record")
 GATE_VERDICTS = ("supported", "contradicted", "underdetermined")
-
-
-def _ws(s) -> str:
-    return " ".join(str(s or "").split())
 
 
 def selection_file(run: Run) -> Path:

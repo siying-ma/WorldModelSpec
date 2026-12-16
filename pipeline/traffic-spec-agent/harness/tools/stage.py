@@ -102,13 +102,13 @@ import os
 import shutil
 import subprocess
 import sys
-import time
 import uuid
 from pathlib import Path
 
 from ..store import jsonl, owner, paths, snapshot, stages
 from ..store.state import RUN_VERSION
 from . import handoff
+from ..store.common import now as _now, sha_file as _sha
 
 #: Files no transition may change: the meaning of every record rests on them.
 FORBIDDEN_FILES = frozenset({
@@ -142,14 +142,6 @@ TOOL_DIRS = ("scripts/diagnostics/",)
 CHANGEABLE_SEMANTIC = ("prompts", "generated_prompts", "run_version")
 #: Where a transition stages the files its journal replaces.
 STAGING = "transitions"
-
-
-def _sha(p: Path) -> str:
-    return hashlib.sha256(p.read_bytes()).hexdigest()
-
-
-def _now() -> str:
-    return time.strftime("%Y-%m-%dT%H:%M:%S")
 
 
 def _refuse(what: str, why) -> SystemExit:

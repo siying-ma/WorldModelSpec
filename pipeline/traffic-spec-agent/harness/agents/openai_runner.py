@@ -40,7 +40,6 @@ what is known of it survives an answer cut off in transit:
 """
 from __future__ import annotations
 
-import hashlib
 import http.client
 import json
 import os
@@ -50,6 +49,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Optional
+from ..store.common import sha_bytes as sha256, sha_json as _digest
 
 #: The return code of a request the API rejected as such: the input is wrong, a retry would fail alike.
 BAD_REQUEST = 2
@@ -100,11 +100,6 @@ def _code(e: BaseException) -> int:
     if status is None or status == 408 or status >= 500:
         return LOST
     return 1
-
-
-def _digest(payload: dict) -> str:
-    import hashlib
-    return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest()
 
 
 def call_digest(prompt: str, *, model: str, effort: Optional[str], max_output_tokens: Optional[int]) -> str:
@@ -254,10 +249,6 @@ def call_body(prompt: str, *, model: str, effort: Optional[str], max_output_toke
 def body_bytes(body: dict) -> bytes:
     """A body's exact bytes, as they are hashed and sent: canonical JSON (sorted keys, no spaces) in UTF-8."""
     return json.dumps(body, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-
-
-def sha256(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
 
 
 def _urlopen(req, timeout):

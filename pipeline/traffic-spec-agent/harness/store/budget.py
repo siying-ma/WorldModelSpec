@@ -84,6 +84,7 @@ import uuid
 from pathlib import Path
 
 from . import jsonl, paths
+from .common import is_count as _count
 
 #: The tokens the API adds to a request beyond the bytes of its text (role and format markers, the
 #: rendering of the tools). On the settled calls measured, the input tokens were at most a quarter of
@@ -576,11 +577,6 @@ class Budget:
             self.unresolved[token], self.unresolved_vendor[token] = worst, vendor
             self.by_vendor[vendor] = self.by_vendor.get(vendor, 0.0) + worst
             self.lock.notify_all()
-
-
-def _count(x) -> bool:
-    """A token count that can be priced: a non-negative integer, never a bool."""
-    return isinstance(x, int) and not isinstance(x, bool) and x >= 0
 
 
 #: The fields of an operator's reconcile record that its settled row carries at its top.

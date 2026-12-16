@@ -337,7 +337,6 @@ finding, and its holes are matched by key or span only.
 from __future__ import annotations
 
 import copy
-import hashlib
 import json
 import re
 import unicodedata
@@ -347,6 +346,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from ..model import corpus
+from ..store.common import sha_json_compact as _sha
 
 #: The output schema S is shown and its answer is validated against, one file for both.
 SCHEMA_PATH = Path(__file__).resolve().parent / "review_schemas" / "review_spec.schema.json"
@@ -446,10 +446,6 @@ def span(ctx, src, quote, occurrence=None):
     if k < 1 or k > len(starts):
         return None
     return [src, starts[k - 1], starts[k - 1] + len(norm(quote))]
-
-
-def _sha(obj):
-    return hashlib.sha256(json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
 def _loc_key(loc):

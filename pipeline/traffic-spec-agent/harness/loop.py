@@ -31,6 +31,8 @@ from .store.state import (Availability, COVERAGE_CHANGED, FENCED, OPERATOR, PLAN
 from .store.state import (Options, Run, RUN_VERSION, acceptance_policy, acceptance_policy_refusal, chain_version_refusal, commit_state,
                           policy_defects, saved_version_refusal, snapshot_defects, stage_policy_refusal)
 from .model.mapping import MappingIndex
+from .model.nodeid import record_files as _lib_files
+from .store.common import sha_file_or_none as label_check_sha
 
 
 def topological(nodes: list[Node]) -> list[Node]:
@@ -1676,13 +1678,6 @@ def unannounced(run: Run, origin, node_id: str) -> bool:
     if m is None:
         return False
     return not any((paths.iter_dir(run.opts.run_id, k) / "code" / node_id / "node.json").exists() for k in range(int(m[1]), run.iteration))
-
-
-def _lib_files(kind: str, ident: str) -> list[str]:
-    """A node's or a concept's two files, relative to the library (the layout of a snapshot)."""
-    if kind == "concept":
-        return [nodeid.concept_path(ident), nodeid.concept_witness_path(ident)]
-    return [nodeid.rule_path(ident), nodeid.witness_path(ident)]
 
 
 def _files_of(kind: str, ident: str) -> list[str]:
@@ -4324,11 +4319,6 @@ def label_state(run: Run, law: str, chk, nodes: list[str], where: Path, candidat
     if staged(run):                                      # in a run with a stage record, the inputs it is evidence for
         st["key"] = key if key is not None else label_key(run, law, list(nodes))
     return st
-
-
-def label_check_sha(f: Path) -> str | None:
-    import hashlib
-    return hashlib.sha256(f.read_bytes()).hexdigest() if f.is_file() else None
 
 
 def active_stage(run: Run) -> dict | None:

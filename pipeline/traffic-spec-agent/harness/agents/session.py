@@ -35,7 +35,6 @@ disk before its cost is counted;
 from __future__ import annotations
 import glob
 import gzip
-import hashlib
 import json
 import time
 import zlib
@@ -45,6 +44,7 @@ from typing import Callable, Optional
 from . import runner
 from ..store import budget, jsonl, owner, paths
 from ..store.state import Options
+from ..store.common import sha_bytes as _sha
 
 
 class SessionUnavailable(RuntimeError):
@@ -583,10 +583,6 @@ class CallOutcome:
     status: Optional[str] = None
     cost_source: Optional[str] = None
     tier: Optional[str] = None
-
-
-def _sha(b: bytes) -> str:
-    return hashlib.sha256(b).hexdigest()
 
 
 def _kept_request(call_dir: Path, sha: str) -> bytes:

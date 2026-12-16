@@ -111,7 +111,6 @@ admits withdrawals and added-condition ids (`anchoring_available`).
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import re
 import tempfile
@@ -120,6 +119,7 @@ from pathlib import Path
 
 from ..model import corpus
 from ..store import paths
+from ..store.common import flat, sha_bytes
 
 #: The template of S's prompt and the output schema S is shown and validated against.
 TEMPLATE = paths.PROMPTS / "review_spec.md"
@@ -164,12 +164,7 @@ class Rendered:
 
 
 def sha(b) -> str:
-    return hashlib.sha256(b.encode() if isinstance(b, str) else b).hexdigest()
-
-
-def flat(text) -> str:
-    """The text with every run of whitespace written as one space."""
-    return " ".join(str(text).split())
+    return sha_bytes(b.encode() if isinstance(b, str) else b)
 
 
 # ---------------------------------------------------------------------------------------------

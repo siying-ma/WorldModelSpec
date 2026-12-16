@@ -106,3 +106,10 @@ def concept_id_of_path(path: str) -> str:
     parts = path.replace("\\", "/").split("/")
     i = parts.index("Concepts")
     return "drv." + parts[i + 1] + "." + parts[i + 2].removesuffix(".lean")
+
+
+def record_files(kind: str, ident: str) -> list[str]:
+    """A node's or a concept's two library files, relative to the library: its Lean file and its witness file."""
+    if kind == "concept":
+        return [concept_path(ident), concept_witness_path(ident)]
+    return [rule_path(ident), witness_path(ident)]

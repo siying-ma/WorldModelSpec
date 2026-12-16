@@ -53,6 +53,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from ..store import budget, paths
+from ..store.common import sha_file_or_none
 
 NAME = "s"
 EFFORT = "high"
@@ -89,7 +90,7 @@ DIGEST_NAMES = {"prompts/review_spec.md": "prompts/s_review.md",
 
 def _file_sha(rel: str) -> str | None:
     f = paths.REPO / rel
-    return hashlib.sha256(f.read_bytes()).hexdigest() if f.is_file() else None
+    return sha_file_or_none(f)
 
 
 def requested_name(model: str | None) -> str | None:

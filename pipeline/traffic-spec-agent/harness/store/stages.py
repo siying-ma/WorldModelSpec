@@ -38,6 +38,7 @@ import json
 from pathlib import Path
 
 from . import jsonl
+from .common import sha_file_or_none
 
 STAGES_FILE = "stages.jsonl"
 STAGES_DIR = "stages"
@@ -177,7 +178,7 @@ def amended_since(run_dir: Path, sha256: str | None) -> bool:
 def stages_sha256(run_dir: Path) -> str | None:
     """The sha256 of the run's stage record as it is on disk, or None without one."""
     f = Path(run_dir) / STAGES_FILE
-    return hashlib.sha256(f.read_bytes()).hexdigest() if f.is_file() else None
+    return sha_file_or_none(f)
 
 
 def transition_state(run_dir: Path) -> dict | None:

@@ -36,16 +36,15 @@ from ..store import jsonl, paths
 from ..store.state import Run
 from . import validate as validate_phase
 from .code import concept_dir
+from ..store.common import ws as _ws
+from ..store.common import is_count as _is_nat
+from ..store.common import sha_json_strict as _digest
 
 VERDICTS = {"accept", "return"}
 
 
 def enabled(run: Run) -> bool:
     return bool(run.opts.reviewer_model)
-
-
-def _ws(s) -> str:
-    return " ".join(str(s or "").split())
 
 
 def _whole(text: str, _limit: int) -> str:
@@ -88,10 +87,6 @@ def _strings(x) -> list[str]:
     if isinstance(x, list):
         return [s for v in x for s in _strings(v)]
     return []
-
-
-def _digest(obj) -> str:
-    return hashlib.sha256(json.dumps(obj, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1030,10 +1025,6 @@ def _is_num(x) -> bool:
     """A finite number that is not a boolean."""
     import math
     return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
-
-
-def _is_nat(x) -> bool:
-    return isinstance(x, int) and not isinstance(x, bool) and x >= 0
 
 
 def _is_id(x) -> bool:
