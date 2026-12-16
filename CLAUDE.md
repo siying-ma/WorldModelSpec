@@ -547,8 +547,7 @@ depends on the generator, not on the recording; one trace per recording; and the
 `INDEX.csv`. A manifest states a source's general capability; an entity the source cannot classify
 keeps that membership unknown through `unobserved_kinds` or `unobserved_classes`. Such a mark never
 stands in for an entity the source missed, a membership known false is never marked unknown, and no
-count of marks by itself makes a kind absent. The earlier package `demo-accepted-191-core-v2` (191
-recordings of 22 demo laws, 189 `demo-train`, 2 `demo-test`) was the first delivery. Other parts so far are `pipeline/datasets/carla_new/`
-(407, 600-1a), `pipeline/datasets/demo-thirteen-latest-share-20261010/` (13 demo lines) and
-`pipeline/datasets/held-out-v1-intent-laws/` (three LVMC lines).
+count of marks by itself makes a kind absent. Every dataset is a folder of `pipeline/datasets/`
+(not versioned), named after the delivery it was built from; a run names the folders it reads with
+`--label_dataset` (several joined by a comma), and the harness has no default dataset.
 Other sources (nuPlan, filtered SAVeD) are added the same way.

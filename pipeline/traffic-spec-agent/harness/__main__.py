@@ -36,7 +36,6 @@ from .store.state import Options
 DEFAULT_LAWS = "laws/example/train/laws.jsonl"
 DEFAULT_ONTOLOGY = "ontology/ATOMS_train.md"
 DEFAULT_READING = str((paths.READINGS / "default.json").relative_to(paths.REPO))
-DEFAULT_DATASET = "../datasets/demo-accepted-191-core-v2-train"
 
 
 def _candidate_view(run):
@@ -236,7 +235,10 @@ class Cli:
             if kw.get("label_dataset"):
                 raise SystemExit("--label_deferred reads no training recording: do not give --label_dataset")
         elif kw.get("label_repair") and not kw.get("label_dataset") and not kw.get("review_stage"):
-            kw["label_dataset"] = saved.get("label_dataset") or DEFAULT_DATASET
+            kw["label_dataset"] = saved.get("label_dataset")
+            if not kw["label_dataset"]:
+                raise SystemExit("--label_repair reads training recordings: name their dataset folders with --label_dataset "
+                                 "(each a folder of pipeline/datasets/, several joined by a comma)")
         for k in ("laws", "ontology", "reading", "definition_precedence", "model_prices"):
             if kw.get(k):
                 kw[k] = _p(str(kw[k]))
@@ -396,7 +398,7 @@ class Cli:
         owner.acquire_for_command("index")
         index_sync.write_index(); print(f"{len(index_sync.node_ids())} rule(s) registered"); return 0
 
-    def label_check(self, run_id: str, dataset: str = DEFAULT_DATASET, laws: str = "", jobs: int = 4,
+    def label_check(self, run_id: str, dataset: str, laws: str = "", jobs: int = 4,
                     deadline_s: float = 900, memory_gb: float = 24, explain_s: float = 300) -> int:
         """Score a run's frozen library on the training recordings: every law of the run's corpus that
         the dataset holds, its accepted rules run on each of its recordings (`harness/phases/label_check.py`),

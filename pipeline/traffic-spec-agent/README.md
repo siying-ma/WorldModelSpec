@@ -141,7 +141,7 @@ python -m harness loop --run_id <run> --laws laws/example/<subset>/laws.jsonl \
 # loop has stopped, the frozen library is scored on the labelled training recordings
 python -m harness loop --run_id <run> --laws <subset> \
     --reviewer_model <model> --aggregate_verifier_model <model> [--aggregate_verifier_budget_usd <usd>] ...
-python -m harness label_check <run>
+python -m harness label_check <run> --dataset <dataset>[,<dataset>...]
 
 # a training run with label repair inside the loop: each law whose plan is gated is checked on the
 # training recordings in a candidate library and routed by its outcome (a mismatch, or an unknown the
@@ -343,8 +343,7 @@ other label string, or a stated label contract other than v1, refuses the build.
 the sha256 over the delivery's identity (its shared files and every included recording's metadata),
 the split's atom ids, the label contract, the exclusions, each source's projected manifest sha256,
 and each recording's id, source, projected trace sha256 and label fields. A dataset folder of
-another layout (such as the archive-and-revision-package folder `demo-accepted-191-core-v2-train`)
-is refused when read, with the instruction to rebuild it from one delivery.
+another layout (such as an archive-and-revision-package folder) is refused when read, with the instruction to rebuild it from one delivery.
 
 A run may read several datasets, each built from its own delivery: `--label_dataset` (and
 `label_check --dataset`, `LABEL_DATASET`) names their folders joined by a comma. Each is read apart,
