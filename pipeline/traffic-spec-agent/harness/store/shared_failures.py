@@ -13,9 +13,8 @@ its readings, so their common failure is one mistake, which node repair answers;
 are independent evidence of a shared input (the run's reading, Core, the harness) that no node can
 change. A signature is due when its occurrences reach `SHARED_FAILURE_LAWS` different laws (several
 nodes of one law count as one law) written by at least `SHARED_FAILURE_SESSIONS` different sessions;
-with `SHARED_FAILURE_ACROSS_ITERATIONS` its occurrences are counted over the run's iterations (a
-signature that has not paused the run is carried into the next iteration's progress), else over one
-iteration. A due signature stops the node stage from submitting further sessions, and the run stops
+its occurrences are counted over the run's iterations (a signature that has not paused the run is
+carried into the next iteration's progress). A due signature stops the node stage from submitting further sessions, and the run stops
 as `paused_defect` once the running sessions end.
 
 The signal proves nothing about the cause: independent sessions may have made the same mistake. The
@@ -39,7 +38,6 @@ from .budget import fold
 
 SHARED_FAILURE_LAWS = 3
 SHARED_FAILURE_SESSIONS = 2
-SHARED_FAILURE_ACROSS_ITERATIONS = True
 PAUSES = "shared_failure_pauses.jsonl"
 #: The key of an iteration's progress that holds the occurrences (`SharedFailures.seen`).
 PROGRESS = "shared_failure_sessions"
@@ -79,9 +77,7 @@ def sessions_of(occurrences: dict) -> dict[str, list[str]]:
 
 def carried(run_dir: Path, seen: dict) -> dict:
     """What the next iteration's progress starts with: the occurrences of the signatures that have not
-    paused the run, when they are counted across iterations, else none."""
-    if not SHARED_FAILURE_ACROSS_ITERATIONS:
-        return {}
+    paused the run."""
     paused = {s for row in jsonl.read_strict(Path(run_dir) / PAUSES) for s in row.get("signatures", [])}
     return {s: occ for s, occ in seen.items() if s not in paused}
 
@@ -126,7 +122,7 @@ class SharedFailures:
         self.paused_before |= set(signatures)
         each = "; ".join(f"`{s}` in {len(self.seen[s])} laws ({', '.join(sorted(self.seen[s]))}) written by "
                          f"{len(row['sessions'][s])} sessions ({', '.join(row['sessions'][s])})" for s in signatures)
-        where = f"over the run up to iteration {iteration}" if SHARED_FAILURE_ACROSS_ITERATIONS else f"in iteration {iteration}"
+        where = f"over the run up to iteration {iteration}"
         return (f"one gate failure was repeated across laws and sessions {where}: {each}. No further session was "
                 f"submitted; the gates were charged as usual. Raw lines, nodes, sessions and spend are in {self.file.name}. "
                 "If the cause is a shared input the nodes cannot change (the reading, Core), fix it and check the resume contract before "

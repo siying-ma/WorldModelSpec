@@ -224,10 +224,6 @@ class Sessions(unittest.TestCase):
             later = SharedFailures(Path(t), shared_failures.carried(Path(t), sf.seen))
             failed(later, "L-1", "L_1", [cited], "iter-005/repair/L_1")
             self.assertEqual(later.due(), [cited])
-            with mock.patch.object(shared_failures, "SHARED_FAILURE_ACROSS_ITERATIONS", False):
-                alone = SharedFailures(Path(t), shared_failures.carried(Path(t), sf.seen))
-                failed(alone, "L-1", "L_1", [cited], "iter-005/repair/L_1")
-                self.assertEqual(alone.due(), [])
             later.pause([cited], 5)
             self.assertEqual(shared_failures.carried(Path(t), later.seen), {})     # a paused signature is not carried
 

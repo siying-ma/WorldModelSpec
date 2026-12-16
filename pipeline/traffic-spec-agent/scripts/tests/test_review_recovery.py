@@ -160,10 +160,8 @@ class ConceptRecovery(unittest.TestCase):
 
 
 class SavedOutcomeFormat(ConceptRecovery):
-    """A concept review's saved outcome is read back strictly: the four fields an outcome of run
-    version 2 carried (`keys`, `questions`, `satisfied`, `param_notes`) are ignored, any other field
-    is a format error. Reading it is not reusing it: a saved outcome is reused only when its inputs
-    digest is the review's own."""
+    """A concept review's saved outcome is read back strictly: a field that is not one of the outcome's
+    is a format error."""
 
     def saved_with(self, case: str, **outcome):
         go, rows, asked, reviewed, run = self.start(case)
@@ -173,26 +171,8 @@ class SavedOutcomeFormat(ConceptRecovery):
         saved["outcome"].update(outcome)
         return go, asked, reviewed, f, saved, expected
 
-    OLD = {"keys": ["case:c1"], "questions": [], "satisfied": [], "param_notes": [["p.x", "a note"]]}
-
-    def test_the_old_fields_are_read_and_ignored(self):
-        go, asked, reviewed, f, saved, expected = self.saved_with("satisfied", **self.OLD)
-        f.write_text(json.dumps(saved))
-        asked.clear(); reviewed.clear()
-        self.assertEqual(asdict(go()), expected)
-        self.assertEqual((asked, reviewed), ([], []))                    # the same inputs: reused, nothing asked
-
-    def test_an_old_outcome_on_other_inputs_is_not_reused(self):
-        go, asked, reviewed, f, saved, expected = self.saved_with("satisfied", **self.OLD)
-        saved["inputs"] = "the inputs of another review"
-        f.write_text(json.dumps(saved))
-        reviewed.clear()
-        self.assertEqual(go().status, expected["status"])
-        self.assertEqual(reviewed, [1])                                   # reviewed again: readable is not reusable
-        self.assertNotIn("keys", json.loads(f.read_text())["outcome"])
-
     def test_any_other_field_is_a_format_error(self):
-        for extra in ({"verdict": "accept"}, {"status": None, "obligations": []}):
+        for extra in ({"verdict": "accept"}, {"param_notes": [["p.x", "a note"]]}, {"status": None, "obligations": []}):
             with self.subTest(extra=extra):
                 go, _asked, _reviewed, f, saved, _expected = self.saved_with("satisfied", **extra)
                 if extra.get("status", "") is None:

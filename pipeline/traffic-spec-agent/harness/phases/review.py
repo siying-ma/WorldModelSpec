@@ -173,12 +173,6 @@ class ReviewOutcome:
     defer_stage: str | None = None
 
 
-#: Fields a saved outcome written by run version 2 carries, which no review sets any more: read and
-#: ignored, never another field. Reading such an outcome does not make it reusable: a review reuses a
-#: saved outcome only when its saved inputs digest is this review's (`resume_review`).
-RETIRED_OUTCOME_FIELDS = ("keys", "questions", "satisfied", "param_notes")
-
-
 class Deferred(Exception):
     """A judge (the concept adjudication, or a dependency report's) answered invalidly twice (`stage`
     names it), or a review program or the rulings file failed: the review defers instead of deciding."""
@@ -981,12 +975,12 @@ def finish_review(run: Run, out_dir: Path, rulings: ReviewRulings, data: dict, o
 
 
 def outcome_of(saved: dict, out_dir: Path | None = None) -> ReviewOutcome:
-    """A saved outcome (`review_outcome.json` → `outcome`) read back: the fields of `ReviewOutcome`,
-    and `RETIRED_OUTCOME_FIELDS` ignored. Any other field, or a missing status, is a format error
-    (`DataIntegrityError` on the file in `out_dir`), never dropped."""
+    """A saved outcome (`review_outcome.json` → `outcome`) read back: the fields of `ReviewOutcome`.
+    Any other field, or a missing status, is a format error (`DataIntegrityError` on the file in
+    `out_dir`), never dropped."""
     fields = set(ReviewOutcome.__dataclass_fields__)
-    if not isinstance(saved, dict) or "status" not in saved or set(saved) - fields - set(RETIRED_OUTCOME_FIELDS):
-        bad = sorted(set(saved) - fields - set(RETIRED_OUTCOME_FIELDS)) if isinstance(saved, dict) else []
+    if not isinstance(saved, dict) or "status" not in saved or set(saved) - fields:
+        bad = sorted(set(saved) - fields) if isinstance(saved, dict) else []
         raise jsonl.DataIntegrityError((out_dir or Path(".")) / "review_outcome.json", None,
                                        f"the saved outcome is not one a review writes ({', '.join(bad) or 'no status'})")
     return ReviewOutcome(**{k: v for k, v in saved.items() if k in fields})
