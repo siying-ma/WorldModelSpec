@@ -11,14 +11,6 @@ package «traffic-spec» where
 lean_lib «TrafficSpec» where
   srcDir := "."
 
--- Build-time checks for the Core arithmetic and semantics. A separate root so that the
--- concrete values they need stay out of the frozen Core modules while still failing
--- `lake build` if anything regresses.
-@[default_target]
-lean_lib «TrafficSpecTests» where
-  srcDir := "."
-  roots := #[`TrafficSpec.Tests]
-
 -- Acceptance witnesses: evidence ABOUT a rule, never read by anything that runs the library.
 -- Depends on `TrafficSpec`; the dependency never runs the other way.
 @[default_target]

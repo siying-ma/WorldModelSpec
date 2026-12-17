@@ -684,7 +684,7 @@ trace: the reading maps them to classes.
 
 ### 4.7 Example: the canonical trace
 
-This is the decoder's own test, `library/TrafficSpec/Tests/Decode.lean:7-25`, abridged. The test's
+This is the trace the decoder is tested on, abridged. The full
 trace also carries track 1's `engine_running`, `gear`, `throttle`, `hand_signal` and
 `sight_along_way`, lane 7's `enters_intersection`, intersection 20 with its `ways`, and a `visible`
 relation. The `#guard` lines beneath it there pin what each value decodes to.

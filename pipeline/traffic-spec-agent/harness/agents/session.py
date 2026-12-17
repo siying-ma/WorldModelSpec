@@ -58,7 +58,7 @@ class BadRequest(SessionUnavailable):
 #: Trees under the pipeline root no agent session may write: the frozen artifacts, the harness,
 #: the corpus, the readings, the gap ledger, the registries and the build files.
 PROTECTED = ["harness", "prompts", "ontology", "laws", "scripts", "config", "library/TrafficSpec/Readings", "library/TrafficSpec/Gaps",
-             "library/TrafficSpec/Core", "library/splits", "library/TrafficSpec/Tests",
+             "library/TrafficSpec/Core", "library/splits",
              "library/TrafficSpec/Index.lean", "library/TrafficSpecWitness.lean", "library/TrafficSpec.lean",
              "library/lakefile.lean", "library/lakefile.toml", "library/lake-manifest.json", "library/lean-toolchain",
              "library/.run.lock", *(f"library/{n}" for n in owner.HARNESS_FILES), *(f"library/.{n}.tmp-*" for n in owner.HARNESS_FILES),

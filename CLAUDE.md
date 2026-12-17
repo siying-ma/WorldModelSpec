@@ -524,8 +524,7 @@ corpus and its split from `pipeline/ontology_provenance/nrs_tools/` (`make_laws`
 
 ## Lean library
 
-`library/TrafficSpec/Core/**` is the frozen Core; tests in `library/TrafficSpec/Tests/*.lean` run
-at build time (`lake build`) and pin the arithmetic and semantics with `#guard`. Rules import
+`library/TrafficSpec/Core/**` is the frozen Core. Rules import
 `TrafficSpec.Core.Language.Rule` only; evaluation, checking and grounding are in files no rule may import.
 `Index.lean` and `TrafficSpecWitness.lean` are generated.
 

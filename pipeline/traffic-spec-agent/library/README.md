@@ -9,8 +9,7 @@ Three parts, with different owners:
 | **Concepts** | `TrafficSpec/Concepts/<family>/<name>.lean`, `TrafficSpecWitness/Concepts/<family>/<name>.lean` | one coding session per concept record, gated and then reviewed | a concept is accepted; never edited afterwards (a fix is a superseding concept) |
 | **Registries** | `TrafficSpec/Index.lean`, `TrafficSpecWitness.lean` | `harness/lean/index_sync.py` | every gate and integrate run; never by hand |
 
-`TrafficSpec/Tests/**` pins Core's arithmetic and semantics at build time; `Main.lean` is the
-`monitor` executable; `splits/` holds the full and training variants of the split Core files.
+`Main.lean` is the `monitor` executable; `splits/` holds the full and training variants of the split Core files.
 
 ---
 

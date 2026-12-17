@@ -96,8 +96,6 @@ else
 
       cd library && lake build
 
-    TrafficSpec/Tests/ contains `#guard` assertions; a failed assertion
-    reports a library regression after the toolchain starts successfully.
 EOF
   exit 1
 fi

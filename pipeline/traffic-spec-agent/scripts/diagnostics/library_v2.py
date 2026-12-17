@@ -10,8 +10,7 @@ it, and names both on failure:
   `Primitives.reads` list exactly those;
 - rule files import only the whitelisted Core modules;
 
-No Lean is run: the Lean tests (`TrafficSpec/Tests/*.lean`) hold the same bijections at build
-time through `#guard`; these checks make the failure legible without a build.
+No Lean is run: these checks make a failure legible without a build.
 """
 from __future__ import annotations
 
