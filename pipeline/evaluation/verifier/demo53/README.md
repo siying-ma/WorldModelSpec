@@ -137,6 +137,8 @@ kept, and an atom the manifest declares otherwise is not written. The `carla` pr
 user `sig.hand_signal` `no_signal`, `sig.horn`, `sig.siren`, `sig.compression_brake` and `disabled`
 `false`, and `sig.doors_open` and `sig.warning_lamps` the empty list, and every device
 `governs_sidewalk`, `governs_parking_space` and `governs_crossing` the empty list.
+It also gives every traffic signal head that states no `uncovered` the value `true`, whatever the
+manifest declares: a CARLA signal head is never covered (operator, 2026-12-17).
 
 A profile may also alias scene assumptions: where its parser states an assumption under its own id and
 that id means, with the same polarity, what an id the rules read means, every scene stating the

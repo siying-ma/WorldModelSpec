@@ -39,6 +39,11 @@ every road user (or device) of every scene that does not state the field is give
 `false`, or the empty list); a value the trace states is kept. An atom the manifest declares otherwise is
 left as it is, and no field of it is written.
 
+The CARLA attributes not given (operator, 2026-12-17). A CARLA signal head is never covered
+(`ATTRIBUTES_NOT_GIVEN`: the device kind's atom, the field, the value): every device of kind
+`traffic_signal`, in every scene, that does not state `uncovered` is given `true`, whatever the manifest
+declares; a value the trace states is kept.
+
 The CARLA scene assumption aliases (operator, 2026-12-01). The generator states a scene's assumptions
 under its own catalogue ids, and two of them mean, with the same polarity, what ids the rules read
 mean: `asm.way_within_business_or_residential_district` is `asm.business_or_residential_district`, and
@@ -184,6 +189,7 @@ class Profile:
     intent_aliases: tuple[tuple[str, str], ...] = ()
     fact_aliases: tuple[tuple[str, str], ...] = ()
     offmap_exits: tuple[float, float] | None = None
+    attributes_not_given: tuple[tuple[str, str, object], ...] = ()
 
 
 #: the CARLA generator's capability manifests as the published-delivery overlay writes them (base
@@ -206,6 +212,9 @@ NOT_GIVEN = (("sig.hand_signal", "user", "sig.hand_signal", "no_signal"),
              ("dev.governs_sidewalk", "device", "governs_sidewalk", ()),
              ("dev.governs_parking_space", "device", "governs_parking_space", ()),
              ("dev.governs_crossing", "device", "governs_crossing", ()))
+#: attributes of a device kind CARLA never gives: the device kind's atom, the device's field, the value every device
+#: of that kind not stating the field is given (operator, 2026-12-17: a CARLA signal head is never covered)
+ATTRIBUTES_NOT_GIVEN = (("dev.traffic_signal", "uncovered", True),)
 #: the scene key of each entity a state not given is written on
 ENTITIES = {"user": "users", "device": "devices"}
 #: the generator's scene assumption ids and the ids of the same meaning the rules read (operator, 2026-12-01)
@@ -243,7 +252,7 @@ GROUP_RECORDS = {"carla": GroupRecord(
             ("metadata.json", ("acceptance", "definition", "variable_assignments"))),
     assignment="caravan_membership", kind="world_setup", subject_role="ego")}
 CARLA = Profile(
-    name="carla", version="carla-intake-v8", sources=CARLA_SOURCES, value_attributes=VALUE_ATTRIBUTES,
+    name="carla", version="carla-intake-v9", sources=CARLA_SOURCES, value_attributes=VALUE_ATTRIBUTES,
     unlisted_absent=UNLISTED_ABSENT,
     ruling="operator 2026-11-24: in the CARLA training data, each recording's own manifest decides: a road-user class, "
            "structure kind or device kind it declares absent is a thing CARLA does not produce, declared exact and not "
@@ -254,9 +263,11 @@ CARLA = Profile(
            "and a state or a kind newer than the manifests (st.ramp_lane) that the manifest does not list is treated "
            "as one it declares absent; "
            "operator 2026-12-09: a lane whose entrance end lies at the map edge enters none of the scene's "
-           "intersections",
+           "intersections; "
+           "operator 2026-12-17: a CARLA signal head is never covered: every traffic signal not stating uncovered is "
+           "given uncovered true",
     not_given=NOT_GIVEN, assumption_aliases=ASSUMPTION_ALIASES, intent_aliases=INTENT_ALIASES,
-    fact_aliases=FACT_ALIASES, offmap_exits=OFFMAP_EXITS)
+    fact_aliases=FACT_ALIASES, offmap_exits=OFFMAP_EXITS, attributes_not_given=ATTRIBUTES_NOT_GIVEN)
 PROFILES = {p.name: p for p in (CARLA,)}
 
 
@@ -298,7 +309,8 @@ def target(library: Path, profile: Profile) -> dict:
     listed = profile.value_attributes + tuple(a for a, *_ in profile.not_given)
     bad = [a for a in listed if a not in ids or membership(a, kinds)] \
         + [a for a, entity, _f, _v in profile.not_given if entity not in ENTITIES] \
-        + [a for a in profile.unlisted_absent if not membership(a, kinds) or a[3:] in kinds.abstract]
+        + [a for a in profile.unlisted_absent if not membership(a, kinds) or a[3:] in kinds.abstract] \
+        + [a for a, _f, _v in profile.attributes_not_given if a not in ids or membership(a, kinds) != "device"]
     if bad:
         raise IntakeError(f"profile {profile.name}: {bad} are not attribute atoms of the target ontology")
     atoms_md = library.parent / "ontology/ATOMS.md"
@@ -632,11 +644,25 @@ def list_fact(manifest: bytes, fact: str) -> bytes:
     return _dump2(doc)
 
 
+def attribute_not_given(scene: dict, attributes: tuple, given: Counter, stated: Counter) -> None:
+    """Give every device of the scene whose kind is that of an attribute not given (device kind atom, field,
+    value) and that does not state the field the value; counted under `<atom>.<field>`."""
+    for atom, field, value in attributes:
+        for e in scene.get("devices") or []:
+            if e.get("kind") != atom[len("dev."):]:
+                continue
+            if e.get(field) is None:
+                e[field] = value
+                given[f"{atom}.{field}"] += 1
+            else:
+                stated[f"{atom}.{field}"] += 1
+
+
 def convert_trace(args: tuple) -> dict:
     """Rewrite one trace (in a worker process) by its own manifest's converted atoms and states not given,
     the profile's aliases (`aliases`: assumption, intent and fact aliases by kind) and its travel group;
     its record. Facts are aliased after the travel group is written."""
-    rid, src, dst, want_sha, drop, aliases, not_given, group, lanes, offmap = args
+    rid, src, dst, want_sha, drop, aliases, not_given, group, lanes, offmap, attributes = args
     raw = Path(src).read_bytes()
     got = _sha(raw)
     if got != want_sha:
@@ -668,6 +694,7 @@ def convert_trace(args: tuple) -> dict:
                         removed[kind].update(c for c in un if c in gone)
                         e[lst] = kept
         state_not_given(scene, not_given, given, stated)
+        attribute_not_given(scene, attributes, given, stated)
         if offmap:
             hit = mark_offmap_exits(scene, *offmap, lanes=lanes)
             exits.update(hit)
@@ -683,7 +710,8 @@ def convert_trace(args: tuple) -> dict:
             "removed": {LISTS[k][1] if k == "user" else f"{k} {LISTS[k][1]}": dict(sorted(c.items()))
                         for k, c in removed.items()},
             "aliased": dict(sorted(aliased.items())),
-            "not_given": {a: {"given": given[a], "stated": stated[a]} for a, *_ in not_given},
+            "not_given": {a: {"given": given[a], "stated": stated[a]}
+                          for a in [a for a, *_ in not_given] + [f"{a}.{f}" for a, f, _v in attributes]},
             "offmap_exits": {"lanes": sorted(exits, key=lambda i: (str(type(i)), i)), "scenes": exit_scenes,
                              "entries": sum(exits.values())},
             "travel_group": group}
@@ -755,14 +783,15 @@ def write_delivery(d: dict, out: Path, profile: Profile, onto: dict, meta: dict,
             group = group_record(delivery / Path(r["trace"]).parent, old[r["recording_id"]], GROUP_RECORDS.get(profile.name))
             work.append((r["recording_id"], str(delivery / r["trace"]), str(tmp / r["trace"]),
                          old[r["recording_id"]]["trace_sha256"], drop, aliases, states, group, lanes,
-                         profile.offmap_exits))
+                         profile.offmap_exits, profile.attributes_not_given))
         if jobs <= 1 or len(work) <= 1:
             done = [convert_trace(w) for w in work]
         else:
             with ProcessPoolExecutor(min(jobs, len(work))) as pool:
                 done = list(pool.map(convert_trace, work))
         recs, totals, aliased = {}, {}, Counter()
-        not_given = {a: Counter() for a, *_ in profile.not_given}
+        not_given = {a: Counter() for a in [a for a, *_ in profile.not_given]
+                     + [f"{a}.{f}" for a, f, _v in profile.attributes_not_given]}
         groups_written, group_reasons = Counter(), Counter()
         for r, t in zip(rows, done):
             rid = r["recording_id"]
@@ -854,6 +883,8 @@ def build(profile: str | Profile, deliveries: list[str | Path], library: str | P
             "value_attributes": list(profile.value_attributes), "unlisted_absent": list(profile.unlisted_absent),
             "not_given": {a: {"field": f"{ENTITIES[e]}[].{p}", "value": list(v) if isinstance(v, tuple) else v}
                           for a, e, p, v in profile.not_given},
+            "attributes_not_given": {f"{a}.{f}": {"field": f"devices[kind={a[4:]}].{f}", "value": v}
+                                     for a, f, v in profile.attributes_not_given},
             "assumption_aliases": fold_aliases(profile.assumption_aliases),
             "intent_aliases": dict(profile.intent_aliases), "fact_aliases": dict(profile.fact_aliases),
             "offmap_exits": ({"intersection_beyond_m": profile.offmap_exits[0], "edge_within_m": profile.offmap_exits[1]}

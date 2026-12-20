@@ -30,6 +30,9 @@ that carries it, its field in the trace format and the ontology's value for none
 declares such an atom `absent` or does not list it, it is declared `exact`, and every road user (or
 device) of every scene that does not state the field is given that value; a value the trace states is
 kept. An atom the manifest declares otherwise is left as it is, and no field of it is written.
+A profile may also name attributes a device kind of its parser never gives, each with the device kind's
+atom, the field and its value: every device of that kind, in every scene, that does not state the field
+is given that value, whatever the manifest declares; a value the trace states is kept.
 
 A profile may also name scene assumption aliases: a parser that states a scene's assumptions under its
 own catalogue ids, where an id means, with the same polarity, what an id the rules read means. A data
@@ -67,10 +70,11 @@ manifest does not list is treated as one it declares absent; and the aliases
 operator's decision of 2026-12-08: both `asm.way_within_business_or_residential_district` and
 `asm.business_or_residential_district` are also `asm.inside_business_or_residential_district`; and the
 operator's ruling of 2026-12-09: a lane whose entrance end lies at the map edge (more than 20 m from
-every intersection, within 2 m of the map's extent) enters none of the scene's intersections. It is the
-same rule, lists,
-states and aliases as the pipeline's own intake of training deliveries
-(`pipeline/evaluation/overlays/intake.py`, profile `carla`, version `carla-intake-v8`), which in
+every intersection, within 2 m of the map's extent) enters none of the scene's intersections; and the
+operator's ruling of 2026-12-17: a CARLA signal head is never covered, so every traffic signal not stating
+`uncovered` is given `true`. It is the same rule, lists,
+states and aliases as the pipeline's own intake of deliveries (profile `carla`, version
+`carla-intake-v9`), which in
 addition admits only the manifest sources of the deliveries it was written for, and derives the
 declared fact `fact.same_travel_group` from each recording's metadata; the verifier receives a trace
 and a manifest and no metadata, so it does not derive that fact.
@@ -111,7 +115,8 @@ class Profile:
     (distance from every intersection, distance to the map's edge, in m) by which a lane leaving the map
     enters none, if it marks such lanes, whether a membership atom its manifests declare absent is
     one the parser does not produce (`absent_membership`), converted to exact, or one it did not check,
-    and the reading values that are properties of its source (name, value, unit)."""
+    the reading values that are properties of its source (name, value, unit), and the attributes a device
+    kind never gives (the kind's atom, the field, the value given)."""
     name: str
     version: str
     value_attributes: tuple[str, ...]
@@ -124,6 +129,7 @@ class Profile:
     offmap_exits: tuple[float, float] | None = None
     absent_membership: bool = True
     parameters: tuple[tuple[str, object, str], ...] = ()
+    attributes_not_given: tuple[tuple[str, str, object], ...] = ()
 
 
 #: the operator's value attributes (2026-11-24): a number, a time, a count, posture fields or a per-user reading
@@ -142,6 +148,8 @@ NOT_GIVEN = (("sig.hand_signal", "user", "sig.hand_signal", "no_signal"),
              ("dev.governs_sidewalk", "device", "governs_sidewalk", ()),
              ("dev.governs_parking_space", "device", "governs_parking_space", ()),
              ("dev.governs_crossing", "device", "governs_crossing", ()))
+#: attributes of a device kind CARLA never gives: the kind's atom, the field, the value (operator, 2026-12-17)
+ATTRIBUTES_NOT_GIVEN = (("dev.traffic_signal", "uncovered", True),)
 #: the scene key of each entity a state not given is written on
 ENTITIES = {"user": "users", "device": "devices"}
 #: the generator's scene assumption ids and the ids of the same meaning the rules read (operator, 2026-12-01)
@@ -158,7 +166,7 @@ FACT_ALIASES = (("fact.same_travel_group", "fact.travelling_in_same_organized_gr
 #: map's extent, in m (operator, 2026-12-09)
 OFFMAP_EXITS = (20.0, 2.0)
 CARLA = Profile(
-    name="carla", version="carla-intake-v8", value_attributes=VALUE_ATTRIBUTES,
+    name="carla", version="carla-intake-v9", value_attributes=VALUE_ATTRIBUTES,
     unlisted_absent=UNLISTED_ABSENT,
     ruling="operator 2026-11-24: in the CARLA training data, each recording's own manifest decides: a road-user class, "
            "structure kind or device kind it declares absent is a thing CARLA does not produce, declared exact and not "
@@ -169,9 +177,11 @@ CARLA = Profile(
            "and a state or a kind newer than the manifests (st.ramp_lane) that the manifest does not list is treated "
            "as one it declares absent; "
            "operator 2026-12-09: a lane whose entrance end lies at the map edge enters none of the scene's "
-           "intersections",
+           "intersections; "
+           "operator 2026-12-17: a CARLA signal head is never covered: every traffic signal not stating uncovered is "
+           "given uncovered true",
     not_given=NOT_GIVEN, assumption_aliases=ASSUMPTION_ALIASES, intent_aliases=INTENT_ALIASES,
-    fact_aliases=FACT_ALIASES, offmap_exits=OFFMAP_EXITS)
+    fact_aliases=FACT_ALIASES, offmap_exits=OFFMAP_EXITS, attributes_not_given=ATTRIBUTES_NOT_GIVEN)
 NUREC = Profile(
     name="nurec", version="nurec-intake-v1", value_attributes=VALUE_ATTRIBUTES, unlisted_absent=(),
     ruling="operator 2026-12-15: in NuRec ClipGT data reconstructed from recorded drives, an atom the manifest "
@@ -299,7 +309,8 @@ class Intake:
         states = tuple(a for a, *_ in p.not_given)
         bad = [a for a in p.value_attributes + states if a not in atom_ids or _membership(a, kinds)] \
             + [a for a, entity, _f, _v in p.not_given if entity not in ENTITIES] \
-            + [a for a in p.unlisted_absent if not _membership(a, kinds) or a[3:] in kinds["abstract_structures"]]
+            + [a for a in p.unlisted_absent if not _membership(a, kinds) or a[3:] in kinds["abstract_structures"]] \
+            + [a for a, _f, _v in p.attributes_not_given if a not in atom_ids or _membership(a, kinds) != "device"]
         if bad:
             raise IntakeError(f"profile {p.name}: {bad} are not attribute atoms of the packaged ontology")
         source = self.source = str(manifest.get("source") or "")
@@ -407,6 +418,15 @@ class Intake:
                     self.given[atom] += 1
                 else:
                     self.stated[atom] += 1
+        for atom, field, value in self.profile.attributes_not_given:
+            for e in scene.get("devices") or []:
+                if e.get("kind") != atom[len("dev."):]:
+                    continue
+                if e.get(field) is None:
+                    e[field] = value
+                    self.given[f"{atom}.{field}"] += 1
+                else:
+                    self.stated[f"{atom}.{field}"] += 1
         if self.profile.offmap_exits:
             hit = mark_offmap_exits(scene, *self.profile.offmap_exits, lanes=self.lanes)
             self.exits.update(hit)
@@ -419,6 +439,8 @@ class Intake:
                 "excepted": self.excepted, "unlisted": self.unlisted,
                 "removed": {f"{k} {LISTS[k][1]}": dict(sorted(c.items())) for k, c in self.removed.items() if c},
                 "aliased": dict(sorted(self.aliased.items())), "not_given_manifest": self.not_given,
-                "not_given": {a: {"given": self.given[a], "stated": self.stated[a]} for a, *_ in self.states},
+                "not_given": {a: {"given": self.given[a], "stated": self.stated[a]}
+                              for a in [a for a, *_ in self.states]
+                              + [f"{a}.{f}" for a, f, _v in self.profile.attributes_not_given]},
                 "offmap_exits": {"lanes": sorted(self.exits, key=lambda i: (str(type(i)), i)), "scenes": self.exit_scenes,
                                  "entries": sum(self.exits.values())}}

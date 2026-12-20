@@ -224,7 +224,7 @@ another), its version (the suffix its manifests' `source` gets), the manifest `s
 accepts, its rule, the signals its drivers never give and its scene assumption aliases. A later parser (a
 real-world source) gets a profile of its own; CARLA is the only one now.
 
-**The CARLA profile** (`carla`, version `carla-intake-v8`; operator, 2026-11-24, 2026-12-01 and 2026-12-09). Post-processing follows
+**The CARLA profile** (`carla`, version `carla-intake-v9`; operator, 2026-11-24, 2026-12-01, 2026-12-09 and 2026-12-17). Post-processing follows
 each recording's own manifest, with no audit of the data and no evidence pooled across recordings or
 deliveries. Of the atoms a manifest declares `absent`:
 
@@ -260,6 +260,11 @@ ontology's value for none:
 
 A value the trace states is kept, and a manifest that observes the atom keeps its status and gets no
 field written. The verifier's intake does the same.
+
+**Attributes not given** (operator, 2026-12-17; `ATTRIBUTES_NOT_GIVEN`). A CARLA signal head is never
+covered: every device of kind `traffic_signal`, in every scene, that does not state `uncovered` is given
+`true`, whatever the manifest declares (`dev.traffic_signal` is a device kind, not a state). A value the
+trace states is kept. The verifier's intake does the same.
 
 **Assumption aliases** (operator, 2026-12-01; `ASSUMPTION_ALIASES`). The generator states a scene's
 assumptions under its own catalogue ids; two of them mean, with the same polarity, what ids the rules
@@ -316,12 +321,12 @@ not derive it.
 (`OVERLAY.json` with split `training`), every recording an accepted `demo-train` member under
 `work/demo-train/`. Every manifest's `source` must be one of the CARLA generator's capability manifests
 as the overlay writes them (`traffic-spec-source-capabilities` or `traffic-spec-source-capabilities-v11`,
-then `+c42-class-split-v5-r9` or `+c42-per-user-v1-r9`), or one of them with `+carla-intake-v8` (its own
+then `+c42-class-split-v5-r9` or `+c42-per-user-v1-r9`), or one of them with `+carla-intake-v9` (its own
 output, left unchanged); any other source, a real-world one included, is refused before anything is
 written. Each delivery named is processed on its own.
 
 **What it writes.** `<delivery>-carla` (or `<delivery>-<suffix>`): every manifest (each recording's, the
-shared one, each set's) converted by its own rule, `source` + `+carla-intake-v8`; every trace with the
+shared one, each set's) converted by its own rule, `source` + `+carla-intake-v9`; every trace with the
 classes and kinds its own manifest converts out of the unobserved lists, the assumption aliases added
 the value for none given to every road user and device stating no state not given, and the travel
 group's facts added, the lanes leaving the map given `enters_intersection` `null`, nothing else changed (numbers keep their text; written
