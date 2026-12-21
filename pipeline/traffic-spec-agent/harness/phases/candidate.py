@@ -63,6 +63,7 @@ from pathlib import Path
 from typing import Callable
 
 from ..checks import gate
+from ..checks.validate_a import convention_clash
 from ..lean import index_sync, lean, surface
 from ..model import nodeid
 from ..model.blueprint import ConceptRecord, Node
@@ -733,7 +734,6 @@ class Candidate:
                 out.append(f"proposed parameter `{name}`: two values in one change set ("
                            + "; ".join(f"{v} {u} by {w}" for (v, u), w in vs.items()) + "); one parameter has one value")
         decls = Reading(self.view.reading_file).declarations()
-        ws = lambda text: " ".join(str(text or "").split())
         catalogues = [Reading(self.view.reading_file).params, Reading(self.view.opts.reading).params]
         for ch in changes:
             if ch.kind not in ("node", "concept"):
@@ -770,13 +770,9 @@ class Candidate:
                         out.append(f"`{ch.ident}`: declares `{d.get('id')}` as {d.get('meaning')!r}, the reading means {have.get('meaning')!r}")
                 for pr in ch.record.get("param_proposals", []):
                     for have in [c.get(pr.get("name")) for c in catalogues] if isinstance(pr, dict) else []:
-                        if have is not None and ws(have.get("convention")) != ws(pr.get("convention")):
-                            why = (f"{ch.ident}: proposed parameter `{pr.get('name')}` is already in the catalogue as {have.get('value')} {have.get('unit')} "
-                                   f"with the convention {ws(have.get('convention'))!r}, and the node proposes it with the convention "
-                                   f"{ws(pr.get('convention'))!r}; one parameter has one meaning — name the catalogued parameter as it is, "
-                                   "without proposing it, or use another name for a different meaning")
-                            if why not in out:
-                                out.append(why)
+                        why = convention_clash(ch.ident, pr, have) if have is not None else None
+                        if why and why not in out:
+                            out.append(why)
         return out
 
     def _same_id(self, ch: Change, changes: list[Change]) -> list[str]:

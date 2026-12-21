@@ -1,6 +1,7 @@
 """Validate A: the deterministic checks over a blueprint, before any code is written."""
 from __future__ import annotations
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from ..model import acquisition, nodeid
 from ..model.blueprint import (Node, ConceptRecord, span_offsets, PLANNED_NARROWING_KINDS, ABSTRACTION, ROLES, SUBSTANTIVE, SCENARIOS, GAP_KINDS, GAP_DISTINCTIONS, SCOPE_GAP, AS_KINDS, DEFINITION, concepts_of,
@@ -640,10 +641,9 @@ def check_standards(node: Node, reading: Reading, foreign_params: set[str] | fro
         if name in reading.params:
             have = reading.params[name]
             revisable = Reading.own_proposal(have, node.law) and name not in foreign_params
-            if _ws(have.get("convention")) != _ws(pr.get("convention")):
-                errs.append(f"{node.id}: proposed parameter `{name}` is already in the catalogue as {have.get('value')} {have.get('unit')} with the convention "
-                            f"{_ws(have.get('convention'))!r}, and the node proposes it with the convention {_ws(pr.get('convention'))!r}; one parameter "
-                            "has one meaning — name the catalogued parameter as it is, without proposing it, or use another name for a different meaning")
+            clash = convention_clash(node.id, pr, have)
+            if clash:
+                errs.append(clash)
             elif (pr.get("value"), pr.get("unit")) not in held_values(have) and not revisable:
                 errs.append(f"{node.id}: proposed parameter `{name}` is already in the catalogue as {have.get('value')} {have.get('unit')}; name it, do not propose another value")
         if name not in node.params():
@@ -680,6 +680,17 @@ def check_standards(node: Node, reading: Reading, foreign_params: set[str] | fro
                 errs.append(f"{node.id}: aggregate `{aid}` is not admitted: claim an id the definitions table admits, or write the "
                             "law-local aggregate in `aggregates.jsonl`")
     return errs, proposals
+
+
+def convention_clash(ident: str, pr: dict, have: dict) -> str | None:
+    """Why the parameter proposal `pr` of record `ident` may not stand beside the catalogue entry
+    `have` of the same name: its convention differs from the entry's (whitespace aside), and a name
+    means one thing. None when the conventions agree."""
+    if _ws(have.get("convention")) == _ws(pr.get("convention")):
+        return None
+    return (f"{ident}: proposed parameter `{pr.get('name')}` is already in the catalogue as {have.get('value')} {have.get('unit')} with the convention "
+            f"{_ws(have.get('convention'))!r}, and the node proposes it with the convention {_ws(pr.get('convention'))!r}; one parameter "
+            "has one meaning — name the catalogued parameter as it is, without proposing it, or use another name for a different meaning")
 
 
 from ..model.ontology import ANCHORS
@@ -1899,11 +1910,11 @@ def check_source_spans(node: Node) -> list[str]:
 CYCLE = "composition cycle:"
 
 
-def cycle_components(nodes: dict[str, Node]) -> list[list[str]]:
-    """The composition cycles among `nodes`, along their raw composition edges: each strongly
-    connected component of more than one node, and each node that composes itself, its members
-    sorted. A node that only reaches a cycle is no member."""
-    graph = {n.id: [str(c.get("rule")) for c in n.dependencies() if c.get("rule") in nodes] for n in nodes.values()}
+def scc(graph: dict[str, Iterable[str]]) -> list[list[str]]:
+    """The strongly connected components of `graph` (each vertex → the vertices it has an edge to,
+    each of them a vertex of `graph`), by Tarjan's algorithm with the vertices and each vertex's
+    edges visited in sorted order: each component sorted, and every component listed after each
+    component it reaches."""
     index: dict[str, int] = {}
     low: dict[str, int] = {}
     on: set[str] = set()
@@ -1924,12 +1935,19 @@ def cycle_components(nodes: dict[str, Node]) -> list[list[str]]:
                 w = stack.pop(); on.discard(w); comp.append(w)
                 if w == v:
                     break
-            if len(comp) > 1 or v in graph[v]:
-                out.append(sorted(comp))
+            out.append(sorted(comp))
     for v in sorted(graph):
         if v not in index:
             strong(v)
-    return sorted(out)
+    return out
+
+
+def cycle_components(nodes: dict[str, Node]) -> list[list[str]]:
+    """The composition cycles among `nodes`, along their raw composition edges: each strongly
+    connected component of more than one node, and each node that composes itself, its members
+    sorted. A node that only reaches a cycle is no member."""
+    graph = {n.id: [str(c.get("rule")) for c in n.dependencies() if c.get("rule") in nodes] for n in nodes.values()}
+    return sorted(comp for comp in scc(graph) if len(comp) > 1 or comp[0] in graph[comp[0]])
 
 
 def acyclic(nodes: dict[str, Node]) -> list[tuple[str, list[str]]]:
@@ -2361,15 +2379,11 @@ def check_region_places(ident: str, claims: set[str], onto: Ontology) -> list[st
     to it either, since a claim does not say which name the formula reads; the gate holds the
     formula's own quantifier kinds to Core's admitted kinds (`gate.region_kind_defects`)."""
     from ..lean import surface
+    from .gate import kinds_covered
     kinds = region_kinds(onto)
     parent = surface.kind_refinements()
-
-    def covers(k: str) -> set[str]:             # what a quantifier over `k` ranges over: `k` and every kind refining it
-        def under(j: str | None) -> bool:
-            while j and j != k:
-                j = parent.get(j)
-            return j == k
-        return {j.removeprefix("st.") for j in kinds if under(j.removeprefix("st."))}
+    region = {j.removeprefix("st.") for j in kinds}
+    covers = lambda k: kinds_covered(parent, k) & region     # the region kinds a quantifier over `k` ranges over
     claimed_kinds = sorted(c.removeprefix("st.") for c in claims & kinds)
     ids = {c.split("=")[0] for c in claims}
     by_atom: dict[str, list[list[frozenset[str] | None]]] = {}

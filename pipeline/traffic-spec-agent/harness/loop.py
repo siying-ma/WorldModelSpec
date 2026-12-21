@@ -1305,37 +1305,9 @@ def plan_batches(plannable: list, ledger: Ledger, by_id: dict[str, corpus.Law], 
         waiting = now
     named_unavailable = {lid: sorted(passes[lid]) for lid in plan_ids if passes[lid] and lid not in waiting}
     ready: set[str] = plan_ids - set(waiting)
-    # strongly connected components of the reference graph among the ready laws, in an order that
-    # puts every component after the components it references (Tarjan)
-    index: dict[str, int] = {}
-    low: dict[str, int] = {}
-    on: set[str] = set()
-    stack: list[str] = []
-    comps: list[list[str]] = []
-    counter = [0]
-
-    def strong(v: str) -> None:
-        index[v] = low[v] = counter[0]; counter[0] += 1
-        stack.append(v); on.add(v)
-        for w in sorted(refs[v] & ready):
-            if w not in index:
-                strong(w); low[v] = min(low[v], low[w])
-            elif w in on:
-                low[v] = min(low[v], index[w])
-        if low[v] == index[v]:
-            comp = []
-            while True:
-                w = stack.pop(); on.discard(w); comp.append(w)
-                if w == v:
-                    break
-            comps.append(sorted(comp))
-
-    for v in sorted(ready):
-        if v not in index:
-            strong(v)
     batches: list[list[corpus.Law]] = []
     current: list[corpus.Law] = []
-    for comp in comps:                      # Tarjan emits a component after every component it references
+    for comp in validate_a.scc({v: refs[v] & ready for v in ready}):   # each component after every component it references
         laws = [by_id[l] for l in comp]
         if current and len(current) + len(laws) > batch_size:
             batches.append(current); current = []
