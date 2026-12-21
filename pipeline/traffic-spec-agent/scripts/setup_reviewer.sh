@@ -8,7 +8,7 @@
 set -euo pipefail
 
 ENV_FILE="${HOME}/.config/traffic-spec/openai.env"
-MODEL="${1:-gpt-5}"
+MODEL="${1:-gpt-6.1-sol}"
 
 echo "==> Python package 'openai'"
 if python3 -c "import openai" >/dev/null 2>&1; then

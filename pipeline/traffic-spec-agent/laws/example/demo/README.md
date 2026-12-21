@@ -64,5 +64,6 @@ source ~/.config/traffic-spec/openai.env
 python -m harness init --fresh --snapshot <the run the library holds>
 python -m harness loop --run_id demo7 --laws laws/example/demo/laws.jsonl \
   --ontology_file ontology/ATOMS_train.md --reading library/TrafficSpec/Readings/lasvegas.json \
-  --reviewer_model gpt-5 --review_effort high --plan_batch 4 --workers 6 --max_iterations 4
+  --reviewer_model gpt-6.1-sol --review_effort high --aggregate_verifier_model gpt-6.1-sol \
+  --plan_batch 4 --workers 6 --max_iterations 4
 ```

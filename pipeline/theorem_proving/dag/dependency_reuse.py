@@ -1,6 +1,9 @@
 """Audit a whole exported library before proving it.
 
-python -m scripts.diagnostics.dependency_reuse dump.tsv --out audit.json
+python pipeline/theorem_proving/dag/dependency_reuse.py dump.tsv --out audit.json
+
+It reads the pipeline's own reuse checks and formula canonicaliser from
+pipeline/traffic-spec-agent/, found from this file's place, whatever the working directory.
 
 Input: CONCEPT/Concept.toJson and RULE/Rule.toJson rows.
 Export unexpanded syntax, including binder classes and rule cases.
@@ -12,10 +15,14 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import sys
 from pathlib import Path
 
-from harness.checks.reuse import inline_concepts, instance, subtrees
-from harness.lean.render_formula import canonical
+PIPELINE = Path(__file__).resolve().parents[2] / "traffic-spec-agent"
+sys.path.insert(0, str(PIPELINE))
+
+from harness.checks.reuse import inline_concepts, instance, subtrees  # noqa: E402
+from harness.lean.render_formula import canonical  # noqa: E402
 
 
 def audit(concepts, rules):

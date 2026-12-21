@@ -80,14 +80,9 @@ LAW_FREE_PATTERNS = {
         # file may say what it refuses to decide, but not decide it.
         "adjudication": r"\b(?:convict|acquit|prosecut|offence|offense"
                         r"|guilty|culpab)\w*\b",
-        # A rule named by its subject matter — "following-distance rule",
-        # "stop-on-red rule" — which can only be written once the corpus is
-        # known.
-        # A compound counting or structuring something ("two-binder rule",
-        # "single-clause rule") is about the machinery, not about a subject matter,
-        # and is excluded so the check does not push prose around for nothing.
-        # A rule named by its subject matter — the whole hyphenated compound, so
-        # "right-of-way rules" is caught and not just its tail. Excluded, so the
+        # A rule named by its subject matter ("following-distance rule"), which
+        # can only be written once the corpus is known: the whole hyphenated
+        # compound, so "right-of-way rules" is caught and not just its tail. Excluded, so the
         # check does not push prose around for nothing: compounds that count or
         # structure something ("two-binder rule") and the machinery ones
         # ("end-of-trace rules"), and the whole generic compound
@@ -669,24 +664,6 @@ class Doctor:
             return Result("held-out atoms stay out", FAIL, "; ".join(bad[:6]), src)
         return Result("held-out atoms stay out", OK, f"none of {len(held)} held-out atoms in the training tables", src)
 
-    def held_out_laws_out_of_gap_ledger(self) -> Result:
-        """While the training split is active, a gap row that names a held-out law is listed for the
-        operator: it is a test round's own finding, which a training run refuses to start on (the
-        loop checks it at every launch of a run in `mode=train`), so it is reported, never a failure
-        that would stop the test round that filed it."""
-        src = ("laws/example/test/laws.jsonl → ids", "library/TrafficSpec/Gaps/proposals.jsonl → law_refs")
-        test_file = self.repo / "laws" / "example" / "test" / "laws.jsonl"
-        proposals = self.lib / "TrafficSpec" / "Gaps" / "proposals.jsonl"
-        if self._active() != "train" or not test_file.exists():
-            return Result("held-out laws out of the gap ledger", SKIP, "the training split is not active", src)
-        held = {json.loads(l)["id"] for l in _read(test_file).splitlines() if l.strip()}
-        rows = [json.loads(l) for l in _read(proposals).splitlines() if l.strip()] if proposals.exists() else []
-        bad = [f"{r.get('id')}: {', '.join(sorted(set(r.get('law_refs', [])) & held))}" for r in rows if set(r.get("law_refs", [])) & held]
-        if bad:
-            return Result("held-out laws out of the gap ledger", REVIEW, "gap rows name held-out laws (a test round's findings; "
-                          "a training run will not start until they are resolved and archived): " + "; ".join(bad[:6]), src)
-        return Result("held-out laws out of the gap ledger", OK, f"{len(rows)} gap row(s) name none of {len(held)} held-out laws", src)
-
     def definition_resolution_report(self) -> Result:
         """Which defined terms of the training laws the operator's declared precedence leaves without
         an applicable definition, or with several: a report, read from the posted training files and
@@ -890,8 +867,7 @@ class Doctor:
 
     def checks(self) -> list[Callable[[], Result]]:
         return self.v2.checks() + [self.core_matches_active_split, self.held_out_rows_frozen, self.catalogue_covers,
-                                   self.held_out_absent_from_training_tables, self.held_out_laws_out_of_gap_ledger,
-                                   self.definition_resolution_report,
+                                   self.held_out_absent_from_training_tables, self.definition_resolution_report,
                                    self.placeholders_supplied, self.skeleton_tokens,
                                    self.sessions_are_isolated, self.prompts_are_law_free, self.prompts_are_vocabulary_free,
                                    self.spec_schema_consistent,

@@ -77,8 +77,9 @@ supply the relation measured.
 renames the body's bound variables, so evaluation, support and adequacy see atoms and
 primitives only. A body references only its own formals, never a reading parameter.
 
-**Primitives** are the five computations the language cannot express (a heading change over a
-window, the closest approach of two bodies, a sign legend's conditions). Like atoms they are a
+**Primitives** are the eight computations the language cannot express (a heading change over a
+window, the closest approach of two bodies, a sign legend's conditions, a body's offset from or gap
+to a region). Like atoms they are a
 closed set with a contract each; a need for another is a gap for the operator.
 
 A number the statute states is written through a `Units` constructor and declared in the node's
@@ -161,7 +162,7 @@ concrete rules and never summed with them.
 | validate B | the ontology rows of the claimed atoms | `harness/phases/validate.py` |
 | code | a surface cut from `Formula`, `Time`, `Rule`, `Concept`, `Params`, `Builders`, `World`, `Ontology/*`, `Atoms`, `Semantics`, `Primitives`, `Units`, cited to each file, plus the concept catalogue | `harness/lean/surface.py` |
 | gate | a generated Lean harness that imports `TrafficSpec`, `Adequacy`, `Decode` and the node; runs `Rule.check` (on the expanded rule), `checkReading`, `Scenario.run`, `Adequacy.unexercised` over `allConcepts`; for a concept, `Concept.check`, the instances, the supersession diff and the export of the expanded body | `harness/checks/gate.py` |
-| integrate | the whole library build, including `Tests`, and `TrafficSpecWitness.failures` | `harness/phases/integrate.py` |
+| integrate | the whole library build and `TrafficSpecWitness.failures` | `harness/phases/integrate.py` |
 | monitor | `Main` → `Decode` → `Manifest` → `Grounding` → `Monitor` over `allRules` | `lake exe monitor` |
 
 Gate verdicts, in order: `SCOPE_VIOLATION`, `BUILD_FAIL`, `UNSOUND`, `CHECK_FAIL`,
@@ -187,7 +188,7 @@ plan sees the same atom set Core defines.
 Run from `library/`:
 
 ```
-lake build                                   # Core, Tests, registered rules and witnesses
+lake build                                   # Core, registered rules and witnesses
 lake exe monitor --manifest <m.json> [--reading <r.json>] [--rules id,id] [--json] <trace.json>...
 ```
 

@@ -74,9 +74,9 @@ modules the stages share sit in one folder each.
 | folder | modules | what it holds |
 |---|---|---|
 | `harness/` | `__main__.py`, `loop.py` | the CLI (`python -m harness …`) and the iteration driver: ledger transitions, dependency order, deferral, stop conditions |
-| `harness/phases/` | `plan.py`, `aggregate.py`, `validate.py`, `review.py`, `behaviour_review.py`, `review_spec.py`, `spec_render.py`, `spec_checks.py`, `review_repair.py`, `training_data.py`, `label_check.py`, `label_repair.py`, `candidate.py`, `case_requests.py`, `observable_view.py`, `code.py`, `integrate.py`, `feedback.py` | one module per stage of the loop (`label_check.py` is the label check, deterministic, no model; `label_repair.py` the label repair of one law; `candidate.py` the candidate transaction, a set of changes to the run's library checked on an isolated copy with everything they reach and published whole or not at all; `case_requests.py` the returns asked of a node that does not declare a case another node reads; `observable_view.py` the operator's report of the run's observable readings and identity-class carriers; `behaviour_review.py` is the spec review stage: the registry of reviewer implementations, the review rows and credentials, the operations log, the operator's reconcile and acknowledge, and the review hook of a candidate; the spec reviewer is `review_spec.py` (on the run's reviewer model; its bounds and its implementation digest of that model, registered as `s` with its stand-in `spec-test`), `spec_render.py` (its request: the law, its definitions, the conventions, the atom table and the law's rules as Lean exports them) and `spec_checks.py` (the answer's checks and the fixed rules that turn its ratings into findings, holes and a disposition); `review_repair.py` is the labels stage's repair of review findings on the two lines `training_data.py`'s frozen table decides; `plan.py` also runs the concept and node repair sessions; `validate.py` also holds the judge sessions' launcher and the contracts table every reviewer and judge is shown; `review.py` is the second vendor's review of concepts, its adjudication, the replay of earlier rulings and the dependency-defect reports) |
+| `harness/phases/` | `plan.py`, `aggregate.py`, `validate.py`, `review.py`, `behaviour_review.py`, `review_spec.py`, `spec_render.py`, `spec_checks.py`, `review_repair.py`, `training_data.py`, `label_check.py`, `label_repair.py`, `candidate.py`, `case_requests.py`, `observable_view.py`, `code.py`, `integrate.py`, `feedback.py` | one module per stage of the loop (`label_check.py` is the label check, deterministic, no model; `label_repair.py` the label repair of one law; `candidate.py` the candidate transaction, a set of changes to the run's library checked on an isolated copy with everything they reach and published whole or not at all; `case_requests.py` the returns asked of a node that does not declare a case another node reads; `observable_view.py` the operator's report of the run's observable readings and identity-class carriers; `behaviour_review.py` is the spec review stage: the registry of reviewer implementations, the review rows and credentials, the operations log, the operator's reconcile and acknowledge, and the review hook of a candidate; the spec reviewer is `review_spec.py` (on the run's reviewer model; its bounds and its implementation digest of that model, registered as `spec` with its stand-in `spec-test`), `spec_render.py` (its request: the law, its definitions, the conventions, the atom table and the law's rules as Lean exports them) and `spec_checks.py` (the answer's checks and the fixed rules that turn its ratings into findings, holes and a disposition); `review_repair.py` is the labels stage's repair of review findings on the two lines `training_data.py`'s frozen table decides; `plan.py` also runs the concept and node repair sessions; `validate.py` also holds the judge sessions' launcher and the contracts table every reviewer and judge is shown; `review.py` is the second vendor's review of concepts, its adjudication, the replay of earlier rulings and the dependency-defect reports) |
 | `harness/model/` | `blueprint.py`, `corpus.py`, `definitions.py`, `mapping.py`, `nodeid.py`, `ontology.py`, `reading.py`, `units.py`, `acquisition.py`, `operator_readings.py` | the pipeline's data: blueprint records, the corpus and its mechanically resolved definition graph, the mapping index, derived ids and paths, the closed set, the reading, the units (read from Core: factors, dimensions, spellings) and the parser of the figures a law states, the operator's acquisition profiles (`config/acquisition_profiles.json`) and readings record (`config/operator_readings.json`, read only) |
-| `harness/store/` | `paths.py`, `state.py`, `ledger.py`, `gaps.py`, `deferred_gaps.py`, `budget.py`, `owner.py`, `jsonl.py`, `stages.py`, `snapshot.py`, `copy_entry.py`, `shared_failures.py` | where things live and the run's state: options and run directories, the law, concept and node ledgers, the gap ledger, the pending gaps carried over from an earlier run, the durable spend record, the owner of the library and its processes, the append-only JSON-lines files, a run's stages (`stages.jsonl`) and the immutable snapshot of a closed stage, a subset run's entry (what it copies from its source run, once), and a gate failure repeated across laws and sessions |
+| `harness/store/` | `paths.py`, `state.py`, `ledger.py`, `gaps.py`, `deferred_gaps.py`, `budget.py`, `owner.py`, `jsonl.py`, `stages.py`, `snapshot.py`, `copy_entry.py`, `shared_failures.py`, `common.py` | where things live and the run's state: options and run directories, the law, concept and node ledgers, the gap ledger, the pending gaps carried over from an earlier run, the durable spend record, the owner of the library and its processes, the append-only JSON-lines files, a run's stages (`stages.jsonl`) and the immutable snapshot of a closed stage, a subset run's entry (what it copies from its source run, once), a gate failure repeated across laws and sessions, and the small helpers every layer shares (content digests, the time a record is written, whitespace folding) |
 | `harness/lean/` | `lean.py`, `index_sync.py`, `skeleton.py`, `surface.py`, `render_formula.py`, `relations.py` | everything that reads or writes `library/`: lake calls, the registries, the skeletons, the Core surface, the formula renderer, the check of a trace's supplied relations against Core's computation |
 | `harness/agents/` | `runner.py`, `session.py`, `render.py`, `openai_runner.py`, `shell_guard.py` | agent sessions (launch, relaunch on refusal, jail and allow-list), prompt filling and JSON extraction; `shell_guard.py` is the PreToolUse hook that runs a session's shell call only when its whole argument list equals a command of its allow-list; `openai_runner.py` makes one OpenAI Responses API call per tool-less session, in JSON mode, and one request at a time of a reviewer's tool session (`session.run_tools`) |
 | `harness/checks/` | `validate_a.py`, `gate.py`, `aggregates.py`, `reuse.py` | the deterministic acceptance checks: validator A, the gate, the aggregate validator, and the gate's structural reuse checks (literal instances of a catalogued body in Core's exported, unexpanded syntax) |
@@ -112,10 +112,9 @@ only, and a witness file its rule or concept and `TrafficSpec.Core.Evidence.Buil
 Run from this directory (`lake` is run inside `library/`, where `lean-toolchain` pins the toolchain).
 
 ```bash
-bash setup.sh                         # elan + toolchain + Python deps (Python >= 3.11; fire, openai)
+bash setup.sh                         # elan + toolchain + Python deps (Python >= 3.11; fire, openai, jsonschema)
 source .venv/bin/activate
 
-python -m unittest discover scripts/tests # development only, not versioned: the harness's own tests: the concept review's routing, definition resolver, aggregate gate and run-budget integrity
 bash scripts/setup_reviewer.sh            # once: the API key in ~/.config/traffic-spec/openai.env (mode 600), and a test call that is billed
 source ~/.config/traffic-spec/openai.env  # in the shell that runs a loop with --reviewer_model
 
@@ -209,6 +208,13 @@ python -m harness handoff export <run> [--source_baseline <commit>]   # a split 
 python -m harness handoff verify <run>                     # before continuing a handed-over run: its code baseline, semantic inputs and files
 python -m harness index                                    # regenerate the registries
 python -m harness status --run_id <run>
+python -m harness deliver --reading library/TrafficSpec/Readings/<reading>.json   # the operator's freeze when the library is delivered
+                                                 # (default: Readings/default.json): records the day and every parameter's value,
+                                                 # unit and convention under the reading's `frozen`; refused while a parameter is
+                                                 # still proposed, while the reading has a defect, and when it is delivered already;
+                                                 # it takes the library as `init` does. Afterwards every proposal that would change
+                                                 # a value is refused, and the doctor's `delivered readings` check fails when a
+                                                 # delivered value, unit or convention changed or the parameter is gone
 python -m harness reopen --run_id <run> --laws <id>[,<id>]   # a law not accepted and not blocked on a gap back to open with a fresh
                                                              # budget; its held nodes, node-ledger entries and failed concepts are dropped;
                                                              # a law blocked only on its `decision:<id>` reopens with it; a request naming a law
@@ -1358,8 +1364,8 @@ changed under nodes that claim it: start a new run) or `data_integrity_failure` 
 left as it is); a stop of the run's sends that awaits the operator's acknowledgement ends the launch
 `awaiting_operator`, never `paused_budget`. `summary.json` records the status that ended the launch, and
 the command exits non-zero unless `complete`. Beside it, `stops` lists every stop still active, each
-with its `id`, `kind` (`paused_defect`, `budget`, `wrong_model`, `wrong_channel`, `bound_violated`,
-`response_missing`, `api_rejected`, `unpriced`, `unknown_execution`, `integrity`), `cause` and `clears` (its own clearing
+with its `id`, `kind` (`paused_defect`, `budget`, `wrong_model`, `bound_violated`, `api_rejected`,
+`unpriced`, `unknown_execution`, `integrity`), `cause` and `clears` (its own clearing
 condition), read from its own record; `TO_USER.md` opens with the same list. Each kind is cleared by
 its own condition only: a resume answers a `paused_defect` (recorded as an `answered` row in
 `shared_failure_pauses.jsonl`), raising the named limit a `budget`, `review_decide acknowledge` one
@@ -1567,10 +1573,11 @@ not run defers the law to `open` with no attempt counted. The planner is shown o
 ## Conventions
 
 Before a full library is used for theorem proving, export its unexpanded `Concept.toJson` and
-`Rule.toJson` values as `CONCEPT\t<json>` and `RULE\t<json>` rows, and run from this directory:
+`Rule.toJson` values as `CONCEPT\t<json>` and `RULE\t<json>` rows (`pipeline/theorem_proving/dag/build.sh`), and run
+from the repository root:
 
 ```sh
-python -m scripts.diagnostics.dependency_reuse /path/to/dump.tsv --out /path/to/audit.json
+python pipeline/theorem_proving/dag/dependency_reuse.py /path/to/dump.tsv --out /path/to/audit.json
 ```
 
 The audit reads the whole exported library, including binder classes and case formulas. It reports
