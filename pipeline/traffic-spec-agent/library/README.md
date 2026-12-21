@@ -30,6 +30,7 @@ layer or of the layers above it, and every file imports only files above it in t
 |  | `Foundations/SampledDuration.lean` | The time a condition held in the window behind each observation, by the trace's samples, as a lower and an upper bound (`Formula.durationWithin`), one forward pass, with its specification over `Rat` and the theorems: the bounds are the specification's, every completion of the samples lies within them, the worst window ends at an observation, and they agree with `Accumulate.integral` where every interval is decided. |
 | `Vocab/` | `Vocab/Ontology/Ids.lean` | `atomIds`, `primitiveIds`. **Generated.** |
 |  | `Vocab/Ontology/{RoadUser,Structure,Device,Signal}.lean` | Enumerations the ontology lists (`RoadUserClass`, `StructureKind`, `DeviceKind`, `SignalIndication`, …) with their string codecs. **Generated.** |
+|  | `Vocab/Ontology/Dimensions.lean` | The units the ontology states for its measured atoms and primitives, as dimensions a case is typed with. **Generated.** |
 |  | `Vocab/World.lean` | The scene as data: `Scene`, `RoadUser`, `Kin`, `Structure`, `LaneInfo`, `Device`, `Env`, `MeasuredRelation`, `Trace`. Every observable field is `Option`; `none` means *not observed*. |
 |  | `Vocab/Assumptions.lean` | `asm.*` ids: legal region and calendar classes a scene supplies true, false or not at all. |
 |  | `Vocab/Intentions.lean` | `int.*` ids: what a source declares a road user intends at a target region. |
@@ -40,20 +41,25 @@ layer or of the layers above it, and every file imports only files above it in t
 |  | `Vocab/Primitives.lean` | The evaluation context and one definition per primitive (§2): computations the language cannot express. |
 | `Language/` | `Language/Formula.lean` | The specification language as data: `Term` (with `sinceRise`, `headingSince`, `aggregate`), `Formula` (with `rises`, `definedWhen`, `same`, quantifiers whose kind is an `Arg`), `Arg`, `CmpOp`, `AggOp`, and the inspectors the gate uses (`atoms`, `params`, `literals`, `composed`, `leaves`, `replaceLeaf`). |
 |  | `Language/Semantics.lean` | `evalAll`: a formula's value at every instant; dispatches atom and primitive names; the finite-trace policy. |
+|  | `Language/EvalFast.lean` | `evalFastAll`: `evalAll` with a sub-expression cache, each sub-formula evaluated only at the observations its caller reads, with the theorems that a cached read is the value `evalAll` gives. |
 |  | `Language/Rule.lean` | `Binder`, `Rule`, `Verdict`, `verdictAt`. **The only Core module a rule file imports.** |
 |  | `Language/Concept.lean` | `Concept` (contract, typed formals, formal parameters, a `Formula` or `Term` body), capture-avoiding `expand`, cycle detection, `Instance` and `asRule` for a concept's witnesses. **The only Core module a concept file imports.** |
 |  | `Language/RuleEval.lean` | `Rule.verdicts`, `wellFormed`, the static checks `check` and `checkReading`, and `Concept.check`. |
 |  | `Language/Export.lean` | `Formula`, `Term`, `Concept`, `Rule` → JSON, for the renderer, the duplicate check and program synthesis. |
-| `Runtime/` | `Runtime/Grounding.lean` | Binder assignments over a trace, track re-identification, per-grounding timelines, episode verdicts. |
+| `Runtime/` | `Runtime/Identity.lean` | Which track continues which: the re-identification links a source claims, accepted within the manifest's gap, and each track's canonical identity. |
+|  | `Runtime/Admission.lean` | What a trace must satisfy, as written, before any rule is evaluated on it (well-formed declared facts, no abstract structure kind, device records naming regions of the right kind, one-to-one re-identification links); exact, no geometry. |
+|  | `Runtime/Grounding.lean` | Binder assignments over a trace, track re-identification, per-grounding timelines, episode verdicts. |
 |  | `Runtime/Manifest.lean` | A source's capability per atom id (`exact`, `estimate`, `absent`, or `subject` for an atom observed on the subject's own vehicle alone), `support` from syntax alone, and `mask` (a trace as a weaker source would give it). |
 |  | `Runtime/Monitor.lean` | The report, as tab-separated text (the gate's contract) and JSON lines. |
 |  | `Runtime/Decode.lean` | JSON → `Trace`, `Reading`, `Manifest`. The only place an outside string becomes a typed value. |
 | `Evidence/` | `Evidence/Builders.lean` | `Build.*` scene and trace constructors and `Scenario`. Witnesses and tests only. |
 |  | `Evidence/Adequacy.lean` | Mutation adequacy of a node's witnesses. Gate only. |
+|  | `Evidence/TraceLint.lean` | The admission check of a trace written by hand (a reviewer's counterexample): identity, a static map, one representation of direction and control, valid geometry; exact, never applied to recorded traces. |
+|  | `Evidence/Certificate.lean` | A case (the facts a written counterexample shows at one instant, as a formula), its check and evaluation, and `record`, the admission of one divergence reported as one `certificate-run/1` JSON object. |
 
 `Core.lean` imports all of them, layer by layer.
 
-## 2. The vocabulary: five kinds of name, each with one home
+## 2. The vocabulary: six kinds of name, each with one home
 
 A rule reads the world through names, never through fields or closures. Every name has exactly
 one kind, and the kind decides where it is defined, who supplies its value and which check
@@ -165,9 +171,10 @@ concrete rules and never summed with them.
 | integrate | the whole library build and `TrafficSpecWitness.failures` | `harness/phases/integrate.py` |
 | monitor | `Main` → `Decode` → `Manifest` → `Grounding` → `Monitor` over `allRules` | `lake exe monitor` |
 
-Gate verdicts, in order: `SCOPE_VIOLATION`, `BUILD_FAIL`, `UNSOUND`, `CHECK_FAIL`,
-`UNANCHORED_VARIABLE`, `DECLARATION_MISMATCH`, `UNCLAIMED_ATOM`, `UNUSED_CLAIM`, `BARE_LITERAL`,
-`WITNESS_FAIL`, `VACUOUS`, `OK`.
+Gate verdicts, in order (`VERDICTS` in `harness/checks/gate.py`): `SCOPE_VIOLATION`, `BUILD_FAIL`,
+`UNSOUND`, `CHECK_FAIL`, `UNANCHORED_VARIABLE`, `DECLARATION_MISMATCH`, `SCOPE_NARROWED`, `UNEXPRESSED`,
+`UNCLAIMED_ATOM`, `UNUSED_CLAIM`, `BARE_LITERAL`, `WITNESS_FAIL`, `VACUOUS`, `PARAM_MISMATCH`,
+`GATE_TIMEOUT`, `OK`.
 
 **Scope.** Before a session, the gate hashes every `.lean` file except the two registries. Any
 change outside the node's two files is reported as `SCOPE_VIOLATION`.
@@ -180,8 +187,8 @@ held-out atoms: `Atoms`, `Ontology/*`, `World`, `Decode`, `Manifest`, `Semantics
 `splits/train/` holds the generated training variants.
 
 Swap with `python -m harness split --use train|full`, never by hand. Edit Core only while `full`
-is active. A training run must also pass `--ontology_file ontology/ATOMS_train.md`, so that the
-plan sees the same atom set Core defines.
+is active. A training run reads `ontology/ATOMS_train.md` (the loop's default `--ontology_file`), so
+that the plan sees the same atom set Core defines.
 
 ## 6. Build and run
 

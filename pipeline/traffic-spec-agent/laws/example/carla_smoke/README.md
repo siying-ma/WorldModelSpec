@@ -12,16 +12,15 @@ Both lines use the aggregate words "vehicle", "driver" and "traffic", so the pla
 `aggregates.jsonl` from their definitions.
 
 Expect, with `--plan_batch 1`: one or two concept records (a reversing turn; possibly a speed or
-stopping-distance concept), two nodes, several proposed parameters in the reading for the
-operator's review, and a review per node in which each operationalized standard is judged
-`covered` only when the reading names it as a bound the reading sets.
+stopping-distance concept), two nodes, and several proposed parameters in the reading for the
+operator's review.
 
 What a capture must carry for these rules to be decided rather than unknown: speed and velocity
 of every road user, road curvature and grade along the route, sight distance or line of sight,
 lane width, and the weather and surface state (precipitation, wet road, ice or snow, visibility).
 An atom the capture's manifest marks absent makes every verdict that reads it unknown.
 
-`definitions.jsonl` holds the 20 posted definitions the pipeline's definition resolver reaches
+`definitions.jsonl` holds the 44 posted definitions the pipeline's definition resolver reaches
 from the two lines (directly, resolved or ambiguous, and nested). Regenerate both files
 with
 

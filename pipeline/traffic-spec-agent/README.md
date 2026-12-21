@@ -54,7 +54,7 @@ removed, not kept.
 
 | path | what it is | frozen? |
 |---|---|---|
-| `ontology/ATOMS.md`, `ontology/ATOMS_train.md` | the closed set of atoms (128; 119 in the training variant), enumeration values and primitives, each with its contract; the training variant omits what only test lines support. Concepts are not in the ontology: they are records the plan proposes and the library holds (`library/TrafficSpec/Concepts/`) | yes |
+| `ontology/ATOMS.md`, `ontology/ATOMS_train.md` | the closed set of atoms (143; 141 in the training variant), enumeration values and primitives, each with its contract; the training variant omits what only test lines support. Concepts are not in the ontology: they are records the plan proposes and the library holds (`library/TrafficSpec/Concepts/`) | yes |
 | `library/TrafficSpec/Core/**` | the Core library in five layers (see *Core structure*): three-valued semantics, units and time, the vocabulary and primitives, the language and its static check, grounding and the monitor, witness builders and adequacy. `library/splits/{full,train}/` hold the two variants of the files the split touches; `library/splits/ACTIVE` says which one the Core directory holds (`python -m harness split`) | yes |
 | `library/TrafficSpec/Rules/<Body>/<NodeId>.lean`, `library/TrafficSpecWitness/<Body>/<NodeId>.lean` | one rule and its witnesses per node; `Index.lean` and `TrafficSpecWitness.lean` are generated registries | agent-written, gate-accepted |
 | `laws/full_list/`, `laws/example/{train,test,demo,carla_smoke}/` | the corpus as posted law (`id`, `title`, `text`, `source`) with its definitions; `demo/` and `carla_smoke/` are reference-closed subsets of the training set (a first run; lines with standards of judgement, scored on simulator captures), made with `python -m nrs_tools.subset`, older subsets in git history; `laws/audit_and_scripts/` holds the analysis sidecars and the split record | input |
@@ -97,11 +97,11 @@ every file.
 
 | folder | files | what it holds |
 |---|---|---|
-| `library/TrafficSpec/Core/Foundations/` | `Tri`, `Units`, `Time`, `Handles`, `Unknown`, `Temporal` | three-valued logic with reasons, exact units, time and windows, the temporal operators, the identifiers of tracks, regions, devices and assumptions |
-| `library/TrafficSpec/Core/Vocab/` | `Ontology/*`, `World`, `Assumptions`, `Atoms`, `Params`, `Primitives` | the closed vocabulary: the generated enumerations, the scene as data, one accessor per atom, the reading, the primitives |
-| `library/TrafficSpec/Core/Language/` | `Formula`, `Semantics`, `Rule`, `Concept`, `RuleEval`, `Export` | the specification language (with `Term.cond`, a quantity selected by a guard; a comparison over it is decided wherever both selections agree), its meaning, rules and concepts, the static check, JSON export |
-| `library/TrafficSpec/Core/Runtime/` | `Grounding`, `Manifest`, `Monitor`, `Decode` | running a rule over data: grounding, source manifests, the monitor, decoding |
-| `library/TrafficSpec/Core/Evidence/` | `Builders`, `Adequacy` | witness scenes and scenarios, mutation adequacy |
+| `library/TrafficSpec/Core/Foundations/` | `Tri`, `Units`, `Time`, `Handles`, `Unknown`, `Temporal`, `Accumulate`, `SampledDuration` | three-valued logic with reasons, exact units, time and windows, the temporal operators, a rate integrated since a condition rose, the sampled time a condition held, the identifiers of tracks, regions, devices and assumptions |
+| `library/TrafficSpec/Core/Vocab/` | `Ontology/*`, `World`, `Assumptions`, `Intentions`, `Facts`, `Params`, `Atoms`, `RegionTable`, `Primitives` | the closed vocabulary: the generated enumerations, the scene as data, the declared facts (`asm.*`, `int.*`, `fact.*`), the reading, one accessor per atom, the region tables a quantifier reads, the primitives |
+| `library/TrafficSpec/Core/Language/` | `Formula`, `Semantics`, `EvalFast`, `Rule`, `Concept`, `RuleEval`, `Export` | the specification language (with `Term.cond`, a quantity selected by a guard; a comparison over it is decided wherever both selections agree), its meaning, the evaluator with a sub-expression cache, rules and concepts, the static check, JSON export |
+| `library/TrafficSpec/Core/Runtime/` | `Identity`, `Admission`, `Grounding`, `Manifest`, `Monitor`, `Decode` | running a rule over data: track re-identification, what a trace must satisfy before any rule runs on it, grounding, source manifests, the monitor, decoding |
+| `library/TrafficSpec/Core/Evidence/` | `Builders`, `Adequacy`, `TraceLint`, `Certificate` | witness scenes and scenarios, mutation adequacy, the admission check of a hand-written trace, a reviewer's case and its admission |
 
 A Core file imports only from its own layer and the layers above it in this table. A rule file
 imports `TrafficSpec.Core.Language.Rule` only, a concept file `TrafficSpec.Core.Language.Concept`
@@ -126,31 +126,31 @@ python -m harness doctor              # hold every generated artifact to its sou
 python -m harness split --use train   # swap the training-only Core files in (archives the full ones under library/splits/full/)
 python -m harness split --use full    # and back; `python -m harness split` reports which is active
 
-# a run: archive the previous run's library and unreviewed proposals, then loop over a corpus folder
-# (`laws/example/train/` or a subset of it; without --laws and --ontology_file a run uses the
-# training split and ATOMS_train.md); with a reviewer, source the key file first
+# a run: archive the previous run's library and unreviewed proposals, then generate, review and label-check a
+# corpus folder (`laws/example/train/` or a subset of it; without --laws and --ontology_file a run uses the
+# training split and ATOMS_train.md) in three stages. A new run starts in its generation stage G0, and
+# every launch names its stage; a launch that names none is refused. The launcher runs the stages and
+# enters each next one itself (see *Remote generation, review and local label check*)
 python -m harness init --fresh --snapshot <previous run>
-source ~/.config/traffic-spec/openai.env
-python -m harness loop --run_id <run> --laws laws/example/<subset>/laws.jsonl \
-    --ontology_file ontology/ATOMS_train.md --reading library/TrafficSpec/Readings/lasvegas.json \
-    --reviewer_model <model> --review_effort high --aggregate_verifier_model <model> \
-    --plan_batch <n> --max_iterations <n> --workers <n>
+RUN_ID=<run> LAWS=laws/example/<subset>/laws.jsonl MODEL=<claude model> REVIEWER_MODEL=<openai model> WORKERS=<n> \
+  CLAUDE_BUDGET=<usd> OPENAI_BUDGET=<usd> REVIEW_BUDGET=<usd> BEHAVIOUR_REVIEWER=spec \
+  LABEL_DATASET=<dataset>[,<dataset>...] scripts/run-generation.sh new
 
-# a training run (operator, 2026-11-03): the concept review and the aggregate verifier run; once the
-# loop has stopped, the frozen library is scored on the labelled training recordings
-python -m harness loop --run_id <run> --laws <subset> \
-    --reviewer_model <model> --aggregate_verifier_model <model> [--aggregate_verifier_budget_usd <usd>] ...
-python -m harness label_check <run> --dataset <dataset>[,<dataset>...]
-
-# a training run with label repair inside the loop: each law whose plan is gated is checked on the
-# training recordings in a candidate library and routed by its outcome (a mismatch, or an unknown the
-# rule can remove, goes to a label repair; aligned and unverified are accepted); at most
-# --label_repair_attempts repairs per law and --label_repair_budget over the run; attempts the operator
-# gives back to a law (a `grants` row in its label state: n, by, authorization, evidence, at) raise that
-# law's limit and the run's by n, and change no count, attempt row or dollar cap
-python -m harness loop --run_id <run> --laws <subset> --label_repair \
-    --label_dataset <dataset>[,<dataset>...] \
-    [--label_repair_attempts 2] [--label_repair_budget 10] ...
+# the stage launches the launcher makes (`loop` with the run's options; a resume keeps the saved ones):
+#   generation  --label_repair --label_deferred   plans, codes and gates; the concept review and the aggregate
+#                                                 verifier run; no training recording is read
+#   review      --review_stage                    the spec review of each generated law
+#               (with --behaviour_review_budget_usd and --total_budget_usd)
+#   labels      --label_stage --label_dataset <dataset>[,<dataset>...]
+#               each law whose review allows it is checked on the training recordings in a candidate library
+#               and routed by its outcome (a mismatch, or an unknown the rule can remove, goes to a repair;
+#               aligned and unverified are accepted); at most --label_repair_attempts repairs per law and
+#               --label_repair_budget over the run; attempts the operator gives back to a law (a `grants` row in
+#               its label state: n, by, authorization, evidence, at) raise that law's limit and the run's by n,
+#               and change no count, attempt row or dollar cap
+# a stage is entered at an exported checkpoint (`handoff export`) of the stage before it:
+python -m harness stage enter <run> --kind <review|labels|generation> --from <active stage id> --transition <id> \
+    [--behaviour_reviewer spec]          # the run's first review entry fixes its reviewer
 
 # build a training dataset from one restored delivery (see *The training dataset*); refuses an existing <out_dir>
 python -m recorded.dataset build <delivery_dir> <out_dir> [--split train] [--jobs <n>] [--exclude <file.json>] [--library <dir>]
@@ -167,7 +167,7 @@ python -m harness validate --run_id <run> [--blueprint_file <blueprint.jsonl>]  
 python -m harness validate --blueprint_file <blueprint.jsonl> --laws <laws.jsonl> --reading <reading.json>   # context-free: no accepted node, concept or mapping is known
 python -m harness gate --run_id <run> --node_id <node>   # the gate for one node or concept id (what a coding session runs)
 python -m harness surface                                  # the generated Core surface a coding session is shown
-python -m harness verify --run_id <run>                    # today's gates on every record of the run and its base chain, the active library's witnesses, changed contexts; fenced records reported apart
+python -m harness verify --run_id <run>                    # today's gates on every record of the run and its base chain, the active library's witnesses (in Lean programs of at most 40 owners each), changed contexts; fenced records reported apart
 python -m harness label_check <run> --dataset <dataset>[,<dataset>...]   # once the loop has stopped: the frozen library scored on the labelled training recordings of one or several datasets, each built from one delivery (over several, each law's outcome is also given per dataset); writes results/<run>/label_check/
 python -m harness review_decide <run> - acknowledge --stop <stop-id> --record <record.json>
 python -m harness review_decide <run> <law> reconcile --record <record.json>
@@ -254,7 +254,8 @@ bound. A resume takes the saved options for every option not given, and stops be
 anything when the corpus, ontology, Core, prompts, base reading or base run differ from the saved
 run. Those digests do not cover the whole harness, so the run also records the harness's run version
 (`RUN_VERSION` in `harness/store/state.py`), raised by a change that makes earlier runs unsafe to continue: a
-run started by another version, or one whose `--base_run` chain holds one, is refused by the loop, by
+run started by another version or without a stage record (`results/<run>/stages.jsonl`, a new run's first
+file), or one whose `--base_run` chain holds one, is refused by the loop, by
 every command that loads it, by `verify` and by a handoff, before anything is touched, and is
 continued only from a checkout of the code it started on, or replaced by a new run. The remote and
 local stages of a split run run the same version. `--restart` discards the incomplete iteration instead, returning its planned laws to `open`.
@@ -315,8 +316,8 @@ blockers, each with a class and a handling: only `library` sends the law to a co
 every observation of a recording, its start and end included, so no reason arises from the
 recording's boundary alone. The source check is computed once with the fixed set and stored in
 `results/<run>/source_check.json`; it changes no status, and only a label repair is shown it, as
-diagnostics. A Smoke 1 run (without `--label_repair`) freezes the library and
-scores it after the loop; a Smoke 2 run adds the repairs.
+diagnostics. `harness label_check` scores a stopped run's library again on the datasets it names,
+outside any stage (`results/<run>/label_check/`); nothing it finds reaches a plan, a repair or the run's notes.
 
 **The training dataset.** The label check and `recorded.source_check` read a dataset folder built
 once from one data delivery (`recorded/dataset.py`). Every delivery is independent: a dataset's
@@ -676,9 +677,12 @@ branch and pushed, and the other machine continues from it.
 **Branches.** The code baseline is the branch `remote/full-train-generation`. Each run has its own
 branch `runs/<run id>`, created by `scripts/run-generation.sh new` from the baseline's tip; that
 branch only appends the run's checkpoint commits on that baseline, and development code is never
-merged into an active run. `resume` refuses a run branch that does not descend from the run's
-baseline commit or holds a merge commit after it, and the loop refuses any change to the code the
-run is pinned to (below). To use newer code, start a new run from the baseline's new tip.
+merged into an active run. `resume` refuses a run branch that does not descend from its active
+stage's code commit (the commit of the stage's latest amendment, else its transition commit, else, for
+the first stage, the run's baseline commit) or holds a merge commit after it, and the loop refuses any
+change to the code the run is pinned to (below). Newer code enters a run only by a stage transition
+(`stage-enter`, at a checkpoint) or an amendment of the active stage (`amend`, for code that does not
+change the run's specs); otherwise start a new run from the baseline's new tip.
 
 **What waits.** On the remote machine a law whose nodes all pass the gate is kept, with its
 generated nodes, and recorded as not accepted (`awaiting_review`); it is accepted only by its review
@@ -1011,8 +1015,7 @@ persisted progress, so a restart resumes where the run stopped. A `new` run pass
 launcher knows, set or defaulted: every role's effort (`PLAN_EFFORT`, `CODE_EFFORT`, `REVIEW_EFFORT`,
 `JUDGE_EFFORT`, `VERIFIER_EFFORT`) and cap (`SESSION_CAP`, `REPAIR_CAP`, `JUDGE_CAP`, `VERIFIER_CAP`),
 the models, the budgets and `WORKERS` (4 by default; match the machine's processors and memory),
-and the review configuration the run fixes in its first stage: `REVIEW_COVERAGE` (`bounded`, the
-only policy; any other is refused) and the
+and the review configuration the run fixes in its first stage: the
 per-law review limits `REVIEW_REPAIR_ATTEMPTS`, `REVIEW_PROPERTY_ATTEMPTS` and
 `REVIEW_INFRA_ATTEMPTS` (2, 2, 3). `BEHAVIOUR_REVIEWER` (a registered reviewer) is passed to no loop
 launch: only to `stage handover --to review` and `stage enter --kind review`, whose first entry fixes
@@ -1029,8 +1032,7 @@ for its life: a launch that gives another one, by the launcher, the CLI or `run_
 before anything of the run is touched (a new policy is a new run). A run id is new only while
 `results/<run id>` is absent or empty; any other run resumes only on its own readable `options.json`
 and `state.json` (the snapshot may be missing only if the run never got past its first launch), and is
-never initialised again over what it left. A handoff whose manifest predates the policy anchor is read,
-but its policy is reported `policy anchor missing: not verified`. To raise a budget or a repair count on resume, set it explicitly; `CLAUDE_BUDGET` or
+never initialised again over what it left. To raise a budget or a repair count on resume, set it explicitly; `CLAUDE_BUDGET` or
 `OPENAI_BUDGET` on resume needs `TOTAL_BUDGET` set with it. Each change of a run limit (the role,
 vendor and total budgets, the label and review repair counts) is recorded with its old and new value
 in `results/<run>/limit_changes.jsonl`, and the raised review limits take effect from that record; a
@@ -1091,9 +1093,7 @@ an `amend` row to `results/<run>/stages.jsonl` (`python -m harness stage show <r
 commits only the code paths and that record as `stage <id> amended: baseline <NEW_BASE>` with a
 `Code-Amendment: <id>` line, and pushes it, creating the run branch on the remote when it is not
 there; the iteration's other uncommitted files stay for the resume. A refusal puts back the code the
-checkout held before. A checkout whose launcher predates `amend` gets it once by hand: `git fetch`,
-then `git checkout <NEW_BASE> -- pipeline/traffic-spec-agent/scripts/run-generation.sh`; `amend`
-accepts code files that already are NEW_BASE's.
+checkout held before; a rerun after a stop takes code files that already are NEW_BASE's as they are.
 
 ### The local label check
 
@@ -1117,9 +1117,16 @@ attempts, and the spend continue from the run). It ends with `awaiting_generatio
 label or review repair work is left, or `awaiting_review` when a law needs its review, after pushing
 its checkpoint.
 
-**Handing back.** On the remote machine, `git pull` in the run's checkout, then
-`RUN_ID=<run id> scripts/run-generation.sh resume`: the laws the label check accepted are now usable,
-and the laws that waited on them are generated. Repeat the two stages until the remote stage ends
+**Handing back.** The launcher never enters a generation stage itself. On the remote machine, `git pull`
+in the run's checkout, enter a generation stage on the checkpoint's code, then resume it:
+
+```bash
+RUN_ID=<run id> NEW_BASE=$(git rev-parse HEAD) KIND=generation FROM=<the labels stage id> TRANSITION=<id> \
+  scripts/run-generation.sh stage-enter        # `python -m harness stage show <run id>` names the active stage
+RUN_ID=<run id> scripts/run-generation.sh resume
+```
+
+The laws the label check accepted are now usable, and the laws that waited on them are generated. Repeat the two stages until the remote stage ends
 `complete` or the local stage leaves nothing waiting. Before each switch the other machine's launcher
 must have exited: only one machine writes the run, and `--force_takeover` never stops a process on
 another machine. A machine that pulls a newer checkpoint than the one it last wrote verifies it at its
@@ -1563,31 +1570,8 @@ not run defers the law to `open` with no attempt counted. The planner is shown o
 
 ## Conventions
 
-Before a full library is used for theorem proving, export its unexpanded `Concept.toJson` and
-`Rule.toJson` values as `CONCEPT\t<json>` and `RULE\t<json>` rows (`pipeline/theorem_proving/dag/build.sh`), and run
-from the repository root:
-
-```sh
-python pipeline/theorem_proving/dag/dependency_reuse.py /path/to/dump.tsv --out /path/to/audit.json
-```
-
-The audit reads the whole exported library, including binder classes and case formulas. It reports
-missing dependencies, cycles, equal bodies, instances of concept bodies and shared rule formulas,
-and gives a dependency-first proof order only when the explicit graph is complete and acyclic.
-Rule-set operators still need the run's resolved member sets. A nonzero exit means that the report
-needs review; it is not a certificate that every candidate is a redundant specification. In
-particular, a parameterized structural match must preserve the concept's contract and the meaning
-of each parameter: equal formula shapes can denote different things. Shared rule formulas require
-a composition only when the referring words require the provider's applicability, case or
-compliance; shared observed content belongs in a concept. Never replace an obligation alone with
-another rule's compliance without preserving its applicability, binder classes and unknown result.
-
-Planning and repair see the published rules' duties, applicability words, parameters and cases to
-make that decision. Coding calls declared dependencies explicitly. The gate checks raw syntax for
-copies of nontrivial accepted concept bodies; a parameterized match is enforced only when an
-explicit call in that syntax establishes the identical arguments and parameters. Other matches are
-review candidates in the whole-library audit. Existing whole-concept duplicate and composition
-checks remain in place. An audit of a historical export does not clear a future generated library.
+Before a full library is used for theorem proving, export it and audit its dependencies and reuse with
+`pipeline/theorem_proving/dag/` (see its `README.md`).
 
 - Only `laws/**` and `library/TrafficSpec{,Witness}/**` may name a law. Core, the ontology, the
   prompts, the harness and this file are law-free; the doctor enforces it.

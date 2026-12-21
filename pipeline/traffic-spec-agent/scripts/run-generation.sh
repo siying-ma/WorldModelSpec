@@ -7,7 +7,7 @@
 #     `awaiting_labels` when nothing runnable is left without a label check.
 #   STAGE=labels (the machine with the training recordings): checks every law whose plan is gated on
 #     its recordings and repairs it (--label_stage); it plans and codes nothing new.
-#   STAGE=review (a run with a stage record, in a review stage): runs the spec review of each generated law with
+#   STAGE=review (in a review stage): runs the spec review of each generated law with
 #     the reviewer the run fixed (--review_stage); it plans, codes and label-checks nothing. Which
 #     stage may follow which, and whether a review stage may be entered at all (the run's policy `review: required`
 #     and a reviewer: the run's first review entry fixes the registered one BEHAVIOUR_REVIEWER names, a later entry
@@ -36,9 +36,9 @@
 # Branches. The code baseline is the branch remote/full-train-generation (BASELINE_BRANCH). Each run has its
 # own branch runs/<id>, created by `new` from the baseline's tip; the launcher only appends checkpoint commits
 # to it, on that baseline, and development code is never merged into an active run: `resume` refuses a run
-# branch that does not descend from the run's baseline commit or holds a merge commit after it, and the loop
-# refuses any change to the code the run is pinned to. Newer code means a new run, or, for a run with a stage
-# record (results/<id>/stages.jsonl), a new stage:
+# branch that does not descend from its active stage's code commit or holds a merge commit after it, and the
+# loop refuses any change to the code the run is pinned to. Newer code means a new run, a new stage or an
+# amendment of the active stage:
 #
 # Stages. `stage-enter` runs on the checked-out run branch at its last pushed checkpoint, clean. It replaces
 # exactly the code files (those the code patterns of the harness's handoff module match, as of NEW_BASE and of
@@ -46,17 +46,17 @@
 # NEW_BASE's, runs `python -m harness stage enter` on that code, commits all of it as one non-merge commit
 # `stage <new id>: baseline <NEW_BASE>` (with a `Stage-Transition: <id>` line), pushes it, runs `python -m
 # harness stage confirm --transition <id> --commit <it>`, and commits and pushes the transition's `done` state. Run again after
-# a stop anywhere, it continues. For a staged run `resume` requires instead: no transition short of `done`,
-# STAGE a launch kind of the active stage, the branch descending from the stage's transition commit (the one
-# `stage confirm` recorded; a first stage without one keeps the baseline rule above) with no merge after it,
-# and the code here equal to the stage's code baseline.
+# a stop anywhere, it continues. `resume` requires: no transition short of `done`, STAGE a launch kind of the
+# active stage, the branch descending from the stage's transition commit (the one `stage confirm` recorded; a
+# first stage without one, from the run's baseline commit) with no merge after it, and the code here equal to
+# the stage's code baseline.
 #
 # Amendments. `amend` replaces the active stage's code baseline in place with NEW_BASE's code, at any point of
 # the run, a stop inside an iteration included: no checkpoint, no export and no remote run branch are needed,
 # and the stage is neither closed nor snapshotted. It runs on the checked-out run branch, with no process of the
 # run alive (the harness's owner lock); tracked changes are allowed only in the run's checkpoint files (as
-# `resume` allows them) and in code files whose working content already is NEW_BASE's (the operator who checked
-# this launcher out of NEW_BASE by hand, once, to get this action). It replaces exactly the code files by
+# `resume` allows them) and in code files whose working content already is NEW_BASE's (as a rerun after a stop
+# leaves them). It replaces exactly the code files by
 # NEW_BASE's (as `stage-enter` does) and runs `python -m harness stage amend`, which refuses any change of the
 # run's semantic inputs (the run version included) and any file of a class no amendment takes, and takes every
 # other change (tool files included: the check runs on the code it takes) only with CODE_CHANGE_APPROVED equal
@@ -106,7 +106,7 @@
 #   VERIFIER_CAP (USD over the whole run for the aggregate verifier, within OPENAI_BUDGET; no per-session reservation)
 #   CLAUDE_BUDGET OPENAI_BUDGET TOTAL_BUDGET (their sum) (USD over the whole run)
 #   LABEL_REPAIR_ATTEMPTS LABEL_REPAIR_BUDGET
-#   REVIEW_COVERAGE (bounded, the only policy) REVIEW_BUDGET (USD over the run for the reviewer's calls; a review launch needs it; no default)
+#   REVIEW_BUDGET (USD over the run for the reviewer's calls; a review launch needs it; no default)
 #   REVIEW_REPAIR_ATTEMPTS REVIEW_PROPERTY_ATTEMPTS REVIEW_INFRA_ATTEMPTS (per law; a resume may raise, never lower them)
 # An option whose value is empty is not passed.
 # ACQUISITION_PROFILE (a profile of config/acquisition_profiles.json) is passed by `new` only, when set; a
@@ -120,7 +120,7 @@
 # other option is the run's saved one (the loop keeps a run's options), so a resume never lowers or
 # raises a budget, a model or an effort by itself. Raising a budget or a repair count is explicit: on `resume`,
 # setting CLAUDE_BUDGET or OPENAI_BUDGET needs TOTAL_BUDGET set too; the loop records each change of a limit in
-# results/<id>/limit_changes.jsonl. The coverage is fixed for the run's life. BEHAVIOUR_REVIEWER (a registered reviewer)
+# results/<id>/limit_changes.jsonl. BEHAVIOUR_REVIEWER (a registered reviewer)
 # is no loop option: it is passed to `stage handover --to review` and `stage enter --kind review` only, and the run's first
 # review entry fixes it for the run's life; no launch passes it. The stage, the dataset folder and each launch's iteration
 # bound are passed on every launch.
@@ -161,7 +161,6 @@ OPENAI_BUDGET|--openai_budget_usd|25
 TOTAL_BUDGET|--total_budget_usd|
 LABEL_REPAIR_ATTEMPTS|--label_repair_attempts|2
 LABEL_REPAIR_BUDGET|--label_repair_budget|10
-REVIEW_COVERAGE|--review_coverage|bounded
 REVIEW_BUDGET|--behaviour_review_budget_usd|
 REVIEW_REPAIR_ATTEMPTS|--review_repair_attempts|2
 REVIEW_PROPERTY_ATTEMPTS|--review_property_attempts|2
@@ -810,7 +809,7 @@ for launch in $(seq 1 "$LAUNCHES"); do
   push_checkpoint
   case "$status:$stop" in
     awaiting_review:*|awaiting_labels:*) handover "$status"; continue;;
-    awaiting_generation:*) log "label checks and repairs done: hand the run back to STAGE=generation"; exit 0;;
+    awaiting_generation:*) log "label checks and repairs done: enter a generation stage (KIND=generation $0 stage-enter), then resume with STAGE=generation"; exit 0;;
     complete:*)        log "the run is complete"; exit 0;;
     paused_budget:*)   log "paused on a budget: $(summary_field stop_reason); raise the named limit explicitly and resume"; exit 4;;
     paused_defect:*)   log "paused on a gate failure repeated across laws; find its cause before resuming: $(summary_field stop_reason)"; exit 4;;

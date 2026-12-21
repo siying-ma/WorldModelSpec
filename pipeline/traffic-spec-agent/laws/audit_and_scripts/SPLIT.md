@@ -85,18 +85,9 @@ out (keyword lexicon over text and title, plus the statute references in
 `split_atoms.json`. The full Core variant is `library/splits/full`; `library/TrafficSpec/Core`
 follows `library/splits/ACTIVE`.
 
-## The 28 held-out lines
+## The 31 held-out lines
 
-NRS 484A: none. NRS 484B: .100; .113(1); .200(1); .207(1), (2); .223(2); .250(3); .310(2);
+NRS 484A: none. NRS 484B: .100; .113(1); .200(1); .207(1), (2); .223(1)(a), (2); .250(3); .310(2);
 .353(1); .400(2)(c), (3), (4), (5); .403(1); .413(1); .600(1)(b); .623(1); .650(1); .710; .768(1).
-NRS 484D: .205(4); .215(2). LVMC: 11.12.020; 11.12.060; 11.12.100(C); 11.18.030(B); 11.20.070;
-11.42.030.
-
-## Scenario data
-
-The corpus partition is distinct from the role a driving scenario plays in `scenario_pipeline`;
-its cells follow this roster by its own migration. The evaluation package
-`pipeline/datasets/demo-thirteen-latest-share-20261010` covers 13 demo lines, all training lines.
-The evaluation package
-`pipeline/datasets/held-out-v1-intent-laws` covers LVMC 11.12.100(C) (held out) and LVMC
-11.43.010(C)(1), (C)(2) (training lines).
+NRS 484D: .205(4); .215(2). LVMC: 11.06.030; 11.12.020; 11.12.050; 11.12.060; 11.12.100(C);
+11.18.030(B); 11.20.070; 11.42.030.
