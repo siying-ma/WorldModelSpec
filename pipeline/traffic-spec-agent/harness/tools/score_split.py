@@ -4,7 +4,6 @@ import json
 import sys
 from pathlib import Path
 from ..store import jsonl, paths
-from ..store.gaps import GapLedger
 from ..store.ledger import Ledger
 
 
@@ -34,15 +33,9 @@ def score(run_id: str, split_atoms: Path) -> dict:
     test_only = set(split["test_only_atoms"]) | set(split["test_only_values"]) | set(split.get("test_only_primitives", []))
     run_dir = paths.run_dir(run_id)
     ledger = Ledger(run_dir / "ledger.jsonl", [], 1)
-    # the gaps the run filed, as filed (`gaps_measured.jsonl`, append-only); then, for a gap filed
-    # before that record existed, its row still live or archived with the run (`gaps.jsonl`), once
-    # each by id: no decision or archive changes a finished run's score
-    own = lambda g: str(g.get("proposed_in", "")).startswith(run_id + "/")
-    proposed: list[dict] = []
-    for g in (jsonl.read_strict(run_dir / "gaps_measured.jsonl")
-              + [g for g in GapLedger(paths.GAPS_DIR).rows + jsonl.read_strict(run_dir / "gaps.jsonl") if own(g)]):
-        if g.get("id") not in {p.get("id") for p in proposed}:
-            proposed.append(g)
+    # the gaps the run filed, as filed (`gaps_measured.jsonl`, append-only, once each by id): no
+    # decision or archive changes a finished run's score
+    proposed = jsonl.read_strict(run_dir / "gaps_measured.jsonl")
     scan = _scanner()
     found = [(a | v) & test_only for a, v in (scan(g.get("span", "") + " " + str(g.get("proposal", ""))) for g in proposed)]
     hits = set().union(*found)

@@ -781,13 +781,8 @@ class Availability:
 
 def fences_of(snap: dict, run_id: str) -> dict[str, dict]:
     """A snapshot's fences, each naming the run that wrote it (the snapshot's run when it does not
-    say). A snapshot written before fences had their own map holds the concept versions an
-    adjudicated report found defective under `defective_concepts`: read as fences of reason
-    `dependency_defect`."""
-    out = {k: {"run": run_id, **dict(v)} for k, v in (snap.get("fenced") or {}).items()}
-    for cid, ev in (snap.get("defective_concepts") or {}).items():
-        out.setdefault(cid, {"kind": "concept", "reason": "dependency_defect", "run": run_id, **(ev if isinstance(ev, dict) else {"evidence": str(ev)})})
-    return out
+    say)."""
+    return {k: {"run": run_id, **dict(v)} for k, v in (snap.get("fenced") or {}).items()}
 
 
 #: Record fields that are not what the record means: its recorded context, the accepted callers and
@@ -980,7 +975,6 @@ def commit_state(run: Run, ledger, concept_ledger, node_ledger, prog: dict | Non
                      "deferred_nodes": run.deferred_nodes, "deferred_concepts": run.deferred_concepts,
                      "aggregate_failures": run.aggregate_failures, "fenced": run.fenced,
                      "fence_history": run.fence_history, "rechecked": run.rechecked, "pending_notices": run.pending_notices})
-        snap.pop("defective_concepts", None)
         if run.label_states:
             snap["label_states"] = run.label_states
         if run.review_states:
