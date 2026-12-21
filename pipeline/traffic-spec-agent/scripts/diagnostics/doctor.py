@@ -725,7 +725,7 @@ class Doctor:
         rows = surface.case_catalogue(onto)
         bad = [f"`{r['name']}` has no contract" for r in rows if not str(r.get("contract", "")).strip()]
         sem = (self.lib / "TrafficSpec" / "Core" / "Language" / "Semantics.lean").read_text(encoding="utf-8")
-        listed = re.findall(r'"(\w+)"', re.search(r"measureNames : List String := \[(.*?)\]", sem, re.S).group(1))
+        listed = surface.string_list_names(sem, "measureNames")
         dims, prims = surface._dimensions()
         bad += [f"measured atom `{m}` has no unit in Dimensions.lean (the units table of ATOMS.md)" for m in listed if m not in dims]
         names = {r["name"] for r in rows}

@@ -206,12 +206,22 @@ def atom_accessors() -> str:
             "```lean\n" + "\n".join(lines) + "\n```\n")
 
 
+def string_list(text: str, name: str) -> str:
+    """What Core's `<name> : List String := [...]` in `text` holds between its brackets, as written."""
+    return re.search(rf"{name} : List String := \[(.*?)\]", text, re.S).group(1)
+
+
+def string_list_names(text: str, name: str) -> list[str]:
+    """The strings of Core's `<name> : List String := [...]` in `text`, in order."""
+    return re.findall(r'"(\w+)"', string_list(text, name))
+
+
 def atoms_table() -> str:
     ids = re.findall(r'^\s*"([a-z]+\.[a-z_]+)"', _read("Vocab/Ontology/Ids.lean").split("primitiveIds")[0], re.M)
     sem = _read("Language/Semantics.lean")
     sorts = _block(sem, "def atomArgSorts", r"^/--|^def knowsAtom")
-    bools = re.search(r"boolAtomNames : List String := \[(.*?)\]", sem, re.S).group(1)
-    meas = re.search(r"measureNames : List String := \[(.*?)\]", sem, re.S).group(1)
+    bools = string_list(sem, "boolAtomNames")
+    meas = string_list(sem, "measureNames")
     return ("### Atom ids (`Vocab/Ontology/Ids.lean`; a manifest, a claim and `Build.manifest` use the id, a formula uses the Lean name = id with `.` → `_`)\n"
             + ", ".join(f"`{i}`" for i in ids) + "\n\n"
             "Names a formula may use in `Formula.atom` (`Semantics.boolAtomNames`):\n```\n" + bools.strip() + "\n```\n"
@@ -244,19 +254,26 @@ def enumerations() -> str:
     return "\n".join(out) + "\n"
 
 
+def codecs_of(text: str) -> dict[str, list[tuple[str, str]]]:
+    """Enumeration name → [(spelling, constructor)] its `ofString` accepts, of one generated
+    `Vocab/Ontology/*.lean` file's text; a parametrized constructor is spelt
+    `ctor(<value of its parameter's enumeration>)`."""
+    out: dict[str, list[tuple[str, str]]] = {}
+    for name, body in re.findall(r"namespace (\w+)\ndef ofString[^\n]*\n(.*?)\ndef toString", text, re.S):
+        pairs = re.findall(r'\| "([^"]+)" => some \.(\w+)', body)
+        pairs += [(f"{ctor}(<{ptype}>)", re.sub(r"_(\w)", lambda m: m.group(1).upper(), ctor))
+                  for ctor, ptype in re.findall(r'if let some x := "(\w+)\("\.toList\.isPrefixOf\? a then \((\w+)\.ofString', body)]
+        out[name] = pairs
+    return out
+
+
 def _codecs() -> dict[str, list[tuple[str, str]]]:
-    """Enumeration name → [(spelling, constructor)] its `ofString` accepts (`Vocab/Ontology/*.lean`);
-    a parametrized constructor is spelt `ctor(<value of its parameter's enumeration>)`."""
+    """`codecs_of` every enumeration of the active Core (`Vocab/Ontology/*.lean`)."""
     out: dict[str, list[tuple[str, str]]] = {}
     for f in sorted((paths.CORE / "Vocab" / "Ontology").glob("*.lean")):
         if f.name in ("Ids.lean", "Dimensions.lean"):
             continue
-        t = f.read_text(encoding="utf-8")
-        for name, body in re.findall(r"namespace (\w+)\ndef ofString[^\n]*\n(.*?)\ndef toString", t, re.S):
-            pairs = re.findall(r'\| "([^"]+)" => some \.(\w+)', body)
-            pairs += [(f"{ctor}(<{ptype}>)", re.sub(r"_(\w)", lambda m: m.group(1).upper(), ctor))
-                      for ctor, ptype in re.findall(r'if let some x := "(\w+)\("\.toList\.isPrefixOf\? a then \((\w+)\.ofString', body)]
-            out[name] = pairs
+        out.update(codecs_of(f.read_text(encoding="utf-8")))
     return out
 
 
@@ -728,14 +745,21 @@ def _atom_params(name: str, arm: str) -> list[str]:
     return [what or v for v in names] if len(names) == 1 else names
 
 
-def _arg_sorts(sem: str) -> tuple[dict[str, list[str | None]], str]:
+def explicit_arg_sorts(sem: str) -> dict[str, list[str]]:
+    """Atom name → the sorts its own arm of `Semantics.atomArgSorts` in `sem` lists, as written (`t`, `r`,
+    `d` or `none`), for every name such an arm matches."""
     block = _block(sem, "def atomArgSorts", r"^/--|^def defName")
     explicit = {}
     for names, sorts in re.findall(r'\| ((?:"\w+"\s*(?:\|\s*)?)+)=> some \[([^\]]*)\]', block.replace("\n  |", " |")):
-        kinds = [{"t": "track", "r": "region", "d": "device"}.get(s.strip()) for s in sorts.split(",") if s.strip()]
         for n in re.findall(r'"(\w+)"', names):
-            explicit[n] = kinds
-    return explicit, block
+            explicit[n] = [s.strip() for s in sorts.split(",")]
+    return explicit
+
+
+def _arg_sorts(sem: str) -> dict[str, list[str | None]]:
+    """`explicit_arg_sorts` with each sort a `track`, `region` or `device`, or None for a literal position."""
+    return {n: [{"t": "track", "r": "region", "d": "device"}.get(s) for s in sorts if s]
+            for n, sorts in explicit_arg_sorts(sem).items()}
 
 
 def _sorts_of(name: str, explicit: dict) -> list[str | None]:
@@ -755,7 +779,7 @@ def _sorts_of(name: str, explicit: dict) -> list[str | None]:
 def atom_sorts(name: str) -> list[str | None]:
     """The sort of each argument of an atom, by its Lean name, as Core's `Semantics.atomArgSorts`
     declares it: `track`, `region`, `device`, or None for a literal position."""
-    return _sorts_of(name, _arg_sorts(_read("Language/Semantics.lean"))[0])
+    return _sorts_of(name, _arg_sorts(_read("Language/Semantics.lean")))
 
 
 def _literal_spellings(arm: str, var: str, spell: dict[str, set[str]]) -> str:
@@ -777,13 +801,13 @@ def case_catalogue(onto) -> list[dict]:
     dimension), each with a contract from the run's ontology."""
     from ..phases.review import trace_place
     sem = _read("Language/Semantics.lean")
-    bools = re.findall(r'"(\w+)"', re.search(r"boolAtomNames : List String := \[(.*?)\]", sem, re.S).group(1))
-    measures_listed = re.findall(r'"(\w+)"', re.search(r"measureNames : List String := \[(.*?)\]", sem, re.S).group(1))
+    bools = string_list_names(sem, "boolAtomNames")
+    measures_listed = string_list_names(sem, "measureNames")
     dims, prims = _dimensions()
     spell = enumeration_spellings()
     classes = [f"ru_{k}" for k in sorted(spell.get("RoadUserClass", ()))] + [f"st_{k}" for k in sorted(spell.get("StructureKind", ()))] \
         + [f"dev_{k}" for k in sorted(spell.get("DeviceKind", ()))]
-    explicit, _ = _arg_sorts(sem)
+    explicit = _arg_sorts(sem)
     atom_arms = _dispatch_arms(_block(sem, "def evalAtomE", r"^where"))
     measure_arms = _dispatch_arms(_block(sem, "def evalMeasure", r"^where"))
     prim_sorts = {}

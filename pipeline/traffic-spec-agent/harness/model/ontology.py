@@ -26,6 +26,7 @@ AGGREGATE = "ru.aggregate"                          # the atom a legal aggregate
 #: no family prefix, and its scope.
 ABSTRACTION = re.compile(r"^\| `([a-z][a-z0-9_]*)` \| (.*?)\s*\|?\s*$")
 NOT_ATOMS = 9                                       # the section on what is not an atom
+ROW_SECTIONS = (*range(1, 8), 10)                   # the sections whose table rows are atoms and primitives
 
 
 @dataclass
@@ -36,6 +37,9 @@ class Ontology:
     values: set[str] = field(default_factory=set)                # "atom=value"
     primitives: dict[str, tuple[str, str]] = field(default_factory=dict)   # id → (contract, params)
     abstractions: dict[str, str] = field(default_factory=dict)  # approved abstraction id → its scope
+    sections: dict[int, str] = field(default_factory=dict)       # n → its text from its `## n.` heading to the next, stripped
+    rows: dict[str, str] = field(default_factory=dict)           # id → its first table row in sections 1-7 and 10
+    catalogue: dict[str, str] = field(default_factory=dict)      # approved abstraction id → its whole catalogue row
 
     @property
     def atom_ids(self) -> set[str]:
@@ -67,18 +71,23 @@ def anchors_text(onto: "Ontology", lean: bool = False) -> str:
 def load(path: Path) -> Ontology:
     text = path.read_text(encoding="utf-8")
     o = Ontology(path, text)
-    section = None
+    section, lines = None, {}
     for line in text.splitlines():
         m = re.match(r"^## (\d+)\.", line)
         if m:
-            section = int(m.group(1)); continue
+            section = int(m.group(1)); lines[section] = [line]; continue
+        if section is not None:
+            lines[section].append(line)
         r = ROW.match(line)
         if not r:
             a = ABSTRACTION.match(line) if section == NOT_ATOMS else None
             if a:
                 o.abstractions[a.group(1)] = a.group(2).strip()
+                o.catalogue[a.group(1)] = line
             continue
         aid, rest = r.group(1), r.group(2)
+        if section in ROW_SECTIONS:
+            o.rows.setdefault(aid, line)
         cells = [c.strip() for c in rest.split(" | ")]
         fam = aid.split(".")[0]
         if section in range(1, 8) and fam != "prim":
@@ -96,4 +105,5 @@ def load(path: Path) -> Ontology:
                         o.values.add(f"{aid}={v.strip()}")
         elif section == 10 and fam == "prim":
             o.primitives[aid] = (cells[0], cells[1] if len(cells) > 1 else "")
+    o.sections = {n: "\n".join(b).strip() for n, b in lines.items()}
     return o
