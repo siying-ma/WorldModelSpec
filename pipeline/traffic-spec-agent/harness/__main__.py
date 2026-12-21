@@ -36,6 +36,9 @@ from .store.state import Options
 DEFAULT_LAWS = "laws/example/train/laws.jsonl"
 DEFAULT_ONTOLOGY = "ontology/ATOMS_train.md"
 DEFAULT_READING = str((paths.READINGS / "default.json").relative_to(paths.REPO))
+#: The owners whose witnesses one Lean process of `verify` runs: the whole library in one process
+#: passes the witness deadline once a library holds a few hundred nodes.
+VERIFY_BATCH = 40
 
 
 def _candidate_view(run):
@@ -521,7 +524,7 @@ class Cli:
         active_concepts = sorted(c for c in run.all_concepts() if c not in run.fenced)
         missing = [i for i in active_nodes if not (paths.LIBRARY / nodeid.rule_path(i)).exists()]
         missing += [c for c in active_concepts if not (paths.LIBRARY / nodeid.concept_path(c)).exists()]
-        status, problems, _owners = verify_library(work, reading, active_nodes, active_concepts)
+        status, problems, _owners = verify_library(work, reading, active_nodes, active_concepts, batch=VERIFY_BATCH)
         problems = problems + [f"accepted, but its files are not in the library: `{i}`" for i in missing] + failing + unresolved
         good = status == "verified" and not missing and not failing and not unresolved
         if status == "verified" and unresolved and not missing and not failing:

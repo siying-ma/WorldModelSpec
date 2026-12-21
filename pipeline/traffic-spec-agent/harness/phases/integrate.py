@@ -114,7 +114,8 @@ def _owner_of_path(line: str) -> str | None:
 
 
 def verify_library(work: Path, reading: Reading, only_nodes: list[str] | None = None,
-                   only_concepts: list[str] | None = None, witnesses=None) -> tuple[str, list[str], set[str]]:
+                   only_concepts: list[str] | None = None, witnesses=None,
+                   batch: int | None = None) -> tuple[str, list[str], set[str]]:
     """(status, problems, owners): status `verified`, `failed` (owners name the nodes and concepts
     a failing witness or a failing file belongs to; an error no owner explains leaves `owners`
     short) or `infrastructure` (the build or the harness did not run for a reason no node owns,
@@ -131,7 +132,11 @@ def verify_library(work: Path, reading: Reading, only_nodes: list[str] | None = 
     witnesses run against its own registry (`_scoped_witness_harness`). An owner one of whose
     witnesses has set members composing a rule that only the whole registry registers (`SETREF`)
     runs again against the whole registry, and for it only that run decides. The generated
-    registries stay those of the whole registry: the witness program carries its own."""
+    registries stay those of the whole registry: the witness program carries its own.
+
+    `batch` (only without `witnesses`) runs every registered owner's witnesses against the whole
+    registry in programs of at most `batch` owners each, one Lean process apiece, instead of one
+    process for the whole library; each witness is held against the same rules either way."""
     work.mkdir(parents=True, exist_ok=True)
     with gate._timed(work, "lock", lean.library_lock(paths.LIBRARY)):
         index_sync.write_index(only_nodes=only_nodes, only_concepts=only_concepts)
@@ -147,7 +152,22 @@ def verify_library(work: Path, reading: Reading, only_nodes: list[str] | None = 
             return "failed", ["library build failed"] + errs[:8], owners
         rj = work / "reading.json"; rj.write_text(reading.lean_json(), encoding="utf-8")
         h = work / "witness_harness.lean"
-        if witnesses is None:
+        if witnesses is None and batch:
+            nodes_, concepts_ = index_sync.registered(only_nodes, only_concepts)
+            whole = {"nodes": list(nodes_), "concepts": list(concepts_)}
+            owners = sorted(set(nodes_) | set(concepts_))
+            ok, outs = True, []
+            for i in range(0, len(owners), batch):
+                h.write_text(_scoped_witness_harness(rj, {o: whole for o in owners[i:i + batch]}), encoding="utf-8")
+                t0 = time.monotonic()
+                code, text = lean.lean_run(paths.LIBRARY, h)
+                gate._record(work, "witnesses", code, text, time.monotonic() - t0)
+                outs.append(text)
+                if not (code == 0 and "DONE" in text):
+                    ok = False
+                    break
+            hout = "\n".join(outs)
+        elif witnesses is None:
             h.write_text(_witness_harness(rj), encoding="utf-8")
             t0 = time.monotonic()
             code, hout = lean.lean_run(paths.LIBRARY, h); ok = code == 0
