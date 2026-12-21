@@ -234,11 +234,10 @@ def active_stops(run: Run, status: str = "", reason: str = "") -> list[dict]:
       (`shared_failures.unanswered`); a resume answers it, nothing else does;
     - `budget`: the limit this launch paused on (`status` `paused_budget`, its `reason`), else every
       limit the run's spend has reached; only raising the named limit lifts it;
-    - `wrong_model`, `wrong_channel`, `bound_violated`, `response_missing`, `api_rejected` (a review
-      request the API rejected as such), `unpriced` (an answer whose charge the price table cannot
-      give, settled at its reservation): a stop row of the run's usage file without its
-      acknowledgement; every real send of the run is refused until the operator acknowledges that
-      stop, and that acknowledgement clears it alone;
+    - `wrong_model`, `bound_violated`, `api_rejected` (a review request the API rejected as such),
+      `unpriced` (an answer whose charge the price table cannot give, settled at its reservation): a
+      stop row of the run's usage file without its acknowledgement; every real send of the run is
+      refused until the operator acknowledges that stop, and that acknowledgement clears it alone;
     - `unknown_execution`: a review call whose execution is not known, or any request of the usage file
       with no settlement (pending with no later row, or unknown), of any role, apart from one in flight
       in this process; `reconcile` of its operation slot settles a review call and the request it

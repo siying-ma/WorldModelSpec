@@ -392,9 +392,9 @@ def _registry(run: Run | None, subject: str, task: Path | None) -> tuple[str, st
 
 
 def strip_computed_relations(trace: dict, fields: list) -> dict:
-    """A saved trace without the supplied relation fields Core computes (`relation_fields`: the
-    instant, the pair `a-b` and the atom of each `RELCHECK`): Core computes them from the scene
-    instead. A relation entry left with only its pair is removed."""
+    """A saved trace without the supplied relation fields Core computes (`fields`: the instant, the
+    pair `a-b` and the atom of each `RELCHECK` line of Lean's relation check): Core computes them
+    from the scene instead. A relation entry left with only its pair is removed."""
     from ..lean.relations import atom_keys
     keys = atom_keys()
     drop = {(str(t), pair, keys[atom]) for t, pair, atom in fields if atom in keys}
@@ -2202,8 +2202,8 @@ def dependency_report(run: Run, task_dir: Path, reached: set[str]) -> Dependency
 
 
 def _concept_context(run: Run, rec, extras: dict) -> str | None:
-    """The body as built and the context its gate ran on, or None when that context cannot be
-    computed (`_pass_context`, for a concept)."""
+    """The digest of the concept's body as built and of the context its gate ran on (the coding
+    task's context, `code.task_context`), or None when that context cannot be computed."""
     from . import code as code_phase
     try:
         task = code_phase.task_context(run, "concept", rec.id, rec.raw, Reading(run.reading_file))

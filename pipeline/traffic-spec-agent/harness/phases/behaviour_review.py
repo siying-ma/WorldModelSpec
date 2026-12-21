@@ -1712,7 +1712,7 @@ def dispute_lines(law: str, row: dict) -> list[str]:
     that only the value of a shown parameter decides, for the operator's parameter review; it drives no
     repair."""
     return [f"parameter dispute for your parameter review: `{law}`, {x.get('item') or x.get('kind')} at {_where_in_rules(x.get('location'))} — "
-            f"S describes a behaviour difference that only a parameter's value decides ({', '.join(_parameters(x)) or 'no parameter named'}): "
+            f"the spec reviewer describes a behaviour difference that only a parameter's value decides ({', '.join(_parameters(x)) or 'no parameter named'}): "
             f"{str(x.get('reason') or '')[:200]}; it drives no repair"
             for x in row.get("parameter_disputes") or [] if isinstance(x, dict)]
 
