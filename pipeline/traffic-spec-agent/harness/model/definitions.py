@@ -504,11 +504,8 @@ def source_ids(table: dict, definition: str) -> list[str]:
 def resolution_closure(table: dict, definition: str) -> dict:
     """The exact mechanical resolution evidence whose digest governs an aggregate admission."""
     row = row_for_definition(table, definition)
-    dependencies = table.get("dependencies", {}).get(definition)
-    if dependencies is None and row is not None:                 # compatibility with early run tables
-        dependencies = row.get("dependencies", [])
     return {"chain": list(row.get("chain") or [definition]),
-            "dependencies": list(dependencies or [])} if row else {"chain": [definition], "dependencies": []}
+            "dependencies": list(table.get("dependencies", {}).get(definition) or [])} if row else {"chain": [definition], "dependencies": []}
 
 
 # ---------------------------------------------------------------------------------------------
