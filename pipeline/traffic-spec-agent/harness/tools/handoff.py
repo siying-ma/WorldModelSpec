@@ -6,31 +6,28 @@ code, the monitor and Explain sources, the prompts, Core with its root module, t
 configuration, the Lean build files, the region-kind exporter the harness runs, the doctor with the
 modules it runs, the launcher, and the Python project file). The operator's
 hints a session reads are pinned apart, in the run's directory (`Run.pin_hints`), and travel with it.
-Every export carries the baseline the run's first export recorded, and every import and
-every resume of a run that has a manifest refuses to continue on other code, other semantic inputs or
-another acceptance policy than the run's first export recorded,
-naming the files: a later development of the pipeline never changes a run's results. A checkpoint that
-only adds run artifacts changes none of those files.
 
-A run with a stage record (`stages.jsonl`) is pinned to its active stage instead: the code baseline
-(its latest amendment's, `stages.active_stage`), the semantic inputs and the acceptance policy of the
-stage's `open` row, which only an explicit transition replaces (the code baseline also an explicit
-amendment); its saved options keep what the run first recorded. Its manifest also names the
-active stage (`stage_id`) and the stage record it was exported with (`stages_sha256`), and a checkpoint
-of another stage, or of the same stage under another record, is refused. Nothing is exported or
-verified while a transition is begun and not `done`, but the transition's own export of the stage it
-opened.
+A run is pinned to its active stage (its stage record, `stages.jsonl`, which every run has; one
+without it is refused, `state.stage_record_refusal`): the code baseline (its latest amendment's,
+`stages.active_stage`), the semantic inputs and the acceptance policy of the stage's `open` row, which
+only an explicit transition replaces (the code baseline also an explicit amendment); its saved options
+keep what the run first recorded. Every export carries them, and every import and every resume of a
+run refuses to continue on other code, other semantic inputs or another acceptance policy, naming the
+files: a later development of the pipeline never changes a run's results. A checkpoint that only adds
+run artifacts changes none of those files. The manifest also names the active stage (`stage_id`) and
+the stage record it was exported with (`stages_sha256`), and a checkpoint of another stage, or of the
+same stage under another record, is refused. Nothing is exported or verified while a transition is
+begun and not `done`, but the transition's own export of the stage it opened.
 
 `export` refuses unless the run is at a consistent checkpoint: no other owner of the library, no
 candidate commit pending, the last iteration `done` with every coding task decided, the ledgers and
 accepted records equal to the snapshot, and the library equal to the run's freeze; and it refuses a run
 with a `base_run` chain or `budget_peers`, whose closure it does not carry. It writes
-`results/<run>/handoff/manifest.json` (the baseline, the toolchain, the semantic digests, the acceptance
-policy and the digest
-of every exported file) and `results/<run>/handoff/files.txt` (every exported path, relative to the
-agent directory). The library's lock and owner files, build caches, candidate library copies and the
-dataset are never exported. Saved operational paths need no rewriting: they are repository-relative or
-mapped from the run's recorded roots (`paths.local`)."""
+`results/<run>/handoff/manifest.json` (the stage's baseline, the toolchain, the semantic digests, the
+acceptance policy and the digest of every exported file) and `results/<run>/handoff/files.txt` (every
+exported path, relative to the agent directory). The library's lock and owner files, build caches,
+candidate library copies and the dataset are never exported. Saved operational paths need no
+rewriting: they are repository-relative or mapped from the run's recorded roots (`paths.local`)."""
 from __future__ import annotations
 import hashlib
 import json
@@ -41,8 +38,8 @@ import uuid
 from pathlib import Path
 
 from ..store import jsonl, paths, stages
-from ..store.state import (READABLE_RUN_VERSIONS, acceptance_policy, acceptance_policy_refusal, policy_defects, run_version_refusal,
-                           saved_version_refusal, snapshot_defects, stage_policy_refusal)
+from ..store.state import (NO_STAGE_RECORD, READABLE_RUN_VERSIONS, run_version_refusal, saved_version_refusal, snapshot_defects,
+                           stage_policy_refusal)
 from ..store.common import sha_file as _sha
 
 #: The files whose content decides a run's results, relative to the agent directory.
@@ -133,14 +130,14 @@ def artifact_files(run_id: str) -> list[str]:
     return sorted(p.resolve().relative_to(paths.REPO.resolve()).as_posix() for p in out)
 
 
-def checkpoint_problems(run_id: str, for_transition: bool = False) -> list[str]:
-    """Why the run is not at a checkpoint another machine may take over (empty when it is). With
-    `for_transition` (a stage transition, run on a checkout that already holds the next stage's code,
-    or the export of a run with a stage record, whose code the export pins to its active stage's),
-    the library's code files (`code_files`: Core, Explain, Main, the build files) are left out of the
-    freeze comparison: a change there is the transition's, judged by its file classification. Every
-    other file of the freeze (rules, concepts, witnesses, readings, the run's reading and state) is
-    still compared, and the run's handed files are still checked against its last export by `verify`."""
+def checkpoint_problems(run_id: str) -> list[str]:
+    """Why the run is not at a checkpoint another machine may take over (empty when it is). The
+    library's code files (`code_files`: Core, Explain, Main, the build files) are left out of the
+    freeze comparison: the run's code is pinned to its active stage's baseline, and a stage transition
+    runs on a checkout that already holds the next stage's code, a change there being the transition's,
+    judged by its file classification. Every other file of the freeze (rules, concepts, witnesses,
+    readings, the run's reading and state) is still compared, and the run's handed files are still
+    checked against its last export by `verify`."""
     from ..phases import candidate, label_check
     opts = _options(run_id)
     rd = paths.run_dir(run_id)
@@ -172,25 +169,22 @@ def checkpoint_problems(run_id: str, for_transition: bool = False) -> list[str]:
     for name, key in (("accepted_nodes.jsonl", "accepted_nodes"), ("accepted_concepts.jsonl", "accepted_concepts")):
         if rows(rd / name) != list((snap.get(key) or {}).values()):
             bad.append(f"{name} differs from the snapshot")
-    if for_transition:
-        lib = paths.LIBRARY.resolve()
-        code = {p.resolve().relative_to(lib).as_posix() for p in code_files() if p.resolve().is_relative_to(lib)}
-        f = rd / "frozen" / "manifest.json"
-        if not f.exists():
-            bad += [f"freeze: {x}" for x in label_check.drift(rd)[:6]]
-        else:
-            was = {k: v for k, v in json.loads(f.read_text(encoding="utf-8")).items() if k not in code}
-            now = {k: v for k, v in label_check.frozen_manifest(rd).items() if k not in code}
-            bad += [f"freeze: {k} differs from the freeze" for k in sorted(set(was) | set(now)) if was.get(k) != now.get(k)][:6]
-    else:
+    lib = paths.LIBRARY.resolve()
+    code = {p.resolve().relative_to(lib).as_posix() for p in code_files() if p.resolve().is_relative_to(lib)}
+    f = rd / "frozen" / "manifest.json"
+    if not f.exists():
         bad += [f"freeze: {x}" for x in label_check.drift(rd)[:6]]
+    else:
+        was = {k: v for k, v in json.loads(f.read_text(encoding="utf-8")).items() if k not in code}
+        now = {k: v for k, v in label_check.frozen_manifest(rd).items() if k not in code}
+        bad += [f"freeze: {k} differs from the freeze" for k in sorted(set(was) | set(now)) if was.get(k) != now.get(k)][:6]
     return bad
 
 
 def active_stage(rd: Path) -> tuple[dict | None, str | None]:
-    """The `open` row of the run's active stage (None without a stage record) and why the run may not
-    continue on it (None when it may): a record that cannot be read whole, or a stage whose files are of
-    a state schema this harness does not read."""
+    """The `open` row of the run's active stage (None when it has none, which `state.stage_record_refusal`
+    refuses) and why the run may not continue on it (None when it may): a record that cannot be read
+    whole, or a stage whose files are of a state schema this harness does not read."""
     try:
         stage = stages.active_stage(rd)
     except jsonl.DataIntegrityError as e:
@@ -215,11 +209,14 @@ def transition_refusal(rd: Path, transition: str | None = None) -> str | None:
 
 def export(run_id: str, source_baseline: str = "", transition: str | None = None) -> dict:
     """Write the handoff of a run at a checkpoint (see the module's description); refuses otherwise.
-    Returns the manifest. A run another run version started is refused on its raw saved version
-    before the library is taken or anything is written; so is a run in the middle of a stage
-    transition, unless `transition` names that transition and it is `applied` (the transition's own
-    export of the stage it opened). With a stage record the manifest carries the active stage's
-    baseline, semantic inputs and policy, its id and the record's digest."""
+    Returns the manifest. A run this harness cannot read (another run version, no stage) is refused on
+    its raw saved options and stage record before the library is taken or anything is written; so is a
+    run in the middle of a stage transition, unless `transition` names that transition and it is
+    `applied` (the transition's own export of the stage it opened). The export is on the active stage's
+    code, with its policy as the saved options hold it; the manifest carries the stage's baseline,
+    semantic inputs and policy, its id and the record's digest. The baseline's commit is the one the
+    stage records; a stage that records none (a run started without `--source_commit`) takes the
+    commit its first export was given (`source_baseline`), kept by every later export of the stage."""
     from ..store import owner
     rd = paths.run_dir(run_id)
     if (rd / "options.json").exists():
@@ -237,55 +234,14 @@ def export(run_id: str, source_baseline: str = "", transition: str | None = None
             owner.acquire_for_transition(run_id, transition)
         else:
             owner.acquire_for_command("handoff")         # the single writer
-    # a staged run's code is pinned to its active stage's baseline below, and its freeze holds the code of the
+    # the run's code is pinned to its active stage's baseline below, and its freeze holds the code of the
     # stage that wrote it, which after a transition is the stage before: the library's code is left to the pin
-    bad = checkpoint_problems(run_id, for_transition=stage is not None)
+    bad = checkpoint_problems(run_id)
     if bad:
         raise SystemExit(f"[handoff] `{run_id}` is not at a checkpoint: " + "; ".join(bad))
     opts = _options(run_id)
-    hd = rd / "handoff"
-    was = jsonl.read_json(hd / "manifest.json", None)
+    was = jsonl.read_json(rd / "handoff" / "manifest.json", None)
     code = code_digest()
-    if stage is not None:
-        return _export_stage(run_id, rd, opts, stage, code, was, source_baseline)
-    if was is not None and was.get("baseline", {}).get("code", {}).get("digest") != code["digest"]:
-        raise SystemExit("[handoff] " + _code_refusal(was, code))
-    anchor = (was or {}).get("acceptance_policy")
-    # the policy the manifest records is whole and is the saved options' own, never one completed by a default; a
-    # manifest that records none has lost its anchor, which no later export writes again from the options
-    policy = ("the run's handoff manifest records no acceptance policy" if was is not None and anchor is None
-              else acceptance_policy_refusal(anchor, opts) if anchor is not None
-              else "; ".join(policy_defects(acceptance_policy(opts))) or None)
-    if policy:
-        raise SystemExit(f"[handoff] `{run_id}`'s acceptance policy cannot be handed over: {policy} — nothing was written")
-    snap = jsonl.read_json(rd / "state.json", {}) or {}
-    summary = jsonl.read_json(rd / "summary.json", {}) or {}
-    files = artifact_files(run_id)
-    manifest = {"export_id": uuid.uuid4().hex, "run": run_id, "exported_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
-                "iteration": snap.get("iteration"), "stage": (snap.get("prog") or {}).get("stage"),
-                "status": summary.get("status"), "stop": summary.get("stop"), "pending": summary.get("pending"),
-                "repo_root": str(paths.REPO),
-                "baseline": (was or {}).get("baseline") or {"source_commit": source_baseline or None, "code": code},
-                "toolchain": toolchain(), "semantic": opts.get("semantic", {}),
-                "acceptance_policy": anchor if anchor is not None else acceptance_policy(opts),
-                "artifacts": {f: _sha(paths.REPO / f) for f in files}}
-    _write(hd, manifest, files)
-    return manifest
-
-
-def _write(hd: Path, manifest: dict, files: list[str]) -> None:
-    hd.mkdir(parents=True, exist_ok=True)
-    jsonl.write_atomic(hd / "manifest.json", json.dumps(manifest, indent=1, ensure_ascii=False))
-    listed = files + [(hd / "manifest.json").relative_to(paths.REPO).as_posix(), (hd / "files.txt").relative_to(paths.REPO).as_posix()]
-    jsonl.write_atomic(hd / "files.txt", "".join(f + "\n" for f in listed))
-
-
-def _export_stage(run_id: str, rd: Path, opts: dict, stage: dict, code: dict, was: dict | None, source_baseline: str) -> dict:
-    """The export of a run with a stage record: on the active stage's code, with its policy as the
-    saved options hold it; the manifest's baseline, semantic inputs and policy are the stage's own.
-    The baseline's commit is the one the stage records; a stage that records none (a run started
-    without `--source_commit`) takes the commit its first export was given (`source_baseline`), kept
-    by every later export of the stage, as a run without a stage record keeps its first export's."""
     base = stage.get("code_baseline") or {}
     commit = base.get("source_commit")
     if commit is None:
@@ -310,18 +266,21 @@ def _export_stage(run_id: str, rd: Path, opts: dict, stage: dict, code: dict, wa
     return manifest
 
 
-def _code_refusal(manifest: dict, now: dict, stage_id: str | None = None) -> str:
+def _write(hd: Path, manifest: dict, files: list[str]) -> None:
+    hd.mkdir(parents=True, exist_ok=True)
+    jsonl.write_atomic(hd / "manifest.json", json.dumps(manifest, indent=1, ensure_ascii=False))
+    listed = files + [(hd / "manifest.json").relative_to(paths.REPO).as_posix(), (hd / "files.txt").relative_to(paths.REPO).as_posix()]
+    jsonl.write_atomic(hd / "files.txt", "".join(f + "\n" for f in listed))
+
+
+def _code_refusal(manifest: dict, now: dict, stage_id: str) -> str:
     was = manifest.get("baseline", {}).get("code", {}).get("files", {})
     cur = now["files"]
     diff = sorted(k for k in set(was) | set(cur) if was.get(k) != cur.get(k))
     commit = manifest.get("baseline", {}).get("source_commit")
-    if stage_id is not None:
-        return (f"the code that decides this run's results differs from the baseline of its active stage `{stage_id}` ({len(diff)} "
-                f"file(s): {', '.join(diff[:8])}): a run continues only on its active stage's code, and other code only through a "
-                f"stage transition — continue from a checkout of the stage's baseline{f' (commit {commit})' if commit else ''}")
-    return (f"the code that decides this run's results differs from its baseline ({len(diff)} file(s): {', '.join(diff[:8])}): "
-            "a run continues only on the code it started on — start a new run id, or continue from a checkout of the run's "
-            f"baseline{f' (commit {commit})' if commit else ''}")
+    return (f"the code that decides this run's results differs from the baseline of its active stage `{stage_id}` ({len(diff)} "
+            f"file(s): {', '.join(diff[:8])}): a run continues only on its active stage's code, and other code only through a "
+            f"stage transition — continue from a checkout of the stage's baseline{f' (commit {commit})' if commit else ''}")
 
 
 def owner_files(run_id: str) -> list[str]:
@@ -335,18 +294,13 @@ def owner_files(run_id: str) -> list[str]:
 def verify(run_id: str, artifacts: bool = True, for_transition: bool = False) -> tuple[list[str], list[str]]:
     """The checks before a machine continues a handed-over run: (refusals, warnings). Refused: no
     manifest; another run version than the one that started the run (the manifest's, or the saved
-    options' read raw); other code than the run's
-    baseline; other semantic inputs; saved options whose acceptance policy is not the one the run's
-    first export recorded (`acceptance_policy_refusal`), or a manifest without that anchor; a snapshot
-    a resume would not restore (`snapshot_defects`);
-    with `artifacts`, a handed file missing or not the one exported; a lock or owner record in the
-    run's directory. Warned: other
+    options' read raw); a run without a stage (`state.stage_record_refusal`); other code, other
+    semantic inputs or another acceptance policy than the active stage's `open` row (its latest
+    amendment's code); a manifest of another stage, or one whose `stages_sha256` is not the record on
+    disk; a snapshot a resume would not restore (`snapshot_defects`); with `artifacts`, a handed file
+    missing or not the one exported; a lock or owner record in the run's directory. Warned: other
     Python or dependency versions than at the export. No base chain is checked: `export` refuses a
-    run with a `base_run`, so a handed-over run has none.
-
-    With a stage record, the code, semantic inputs and policy are those of the active stage's `open`
-    row (its latest amendment's code), and a manifest of another stage, or one whose `stages_sha256` is
-    not the record on disk, is refused. A manifest exported before the active stage was amended (the
+    run with a `base_run`, so a handed-over run has none. A manifest exported before the active stage was amended (the
     record on disk is the one it names followed by amendments of that stage only, `stages.amended_since`)
     is still that stage's checkpoint, its stage record the one handed file allowed to differ from the
     export; but not for a transition, whose closing stage is snapshotted from its last export, so that
@@ -376,16 +330,15 @@ def verify(run_id: str, artifacts: bool = True, for_transition: bool = False) ->
         if m.get("stages_sha256") != stages.stages_sha256(rd) and not amended:
             refusals.append("the manifest was exported with another stage record than the run's stages.jsonl: a checkpoint "
                             "never replaces a newer stage record — restore the checkpoint of the record on disk")
-    elif m.get("stage_id") is not None and not why:
-        refusals.append(f"the manifest is a checkpoint of stage `{m.get('stage_id')}`, and the run has no stage record")
     version = run_version_refusal(m.get("semantic"))
     if version:
         refusals.append(f"the run was handed over by another run version: {version}")
     saved = saved_version_refusal(paths.run_dir(run_id))
     if saved:
-        refusals.append(f"the run's saved options are of another run version: {saved}")
-    if not for_transition:
-        refusals += _pinned_refusals(run_id, m, stage)
+        refusals.append(f"the run cannot be continued by this harness: {saved}" if saved.startswith(NO_STAGE_RECORD)
+                        else f"the run's saved options are of another run version: {saved}")
+    if not for_transition and stage is not None:       # a run without a stage is refused above, and has no pins
+        refusals += _pinned_refusals(run_id, stage)
     if artifacts:
         record = (rd / stages.STAGES_FILE).resolve().relative_to(paths.REPO.resolve()).as_posix() if amended else None
         miss = [f for f, h in (m.get("artifacts") or {}).items()
@@ -409,15 +362,15 @@ def verify(run_id: str, artifacts: bool = True, for_transition: bool = False) ->
     return refusals, warnings
 
 
-def _pinned_refusals(run_id: str, m: dict, stage: dict | None) -> list[str]:
+def _pinned_refusals(run_id: str, stage: dict) -> list[str]:
     """Why this checkout may not continue the run on its pins: this tree's code, semantic inputs and the
-    saved options' policy against the manifest's (a run without a stage record) or the active stage's."""
+    saved options' policy against the active stage's."""
     from ..loop import semantic_inputs
     refusals = []
     now = code_digest()
-    pin = m if stage is None else {"baseline": stage.get("code_baseline") or {}}
-    if pin.get("baseline", {}).get("code", {}).get("digest") != now["digest"]:
-        refusals.append(_code_refusal(pin, now, None if stage is None else stage.get("stage_id")))
+    pin = {"baseline": stage.get("code_baseline") or {}}
+    if pin["baseline"].get("code", {}).get("digest") != now["digest"]:
+        refusals.append(_code_refusal(pin, now, stage.get("stage_id")))
     try:
         d = _options(run_id)                            # the run's options as saved, without restoring anything
         from ..store.state import Options
@@ -428,24 +381,14 @@ def _pinned_refusals(run_id: str, m: dict, stage: dict | None) -> list[str]:
                 kw[k] = paths.local(kw[k])
         kw["reading"] = paths.local(d.get("base_reading") or d["reading"])
         sem = semantic_inputs(Options(**kw))
-        fixed = m.get("semantic", {}) if stage is None else stage.get("semantic") or {}
+        fixed = stage.get("semantic") or {}
         changed = sorted(k for k in set(sem) | set(fixed) if k != "run_version" and sem.get(k) != fixed.get(k))
-        if changed and stage is not None:
+        if changed:
             refusals.append(f"the semantic inputs differ from those of the active stage `{stage.get('stage_id')}` "
                             f"({', '.join(changed)}): other inputs are entered only through a stage transition")
-        elif changed:
-            refusals.append(f"the semantic inputs differ from the run's ({', '.join(changed)}): start a new run id")
-        if stage is not None:
-            policy = stage_policy_refusal(stage, d)
-            if policy:
-                refusals.append(policy)
-        elif m.get("acceptance_policy") is None:        # never completed from the saved options: the export's record is the anchor
-            refusals.append("the manifest records no acceptance policy, so the saved options' policy cannot be checked against "
-                            "the run's first export: re-export the run from its checkpoint")
-        else:
-            policy = acceptance_policy_refusal(m.get("acceptance_policy"), d)
-            if policy:
-                refusals.append(policy)
+        policy = stage_policy_refusal(stage, d)
+        if policy:
+            refusals.append(policy)
     except (OSError, KeyError, TypeError, ValueError) as e:
         refusals.append(f"the run's semantic inputs could not be read: {e}")
     return refusals
@@ -455,13 +398,13 @@ def check_on_launch(run) -> None:
     """At a loop start on a run that has a handoff manifest: the code and semantic checks always, and
     the handed files once per export on this checkout (`handoff/imported.json` records it); a refusal
     stops the launch before anything is rewritten. A transition begun and not `done` refuses the launch;
-    a run with a stage record and no manifest yet is checked on its active stage's code."""
+    a run with no manifest yet is checked on its active stage's code."""
     why = stages.transition_refusal(run.dir)
     if why:
         raise SystemExit(f"[loop] run `{run.opts.run_id}` cannot continue here — {why} — nothing of the run was rewritten")
     hd = run.dir / "handoff"
     m = jsonl.read_json(hd / "manifest.json", None)
-    if m is None:                                       # never handed over: a staged run is still held to its stage's code
+    if m is None:                                       # never handed over: the run is still held to its stage's code
         stage, why = active_stage(run.dir)
         if why is None and stage is not None:
             now = code_digest()

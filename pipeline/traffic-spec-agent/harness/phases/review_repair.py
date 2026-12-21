@@ -576,7 +576,7 @@ def route_without_data(run, ledger, to_user: list[str], laws=None) -> dict[str, 
     Nothing before the run's training-data table is written. Returns law → its new state."""
     from . import behaviour_review
     from ..loop import (Availability, context_base, in_scope, label_key, label_scope, own_generated, permission_only,
-                        reached_laws, semantic_inputs, staged)
+                        reached_laws, semantic_inputs)
     if not behaviour_review.required(run) or not training_data.written(run.dir):
         return {}
     scope, av, out, base = label_scope(run), Availability(run, entries=ledger.entries), {}, None
@@ -594,9 +594,8 @@ def route_without_data(run, ledger, to_user: list[str], laws=None) -> dict[str, 
         if behaviour_review.ready(run, ledger, law):
             new = {**_kept(st), "state": WITHOUT_DATA, "nodes": nodes, "iteration": run.iteration,
                    "reason": "no training data in the run's fixed set: accepted on its review alone, never label-checked"}
-            if staged(run):
-                base = base or context_base(run.opts, semantic_inputs(run.opts))
-                new["key"] = label_key(run, law, nodes, base)
+            base = base or context_base(run.opts, semantic_inputs(run.opts))
+            new["key"] = label_key(run, law, nodes, base)
             run.label_states[law] = new
             ledger.accept(law, nodes)
             to_user.append(f"`{law}`: no training data; its review allows it: {WITHOUT_DATA} (counted apart, not label-aligned)")

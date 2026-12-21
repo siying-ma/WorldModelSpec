@@ -2197,14 +2197,12 @@ def _commit(run, ledger, txn, law, plans: dict, out: Output, notes: list, to_use
     routed = txn.route(law.id if chk is not None else None, nodes if chk is not None else [])   # every route the commit carries
     # the label states, merged at the commit onto their values then: the check's own fields; the target's counts
     # take this commit's one increment, and its session ends; another law keeps its counts and its session
-    from ..loop import context_base, label_key, semantic_inputs, staged
-    # in a run with a stage record, each state is keyed on the candidate it was checked on, never on the run before it:
-    # its records, its reading and its library's files (in force inside it), under the run's own context base
-    base = context_base(run.opts, semantic_inputs(run.opts)) if staged(run) else None
+    from ..loop import context_base, label_key, semantic_inputs
+    # each state is keyed on the candidate it was checked on, never on the run before it: its records, its
+    # reading and its library's files (in force inside it), under the run's own context base
+    base = context_base(run.opts, semantic_inputs(run.opts))
 
     def keyed(l, ns):
-        if base is None:
-            return None
         with txn.inside():
             return label_key(run, l, list(ns), base=base, view=txn.view, reading=txn.reading)
     now = run.label_states.get(law.id, {})

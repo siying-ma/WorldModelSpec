@@ -48,11 +48,6 @@ the run branch; `confirm` checks that commit on the remote branch and records `d
 launch is refused, and running the same transition again continues from the recorded state and
 reports success only after the stage record, the manifest and (once confirmed) the commit agree.
 
-`adopt` registers a run made before stages existed as its first stage `G0`, in a new checkout, after
-checking the old checkout independently: its own code's `handoff verify`, every code file of the old
-manifest hashed again under it, and its git history from the run's source commit. The G0 manifest is
-the old one with the stage's id, the stage record's digest and the record among its artifacts.
-
 `amend` replaces the active stage's code baseline in place with the code of this checkout, at any
 point of the run (inside an iteration too: no checkpoint is required, no stage is closed and nothing
 is snapshotted), as an explicit operator step. It refuses, before it writes anything, unless no
@@ -93,12 +88,10 @@ import json
 import os
 import shutil
 import subprocess
-import sys
-import uuid
 from pathlib import Path
 
 from ..store import jsonl, owner, paths, snapshot, stages
-from ..store.state import RUN_VERSION
+from ..store.state import RUN_VERSION, stage_record_refusal
 from . import handoff
 from ..store.common import now as _now, sha_file as _sha
 
@@ -375,9 +368,9 @@ def _finish_journal(rd: Path) -> None:
         candidate._apply(j, rd / stages.JOURNAL_FILE)
 
 
-def _commit(rd: Path, record: dict, extra: list[tuple[bytes, Path]] = ()) -> None:
+def _commit(rd: Path, record: dict) -> None:
     """Write the transition's journal (the commit point) and apply it: the stage record with the
-    transition's rows appended, the transition record as `applied`, and any `extra` (content, path)."""
+    transition's rows appended and the transition record as `applied`."""
     from ..phases import candidate
     t = record["transition_id"]
     area = rd / stages.STAGES_DIR / STAGING / t
@@ -389,7 +382,7 @@ def _commit(rd: Path, record: dict, extra: list[tuple[bytes, Path]] = ()) -> Non
     if was and not was.endswith(b"\n"):
         was += b"\n"
     puts = [(was + _rows_text(record["rows"]).encode(), f),
-            (json.dumps({**record, "status": "applied"}, ensure_ascii=False, indent=1).encode(), rd / stages.TRANSITION_FILE), *extra]
+            (json.dumps({**record, "status": "applied"}, ensure_ascii=False, indent=1).encode(), rd / stages.TRANSITION_FILE)]
     ops = []
     for i, (data, to) in enumerate(puts):
         src = area / f"{i:02d}-{to.name}"
@@ -475,12 +468,9 @@ def baseline_refusal(root: Path, commit: str | None, files: dict) -> str | None:
 
 
 def _continue(run_id: str, rd: Path, record: dict) -> dict:
-    """Carry a transition on from its recorded state to `exported` (an adoption's own export is its
-    journal), or check one already exported or done."""
+    """Carry a transition on from its recorded state to `exported`, or check one already exported or done."""
     status = record.get("status")
     if status == "prepared":
-        if record["action"] == "adopt":
-            raise SystemExit("[stage] an adoption stopped before its commit point is begun again with `stage adopt`")
         bad = []
         active = stages.active_stage(rd)
         if (active or {}).get("stage_id") != record["from"]:
@@ -498,12 +488,6 @@ def _continue(run_id: str, rd: Path, record: dict) -> dict:
         record = stages.transition_state(rd)
         status = record["status"]
     if status == "applied":
-        if record["action"] == "adopt":
-            bad = _agreement(rd, record, exported=False)
-            if bad:
-                raise SystemExit(f"[stage] the adoption of `{run_id}` does not agree with its record: " + "; ".join(bad))
-            return _set_status(rd, record, "exported", export_id=(jsonl.read_json(rd / "handoff" / "manifest.json", {}) or {}).get("export_id"),
-                               manifest_sha256=_sha(rd / "handoff" / "manifest.json"), stages_sha256=stages.stages_sha256(rd))
         if handoff.code_digest()["digest"] != record["rows"][1]["code_baseline"]["code"]["digest"]:
             raise _refuse(f"continuing the transition `{record['transition_id']}`",
                           "the code of this checkout is not the new stage's baseline")
@@ -616,7 +600,7 @@ def enter(run_id: str, kind: str, from_id: str, transition: str, scope: str | No
     if done_before:
         raise _refuse("stage enter", f"the transition `{transition}` was completed earlier and another followed it")
     if not rows:
-        raise _refuse("stage enter", f"`{run_id}` has no stage record: register it with `stage adopt` first")
+        raise _refuse("stage enter", f"`{run_id}`: {stage_record_refusal(rd)}")
     active = stages.active_of(rows)
     left = [r for r in rows if r.get("event") == "close" and r.get("stage_id") == from_id]
     if left:
@@ -627,7 +611,7 @@ def enter(run_id: str, kind: str, from_id: str, transition: str, scope: str | No
         if kind == "labels":
             raise _refuse("stage enter", stages.LABELS_REFUSAL)
         raise _refuse("stage enter", f"a `{active['stage_kind']}` stage may not be followed by a `{kind}` stage")
-    bad = list(handoff.checkpoint_problems(run_id, for_transition=True))
+    bad = list(handoff.checkpoint_problems(run_id))
     m = jsonl.read_json(rd / "handoff" / "manifest.json", None)
     if m is None:
         bad.append(f"`{run_id}` has no handoff manifest")
@@ -789,7 +773,7 @@ def handover(run_id: str, to_kind: str, dataset: str | None = None, reviewer: st
         return "wait", [f"the stage record cannot be read ({e})"]
     active = stages.active_of(rows)
     if active is None:
-        return "wait", ["the run has no stage record: its stages are handed over by hand"]
+        return "wait", [stage_record_refusal(rd)]
     if (active["stage_kind"], to_kind) not in AUTO_TRANSITIONS:
         return "wait", [f"a `{active['stage_kind']}` stage is followed by a `{to_kind}` stage only by the operator's stage-enter"]
     out = []
@@ -922,113 +906,6 @@ def _export_done(run_id: str, rd: Path) -> None:
         handoff.export(run_id)
 
 
-# -- adopt -------------------------------------------------------------------------------------------
-
-def _old_paths(old: Path, run_id: str) -> Path:
-    return old / paths.RESULTS.relative_to(paths.REPO) / run_id
-
-
-def adopt_checks(run_id: str, old: Path) -> tuple[dict | None, list[str]]:
-    """The independent checks of a run's checkpoint in its old checkout `old` (its agent directory):
-    the old code's own `handoff verify` exits 0; every code file of the old manifest's baseline hashed
-    again under `old` and combined as `code_digest` combines them equals the manifest; HEAD descends
-    from the manifest's source commit with no merge after it and no change of a code path since.
-    Returns the old manifest and the refusals."""
-    ord_ = _old_paths(old, run_id)
-    m = jsonl.read_json(ord_ / "handoff" / "manifest.json", None)
-    if m is None:
-        return None, [f"the old checkout holds no handoff manifest of `{run_id}`"]
-    bad = []
-    if (ord_ / stages.STAGES_FILE).exists() or m.get("stage_id"):
-        bad.append(f"`{run_id}` already has a stage record: it is continued with `stage enter`")
-    env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(old), *[x for x in os.environ.get("PYTHONPATH", "").split(os.pathsep) if x]])}
-    env.pop(owner.ENV, None); env.pop(owner.LIB_ENV, None)
-    p = subprocess.run([sys.executable, "-m", "harness", "handoff", "verify", run_id], cwd=old, env=env,
-                       capture_output=True, text=True)
-    if p.returncode != 0:
-        bad.append(f"the old checkout's own `handoff verify` exited {p.returncode}: {(p.stdout + p.stderr).strip()[-600:]}")
-    files = (m.get("baseline") or {}).get("code", {}).get("files") or {}
-    again = {}
-    for rel in files:
-        f = old / rel                                      # the doctor's split tool too: beside the old checkout, never this process's
-        again[rel] = _sha(f) if f.is_file() else None
-    moved = sorted(k for k in files if again[k] != files[k])
-    if moved:
-        bad.append(f"{len(moved)} code file(s) of the old checkout differ from its manifest: {', '.join(moved[:8])}")
-    if hashlib.sha256(json.dumps(again, sort_keys=True).encode()).hexdigest() != (m.get("baseline") or {}).get("code", {}).get("digest"):
-        bad.append("the old checkout's code digest, computed again, is not its manifest's")
-    src = (m.get("baseline") or {}).get("source_commit")
-    if not src:
-        bad.append("the old manifest records no source commit")
-    else:
-        g = lambda *a: _git(old, *a)
-        if g("merge-base", "--is-ancestor", src, "HEAD").returncode != 0:
-            bad.append(f"the old checkout's HEAD does not descend from the source commit {src[:12]}")
-        else:
-            merges = g("rev-list", "--merges", f"{src}..HEAD").stdout.split()
-            if merges:
-                bad.append(f"the old checkout's branch holds merge commit(s) after {src[:12]}: {', '.join(x[:12] for x in merges[:4])}")
-            spec = [f":(glob){pat}" for pat in handoff.CODE_PATTERNS]
-            if g("diff", "--quiet", src, "HEAD", "--", *spec).returncode != 0:
-                bad.append(f"the old checkout's code paths changed since the source commit {src[:12]}")
-    return m, bad
-
-
-def adopt(run_id: str, old_checkout: str, transition: str) -> dict:
-    """Register a run made before stages existed as its stage `G0` in this checkout, from its old
-    checkout (see the module's description). Returns the transition record."""
-    if not transition:
-        raise _refuse("stage adopt", "give --transition")
-    old = Path(old_checkout).resolve()
-    rd = paths.run_dir(run_id)
-    if old == paths.REPO.resolve():
-        raise _refuse("stage adopt", "the old checkout is this checkout: adopt runs in a new checkout")
-    owner.acquire_for_transition(run_id, transition)
-    if rd.exists():
-        _finish_journal(rd)
-        record = stages.transition_state(rd)
-        if record is None or record.get("transition_id") != transition or record.get("action") != "adopt":
-            raise _refuse("stage adopt", f"this checkout already holds a run `{run_id}`")
-        if record.get("status") != "prepared":
-            return _report(_continue(run_id, rd, record))
-    m, bad = adopt_checks(run_id, old)
-    if bad:
-        raise _refuse("stage adopt", bad)
-    ord_ = _old_paths(old, run_id)
-    arts = dict(m.get("artifacts") or {})
-    sem = dict(m.get("semantic") or {})
-    record = {"transition_id": transition, "action": "adopt", "run_id": run_id, "from": None, "to": "G0", "to_kind": "generation",
-              "old_checkout": str(old)}
-    opened = {"event": "open", "run_id": run_id, "stage_id": "G0", "stage_kind": "generation",
-              "launch_kinds": list(stages.LAUNCH_KINDS["generation"]), "previous_stage_id": None, "transition_id": transition,
-              "input_checkpoint": None, "code_baseline": m["baseline"], "state_schema": sem.get("run_version", RUN_VERSION),
-              "semantic": sem, "acceptance_policy": {**(m.get("acceptance_policy") or {}), "review": "none"}, "scope": "all",
-              "changed_files": [], "effects": effects_at(old, sem), "prompts_approved": None,
-              "adopted_from": {"export_id": m.get("export_id"), "manifest_sha256": _sha(ord_ / "handoff" / "manifest.json"),
-                               "head": _head(old)},
-              "opened_at": _now()}
-    record["rows"] = [opened]
-    rd.mkdir(parents=True, exist_ok=True)
-    record = _set_status(rd, record, "prepared")
-    from ..phases import candidate
-    for rel, h in sorted(arts.items()):                    # the run's handed files, each as the old export recorded it
-        src, dst = old / rel, paths.REPO / rel
-        if _sha(src) != h:
-            raise SystemExit(f"[stage] {rel} changed in the old checkout while it was adopted — run `stage adopt` again")
-        if not dst.is_file() or _sha(dst) != h:
-            candidate._replace(src, dst)
-    stages_text = _rows_text([opened]).encode()
-    srel = (rd / stages.STAGES_FILE).relative_to(paths.REPO).as_posix()
-    hd = rd / "handoff"
-    manifest = {**m, "export_id": uuid.uuid4().hex, "exported_at": _now(), "stage_id": "G0",
-                "stages_sha256": hashlib.sha256(stages_text).hexdigest(), "artifacts": {**arts, srel: hashlib.sha256(stages_text).hexdigest()}}
-    listed = sorted(manifest["artifacts"]) + [(hd / "manifest.json").relative_to(paths.REPO).as_posix(),
-                                              (hd / "files.txt").relative_to(paths.REPO).as_posix()]
-    _commit(rd, record, extra=[(json.dumps(manifest, indent=1, ensure_ascii=False).encode(), hd / "manifest.json"),
-                               ("".join(f + "\n" for f in listed).encode(), hd / "files.txt")])
-    return _report(_continue(run_id, rd, stages.transition_state(rd)))
-
-
 # -- amend -------------------------------------------------------------------------------------------
 
 #: The classes of a changed file no amendment takes; every other changed file it takes only with the
@@ -1084,7 +961,7 @@ def amend(run_id: str, amendment_id: str, source_commit: str | None, approved: s
     if why:
         raise _refuse("stage amend", f"the run {why}")
     if active is None:
-        raise _refuse("stage amend", f"`{run_id}` has no stage record: its code changes only with a new run id")
+        raise _refuse("stage amend", f"`{run_id}`: {stage_record_refusal(rd)}")
     sid = active["stage_id"]
     code = handoff.code_digest()
     same = next((r for r in rows if r.get("event") == "amend" and r.get("amendment_id") == amendment_id), None)
@@ -1175,8 +1052,6 @@ def main(argv: list[str]) -> int:
     e.add_argument("--prompts-approved", "--prompts_approved", dest="prompts_approved")
     e.add_argument("--source-commit", "--source_commit", dest="source_commit")
     e.add_argument("--behaviour-reviewer", "--behaviour_reviewer", dest="reviewer")
-    a = sub.add_parser("adopt"); a.add_argument("run")
-    a.add_argument("--old-checkout", "--old_checkout", dest="old_checkout", required=True); a.add_argument("--transition", required=True)
     c = sub.add_parser("confirm"); c.add_argument("run")
     c.add_argument("--transition", required=True); c.add_argument("--commit", required=True)
     c.add_argument("--remote", default="origin"); c.add_argument("--branch")
@@ -1197,8 +1072,6 @@ def main(argv: list[str]) -> int:
         return {"enter": 0, "wait": 1, "operator": 4}[verdict]
     if o.action == "enter":
         enter(o.run, o.kind, o.from_id, o.transition, o.scope, o.prompts_approved, o.source_commit, o.reviewer); return 0
-    if o.action == "adopt":
-        adopt(o.run, o.old_checkout, o.transition); return 0
     if o.action == "amend":
         amend(o.run, o.amendment, o.source_commit, o.approved); return 0
     if o.action == "confirm":

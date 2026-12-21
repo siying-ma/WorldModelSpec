@@ -28,7 +28,7 @@ from .store import shared_failures
 from .store.shared_failures import DefectPaused, SharedFailures
 from .model.reading import Reading, declaration_entry, declared_items, reviewed_form
 from .store.state import (Availability, COVERAGE_CHANGED, FENCED, OPERATOR, PLANNER_CODES, UNPUBLISHED, USABLE)
-from .store.state import (Options, Run, RUN_VERSION, acceptance_policy, acceptance_policy_refusal, chain_version_refusal, commit_state,
+from .store.state import (Options, Run, RUN_VERSION, acceptance_policy, chain_version_refusal, commit_state,
                           policy_defects, saved_version_refusal, snapshot_defects, stage_policy_refusal)
 from .model.mapping import MappingIndex
 from .model.nodeid import record_files as _lib_files
@@ -280,30 +280,15 @@ def refresh_inactive(run: Run) -> None:
 
 
 def subset_command(run: Run, opts: Options, node_ids: list[str]) -> str:
-    """The subset continuation that re-plans the laws of these nodes. From a run with a stage record:
-    a subset run copying from it (from its base run when it is a test run), its corpus the source's.
-    From a run made before stages (no stage record, which no subset run copies from): the base-run
-    continuation, the run to start from being this one when it accepted records of its own, else its
-    base run, whose listed laws are kept, the corpus the base chain's first run's."""
-    from .store.state import listed_laws
+    """The subset continuation that re-plans the laws of these nodes: a subset run copying from this
+    run (from its base run when it is a test run), its corpus the source's."""
     laws = {Node(run.all_nodes()[i]).law for i in node_ids if i in run.all_nodes()}
-    if (run.dir / stages.STAGES_FILE).exists():
-        source = opts.base_run if opts.mode == "test" and opts.base_run else opts.run_id
-        try:
-            corpus = copy_entry.source_corpus(source)
-        except (ValueError, KeyError):
-            corpus = "<corpus laws.jsonl>"
-        return copy_entry.subset_command(f"{opts.run_id}_fix", source, corpus, laws)
-    own = bool(run.accepted_nodes or run.accepted_concepts)
-    base = opts.run_id if own or not opts.base_run else opts.base_run
-    if base == opts.base_run:
-        laws |= listed_laws(opts.laws)
-    root = run.base_chain[0] if run.base_chain else None
-    corpus = (jsonl.read_json(paths.run_dir(root) / "options.json", {}) or {}).get("laws") if root else None
-    corpus = corpus or str(opts.laws)
-    new = f"{opts.run_id}_fix"
-    return (f"python -m scripts.subset_laws {new} {corpus} {' '.join(sorted(laws))} && python -m harness loop --run_id {new} "
-            f"--laws {paths.run_dir(new) / 'laws' / 'laws.jsonl'} --base_run {base} ...")
+    source = opts.base_run if opts.mode == "test" and opts.base_run else opts.run_id
+    try:
+        corpus = copy_entry.source_corpus(source)
+    except (ValueError, KeyError):
+        corpus = "<corpus laws.jsonl>"
+    return copy_entry.subset_command(f"{opts.run_id}_fix", source, corpus, laws)
 
 
 def effective_laws(run: Run, by_id: dict) -> dict:
@@ -1853,10 +1838,9 @@ def run_loop(opts: Options) -> dict:
                 "laws": ledger.counts()}
 
 
-def write_options(run: Run, opts: Options, semantic: dict, saved_roots: list[str], stage_policy: str | None = None) -> None:
-    """The run's saved options: its contract (the acceptance policy and the semantic inputs), its
-    stage policy marker when it has one (`STAGE_POLICY`, written once and kept), and how this launch
-    was given them."""
+def write_options(run: Run, opts: Options, semantic: dict, saved_roots: list[str]) -> None:
+    """The run's saved options: its contract (the acceptance policy and the semantic inputs) and how
+    this launch was given them."""
     precedence = Path(opts.definition_precedence or definitions_mod.DEFAULT_PRECEDENCE)
     jsonl.write_atomic(run.dir / "options.json", json.dumps({**asdict(opts), "laws": str(opts.laws), "ontology": str(opts.ontology),
                                                              "base_reading": str(opts.reading), "reading": str(run.reading_file),
@@ -1864,9 +1848,7 @@ def write_options(run: Run, opts: Options, semantic: dict, saved_roots: list[str
                                                              "model_prices": str(opts.model_prices) if opts.model_prices else None,
                                                              "definition_precedence_sha256": definitions_mod.precedence_digest(precedence),
                                                              "repo_roots": [r for r in saved_roots if r != str(paths.REPO)] + [str(paths.REPO)],
-                                                             "semantic": semantic,
-                                                             **({"stage_policy": stage_policy} if stage_policy is not None else {})},
-                                                            indent=1))
+                                                             "semantic": semantic}, indent=1))
 
 
 #: The run limits an operator changes by giving the option explicitly on a resume: the role, vendor
@@ -1891,13 +1873,6 @@ def record_limit_changes(run: Run, saved: dict, opts: Options) -> list[dict]:
     for r in rows:
         jsonl.append_atomic(run.dir / LIMIT_CHANGES_FILE, r)
     return rows
-
-
-#: The marker of a run created with a stage record, in its `options.json`: such a run is resumed only
-#: on its stage record, and one whose record is missing is refused, never taken for a run made before
-#: stages existed. The marker guards against a record lost or never written; it is not a defence
-#: against saved files forged by hand (options without it are read as such an older run).
-STAGE_POLICY = "staged_v1"
 
 
 def first_stage(run: Run, opts: Options, semantic: dict) -> dict:
@@ -1964,8 +1939,7 @@ def metadata_refusal(run: Run) -> str | None:
 
 def test_base_refusal(base_run: str | None) -> str | None:
     """Why the base-run chain starting at `base_run` cannot be built on: a run of it is a test run (its
-    active stage of kind `test`, or, for a run made before stages existed, its saved mode `test`),
-    whose results are no training evidence; None otherwise."""
+    active stage of kind `test`), whose results are no training evidence; None otherwise."""
     seen, rid = set(), base_run
     while rid and rid not in seen:
         seen.add(rid)
@@ -1977,7 +1951,7 @@ def test_base_refusal(base_run: str | None) -> str | None:
             saved = jsonl.read_json(paths.run_dir(rid) / "options.json", None) or {}
         except jsonl.DataIntegrityError as e:
             return f"the base run `{rid}` has options that cannot be read ({e})"
-        if (st is not None and st.get("stage_kind") == "test") or saved.get("mode") == "test":   # a test run made before stages too
+        if st is not None and st.get("stage_kind") == "test":
             return f"`{rid}` is a test run: {stages.TEST_REFUSAL}"
         rid = saved.get("base_run")
     return None
@@ -1986,8 +1960,7 @@ def test_base_refusal(base_run: str | None) -> str | None:
 def launch_kind(opts: Options) -> str | None:
     """What a launch does, as a stage's `launch_kinds` names it: `generation` for `--label_deferred`,
     `review` for `--review_stage`, `labels` for `--label_stage`, `test` for a test run (`--mode test`, which checks no labels); None
-    for a launch that gives neither (it may both generate and check labels), which only a run without
-    a stage record runs."""
+    for a launch that gives none of them, which no stage allows (`stages.UNSPLIT_REFUSAL`)."""
     if opts.mode == "test" and not (opts.label_deferred or opts.label_stage or opts.label_repair or opts.review_stage):
         return "test"
     return ("generation" if opts.label_deferred else "review" if opts.review_stage else "labels" if opts.label_stage else None)
@@ -2085,7 +2058,7 @@ def _run_loop(opts: Options) -> dict:
                                                                       if opts.base_run else None) or test_base_refusal(opts.base_run)
     if refusal:
         raise SystemExit(f"[loop] run `{opts.run_id}` cannot be resumed or started: {refusal} — nothing of this run was rewritten")
-    from .tools import handoff                          # a run with a stage record is pinned to its active stage
+    from .tools import handoff                          # a run is pinned to its active stage
     stage, refusal = (None, None) if new else handoff.active_stage(run.dir)
     refusal = refusal or (None if new else stages.transition_refusal(run.dir))
     if refusal:
@@ -2095,14 +2068,8 @@ def _run_loop(opts: Options) -> dict:
         raise SystemExit(f"[loop] run `{opts.run_id}` cannot be resumed: {refusal}; restore its checkpoint, or start a new run id "
                          "— nothing of this run was rewritten")
     saved_first = None if new else jsonl.read_json(run.dir / "options.json", None)
-    marker = STAGE_POLICY if new else saved_first.get("stage_policy")
-    if not new and marker is not None and (marker != STAGE_POLICY or stage is None):
-        raise SystemExit(f"[loop] run `{opts.run_id}` cannot be resumed: " + (
-            f"its options.json names the stage policy {marker!r}, which this harness does not know" if marker != STAGE_POLICY else
-            f"its options.json marks it a staged run ({STAGE_POLICY}) and its stage record {stages.STAGES_FILE} is missing: a staged "
-            "run is never resumed without its stage record — restore the run's checkpoint") + " — nothing of this run was rewritten")
-    if saved_first is not None:                         # another policy is refused before anything is touched (the version was checked above)
-        refusal = stage_launch_refusal(stage, opts) if stage is not None else acceptance_policy_refusal(saved_first, opts)
+    if saved_first is not None:                         # another policy is refused before anything is touched (the version and stage record were checked above)
+        refusal = stage_launch_refusal(stage, opts)
         if refusal:
             raise SystemExit(f"[loop] run `{opts.run_id}` cannot be resumed: {refusal} — nothing of this run was rewritten")
     refusal = launch_refusal(opts)                      # the options and the environment, before anything is written
@@ -2129,15 +2096,12 @@ def _run_loop(opts: Options) -> dict:
     if copy_plan is not None:                            # before its entry is committed, the record entry writes
         semantic["copy"] = copy_plan["record"]["digest"]
     if saved_first is not None:                         # every resume, snapshot or not, before any recovery, rewrite or session
-        was = (saved_first.get("semantic") or {}) if stage is None else (stage.get("semantic") or {})
+        was = stage.get("semantic") or {}
         changed = sorted(k for k in set(was) | set(semantic) if was.get(k) != semantic.get(k))
-        if changed and stage is not None:
+        if changed:
             raise SystemExit(f"[loop] run `{opts.run_id}` was built against other inputs than its active stage "
                              f"`{stage.get('stage_id')}` ({', '.join(changed)} changed); other inputs are entered only through a "
                              "stage transition — nothing of this run was rewritten")
-        if changed:
-            raise SystemExit(f"[loop] run `{opts.run_id}` was built against other inputs ({', '.join(changed)} changed); "
-                             "start a new run id — nothing of this run was rewritten")
         # before its first snapshot the run's reading holds the reviewed values of the base reading it copied (pinned above)
         if not run.state_file.exists() and run.reading_file.exists() and reviewed_values(run.reading_file) != reviewed_values(Path(opts.reading)):
             raise SystemExit(f"[loop] run `{opts.run_id}` cannot be resumed: its reading {run.reading_file.name} holds reviewed values "
@@ -2162,7 +2126,7 @@ def _run_loop(opts: Options) -> dict:
     if new:                                              # a new run's stage record is its first file, its contract the second
         stage = first_stage(run, opts, semantic)
         jsonl.write_atomic(run.dir / stages.STAGES_FILE, json.dumps(stage, ensure_ascii=False) + "\n")
-        write_options(run, opts, semantic, saved_roots, marker)
+        write_options(run, opts, semantic, saved_roots)
     if declared is not None:
         deferred_gaps.fix(run.dir, declared, semantic["deferred_gaps"])
     handoff.check_on_launch(run)                        # a run that crossed machines resumes only on its own baseline and artifacts
@@ -2192,8 +2156,8 @@ def _run_loop(opts: Options) -> dict:
         raise SystemExit(f"[loop] the reading {run.reading_file} cannot be read whole: " + "; ".join(bad[:6]))
     if saved_first is not None:
         record_limit_changes(run, saved_first, opts)
-    # a run with a stage record keeps the semantic inputs it first recorded: its stages record their own
-    write_options(run, opts, semantic if new or stage is None else saved_first.get("semantic"), saved_roots, marker)
+    # a run keeps the semantic inputs it first recorded: its stages record their own
+    write_options(run, opts, semantic if new else saved_first.get("semantic"), saved_roots)
     if copy_plan is not None:                            # a subset run's entry, committed with its first snapshot
         for line in copy_entry.enter(run, opts, copy_plan, corpus.load_laws(opts.laws), corpus.load_definitions(opts.laws),
                                      ontology.load(opts.ontology)):
@@ -3702,7 +3666,7 @@ def accept_ready(run: Run, opts: Options, ledger: Ledger, training, to_user: lis
     law its nodes reach, usable for building), whichever iteration coded it; with `label_repair`, once
     its label check on those nodes routes it there (`label_route`); an accepted law whose acceptance
     no longer holds is revoked first and after (`revalidate_acceptance`), and so is one whose label result
-    is not evidence for its current inputs (`revoke_stale_labels`, a run with a stage record);
+    is not evidence for its current inputs (`revoke_stale_labels`);
     with `label_deferred`, it is not accepted here: its generated nodes are kept and it is recorded
     `awaiting_labels` (`defer_labels`). Under `review: required` a label check needs the run's verified
     training-data table (`label_ready` with `execute`)."""
@@ -3875,7 +3839,7 @@ def label_ready(run: Run, ledger: Ledger, execute: bool = False) -> dict[str, li
     the same nodes is not checked again (its repair checks it), nor is a law whose check routed it to
     wait for its review on the same nodes while its review still does not let it be accepted (a check
     again could only route it there again), unless its check is not evidence for its current inputs
-    (`stale_labels`, a run with a stage record). A law out of the active stage's scope
+    (`stale_labels`). A law out of the active stage's scope
     (`label_scope`) is never ready: the stage does not check it. A law that reads a rule-set operator
     waits, besides, until the library has settled (`library_settled`). Under `review: required`, once
     the run's training-data table is written, a law is ready only when the table gives it training
@@ -4301,8 +4265,8 @@ def label_state(run: Run, law: str, chk, nodes: list[str], where: Path, candidat
     of the check and its evidence (relative to the run), the label repairs the law has used with its count of
     repair sessions, its attempt record and the attempts the operator gave back (`label_repair.COUNTS`,
     never reset by a check), and, in a
-    run with a stage record, the `key` of the inputs it was computed on (`label_key`): `key` when the
-    caller computed it on the library the check ran on (a candidate's), else on the run's."""
+    the `key` of the inputs it was computed on (`label_key`): `key` when the caller computed it on the
+    library the check ran on (a candidate's), else on the run's."""
     st = {"state": LABEL_ROUTES[chk.outcome], "outcome": chk.outcome, "coverage": chk.coverage, "iteration": run.iteration,
           "nodes": list(nodes), "versions": chk.versions, "candidate": candidate,
           "check": str((where / "laws" / f"{law}.json").relative_to(run.dir)),
@@ -4314,26 +4278,20 @@ def label_state(run: Run, law: str, chk, nodes: list[str], where: Path, candidat
         st.update(scope="partial_coverage", abstractions=list(chk.abstractions))
     if getattr(chk, "sampled_duration", False):         # verdicts on a duration read from the samples: kept visible
         st.update(sampled_duration=True)
-    if staged(run):                                      # in a run with a stage record, the inputs it is evidence for
-        st["key"] = key if key is not None else label_key(run, law, list(nodes))
+    st["key"] = key if key is not None else label_key(run, law, list(nodes))   # the inputs it is evidence for
     return st
 
 
 def active_stage(run: Run) -> dict | None:
-    """The run's active stage, or None for a run without a stage record (or a state with no run directory)."""
+    """The run's active stage, or None for a state with no run directory."""
     from .store import stages
     d = getattr(run, "dir", None)
     return stages.active_stage(d) if d is not None else None
 
 
-def staged(run: Run) -> bool:
-    """Whether the run has a stage record: only then is a law's label result evidence by its `key`."""
-    return active_stage(run) is not None
-
-
 def label_scope(run: Run) -> set[str] | None:
     """The laws the run's active stage limits its label work and acceptance to, or None for every law
-    (no stage record, or a stage of scope "all")."""
+    (a stage of scope "all")."""
     from .store import stages
     laws = stages.scope_laws(active_stage(run))
     return None if laws is None else set(laws)
@@ -4390,11 +4348,10 @@ def label_key(run: Run, law: str, nodes: list[str], base: dict | None = None, vi
 
 
 def stale_labels(run: Run, ledger: Ledger, states: tuple[str, ...]) -> dict[str, tuple[str | None, str]]:
-    """In a run with a stage record, under `label_repair`: each law in the ledger state `states` whose
-    label result is not evidence for the inputs it would be judged on now (its recorded `key`, or the
-    lack of one, differs from `label_key` on its plan), with (recorded key, current key). Empty for a
-    run without a stage record, whose label results are taken as they are."""
-    if not staged(run) or not getattr(run.opts, "label_repair", False):
+    """Under `label_repair`: each law in the ledger state `states` whose label result is not evidence
+    for the inputs it would be judged on now (its recorded `key`, or the lack of one, differs from
+    `label_key` on its plan), with (recorded key, current key)."""
+    if not getattr(run.opts, "label_repair", False):
         return {}
     out, base = {}, None
     for e in ledger.entries.values():

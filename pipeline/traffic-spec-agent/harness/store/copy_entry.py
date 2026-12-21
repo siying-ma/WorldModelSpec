@@ -495,9 +495,9 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
     """Hold the source run to the entry refusals and, when it passes, plan the copy; read-only, nothing
     of the source, the run or the library written. Returns (every cause that refuses the copy, the
     plan or None). The source must:
-    - be a stored run of a version this harness reads, not a test run, with a whole acceptance policy,
-      no base run and no budget peers;
-    - be staged (a stage record) with a whole ledger: every law of its corpus in its ledger;
+    - be a stored run this harness reads (its run version and its stage, `saved_version_refusal`), not a
+      test run, with a whole acceptance policy, no base run and no budget peers;
+    - have a whole ledger: every law of its corpus in its ledger;
     - stand at a checkpoint: its last iteration `done`, its projections equal to its snapshot, no
       candidate pending, no coding task without a verdict, a freeze whose recorded state and reading are
       its present ones, no stage transition in progress, no candidate of an active label repair under
@@ -550,9 +550,6 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
     bad += [f"`{source}`'s acceptance policy is not whole: {x}" for x in policy_defects(sopts)]
     if sopts.get("base_run") or sopts.get("budget_peers"):
         bad.append(f"`{source}` names a base run or budget peers: a subset run copies only from a self-contained run")
-    if stage is None:
-        bad.append(f"`{source}` has no stage record: only a staged run, or a subset run, is copied from (a run made before stages "
-                   "holds in its ledger only the laws it planned)")
     if bad:
         return bad, None
     try:
@@ -563,7 +560,7 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
         return [f"`{source}`'s snapshot state.json is not whole (" + "; ".join(snapshot_defects(snap, source)[:6]) + ")"], None
     # at a checkpoint: the handoff's own test without its freeze comparison, which follows on the files this copy needs
     from ..tools import handoff
-    bad += [f"`{source}` is not at a checkpoint: {x}" for x in handoff.checkpoint_problems(source, for_transition=True)
+    bad += [f"`{source}` is not at a checkpoint: {x}" for x in handoff.checkpoint_problems(source)
             if not x.startswith("freeze: ")]
     man_f = sd / "frozen" / "manifest.json"
     try:
