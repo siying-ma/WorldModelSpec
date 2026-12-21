@@ -33,9 +33,9 @@ else
 fi
 
 # ── 3. Python dependencies ───────────────────────────────────────────────
-# The packages pyproject.toml declares: fire (the command line), the OpenAI SDK (the concept
-# review and the aggregate verifier) and jsonschema (the behaviour-property review's answer
-# schemas). Install into whatever environment is active (conda, venv, or system). Only fall back
+# The packages pyproject.toml declares, all required: fire (the command line), the OpenAI SDK (the
+# concept review and the aggregate verifier) and jsonschema (the schemas of the spec reviewer's
+# answer and of the operator's readings record, which the doctor also checks). Install into whatever environment is active (conda, venv, or system). Only fall back
 # to creating a local .venv if that is not possible. No API request is sent.
 echo "==> Python dependencies"
 python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' \

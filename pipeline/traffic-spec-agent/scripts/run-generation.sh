@@ -7,8 +7,8 @@
 #     `awaiting_labels` when nothing runnable is left without a label check.
 #   STAGE=labels (the machine with the training recordings): checks every law whose plan is gated on
 #     its recordings and repairs it (--label_stage); it plans and codes nothing new.
-#   STAGE=review (a run with a stage record, in a review stage): writes and checks each generated law's behaviour
-#     properties with the reviewer the run fixed (--review_stage); it plans, codes and label-checks nothing. Which
+#   STAGE=review (a run with a stage record, in a review stage): runs the spec review of each generated law with
+#     the reviewer the run fixed (--review_stage); it plans, codes and label-checks nothing. Which
 #     stage may follow which, and whether a review stage may be entered at all (the run's policy `review: required`
 #     and a reviewer: the run's first review entry fixes the registered one BEHAVIOUR_REVIEWER names, a later entry
 #     keeps it, registered as fixed), is the harness's `stage enter` rule.
