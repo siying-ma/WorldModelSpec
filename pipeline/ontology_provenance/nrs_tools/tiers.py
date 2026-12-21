@@ -1,4 +1,4 @@
-"""Classification of every corpus line into one of four views (CORPUS_AUDIT_2026-09-19.md §3–§4).
+"""Classification of every corpus line into one of four views.
 
 Precedence: EXCLUDED > UNOBSERVABLE > unresolvable > tier S/Q > tier C.
   excluded.jsonl     lines that do not judge a driving situation (apparel, equipment legality, a permission,

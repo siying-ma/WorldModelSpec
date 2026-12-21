@@ -358,8 +358,8 @@ most lines), `ru.pedestrian_with_white_cane_or_guide_animal` (NRS 484B.290 was s
 | `drv.sight_distance_adequate`, `drv.stopping_distance` | NRS 484B.213, .407, .603; LVMC 11.16.030, .040 | stopping- and passing-distance models as parameters |
 | `drv.hard_deceleration` | NRS 484B.413(3) ("suddenly decrease the speed"); surrogate for due-care lines | |
 | `drv.speed_below_traffic` | NRS 484B.623, .627 ("so slow as to impede") | with `drv.queue_behind` |
-| `drv.forced_halt` | the 17 parking lines' shared exception "except when necessary to avoid conflict with other traffic" (CORPUS_AUDIT §2c) | |
-| `drv.officer_directed` | 12 lines' "except when otherwise directed by a law enforcement officer" (CORPUS_AUDIT §2c) | |
+| `drv.forced_halt` | the 17 parking lines' shared exception "except when necessary to avoid conflict with other traffic" | |
+| `drv.officer_directed` | 12 lines' "except when otherwise directed by a law enforcement officer" | |
 | `drv.slower_than_posted` gains a margin parameter | NRS 484B.208(1), .630(3) | |
 
 **Provenance of the operationalization conventions named in ATOMS.md §8** (for the reviewer;

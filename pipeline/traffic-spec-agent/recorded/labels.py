@@ -25,7 +25,7 @@ silently.
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 
 VERDICTS = {"violation": "violated", "violated": "violated", "non_compliant": "violated",
             "compliant": "compliant",
@@ -54,12 +54,6 @@ class Label:
     law_id: str
     verdict: str | None          # violated, compliant, not_applicable; None: no explicit label
     recorded_label: str
-    subject: str = CONTRACT["subject"]
-    scope: str = CONTRACT["scope"]
-    provisional: bool = CONTRACT["provisional"]
-
-    def to_dict(self) -> dict:
-        return asdict(self)
 
 
 def require_v1(doc: dict, where: str) -> None:

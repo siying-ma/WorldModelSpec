@@ -58,7 +58,7 @@ removed, not kept.
 | `library/TrafficSpec/Core/**` | the Core library in five layers (see *Core structure*): three-valued semantics, units and time, the vocabulary and primitives, the language and its static check, grounding and the monitor, witness builders and adequacy. `library/splits/{full,train}/` hold the two variants of the files the split touches; `library/splits/ACTIVE` says which one the Core directory holds (`python -m harness split`) | yes |
 | `library/TrafficSpec/Rules/<Body>/<NodeId>.lean`, `library/TrafficSpecWitness/<Body>/<NodeId>.lean` | one rule and its witnesses per node; `Index.lean` and `TrafficSpecWitness.lean` are generated registries | agent-written, gate-accepted |
 | `laws/full_list/`, `laws/example/{train,test,demo,carla_smoke}/` | the corpus as posted law (`id`, `title`, `text`, `source`) with its definitions; `demo/` and `carla_smoke/` are reference-closed subsets of the training set (a first run; lines with standards of judgement, scored on simulator captures), made with `python -m nrs_tools.subset`, older subsets in git history; `laws/audit_and_scripts/` holds the analysis sidecars and the split record | input |
-| `library/TrafficSpec/Readings/<run>.json` | the parameter catalogue: every number a statute did not state, with its unit (the law's own units are accepted: ft, mph, min, …) and the convention its value comes from; `library/TrafficSpec/Readings/lasvegas.json` is this corpus's base reading; it starts empty and is filled by the planner's proposals, which the operator reviews (the pre-pipeline operator list is archived under `library/TrafficSpec/Readings/legacy/`). A figure a statute states is never a reading parameter: it is a literal on its law's span. The doctor's `reading figures` check lists every parameter whose value equals a figure some law states, until the entry carries a `figure_review` note | operator-written input |
+| `library/TrafficSpec/Readings/<run>.json` | the parameter catalogue: every number a statute did not state, with its unit (the law's own units are accepted: ft, mph, min, …) and the convention its value comes from; `library/TrafficSpec/Readings/lasvegas.json` is this corpus's base reading; it starts empty and is filled by the planner's proposals, which the operator reviews. A figure a statute states is never a reading parameter: it is a literal on its law's span. The doctor's `reading figures` check lists every parameter whose value equals a figure some law states, until the entry carries a `figure_review` note | operator-written input |
 | `prompts/*.md` | eleven files: `plan`, `plan_aggregates`, `code`, `code_concept`, `concept_repair`, `node_repair`, the second vendor's `review_concept`, `verify_aggregate` and the spec reviewer's `review_spec`, and the judges `adjudicate_concept` and `recheck_concept` | yes, law-free |
 | `harness/` | the loop, its phases and the modules they share, grouped by role (see *Harness structure*) | code |
 | `recorded/` | recorded driving data, shared by training and evaluation: the training dataset built from one delivery (`dataset`), the label contract (`labels`), the projection onto the active split (`projection`), verdict joins and scoring (`scoring`), what a manifest lets a rule decide (`decidability`) and the report-only source check (`source_check`); see *The training dataset* | code |
@@ -685,7 +685,7 @@ generated nodes, and recorded as not accepted (`awaiting_review`); it is accepte
 and its label check together, by its review alone in the local stage when the run's training-data
 table gives it no training data (`accepted_without_training_data`), or, when its every node is a
 permission, by its permission exemption in the review stage. Whether a node may be built on another is decided per node, never by its law's formal
-acceptance (`Run.provider_code`): a node is usable for building once it is published (integrated),
+acceptance (`Availability.code`): a node is usable for building once it is published (integrated),
 its law planned or accepted with the node in its current plan, not fenced, with admission evidence
 under its current key, and so is everything it composes and calls. Inside a law, its nodes are built
 in dependency order within one iteration; another law's node is composed once it is published, the
@@ -774,22 +774,13 @@ records one row of `review_evidence.jsonl` with both calls (`samples`) and its d
   and carried, as a condition, to every law that reaches it. A gap hole, an
   `open_premise_inconsistent` hole, any other hole, or a failed or empty answer never gives it;
 - `spec_finding`: a finding; it waits for its repair in the local stage;
-- `spec_incomplete`: a hole that is not bounded (under the retired `strict` policy, any hole), or a
+- `spec_incomplete`: a hole that is not bounded, or a
   request not sent (a render defect, a request over the input bound); it waits for the operator;
 - `spec_failed`: an answer invalid as a whole; the law is reviewed again while its attempts last
   (`REVIEW_PROPERTY_ATTEMPTS`), then waits for the operator.
 The coverage policy is fixed in the run's first stage and copied by every transition. `bounded` is
-the only policy a new run takes: `review_coverage` defaults to it, and a new run that asks for
-`strict` is refused. `strict` is historical: a run that fixed it keeps it, read and replayed as it
-was, once anything of its review exists (a reviewer fixed, a review row, operation or state), and
-its rows are never rewritten. Such a run whose review does not exist yet makes its first review
-entry only with the operator's authorization, `stage enter --kind review ... --coverage-authorization
-"<basis>"` (`COVERAGE_AUTHORIZATION` for the launcher's `stage-enter`): the new stage's review
-configuration takes `coverage: bounded` and records `coverage_migration` (`from`: `strict`, `to`:
-`bounded`, `authorization`: the basis), as does the transition record; the closing stage's record is
-unchanged, and the run's saved options, which still name `strict`, are read as its options from
-before the migration. Without the authorization that entry is refused with the option to use; the
-authorization is refused on any later entry, and on a run under `bounded`, which needs none.
+the only policy: `review_coverage` defaults to it, and options or a stage naming any other policy are
+refused.
 A law whose every node is a permission is not reviewed: it gets the exemption
 `not_applicable_permission`, never counted as reviewed. `spec_clear`, `spec_conditional` and
 `not_applicable_permission` are credentials. Unknown or ungrounded meaning never counts as a match.
@@ -827,7 +818,7 @@ repair:
   necessary check only: it does not show that the other meaning is one the words reasonably bear.
   Each also adds a hole of kind `conditional_difference`, which keeps the review from `spec_clear`:
   `spec_conditional` when the difference is bound to the law's words or to an obligation,
-  `spec_incomplete` otherwise (and always under the retired `strict`).
+  `spec_incomplete` otherwise.
 An open premise whose other meaning gives the words' own verdict contradicts the difference it is
 stated for: that difference is a note (`open_premise_inconsistent`), whatever it concerns, and adds a
 hole of kind `open_premise_inconsistent`, listed with the other holes. That hole is never bounded,
@@ -1021,7 +1012,7 @@ launcher knows, set or defaulted: every role's effort (`PLAN_EFFORT`, `CODE_EFFO
 `JUDGE_EFFORT`, `VERIFIER_EFFORT`) and cap (`SESSION_CAP`, `REPAIR_CAP`, `JUDGE_CAP`, `VERIFIER_CAP`),
 the models, the budgets and `WORKERS` (4 by default; match the machine's processors and memory),
 and the review configuration the run fixes in its first stage: `REVIEW_COVERAGE` (`bounded`, the
-only policy a new run takes; `strict` is retired and a new run asking for it is refused) and the
+only policy; any other is refused) and the
 per-law review limits `REVIEW_REPAIR_ATTEMPTS`, `REVIEW_PROPERTY_ATTEMPTS` and
 `REVIEW_INFRA_ATTEMPTS` (2, 2, 3). `BEHAVIOUR_REVIEWER` (a registered reviewer) is passed to no loop
 launch: only to `stage handover --to review` and `stage enter --kind review`, whose first entry fixes
@@ -1497,7 +1488,7 @@ carried by execution compositions or, where the named law is outside the corpus,
 a `definition` reference. Other words that mention a law are not forced into a composition. An
 execution composition on a span naming laws composes a node of one of them. In a candidate (label or
 node repair) a node may not gain a dependency on a node not usable for building
-(`Run.provider_code`, in the transaction's own view of the plans). These checks are what make a dependency the text states mechanically a
+(`Availability.code`, in the transaction's own view of the plans). These checks are what make a dependency the text states mechanically a
 declared composition: the cycle and fence checks see declared compositions only. The source,
 fetched whole from the corpus with the definitions that apply to it, is shown to the planner, the
 repair, the coder and the spec reviewer, and joins the node's dependency context.
@@ -1528,7 +1519,7 @@ composes it is fenced for it (reason `dependency`), no stop and no decision of t
 admission recheck lifts the fence once it is usable again and gates that record under its new key. An
 inherited node is never returned so: a continuation that plans its cited law again refuses to start
 unless the citing node's law is planned too.
-Every other composition is an execution dependency. A node is coded only after every node it composes is usable for building it (`Run.provider_code`): its own law's siblings once their gate passed in the iteration, another law's nodes once published, whatever that law's formal acceptance; a law is checked on its labels, and accepted, only once its own nodes and those of every law they reach are usable (`label_ready`); a node whose
+Every other composition is an execution dependency. A node is coded only after every node it composes is usable for building it (`Availability.code`): its own law's siblings once their gate passed in the iteration, another law's nodes once published, whatever that law's formal acceptance; a law is checked on its labels, and accepted, only once its own nodes and those of every law they reach are usable (`label_ready`); a node whose
 composed node is not accepted yet is held in the run's state and coded in a
 later iteration without re-planning and without an attempt counted, its law staying `planned`
 until every node it was planned with is accepted. A law waits for the operator when it is blocked, closed as

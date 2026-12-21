@@ -112,14 +112,6 @@ class RuleResult:
     abstractions: list[str] = field(default_factory=list)           # the approved abstractions its verdicts rest on
     sampled_duration: bool = False                                  # its verdicts rest on a duration read from the samples
 
-    @property
-    def partial_coverage(self) -> bool:
-        return bool(self.abstractions)
-
-    @property
-    def groundings(self) -> int:
-        return len(self.judged) + len(self.others)
-
 
 def rule_results(monitor_json_lines: Iterable[str]) -> dict[str, RuleResult]:
     """Each rule of a monitor report (`monitor --json`): its verdict joined over the groundings that
