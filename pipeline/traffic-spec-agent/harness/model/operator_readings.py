@@ -341,11 +341,11 @@ def _stamp(p: Path):
 _RESOLVED: dict = {}
 
 
-def semantic_digest(path: Path | str | None = None, laws: Path | str | None = None) -> str | None:
-    """The run's semantic input for the record: its digest, or None when the file is absent. A record
+def semantic_digest(laws: Path | str | None = None) -> str | None:
+    """The run's semantic input for the operator's record (`PATH`): its digest, or None when the file is absent. A record
     `load` refuses, or one with an entry `corpus_refusals` refuses on the run's corpus (`laws`, its
     `definitions.jsonl` beside it; not checked when None), stops the caller."""
-    p = Path(path or PATH)
+    p = Path(PATH)
     try:
         record = current(p)
     except Refused as e:
