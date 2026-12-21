@@ -1047,10 +1047,11 @@ class Candidate:
         availability of every changed node's compositions to its own law (`unavailable_compositions`),
         however its Lean was written; the gate on each one those passed whose dependencies passed, concepts before their
         callers and nodes after what they compose, each registering only its own dependency
-        selection; the whole candidate registry built with every witness run; then the hooks. Every
-        result is bound to the versions it ran on, and kept in `checks.jsonl`."""
+        selection; the whole candidate registry built with every witness run (in programs of
+        `WITNESS_BATCH` owners); then the hooks. Every result is bound to the versions it ran on,
+        and kept in `checks.jsonl`."""
         from ..loop import concept_order, topological
-        from .integrate import admission_key, admission_selection, verify_library
+        from .integrate import WITNESS_BATCH, admission_key, admission_selection, verify_library
         self._require_open()
         aff = self.affected()
         c0 = self._content()
@@ -1115,7 +1116,7 @@ class Candidate:
             c0, v0 = self._stamped(c0, v0)
             if not failed:
                 st, problems, _owners = verify_library(self.area / "verify", reading, only_nodes=sorted(view.all_nodes()),
-                                                       only_concepts=sorted(view.all_concepts()))
+                                                       only_concepts=sorted(view.all_concepts()), batch=WITNESS_BATCH)
                 results.append(CheckResult("witnesses", "library", {"verified": "pass", "failed": "fail"}.get(st, "unavailable"), problems[:12]))
             if all(r.status == "pass" for r in results):
                 for hook in self.hooks:                       # in order; a hook that did not pass ends the checks

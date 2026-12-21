@@ -113,6 +113,11 @@ def _owner_of_path(line: str) -> str | None:
     return None
 
 
+#: The owners whose witnesses one Lean process runs when a whole library's witnesses are held: the
+#: whole library in one process passes the witness deadline once it holds a few hundred nodes.
+WITNESS_BATCH = 40
+
+
 def verify_library(work: Path, reading: Reading, only_nodes: list[str] | None = None,
                    only_concepts: list[str] | None = None, witnesses=None,
                    batch: int | None = None) -> tuple[str, list[str], set[str]]:

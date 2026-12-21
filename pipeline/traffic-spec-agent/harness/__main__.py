@@ -36,9 +36,6 @@ from .store.state import Options
 DEFAULT_LAWS = "laws/example/train/laws.jsonl"
 DEFAULT_ONTOLOGY = "ontology/ATOMS_train.md"
 DEFAULT_READING = str((paths.READINGS / "default.json").relative_to(paths.REPO))
-#: The owners whose witnesses one Lean process of `verify` runs: the whole library in one process
-#: passes the witness deadline once a library holds a few hundred nodes.
-VERIFY_BATCH = 40
 
 
 def _candidate_view(run):
@@ -494,7 +491,7 @@ class Cli:
         selection verifies and nothing is fenced. A run this harness cannot read (another run version,
         no stage record), or whose base chain holds one, is refused before anything of it is read,
         recovered or written: nothing is gated or certified, and it exits 1."""
-        from .phases.integrate import verify_library, recheck_contexts, admission_recheck, fence_closure, AdmissionUnavailable
+        from .phases.integrate import WITNESS_BATCH, verify_library, recheck_contexts, admission_recheck, fence_closure, AdmissionUnavailable
         from .store import owner
         from .store.state import NO_STAGE_RECORD, Run, stored_run_refusal
         from .loop import semantic_inputs, refresh_inactive, effective_laws, context_base
@@ -523,7 +520,7 @@ class Cli:
         active_concepts = sorted(c for c in run.all_concepts() if c not in run.fenced)
         missing = [i for i in active_nodes if not (paths.LIBRARY / nodeid.rule_path(i)).exists()]
         missing += [c for c in active_concepts if not (paths.LIBRARY / nodeid.concept_path(c)).exists()]
-        status, problems, _owners = verify_library(work, reading, active_nodes, active_concepts, batch=VERIFY_BATCH)
+        status, problems, _owners = verify_library(work, reading, active_nodes, active_concepts, batch=WITNESS_BATCH)
         problems = problems + [f"accepted, but its files are not in the library: `{i}`" for i in missing] + failing + unresolved
         good = status == "verified" and not missing and not failing and not unresolved
         if status == "verified" and unresolved and not missing and not failing:
