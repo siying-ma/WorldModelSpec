@@ -208,6 +208,13 @@ python -m harness handoff export <run> [--source_baseline <commit>]   # a split 
 python -m harness handoff verify <run>                     # before continuing a handed-over run: its code baseline, semantic inputs and files
 python -m harness index                                    # regenerate the registries
 python -m harness status --run_id <run>
+python -m harness deliver --reading library/TrafficSpec/Readings/<reading>.json   # the operator's freeze when the library is delivered
+                                                 # (default: Readings/default.json): records the day and every parameter's value,
+                                                 # unit and convention under the reading's `frozen`; refused while a parameter is
+                                                 # still proposed, while the reading has a defect, and when it is delivered already;
+                                                 # it takes the library as `init` does. Afterwards every proposal that would change
+                                                 # a value is refused, and the doctor's `delivered readings` check fails when a
+                                                 # delivered value, unit or convention changed or the parameter is gone
 python -m harness reopen --run_id <run> --laws <id>[,<id>]   # a law not accepted and not blocked on a gap back to open with a fresh
                                                              # budget; its held nodes, node-ledger entries and failed concepts are dropped;
                                                              # a law blocked only on its `decision:<id>` reopens with it; a request naming a law
@@ -1357,8 +1364,8 @@ changed under nodes that claim it: start a new run) or `data_integrity_failure` 
 left as it is); a stop of the run's sends that awaits the operator's acknowledgement ends the launch
 `awaiting_operator`, never `paused_budget`. `summary.json` records the status that ended the launch, and
 the command exits non-zero unless `complete`. Beside it, `stops` lists every stop still active, each
-with its `id`, `kind` (`paused_defect`, `budget`, `wrong_model`, `wrong_channel`, `bound_violated`,
-`response_missing`, `api_rejected`, `unpriced`, `unknown_execution`, `integrity`), `cause` and `clears` (its own clearing
+with its `id`, `kind` (`paused_defect`, `budget`, `wrong_model`, `bound_violated`, `api_rejected`,
+`unpriced`, `unknown_execution`, `integrity`), `cause` and `clears` (its own clearing
 condition), read from its own record; `TO_USER.md` opens with the same list. Each kind is cleared by
 its own condition only: a resume answers a `paused_defect` (recorded as an `answered` row in
 `shared_failure_pauses.jsonl`), raising the named limit a `budget`, `review_decide acknowledge` one
