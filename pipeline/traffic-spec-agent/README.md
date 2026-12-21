@@ -1573,10 +1573,11 @@ not run defers the law to `open` with no attempt counted. The planner is shown o
 ## Conventions
 
 Before a full library is used for theorem proving, export its unexpanded `Concept.toJson` and
-`Rule.toJson` values as `CONCEPT\t<json>` and `RULE\t<json>` rows, and run from this directory:
+`Rule.toJson` values as `CONCEPT\t<json>` and `RULE\t<json>` rows (`pipeline/theorem_proving/dag/build.sh`), and run
+from the repository root:
 
 ```sh
-python -m scripts.diagnostics.dependency_reuse /path/to/dump.tsv --out /path/to/audit.json
+python pipeline/theorem_proving/dag/dependency_reuse.py /path/to/dump.tsv --out /path/to/audit.json
 ```
 
 The audit reads the whole exported library, including binder classes and case formulas. It reports

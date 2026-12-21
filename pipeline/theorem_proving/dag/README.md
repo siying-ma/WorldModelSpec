@@ -25,10 +25,10 @@ A missing dependency, cycle or unresolved rule-set operator leaves the DAG's
 `proof_order` unset. The law graph refuses unresolved references and rule sets;
 rule-set operators need the run's resolved member sets.
 
-From `pipeline/traffic-spec-agent/`, audit the same raw export for reuse:
+From the repository root, audit the same raw export for reuse:
 
 ```sh
-python -m scripts.diagnostics.dependency_reuse <output-directory>/dump.tsv --out <output-directory>/reuse.json
+python pipeline/theorem_proving/dag/dependency_reuse.py <output-directory>/dump.tsv --out <output-directory>/reuse.json
 ```
 
 Structural matches are review candidates. A shared obligation alone does not
