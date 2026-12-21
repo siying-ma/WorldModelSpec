@@ -1405,7 +1405,9 @@ meanwhile refuses it, settled at zero as never started; a request already starte
 is known of it.
 `summary.json` also lists the run's spend (`spend`) with money apart from the Claude API equivalent:
 `cash` (the OpenAI calls at the price table, and Claude sessions billed to `ANTHROPIC_API_KEY`),
-`claude_api_equivalent` (the cost the CLI reports for sessions of an account login) and
+`claude_api_equivalent` (the cost the CLI reports for sessions of an account login),
+`claude_billing_not_recorded` (Claude requests whose rows never say how they were paid: a request whose
+process ended before it was settled) and
 `unsettled_requests` (each counted at its reservation, never as zero), and `by_basis`, each vendor's
 spend split into `verified` (a known cost), `conservative` (settled at the reservation because the
 charge is not known: still spent, reported apart, never read as a confirmed charge) and `unresolved`
