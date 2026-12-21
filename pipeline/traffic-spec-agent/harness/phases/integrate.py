@@ -462,13 +462,15 @@ GATE_SOURCES = ("harness/checks", "harness/lean", "harness/model/units.py", "har
                 "harness/model/acquisition.py")
 
 
-def gate_digest() -> str:
-    """A digest of the gate's implementation: every module it calls."""
+def gate_digest(root: Path | None = None) -> str:
+    """A digest of the gate's implementation: every module it calls, read under the pipeline tree
+    `root` (this checkout when None)."""
+    root = root or paths.REPO
     files = []
     for rel in GATE_SOURCES:
-        p = paths.REPO / rel
+        p = root / rel
         files += sorted(p.rglob("*.py")) if p.is_dir() else [p]
-    return _digest({str(f.relative_to(paths.REPO)): f.read_text(encoding="utf-8") for f in files if f.exists()})[:24]
+    return _digest({str(f.relative_to(root)): f.read_text(encoding="utf-8") for f in files if f.exists()})[:24]
 
 
 def admission_key(run: Run, kind: str, ident: str, reading: Reading, base: dict, record: dict | None = None,

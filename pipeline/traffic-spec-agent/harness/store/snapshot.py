@@ -16,7 +16,6 @@ see what they saw after that export. Every refusal is a `SystemExit` raised befo
 written."""
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import subprocess
@@ -222,21 +221,6 @@ def _git(into: Path, *args: str) -> subprocess.CompletedProcess:
     return subprocess.run(["git", "-C", str(into), *args], capture_output=True)
 
 
-def _code_digest_at(into: Path) -> dict:
-    """`handoff.code_digest` computed over the checkout at `into`, every file read from that checkout:
-    the doctor's split tool too, at its place beside the agent directory in the repository layout
-    (`handoff.DOCTOR_TOOL`), never the copy this process would import; absent there, it is recorded
-    as None."""
-    from ..tools import handoff
-    found = set()
-    for pat in handoff.CODE_PATTERNS:
-        found |= {p for p in into.glob(pat) if p.is_file() and "__pycache__" not in p.parts}
-    files = {p.relative_to(into).as_posix(): _sha(p) for p in sorted(found)}
-    tool = (into / handoff.DOCTOR_TOOL).resolve()
-    files[handoff.DOCTOR_TOOL] = _sha(tool) if tool.is_file() else None
-    return {"files": files, "digest": hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()}
-
-
 def restore(run_id: str, stage_id: str, into: Path) -> None:
     """Restore the run as stage `stage_id`'s last export left it into the clean checkout `into`.
 
@@ -272,7 +256,8 @@ def restore(run_id: str, stage_id: str, into: Path) -> None:
     present = sorted(f for f in targets if (into / f).exists() and f not in tracked)
     if present:
         raise _refuse(f"`{into}` already holds file(s) of the snapshot: {', '.join(present[:8])}")
-    code = _code_digest_at(into)
+    from ..tools import handoff
+    code = handoff.code_digest(into)
     if code["digest"] != digest:
         was = (base.get("code") or {}).get("files") or {}
         diff = sorted(k for k in set(was) | set(code["files"]) if was.get(k) != code["files"].get(k))

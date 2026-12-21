@@ -696,14 +696,21 @@ def contract_version() -> str:
     return _digest(labels.CONTRACT)
 
 
-def scoring_version() -> str:
+#: The files `scoring_version` digests, by name and content, in this order, relative to the pipeline tree.
+SCORING_FILES = ("recorded/scoring.py", "recorded/labels.py", "harness/phases/label_check.py", "library/Explain.lean")
+
+
+def scoring_version(root: Path | None = None) -> str:
     """The digest of the code that turns monitor reports into statuses and outcomes: the verdict joins
     and statuses, the label reading, this module, and the Explain source whose reports are the
-    evidence of a mismatch."""
+    evidence of a mismatch (`SCORING_FILES`). Read under the pipeline tree `root`; when None, this
+    checkout's modules and the Explain source of the library in force."""
     import hashlib
     from ..store import paths
+    files = ([root / rel for rel in SCORING_FILES] if root is not None else
+             [Path(scoring.__file__), Path(labels.__file__), Path(__file__), paths.LIBRARY / "Explain.lean"])
     h = hashlib.sha256()
-    for f in (Path(scoring.__file__), Path(labels.__file__), Path(__file__), paths.LIBRARY / "Explain.lean"):
+    for f in files:
         h.update(f.name.encode()); h.update(f.read_bytes() if f.is_file() else b"(missing)")
     return h.hexdigest()
 

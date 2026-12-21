@@ -131,8 +131,6 @@ FIRST_REVIEW_FILES = frozenset({
     "harness/phases/training_data.py", "harness/phases/feedback.py", "harness/loop.py", "harness/__main__.py", "prompts/review_spec.md",
     "harness/store/budget.py", "harness/agents/session.py", "harness/agents/openai_runner.py"})
 FIRST_REVIEW_DIRS = ("harness/phases/review_schemas/",)
-#: The files `label_check.scoring_version` digests, by name and content, in its order.
-SCORING_FILES = ("recorded/scoring.py", "recorded/labels.py", "harness/phases/label_check.py", "library/Explain.lean")
 #: The launcher, the stage commands and record, the handoff and the doctor: recorded file by file. The
 #: harness's entry point is not one: it parses every launch's options, so a change there is unclassified.
 TOOL_FILES = frozenset({"scripts/run-generation.sh", "harness/tools/stage.py", "harness/store/stages.py",
@@ -151,29 +149,11 @@ def _refuse(what: str, why) -> SystemExit:
 
 # -- effects ---------------------------------------------------------------------------------------
 
-def gate_digest_at(root: Path) -> str:
-    """`integrate.gate_digest` computed over the gate's modules under `root`."""
-    from ..phases import integrate
-    files = []
-    for rel in integrate.GATE_SOURCES:
-        p = root / rel
-        files += sorted(p.rglob("*.py")) if p.is_dir() else [p]
-    return integrate._digest({str(f.relative_to(root)): f.read_text(encoding="utf-8") for f in files if f.exists()})[:24]
-
-
-def scoring_version_at(root: Path) -> str:
-    """`label_check.scoring_version` computed over the scoring files under `root`."""
-    h = hashlib.sha256()
-    for rel in SCORING_FILES:
-        f = root / rel
-        h.update(f.name.encode()); h.update(f.read_bytes() if f.is_file() else b"(missing)")
-    return h.hexdigest()
-
-
 def effects_at(root: Path, semantic: dict) -> dict:
     """What a code baseline at `root` does that a transition compares: the gate and scoring digests
     of its files, and the written and generated prompt digests of its semantic inputs."""
-    return {"gate": gate_digest_at(root), "scoring": scoring_version_at(root),
+    from ..phases import integrate, label_check
+    return {"gate": integrate.gate_digest(root), "scoring": label_check.scoring_version(root),
             "generated_prompts": semantic.get("generated_prompts"), "prompts": semantic.get("prompts")}
 
 
@@ -277,6 +257,7 @@ def classify(was_files: dict, now_files: dict, was: dict, now: dict, comparison_
     `first_entry_refusals`; a prompt of them still needs the operator's approval of the prompts). `was`
     and `now` are the two baselines' effects."""
     from ..phases import integrate
+    from ..phases.label_check import SCORING_FILES
     gate_dirs = tuple(g.rstrip("/") + "/" for g in integrate.GATE_SOURCES)
     scoring_moved = was.get("scoring") != now.get("scoring")
     generated_moved = was.get("generated_prompts") != now.get("generated_prompts")

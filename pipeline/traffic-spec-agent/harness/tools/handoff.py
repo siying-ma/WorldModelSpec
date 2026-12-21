@@ -58,17 +58,26 @@ DOCTOR_TOOL = "../ontology_provenance/nrs_tools/atoms_train.py"
 NEVER = (".lake", "__pycache__", ".run.owner.json", ".run.lock", "imported.json")
 
 
-def code_files() -> list[Path]:
+def code_files(root: Path | None = None) -> list[Path]:
+    """The files of `CODE_PATTERNS` under the pipeline tree `root` (this checkout when None)."""
+    root = root or paths.REPO
     out = set()
     for pat in CODE_PATTERNS:
-        out |= {p for p in paths.REPO.glob(pat) if p.is_file() and "__pycache__" not in p.parts}
+        out |= {p for p in root.glob(pat) if p.is_file() and "__pycache__" not in p.parts}
     return sorted(out)
 
 
-def code_digest() -> dict:
-    """The code that decides a run's results: each file's sha256 and one digest over them."""
-    files = {p.relative_to(paths.REPO).as_posix(): _sha(p) for p in code_files()}
-    tool = paths.ontology_tool("atoms_train")                 # the doctor's split tool, beside this directory
+def code_digest(root: Path | None = None) -> dict:
+    """The code that decides a run's results: each file's sha256 and one digest over them. Under
+    another pipeline tree `root` every file is read from that tree, the doctor's split tool too, at
+    its place beside the agent directory (`DOCTOR_TOOL`), never the copy this process would import;
+    absent there, it is recorded as None."""
+    files = {p.relative_to(root or paths.REPO).as_posix(): _sha(p) for p in code_files(root)}
+    if root is None:
+        tool = paths.ontology_tool("atoms_train")             # the doctor's split tool, beside this directory
+    else:
+        tool = (root / DOCTOR_TOOL).resolve()
+        tool = tool if tool.is_file() else None
     files[DOCTOR_TOOL] = _sha(tool) if tool else None
     return {"files": files, "digest": hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()}
 
