@@ -8,8 +8,8 @@ written by one atomic replacement of the file; and one `amend` row each time the
 open stage's code baseline in place with code that changes none of the stage's semantic inputs
 (`stage amend`, at any point of the run, an iteration's middle included). The active stage is the last
 `open` row without a matching `close`, read with its latest amendment's code baseline and effects
-(`active_stage`). A run without the file has no stage record and keeps the checks it had before stages
-existed.
+(`active_stage`). Every run has the file, written as a new run's first file; a run without it is
+refused (`state.stage_record_refusal`).
 
 An `open` row holds: `event` ("open"), `run_id`, `stage_id`, `stage_kind`, `launch_kinds`,
 `previous_stage_id` (None for the first stage), `transition_id`, `input_checkpoint`
@@ -19,8 +19,7 @@ files), `semantic` (the semantic input digests), `acceptance_policy`, `scope` ("
 `{laws, sha256}`), `changed_files` (`[{path, class}]` against the previous stage), `effects` (what
 its code does that the next transition compares: `{gate, scoring, generated_prompts, prompts}`, the
 gate and scoring digests of its files and the generated and written prompt digests), `prompts_approved`
-(the prompt digest the operator approved for it, or None) and `opened_at`; a stage adopted from a run
-made before stages also holds `adopted_from` (`{export_id, manifest_sha256, head}` of the old export).
+(the prompt digest the operator approved for it, or None) and `opened_at`.
 A `close` row holds: `event` ("close"), `stage_id`, `transition_id`, `output_checkpoint` and
 `closed_at`. An `amend` row holds: `event` ("amend"), `stage_id` (the stage open when it was written),
 `amendment_id` (unique in the record), `code_baseline` (`{source_commit, code: {files, digest}}`, the
@@ -50,8 +49,7 @@ MACHINERY_FILES = (STAGES_FILE, TRANSITION_FILE, JOURNAL_FILE)
 KINDS = ("generation", "review", "labels", "test")
 #: The launch kinds a stage of each kind allows, one each: a staged run is generated, reviewed and
 #: label-checked in that order, so no launch both generates and checks labels, and no label check
-#: runs on a law the review has not passed. A stage adopted from a run made before stages existed is
-#: a `generation` stage like any other.
+#: runs on a law the review has not passed.
 LAUNCH_KINDS = {"generation": ("generation",), "review": ("review",), "labels": ("labels",), "test": ("test",)}
 #: A test run (`--mode test` over a training run, `base_run`) has one stage of its own kind, `T0`: it
 #: generates the held-out laws add-only over the training run's records and is scored by
@@ -153,7 +151,7 @@ def active_of(rows: list[dict]) -> dict | None:
 
 
 def active_stage(run_dir: Path) -> dict | None:
-    """The run's active stage as `active_of` reads it, or None for a run without a stage record."""
+    """The run's active stage as `active_of` reads it, or None for a run directory without a stage record."""
     return active_of(read_stages(run_dir))
 
 
@@ -193,7 +191,7 @@ def transition_refusal(run_dir: Path) -> str | None:
     if st is None or st.get("status") == "done":
         return None
     return (f"the stage transition `{st.get('transition_id')}` stopped at `{st.get('status')}`: finish it by running the "
-            "same `stage enter` (or `stage adopt`) again before anything else runs on this run")
+            "same `stage enter` again before anything else runs on this run")
 
 
 def unfinished_transitions(results: Path, own: tuple[str, str] | None = None) -> str | None:
@@ -215,8 +213,8 @@ def unfinished_transitions(results: Path, own: tuple[str, str] | None = None) ->
 
 
 def scope_laws(stage: dict | None) -> list[str] | None:
-    """The laws a stage is limited to, or None when it covers every law of the run (no stage record,
-    or scope "all")."""
+    """The laws a stage is limited to, or None when it covers every law of the run (no stage given, or
+    scope "all")."""
     if stage is None or stage.get("scope") in (None, "all"):
         return None
     return list(stage["scope"]["laws"])

@@ -144,10 +144,10 @@ def fix(run_dir: Path, rows: list[dict], list_digest: str) -> None:
 
 
 def recorded_digest(run_dir: Path) -> str | None:
-    """The digest of the list a run's saved inputs record: its active stage's semantic inputs, or for a
-    run without a stage record those of its `options.json`. A run with a fixed copy, or with a digest
-    in either saved record, must have a non-empty digest in every applicable record, and the records
-    must agree. Only a run without any such evidence is read as a legacy run carrying no rows."""
+    """The digest of the list a run's saved inputs record, in its `options.json` and its active stage's
+    semantic inputs. A run with a fixed copy, or with a digest in either saved record, must have a
+    non-empty digest in both, and the two must agree. A run directory with none of them (a run not
+    started) records no list: None."""
     from . import stages
     run_dir = Path(run_dir)
     stage = stages.active_stage(run_dir)

@@ -11,10 +11,10 @@ from ..model.blueprint import Node
 #: The state schema version this harness writes into a run's semantic inputs (`options.json` →
 #: `semantic` → `run_version`): the layout and meaning of a run's saved files, which decides whether
 #: this harness can read them. Which code a run continues on is not this number's business: a run
-#: without a stage record continues only on the code of its first export, and a run with one on the
-#: code of its active stage. Version 3: a run has no feedback mode (a gated node is accepted on its
-#: gate, its law by the label check when `label_repair` is on). A change of the files' layout or
-#: meaning raises it, and adds the older version to `READABLE_RUN_VERSIONS` only with a migration.
+#: continues only on the code of its active stage. Version 3: a run has no feedback mode (a gated
+#: node is accepted on its gate, its law by the label check when `label_repair` is on). A change of
+#: the files' layout or meaning raises it, and adds the older version to `READABLE_RUN_VERSIONS` only
+#: with a migration.
 RUN_VERSION = 3
 #: The state schema versions this harness reads; a run of another version, or one that records none,
 #: is never taken for one of these.
@@ -35,9 +35,10 @@ def run_version_refusal(saved_semantic: dict | None) -> str | None:
 
 
 def saved_version_refusal(run_dir: Path) -> str | None:
-    """Why the run saved in `run_dir` was not started by this run version, read from its raw
-    `options.json` before anything of it is loaded, recovered, restored or written; None when it was.
-    Options that cannot be read, or that record no version, are refused."""
+    """Why the run saved in `run_dir` cannot be read by this harness, read from its raw `options.json`
+    and stage record before anything of it is loaded, recovered, restored or written; None when it can.
+    Options that cannot be read, or that record no version or another run version, are refused, and so
+    is a run without a stage (`stage_record_refusal`)."""
     f = Path(run_dir) / "options.json"
     try:
         saved = json.loads(f.read_text(encoding="utf-8"))
@@ -48,14 +49,34 @@ def saved_version_refusal(run_dir: Path) -> str | None:
     if not isinstance(saved, dict):
         return "its options.json is not an object"
     why = run_version_refusal(saved.get("semantic"))
-    return f"its options.json records that {why}" if why else None
+    return f"its options.json records that {why}" if why else stage_record_refusal(run_dir)
+
+
+#: How `stage_record_refusal` begins: a run without a stage.
+NO_STAGE_RECORD = "it has no stage record"
+
+
+def stage_record_refusal(run_dir: Path) -> str | None:
+    """Why the run saved in `run_dir` has no stage this harness continues it in, or None. A new run
+    writes its stage record (`stages.jsonl`, its first stage open) as its first file, and every launch,
+    export, copy and command reads and pins the run to its active stage: a run whose record is missing
+    or holds no stage is refused, never read on other checks. A record that cannot be read whole is
+    refused by the reader of its active stage, which names the defect."""
+    from . import stages
+    try:
+        if stages.active_stage(run_dir) is not None:
+            return None
+    except jsonl.DataIntegrityError:
+        return None
+    return (f"{NO_STAGE_RECORD} ({stages.STAGES_FILE}, written as a new run's first file): a run is read and resumed only "
+            "in its active stage — start a new run id")
 
 
 def chain_version_refusal(base_run: str, run_id: str | None = None) -> str | None:
     """Why a `base_run` chain cannot be read by this harness: a run of the chain, read from its raw
-    `options.json` before any of its records, that another run version started or whose options are
-    missing or unreadable, or a chain that returns to a run; None when every run of the chain was
-    started by this version. The whole chain is checked by version, never by which files a run holds."""
+    `options.json` and stage record before any of its records, that `saved_version_refusal` refuses
+    (another run version, options missing or unreadable, no stage), or a chain that returns to a run;
+    None when every run of the chain can be read."""
     seen = {run_id} if run_id else set()
     rid = base_run
     while rid:
@@ -70,10 +91,10 @@ def chain_version_refusal(base_run: str, run_id: str | None = None) -> str | Non
 
 
 def stored_run_refusal(run_id: str) -> str | None:
-    """Why the run `run_id`, read from its raw `options.json` and those of its base chain, cannot be
-    read by this harness (`saved_version_refusal`, then `chain_version_refusal`), or None: what every
-    command that reads or writes a stored run checks before it takes the library or reads anything
-    else of the run."""
+    """Why the run `run_id`, read from its raw `options.json` and stage record and those of its base
+    chain, cannot be read by this harness (`saved_version_refusal`, then `chain_version_refusal`), or
+    None: what every command that reads or writes a stored run checks before it takes the library or
+    reads anything else of the run."""
     d = paths.run_dir(run_id)
     why = saved_version_refusal(d)
     if why is None:

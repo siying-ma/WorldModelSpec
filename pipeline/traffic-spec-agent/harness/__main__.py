@@ -10,8 +10,8 @@
   verify        rebuild the library and run every witness, against a run's reading
   label_check   score a run's frozen library on the labelled training recordings
   handoff       export a run's checkpoint for another machine, or verify one before continuing it
-  stage         a run's stages: enter the next one, adopt a run made before stages, confirm a transition's commit,
-                verify or restore a closed stage's snapshot, show the stage record
+  stage         a run's stages: enter the next one, amend the active one's code, confirm a transition's commit,
+                verify or restore a closed stage's snapshot, show the stage record, say whether the launcher hands over
   status        the run's ledger counts
   reopen        put a run's failed or decision-blocked laws back to open
   gap           list the gaps, or record the operator's decision on one
@@ -492,19 +492,19 @@ class Cli:
         node's definition references read again). The active selection's result and each fenced
         record's recorded failure are reported apart; a check that could not be made (a concept
         program that did not run) leaves the result incomplete, never OK; exits 0 only when the active
-        selection verifies and nothing is fenced. A run that another run version started, or whose
-        base chain holds one, is refused before anything of it is read, recovered or written: nothing
-        is gated or certified, and it exits 1."""
+        selection verifies and nothing is fenced. A run this harness cannot read (another run version,
+        no stage record), or whose base chain holds one, is refused before anything of it is read,
+        recovered or written: nothing is gated or certified, and it exits 1."""
         from .phases.integrate import verify_library, recheck_contexts, admission_recheck, fence_closure, AdmissionUnavailable
         from .store import owner
-        from .store.state import Run, stored_run_refusal
+        from .store.state import NO_STAGE_RECORD, Run, stored_run_refusal
         from .loop import semantic_inputs, refresh_inactive, effective_laws, context_base
         from .model import nodeid
         why = stored_run_refusal(run_id)
         if why:
             unreadable = any(x in why for x in ("cannot be read", "is missing", "is not an object"))
-            print(("the run's saved options cannot be read" if unreadable else "unsupported run version")
-                  + f"; certification not executed — `{run_id}`: {why}")
+            print(("the run has no stage record" if NO_STAGE_RECORD in why else "the run's saved options cannot be read" if unreadable
+                   else "unsupported run version") + f"; certification not executed — `{run_id}`: {why}")
             return 1
         _refuse_copied_source(run_id, "verified")
         owner.acquire_for_command("verify")
@@ -842,7 +842,8 @@ class Cli:
 
 def _refuse_stored_run(run_id: str, what: str) -> None:
     """Stop, before the library is taken or anything of the run is read, when the run (or its base
-    chain) was started by another run version, or its options are missing or cannot be read."""
+    chain) was started by another run version, has no stage record, or its options are missing or
+    cannot be read."""
     from .store.state import stored_run_refusal
     why = stored_run_refusal(run_id)
     if why:
