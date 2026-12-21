@@ -16,7 +16,6 @@ see what they saw after that export. Every refusal is a `SystemExit` raised befo
 written."""
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import subprocess
@@ -218,23 +217,9 @@ def stored(run_id: str, stage_id: str, rel: str) -> bytes | None:
     return p.read_bytes() if h and p.is_file() and _sha(p) == h else None
 
 
-def _git(into: Path, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", "-C", str(into), *args], capture_output=True)
-
-
-def _code_digest_at(into: Path) -> dict:
-    """`handoff.code_digest` computed over the checkout at `into`, every file read from that checkout:
-    the doctor's split tool too, at its place beside the agent directory in the repository layout
-    (`handoff.DOCTOR_TOOL`), never the copy this process would import; absent there, it is recorded
-    as None."""
-    from ..tools import handoff
-    found = set()
-    for pat in handoff.CODE_PATTERNS:
-        found |= {p for p in into.glob(pat) if p.is_file() and "__pycache__" not in p.parts}
-    files = {p.relative_to(into).as_posix(): _sha(p) for p in sorted(found)}
-    tool = (into / handoff.DOCTOR_TOOL).resolve()
-    files[handoff.DOCTOR_TOOL] = _sha(tool) if tool.is_file() else None
-    return {"files": files, "digest": hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()}
+def git(root: Path, *args: str, binary: bool = False) -> subprocess.CompletedProcess:
+    """`git -C root <args>`, its output captured as text, or as bytes with `binary`."""
+    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=not binary)
 
 
 def restore(run_id: str, stage_id: str, into: Path) -> None:
@@ -255,24 +240,25 @@ def restore(run_id: str, stage_id: str, into: Path) -> None:
     commit, digest = base.get("source_commit"), (base.get("code") or {}).get("digest")
     if not commit:
         raise _refuse(f"the snapshot of stage `{stage_id}` records no baseline commit to restore into")
-    head = _git(into, "rev-parse", "HEAD") if into.is_dir() else None
+    head = git(into, "rev-parse", "HEAD", binary=True) if into.is_dir() else None
     if head is None or head.returncode != 0:
         raise _refuse(f"`{into}` is not a git checkout")
-    want = _git(into, "rev-parse", "--verify", "--quiet", f"{commit}^{{commit}}")
+    want = git(into, "rev-parse", "--verify", "--quiet", f"{commit}^{{commit}}", binary=True)
     if want.returncode != 0 or head.stdout.strip() != want.stdout.strip():
         raise _refuse(f"`{into}` is at {head.stdout.decode().strip()}, not at the stage's baseline commit {commit}")
-    dirty = _git(into, "status", "--porcelain", "--untracked-files=all")
+    dirty = git(into, "status", "--porcelain", "--untracked-files=all", binary=True)
     if dirty.returncode != 0 or dirty.stdout.strip():
         raise _refuse(f"`{into}`'s working tree is not clean")
     run_rel = _run_rel(run_id)
     if (into / run_rel).exists():
         raise _refuse(f"`{into}` already holds the run's directory `{run_rel.as_posix()}`")
-    tracked = set(_git(into, "ls-files", "-z").stdout.decode("utf-8", "replace").split("\0"))
+    tracked = set(git(into, "ls-files", "-z", binary=True).stdout.decode("utf-8", "replace").split("\0"))
     targets = {**s["files"], **s["history"]}
     present = sorted(f for f in targets if (into / f).exists() and f not in tracked)
     if present:
         raise _refuse(f"`{into}` already holds file(s) of the snapshot: {', '.join(present[:8])}")
-    code = _code_digest_at(into)
+    from ..tools import handoff
+    code = handoff.code_digest(into)
     if code["digest"] != digest:
         was = (base.get("code") or {}).get("files") or {}
         diff = sorted(k for k in set(was) | set(code["files"]) if was.get(k) != code["files"].get(k))

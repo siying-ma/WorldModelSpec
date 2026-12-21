@@ -97,12 +97,12 @@ def review_defects(param: str, reading_data: dict) -> list[str]:
     return []
 
 
-def standard_note(profile: str | None, path: Path | None = None) -> str:
+def standard_note(profile: str | None) -> str:
     """The run's acquisition standard as its planning, repair and coding sessions are shown it: the
     profile and the reviewed parameter every `headingSince` and `durationWithin` step bound is, or that
     none resolves and no rule may read either."""
     try:
-        param = step_parameter(profile, path)
+        param = step_parameter(profile)
     except ProfileError as e:
         return f"\nAcquisition standard: {e}; no rule of this run may read `headingSince` or `durationWithin`.\n"
     return (f"\nAcquisition standard: profile `{profile}`. Every `headingSince` and `durationWithin` step bound in a rule is "
@@ -110,14 +110,14 @@ def standard_note(profile: str | None, path: Path | None = None) -> str:
             "it. It is the longest interval integrated as one sample, not evidence that no observation is missing.\n")
 
 
-def standard_digest(profile: str | None, path: Path | None = None) -> str:
+def standard_digest(profile: str | None) -> str:
     """What a run's results rest on: the profile it names and the parameter that profile resolves to
     (`none` when it names no profile, `unresolved: <why>` when it does not resolve)."""
     if not profile:
         resolved = "none"
     else:
         try:
-            resolved = step_parameter(profile, path)
+            resolved = step_parameter(profile)
         except ProfileError as e:
             resolved = f"unresolved: {e}"
     return hashlib.sha256(json.dumps({"profile": profile, "heading_since_step": resolved}, sort_keys=True).encode()).hexdigest()[:24]

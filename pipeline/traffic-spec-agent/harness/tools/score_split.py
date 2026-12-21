@@ -8,6 +8,23 @@ from ..store.gaps import GapLedger
 from ..store.ledger import Ledger
 
 
+def _scanner():
+    """`nrs_tools.atom_lexicon.scan` (`paths.ontology_tool`): the lexicon that finds atom and value
+    ids in a text. A tool not found or not importable stops the scoring: recall is never measured
+    without it."""
+    tool = paths.ontology_tool("atom_lexicon")
+    if tool is None:
+        raise SystemExit(f"nrs_tools.atom_lexicon is not found: neither {paths.ONTOLOGY_TOOLS / 'nrs_tools'} nor PYTHONPATH "
+                         "has it; the split cannot be scored without it")
+    sys.path.insert(0, str(tool.parent.parent))
+    try:
+        from nrs_tools import atom_lexicon   # type: ignore
+    except Exception as e:
+        raise SystemExit(f"nrs_tools.atom_lexicon ({tool}) cannot be imported ({type(e).__name__}: {e}); "
+                         "the split cannot be scored without it") from e
+    return atom_lexicon.scan
+
+
 def score(run_id: str, split_atoms: Path) -> dict:
     from ..store.state import stored_run_refusal
     why = stored_run_refusal(run_id)                     # its raw version first: another version's run is not scored
@@ -26,21 +43,14 @@ def score(run_id: str, split_atoms: Path) -> dict:
               + [g for g in GapLedger(paths.GAPS_DIR).rows + jsonl.read_strict(run_dir / "gaps.jsonl") if own(g)]):
         if g.get("id") not in {p.get("id") for p in proposed}:
             proposed.append(g)
-    sys.path.insert(0, str(paths.REPO.parents[0] / "ontology_provenance" / "nrs_tools"))
-    try:
-        from atom_lexicon import scan   # type: ignore
-    except Exception:
-        scan = None
-    hits = set()
-    for g in proposed:
-        if scan:
-            a, v = scan(g.get("span", "") + " " + str(g.get("proposal", "")))
-            hits |= (a | v) & test_only
+    scan = _scanner()
+    found = [(a | v) & test_only for a, v in (scan(g.get("span", "") + " " + str(g.get("proposal", ""))) for g in proposed)]
+    hits = set().union(*found)
     recall = len(hits) / len(test_only) if test_only else 1.0
-    precision = (sum(1 for g in proposed if scan and ((lambda r: (r[0] | r[1]) & test_only)(scan(g.get("span", "") + " " + str(g.get("proposal", ""))))) ) / len(proposed)) if proposed else 1.0
+    precision = sum(1 for f in found if f) / len(proposed) if proposed else 1.0
     approximations = []
     acc = run_dir / "accepted_nodes.jsonl"
-    if acc.exists() and scan:
+    if acc.exists():
         for l in acc.read_text(encoding="utf-8").splitlines():
             if not l.strip():
                 continue

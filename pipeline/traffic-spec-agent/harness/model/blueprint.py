@@ -320,8 +320,7 @@ class ConceptRecord:
         """Atom ids the contract's elements map to (attribute values kept as `atom=value`)."""
         return {a for e in self.elements() for a in e.get("atoms", [])}
 
-    def claimed_names(self) -> set[str]:
-        return {c.split("=")[0].replace(".", "_") for c in self.claimed_atoms()}
+    claimed_names = Node.claimed_names
 
     def refs(self) -> set[str]:
         """Concept ids the elements map to."""

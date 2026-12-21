@@ -137,7 +137,7 @@ class Options:
     label_repair_budget: int = 10                  # label repairs over the whole run, all laws together (a count, not an amount: the run's spending limits still bound every session)
     review_stage: bool = False                     # a review launch: each law's rules reviewed by the spec reviewer, permission laws exempted; it plans, codes and label-checks nothing
     behaviour_reviewer: Optional[str] = None       # a review or labels launch may name the reviewer its run's first review entry fixed (none: that one); never a launch that generates
-    review_coverage: str = "bounded"               # fixed at the run's start: `bounded` (no finding and only holes the review may leave open: `spec_conditional`, counted apart and carried); `strict` is retired, refused for a new run and kept by a run that fixed it
+    review_coverage: str = "bounded"               # fixed at the run's start: `bounded` (no finding and only holes the review may leave open: `spec_conditional`, counted apart and carried), the only policy
     review_repair_attempts: int = 2                # review repairs rolled back per law, kept across restarts and stages
     review_property_attempts: int = 2              # failed reviews per law (`property_failures`) before the law stops
     review_infra_attempts: int = 3                 # per law: a call refused before it was sent, or a check that did not run
@@ -147,7 +147,7 @@ class Options:
 
 
 #: The cross-law dependency policy this harness implements: a node of one law may compose another
-#: law's node once that node is usable for building (`Run.provider_code`), whatever the formal
+#: law's node once that node is usable for building (`Availability.code`), whatever the formal
 #: acceptance of its law; a law's acceptance is checked on the usability of everything it reaches.
 DEPENDENCY_POLICY = "build_usable_v1"
 
@@ -258,9 +258,8 @@ class Run:
         f = paths.run_dir(run_id) / "options.json"
         if not f.exists():
             raise SystemExit(f"no run `{run_id}` under {paths.RESULTS}")
-        why = saved_version_refusal(f.parent)              # its raw version, before anything is recovered, restored or written
+        why = stored_run_refusal(run_id)                   # its raw version and its chain's, before anything is recovered, restored or written
         d = json.loads(f.read_text(encoding="utf-8")) if why is None else {}
-        why = why or (chain_version_refusal(d["base_run"], run_id) if d.get("base_run") else None)
         bad = policy_defects(d) if why is None else []
         if bad:                                            # the policy the run was started on, read raw: never completed
             why = "its options.json holds no whole acceptance policy (" + "; ".join(bad) + ")"
@@ -468,18 +467,12 @@ class Run:
 
     def usable_nodes(self, for_law: str | None, **view) -> dict[str, dict]:
         """The one rule of when a node may be composed (by a plan, a scheduled coding task, a registry
-        entry a caller relies on): the published nodes (`all_nodes`) whose `provider_code` for a node
+        entry a caller relies on): the published nodes (`all_nodes`) whose `Availability.code` for a node
         of `for_law` is `USABLE` (`for_law` None: a caller of no law). A fenced or superseded node, one
         whose law waits for the operator or is planned again, and one without admission evidence are
         left out; a law's formal acceptance plays no part. `view` as `Availability` takes it."""
         av = Availability(self, **view)
         return {nid: rec for nid, rec in self.all_nodes().items() if av.code(nid, for_law) == USABLE}
-
-    def provider_code(self, nid: str, for_law: str | None, **view) -> str:
-        """Whether node `nid` may be used to build a node of `for_law` (`USABLE`), or why not: the code
-        of `Availability.code`, computed from the run's state as it is now (`view` as
-        `Availability` takes it)."""
-        return Availability(self, **view).code(nid, for_law)
 
     @property
     def admission_file(self) -> Path:

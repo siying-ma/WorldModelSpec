@@ -59,9 +59,9 @@ whose settlement may free room, up to `max_wait` seconds; it raises `BudgetPause
 flight or the wait ends, as does an API answer of exhausted quota: the run pauses, resumable once the
 operator raises the limit. It is never a law's failure, a deferral or a spent attempt.
 
-The run-wide send gate. A `stop` row (`STOP_REASONS`: an answer from another model or channel than
-the run fixed, a settled cost beyond its reservation, a kept answer lost or changed, a review request
-the API rejected as such, an answer whose cost the price table cannot give: `unpriced`) stops every real
+The run-wide send gate. A `stop` row (`STOP_REASONS`: an answer from another model than the run
+fixed, a settled cost beyond its reservation, a review request the API rejected as such, an answer
+whose cost the price table cannot give: `unpriced`) stops every real
 send of the run, of every role: every reservation reads the run's usage file under the run's lock
 (`results/<run>/.usage.lock`, which every writer of the file takes, in any process) and is refused
 (`RunStopped`, a pause) while a stop has no `acknowledged` row. A settlement and the stop it causes
@@ -99,7 +99,7 @@ VENDORS = ("openai", "anthropic")
 #: The operator's price table a run reads when its options name none (`model_prices`).
 DEFAULT_PRICES = paths.REPO / "config" / "model_prices.json"
 #: Why a run's sends are stopped until the operator acknowledges it.
-STOP_REASONS = ("wrong_model", "wrong_channel", "bound_violated", "response_missing", "api_rejected", "unpriced")
+STOP_REASONS = ("wrong_model", "bound_violated", "api_rejected", "unpriced")
 #: Where a settled cost comes from: the answer's usage at the table's prices, a charge read from the
 #: provider's own records, or the reservation, settled conservatively because the charge is not known.
 COST_SOURCES = ("reservation", "provider_usage", "channel")

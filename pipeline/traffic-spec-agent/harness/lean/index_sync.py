@@ -117,7 +117,6 @@ def write_index(only_nodes: list[str] | None = None, only_concepts: list[str] | 
              if c not in off and (only_concepts is None or c in set(only_concepts))]
     wimports = [f"import {nodeid.witness_module(i)}" for i in wids] + [f"import {nodeid.concept_witness_module(c)}" for c in cwids]
     wbody = " ++\n  ".join(f"{nodeid.witness_namespace(i)}.scenarios" for i in wids) or "[]"
-    cbody = " ++\n  ".join(f"{nodeid.concept_witness_namespace(c)}.scenarios" for c in cwids) or "[]"
     ibody = " ++\n  ".join(f"{nodeid.concept_witness_namespace(c)}.instances" for c in cwids) or "[]"
     tagged = _lean_list([f'("{i}", {nodeid.witness_namespace(i)}.scenarios)' for i in wids]
                         + [f'("{c}", {nodeid.concept_witness_namespace(c)}.scenarios)' for c in cwids])
@@ -129,7 +128,6 @@ def write_index(only_nodes: list[str] | None = None, only_concepts: list[str] | 
         f"def allScenarios : List Scenario := {wbody}\n"
         "/-- Every registered concept instance and its scenarios, in file order. -/\n"
         f"def allInstances : List Concept.Instance := {ibody}\n"
-        f"def allConceptScenarios : List Scenario := {cbody}\n"
         "/-- The rules every witness runs against: the registered rules and the concept instances. -/\n"
         "def witnessRules : List Rule := allRules ++ allInstances.filterMap (Concept.asRule allConcepts)\n"
         "/-- Every registered witness list, under the id of the node or concept that owns it. -/\n"

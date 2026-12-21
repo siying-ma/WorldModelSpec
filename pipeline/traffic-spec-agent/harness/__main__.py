@@ -190,8 +190,8 @@ class Cli:
         `model_prices`; `aggregate_verifier_model` (required), `aggregate_verifier_effort`,
         `aggregate_verifier_budget_usd`; `label_repair` (each law whose plan is gated is checked on the training
         recordings inside the loop and routed by its outcome; off, a gated node is accepted and the frozen library
-        is scored by `label_check` after the run) with `label_dataset` (those recordings, by default the training
-        package; several datasets, each built from its own delivery and read apart, are named joined by a comma);
+        is scored by `label_check` after the run) with `label_dataset` (those recordings; several
+        datasets, each built from its own delivery and read apart, are named joined by a comma);
         `definition_precedence`; `copy_from` (a subset run's source, at the first launch of its generation stage only, its
         `laws` the files `python -m scripts.subset_laws <run> <source run> <corpus laws.jsonl> <law id>...` wrote: every law
         the subset does not list is copied from that run once, with its records, their files and what they read, and the
@@ -200,8 +200,7 @@ class Cli:
         recordings in `config/acquisition_profiles.json`: its reviewed parameter is every `heading_since` step bound; without
         one no rule may read `heading_since`); `review_stage` (a review launch: each law's rules reviewed, no
         plan, code or label check), with the review configuration a new run fixes: `review_coverage` (`bounded`,
-        the default and the only policy a new run takes; `strict` is read only on a run that fixed it before it was
-        retired), `review_repair_attempts`, `review_property_attempts`, `review_infra_attempts`,
+        the default and the only policy), `review_repair_attempts`, `review_property_attempts`, `review_infra_attempts`,
         `behaviour_review_budget_usd`; `behaviour_reviewer` (a review or labels launch only, never kept for the next
         launch: the reviewer the run's first review entry fixed, which `stage enter --kind review` names); `restart` (discard an interrupted iteration);
         `dry_run`; `force_takeover`. Returns 0 only when the run ends `complete`."""
@@ -231,14 +230,8 @@ class Cli:
                                                                           "review_stage", "behaviour_reviewer")}
         kw.update(given)
         kw.setdefault("laws", DEFAULT_LAWS); kw.setdefault("ontology", DEFAULT_ONTOLOGY); kw.setdefault("reading", DEFAULT_READING)
-        if kw.get("label_deferred"):                           # no dataset on a machine that defers its label checks
-            if kw.get("label_dataset"):
-                raise SystemExit("--label_deferred reads no training recording: do not give --label_dataset")
-        elif kw.get("label_repair") and not kw.get("label_dataset") and not kw.get("review_stage"):
-            kw["label_dataset"] = saved.get("label_dataset")
-            if not kw["label_dataset"]:
-                raise SystemExit("--label_repair reads training recordings: name their dataset folders with --label_dataset "
-                                 "(each a folder of pipeline/datasets/, several joined by a comma)")
+        if kw.get("label_repair") and not kw.get("label_deferred") and not kw.get("review_stage") and not kw.get("label_dataset"):
+            kw["label_dataset"] = saved.get("label_dataset")   # the recordings the run named; `check_options` refuses a launch without
         for k in ("laws", "ontology", "reading", "definition_precedence", "model_prices"):
             if kw.get(k):
                 kw[k] = _p(str(kw[k]))
