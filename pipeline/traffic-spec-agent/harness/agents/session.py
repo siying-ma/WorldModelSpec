@@ -285,10 +285,10 @@ def model_identity(name: Optional[str], run_or_aliases=None) -> Optional[str]:
     return aliases.get(name, name)
 
 
-def same_models(identity: Optional[str], prices=None) -> list[str]:
-    """The names the operator's price table (`prices`: a table's path, None: the default table,
-    `budget.price_table`) declares the same model as `identity` (`SAME_MODEL_AS`), sorted; none for None."""
-    return sorted(k for k, r in budget.price_table(prices).items()
+def same_models(identity: Optional[str]) -> list[str]:
+    """The names the operator's default price table (`budget.price_table`) declares the same model as
+    `identity` (`SAME_MODEL_AS`), sorted; none for None."""
+    return sorted(k for k, r in budget.price_table(None).items()
                   if identity and isinstance(r, dict) and r.get(SAME_MODEL_AS) == identity)
 
 
@@ -635,7 +635,7 @@ def _over(cost: float, reserved: float, token: str) -> Optional[dict]:
 
 
 def call_once(prompt: str, call_dir: Path, opts: Options, *, model: str, effort: Optional[str], max_output_tokens: int,
-              label: str, served_models, timeout: Optional[float] = None, stop_fields: Optional[dict] = None) -> CallOutcome:
+              label: str, served_models, stop_fields: Optional[dict] = None) -> CallOutcome:
     """Send one tool-less call of the second vendor exactly once and record what became of it, in
     order:
     - build its one request body (`openai_runner.call_body`, service tier `default`; the model named
@@ -689,7 +689,7 @@ def call_once(prompt: str, call_dir: Path, opts: Options, *, model: str, effort:
     stopped = ledger.stops()
     if stopped:                                            # the send gate, before anything is written
         raise budget.RunStopped(budget._stopped_why(stopped))
-    wait = timeout if timeout is not None else opts.session_timeout
+    wait = opts.session_timeout
     call_dir.mkdir(parents=True, exist_ok=True)
     _keep_request(call_dir, create, bind["create_sha256"])
     token = ledger.reserve_body(name, len(create), max_output_tokens, label, bind)
@@ -868,9 +868,9 @@ def finished(out_dir: Path, label: str = "session") -> bool:
     return r is not None and not r.get("failure") and not r.get("stopped")
 
 
-def cut_off_of(out_dir: Path, label: str = "session") -> Optional[str]:
+def cut_off_of(out_dir: Path) -> Optional[str]:
     """Why the last launch of a task was cut off, from its record, or None."""
-    return (last_launch(out_dir, label) or {}).get("cut_off")
+    return (last_launch(out_dir, "session") or {}).get("cut_off")
 
 
 #: The longest any one request of a tool session may run; the session's own deadline bounds it further.
