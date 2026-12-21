@@ -21,7 +21,7 @@ from __future__ import annotations
 import re, sys
 from pathlib import Path
 
-from harness.model.ontology import NOT_KINDS
+from harness.model.ontology import CODES, ENUM, NOT_KINDS, ROW
 
 REPO = Path(__file__).resolve().parents[1]
 ATOMS = REPO / "ontology" / "ATOMS.md"
@@ -70,13 +70,10 @@ KIND_ENUMS = {"ru": ("RoadUserClass", NOT_KINDS["ru"]), "st": ("StructureKind", 
               "dev": ("DeviceKind", NOT_KINDS["dev"])}
 FAMILIES = ("ru", "kin", "st", "dev", "sig", "env", "rel")
 
-ROW = re.compile(r"^\| `((?:ru|kin|st|dev|sig|env|rel|prim)\.[a-z_]+)` \| (.*)$")
-ENUM = re.compile(r"\*\*(\w+)\*\* ∈ \{([^}]*)\}")
 DIRSET = re.compile(r"with dir ∈ \{([^}]*)\}")
 REFINES = re.compile(r"\*\*Refines:\*\*\s*(\S+)")
 REFINES_ID = re.compile(r"^`(st\.[a-z_]+)`$")
 ABSTRACT = re.compile(r"^\*\*Abstract\.\*\*")
-CODES = re.compile(r"\*\*code\*\*, [^:]*: ([^*|;]+?)(?:;| \*\*Not)|\*\*code\*\*: ([^*|;]+?)(?:;| \*\*Not)")
 
 #: How ATOMS.md writes two units Core's decoder spells otherwise; `boolean` is no quantity.
 ONTOLOGY_SPELLING = {"m/s²": "m/s^2", "1": "ratio"}

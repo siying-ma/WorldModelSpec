@@ -620,6 +620,7 @@ def ontology(path: Path) -> dict:
 def core_names(core: Path) -> dict:
     """What Core's decoder accepts: boolean atom names (with the class names), measure names, the kinds
     a quantifier ranges over, the explicit argument sorts of `atomArgSorts`, and the unit names."""
+    from ..model import units as units_model
     rd = lambda *p: Path(core, *p).read_text(encoding="utf-8")
     sem = rd("Language", "Semantics.lean")
     attrs = surface.string_list_names(sem, "boolAtomNames")
@@ -629,9 +630,7 @@ def core_names(core: Path) -> dict:
              "device": spellings("Device.lean", "DeviceKind"),
              "road_user": spellings("RoadUser.lean", "RoadUserClass")}
     classes = {"st_" + k for k in kinds["region"]} | {"dev_" + k for k in kinds["device"]} | {"ru_" + k for k in kinds["road_user"]}
-    exp = rd("Language", "Export.lean")
-    a = exp.index("def PUnit'.toJson")
-    units = re.findall(r'=> "([a-z_]+)"', exp[a:exp.index("def Q.toJson", a)])
+    units = list(units_model.json_tags(rd("Language", "Export.lean")).values())
     return {"bool": set(attrs) | classes, "measures": set(measures), "kinds": kinds,
             "arg_sorts": surface.explicit_arg_sorts(sem), "units": units}
 

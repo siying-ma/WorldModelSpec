@@ -21,6 +21,12 @@ def _between(text: str, start: str, end: str) -> str:
     return text[i:text.index(end, i)]
 
 
+def json_tags(export: str) -> dict[str, str]:
+    """Each Core unit → how exported JSON names it, in `PUnit'.toJson` of `export` (the text of
+    `Language/Export.lean`), in its order."""
+    return dict(re.findall(r"\| \.(\w+) => \"(\w+)\"", _between(export, "def PUnit'.toJson", "def Q.toJson")))
+
+
 @lru_cache(maxsize=1)
 def _spec() -> dict:
     ctor = {}                                           # a `Units` constructor of one integer → its factor
@@ -38,7 +44,7 @@ def _spec() -> dict:
         for spelling in re.findall(r'"([^"]+)"', m.group(1)):
             factors[spelling] = (m.group(2), k)
     units = re.findall(r"\| (\w+)", _between(_core("Vocab/Params.lean"), "inductive PUnit'", "deriving"))
-    tags = dict(re.findall(r"\| \.(\w+) => \"(\w+)\"", _between(_core("Language/Export.lean"), "def PUnit'.toJson", "def Q.toJson")))
+    tags = json_tags(_core("Language/Export.lean"))
     dims = {}
     for m in re.finditer(r"\| \.(\w+) => (?:⟨(-?\d+), (-?\d+), (-?\d+), (-?\d+)⟩|one)", _between(_core("Evidence/Certificate.lean"), "def ofUnit", "def render")):
         dims[m.group(1)] = tuple(int(m.group(i)) for i in range(2, 6)) if m.group(2) else (0, 0, 0, 0)
