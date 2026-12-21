@@ -280,10 +280,11 @@ def refresh_inactive(run: Run) -> None:
 
 
 def subset_command(run: Run, opts: Options, node_ids: list[str]) -> str:
-    """The subset continuation that re-plans the laws of these nodes: a subset run copying from this
-    run (from its base run when it is a test run), its corpus the source's."""
+    """The subset continuation that re-plans the laws of these nodes, for a test run (the one launch
+    `admission_preflight` stops on them): a subset run copying from its base run, its corpus the
+    source's."""
     laws = {Node(run.all_nodes()[i]).law for i in node_ids if i in run.all_nodes()}
-    source = opts.base_run if opts.mode == "test" and opts.base_run else opts.run_id
+    source = opts.base_run
     try:
         corpus = copy_entry.source_corpus(source)
     except (ValueError, KeyError):
@@ -340,7 +341,7 @@ def admission_preflight(run: Run, opts: Options, reading, base: dict, context_ba
     fenced, or calls or composes a fenced record, with the subset continuation that re-plans those
     nodes' laws; when a check could not be made (a gate or program that did not run, a law in no
     corpus); a fenced concept alone stops nothing, since its successor comes through the planner of
-    the laws that need it. A split run (`label_deferred`, `review_stage`, `label_stage`, or a handoff manifest) has no
+    the laws that need it. A split launch (`label_deferred`, `review_stage`, `label_stage`) has no
     supported way to replace a kept node under its id in its review and labels stages, and is not
     stopped for one: with `ledger`, each law whose kept node a gate or context check rejected goes back
     to its planner in a generation launch, or else is held on `decision:<law>`, and each law whose kept
@@ -374,7 +375,7 @@ def admission_preflight(run: Run, opts: Options, reading, base: dict, context_ba
     kept = sorted(i for i in run.fenced if i in run.all_nodes() and not awaits_returned(run, i))
     if not kept:
         return notes, ""
-    split = opts.label_deferred or opts.label_stage or opts.review_stage or (run.dir / "handoff" / "manifest.json").exists()
+    split = opts.label_deferred or opts.label_stage or opts.review_stage
     if split and ledger is not None:
         return notes + split_fence_routes(run, ledger, kept, generation=bool(opts.label_deferred)), ""
     lines = [f"`{i}`: {run.fenced[i].get('evidence', '')[:240]}" for i in kept]
@@ -805,14 +806,12 @@ def gap_waits(routes: dict, nodes: list[Node]) -> dict[str, list[str]]:
     from the iteration's gap routes (law ↦ the nodes whose record carries a gap, the law's pending gaps,
     and `waits`, each such node's own pending gaps): every node whose record carries a gap, and every
     unpublished node of `nodes` that composes one of its own law, directly or through another, with the
-    gaps of those it reaches. A route without `waits` (a snapshot written before it) gives each node it
-    names every pending gap of its law, so no wait is lost. A node whose gaps were all decided is kept
-    with none: it is still not coded, and no dependent waits on it."""
+    gaps of those it reaches. A node whose gaps were all decided is kept with none: it is still not
+    coded, and no dependent waits on it."""
     out: dict[str, list[str]] = {}
     for r in routes.values():
-        waits = r.get("waits")
         for i in r["nodes"]:
-            out[i] = list(waits.get(i, [])) if isinstance(waits, dict) else list(r["gaps"])
+            out[i] = list(r["waits"].get(i, []))
     carriers = set(out)
     law_of = {**{i: nodeid.law_of(i)[0] for i in carriers}, **{n.id: n.law for n in nodes}}
     changed = True
@@ -839,8 +838,7 @@ def release_decided_gaps(routes: dict, decided: dict[str, tuple[str, str]]) -> N
         if not hit:
             continue
         r["gaps"] = [g for g in r["gaps"] if g not in decided]
-        if isinstance(r.get("waits"), dict):
-            r["waits"] = {i: [g for g in ids if g not in decided] for i, ids in r["waits"].items()}
+        r["waits"] = {i: [g for g in ids if g not in decided] for i, ids in r["waits"].items()}
         r["routed"] = r["routed"] + [f"gap {g}, filed for `{law}`, which the operator {decided[g][0]}: {decided[g][1]}" for g in hit]
 
 
@@ -906,13 +904,12 @@ def describe_codes(codes: dict[str, str]) -> str:
     return "composes or calls " + ", ".join(f"`{d}` ({c})" for d, c in sorted(codes.items())) + ", not usable for building"
 
 
-def operator_roots(run: Run, ledger: Ledger, ident: str, code: str, who: str, to_user: list[str],
+def operator_roots(run: Run, ledger: Ledger, ident: str, code: str, to_user: list[str],
                    gap_laws=frozenset()) -> set[str]:
     """The root laws a dependency whose route is `operator` waits on: the laws whose own blocks hold
     the record its code ends at (`unavailable_roots`, with the planned laws of `gap_laws` as roots). A
     fenced node whose law is not yet held puts that law on `decision:<law>` first, with the fence's
-    evidence. A record of no law of the ledger (an inherited node) gives no root: the law of `who` is
-    then its own root."""
+    evidence. A record of no law of the ledger (an inherited node) gives no root."""
     ids, last = code_chain(ident, code)
     t = ids[-1]
     rec = run.all_nodes().get(t)
@@ -959,7 +956,7 @@ def route_unusable(run: Run, ledger: Ledger, law: str, codes: dict[str, str], wh
     if operator:
         rules = {}
         for d, c in sorted(operator.items()):
-            rules[d] = operator_roots(run, ledger, d, c, who, to_user, set(gap_tokens or {})) or {law}
+            rules[d] = operator_roots(run, ledger, d, c, to_user, set(gap_tokens or {})) or {law}
         hold_on_unavailable(ledger, law, rules, [describe_codes(operator)], who, notes, to_user, run_id, gap_tokens)
         return "operator"
     planner = {d: c for d, c in codes.items() if routes[d] == "planner"}
@@ -1060,7 +1057,7 @@ def cross_law_targets(n: Node) -> list[str]:
     return sorted({str(c.get("rule")) for c in n.dependencies() if c.get("rule") and nodeid.law_of(str(c.get("rule")))[0] != n.law})
 
 
-def write_pins(run: Run, entries: dict, nodes: list[Node], plan: dict[str, dict]) -> dict[str, dict]:
+def write_pins(run: Run, nodes: list[Node], plan: dict[str, dict]) -> dict[str, dict]:
     """The pin of each record (`planned_on`): the digest of every other law's node it composes, as the
     validated stage finds it (published, else the plan record the validator knew it by, held, under
     repair or of this plan), written on the record.
@@ -1723,14 +1720,14 @@ def generated_prompts_digest(core: str) -> str:
 CORE_LOGICAL = "library/TrafficSpec/Core"
 
 
-def core_digest(core: Path | None = None) -> str:
-    """The semantic input `core`: over every `.lean` file under the Core directory in force (`core`,
-    else `paths.CORE`), in path order, each one's logical name (`library/TrafficSpec/Core/<its path
+def core_digest() -> str:
+    """The semantic input `core`: over every `.lean` file under the Core directory in force
+    (`paths.CORE`), in path order, each one's logical name (`library/TrafficSpec/Core/<its path
     under the Core directory>`) and bytes; 24 hex digits. The name never depends on where the library
     lies (a candidate's copy, an exported checkout), so the same Core gives the same digest everywhere;
     a changed, added, removed or renamed file changes it."""
     import hashlib
-    core = Path(core or paths.CORE)
+    core = Path(paths.CORE)
     h = hashlib.sha256()
     for p in sorted(core.rglob("*.lean")):
         if p.is_file():
@@ -1875,7 +1872,7 @@ def record_limit_changes(run: Run, saved: dict, opts: Options) -> list[dict]:
     return rows
 
 
-def first_stage(run: Run, opts: Options, semantic: dict) -> dict:
+def first_stage(opts: Options, semantic: dict) -> dict:
     """The `open` row of a new run's first stage: `G0`, a generation stage, or for a test run
     (`--mode test`) `T0`, a test stage that also names its base run and the digest of that run's
     records it is built over; on this checkout's code (with the commit `--source_commit` names, or
@@ -2124,7 +2121,7 @@ def _run_loop(opts: Options) -> dict:
     owner.acquire(opts.run_id, force=opts.force_takeover)
     run.dir.mkdir(parents=True, exist_ok=True)
     if new:                                              # a new run's stage record is its first file, its contract the second
-        stage = first_stage(run, opts, semantic)
+        stage = first_stage(opts, semantic)
         jsonl.write_atomic(run.dir / stages.STAGES_FILE, json.dumps(stage, ensure_ascii=False) + "\n")
         write_options(run, opts, semantic, saved_roots)
     if declared is not None:
@@ -2341,7 +2338,7 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
     if opts.label_stage:                               # a label stage plans and codes nothing new: it checks and repairs
         return label_iteration(run, opts, prog, persist, ledger, concept_ledger, gap_ledger, by_id, defs, onto, training)
     if opts.review_stage:                              # a review stage runs the spec reviewer: no plan, code or label
-        return review_iteration(run, opts, prog, persist, ledger, concept_ledger)
+        return review_iteration(run, prog, persist, ledger, concept_ledger)
 
     # --- aggregates: reconcile admissions before any repair, plan, validation or coding work.
     # Planned nodes are claimants too: resuming after planning must not silently replace the
@@ -2794,8 +2791,7 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
                 cycle_held.add(law)
                 notes.append(f"`{law}`: {why}")
                 run.pending_notices.append(f"`{law}`: {why} (python -m harness reopen {opts.run_id} --laws {law})")
-        case_gapped, case_pending = route_missing_cases(run, ledger, gap_ledger, by_law_verdicts, law_of_id, opts.run_id, notes, to_user,
-                                                        gaps_filed)
+        case_gapped, case_pending = route_missing_cases(run, ledger, gap_ledger, by_law_verdicts, opts.run_id, to_user, gaps_filed)
         rest = sorted(law for law, vs in by_law_verdicts.items() if law in ledger.entries and law not in cycle_held and law not in case_gapped
                       and not any(v.kind == validate_a.FAIL for v in vs) and any(v.kind == "return" for v in vs))
         while rest:
@@ -2840,7 +2836,7 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
         plan_now = active_plan_records(run, node_ledger, [v.node for v in verdicts])   # every record the validator knew
         # a held record keeps the pin it was planned with, or has none: only the plan's records and the repairs' new ones are pinned
         pinned = [v.node for v in verdicts if v.kind == "accept" and v.node.id not in run.all_nodes() and v.node.id not in held_ids]
-        prog["pins"] = write_pins(run, ledger.entries, pinned, plan_now)
+        prog["pins"] = write_pins(run, pinned, plan_now)
         # and the call interface of every concept it calls, as validated beside it (this iteration's repaired records included)
         known_concepts = {**{cv.concept.id: cv.concept.raw for cv in concept_verdicts if cv.kind == "accept"}, **run.all_concepts()}
         prog["interface_pins"] = write_interface_pins(pinned, known_concepts)
@@ -3643,7 +3639,7 @@ def label_iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger
     return "", ""
 
 
-def review_iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, concept_ledger: ConceptLedger) -> tuple[str, str]:
+def review_iteration(run: Run, prog: dict, persist, ledger: Ledger, concept_ledger: ConceptLedger) -> tuple[str, str]:
     """An iteration of a review launch (`review_stage`): each law to review is reviewed by the run's
     reviewer, each permission-only law gets its exemption, and the laws only the operator can move are
     held (`behaviour_review.review_iteration`); no plan, code, label check or repair. Taken up again on
@@ -3946,7 +3942,7 @@ def revalidate_acceptance(run: Run, ledger: Ledger, to_user: list[str] | None = 
             tu = to_user if to_user is not None else []
             for n, p, c in why[law]:
                 if c == FENCED:
-                    roots |= operator_roots(run, ledger, p, c, law, tu)
+                    roots |= operator_roots(run, ledger, p, c, tu)
                 elif c in (OPERATOR, "blocked", "failed"):
                     owner = p if p in ledger.entries else Node(run.all_nodes()[p]).law if p in run.all_nodes() else nodeid.law_of(p)[0]
                     roots |= set(unavailable_roots(ledger, {}).get(owner, set()))
@@ -4463,8 +4459,8 @@ def label_route(run: Run, ledger: Ledger, training, to_user: list[str]) -> dict[
     return routed
 
 
-def route_missing_cases(run: Run, ledger: Ledger, gap_ledger, by_law_verdicts: dict, law_of_id, run_id: str,
-                        notes: list[str], to_user: list[str], gaps_filed: list) -> tuple[set[str], list[dict]]:
+def route_missing_cases(run: Run, ledger: Ledger, gap_ledger, by_law_verdicts: dict, run_id: str, to_user: list[str],
+                        gaps_filed: list) -> tuple[set[str], list[dict]]:
     """Each returned record that composes a case its target does not declare (`validate_a.MISSING_CASE`),
     before the batch's returned laws are settled: a request whose `case_requests.LIMIT` returns of the
     target's version were made files a gap naming the caller, the target, the case, the version and the
