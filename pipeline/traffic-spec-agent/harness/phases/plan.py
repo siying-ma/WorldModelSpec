@@ -545,7 +545,7 @@ def repair_context(run: Run, node, law: corpus.Law, siblings: list) -> str:
     return "\n".join(out) + "\n"
 
 
-def run_plan(run: Run, laws: list[corpus.Law], defs: list[dict], tag: str = "", pending: list[dict] | None = None,
+def run_plan(run: Run, laws: list[corpus.Law], tag: str = "", pending: list[dict] | None = None,
              evidence: str | None = None, line: str | None = None) -> Path:
     """One plan session over `laws`. With a `tag` the session writes under `iter/plan/<tag>/` (one
     batch of several); `pending` lists the nodes and concept records earlier batches of this

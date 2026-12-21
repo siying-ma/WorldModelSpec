@@ -2522,7 +2522,7 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
             under_repair = [r.raw for r in repaired]           # the planner reuses these ids and proposes none of them again
             cut_off_laws: list[str] = []                        # laws of a plan session stopped at its cap: their missing nodes are not the law's
             if len(batches) == 1:
-                plan_dir = plan_phase.run_plan(run, batches[0], defs, pending=under_repair)
+                plan_dir = plan_phase.run_plan(run, batches[0], pending=under_repair)
                 if session.cut_off_of(plan_dir):
                     cut_off_laws += [lw.id for lw in batches[0]]
                 unreadable(plan_dir, batches[0])
@@ -2530,7 +2530,7 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
             else:
                 dirs, pending = [], list(under_repair)
                 for k, batch in enumerate(batches, 1):
-                    d = plan_phase.run_plan(run, batch, defs, tag=f"batch-{k:02d}", pending=pending)
+                    d = plan_phase.run_plan(run, batch, tag=f"batch-{k:02d}", pending=pending)
                     if session.cut_off_of(d):
                         cut_off_laws += [lw.id for lw in batch]
                     if unreadable(d, batch):

@@ -625,7 +625,7 @@ def previous_block(st: dict) -> str:
     return "\n".join(out) + "\n"
 
 
-def prompt_parts(run, txn, law: corpus.Law, defs: list[dict], onto, repairs: int, line: str = "label", row: dict | None = None,
+def prompt_parts(run, txn, law: corpus.Law, onto, repairs: int, line: str = "label", row: dict | None = None,
                  findings: str = "") -> dict[str, str]:
     """The `node_repair.md` parts of a law-level repair on its `line` (`label`, `joint` or `review`, `review_repair.line_of`): the
     law's own parts; its state (the label check's sentence where it was label-checked, the repair goal
@@ -804,7 +804,7 @@ def rejected_block(e: DiffRefused) -> str:
             "before it, unless the change ends at the end of the file.\n")
 
 
-def run_session(run, txn, law: corpus.Law, defs: list[dict], onto, repairs: int,
+def run_session(run, txn, law: corpus.Law, onto, repairs: int,
                 to_user: list[str] | None = None, line: str = "label", row: dict | None = None, save=None) -> tuple[Path, Output]:
     """The session for a law, with one re-ask on an unreadable output, on revised records the
     candidate's validator refuses (`record_defects`) or on a `lean.diff` the repair would refuse
@@ -823,7 +823,7 @@ def run_session(run, txn, law: corpus.Law, defs: list[dict], onto, repairs: int,
     st = run.label_states[law.id]
     shown = line in ("joint", "review")
     findings = shown_findings(run, law.id, line, row)
-    parts = prompt_parts(run, txn, law, defs, onto, repairs, line, row, findings)
+    parts = prompt_parts(run, txn, law, onto, repairs, line, row, findings)
     key = input_digest(run, parts, st, findings)
     with RUN_STATE:
         if st.get("active") and st["active"].get("input") != key:
@@ -1424,7 +1424,7 @@ def concept_fix(run, txn, rep, d: Path, defs: list[dict]) -> tuple[list, list[tu
                                                                  if k == "callers"}, **new})], [("concept", rep.concept)]
 
 
-def replan(run, txn, law: corpus.Law, defs: list[dict], to_user: list[str], evidence: str, line: str) -> tuple[list, list[tuple[str, str]]]:
+def replan(run, txn, law: corpus.Law, to_user: list[str], evidence: str, line: str) -> tuple[list, list[tuple[str, str]]]:
     """A law planned again inside the candidate: a plan session over the law alone, shown `evidence`
     (`replan_evidence`, what the repair that withdrew it was shown) and the plan rules of that repair's
     `line`, its new cut and every node (and
@@ -1434,7 +1434,7 @@ def replan(run, txn, law: corpus.Law, defs: list[dict], to_user: list[str], evid
     from .plan import operator_notes, run_plan
     with txn.inside():                                 # its validator, run from the session, reads the candidate
         txn.write_scope()
-        plan_dir = run_plan(txn.view, [law], defs, tag=f"label-{law.id}", evidence=evidence, line=line)
+        plan_dir = run_plan(txn.view, [law], tag=f"label-{law.id}", evidence=evidence, line=line)
     deliver_operator_notes(run, to_user, operator_notes(plan_dir))
     nodes = [n for n in blueprint.load(plan_dir / "blueprint.jsonl") if n.raw.get("law_refs", [None])[0] == law.id]
     if not nodes:
@@ -2105,7 +2105,7 @@ def _repair(run, txn, law, defs, onto, repairs, plans, out: Output, gaps: list, 
     st = run.label_states[law.id]
     with RUN_STATE:
         st.pop("last_coders", None)
-    d, read = run_session(run, txn, law, defs, onto, repairs, to_user, line=line, row=row, save=save)
+    d, read = run_session(run, txn, law, onto, repairs, to_user, line=line, row=row, save=save)
     out.__dict__.update(read.__dict__)
     out.records = [r if isinstance(r, ConceptRecord) else Node(catalogued(txn, r.raw)) for r in out.records]
     if out.errors:
@@ -2141,7 +2141,7 @@ def _repair(run, txn, law, defs, onto, repairs, plans, out: Output, gaps: list, 
         return "gap"
     replanned: frozenset[str] = frozenset()
     if "plan" in kinds:
-        more, coder = replan(run, txn, law, defs, to_user, replan_evidence(
+        more, coder = replan(run, txn, law, to_user, replan_evidence(
             run, law.id, repairs, line, row, [w for w in out.withdrawals if w["withdraw"].get("kind") == "plan"]), line)
         replanned = frozenset(i for _k, i in coder)
         changes = changes + more
