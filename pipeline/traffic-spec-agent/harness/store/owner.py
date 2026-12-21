@@ -14,8 +14,7 @@ environment. Where the record cannot be read (missing, empty or damaged, in a li
 lock), or a recorded group holds a process carrying an owner nonce and no library path, it also
 refuses, naming them, since their library cannot be told. `force` ends the processes of this
 library and waits until they have ended; it never ends one whose library cannot be told, and never
-passes a live flock. A record of the earlier
-format, kept in the lock file itself, is read once and moved.
+passes a live flock.
 
 A stop request (SIGTERM, or the owner's own decision) sets `STOP`, which every session launch and
 relaunch checks. A gate a coding session of the active run invokes does not take the lock: it
@@ -164,16 +163,12 @@ def _read(text: str | None) -> dict | None:
     return d if isinstance(d, dict) and d.get("nonce") else None
 
 
-def _previous(fd) -> tuple[dict | None, bool]:
-    """(the earlier owner's record or None, whether it was in the earlier format, in the lock file)."""
+def _previous() -> dict | None:
+    """The earlier owner's record, or None when it is missing, unreadable, empty or damaged."""
     try:
-        return _read(record_path().read_text(encoding="utf-8")), False
-    except FileNotFoundError:
-        fd.seek(0)
-        old = _read(fd.read())
-        return old, old is not None
+        return _read(record_path().read_text(encoding="utf-8"))
     except OSError:
-        return None, False
+        return None
 
 
 def transitions_refusal(allow: tuple[str, str] | None = None) -> None:
@@ -212,7 +207,7 @@ def acquire(run_id: str, force: bool = False, allow: tuple[str, str] | None = No
     except SystemExit:
         fd.close()
         raise
-    prev, legacy = (None, False) if fresh else _previous(fd)
+    prev = None if fresh else _previous()
     # a process is the earlier owner's by its own environment (its nonce, or this library's path);
     # a recorded group id is only a hint, since the number may now name another process's group
     ours = sorted(set(_carrying(ENV, prev["nonce"]) if prev else []) | set(_carrying(LIB_ENV, library_id())))
@@ -244,8 +239,6 @@ def acquire(run_id: str, force: bool = False, allow: tuple[str, str] | None = No
     _FD = fd
     _RECORD = {"pid": os.getpid(), "run_id": run_id, "nonce": uuid.uuid4().hex, "pgids": [], "library": library_id()}
     _write()
-    if legacy:                                       # the earlier format's record, now moved: the lock file holds no record
-        os.ftruncate(fd.fileno(), 0)
     os.environ[ENV] = _RECORD["nonce"]
     os.environ[LIB_ENV] = library_id()
     from ..phases.candidate import recover_pending        # a transaction a stopped owner committed is completed before any use

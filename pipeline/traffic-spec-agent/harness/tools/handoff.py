@@ -406,7 +406,7 @@ def check_on_launch(run) -> None:
     m = jsonl.read_json(hd / "manifest.json", None)
     if m is None:                                       # never handed over: the run is still held to its stage's code
         stage, why = active_stage(run.dir)
-        if why is None and stage is not None:
+        if why is None:
             now = code_digest()
             base = stage.get("code_baseline") or {}
             if base.get("code", {}).get("digest") != now["digest"]:

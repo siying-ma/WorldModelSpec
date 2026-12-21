@@ -27,10 +27,10 @@ class ProfileError(ValueError):
     """The profiles file cannot be read, an entry is malformed, or a profile is not in it."""
 
 
-def load(path: Path | None = None) -> dict[str, dict]:
-    """Every profile by name (from `path`, by default the operator's file), each checked whole;
-    `ProfileError` names the first defect."""
-    path = Path(path or PROFILES)
+def load() -> dict[str, dict]:
+    """Every profile by name in the operator's file (`PROFILES`), each checked whole; `ProfileError`
+    names the first defect."""
+    path = Path(PROFILES)
     try:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
     except FileNotFoundError:
@@ -51,25 +51,25 @@ def load(path: Path | None = None) -> dict[str, dict]:
     return profiles
 
 
-def step_parameter(profile: str | None, path: Path | None = None) -> str:
+def step_parameter(profile: str | None) -> str:
     """The reading parameter that bounds the step of `heading_since` and `duration_within` under
     `profile`; `ProfileError` when
     no profile is named, the file is not readable whole, or the profile is not in it."""
     if not profile:
         raise ProfileError("the run names no acquisition profile (`--acquisition_profile`), so no reviewed parameter bounds "
                            "the step of `heading_since` or `duration_within`")
-    profiles = load(path)
+    profiles = load()
     if profile not in profiles:
-        raise ProfileError(f"acquisition profile `{profile}` is not in {path or PROFILES} (profiles: {', '.join(sorted(profiles))})")
+        raise ProfileError(f"acquisition profile `{profile}` is not in {PROFILES} (profiles: {', '.join(sorted(profiles))})")
     return profiles[profile]["heading_since_step"]
 
 
-def reserved_parameters(path: Path | None = None) -> dict[str, list[str]]:
+def reserved_parameters() -> dict[str, list[str]]:
     """Each parameter some profile names, with the profiles naming it: the operator's, never a
     session's to propose. Empty when the file is absent or unreadable (the gate refuses any use
     of `heading_since` or `duration_within` then)."""
     try:
-        profiles = load(path)
+        profiles = load()
     except ProfileError:
         return {}
     out: dict[str, list[str]] = {}

@@ -39,7 +39,7 @@ corpus file as it stands when it still digests as the stage recorded, else as th
 baseline commit holds it, so a source whose corpus was revised since (laws removed, words edited) is
 still copied from.
 
-Before anything is written the source is held to the entry refusals (`refusals`). The source's
+Before anything is written the source is held to the entry refusals (`examine`). The source's
 identity, the model it names for each role as its records name it (`session.source_identities`, from
 which the run's model aliases are derived), the digests of its files and of everything copied are
 recorded once in `results/<run>/copy.json`; its digest (`file_digest`) is the run's semantic input `copy`. After entry
@@ -776,12 +776,6 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
                 "concepts": {k: {**d, "copied_from": source} for k, d in concepts.items()},
                 "fenced": fenced, "history": history, "rulings": rulings, "files": files, "params": params,
                 "declarations": list(decls.values()), "mapping": mapping, "admission": admission, "review": review, "record": record}
-
-
-def refusals(source: str, run_id: str, laws: Path, reading: Path) -> list[str]:
-    """Every cause that refuses copying from `source` into the run (`examine`), with the subset that
-    would pass last; empty when the copy may be made."""
-    return examine(source, run_id, laws, reading)[0]
 
 
 def option_refusal(opts, new: bool, saved: dict | None) -> str | None:
