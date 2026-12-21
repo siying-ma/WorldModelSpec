@@ -33,7 +33,7 @@ from ..model import corpus, nodeid, ontology
 from ..model.blueprint import Node, span_offsets
 from ..model.reading import Reading
 from ..store import jsonl, paths
-from ..store.state import Run
+from ..store.state import Run, run_definitions
 from . import validate as validate_phase
 from .code import concept_dir
 from ..store.common import ws as _ws
@@ -1733,7 +1733,7 @@ def recheck_blocks(run: Run, rec, instance: dict, facts: str, result_dim: tuple 
     else:
         question = ("The concept is a formula. Answer whether the contract's words, read on these facts at the observation judged, "
                     "hold, fail, or leave it undecided.")
-    posted = {str(x.get("id")): str(x.get("text", "")) for x in corpus.load_definitions(Path(run.opts.laws))} if rec.get("definition") else {}
+    posted = {str(x.get("id")): str(x.get("text", "")) for x in run_definitions(run)} if rec.get("definition") else {}
     return {"contract": contract_block(rec, posted),
             "contracts": "### The contracts of the names the contract's words use\n\n" + validate_phase.contracts_table(glosses),
             "parameters": "### Parameters\n\n" + ("\n".join(params) if params else "(none)") + "\n",

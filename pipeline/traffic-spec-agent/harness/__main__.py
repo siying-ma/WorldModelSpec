@@ -31,7 +31,7 @@ from .lean import index_sync, lean
 from .model import blueprint, corpus, ontology
 from .checks import validate_a
 from .model.reading import Reading, write_template
-from .store.state import Options
+from .store.state import Options, run_definitions
 
 DEFAULT_LAWS = "laws/example/train/laws.jsonl"
 DEFAULT_ONTOLOGY = "ontology/ATOMS_train.md"
@@ -272,7 +272,7 @@ class Cli:
                 revalidated = {n.id for n in blueprint.load(bp)} | {c.id for c in blueprint.load_concepts(bp)}
             plan_dir = bp.parent
             law_list = corpus.load_laws(run.opts.laws)
-            defs = corpus.load_definitions(run.opts.laws)
+            defs = run_definitions(run)
             onto = ontology.load(run.opts.ontology)
             reading_obj = Reading(run.reading_file)
         else:

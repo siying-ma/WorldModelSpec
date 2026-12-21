@@ -809,15 +809,35 @@ def fence_applies(fence: dict, rec: dict | None, accepted_by: str | None, order:
     return True
 
 
-def chain_laws(run: Run) -> dict[str, "corpus.Law"]:
-    """The posted laws of the base chain's corpora (each run's `options.json` names its laws file),
-    the later run's text over the earlier's: where an inherited node's law is read from."""
-    out: dict = {}
+def _chain_corpora(run) -> list[Path]:
+    """The laws files of the base chain's corpora, earliest first (each run's `options.json` names its
+    laws file); a file this machine does not hold is left out."""
+    out = []
     for rid in getattr(run, "base_chain", []) or []:
         lf = (jsonl.read_json(paths.run_dir(rid) / "options.json", None) or {}).get("laws")
         if lf and paths.local(lf).exists():
-            out.update({l.id: l for l in corpus.load_laws(paths.local(lf))})
+            out.append(paths.local(lf))
     return out
+
+
+def chain_laws(run: Run) -> dict[str, "corpus.Law"]:
+    """The posted laws of the base chain's corpora, the later run's text over the earlier's: where an
+    inherited node's law is read from."""
+    out: dict = {}
+    for lf in _chain_corpora(run):
+        out.update({l.id: l for l in corpus.load_laws(lf)})
+    return out
+
+
+def run_definitions(run) -> list[dict]:
+    """The posted definitions a run reads: those of its base chain's corpora, then its own corpus's, a
+    later copy of an id over an earlier one in the earlier one's place. An inherited node's law is
+    resolved against the definitions it was resolved against in its base run; a run without a base
+    chain reads its own corpus's definitions alone."""
+    out: dict = {}
+    for lf in _chain_corpora(run) + [Path(run.opts.laws)]:
+        out.update({str(d.get("id")): d for d in corpus.load_definitions(lf)})
+    return list(out.values())
 
 
 def copied_by(run_id: str) -> list[str]:

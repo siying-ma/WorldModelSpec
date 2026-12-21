@@ -1725,9 +1725,10 @@ def _definitions(view, law_id: str) -> dict:
     """The rows of the law in the run's resolution table, the posted records that apply to it
     (`plan.definitions_for`), every posted record by id, and the defined terms of each record."""
     from ..model import corpus, definitions as D
+    from ..store.state import run_definitions
     from . import plan
     law = next((l for l in corpus.load_laws(Path(view.opts.laws)) if l.id == law_id), None)
-    defs = corpus.load_definitions(Path(view.opts.laws))
+    defs = run_definitions(view)
     terms = {}
     for c in D.extract(defs, D.load_precedence(D.precedence_path(view))):
         terms.setdefault(c.definition, set()).add(c.term)

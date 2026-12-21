@@ -29,7 +29,7 @@ from .store.shared_failures import DefectPaused, SharedFailures
 from .model.reading import Reading, declaration_entry, declared_items, reviewed_form
 from .store.state import (Availability, COVERAGE_CHANGED, FENCED, OPERATOR, PLANNER_CODES, UNPUBLISHED, USABLE)
 from .store.state import (Options, Run, RUN_VERSION, acceptance_policy, chain_version_refusal, commit_state,
-                          policy_defects, saved_version_refusal, snapshot_defects, stage_policy_refusal)
+                          policy_defects, run_definitions, saved_version_refusal, snapshot_defects, stage_policy_refusal)
 from .model.mapping import MappingIndex
 from .model.nodeid import record_files as _lib_files
 from .store.common import sha_file_or_none as label_check_sha
@@ -2140,7 +2140,7 @@ def _run_loop(opts: Options) -> dict:
     if opts.base_run:
         run.inherit_declarations()                       # an inherited node's declared ids enter the readings before any session
     laws = corpus.load_laws(opts.laws)
-    defs = corpus.load_definitions(opts.laws)
+    defs = run_definitions(run)
     by_id = {l.id: l for l in laws}
     onto = ontology.load(opts.ontology)
     # which posted definition applies to each law's words, once per run: the inherited nodes' laws included,

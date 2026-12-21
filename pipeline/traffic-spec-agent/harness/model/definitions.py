@@ -544,7 +544,8 @@ def applicable(run, law_id: str) -> list[dict]:
     """The posted records that apply to a law's words: every record of a resolved term's chain, and
     resolved nested-definition closure, and every candidate of an ambiguous root term, each once.
     A record whose term the law's words use only split carries those words under `split`."""
-    defs = {str(d.get("id")): d for d in corpus.load_definitions(run.opts.laws)}
+    from ..store.state import run_definitions
+    defs = {str(d.get("id")): d for d in run_definitions(run)}
     table = load_table(run)
     ids: list[str] = []
     rows = table.get("laws", {}).get(law_id, [])
@@ -573,9 +574,9 @@ def active_corpus(run) -> tuple[dict[str, corpus.Law], dict[str, dict]]:
     """The run's active corpus: the laws of its corpus file and of its base chain's (every law a
     record of the run may be planned from or inherited with), and the posted definitions beside its
     corpus file. A source is read from nothing else."""
-    from ..store.state import chain_laws
+    from ..store.state import chain_laws, run_definitions
     laws = {**chain_laws(run), **{l.id: l for l in corpus.load_laws(run.opts.laws)}}
-    return laws, {str(d.get("id")): d for d in corpus.load_definitions(run.opts.laws)}
+    return laws, {str(d.get("id")): d for d in run_definitions(run)}
 
 
 def source_texts(run) -> dict[str, str]:

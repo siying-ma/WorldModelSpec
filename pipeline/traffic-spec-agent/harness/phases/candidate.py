@@ -69,7 +69,7 @@ from ..model import nodeid
 from ..model.blueprint import ConceptRecord, Node
 from ..model.reading import Reading, declared_items, same_meaning
 from ..store import jsonl, owner, paths
-from ..store.state import Run
+from ..store.state import Run, run_definitions
 from ..store.common import sha_bytes as _sha_bytes, sha_file_or_none as _file_sha, sha_json as _sha_json
 
 JOURNAL = "candidate_journal.json"
@@ -522,7 +522,7 @@ def validate_records(txn: "Candidate", nodes: list[Node], concepts: list[Concept
     others = [Node(r) for k, r in view.all_nodes().items() if k not in ids]
     out = []
     try:
-        _n, _c, outcomes, concept_outcomes = validate_a_for_run(view, None, laws, txn.reading, corpus.load_definitions(Path(view.opts.laws)),
+        _n, _c, outcomes, concept_outcomes = validate_a_for_run(view, None, laws, txn.reading, run_definitions(view),
                                                                 extra_concepts=list(concepts), extra_nodes=others,
                                                                 extra_validate_nodes=list(nodes), revalidated=ids)
         for o in concept_outcomes:
