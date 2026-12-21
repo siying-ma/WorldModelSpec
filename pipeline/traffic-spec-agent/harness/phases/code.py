@@ -10,7 +10,9 @@ reference for the declarations, and is asked to change only what the record's ch
 """
 from __future__ import annotations
 import json
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Callable
 from ..checks import gate
 from ..lean import index_sync, lean, skeleton, surface
 from ..model import acquisition, definitions as definitions_mod, nodeid, ontology
@@ -366,14 +368,18 @@ def worked_example(run: Run) -> str:
     return "(no node accepted yet in this library; the skeletons below are the pattern, the Core surface the vocabulary)\n"
 
 
-def write_skeletons(node: Node) -> tuple[str, str]:
-    rule_rel, wit_rel = nodeid.rule_path(node.id), nodeid.witness_path(node.id)
-    r, w = skeleton.rule_skeleton(node), skeleton.witness_skeleton(node)
-    for rel, text in ((rule_rel, r), (wit_rel, w)):
+def _write_files(rels: tuple[str, str], texts: tuple[str, str]) -> tuple[str, str]:
+    """Write a record's two files into the library and return their texts."""
+    for rel, text in zip(rels, texts):
         p = paths.LIBRARY / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(text, encoding="utf-8")
-    return r, w
+    return texts
+
+
+def write_skeletons(node: Node) -> tuple[str, str]:
+    rels = (nodeid.rule_path(node.id), nodeid.witness_path(node.id))
+    return _write_files(rels, (skeleton.rule_skeleton(node), skeleton.witness_skeleton(node)))
 
 
 #: What the files line of a repair's prompt says of the two files (`prior_block`).
@@ -416,6 +422,97 @@ def repair_start(rels: tuple[str, ...], texts: tuple[str, ...]) -> str:
             + "\n".join(f"```lean\n-- library/{rel} (the skeleton, not written)\n{t}\n```\n" for rel, t in zip(rels, texts)))
 
 
+def _skeletons_block(rels: tuple[str, str], texts: tuple[str, str], prior: dict | None) -> str:
+    """The skeletons block of a coding prompt: the two files as the harness wrote them, or, for a
+    repair (`prior`), `repair_start`."""
+    if prior is not None:
+        return repair_start(rels, texts)
+    return "\n".join(f"```lean\n-- library/{rel} (as written by the harness)\n{text}\n```\n" for rel, text in zip(rels, texts))
+
+
+def _gate_text(run: Run, ident: str, verdicts: list[str]) -> str:
+    """The gate block of a coding prompt: the one command the session may run, its verdicts and its budget."""
+    return (f"Run exactly this command, nothing more and nothing else:\n\n```\n{gate_cli(run, ident)}\n```\n\nIt prints the verdict and its details. The verdicts on your files: "
+            + ", ".join(verdicts) + f". `{gate.INFRA}` is not one: the toolchain or the run did not let the gate judge your files. Budget: {run.opts.gate_budget} runs; the harness re-runs the gate itself after you stop, on the files as they are then.\n")
+
+
+@dataclass
+class _Task:
+    """One coding task of a node or a concept, as `_code_task` runs it: its directory, its two files
+    and their Lean modules, the record and the file of the directory it is kept in, the ids the
+    skeletons' index registers, and four steps of its own kind: `skeletons` makes the skeletons (written
+    unless the task is a repair) and returns their texts with the call that writes them again on a
+    relaunch; `prompt` renders the session's prompt from those texts and the two files' absolute paths;
+    `run_gate` and `rollback` gate the files and roll them back on a baseline."""
+    ident: str
+    dir: Path
+    rels: tuple[str, str]
+    modules: tuple[str, str]
+    raw: dict
+    record_file: str
+    only_nodes: list[str] | None
+    only_concepts: list[str] | None
+    skeletons: Callable[[], tuple[tuple[str, str], Callable[[], object]]]
+    prompt: Callable[[tuple[str, str], tuple[Path, Path]], str]
+    run_gate: Callable[[dict[str, str]], gate.Verdict]
+    rollback: Callable[[dict[str, str]], None]
+
+
+def _reused(d: Path, rels: tuple[str, ...], ident: str, context: str | None, required=()) -> gate.Verdict | None:
+    """The verdict of a finished task a resume applies (`_finished_verdict`), announced."""
+    done = _finished_verdict(d, rels, context, required)
+    if done is not None:                                     # a resume: the session ran and the gate decided
+        print(f"[code] {ident}: reusing the {done.verdict} verdict of the finished session")
+    return done
+
+
+def _code_task(run: Run, t: _Task, context: str | None, registry: dict | None, saved: Path | None, prior: dict | None) -> gate.Verdict:
+    """A coding task without a finished verdict: the record kept in its directory, its baseline, a
+    saved candidate gated again where one is admitted, otherwise the skeletons, the prewarm build, the
+    prompt, the session, then the harness's own gate call, its verdict kept and a failing candidate
+    rolled back."""
+    d, rels = t.dir, t.rels
+    (d / t.record_file).write_text(json.dumps(t.raw, ensure_ascii=False, indent=1), encoding="utf-8")
+    _task_files(d, registry)
+    baseline = _start(d, rels)
+    again = _saved_candidate(saved, rels, context) or _saved_candidate(d, rels, context, gate.INFRA)
+    if again is not None:
+        return _gate_saved(d, rels, again, context, lambda: t.run_gate(baseline), lambda: t.rollback(baseline))
+    texts, rewrite = t.skeletons()
+    _record_skeleton(d, rels)
+    if not run.opts.dry_run:
+        with lean.library_lock(paths.LIBRARY):
+            index_sync.write_index(only_nodes=t.only_nodes, only_concepts=t.only_concepts)
+            code, out = lean.lake_build(paths.LIBRARY, ["TrafficSpec.Index", *t.modules])
+        (d / "prewarm.log").write_text(out, encoding="utf-8")
+        if code:
+            print(f"[code] warning: the skeleton of {t.ident} does not build; see prewarm.log")
+    files = ((paths.LIBRARY / rels[0]).resolve(), (paths.LIBRARY / rels[1]).resolve())
+    prompt = t.prompt(texts, files)
+    prompt += f"\n\n## Where to write\n\nWorking directory: `{d.resolve()}`. Write `task_result.md` there.\n"
+    (d / "prompt.md").write_text(prompt, encoding="utf-8")
+    if not run.opts.dry_run:
+        try:
+            session.run(prompt, cwd=d, out_dir=d, opts=run.opts, max_turns=run.opts.max_turns,
+                        effort=run.opts.code_effort, label="session",
+                        allow=session.code_allow(list(files), d, gate_cli(run, t.ident)),
+                        deny=session.deny_rules("code", run.opts.run_id), tools=session.CODE_TOOLS,
+                        env=session.harness_env(run.opts.session_timeout),
+                        relaunch=lambda: (_restore(d, baseline, rels, keep_final=False), rewrite() if prior is None else None),
+                        relaunch_cut_off=lambda: _cut_off_relaunch(d, rels, run.opts.gate_budget))
+        except session.SessionUnavailable as e:
+            _restore(d, baseline, rels, keep_final=False)
+            v = gate.Verdict(SESSION_FAILED, [str(e)])
+            _save_verdict(d, v, rels, context)
+            return v
+    # the harness's own gate call decides; the session's calls were advice to itself
+    v = t.run_gate(baseline)
+    _save_verdict(d, v, rels, context)
+    if v.verdict != "OK":
+        t.rollback(baseline)
+    return v
+
+
 def run_code(run: Run, node: Node, reading: Reading, registry: dict | None = None, saved: Path | None = None,
              catalogue: dict | None = None, prior: dict | None = None) -> gate.Verdict:
     """One coding session for a node, then the harness's own gate call. `registry` names the ids
@@ -431,80 +528,45 @@ def run_code(run: Run, node: Node, reading: Reading, registry: dict | None = Non
     rels = (nodeid.rule_path(node.id), nodeid.witness_path(node.id))
     context = task_context(run, "node", node.id, node.raw, reading, catalogue)
     required = sorted({str(c.get("rule")) for c in node.dependencies() if c.get("rule")})
-    done = _finished_verdict(d, rels, context, required)
-    if done is not None:                                     # a resume: the session ran and the gate decided
-        print(f"[code] {node.id}: reusing the {done.verdict} verdict of the finished session")
+    done = _reused(d, rels, node.id, context, required)
+    if done is not None:
         return done
     nodes_now = (catalogue or {}).get("nodes") if catalogue else run.all_nodes()
     (d / COMPOSED).write_text(json.dumps(sorted(r for r in required if r in nodes_now)), encoding="utf-8")
-    (d / "node.json").write_text(json.dumps(node.raw, ensure_ascii=False, indent=1), encoding="utf-8")
-    _task_files(d, registry)
-    only_nodes = None if registry is None else sorted(set(registry.get("nodes", [])) | {node.id})
-    only_concepts = None if registry is None else registry.get("concepts")
-    baseline = _start(d, rels)
-    again = _saved_candidate(saved, rels, context) or _saved_candidate(d, rels, context, gate.INFRA)
-    if again is not None:
-        return _gate_saved(d, rels, again, context, lambda: gate.run_gate(node, reading, baseline, d, budget_used=0, budget=run.opts.gate_budget + 1,
-                                                                           accepted_concepts=run.all_concepts(),
-                                                                           acquisition=run.opts.acquisition_profile),
-                           lambda: rollback(node.id, baseline, d))
-    rule_rel, wit_rel = rels
-    if prior is None:
-        rule_text, wit_text = write_skeletons(node)
-    else:
-        rule_text, wit_text = skeleton.rule_skeleton(node), skeleton.witness_skeleton(node)
-    _record_skeleton(d, rels)
-    if not run.opts.dry_run:
-        with lean.library_lock(paths.LIBRARY):
-            index_sync.write_index(only_nodes=only_nodes, only_concepts=only_concepts)
-            code, out = lean.lake_build(paths.LIBRARY, ["TrafficSpec.Index", nodeid.rule_module(node.id), nodeid.witness_module(node.id)])
-        (d / "prewarm.log").write_text(out, encoding="utf-8")
-        if code:
-            print(f"[code] warning: the skeleton of {node.id} does not build; see prewarm.log")
-    rule_abs, wit_abs = (paths.LIBRARY / rule_rel).resolve(), (paths.LIBRARY / wit_rel).resolve()
-    files = (f"- rule: `{rule_abs}` — `namespace {nodeid.rule_namespace(node.id)}`, `def rule : Rule`\n"
-             f"- witness: `{wit_abs}` — `namespace {nodeid.witness_namespace(node.id)}`, `def scenarios : List Scenario`\n"
-             f"- imports: the rule file imports `TrafficSpec.Core.Language.Rule` only; the witness file imports `{nodeid.rule_module(node.id)}` and `TrafficSpec.Core.Evidence.Builders`\n"
-             + ("- both files exist already, written by the harness from the node (below); they build, and every declaration the gate compares is filled in — your work is the formulas and the scenes\n"
-                if prior is None else REPAIR_FILES))
-    skeletons = (f"```lean\n-- library/{rule_rel} (as written by the harness)\n{rule_text}\n```\n\n"
-                 f"```lean\n-- library/{wit_rel} (as written by the harness)\n{wit_text}\n```\n") if prior is None else repair_start(rels, (rule_text, wit_text))
-    gate_text = (f"Run exactly this command, nothing more and nothing else:\n\n```\n{gate_cli(run, node.id)}\n```\n\nIt prints the verdict and its details. The verdicts on your files: "
-                 + ", ".join(gate.VERDICTS) + f". `{gate.INFRA}` is not one: the toolchain or the run did not let the gate judge your files. Budget: {run.opts.gate_budget} runs; the harness re-runs the gate itself after you stop, on the files as they are then.\n")
-    prompt = render.render("code.md", {
-        "node": json.dumps(node.raw, ensure_ascii=False, indent=1) + "\n\n" + GapLedger.for_run(paths.GAPS_DIR, run).cited_block(node.raw)
-                + definitions_mod.render_sources(definitions_mod.source_records(run, node.definition_sources()), definitions_mod.SOURCES_HEADING),
-        "files": files, "core_surface": surface.core_surface(run.all_concepts(), claimed=node.claimed_atoms()), "contracts": contracts_block(run, node, catalogue),
-        "reading": reading_table(node, reading) + acquisition.standard_note(getattr(run.opts, "acquisition_profile", None)),
-        "example": worked_example(run), "skeletons": skeletons, "gate": gate_text,
-        "rule_path": str(rule_abs), "witness_path": str(wit_abs), "node_id": node.id,
-        "core_dir": str(paths.CORE.resolve()),
-        "anchors": ontology.anchors_text(ontology.load(run.opts.ontology), lean=True),
-        "aggregate_atom": ontology.AGGREGATE.replace(".", "_"),
-        "prior": "" if prior is None else prior_block(prior, node.raw, rels)}, sections={"repair": prior is not None})
-    prompt += f"\n\n## Where to write\n\nWorking directory: `{d.resolve()}`. Write `task_result.md` there.\n"
-    (d / "prompt.md").write_text(prompt, encoding="utf-8")
-    if not run.opts.dry_run:
-        try:
-            session.run(prompt, cwd=d, out_dir=d, opts=run.opts, max_turns=run.opts.max_turns,
-                        effort=run.opts.code_effort, label="session",
-                        allow=session.code_allow([rule_abs, wit_abs], d, gate_cli(run, node.id)),
-                        deny=session.deny_rules("code", run.opts.run_id), tools=session.CODE_TOOLS,
-                        env=session.harness_env(run.opts.session_timeout),
-                        relaunch=lambda: (_restore(d, baseline, rels, keep_final=False), write_skeletons(node) if prior is None else None),
-                        relaunch_cut_off=lambda: _cut_off_relaunch(d, rels, run.opts.gate_budget))
-        except session.SessionUnavailable as e:
-            _restore(d, baseline, rels, keep_final=False)
-            v = gate.Verdict(SESSION_FAILED, [str(e)])
-            _save_verdict(d, v, rels, context)
-            return v
-    # the harness's own gate call decides; the session's calls were advice to itself
-    v = gate.run_gate(node, reading, baseline, d, budget_used=0, budget=run.opts.gate_budget + 1,
-                      accepted_concepts=run.all_concepts(), acquisition=run.opts.acquisition_profile)
-    _save_verdict(d, v, rels, context)
-    if v.verdict != "OK":
-        rollback(node.id, baseline, d)
-    return v
+
+    def skeletons():
+        texts = write_skeletons(node) if prior is None else (skeleton.rule_skeleton(node), skeleton.witness_skeleton(node))
+        return texts, lambda: write_skeletons(node)
+
+    def prompt(texts: tuple[str, str], files: tuple[Path, Path]) -> str:
+        rule_abs, wit_abs = files
+        listed = (f"- rule: `{rule_abs}` — `namespace {nodeid.rule_namespace(node.id)}`, `def rule : Rule`\n"
+                  f"- witness: `{wit_abs}` — `namespace {nodeid.witness_namespace(node.id)}`, `def scenarios : List Scenario`\n"
+                  f"- imports: the rule file imports `TrafficSpec.Core.Language.Rule` only; the witness file imports `{nodeid.rule_module(node.id)}` and `TrafficSpec.Core.Evidence.Builders`\n"
+                  + ("- both files exist already, written by the harness from the node (below); they build, and every declaration the gate compares is filled in — your work is the formulas and the scenes\n"
+                     if prior is None else REPAIR_FILES))
+        skeletons_text, gate_text = _skeletons_block(rels, texts, prior), _gate_text(run, node.id, gate.VERDICTS)
+        return render.render("code.md", {
+            "node": json.dumps(node.raw, ensure_ascii=False, indent=1) + "\n\n" + GapLedger.for_run(paths.GAPS_DIR, run).cited_block(node.raw)
+                    + definitions_mod.render_sources(definitions_mod.source_records(run, node.definition_sources()), definitions_mod.SOURCES_HEADING),
+            "files": listed, "core_surface": surface.core_surface(run.all_concepts(), claimed=node.claimed_atoms()), "contracts": contracts_block(run, node, catalogue),
+            "reading": reading_table(node, reading) + acquisition.standard_note(getattr(run.opts, "acquisition_profile", None)),
+            "example": worked_example(run), "skeletons": skeletons_text, "gate": gate_text,
+            "rule_path": str(rule_abs), "witness_path": str(wit_abs), "node_id": node.id,
+            "core_dir": str(paths.CORE.resolve()),
+            "anchors": ontology.anchors_text(ontology.load(run.opts.ontology), lean=True),
+            "aggregate_atom": ontology.AGGREGATE.replace(".", "_"),
+            "prior": "" if prior is None else prior_block(prior, node.raw, rels)}, sections={"repair": prior is not None})
+
+    return _code_task(run, _Task(
+        ident=node.id, dir=d, rels=rels, modules=(nodeid.rule_module(node.id), nodeid.witness_module(node.id)),
+        raw=node.raw, record_file="node.json",
+        only_nodes=None if registry is None else sorted(set(registry.get("nodes", [])) | {node.id}),
+        only_concepts=None if registry is None else registry.get("concepts"),
+        skeletons=skeletons, prompt=prompt,
+        run_gate=lambda baseline: gate.run_gate(node, reading, baseline, d, budget_used=0, budget=run.opts.gate_budget + 1,
+                                                accepted_concepts=run.all_concepts(), acquisition=run.opts.acquisition_profile),
+        rollback=lambda baseline: rollback(node.id, baseline, d)), context, registry, saved, prior)
 
 
 #: What a node coding session that finished on `OK` writes in its task directory for each doubt it left open.
@@ -680,13 +742,8 @@ def concept_example(run: Run, target: str | None = None) -> str:
 
 
 def write_concept_skeletons(rec: ConceptRecord, definition_text: str | None = None) -> tuple[str, str]:
-    c_rel, w_rel = nodeid.concept_path(rec.id), nodeid.concept_witness_path(rec.id)
-    c, w = skeleton.concept_skeleton(rec, definition_text), skeleton.concept_witness_skeleton(rec)
-    for rel, text in ((c_rel, c), (w_rel, w)):
-        p = paths.LIBRARY / rel
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(text, encoding="utf-8")
-    return c, w
+    rels = (nodeid.concept_path(rec.id), nodeid.concept_witness_path(rec.id))
+    return _write_files(rels, (skeleton.concept_skeleton(rec, definition_text), skeleton.concept_witness_skeleton(rec)))
 
 
 def run_code_concept(run: Run, rec: ConceptRecord, reading: Reading, registry: dict | None = None,
@@ -698,73 +755,39 @@ def run_code_concept(run: Run, rec: ConceptRecord, reading: Reading, registry: d
     d.mkdir(parents=True, exist_ok=True)
     rels = (nodeid.concept_path(rec.id), nodeid.concept_witness_path(rec.id))
     context = task_context(run, "concept", rec.id, rec.raw, reading)
-    done = _finished_verdict(d, rels, context)
+    done = _reused(d, rels, rec.id, context)
     if done is not None:
-        print(f"[code] {rec.id}: reusing the {done.verdict} verdict of the finished session")
         return done
-    (d / "concept.json").write_text(json.dumps(rec.raw, ensure_ascii=False, indent=1), encoding="utf-8")
-    _task_files(d, registry)
-    only_nodes = None if registry is None else registry.get("nodes")
-    only_concepts = None if registry is None else sorted(set(registry.get("concepts", [])) | {rec.id})
-    baseline = _start(d, rels)
-    again = _saved_candidate(saved, rels, context) or _saved_candidate(d, rels, context, gate.INFRA)
-    if again is not None:
-        return _gate_saved(d, rels, again, context, lambda: gate.run_concept_gate(rec, reading, baseline, d, budget_used=0,
-                                                                                   budget=run.opts.gate_budget + 1, mode=run.opts.mode,
-                                                                                   accepted=run.all_concepts()),
-                           lambda: rollback_concept(rec.id, baseline, d))
-    c_rel, w_rel = rels
-    posted = (definitions_mod.source_record(run, rec.get("definition")) or {}).get("text") if rec.get("definition") else None
-    if prior is None:
-        c_text, w_text = write_concept_skeletons(rec, posted)
-    else:
-        c_text, w_text = skeleton.concept_skeleton(rec, posted), skeleton.concept_witness_skeleton(rec)
-    _record_skeleton(d, rels)
-    if not run.opts.dry_run:
-        with lean.library_lock(paths.LIBRARY):
-            index_sync.write_index(only_nodes=only_nodes, only_concepts=only_concepts)
-            code, out = lean.lake_build(paths.LIBRARY, ["TrafficSpec.Index", nodeid.concept_module(rec.id), nodeid.concept_witness_module(rec.id)])
-        (d / "prewarm.log").write_text(out, encoding="utf-8")
-        if code:
-            print(f"[code] warning: the skeleton of {rec.id} does not build; see prewarm.log")
-    c_abs, w_abs = (paths.LIBRARY / c_rel).resolve(), (paths.LIBRARY / w_rel).resolve()
-    files = (f"- concept: `{c_abs}` — `namespace {nodeid.concept_namespace(rec.id)}`, `def concept : Concept`\n"
-             f"- witness: `{w_abs}` — `namespace {nodeid.concept_witness_namespace(rec.id)}`, `def instances : List Concept.Instance`, `def scenarios : List Scenario`\n"
-             f"- imports: the concept file imports `TrafficSpec.Core.Language.Concept` only; the witness file imports `{nodeid.concept_module(rec.id)}` and `TrafficSpec.Core.Evidence.Builders`\n"
-             + ("- both files exist already, written by the harness from the record (below); they build, and every declaration the gate compares is filled in — your work is the body and the scenes\n"
-                if prior is None else REPAIR_FILES))
-    skeletons = (f"```lean\n-- library/{c_rel} (as written by the harness)\n{c_text}\n```\n\n"
-                 f"```lean\n-- library/{w_rel} (as written by the harness)\n{w_text}\n```\n") if prior is None else repair_start(rels, (c_text, w_text))
-    gate_text = (f"Run exactly this command, nothing more and nothing else:\n\n```\n{gate_cli(run, rec.id)}\n```\n\nIt prints the verdict and its details. The verdicts on your files: "
-                 + ", ".join(gate.CONCEPT_VERDICTS) + f". `{gate.INFRA}` is not one: the toolchain or the run did not let the gate judge your files. Budget: {run.opts.gate_budget} runs; the harness re-runs the gate itself after you stop, on the files as they are then.\n")
-    prompt = render.render("code_concept.md", {
-        "concept": json.dumps(rec.raw, ensure_ascii=False, indent=1), "files": files,
-        "core_surface": surface.core_surface(run.all_concepts(), claimed=rec.claimed_atoms() | rec.refs()), "contracts": contracts_block(run, rec),
-        "example": concept_example(run, rec.id), "skeletons": skeletons,
-        "gate": gate_text, "concept_path": str(c_abs), "witness_path": str(w_abs), "concept_id": rec.id,
-        "mode": run.opts.mode, "core_dir": str(paths.CORE.resolve()),
-        "anchors": ontology.anchors_text(ontology.load(run.opts.ontology), lean=True),
-        "prior": "" if prior is None else prior_block(prior, rec.raw, rels)}, sections={"repair": prior is not None})
-    prompt += f"\n\n## Where to write\n\nWorking directory: `{d.resolve()}`. Write `task_result.md` there.\n"
-    (d / "prompt.md").write_text(prompt, encoding="utf-8")
-    if not run.opts.dry_run:
-        try:
-            session.run(prompt, cwd=d, out_dir=d, opts=run.opts, max_turns=run.opts.max_turns,
-                        effort=run.opts.code_effort, label="session",
-                        allow=session.code_allow([c_abs, w_abs], d, gate_cli(run, rec.id)),
-                        deny=session.deny_rules("code", run.opts.run_id), tools=session.CODE_TOOLS,
-                        env=session.harness_env(run.opts.session_timeout),
-                        relaunch=lambda: (_restore(d, baseline, rels, keep_final=False),
-                                          write_concept_skeletons(rec, posted) if prior is None else None),
-                        relaunch_cut_off=lambda: _cut_off_relaunch(d, rels, run.opts.gate_budget))
-        except session.SessionUnavailable as e:
-            _restore(d, baseline, rels, keep_final=False)
-            v = gate.Verdict(SESSION_FAILED, [str(e)])
-            _save_verdict(d, v, rels, context)
-            return v
-    v = gate.run_concept_gate(rec, reading, baseline, d, budget_used=0, budget=run.opts.gate_budget + 1,
-                              mode=run.opts.mode, accepted=run.all_concepts())
-    _save_verdict(d, v, rels, context)
-    if v.verdict != "OK":
-        rollback_concept(rec.id, baseline, d)
-    return v
+
+    def skeletons():
+        posted = (definitions_mod.source_record(run, rec.get("definition")) or {}).get("text") if rec.get("definition") else None
+        texts = (write_concept_skeletons(rec, posted) if prior is None
+                 else (skeleton.concept_skeleton(rec, posted), skeleton.concept_witness_skeleton(rec)))
+        return texts, lambda: write_concept_skeletons(rec, posted)
+
+    def prompt(texts: tuple[str, str], files: tuple[Path, Path]) -> str:
+        c_abs, w_abs = files
+        listed = (f"- concept: `{c_abs}` — `namespace {nodeid.concept_namespace(rec.id)}`, `def concept : Concept`\n"
+                  f"- witness: `{w_abs}` — `namespace {nodeid.concept_witness_namespace(rec.id)}`, `def instances : List Concept.Instance`, `def scenarios : List Scenario`\n"
+                  f"- imports: the concept file imports `TrafficSpec.Core.Language.Concept` only; the witness file imports `{nodeid.concept_module(rec.id)}` and `TrafficSpec.Core.Evidence.Builders`\n"
+                  + ("- both files exist already, written by the harness from the record (below); they build, and every declaration the gate compares is filled in — your work is the body and the scenes\n"
+                     if prior is None else REPAIR_FILES))
+        skeletons_text, gate_text = _skeletons_block(rels, texts, prior), _gate_text(run, rec.id, gate.CONCEPT_VERDICTS)
+        return render.render("code_concept.md", {
+            "concept": json.dumps(rec.raw, ensure_ascii=False, indent=1), "files": listed,
+            "core_surface": surface.core_surface(run.all_concepts(), claimed=rec.claimed_atoms() | rec.refs()), "contracts": contracts_block(run, rec),
+            "example": concept_example(run, rec.id), "skeletons": skeletons_text,
+            "gate": gate_text, "concept_path": str(c_abs), "witness_path": str(w_abs), "concept_id": rec.id,
+            "mode": run.opts.mode, "core_dir": str(paths.CORE.resolve()),
+            "anchors": ontology.anchors_text(ontology.load(run.opts.ontology), lean=True),
+            "prior": "" if prior is None else prior_block(prior, rec.raw, rels)}, sections={"repair": prior is not None})
+
+    return _code_task(run, _Task(
+        ident=rec.id, dir=d, rels=rels, modules=(nodeid.concept_module(rec.id), nodeid.concept_witness_module(rec.id)),
+        raw=rec.raw, record_file="concept.json",
+        only_nodes=None if registry is None else registry.get("nodes"),
+        only_concepts=None if registry is None else sorted(set(registry.get("concepts", [])) | {rec.id}),
+        skeletons=skeletons, prompt=prompt,
+        run_gate=lambda baseline: gate.run_concept_gate(rec, reading, baseline, d, budget_used=0, budget=run.opts.gate_budget + 1,
+                                                        mode=run.opts.mode, accepted=run.all_concepts()),
+        rollback=lambda baseline: rollback_concept(rec.id, baseline, d)), context, registry, saved, prior)

@@ -493,34 +493,42 @@ def _no_effect_lean(checks: list[dict]) -> str:
                            f"{q(u['rule'])}, [{', '.join(f'({q(k)}, {q(v)})' for k, v in u['map'].items())}])" for u in checks) + "]"
 
 
+def _harness_head(registry: tuple[str, str], modules: tuple[str, str], axioms: tuple[str, ...], defs: tuple[str, ...],
+                  phases: tuple[str, ...]) -> str:
+    """The head of a gate harness, up to the phases `main` accepts: `registry` (its own registry,
+    `index_sync.registry_source`, so the evaluation reads no generated file another gate may be
+    rewriting), the evidence and runtime imports, the candidate's two `modules`, the `#print axioms`
+    of each declaration in `axioms`, the variable-connectivity definitions, `defs`, the relation and
+    witness-run definitions, and `main`'s head over the `phases` besides `adequacy` (`_phases`)."""
+    imports, reg_defs = registry
+    return (f"{imports}import TrafficSpec.Core.Evidence.Adequacy\nimport TrafficSpec.Core.Runtime.Decode\n"
+            "import TrafficSpec.Core.Language.Export\nimport TrafficSpec.Core.Evidence.TraceLint\n"
+            + "".join(f"import {m}\n" for m in modules) + f"{reg_defs}open TrafficSpec Lean\n"
+            + "".join(f"#print axioms {a}\n" for a in axioms)
+            + "".join(f"{d}\n" for d in (_OCC_DEFS, *defs, relations.lean_defs(), index_sync.WITNESS_RUN_DEFS))
+            + f"def main (args : List String) : IO Unit := do\n{_phases(*phases)}\n")
+
+
+def _read_reading(reading_json_path: Path) -> str:
+    """The harness lines that read the run's reading into `ρ`; a reading that does not decode is
+    reported (`READING_DECODE`) and read as empty."""
+    return f'''  let text ← IO.FS.readFile {json.dumps(str(reading_json_path.resolve()))}
+  let ρ ← match Decode.parse Decode.reading text with
+    | .ok v => pure v
+    | .error e => do IO.println s!"READING_DECODE\\t{{e}}"; pure ({{}} : Reading)'''
+
+
 def _harness_source(node_id: str, reading_json_path: Path, registry: tuple[str, str], unless: list[dict] | None = None,
                     no_effect: list[dict] | None = None) -> str:
     """The node's gate harness; `registry` is its own registry (`index_sync.registry_source`), so the
     evaluation reads no generated file another gate may be rewriting."""
     rns, wns = nodeid.rule_namespace(node_id), nodeid.witness_namespace(node_id)
-    imports, defs = registry
-    return f'''{imports}import TrafficSpec.Core.Evidence.Adequacy
-import TrafficSpec.Core.Runtime.Decode
-import TrafficSpec.Core.Language.Export
-import TrafficSpec.Core.Evidence.TraceLint
-import {nodeid.rule_module(node_id)}
-import {nodeid.witness_module(node_id)}
-{defs}open TrafficSpec Lean
-#print axioms {rns}.rule
-#print axioms {wns}.scenarios
-{_OCC_DEFS}
-{_UNLESS_DEFS}
-{relations.lean_defs()}
-{index_sync.WITNESS_RUN_DEFS}
-def main (args : List String) : IO Unit := do
-{_phases("realset", "library")}
-  let r := {rns}.rule
+    head = _harness_head(registry, (nodeid.rule_module(node_id), nodeid.witness_module(node_id)), (f"{rns}.rule", f"{wns}.scenarios"),
+                         (_UNLESS_DEFS,), ("realset", "library"))
+    return head + f'''  let r := {rns}.rule
   let scs := {wns}.scenarios
   let rules := (allRules.filter (·.id != r.id)) ++ [r]
-  let text ← IO.FS.readFile {json.dumps(str(reading_json_path.resolve()))}
-  let ρ ← match Decode.parse Decode.reading text with
-    | .ok v => pure v
-    | .error e => do IO.println s!"READING_DECODE\\t{{e}}"; pure ({{}} : Reading)
+{_read_reading(reading_json_path)}
   let scs' := scs.map fun sc => {{ sc with reading := ρ }}
   if args == ["adequacy"] then
     IO.println s!"ADEQ_SIZE\\t{{r.id}}\\t{{r.applicability.leafCount + r.obligation.leafCount}}\\t{{(scs'.filter (·.expected.tag != "unknown")).length}}"
@@ -818,63 +826,61 @@ def _imports(text: str) -> set[str]:
     return set(re.findall(r"^import (\S+)", text, re.M))
 
 
-def run_gate(node: Node, reading: Reading, baseline: dict[str, str], work: Path, budget_used: int, budget: int,
-             accepted_concepts: dict[str, dict] | None = None, acquisition: str | None = None, judged: bool = True) -> Verdict:
-    """The gate for one node. `work` is the node's task directory (harness file, reports);
-    `accepted_concepts` the catalogue, whose recorded reads count a claim as used; `acquisition` the
-    run's acquisition profile, whose parameter every `heading_since` step bound of the rule must be.
-    Without `judged` (a node reading a rule-set operator whose witness and adequacy phases passed on
-    everything its verdict rests on but the run's library), those phases are not run again:
-    `library_recheck` runs what reads the library, and the full gate runs only where it finds that the
-    judged phases read the library too."""
-    work.mkdir(parents=True, exist_ok=True)
+def _admitted(budget_used: int, budget: int, reading: Reading, baseline: dict[str, str], work: Path, owner: str,
+              rels: tuple[str, str], allowed_imports: set[str], own_module: str, namespaces: tuple[str, str]) -> "Verdict | tuple[str, str]":
+    """The opening checks a node's and a concept's gate share, or the verdict of the first that fails:
+    the gate budget, the reading's inputs, and the scope, by which nothing in the pipeline changed but
+    the candidate's two files `rels` (and the files the tasks running beside it own or the loop writes
+    for them), both files exist, the first imports only `allowed_imports` and the witness only the
+    first's module `own_module` and the builders, and each opens its namespace of `namespaces`. Passed,
+    the two files' texts. `owner` names the candidate's kind in the scope messages."""
     lib = paths.LIBRARY
-    rule_rel, wit_rel = nodeid.rule_path(node.id), nodeid.witness_path(node.id)
-    rule_file, wit_file = lib / rule_rel, lib / wit_rel
-    details: list[str] = []
-
+    main_rel, wit_rel = rels
+    main_file, wit_file = lib / main_rel, lib / wit_rel
     if budget_used >= budget:
         return Verdict("BUDGET_EXHAUSTED", [f"{budget} gate runs used"])
     bad_reading = reading_input_defects(reading)
     if bad_reading:
         return bad_reading
-
-    # 1. scope: nothing in the pipeline changed but the node's two files (and the files the tasks
-    # running beside it own or the loop writes for them); the registries carry the accepted nodes and this one
-    stray = scope_stray(baseline, {lib_rel(rule_rel), lib_rel(wit_rel)}, work)
+    stray = scope_stray(baseline, {lib_rel(main_rel), lib_rel(wit_rel)}, work)
     if stray:
-        return Verdict("SCOPE_VIOLATION", [f"changed outside the node's files: {stray[:8]}"] + ([f"… and {len(stray) - 8} more"] if len(stray) > 8 else []),
+        return Verdict("SCOPE_VIOLATION", [f"changed outside the {owner}'s files: {stray[:8]}"] + ([f"… and {len(stray) - 8} more"] if len(stray) > 8 else []),
                        extras={"stray": stray})
-    if not rule_file.exists() or not wit_file.exists():
-        return Verdict("SCOPE_VIOLATION", [f"missing {rule_rel if not rule_file.exists() else wit_rel}"])
-    rtext, wtext = rule_file.read_text(encoding="utf-8"), wit_file.read_text(encoding="utf-8")
-    bad_imports = (_imports(rtext) - ALLOWED_RULE_IMPORTS) | (_imports(wtext) - ALLOWED_WITNESS_IMPORTS_EXTRA - {nodeid.rule_module(node.id)})
+    if not main_file.exists() or not wit_file.exists():
+        return Verdict("SCOPE_VIOLATION", [f"missing {main_rel if not main_file.exists() else wit_rel}"])
+    mtext, wtext = main_file.read_text(encoding="utf-8"), wit_file.read_text(encoding="utf-8")
+    bad_imports = (_imports(mtext) - allowed_imports) | (_imports(wtext) - ALLOWED_WITNESS_IMPORTS_EXTRA - {own_module})
     if bad_imports:
         return Verdict("SCOPE_VIOLATION", [f"imports not allowed: {sorted(bad_imports)}"])
-    if f"namespace {nodeid.rule_namespace(node.id)}" not in rtext or f"namespace {nodeid.witness_namespace(node.id)}" not in wtext:
-        return Verdict("SCOPE_VIOLATION", ["namespace must be derived from the node id"])
+    if f"namespace {namespaces[0]}" not in mtext or f"namespace {namespaces[1]}" not in wtext:
+        return Verdict("SCOPE_VIOLATION", [f"namespace must be derived from the {owner} id"])
+    return mtext, wtext
 
-    # 2. build, under the library lock, so the registries this gate writes are the ones its build
-    # sees; and 3. the harness run, over the harness's own registry, beside other evaluations
-    only_nodes, only_concepts = task_registry(work)
-    reg = dict(only_nodes=None if only_nodes is None else sorted(set(only_nodes) | {node.id}), only_concepts=only_concepts,
-               keep=task_keep(work) | {node.id})
-    # a forbidden construct is refused before anything is compiled: the compiler runs what a file elaborates
-    bad = forbidden_tokens((("rule", rtext), ("witness", wtext)))
+
+def _harness_toolchain(work: Path, reading: Reading, files: tuple[tuple[str, str], tuple[str, str]], source: Callable[[Path], str],
+                       modules: tuple[str, str], rels: tuple[str, str], namespaces: tuple[str, str]) -> "Verdict | Callable":
+    """The candidate's harness, written into `work` with the run's reading (`source`, given the
+    reading's path), and the toolchain run over its two `modules`; a forbidden construct in `files`
+    (label, text) is refused first (`UNSOUND`), before anything is compiled: the compiler runs what a
+    file elaborates."""
+    bad = forbidden_tokens(files)
     if bad:
-        return Verdict("UNSOUND", details + bad)
+        return Verdict("UNSOUND", bad)
     harness = work / "gate_harness.lean"
     reading_json = work / "reading.json"
     reading_json.write_text(reading.lean_json(), encoding="utf-8")
-    harness.write_text(_harness_source(node.id, reading_json, index_sync.registry_source(**reg), unless_case_checks(node),
-                                         no_effect_checks(node)), encoding="utf-8")
-    toolchain = functools.partial(_toolchain, work, ["TrafficSpec.Index", nodeid.rule_module(node.id), nodeid.witness_module(node.id)],
-                                  {rule_rel, wit_rel}, (nodeid.rule_namespace(node.id) + ".", nodeid.witness_namespace(node.id) + "."), harness)
-    if not judged and node.get("rule_sets"):
-        kept = library_recheck(work, toolchain, lambda: index_sync.write_index(**reg), node, library_version(lib))
-        if kept is not None:
-            return kept
-    ran = toolchain(register=lambda: index_sync.write_index(**reg))
+    harness.write_text(source(reading_json), encoding="utf-8")
+    return functools.partial(_toolchain, work, ["TrafficSpec.Index", *modules], set(rels),
+                             (namespaces[0] + ".", namespaces[1] + "."), harness)
+
+
+def _witness_rows(work: Path, toolchain: Callable, register: Callable[[], None]) -> "Verdict | tuple[str, Cut]":
+    """The build and the harness's witness phase (`toolchain`), its output kept, or the verdict that
+    ends the gate there: the toolchain's own, `INFRA` for a reading that does not decode, `UNSOUND`
+    for `sorry` or a non-standard axiom, a harness failure for a run that ended early before its
+    deadline. Otherwise the output and the rows it decides (`Cut`)."""
+    details: list[str] = []
+    ran = toolchain(register=register)
     if isinstance(ran, Verdict):
         return ran
     out, hout = ran
@@ -894,6 +900,100 @@ def run_gate(node: Node, reading: Reading, baseline: dict[str, str], work: Path,
     cut = Cut(hout)
     if not cut.stopped and not ended(hout, "witnesses"):
         return harness_failure(hout)
+    return hout, cut
+
+
+def _claim_verdict(used: set[str], claimed: set[str], accepted: dict[str, dict] | None, aggregates: list[list[str]],
+                   claimed_atoms: Callable[[], set[str]]) -> "Verdict | None":
+    """The claims check both gates share: every name `used` is claimed (or implied by a claimed
+    concept, or free), every claim is used (directly or through the reads of a used concept), and an
+    aggregate the candidate reads, through the concepts it calls too (`aggregates`, the harness's
+    rows), is one its record claims, by id (`ru.aggregate=<id>`)."""
+    canon = owner_name
+    implied = implied_uses(claimed, accepted)
+    unclaimed = sorted({n for n in used if canon(n) not in claimed | implied and n not in FREE_USES})
+    if unclaimed:
+        return Verdict("UNCLAIMED_ATOM", unclaimed)
+    used_via = {canon(n) for n in reads_of_used(used, accepted)}
+    unused = sorted(c for c in claimed if not any(canon(n) == c for n in used) and c not in used_via)
+    if unused:
+        return Verdict("UNUSED_CLAIM", unused)
+    agg_used = {a for row in aggregates for a in row if a}
+    agg_claimed = {c.split("=", 1)[1] for c in claimed_atoms() if c.startswith("ru.aggregate=")}
+    if agg_used - agg_claimed:
+        return Verdict("UNCLAIMED_ATOM", [f"ru_aggregate \"{a}\" (the record claims {sorted(agg_claimed) or 'no aggregate'})" for a in sorted(agg_used - agg_claimed)])
+    return None
+
+
+def _literals(rows: list[list[str]], lits: list[dict]) -> "Verdict | tuple[list, list]":
+    """The figures the harness found written (`LITERAL` rows) and those the record declares, each
+    counted once however often it is written, as (value, Core unit) pairs; `BARE_LITERAL` for a
+    declared literal of an unknown unit."""
+    from fractions import Fraction
+    from ..model import units
+    used_lits = sorted((Fraction(q), u.split(".")[-1].strip()) for q, u in rows)
+    declared = []
+    for lit in lits:
+        try:
+            core, v = units.to_core(lit.get("value"), lit.get("unit", ""))
+            declared.append((v, core))
+        except (KeyError, ValueError):
+            return Verdict("BARE_LITERAL", [f"declared literal {lit} has an unknown unit"])
+    return sorted(set(used_lits)), sorted(set(declared))
+
+
+def _vacuous(work: Path, toolchain: Callable, hout: str) -> "Verdict | None":
+    """The adequacy phase, run only once every check before it passed, within what the witness phase
+    left of the deadline: its own failure, `VACUOUS` for a part no witness exercises, or None."""
+    adequacy = adequacy_phase(work, toolchain, hout)
+    if isinstance(adequacy, Verdict):
+        return adequacy
+    adeq = [r[1] for r in (l.split("\t") for l in adequacy.splitlines()) if r[0] == "ADEQ" and len(r) > 1]
+    if adeq:
+        return Verdict("VACUOUS", adeq)
+    return None
+
+
+def run_gate(node: Node, reading: Reading, baseline: dict[str, str], work: Path, budget_used: int, budget: int,
+             accepted_concepts: dict[str, dict] | None = None, acquisition: str | None = None, judged: bool = True) -> Verdict:
+    """The gate for one node. `work` is the node's task directory (harness file, reports);
+    `accepted_concepts` the catalogue, whose recorded reads count a claim as used; `acquisition` the
+    run's acquisition profile, whose parameter every `heading_since` step bound of the rule must be.
+    Without `judged` (a node reading a rule-set operator whose witness and adequacy phases passed on
+    everything its verdict rests on but the run's library), those phases are not run again:
+    `library_recheck` runs what reads the library, and the full gate runs only where it finds that the
+    judged phases read the library too."""
+    work.mkdir(parents=True, exist_ok=True)
+    lib = paths.LIBRARY
+    rels = (nodeid.rule_path(node.id), nodeid.witness_path(node.id))
+    modules = (nodeid.rule_module(node.id), nodeid.witness_module(node.id))
+    namespaces = (nodeid.rule_namespace(node.id), nodeid.witness_namespace(node.id))
+
+    # 1. scope; the registries carry the accepted nodes and this one
+    texts = _admitted(budget_used, budget, reading, baseline, work, "node", rels, ALLOWED_RULE_IMPORTS, modules[0], namespaces)
+    if isinstance(texts, Verdict):
+        return texts
+    rtext, wtext = texts
+
+    # 2. build, under the library lock, so the registries this gate writes are the ones its build
+    # sees; and 3. the harness run, over the harness's own registry, beside other evaluations
+    only_nodes, only_concepts = task_registry(work)
+    reg = dict(only_nodes=None if only_nodes is None else sorted(set(only_nodes) | {node.id}), only_concepts=only_concepts,
+               keep=task_keep(work) | {node.id})
+    toolchain = _harness_toolchain(work, reading, (("rule", rtext), ("witness", wtext)),
+                                   lambda reading_json: _harness_source(node.id, reading_json, index_sync.registry_source(**reg),
+                                                                        unless_case_checks(node), no_effect_checks(node)),
+                                   modules, rels, namespaces)
+    if isinstance(toolchain, Verdict):
+        return toolchain
+    if not judged and node.get("rule_sets"):
+        kept = library_recheck(work, toolchain, lambda: index_sync.write_index(**reg), node, library_version(lib))
+        if kept is not None:
+            return kept
+    ran = _witness_rows(work, toolchain, lambda: index_sync.write_index(**reg))
+    if isinstance(ran, Verdict):
+        return ran
+    hout, cut = ran
     rows = cut.rows
     def col(tag: str) -> list[list[str]]:
         return [r[1:] for r in rows if r[0] == tag]
@@ -991,33 +1091,13 @@ def run_gate(node: Node, reading: Reading, baseline: dict[str, str], work: Path,
 
     # 6. claims and literals
     used = {a for a in col("ATOMS")[0][0].split(",") if a}
-    claimed = node.claimed_names()
-    canon = owner_name
-    implied = implied_uses(claimed, accepted_concepts)
-    unclaimed = sorted({n for n in used if canon(n) not in claimed | implied and n not in FREE_USES})
-    if unclaimed:
-        return Verdict("UNCLAIMED_ATOM", unclaimed)
-    used_via = {canon(n) for n in reads_of_used(used, accepted_concepts)}
-    unused = sorted(c for c in claimed if not any(canon(n) == c for n in used) and c not in used_via)
-    if unused:
-        return Verdict("UNUSED_CLAIM", unused)
-    # an aggregate the rule reads, through the concepts it calls too, is one its record claims, by id (`ru.aggregate=<id>`)
-    agg_used = {a for row in col("AGGREGATES") for a in row if a}
-    agg_claimed = {c.split("=", 1)[1] for c in node.claimed_atoms() if c.startswith("ru.aggregate=")}
-    if agg_used - agg_claimed:
-        return Verdict("UNCLAIMED_ATOM", [f"ru_aggregate \"{a}\" (the record claims {sorted(agg_claimed) or 'no aggregate'})" for a in sorted(agg_used - agg_claimed)])
-    from fractions import Fraction
-    from ..model import units
-    used_lits = sorted((Fraction(q), u.split(".")[-1].strip()) for q, u in col("LITERAL"))
-    declared = []
-    for lit in node.literals():
-        try:
-            core, v = units.to_core(lit.get("value"), lit.get("unit", ""))
-            declared.append((v, core))
-        except (KeyError, ValueError):
-            return Verdict("BARE_LITERAL", [f"declared literal {lit} has an unknown unit"])
-    declared = sorted(set(declared))
-    used_lits = sorted(set(used_lits))                # a figure counts once, however often a formula writes it
+    claims = _claim_verdict(used, node.claimed_names(), accepted_concepts, col("AGGREGATES"), node.claimed_atoms)
+    if claims is not None:
+        return claims
+    lits = _literals(col("LITERAL"), node.literals())
+    if isinstance(lits, Verdict):
+        return lits
+    used_lits, declared = lits
     if used_lits != declared:
         return Verdict("BARE_LITERAL", [f"formula literals {[(str(q), u) for q, u in used_lits]} ≠ the node's declared literals {[(str(q), u) for q, u in declared]}; a figure the law states is declared on its span, any other magnitude belongs in the reading"])
     mism = param_mismatches(json.loads(col("RULEJSON")[0][0]), accepted_concepts, node.literals())
@@ -1059,13 +1139,10 @@ def run_gate(node: Node, reading: Reading, baseline: dict[str, str], work: Path,
     if cut.stopped:
         return harness_failure(hout)
 
-    # 8. adequacy: the harness's second phase, run only now, within what the first left of the deadline
-    adequacy = adequacy_phase(work, toolchain, hout)
-    if isinstance(adequacy, Verdict):
-        return adequacy
-    adeq = [r[1] for r in (l.split("\t") for l in adequacy.splitlines()) if r[0] == "ADEQ" and len(r) > 1]
-    if adeq:
-        return Verdict("VACUOUS", adeq)
+    # 8. adequacy: the harness's second phase
+    vacuous = _vacuous(work, toolchain, hout)
+    if vacuous is not None:
+        return vacuous
     # 9. the report against the run's library, once every judged check passed: it changes no verdict
     real_set = real_set_phase(work, toolchain, node, scen, library_version(lib)) if node.get("rule_sets") else []
     return Verdict("OK", [f"{len(scen)} witnesses, {len(used)} names, composes {col('COMPOSES')[0][0] or 'nothing'}"]
@@ -2407,30 +2484,13 @@ ALLOWED_CONCEPT_IMPORTS = {"TrafficSpec.Core.Language.Concept"}
 def _concept_harness_source(cid: str, reading_json_path: Path, registry: tuple[str, str]) -> str:
     """The concept's gate harness; `registry` as for a node's."""
     ns, wns = nodeid.concept_namespace(cid), nodeid.concept_witness_namespace(cid)
-    imports, defs = registry
-    return f'''{imports}import TrafficSpec.Core.Evidence.Adequacy
-import TrafficSpec.Core.Runtime.Decode
-import TrafficSpec.Core.Language.Export
-import TrafficSpec.Core.Evidence.TraceLint
-import {nodeid.concept_module(cid)}
-import {nodeid.concept_witness_module(cid)}
-{defs}open TrafficSpec Lean
-#print axioms {ns}.concept
-#print axioms {wns}.instances
-#print axioms {wns}.scenarios
-{_OCC_DEFS}
-{relations.lean_defs()}
-{index_sync.WITNESS_RUN_DEFS}
-def main (args : List String) : IO Unit := do
-{_phases()}
-  let c := {ns}.concept
+    head = _harness_head(registry, (nodeid.concept_module(cid), nodeid.concept_witness_module(cid)),
+                         (f"{ns}.concept", f"{wns}.instances", f"{wns}.scenarios"), (), ())
+    return head + f'''  let c := {ns}.concept
   let cs := (allConcepts.filter (·.id != c.id)) ++ [c]
   let insts := {wns}.instances
   let scs := {wns}.scenarios
-  let text ← IO.FS.readFile {json.dumps(str(reading_json_path.resolve()))}
-  let ρ ← match Decode.parse Decode.reading text with
-    | .ok v => pure v
-    | .error e => do IO.println s!"READING_DECODE\\t{{e}}"; pure ({{}} : Reading)
+{_read_reading(reading_json_path)}
   let instRules := insts.filterMap (Concept.asRule cs)
   let rules := allRules ++ instRules
   let scs' := scs.map fun sc => {{ sc with reading := ρ }}
@@ -2549,30 +2609,16 @@ def run_concept_gate(rec, reading: Reading, baseline: dict[str, str], work: Path
     from ..model import units
     accepted = accepted or {}
     work.mkdir(parents=True, exist_ok=True)
-    lib = paths.LIBRARY
     cid = rec.id
-    c_rel, w_rel = nodeid.concept_path(cid), nodeid.concept_witness_path(cid)
-    c_file, w_file = lib / c_rel, lib / w_rel
-    details: list[str] = []
-    if budget_used >= budget:
-        return Verdict("BUDGET_EXHAUSTED", [f"{budget} gate runs used"])
-    bad_reading = reading_input_defects(reading)
-    if bad_reading:
-        return bad_reading
+    rels = (nodeid.concept_path(cid), nodeid.concept_witness_path(cid))
+    modules = (nodeid.concept_module(cid), nodeid.concept_witness_module(cid))
+    namespaces = (nodeid.concept_namespace(cid), nodeid.concept_witness_namespace(cid))
 
     # 1. scope
-    stray = scope_stray(baseline, {lib_rel(c_rel), lib_rel(w_rel)}, work)
-    if stray:
-        return Verdict("SCOPE_VIOLATION", [f"changed outside the concept's files: {stray[:8]}"] + ([f"… and {len(stray) - 8} more"] if len(stray) > 8 else []),
-                       extras={"stray": stray})
-    if not c_file.exists() or not w_file.exists():
-        return Verdict("SCOPE_VIOLATION", [f"missing {c_rel if not c_file.exists() else w_rel}"])
-    ctext, wtext = c_file.read_text(encoding="utf-8"), w_file.read_text(encoding="utf-8")
-    bad_imports = (_imports(ctext) - ALLOWED_CONCEPT_IMPORTS) | (_imports(wtext) - ALLOWED_WITNESS_IMPORTS_EXTRA - {nodeid.concept_module(cid)})
-    if bad_imports:
-        return Verdict("SCOPE_VIOLATION", [f"imports not allowed: {sorted(bad_imports)}"])
-    if f"namespace {nodeid.concept_namespace(cid)}" not in ctext or f"namespace {nodeid.concept_witness_namespace(cid)}" not in wtext:
-        return Verdict("SCOPE_VIOLATION", ["namespace must be derived from the concept id"])
+    texts = _admitted(budget_used, budget, reading, baseline, work, "concept", rels, ALLOWED_CONCEPT_IMPORTS, modules[0], namespaces)
+    if isinstance(texts, Verdict):
+        return texts
+    ctext, wtext = texts
     if rec.get("supersedes") and mode == "test":
         return Verdict("TEST_ADD_ONLY", [f"a test run adds concepts and supersedes none; `{rec.get('supersedes')}` keeps its body, the defect is recorded"])
 
@@ -2580,36 +2626,15 @@ def run_concept_gate(rec, reading: Reading, baseline: dict[str, str], work: Path
     only_nodes, only_concepts = task_registry(work)
     reg = dict(only_nodes=only_nodes, only_concepts=None if only_concepts is None else sorted(set(only_concepts) | {cid}),
                keep=task_keep(work) | {cid})
-    # a forbidden construct is refused before anything is compiled: the compiler runs what a file elaborates
-    bad = forbidden_tokens((("concept", ctext), ("witness", wtext)))
-    if bad:
-        return Verdict("UNSOUND", details + bad)
-    harness = work / "gate_harness.lean"
-    reading_json = work / "reading.json"
-    reading_json.write_text(reading.lean_json(), encoding="utf-8")
-    harness.write_text(_concept_harness_source(cid, reading_json, index_sync.registry_source(**reg)), encoding="utf-8")
-    toolchain = functools.partial(_toolchain, work, ["TrafficSpec.Index", nodeid.concept_module(cid), nodeid.concept_witness_module(cid)],
-                                  {c_rel, w_rel}, (nodeid.concept_namespace(cid) + ".", nodeid.concept_witness_namespace(cid) + "."), harness)
-    ran = toolchain(register=lambda: index_sync.write_index(**reg))
+    toolchain = _harness_toolchain(work, reading, (("concept", ctext), ("witness", wtext)),
+                                   lambda reading_json: _concept_harness_source(cid, reading_json, index_sync.registry_source(**reg)),
+                                   modules, rels, namespaces)
+    if isinstance(toolchain, Verdict):
+        return toolchain
+    ran = _witness_rows(work, toolchain, lambda: index_sync.write_index(**reg))
     if isinstance(ran, Verdict):
         return ran
-    out, hout = ran
-    if lean.sorry_warnings(out):
-        details.append("build reports a declaration that uses sorry")
-    _save_output(work, "witnesses", hout)
-    decode = [l.split("\t", 1)[1] for l in hout.splitlines() if l.startswith("READING_DECODE\t")]
-    if decode:
-        return Verdict(INFRA, ["the reading does not decode (an input error, not the candidate's): " + decode[0]])
-    for m in re.finditer(r"depends on axioms: \[([^\]]*)\]", hout):
-        axioms = {a.strip() for a in m.group(1).split(",") if a.strip()}
-        if axioms - STANDARD_AXIOMS:
-            details.append(f"non-standard axioms: {sorted(axioms - STANDARD_AXIOMS)}")
-    if details:
-        return Verdict("UNSOUND", details)
-    # the witness phase's rows; after its deadline, only what they already decide (`Cut`)
-    cut = Cut(hout)
-    if not cut.stopped and not ended(hout, "witnesses"):
-        return harness_failure(hout)
+    hout, cut = ran
     rows = cut.rows
     def col(tag: str) -> list[list[str]]:
         return [r[1:] for r in rows if r[0] == tag]
@@ -2679,32 +2704,14 @@ def run_concept_gate(rec, reading: Reading, baseline: dict[str, str], work: Path
 
     # 6. claims and literals
     used = {a for a in col("ATOMS")[0][0].split(",") if a}
-    claimed = rec.claimed_names() | {r.replace(".", "_") for r in rec.refs()}
-    canon = owner_name
-    implied = implied_uses(claimed, accepted)
-    unclaimed = sorted({n for n in used if canon(n) not in claimed | implied and n not in FREE_USES})
-    if unclaimed:
-        return Verdict("UNCLAIMED_ATOM", unclaimed)
-    used_via = {canon(n) for n in reads_of_used(used, accepted)}
-    unused = sorted(cl for cl in claimed if not any(canon(n) == cl for n in used) and cl not in used_via)
-    if unused:
-        return Verdict("UNUSED_CLAIM", unused)
-    # an aggregate the body reads, through the concepts it calls too, is one its record claims, by id
-    agg_used = {a for row in col("AGGREGATES") for a in row if a}
-    agg_claimed = {c.split("=", 1)[1] for c in rec.claimed_atoms() if c.startswith("ru.aggregate=")}
-    if agg_used - agg_claimed:
-        return Verdict("UNCLAIMED_ATOM", [f"ru_aggregate \"{a}\" (the record claims {sorted(agg_claimed) or 'no aggregate'})" for a in sorted(agg_used - agg_claimed)])
-    from fractions import Fraction
-    used_lits = sorted((Fraction(q), u.split(".")[-1].strip()) for q, u in col("LITERAL"))
-    declared = []
-    for lit in rec.literals():
-        try:
-            core, v = units.to_core(lit.get("value"), lit.get("unit", ""))
-            declared.append((v, core))
-        except (KeyError, ValueError):
-            return Verdict("BARE_LITERAL", [f"declared literal {lit} has an unknown unit"])
-    declared = sorted(set(declared))
-    used_lits = sorted(set(used_lits))                # a figure counts once, however often the body (or its rendering as a formula) writes it
+    claims = _claim_verdict(used, rec.claimed_names() | {r.replace(".", "_") for r in rec.refs()}, accepted, col("AGGREGATES"),
+                            rec.claimed_atoms)
+    if claims is not None:
+        return claims
+    lits = _literals(col("LITERAL"), rec.literals())       # the body or its rendering as a formula
+    if isinstance(lits, Verdict):
+        return lits
+    used_lits, declared = lits
     if used_lits != declared:
         return Verdict("BARE_LITERAL", [f"body literals {[(str(q), u) for q, u in used_lits]} ≠ the record's declared literals {[(str(q), u) for q, u in declared]}; a magnitude is a formal parameter unless the record declares it"])
     mism = param_mismatches(json.loads(col("BODY")[0][0]), accepted, rec.get("literals", []))
@@ -2763,13 +2770,10 @@ def run_concept_gate(rec, reading: Reading, baseline: dict[str, str], work: Path
         if defects:
             return Verdict("CHECK_FAIL", defects)
 
-    # 9. adequacy: the harness's second phase, run only now, within what the first left of the deadline
-    adequacy = adequacy_phase(work, toolchain, hout)
-    if isinstance(adequacy, Verdict):
-        return adequacy
-    adeq = [r[1] for r in (l.split("\t") for l in adequacy.splitlines()) if r[0] == "ADEQ" and len(r) > 1]
-    if adeq:
-        return Verdict("VACUOUS", adeq)
+    # 9. adequacy: the harness's second phase
+    vacuous = _vacuous(work, toolchain, hout)
+    if vacuous is not None:
+        return vacuous
     atom_ids = set(surface.core_atom_ids())
     prim_reads = surface.primitive_reads()
     read_names = [n for n in col("READS")[0][0].split(",") if n]
