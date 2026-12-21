@@ -13,9 +13,11 @@ traces. A rule gives one of four verdicts at each observation: `violated`, `comp
   - The operator's reading, which holds the parameter values (`library/TrafficSpec/Readings/`), and
     the operator's definition precedence, acquisition profiles and readings record (`config/`).
 - **Outputs.**
-  - For each obligation of a law, a *node*: a rule file and a witness file under `library/`. A node
-    is accepted when the harness's gate passes it; with `--label_repair`, its law is accepted when
-    the label check routes it there.
+  - For each obligation of a law, a *node*: a rule file and a witness file under `library/`, which
+    the harness's gate must pass. Every training launch runs with `--label_repair` under the policy
+    `review: required`: a law is accepted when it holds a current review credential (for a law whose
+    every node is a permission, its exemption) and its label check routes it there (a law without
+    training data, on its review alone). Only a test run accepts a node on its gate alone.
   - *Concepts*: reusable derived predicates that rules call, each reviewed against its own
     contract.
   - Per run, the ledgers, rulings and records under `results/<run>/`.
@@ -63,7 +65,7 @@ removed, not kept.
 | `harness/` | the loop, its phases and the modules they share, grouped by role (see *Harness structure*) | code |
 | `recorded/` | recorded driving data, shared by training and evaluation: the training dataset built from one delivery (`dataset`), the label contract (`labels`), the projection onto the active split (`projection`), verdict joins and scoring (`scoring`), what a manifest lets a rule decide (`decidability`) and the report-only source check (`source_check`); see *The training dataset* | code |
 | `scripts/gen_ontology.py`, `scripts/RegionKinds.lean`, `scripts/MaskDependencies.lean`, `scripts/export_deferred_gaps.py`, `scripts/diagnostics/`, `scripts/setup_reviewer.sh` | the ontology generator, the exporter of the region kinds Core declares at each region argument, the exporter of the masks that leave an atom unknown (what a manifest must mask beside an atom for Core to leave it unknown, and which other masks do; derived by evaluating Core, cached under `library/.lake/mask_dependencies/`, and read by validator A's check of the `blind` scenario), the writer of the operator's carried-over gaps (`config/deferred_gaps.jsonl`, from an earlier run's gap ledger at a fixed commit: `python -m scripts.export_deferred_gaps --commit <commit> --run <source run> --ids <id>,…`), the doctor (`prompts vocabulary-free` holds the templates to injected context only: no vocabulary id, parameter or corpus-defined term in a rule) and the reviewer's one-time key setup | code |
-| `library/TrafficSpec/Gaps/proposals.jsonl`, `decisions.jsonl` | what the frozen vocabulary cannot carry (kinds `atom` and `operator`, proposed by plan and repair sessions, and `scope`, filed by the harness for a duty only laws outside the corpus give), decided by the operator (`retired` when the ontology or Core now carries it, `rejected` when the span is carried as it is); one ledger for every run, each plan shown only the gaps on its own corpus's laws (and its base run's); ids come from `counter.txt` beside it, which only grows. Pending gaps of an earlier run are carried over only through the operator's `config/deferred_gaps.jsonl` (`harness/store/deferred_gaps.py`; an empty file carries none): a new run binds each row on a law of its corpus to that law's text, refuses to start on a row that no longer matches, and fixes the list and its rows in its own directory (`deferred_gaps.json`); every gap view of the run shows each row as a pending context row under its source identity (`<source run>:<source id>`) until the run files the gap itself | operator-decided |
+| `library/TrafficSpec/Gaps/proposals.jsonl`, `decisions.jsonl` | what the frozen vocabulary cannot carry (kinds `atom` and `operator`, proposed by plan and repair sessions, and `scope`, filed by the harness for a duty only laws outside the corpus give), decided by the operator (`python -m harness gap decide`: `accepted` keeps it open until a revision carries it, `retired` when the ontology or Core now carries it, `rejected` when the span is carried as it is); a new run starts only when no gap is `proposed` or `accepted`; one ledger for every run, each plan shown only the gaps on its own corpus's laws (and its base run's); ids come from `counter.txt` beside it, which only grows. Pending gaps of an earlier run are carried over only through the operator's `config/deferred_gaps.jsonl` (`harness/store/deferred_gaps.py`; an empty file carries none): a new run binds each row on a law of its corpus to that law's text, refuses to start on a row that no longer matches, and fixes the list and its rows in its own directory (`deferred_gaps.json`); every gap view of the run shows each row as a pending context row under its source identity (`<source run>:<source id>`) until the run files the gap itself | operator-decided |
 | `results/<run>/` | per-run artifacts: `copy.json` (a subset run's source, its digests and what was copied, written once at the run's first launch), `copied_review/` (a subset run's review evidence copied from its source: the copied operations log and their calls' files), `options.json`, `reading.json` (the run's reading, with the admitted aggregates), `definition_resolution.json`, `aggregate_selection.jsonl`, `aggregate_certificates.jsonl`, `rulings.jsonl`, `review_evidence.jsonl` (the spec review's rows: every row is evidence; only a row the run's state points at, whose key equals the key computed now, is a review credential), `training_data.json` (which laws have training data, written once when the labels stage first fixes its comparison set, then only read and verified on every read), `recheck_answers.jsonl` (each valid concept recheck answer, under the digest of its full prompt, model and effort, taken again in any later iteration or restart of the run instead of a new session; never a ruling), the law, concept and node ledgers (`ledger.jsonl`, `concept_ledger.jsonl`, `node_ledger.jsonl`), `accepted_nodes.jsonl`, `accepted_concepts.jsonl`, `state.json` (the run's authoritative state: the current iteration's progress, the ledgers, the accepted and held records, the aggregate failures and the concept versions found defective), `mapping.json`, `AUTO_NOTES.md`, `TO_USER.md`, `coder_doubts.jsonl` (each doubt a node coder left in its task's `node_report.json` on a passing gate, and each defect of such a report's form, also listed in `TO_USER.md`; recorded only, it changes no verdict), `summary.json`, `review_infra.jsonl` (the spec review's infrastructure failures, append only), `usage.jsonl` (each session's spend, a `pending` row before a reviewer request and a `settled` row after it), `validator_fault.txt` (only when the validator itself failed), `handoff/` (a split run's checkpoint manifest and file list, see *Remote generation, review and local label check*), and per iteration `iter-NNN/{plan,repair,validate,review,code,integrate}` (a coding task's directory keeps its `baseline.json` and `toolchain.jsonl`, each lake or Lean call of its gates with the attribution), with the spec review's operations log `iter-NNN/review_operations.jsonl` and each call's files under `iter-NNN/review_calls/` (append only, never rolled back with a candidate) | run output |
 
 ## Harness structure
@@ -153,14 +155,16 @@ python -m harness stage enter <run> --kind <review|labels|generation> --from <ac
     [--behaviour_reviewer spec]          # the run's first review entry fixes its reviewer
 
 # build a training dataset from one restored delivery (see *The training dataset*); refuses an existing <out_dir>
-python -m recorded.dataset build <delivery_dir> <out_dir> [--split train] [--jobs <n>] [--exclude <file.json>] [--library <dir>]
+python -m recorded.dataset build <delivery_dir> <out_dir> [--split train] [--jobs <n>] [--exclude <file.json>] \
+    [--human_labels <file.csv>] [--operator_labels <file.csv>] [--library <dir>]
 
 # the report-only source check of a dataset: each recording's trace against its source's declarations
 python -m recorded.source_check <dataset> [--out <file>] [--laws <id>,<id>] [--jobs <n>]
 
 # a test run on top of a training run: add-only, the training run's nodes and concepts read-only
 python -m harness loop --run_id <test run> --laws laws/example/test/laws.jsonl --mode test --base_run <training run> \
-    --ontology_file ontology/ATOMS_train.md --reading library/TrafficSpec/Readings/lasvegas.json --max_iterations <n>
+    --ontology_file ontology/ATOMS_train.md --reading library/TrafficSpec/Readings/lasvegas.json --max_iterations <n> \
+    --reviewer_model <openai model> --aggregate_verifier_model <openai model>
 python -m harness score_split --run_id <test run>   # gap recall / precision / approximation rate
 
 python -m harness validate --run_id <run> [--blueprint_file <blueprint.jsonl>]   # validator A in the run's context (the plan session runs it on its draft)
@@ -204,9 +208,17 @@ it is not a stop. Any other decision is refused.
 
 ```bash
 python -m harness stage handover <run> --to <review|labels> [--dataset <dataset>] [--behaviour_reviewer <name>]   # may the launcher enter that stage itself now (exit 0), or why the run waits (1) or needs the operator (4)
+python -m harness stage verify <run> [<stage id>]          # the immutable snapshot of a closed stage (every closed stage without an id) against its stored export and blobs
+python -m harness stage restore <run> <stage id> --into <agent dir>   # write the run as that stage's last export left it into a clean checkout of the stage's baseline commit
 python -m harness handoff export <run> [--source_baseline <commit>]   # a split run's checkpoint for the other machine (see *Remote generation, review and local label check*)
 python -m harness handoff verify <run>                     # before continuing a handed-over run: its code baseline, semantic inputs and files
 python -m harness index                                    # regenerate the registries
+python -m harness gap list                                 # every gap of the ledger with its latest decision
+python -m harness gap decide <id> --state <accepted|retired|rejected> --decision "<words>" [--retired_by <revision>] [--resolved_by <place>|particular]
+                                                 # the operator's decision, appended (the latest stands): a retirement names the revision
+                                                 # that carries the span, a rejection where its decision now lives in the pipeline
+python -m harness gap archive [--manifest <file.json>]    # end a round by hand, as a new run does: refused while a gap is open; every resolved
+                                                 # gap moves to results/<the run that proposed it>/gaps.jsonl
 python -m harness status --run_id <run>
 python -m harness deliver --reading library/TrafficSpec/Readings/<reading>.json   # the operator's freeze when the library is delivered
                                                  # (default: Readings/default.json): records the day and every parameter's value,
@@ -230,8 +242,9 @@ cd library && lake build monitor && lake exe monitor --manifest <case>/manifest.
 python -m harness split --use train                        # before the next training run
 ```
 
-A gated node is accepted on its gate, and with `--label_repair` its law is accepted once the label
-check routes it there. `loop` refuses an option that `Options` (`harness/store/state.py`) does not define.
+A gated node is accepted on its gate alone only in a test run. A training run gives `--label_repair` on
+every launch and runs under `review: required`: its law is accepted once it holds a current review
+credential and the label check routes it there. `loop` refuses an option that `Options` (`harness/store/state.py`) does not define.
 Pass the other run options explicitly rather than relying on the defaults: `--workers` is 4 (up to four concepts
 or nodes coded, and up to four laws reviewed, at a time; set it to the parallelism wanted), `--max_iterations` is 3, and
 `--plan_batch` is 8 (`--plan_batch 1` plans each law in its own session, root laws first, so a law
@@ -346,10 +359,18 @@ A label is read from the metadata: `violation`, `violated` and `non_compliant` m
 `inconclusive` or `Unresolved…` mean no label; so does `judgment call`/`judgment_call`: the
 recording awaits its label from the independent human study, outside the pipeline, and is
 unlabelled until then (the pipeline keeps no field, output or count of its own for it); any
-other label string, or a stated label contract other than v1, refuses the build. The data version is
+other label string, or a stated label contract other than v1, refuses the build. `--human_labels`
+names the study's labels as a CSV file (`recording_id`, `verdict`, `basis`; verdict `compliant` or
+`violated`): each row replaces a judgment call of the delivery, recorded as `human study: <verdict>`,
+and counts from then on as a plain label. `--operator_labels` names the operator's rulings, a CSV file
+of the same columns (verdict `compliant`, `violated` or `not_applicable`): each row replaces the
+recording's label whatever the delivery gave, recorded as `operator ruling: <verdict>`. A recording is
+listed in at most one of the two files; the delivery's own label stays in the recording's
+`record.json`, and every applied row in `DATASET.json`. The data version is
 the sha256 over the delivery's identity (its shared files and every included recording's metadata),
 the split's atom ids, the label contract, the exclusions, each source's projected manifest sha256,
-and each recording's id, source, projected trace sha256 and label fields. A dataset folder of
+each recording's id, source, projected trace sha256 and label fields, and the rows of the two label
+files. A dataset folder of
 another layout (such as an archive-and-revision-package folder) is refused when read, with the instruction to rebuild it from one delivery.
 
 A run may read several datasets, each built from its own delivery: `--label_dataset` (and
@@ -826,7 +847,7 @@ repair:
 An open premise whose other meaning gives the words' own verdict contradicts the difference it is
 stated for: that difference is a note (`open_premise_inconsistent`), whatever it concerns, and adds a
 hole of kind `open_premise_inconsistent`, listed with the other holes. That hole is never bounded,
-so the review is `spec_incomplete` while it stands, under either policy; a finding elsewhere in the same
+so the review is `spec_incomplete` while it stands; a finding elsewhere in the same
 answer is kept and makes it `spec_finding`.
 A repair is shown the findings and holes only, never a conditional difference nor either of these
 two holes: a repair is neither asked to remove such a hole nor charged for one, and a repair that
@@ -935,7 +956,7 @@ no stage is entered.
 **A run never changes under later development.** A split run is pinned to the code it started on:
 the harness, `recorded/`, the monitor and Explain sources, the prompts, Core with its root module,
 the ontology, the configuration, the Lean build files, the region-kind exporter
-(`scripts/RegionKinds.lean`), the doctor and the modules it runs, the launcher, and `pyproject.toml`.
+(`scripts/RegionKinds.lean`), the mask exporter (`scripts/MaskDependencies.lean`), the doctor and the modules it runs, the launcher, and `pyproject.toml`.
 The first checkpoint records their digest and the commit the
 branch started from, and every handoff and every resume refuses to continue on other code or other
 semantic inputs, naming the files that differ. Run both stages from a checkout of the run branch,
@@ -1008,7 +1029,7 @@ files a checkpoint of the run commits), that the run branch
 is new (no `results/<run id>`, or only the law subset `scripts.subset_laws` wrote there) and this
 checkout is at the tip of `remote/full-train-generation` (`new`), or that the run
 branch is checked out, not behind the remote and free of merges since its baseline (`resume`), a dry-run push, the
-Python environment (Python 3.11 or newer; the harness, fire and the OpenAI SDK import) and the harness's options, the doctor's split tools (`nrs_tools`), the `claude` and `lake` commands, `OPENAI_API_KEY`,
+Python environment (Python 3.11 or newer; the harness, fire and the OpenAI SDK import), the doctor's split tools (`nrs_tools`), the `claude` and `lake` commands, `OPENAI_API_KEY`,
 the training split, the library build (`SKIP_BUILD=1` skips it) and the doctor. It then launches the
 loop one iteration at a time (`LAUNCHES`, 20 by default), each iteration's bound taken from the run's
 persisted progress, so a restart resumes where the run stopped. A `new` run passes every option the
@@ -1030,7 +1051,8 @@ plus the stage, the dataset folder and the iteration bound, so a resume never re
 or an effort to a default. The run's acceptance policy (`--label_repair`) is fixed
 for its life: a launch that gives another one, by the launcher, the CLI or `run_loop`, is refused
 before anything of the run is touched (a new policy is a new run). A run id is new only while
-`results/<run id>` is absent or empty; any other run resumes only on its own readable `options.json`
+`results/<run id>` is absent, empty, or holds nothing but the law subset `scripts.subset_laws` wrote
+(`laws/` with `laws.jsonl`, `definitions.jsonl` and `replan.json` only); any other run resumes only on its own readable `options.json`
 and `state.json` (the snapshot may be missing only if the run never got past its first launch), and is
 never initialised again over what it left. To raise a budget or a repair count on resume, set it explicitly; `CLAUDE_BUDGET` or
 `OPENAI_BUDGET` on resume needs `TOTAL_BUDGET` set with it. Each change of a run limit (the role,
@@ -1103,8 +1125,16 @@ On the machine with the training recordings, in a checkout of its own (never the
 git clone --branch runs/<run id> <repository url> wms-<run id> && cd wms-<run id>/pipeline/traffic-spec-agent
 bash setup.sh && source .venv/bin/activate
 python -m harness handoff verify <run id>      # the code, the semantic inputs and every handed file
+RUN_ID=<run id> NEW_BASE=$(git rev-parse HEAD) KIND=labels FROM=<the review stage id> TRANSITION=<id> \
+  scripts/run-generation.sh stage-enter        # `python -m harness stage show <run id>` names the active stage
 RUN_ID=<run id> STAGE=labels LABEL_DATASET=<dataset folder> scripts/run-generation.sh resume
 ```
+
+A run handed over from the remote machine is still in its review stage, which allows review launches
+only: `STAGE=labels … resume` is refused until a labels stage is entered, either by `stage-enter` as
+above, on the checkpoint's own code, or by the launcher itself when a launch of the review stage ends
+`awaiting_labels` and `python -m harness stage handover --to labels --dataset <dataset folder>` finds
+every condition holds.
 
 The first local launch binds the run to the dataset (its data version, labels and digests, in
 `results/<run>/comparison_set.json`); every later launch checks the same data again, and a different
@@ -1375,8 +1405,7 @@ meanwhile refuses it, settled at zero as never started; a request already starte
 is known of it.
 `summary.json` also lists the run's spend (`spend`) with money apart from the Claude API equivalent:
 `cash` (the OpenAI calls at the price table, and Claude sessions billed to `ANTHROPIC_API_KEY`),
-`claude_api_equivalent` (the cost the CLI reports for sessions of an account login),
-`claude_billing_not_recorded` (Claude rows written before a row said how it was paid) and
+`claude_api_equivalent` (the cost the CLI reports for sessions of an account login) and
 `unsettled_requests` (each counted at its reservation, never as zero), and `by_basis`, each vendor's
 spend split into `verified` (a known cost), `conservative` (settled at the reservation because the
 charge is not known: still spent, reported apart, never read as a confirmed charge) and `unresolved`
@@ -1444,8 +1473,7 @@ parameter a profile names. A run without a profile may not read `heading_since`.
 and open questions about, the reading of particular words of particular laws; the general approved
 conventions stay in the ontology. The operator alone writes it, after reviewing each entry's text
 word for word; the harness only reads it, so a reading a rule declares never becomes an approved
-entry. The file is optional: absent, it has no entries, which is the state of every run made before
-it. It is `{"version": <int ≥ 1>, "entries": [...]}`; an entry is:
+entry. The file is optional: absent, it has no entries. It is `{"version": <int ≥ 1>, "entries": [...]}`; an entry is:
 - `id` (unique in the file, such as `OR-0001`) and `status`, `approved` or `pending`;
 - `scope`: `law`, `source` (the id of the posted law or definition the words are in: the law
   itself, another law shown with it, or a definition), `quote` (the exact words), `occurrence`
