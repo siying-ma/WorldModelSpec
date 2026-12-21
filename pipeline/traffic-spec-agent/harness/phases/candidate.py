@@ -560,7 +560,7 @@ class Candidate:
     """One transaction over a run's library and state (see the module's description). Opened with
     `Candidate.open`; usable as a context manager, which rolls back a transaction left open."""
 
-    def __init__(self, run: Run, area: Path, base: dict, hooks):
+    def __init__(self, run: Run, area: Path, base: dict, hooks: list[Hook]):
         self.run, self.area, self.base = run, area, base
         self.hooks, self.scheduling = tuple(hooks), SCHEDULING
         self.id = area.name
@@ -592,7 +592,7 @@ class Candidate:
 
     # -- opening ---------------------------------------------------------------------------------
     @classmethod
-    def open(cls, run: Run, *, hooks, tunable: bool = False, slots: int = 1) -> "Candidate":
+    def open(cls, run: Run, *, hooks: list[Hook], tunable: bool = False, slots: int = 1) -> "Candidate":
         """Copy the run's library (without its owner's lock and record) and state into a new
         candidate, whose dependency contexts are computed against the run's current Core and
         ontology besides the record, and whose affected records go through `validate_records`.
