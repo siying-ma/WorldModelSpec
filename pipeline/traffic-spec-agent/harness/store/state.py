@@ -258,9 +258,8 @@ class Run:
         f = paths.run_dir(run_id) / "options.json"
         if not f.exists():
             raise SystemExit(f"no run `{run_id}` under {paths.RESULTS}")
-        why = saved_version_refusal(f.parent)              # its raw version, before anything is recovered, restored or written
+        why = stored_run_refusal(run_id)                   # its raw version and its chain's, before anything is recovered, restored or written
         d = json.loads(f.read_text(encoding="utf-8")) if why is None else {}
-        why = why or (chain_version_refusal(d["base_run"], run_id) if d.get("base_run") else None)
         bad = policy_defects(d) if why is None else []
         if bad:                                            # the policy the run was started on, read raw: never completed
             why = "its options.json holds no whole acceptance policy (" + "; ".join(bad) + ")"
