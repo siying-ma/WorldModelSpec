@@ -606,7 +606,7 @@ def select_and_derive(run: Run, table: dict, defs: list[dict], onto: Ontology, w
         "classes": _classes_block(onto),
         "selection": "### Rows already selected (read-only)\n\n" + ("\n".join(f"- `{r['definition']}` / \"{r['term']}\": {r['representation']}"
                                                                         for r in existing.values()) or "(none)") + "\n",
-        "aggregate_gate_feedback": feedback or "(none)"})
+        "aggregate_gate_feedback": feedback or "(none)"}, keys=PLACEHOLDERS_PLAN_AGGREGATES)
     check = lambda a: _answer_defects(a, table, defs_by_id, onto, set(pairs))
     answer, errs = validate_phase._session(run, out_dir, label, prompt, check=check, model=run.opts.model, effort=run.opts.plan_effort,
                                            role="work", keep_defective=keep_defective)
@@ -666,7 +666,8 @@ def verify(run: Run, rec: dict, sources: dict[str, str], onto: Ontology, out_dir
         "definition": "### The posted definition(s)\n\n" + "\n".join(f"- `{k}`: {v}" for k, v in sources.items()) + "\n"
                       + _meanings_block(uses or [], {}, set(sources)),
         "classes": _classes_block(onto),
-        "record": "### The proposed classification\n\n```json\n" + json.dumps(rec, ensure_ascii=False, indent=1) + "\n```\n"})
+        "record": "### The proposed classification\n\n```json\n" + json.dumps(rec, ensure_ascii=False, indent=1) + "\n```\n"},
+        keys=PLACEHOLDERS_VERIFY_AGGREGATE)
     model, effort = verifier_of(run.opts)
     answer, errs = validate_phase._session(run, out_dir, label, prompt, check=lambda a: _verify_defects(a, rec["aggregate_id"], classes),
                                            model=model, effort=effort)

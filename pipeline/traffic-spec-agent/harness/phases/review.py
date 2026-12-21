@@ -1486,7 +1486,8 @@ def adjudicate_concept(run: Run, rec, blocks: dict[str, str], items: list[dict],
         for k, i in enumerate(items, 1))
     key = f"concept:{rec.id}"
     prompt = render.render("adjudicate_concept.md", {**{k: blocks[k] for k in ("contract", "record", "rendered", "contracts")},
-                                                      "items": "### Items\n\n" + listing + "\n", "precedents": precedents_block(precedent_rows(run, key, known))})
+                                                      "items": "### Items\n\n" + listing + "\n", "precedents": precedents_block(precedent_rows(run, key, known))},
+                           keys=PLACEHOLDERS_ADJUDICATE_CONCEPT)
     hay = "\n".join(blocks[k] for k in ("contract", "record", "rendered", "contracts")) + "\n" + "\n".join(_strings(rec.raw))
 
     def defects(a: dict) -> list[str]:
@@ -1780,7 +1781,7 @@ def recheck_concept(run: Run, rec, instance: dict, facts: str, out_dir: Path, re
     without a session; any change to what the prompt shows, to the prompt file, the model or the
     effort is another key."""
     label = "recheck"
-    prompt = render.render("recheck_concept.md", recheck_blocks(run, rec, instance, facts, result_dim))
+    prompt = render.render("recheck_concept.md", recheck_blocks(run, rec, instance, facts, result_dim), keys=PLACEHOLDERS_RECHECK_CONCEPT)
     key = validate_phase.answer_digest(run, prompt)
     if not run.opts.dry_run:
         kept = [r for r in jsonl.read_strict(recheck_cache_file(run)) if r.get("key") == key and isinstance(r.get("answer"), dict)]
@@ -2245,7 +2246,7 @@ def review_concept(run: Run, rec, extras: dict, out_dir: Path) -> ReviewOutcome:
     if still:
         return done({"replayed": still}, ReviewOutcome("returned", reasons=still, advisories=replay_notes))
     carry = {c["case_id"]: c["row"] for c in rep.carry if c.get("case_id")}
-    prompt = render.render("review_concept.md", {**blocks, "carry_over": carry_over_block(rep.carry)})
+    prompt = render.render("review_concept.md", {**blocks, "carry_over": carry_over_block(rep.carry)}, keys=PLACEHOLDERS_REVIEW_CONCEPT)
     tools = ConceptTools(rec, contract, rendering, result_dim, out_dir, run.opts.review_checks,
                          run.opts.review_submissions, Reading(run.reading_file), carry,
                          registry=_registry(run, rec.id, concept_dir(run, rec.id)))

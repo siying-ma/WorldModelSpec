@@ -1,6 +1,7 @@
 """Prompt interpolation by placeholder replacement (the templates contain JSON braces, so
-`str.format` is not used). Every placeholder must be supplied; the doctor holds the templates to
-the PLACEHOLDERS tables of the phases.
+`str.format` is not used). Every placeholder must be supplied. A phase's PLACEHOLDERS table is the
+key set of the values its renderer passes (`keys`); the doctor holds the templates to those tables
+and the renderers' values to them.
 
 A template may hold conditional sections, each a block between the markers `<!-- section:<name> -->`
 and `<!-- /section:<name> -->`. The markers are written each on a line of its own, but a template
@@ -28,11 +29,15 @@ def _sections(text: str, sections: dict[str, bool]) -> str:
     return SECTION.sub(lambda m: m.group(2) if sections.get(m.group(1)) else "", text)
 
 
-def render(template: str, values: dict[str, str], sections: dict[str, bool] | None = None) -> str:
+def render(template: str, values: dict[str, str], sections: dict[str, bool] | None = None,
+           keys: tuple[str, ...] | None = None) -> str:
     """The template with every placeholder replaced; a conditional block is kept, without its markers,
     only where `sections` names it true, and removed otherwise: a rule a template states for one kind
     of evidence is shown only when that evidence is supplied. Closed blocks are removed before the
-    placeholders are checked, so a placeholder only a closed block holds need not be supplied."""
+    placeholders are checked, so a placeholder only a closed block holds need not be supplied.
+    `keys`, the renderer's PLACEHOLDERS table, is the exact key set `values` must have."""
+    if keys is not None and set(values) != set(keys):
+        raise KeyError(f"{template}: values {sorted(values)} are not the renderer's placeholders {sorted(keys)}")
     sections = {} if sections is None else sections
     if not isinstance(sections, dict) or not all(isinstance(v, bool) for v in sections.values()):
         raise TypeError(f"{template}: sections must map a section name to true or false, not {sections!r}")

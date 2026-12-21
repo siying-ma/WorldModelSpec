@@ -556,7 +556,7 @@ def run_code(run: Run, node: Node, reading: Reading, registry: dict | None = Non
             "core_dir": str(paths.CORE.resolve()),
             "anchors": ontology.anchors_text(ontology.load(run.opts.ontology), lean=True),
             "aggregate_atom": ontology.AGGREGATE.replace(".", "_"),
-            "prior": "" if prior is None else prior_block(prior, node.raw, rels)}, sections={"repair": prior is not None})
+            "prior": "" if prior is None else prior_block(prior, node.raw, rels)}, sections={"repair": prior is not None}, keys=PLACEHOLDERS)
 
     return _code_task(run, _Task(
         ident=node.id, dir=d, rels=rels, modules=(nodeid.rule_module(node.id), nodeid.witness_module(node.id)),
@@ -780,7 +780,8 @@ def run_code_concept(run: Run, rec: ConceptRecord, reading: Reading, registry: d
             "gate": gate_text, "concept_path": str(c_abs), "witness_path": str(w_abs), "concept_id": rec.id,
             "mode": run.opts.mode, "core_dir": str(paths.CORE.resolve()),
             "anchors": ontology.anchors_text(ontology.load(run.opts.ontology), lean=True),
-            "prior": "" if prior is None else prior_block(prior, rec.raw, rels)}, sections={"repair": prior is not None})
+            "prior": "" if prior is None else prior_block(prior, rec.raw, rels)}, sections={"repair": prior is not None},
+            keys=PLACEHOLDERS_CONCEPT)
 
     return _code_task(run, _Task(
         ident=rec.id, dir=d, rels=rels, modules=(nodeid.concept_module(rec.id), nodeid.concept_witness_module(rec.id)),

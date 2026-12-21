@@ -585,7 +585,8 @@ def run_plan(run: Run, laws: list[corpus.Law], tag: str = "", pending: list[dict
     }
     prompt = render.render("plan.md", values, sections={"repair": evidence is not None,
                                                          "repair_labels": evidence is not None and line in ("label", "joint"),
-                                                         "repair_findings": evidence is not None and line in ("review", "joint")})
+                                                         "repair_findings": evidence is not None and line in ("review", "joint")},
+                           keys=PLACEHOLDERS)
     validate_cmd = f"python -m harness validate --run_id {run.opts.run_id} --blueprint_file {(plan_dir / 'blueprint.jsonl').resolve()}"
     prompt += (f"\n\n## Where to write\n\nWorking directory: `{plan_dir.resolve()}`. Write `aggregates.jsonl`, `blueprint.jsonl` and "
                "`PLAN.md` there with the Write tool, as files, by hand. Everything you need is in this prompt: you read no "
@@ -642,7 +643,8 @@ def run_repair(run: Run, rec: ConceptRecord, reasons: list[str], last_task: Path
         "task_result": note, "final_files": "\n".join(finals) or "(no file was left)",
         "ontology": onto.text, "formula_language": surface.formula_language(), "concept_language": surface.concept_language(),
         "concepts": surface.concepts_table(run.all_concepts(), surface.current_callers(run)), "definition": definition,
-        "users": (", ".join(f"`{u.get('node_id')}`" for u in users) or "(none recorded)") + concept_state_line(run, rec.id)})
+        "users": (", ".join(f"`{u.get('node_id')}`" for u in users) or "(none recorded)") + concept_state_line(run, rec.id)},
+        keys=PLACEHOLDERS_REPAIR)
     prompt += (f"\n\n## Where to write\n\nWorking directory: `{d.resolve()}`. Write `record.jsonl` there with the Write tool: one JSON "
                "object per line — the revised concept record with the same `concept_id`; or a split, `{\"concept_id\": \"<id>\", "
                "\"withdraw\": \"<why the notion is two notions>\", \"replaced_by\": [\"<new id>\", ...]}` followed by one line per "
@@ -754,7 +756,7 @@ def run_node_repair(run: Run, node, reasons: list[str], last_task: Path, law: co
         "concept_language": surface.concept_language(), "concepts": surface.concepts_table(run.all_concepts(), surface.current_callers(run)),
         "parameters": "## Parameters\n\n" + parameter_catalogue(reading) + acquisition.standard_note(getattr(run.opts, "acquisition_profile", None))
                       + declaration_catalogue(reading),
-        "anchors": ontology.anchors_text(onto), "aggregate_atom": ontology.AGGREGATE})
+        "anchors": ontology.anchors_text(onto), "aggregate_atom": ontology.AGGREGATE}, keys=PLACEHOLDERS_NODE_REPAIR)
     prompt += (f"\n\n## Where to write\n\nWorking directory: `{d.resolve()}`. Write `record.jsonl` there with the Write tool: one JSON "
                "object, the revised node record (the harness attaches `node_id`, `law_refs` and `segmentation` itself), or a withdrawal "
                "`{\"withdraw\": {\"span\": \"<span id>\", \"kind\": \"atom\" | \"operator\", \"missing\": \"<what is lacking>\", "
