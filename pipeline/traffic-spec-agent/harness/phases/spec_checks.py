@@ -259,13 +259,12 @@ that failed another check, whose review stays incomplete: a candidate is evidenc
 nothing, drives no repair and proves no coverage. It is [] for text that is no JSON object or fails
 the schema, and on any error.
 
-`disposition(problems, derived, policy)`, the policy being the run's coverage policy, reads only the
-problems, the findings and the holes:
+`disposition(problems, derived, policy)`, the policy being the run's coverage policy (`bounded`, the
+only one), reads only the problems, the findings and the holes:
 - `spec_failed` when there are problems (or nothing was derived);
 - else `spec_finding` when there is a finding;
 - else `spec_clear` when there is no hole;
-- else, under `strict`, `spec_incomplete`;
-- else, under `bounded`, `spec_conditional` when every hole is bounded (of kind cannot_rate or
+- else `spec_conditional` when every hole is bounded (of kind cannot_rate or
   ungrounded, located: `at` given, and explained: a non-empty reason; or of kind
   conditional_difference, explained and bound, so that the scope of the unfinished review is known:
   bound to the law's words by `at`, or to an obligation by `bound_to`) and at least one assessment
@@ -365,7 +364,7 @@ GROUNDING_SECTION = 9
 CORPUS_KINDS = ("definition", "atom")
 QUOTE_MARKS = str.maketrans({"“": '"', "”": '"', "„": '"', "‟": '"', "″": '"',
                              "‘": "'", "’": "'", "‚": "'", "‛": "'", "′": "'"})
-POLICIES = ("strict", "bounded")
+POLICIES = ("bounded",)
 #: The hole kinds a bounded policy may leave open.
 BOUNDED_HOLES = ("cannot_rate", "ungrounded", "conditional_difference")
 #: The hole every conditional row adds, keyed by that row's finding identity.
@@ -1088,7 +1087,7 @@ def disposition(problems, derived, policy):
         return "spec_finding"
     if not derived["holes"]:
         return "spec_clear"
-    if policy == "bounded" and derived.get("assessed", 0) > 0 and all(bounded_hole(h) for h in derived["holes"]):
+    if derived.get("assessed", 0) > 0 and all(bounded_hole(h) for h in derived["holes"]):
         return "spec_conditional"
     return "spec_incomplete"
 

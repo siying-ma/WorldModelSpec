@@ -20,8 +20,7 @@ retried under the law's limit. The judgment is invalid as a whole (`spec_failed`
 `spec_clear` (no finding, no hole), `spec_conditional` (no finding, at least one substantive assessment,
 and only holes the review may leave open, `spec_checks.bounded_hole`), `spec_finding`, `spec_incomplete`
 (another hole, or a request not sent: a render defect, an input beyond the reviewer's bound),
-`spec_failed`. The coverage policy of every new run is `bounded`; `strict`, under which any hole is
-`spec_incomplete`, is the policy of runs fixed before it was retired, read and replayed as they were. A
+`spec_failed`. The coverage policy is `bounded`, the only one this harness reads. A
 permission-only law is not reviewed: its exemption is `not_applicable_permission`. Certified:
 `spec_clear`, `spec_conditional`, `not_applicable_permission` (`CERTIFIED`); `spec_conditional` is counted
 apart and carried, as a condition, to every law that reaches it.
@@ -149,10 +148,7 @@ The reviewer is an implementation registered by name (`register`), built on the 
 (`--reviewer_model`), fixed when the run first enters a review stage and kept for the run's life
 (`fix_reviewer`, `entry_refusal`): the digest it fixes is of that model, so a run never moves to another
 model; the first stage's policy
-fixes the coverage policy and the limits and no reviewer. A run whose first stage fixed `strict` keeps it
-once anything of its review exists; at its first review entry, with nothing of the review yet, the
-operator may move it to `bounded` (`migrate_coverage`), the stage recording the policy left, the policy
-entered and the operator's basis. A finding is repaired in the labels stage
+fixes the coverage policy and the limits and no reviewer. A finding is repaired in the labels stage
 (`review_repair`) on the law's one repair counter; `repair_attempts` is the limit of a law without
 training data."""
 from __future__ import annotations
@@ -197,12 +193,8 @@ UNRESOLVED = ("pending", "unknown")
 UNKNOWN_HOLD = "a review call has no known outcome"
 #: The ended states of a slot that never ran: never resent under its id, never failed or counted as an answer.
 UNSENT = ("not_executed", "rejected")
-#: The coverage policies a stage's review configuration may hold: `bounded`, and `strict`, kept for the
-#: runs that fixed it before it was retired (`RETIRED_COVERAGE`).
-COVERAGE_POLICIES = ("strict", "bounded")
-#: The coverage policies no new run fixes: a run that holds one keeps it, or leaves it at its first
-#: review entry (`migrate_coverage`).
-RETIRED_COVERAGE = ("strict",)
+#: The coverage policies a stage's review configuration may hold.
+COVERAGE_POLICIES = ("bounded",)
 #: The coverage policy of every new run.
 DEFAULT_COVERAGE = "bounded"
 #: PROVISIONAL (R6 open): the limits' defaults (repairs, property asks, infrastructure failures).
@@ -344,37 +336,8 @@ def credential(cfg: dict) -> str:
 def config_defects(cfg) -> list[str]:
     if not isinstance(cfg, dict):
         return ["`review_config` is not an object"]
-    out = [f"`review_config.{k}` is missing" if k not in cfg else f"`review_config.{k}` is {cfg[k]!r}, not a legal value"
-           for k, legal in CONFIG_FIELDS.items() if k not in cfg or not legal(cfg[k])]
-    m = cfg.get("coverage_migration")
-    if "coverage_migration" in cfg and not (isinstance(m, dict) and set(m) == {"from", "to", "authorization"}
-                                            and m["from"] in RETIRED_COVERAGE and m["to"] == cfg.get("coverage")
-                                            and m["to"] not in RETIRED_COVERAGE
-                                            and isinstance(m["authorization"], str) and m["authorization"].strip()):
-        out.append(f"`review_config.coverage_migration` is {m!r}, not a migration from a retired policy to the one fixed")
-    return out
-
-
-def migrate_coverage(cfg: dict, authorization: str) -> dict:
-    """The review configuration `cfg` of a run whose first stage fixed a retired coverage policy, moved
-    at its first review entry to `DEFAULT_COVERAGE`: the coverage replaced, and `coverage_migration`
-    recording the policy left, the policy entered and the operator's basis, kept by every later stage
-    with the rest of the configuration."""
-    if cfg.get("coverage") not in RETIRED_COVERAGE:
-        raise ValueError(f"the coverage policy {cfg.get('coverage')!r} is not retired: there is nothing to migrate")
-    if not isinstance(authorization, str) or not authorization.strip():
-        raise ValueError("a coverage migration needs the operator's authorization text")
-    return {**cfg, "coverage": DEFAULT_COVERAGE,
-            "coverage_migration": {"from": cfg["coverage"], "to": DEFAULT_COVERAGE, "authorization": authorization.strip()}}
-
-
-def new_run_coverage_refusal(opts) -> str | None:
-    """Why a new run may not fix the coverage policy its options name: a retired policy."""
-    asked = config_of(opts)["coverage"]
-    if asked in RETIRED_COVERAGE:
-        return (f"the coverage policy `{asked}` is retired: a new run reviews under `{DEFAULT_COVERAGE}` (give "
-                f"--review_coverage {DEFAULT_COVERAGE}, or none)")
-    return None
+    return [f"`review_config.{k}` is missing" if k not in cfg else f"`review_config.{k}` is {cfg[k]!r}, not a legal value"
+            for k, legal in CONFIG_FIELDS.items() if k not in cfg or not legal(cfg[k])]
 
 
 def config_refusal(fixed: dict, opts) -> str | None:
@@ -382,8 +345,7 @@ def config_refusal(fixed: dict, opts) -> str | None:
     digest is compared with the registered one where the reviewer is used, `reviewer_refusal`). The
     reviewer is never fixed by a launch: while the run's first review entry has not fixed it, a launch
     that names one is refused; once fixed, a launch names it or none. The coverage policy is fixed for
-    the run's life, except that options naming the policy a recorded migration left (`migrate_coverage`)
-    are the run's options from before it, and change nothing; a limit (`DEFAULT_LIMITS`) is a run limit, which an explicit launch option may raise,
+    the run's life; a limit (`DEFAULT_LIMITS`) is a run limit, which an explicit launch option may raise,
     never below the fixed value (`config`)."""
     now = config_of(opts)
     get = (lambda k: opts.get(k)) if isinstance(opts, dict) else (lambda k: getattr(opts, k, None))
@@ -393,9 +355,7 @@ def config_refusal(fixed: dict, opts) -> str | None:
                 f"--behaviour_reviewer {named}), never by a launch: give no --behaviour_reviewer")
     if named and named != fixed.get("reviewer"):
         return f"a run keeps its reviewer once its review stage fixed it ({fixed.get('reviewer')!r} → {named!r}); start a new run id"
-    left = fixed.get("coverage_migration") or {}
-    from_before = left.get("from") == now.get("coverage") and left.get("to") == fixed.get("coverage")
-    if fixed.get("coverage") != now.get("coverage") and not from_before:
+    if fixed.get("coverage") != now.get("coverage"):
         return f"the run's review configuration is fixed for its life (coverage: {fixed.get('coverage')!r} → {now.get('coverage')!r}); start a new run id"
     lowered = sorted(k for k in DEFAULT_LIMITS if isinstance(now.get(k), int) and isinstance(fixed.get(k), int) and now[k] < fixed[k])
     if lowered:
@@ -2220,8 +2180,8 @@ def regressed(row: dict) -> str:
 def repair_goal(was: dict, row: dict) -> tuple[bool, str]:
     """The target of a review repair, on the candidate's row of the law (`after_recheck`): no regression
     (`regressed`), every finding of the law's repair list resolved (the row keeps the listed findings
-    the re-check did not resolve), and the law's own holes leaving it `spec_clear`, or under `bounded` (every
-    new run's policy) `spec_conditional`; under the retired `strict` only `spec_clear`; read as a repair is
+    the re-check did not resolve), and the law's own holes leaving it `spec_clear` or, under `bounded`,
+    `spec_conditional`; read as a repair is
     measured (`repair_disposition`): a conditional difference, or an open premise contradicting its own
     difference, is neither asked of the repair nor counted against it, and the row it stands in stays the
     operator's."""
