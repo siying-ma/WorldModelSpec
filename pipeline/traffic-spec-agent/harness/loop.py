@@ -473,12 +473,12 @@ def withdraw_for_replan(run: Run, ids: list[str], why: str) -> None:
     each fence goes to the fence history: the version coded again is judged by its own gate and the
     admission rechecks after it, never by the fence of the version withdrawn, whose record it may
     repeat. A record composing one of them is fenced for it and waits (`awaits_returned`)."""
-    from .phases.candidate import own_files, update_callers
+    from .phases.candidate import update_callers
     for nid in ids:
         old = run.accepted_nodes.pop(nid, None)
         if old is None:
             continue
-        for rel in own_files("node", nid):
+        for rel in _lib_files("node", nid):
             (paths.LIBRARY / rel).unlink(missing_ok=True)
         update_callers(run.accepted_concepts, nid, old, None)
         integrate_phase.lift_fence(run, nid, f"withdrawn in iteration {run.iteration}: {why}")
@@ -1175,7 +1175,7 @@ def coverage_returns(run: Run, ledger: Ledger, to_user: list[str]) -> list[str]:
     node are left alone: an inherited node's cited laws are inherited (a continuation that plans one
     of them again refuses to start unless the citing node's law is planned too, `Run.load_accepted`).
     Returns the laws returned."""
-    from .phases.candidate import own_files, update_callers
+    from .phases.candidate import update_callers
     av = Availability(run, entries=ledger.entries)
     hits: dict[str, dict[str, Node]] = {}
     for nid, rec in sorted(run.accepted_nodes.items()):
@@ -1194,7 +1194,7 @@ def coverage_returns(run: Run, ledger: Ledger, to_user: list[str]) -> list[str]:
         ledger.return_uncharged(law, why)
         for nid in sorted(nodes):
             old = run.accepted_nodes.pop(nid)
-            for rel in own_files("node", nid):
+            for rel in _lib_files("node", nid):
                 (paths.LIBRARY / rel).unlink(missing_ok=True)
             update_callers(run.accepted_concepts, nid, old, None)
         to_user += [f"`{law}` returned to its plan, no attempt counted: {r}" for r in why]

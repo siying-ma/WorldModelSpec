@@ -45,9 +45,9 @@ class TableError(ValueError):
     does not list a law asked about."""
 
 
-def definition_name(fn=None) -> str:
-    """The name the table records for a definition (`DEFINITION` by default): its module and name."""
-    fn = DEFINITION if fn is None else fn
+def definition_name() -> str:
+    """The name the table records for the definition (`DEFINITION`): its module and name."""
+    fn = DEFINITION
     return f"{getattr(fn, '__module__', '?')}.{getattr(fn, '__qualname__', getattr(fn, '__name__', repr(fn)))}"
 
 

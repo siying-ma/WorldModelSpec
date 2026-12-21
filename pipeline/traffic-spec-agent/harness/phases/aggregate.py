@@ -175,13 +175,6 @@ def _effective_certificates(rows: list[dict]) -> dict[str, dict]:
     return out
 
 
-def certificate_digests(run: Run) -> dict[str, str]:
-    """Each effective admitted aggregate's gate digest. The audit file is strict: a damaged
-    certificate log is a run-level data-integrity failure, never missing evidence."""
-    return {aid: str(rec.get("gate_input_digest", ""))
-            for aid, rec in _effective_certificates(jsonl.read_strict(certificates_file(run))).items()}
-
-
 def _drop_orphan_selections(run: Run, selected: dict[tuple[str, str], dict]) -> set[tuple[str, str]]:
     """Remove aggregate selections whose gate never produced a certificate. This is the crash
     boundary between selection and admission: on resume those pairs are selected and derived

@@ -24,7 +24,7 @@ text}, the approved abstractions and scope readings that may permit a difference
 readings shown for the law; a context without it has none), `law_id`,
 `version` and `closure` (the nodes rendered for the law; recorded with the review, not read here).
 A context without `aliases` or `params` has none. The answer given to `answer_problems`, `derive` and
-`covers` is assumed to validate against the output schema (`check_answer` checks that first); these
+`correspond` is assumed to validate against the output schema (`check_answer` checks that first); these
 functions read it without raising on optional fields. `candidates` takes any text and never raises.
 
 Quotes are located after normalisation (`norm`): Unicode NFC, typographic quote marks to straight
@@ -283,10 +283,9 @@ assessed, and the span `at` its quote was located at) to the new valid answer's 
 one result each: covered (with its partner), pending (the correspondence is ambiguous: several items
 span it, the one item spanning it spans another such target too, or items only partly overlap it) or
 uncovered (it could not be confirmed as still assessed). Ambiguity is never resolved by quote length
-or answer order, and a unique match is structural evidence of placement only. `covers` reports that
-correspondence per finding; `finding_changes` reads the same correspondence to tell, finding by
-finding, what was resolved, what was reviewed but not fixed, what is new, and what waits on a pending
-target. An added condition has no words of the law and corresponds by its node instead
+or answer order, and a unique match is structural evidence of placement only. `finding_changes` reads
+that correspondence to tell, finding by finding, what was resolved, what was reviewed but not fixed,
+what is new, and what waits on a pending target. An added condition has no words of the law and corresponds by its node instead
 (`finding_changes`). Word overlap is never evidence: it can lose the very qualifier the old finding
 identified.
 
@@ -372,15 +371,8 @@ BOUNDED_HOLES = ("cannot_rate", "ungrounded", "conditional_difference")
 CONDITIONAL_HOLE = "conditional_difference"
 #: The hole every note of an open premise contradicting its own difference adds, keyed the same way; never bounded.
 INCONSISTENT_HOLE = "open_premise_inconsistent"
-#: Why an unapproved difference is a note, in the order its conditions are checked.
-NOTE_WHY = ("no_behaviour_difference", "verdicts_equal", "rule_basis_not_indexed", "parameter_not_shown",
-            "parameter_value_mismatch", "reading_not_approved", "premise_quote", "premise_approval",
-            "open_premise_inconsistent", "parameter_value_without_parameter", "corpus_source_invalid",
-            "distinction_none")
 #: Why a finding or a hole of one sample of a two-sample review is a note: the other sample holds none at its place.
 SINGLE_SAMPLE = "single_sample"
-#: The warnings of what `derive` handles where it occurs.
-WARNINGS = ("related_location_dropped", "approval_not_credited", "rated_as_dropped", "open_entry_unknown")
 #: The ratings of a condition an extra condition's `rated_as` may name.
 DEVIATIONS = ("minor_deviation", "major_deviation")
 
@@ -1186,7 +1178,7 @@ class Match:
 
 def correspond(old_row, new_answer, ctx):
     """{target key: Match} of every distinct target the findings of `old_row` stand on in the law's
-    decomposition, the one correspondence both `covers` and `finding_changes` read.
+    decomposition, the one correspondence `finding_changes` reads.
 
     A target is what an old finding was judged on: a condition (with its kind) or an obligation, the
     dimension of the assessment (main, occasion, order, or the obligation's combination), and the span
@@ -1402,36 +1394,6 @@ def finding_changes(old_row, new_row, new_answer=None, ctx=None):
     return Changes(new=tuple(sorted(new_keys)), resolved=tuple(sorted(resolved)), reviewed=tuple(sorted(reviewed)),
                    pending=tuple(pending), uncovered=tuple(uncovered), held=tuple(sorted(held)),
                    targets={tk: m.to_dict() for tk, m in corr.items()})
-
-
-@dataclass(frozen=True)
-class Coverage:
-    """Whether every old finding's target is covered (its truth value); the keys of those whose target
-    is uncovered and of those whose target is pending; for each covered key the new answer's partner
-    (`{"of", "obligation", "condition"}` ids); and the reason of each target that is not covered."""
-    covered: bool
-    uncovered: tuple = ()
-    partners: dict = field(default_factory=dict)
-    pending: tuple = ()
-    reasons: dict = field(default_factory=dict)
-
-    def __bool__(self):
-        return self.covered
-
-
-def covers(old_row, new_answer, ctx):
-    """Coverage of the findings of `old_row` by the valid answer `new_answer`, read from `correspond`
-    (from `correspond_anchored` for an answer anchored on `old_row`). An added condition is covered without a partner: every valid answer assesses the whole rendered rule
-    for conditions the law does not state (`finding_changes` says whether it is fixed)."""
-    uncovered, pending, partners, reasons = [], [], {}, {}
-    corr = correspond_anchored(old_row, new_answer, ctx) if anchored_on(old_row, ctx) else correspond(old_row, new_answer, ctx)
-    for tk, m in corr.items():
-        if m.state == COVERED:
-            partners.update({k: dict(m.partner) for k in m.findings})
-            continue
-        (pending if m.state == PENDING else uncovered).extend(m.findings)
-        reasons[tk] = m.reason
-    return Coverage(not uncovered and not pending, tuple(uncovered), partners, tuple(pending), reasons)
 
 
 # ---------------------------------------------------------------------------------------------

@@ -568,15 +568,12 @@ def gate_from_cli(run_id: str, node_id: str) -> gate.Verdict:
     session's previous gate run, is not counted, up to as many such runs as the budget allows; after
     those, it counts like any other, so a session's gate runs are at most twice its budget. `node_id`
     is a node id or a concept id. A session coding in a candidate (its environment names the candidate's directory)
-    gates in the candidate: its library, its scope and its task directories."""
+    gates in the candidate: its library, its scope and its task directories. The caller (`harness
+    gate`) has refused a run of another run version before the library is taken."""
     import os
     from .candidate import CANDIDATE_ENV, CANDIDATE_ITER
-    from ..store.state import stored_run_refusal
     area = os.environ.get(CANDIDATE_ENV)
     if not area:
-        why = stored_run_refusal(run_id)                 # its raw version first: nothing of another version's run is read or written
-        if why:
-            raise SystemExit(f"run `{run_id}` cannot be gated by this harness: {why} — nothing of it was read or rewritten")
         return _gate_from_cli(run_id, node_id, paths.run_dir(run_id))
     sc = json.loads((Path(area) / "scope.json").read_text(encoding="utf-8"))
     with paths.at_library(Path(sc["tree"]) / "library"), gate.candidate_scope(gate.CandidateScope(Path(sc["tree"]), frozenset(sc["write_set"]))):

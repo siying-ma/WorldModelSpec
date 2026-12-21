@@ -187,7 +187,6 @@ INFRA_FILE = "review_infra.jsonl"
 #: The stop reason of a request the API rejected as such.
 REJECTED_STOP = "api_rejected"
 CERTIFIED = ("spec_clear", "spec_conditional", "not_applicable_permission")
-DISPOSITIONS = ("spec_clear", "spec_conditional", "spec_incomplete", "spec_finding", "spec_failed", "not_applicable_permission")
 #: The dispositions a later row may carry when its input did not change: a judgment of the words
 #: against the same request; a failed or unsent review is never carried.
 CARRIED = ("spec_clear", "spec_conditional", "spec_finding", "spec_incomplete")
@@ -979,9 +978,10 @@ def operations_file(run) -> Path:
     return Path(run.iter) / OPERATIONS_FILE
 
 
-def op_id(initiator: str, law: str, sample: int = 0) -> str:
-    """An operation's id: what initiated it, the law it reviews and the sample."""
-    return f"{initiator}|{law}|s{sample}"
+def op_id(initiator: str, law: str) -> str:
+    """An operation's id: what initiated it, the law it reviews and its first sample (`s0`; the second
+    sample's slot is `second_op`)."""
+    return f"{initiator}|{law}|s0"
 
 
 def read_ops(run_or_dir) -> dict[str, dict]:

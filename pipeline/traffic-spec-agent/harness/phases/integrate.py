@@ -926,7 +926,7 @@ def build_waiting(run: Run, records: list[tuple[str, str]]) -> dict[str, list[st
 
 
 def admission_recheck(run: Run, reading: Reading, base: dict, unjudged: list[str] | None = None,
-                      notes: list[str] | None = None, workers: int | None = None, awaiting=frozenset(),
+                      notes: list[str] | None = None, awaiting=frozenset(),
                       waiting: dict[str, list[str]] | None = None) -> dict[str, dict]:
     """Rerun today's gates on every accepted record of the effective view, the concepts a record calls
     before it, each gate registering only that record and what it uses (`admission_selection`). Each
@@ -975,7 +975,7 @@ def admission_recheck(run: Run, reading: Reading, base: dict, unjudged: list[str
     a gate that did not judge the record because the toolchain did not run: the gates already running
     end first, and no other begins.
 
-    Up to `workers` gates (the run's `workers` when not given) run at once, as coding gates do: each
+    Up to the run's `workers` gates run at once, as coding gates do: each
     build under the library lock, each evaluation under the shared evaluation lock. A record's
     recheck begins once the rechecks of the records it calls or composes have ended, and a rule-set
     reader's once every record reaching no reader has ended too (`recheck_reach`); its registry is
@@ -1000,7 +1000,7 @@ def admission_recheck(run: Run, reading: Reading, base: dict, unjudged: list[str
     cache = read_admission(run)
     cache_file = run.dir / "admission.json"
     notes = notes if notes is not None else []
-    workers = max(1, int(workers if workers is not None else getattr(run.opts, "workers", 1) or 1))
+    workers = max(1, int(getattr(run.opts, "workers", 1) or 1))
     out: dict[str, dict] = {}
     gd = gate_digest()
     concepts = [ConceptRecord(r) for r in run.all_concepts().values()]

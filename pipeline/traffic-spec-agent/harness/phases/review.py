@@ -419,11 +419,9 @@ def _trace_defect(reason: str) -> bool:
     return reason.startswith(("absent_atom:", "sampling_gap:", "identity_gap:"))
 
 
-def _trace_remedy(reason: str, windows: str = "") -> str:
-    """What the reviewer writes so the reason no longer arises; `windows` names the rule's
-    parameters that can set a look-back, with their values."""
+def _trace_remedy(reason: str) -> str:
+    """What the reviewer writes so the reason no longer arises."""
     what = reason.split(":", 1)[1] if ":" in reason else reason
-    sizes = f" (this rule's look-backs are set by {windows})" if windows else ""
     if reason == "absent_atom:rel_occupies":
         return "occupancy is unknown — list the track in `occupancy_observed` (or set it to `true`)"
     if reason.startswith("absent_atom:"):
@@ -431,7 +429,7 @@ def _trace_remedy(reason: str, windows: str = "") -> str:
     if reason.startswith("identity_gap:"):
         return f"track {what} is missing inside its own span — keep it in every scene between its first and last appearance"
     return (f"the look-back of `{what}` is sampled too sparsely: within the window behind `at`, consecutive scenes may be at "
-            f"most half the window's length apart{sizes}")
+            f"most half the window's length apart")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1331,9 +1329,9 @@ def execute_concept_divergences(rec, answer: dict, out_dir: Path, result_dim: tu
     `runs`, each divergence run is also recorded there by its number as the body gave it (`tag`:
     compliant, violated or unknown, its unknown reasons `why`, a quantity's `value` as printed in
     Core units), with its executed facts (`facts`) and, where it could not be judged, the reason
-    code of `R0_REASONS` (`reason`: `admission` for a trace that does not decode, names no
-    observation or fails the trace check, `formals` for an instance that leaves a formal unfilled,
-    `history` for a verdict unknown only because the trace is incomplete)."""
+    code (`reason`: `admission` for a trace that does not decode, names no observation or fails the
+    trace check, `formals` for an instance that leaves a formal unfilled, `history` for a verdict
+    unknown only because the trace is incomplete)."""
     contract = " ".join(str(rec.get("contract", "")).split())
     listed = answer.get("divergences") if isinstance(answer.get("divergences"), list) else []
     defects = {k: concept_divergence_defects(k, d, rec, contract, result_dim, saved) for k, d in enumerate(listed, 1)}
@@ -1676,13 +1674,6 @@ class ConceptReplay:
         return out
 
 
-#: Why a saved challenge cannot be run on the current record: its formals do not correspond (their
-#: names, sorts, literal spellings, nats or parameters, or a claim of the other kind of concept); its
-#: trace no longer admits (its shape, `at`, decoding, the trace check); its recorded history is
-#: incomplete (the body is unknown only because the trace does not cover what it reads); a unit is
-#: incompatible (a parameter's or the interval's dimension); a grounding is missing (a track or region
-#: formal without an id). Such a challenge is carried to the reviewer, never discharged.
-R0_REASONS = ("formals", "admission", "history", "units", "grounding")
 #: A recheck's answer for a formula concept; a quantity's is an interval, or `undecided`.
 RECHECK_VERDICTS = {"holds", "fails", "undecided"}
 #: Why a recheck's answer is `undecided`, when it says: the facts leave a fact the answer turns on
@@ -1693,8 +1684,15 @@ _SITUATION_NOTE = re.compile(r"\s*The reviewer's situation above is the reviewer
 
 
 def r0_reason(defect: str) -> str:
-    """The reason (`R0_REASONS`) a schema defect of a saved challenge (`concept_divergence_defects`)
-    names, read from the field the defect is about; the execution reports its own reason codes."""
+    """The reason a schema defect of a saved challenge (`concept_divergence_defects`) names, read from
+    the field the defect is about; the execution reports its own reason codes. Why a saved challenge
+    cannot be run on the current record: its formals do not correspond (`formals`: their names, sorts,
+    literal spellings, nats or parameters, or a claim of the other kind of concept); its trace no
+    longer admits (`admission`: its shape, `at`, decoding, the trace check); its recorded history is
+    incomplete (`history`: the body is unknown only because the trace does not cover what it reads); a
+    unit is incompatible (`units`: a parameter's or the interval's dimension); a grounding is missing
+    (`grounding`: a track or region formal without an id). Such a challenge is carried to the
+    reviewer, never discharged."""
     if re.search(r"grounding must map|regions must map", defect):
         return "grounding"
     if re.search(r"parameter `[^`]*` must be \[value, unit\]|contract_value: (?:the value is in|`lo` and `hi` are)", defect):
@@ -1779,8 +1777,7 @@ def recheck_cache_file(run: Run) -> Path:
     return run.dir / "recheck_answers.jsonl"
 
 
-def recheck_concept(run: Run, rec, instance: dict, facts: str, out_dir: Path, result_dim: tuple | None,
-                    label: str = "recheck") -> dict:
+def recheck_concept(run: Run, rec, instance: dict, facts: str, out_dir: Path, result_dim: tuple | None) -> dict:
     """What the current contract decides on a saved challenge's executed facts, asked of
     `recheck_concept.md` with `recheck_blocks` alone: `verdict` or, for a quantity, `interval`, with
     `reason` and `quote` (and, for `undecided`, optionally `undecided_by`). An answer that stays
@@ -1790,6 +1787,7 @@ def recheck_concept(run: Run, rec, instance: dict, facts: str, out_dir: Path, re
     iteration or after a restart takes the latest kept answer that the current answer check admits,
     without a session; any change to what the prompt shows, to the prompt file, the model or the
     effort is another key."""
+    label = "recheck"
     prompt = render.render("recheck_concept.md", recheck_blocks(run, rec, instance, facts, result_dim))
     key = validate_phase.answer_digest(run, prompt)
     if not run.opts.dry_run:

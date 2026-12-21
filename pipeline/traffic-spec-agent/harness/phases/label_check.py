@@ -611,17 +611,17 @@ def operand_comparisons(children) -> list[tuple]:
     return out
 
 
-def render_evidence(chk: LawCheck, repair_goal: str | None = None) -> str:
-    """The `## Label mismatches` block for the planner: the contract, the goal (`repair_goal`, else
-    `goal_for` of an outcome in `REPAIR_OUTCOMES`; for any other outcome, that the check gives the law
-    no label repair goal and its results are context only), the fixed comparison set, the parameters
-    the law's rules read with their values, and each eligible recording that does not match with its
-    deciding facts (`deciding_facts`) and its derivations. No trace, video or mapping."""
+def render_evidence(chk: LawCheck) -> str:
+    """The `## Label mismatches` block for the planner: the contract, the goal (`goal_for` of an
+    outcome in `REPAIR_OUTCOMES`; for any other outcome, that the check gives the law no label repair
+    goal and its results are context only), the fixed comparison set, the parameters the law's rules
+    read with their values, and each eligible recording that does not match with its deciding facts
+    (`deciding_facts`) and its derivations. No trace, video or mapping."""
     eligible = [s for s in chk.scored if s.label is not None]
-    if repair_goal is None and chk.outcome not in REPAIR_OUTCOMES:
+    if chk.outcome not in REPAIR_OUTCOMES:
         goal = " The label check gives this law no label repair goal: its results are context only."
     else:
-        goal = f" Repair goal: {repair_goal or goal_for(chk.outcome)}."
+        goal = f" Repair goal: {goal_for(chk.outcome)}."
     c = labels.CONTRACT
     out = ["## Label mismatches", "",
            f"Law: {chk.law_id}. Rules checked together: {', '.join(chk.rules)}.{goal}"
@@ -806,7 +806,7 @@ class Training:
                     raise ValueError(f"{rid}: its {k} changed since this launch checked it")
 
 
-def training_context(run_dir: Path, law_ids: list[str], dataset_path, limits: Limits | None = None) -> Training:
+def training_context(run_dir: Path, law_ids: list[str], dataset_path) -> Training:
     """The comparison set fixed when a run starts (`comparison_set.json` in the run's directory) on the
     dataset or datasets `dataset_path` names (`recorded.dataset.open_datasets`),
     read from the files' content at every launch: the first launch writes it; a later launch whose
@@ -819,7 +819,7 @@ def training_context(run_dir: Path, law_ids: list[str], dataset_path, limits: Li
     refuse_if_deferred("the training context")
     from ..store import jsonl
     import dataclasses
-    lim = limits or Limits()
+    lim = Limits()
     lim = dataclasses.replace(lim, jobs=min(lim.jobs, jobs_for(lim.memory_gb)))
     ds = dataset_mod.open_datasets(dataset_path)
     try:

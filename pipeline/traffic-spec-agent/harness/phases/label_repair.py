@@ -440,8 +440,8 @@ def shown_files(view, law: str) -> list[str]:
     called = set()
     for r in nodes.values():
         called |= concept_closure(concept_deps(Node(r)), refs)
-    out = [p for i in sorted(nodes) for p in candidate_phase.own_files("node", i)]
-    out += [p for c in sorted(called & set(view.all_concepts())) for p in candidate_phase.own_files("concept", c)]
+    out = [p for i in sorted(nodes) for p in nodeid.record_files("node", i)]
+    out += [p for c in sorted(called & set(view.all_concepts())) for p in nodeid.record_files("concept", c)]
     return [p for p in out if (paths.LIBRARY / p).exists()]
 
 
@@ -504,7 +504,7 @@ def dependents_of(view, law: str, reading: Path) -> Dependents:
     out.laws = {i: Node(nodes[i]).law for i, k in out.kinds.items() if k == "node"}
     for i, kind in sorted(out.kinds.items()):
         mine = view.accepted_concepts if kind == "concept" else view.accepted_nodes
-        wit = candidate_phase.own_files(kind, i)[1]
+        wit = nodeid.record_files(kind, i)[1]
         if i not in mine:
             out.inherited.append(i)
         elif (paths.LIBRARY / wit).exists():
@@ -582,11 +582,6 @@ def allow(d: Path, txn, also: list[Path] = ()) -> list[str]:
     lib = txn.library
     reads = [lib / "TrafficSpec" / "Rules", lib / "TrafficSpec" / "Concepts", lib / "TrafficSpecWitness", txn.area / "records", *also]
     return [f"{t}({session._abs(d)}/**)" for t in ("Read",) + session.WRITE_TOOLS] + [f"Read({session._abs(p)}/**)" for p in reads]
-
-
-def prompt_for(run, txn, law: corpus.Law, defs: list[dict], onto, repairs: int) -> str:
-    """The `node_repair.md` prompt for a law during a law-level label repair."""
-    return render.render("node_repair.md", prompt_parts(run, txn, law, defs, onto, repairs))
 
 
 #: The parts of a repair's prompt that are the law's own (its text, records, state and Lean); with its
@@ -887,7 +882,7 @@ def changes_of(txn, out: Output, law: str) -> tuple[list, list[tuple[str, str]],
         with txn.inside():
             allowed = set(editable_files(view, law, txn.reading.path))
             new_text = apply_diff(out.diff, txn.library, allowed)
-    owner_of = {p: (k, i) for i, (k, _r) in {**current, **revised}.items() for p in candidate_phase.own_files(k, i)}
+    owner_of = {p: (k, i) for i, (k, _r) in {**current, **revised}.items() for p in nodeid.record_files(k, i)}
     touched: dict[str, dict[str, str]] = {}
     for rel, text in new_text.items():
         touched.setdefault(owner_of[rel][1], {})[rel] = text
@@ -934,7 +929,7 @@ def accepted_lean(txn, kind: str, ident: str) -> dict | None:
     the production library (`{"record", "files"}`, what `code.prior_block` shows a repair's coder);
     None where the run publishes no such record or lacks one of its files. Read outside the candidate."""
     rec = (txn.run.all_concepts() if kind == "concept" else txn.run.all_nodes()).get(ident)
-    files = {rel: paths.LIBRARY / rel for rel in candidate_phase.own_files(kind, ident)}
+    files = {rel: paths.LIBRARY / rel for rel in nodeid.record_files(kind, ident)}
     if rec is None or not all(f.is_file() for f in files.values()):
         return None
     return {"record": rec, "files": {rel: f.read_text(encoding="utf-8") for rel, f in files.items()}}
@@ -1113,7 +1108,7 @@ def keep_sources(txn, kind: str, ident: str, task: Path) -> None:
     part of a run's handoff, a candidate's library copy is not, so a repair left pending is taken up
     the same way on this machine and on another."""
     kept = {}
-    for rel in candidate_phase.own_files(kind, ident):
+    for rel in nodeid.record_files(kind, ident):
         f = txn.library / rel
         if f.is_file():
             text = f.read_bytes().decode("utf-8")
@@ -1140,7 +1135,7 @@ def take_up(txn, earlier: Path | None, kind: str, rec, task: Path, reading) -> N
     if v.get("verdict") == "OK":
         kept = jsonl.read_json(old / SOURCES, None) or {}
         files = {rel: x["text"] for rel, x in kept.items() if isinstance(x, dict) and _text_sha(str(x.get("text"))) == x.get("sha256")}
-        if set(files) != set(candidate_phase.own_files(kind, rec.id)):
+        if set(files) != set(nodeid.record_files(kind, rec.id)):
             return
     try:
         for rel, text in files.items():                       # the files first, their directories created: a new record's are not there yet

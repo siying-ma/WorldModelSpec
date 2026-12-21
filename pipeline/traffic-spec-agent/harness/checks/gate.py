@@ -1727,12 +1727,12 @@ def not_run(rows: list[list[str]]) -> list[str]:
     return [f"{n} ({rule})" if rule else n for n, rule in listed if (n, rule) not in ran]
 
 
-def _harness_seconds(work: Path, phase: str = "harness") -> float:
-    """The wall time of the task's latest run of a harness phase (the witness phase's by default), as
-    `toolchain.jsonl` records it."""
+def _harness_seconds(work: Path) -> float:
+    """The wall time of the task's latest run of the witness phase (`harness`), as `toolchain.jsonl`
+    records it."""
     f = work / "toolchain.jsonl"
     rows = [json.loads(l) for l in f.read_text(encoding="utf-8").splitlines() if l.strip()] if f.exists() else []
-    return next((float(r.get("seconds") or 0.0) for r in reversed(rows) if r.get("phase") == phase), 0.0)
+    return next((float(r.get("seconds") or 0.0) for r in reversed(rows) if r.get("phase") == "harness"), 0.0)
 
 
 def adequacy_phase(work: Path, toolchain: Callable, hout: str) -> "Verdict | str":
@@ -1837,10 +1837,6 @@ LOOKBACK_OPERATORS = {"holds_for", "once_within", "at_last"}
 #: primitive's semantics: the heading change is taken over the window behind. A closest-approach
 #: horizon projects motion ahead and is no look-back; the other primitives take no time parameter.
 LOOKBACK_PRIMITIVE_PARAMS = {"prim_heading_change": 0}
-#: Every primitive that takes no look-back parameter; with the table above it covers every primitive.
-NO_LOOKBACK_PRIMITIVES = {"prim_closest_approach_within", "prim_closest_approach_time", "prim_closest_approach_distance",
-                          "prim_conditions_hold", "prim_region_lateral_offset", "prim_region_offset_along",
-                          "prim_region_gap_along"}
 
 
 #: The operators that integrate over sampling intervals, with the key of their step bound in Core's

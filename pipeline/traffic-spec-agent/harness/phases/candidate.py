@@ -231,13 +231,6 @@ class Affected:
     laws: list[str]
 
 
-def own_files(kind: str, ident: str) -> tuple[str, str]:
-    """A record's two files, relative to the library."""
-    if kind == "concept":
-        return nodeid.concept_path(ident), nodeid.concept_witness_path(ident)
-    return nodeid.rule_path(ident), nodeid.witness_path(ident)
-
-
 def update_callers(concepts: dict[str, dict], nid: str, old: dict | None, new: dict | None) -> None:
     """Each accepted concept of `concepts` lists the accepted nodes that call it: a changed node
     (`old` → `new`, None for a node withdrawn) leaves the lists of the concepts it no longer calls and
@@ -726,10 +719,8 @@ class Candidate:
         return gate.CandidateScope(self.tree, frozenset(self.write_set))
 
     # -- changes ---------------------------------------------------------------------------------
-    def refusals(self, changes: list[Change], declarations: list[dict] | None = None, params: list[dict] | None = None,
-                 origin: str | None = None) -> list[str]:
-        """Why a change set, with the declared ids and parameter proposals (`params`, by `origin`)
-        proposed beside it, may not be applied (empty when it may). A node's parameter proposal of a
+    def refusals(self, changes: list[Change]) -> list[str]:
+        """Why a change set may not be applied (empty when it may). A node's parameter proposal of a
         name either candidate reading holds under another convention (whitespace aside) is refused
         whatever its value, as validation refuses it: a name means one thing, and entering the proposal
         would give it a second meaning. Every new proposal (one the record's previous version did not
@@ -740,7 +731,7 @@ class Candidate:
         registration files its gaps."""
         run, out, seen = self.run, [], set()
         key = lambda pr: (pr.get("name"), pr.get("value"), pr.get("unit"))
-        new: list[tuple[str, dict]] = [(origin or f"{run.opts.run_id}/candidate-{self.id}", pr) for pr in params or [] if isinstance(pr, dict)]
+        new: list[tuple[str, dict]] = []
         for ch in changes:
             if ch.kind == "node" and ch.record is not None:
                 was = {key(pr) for pr in ((self.view.accepted_nodes.get(ch.ident) or {}).get("param_proposals") or []) if isinstance(pr, dict)}
@@ -760,10 +751,6 @@ class Candidate:
         decls = Reading(self.view.reading_file).declarations()
         ws = lambda text: " ".join(str(text or "").split())
         catalogues = [Reading(self.view.reading_file).params, Reading(self.view.opts.reading).params]
-        for d in declarations or []:
-            have = decls.get(d.get("id")) if isinstance(d, dict) else None
-            if have is not None and not same_meaning(have.get("meaning"), d.get("meaning")):
-                out.append(f"declaration `{d.get('id')}` proposed as {d.get('meaning')!r}, the reading means {have.get('meaning')!r}")
         for ch in changes:
             if ch.kind not in ("node", "concept"):
                 out.append(f"`{ch.ident}`: kind {ch.kind!r} is neither node nor concept"); continue
@@ -775,7 +762,7 @@ class Candidate:
             key = "concept_id" if ch.kind == "concept" else "node_id"
             if ch.record is not None and ch.record.get(key) != ch.ident:
                 out.append(f"`{ch.ident}`: the record's {key} is {ch.record.get(key)!r}")
-            mine = set(own_files(ch.kind, ch.ident))
+            mine = set(nodeid.record_files(ch.kind, ch.ident))
             stray = sorted(set(ch.files) - mine)
             if stray:
                 out.append(f"`{ch.ident}`: writes {stray}, outside the record's own files {sorted(mine)}")
@@ -853,19 +840,17 @@ class Candidate:
                                           "accepted_concepts": self.view.accepted_concepts}, default=str))
         return f
 
-    def apply(self, changes: list[Change], params: list[dict] | None = None, declarations: list[dict] | None = None,
-              origin: str | None = None, plans: dict[str, list[str]] | None = None) -> None:
+    def apply(self, changes: list[Change]) -> None:
         """Apply a change set to the candidate, whole or (`ChangeRefused`) not at all, and the reading
-        proposals with it: each changed node's own parameter proposals and declared ids, and `params`
-        and `declarations` as `origin` proposes them; all enter the candidate's readings only. Each
-        law with a node change has its plan updated in the transaction's ledger: `plans[law]` when
-        given (a re-plan), else its plan less the nodes withdrawn, with its new nodes added. Each
+        proposals with it: each changed node's own parameter proposals and declared ids, which enter
+        the candidate's readings only. Each law with a node change has its plan updated in the
+        transaction's ledger: its plan less the nodes withdrawn, with its new nodes added. Each
         record is stored as a copy, kept as the validator normalises it (a null optional field dropped, a
         verdict spelled one way), while the change itself, and `changes.jsonl`, keep the record as it was
         proposed. Earlier results no longer describe the candidate and are dropped."""
         from ..loop import enter_proposed
         self._require_open()
-        why = self.refusals(changes, declarations, params, origin)
+        why = self.refusals(changes)
         if why:
             raise ChangeRefused("; ".join(why))
         self._scan_base()
@@ -876,7 +861,7 @@ class Candidate:
                 if ch.kind == "concept":
                     view.unverified_concepts.add(ch.ident)
                 old = records.get(ch.ident) or {}
-                files = own_files(ch.kind, ch.ident)
+                files = nodeid.record_files(ch.kind, ch.ident)
                 if ch.record is None:
                     for rel in files:
                         (self.library / rel).unlink(missing_ok=True)
@@ -893,14 +878,10 @@ class Candidate:
                         enter_proposed(view, view.opts, Node(rec), self.tunes, old.get("param_proposals") or [])
                 if ch.kind == "node":
                     self._callers(ch.ident, old, ch.record)
-                    self._plan(ch, old, plans)
+                    self._plan(ch, old)
                 self.write_set |= {gate.lib_rel(r) for r in files}
                 self.changed[ch.ident] = ch.kind
                 self.unreviewed.pop(ch.ident, None)
-            if params or declarations:
-                for target in (view.reading_file, view.opts.reading):
-                    Reading.add_proposals(target, list(params or []), origin or f"{view.opts.run_id}/candidate-{self.id}", self.tunes)
-                    Reading.add_declarations(target, list(declarations or []), origin or f"{view.opts.run_id}/candidate-{self.id}")
             view.reconcile_fences()
             index_sync.set_inactive(set(view.fenced), view.opts.run_id)
             # each record enters in the form the validator gives what it judges, as a plan's record does before it is stored;
@@ -913,28 +894,19 @@ class Candidate:
                 f.write(json.dumps(asdict(ch), ensure_ascii=False) + "\n")
         self._status()
 
-    def _plan(self, ch: Change, old: dict, plans: dict | None) -> None:
+    def _plan(self, ch: Change, old: dict) -> None:
         """The plan of the changed node's law in the transaction's ledger."""
         law = Node(ch.record or old or {"node_id": ch.ident, "law_refs": [nodeid.law_of(ch.ident)[0]]}).law
         e = self.ledger.entries.get(law)
         if e is None:
             return
-        if plans and law in plans:
-            e.nodes = list(plans[law])
-        elif ch.record is None:
+        if ch.record is None:
             e.nodes = [i for i in e.nodes if i != ch.ident]
         elif ch.ident not in e.nodes:
             e.nodes = list(e.nodes) + [ch.ident]
 
     def _callers(self, nid: str, old: dict, new: dict | None) -> None:
         update_callers(self.view.accepted_concepts, nid, old, new)
-
-    def stage_rulings(self, rows: list[dict]) -> None:
-        """Rulings a check made on the candidate: appended to the candidate's rulings, published with
-        it, kept only here when it is rolled back."""
-        self._require_open()
-        for r in rows:
-            jsonl.append_atomic(self.view.rulings_file, r)
 
     def bind(self, **versions) -> None:
         """Bind a version a later check depends on (`data`, `label_contract`, `scoring`, `limits`); a
@@ -1005,7 +977,7 @@ class Candidate:
         (`integrate.context_version`: its record, files, what it calls and composes with their own
         contexts, the reading values and aggregates it reads) differs between the two."""
         view, changed = self.view, dict(self.changed)
-        before_k, before_r, before_c, before_laws = self._scan_base()
+        _, before_r, before_c, before_laws = self._scan_base()
         with self.inside():
             after_k, after_r, after_c, _laws = self._scan(view, self.reading)
         closure, why = {}, {}
@@ -1425,7 +1397,7 @@ class Candidate:
                 logged.pop(ch["ident"], None)
                 logged[ch["ident"]] = ch
         changes = [Change(ch["kind"], i, ch["record"], {} if ch["record"] is None else
-                          {rel: (self.library / rel).read_text(encoding="utf-8") for rel in own_files(ch["kind"], i) if (self.library / rel).is_file()})
+                          {rel: (self.library / rel).read_text(encoding="utf-8") for rel in nodeid.record_files(ch["kind"], i) if (self.library / rel).is_file()})
                    for i, ch in logged.items()]
         new = Candidate.open(self.run, base=self.base, validator=self.validator, hooks=hooks, scheduling=self.scheduling,
                              tunable=self.tunable, slots=slots)
