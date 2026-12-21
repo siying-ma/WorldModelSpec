@@ -58,11 +58,7 @@ class evaluation_lock:
             fcntl.flock(self.fh, fcntl.LOCK_EX if self.exclusive else fcntl.LOCK_SH)
         return self
 
-    def __exit__(self, *exc):
-        import fcntl
-        fcntl.flock(self.fh, fcntl.LOCK_UN)
-        self.fh.close()
-        return False
+    __exit__ = library_lock.__exit__
 
 
 def run(cmd: list[str], cwd: Path, timeout: float) -> tuple[int, str]:

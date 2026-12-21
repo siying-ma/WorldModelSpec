@@ -907,8 +907,7 @@ def _active_stops(run_id: str, rd: Path, snap: dict) -> list[dict]:
 
 # -- confirm -----------------------------------------------------------------------------------------
 
-def _git(root: Path, *args: str, binary: bool = False):
-    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=not binary)
+_git = snapshot.git
 
 
 def _commit_problems(record: dict, commit: str | None) -> list[str]:

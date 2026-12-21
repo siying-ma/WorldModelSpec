@@ -591,11 +591,7 @@ class ConceptLedger:
         if last_task:
             e.last_task = last_task
 
-    def counts(self) -> dict[str, int]:
-        c: dict[str, int] = {}
-        for e in self.entries.values():
-            c[e.state] = c.get(e.state, 0) + 1
-        return c
+    counts = Ledger.counts
 
 
 # ---------------------------------------------------------------------------------------------
