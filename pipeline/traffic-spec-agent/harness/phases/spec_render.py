@@ -117,7 +117,8 @@ import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from ..model import corpus
+from ..lean import surface
+from ..model import corpus, ontology as ontology_model
 from ..store import paths
 from ..store.common import flat, sha_bytes
 
@@ -598,53 +599,22 @@ def rule_set_leaves(rule) -> list[str]:
 # ---------------------------------------------------------------------------------------------
 # The ontology and Core's decoder names
 # ---------------------------------------------------------------------------------------------
-ROW = re.compile(r"^\| `((?:ru|kin|st|dev|sig|env|rel|prim)\.[a-z_]+)` \| (.*)$")
 UNIT_ROW = re.compile(r"^\| `([a-z]+\.[a-z_]+)` \| `([a-z_]+)` \| ([^|]+) \|$")
 #: A paragraph of ontology sections 8 and 9 that opens an entry: it starts with a bold title.
 ENTRY_TITLE = re.compile(r"^\*\*(.+?)\*\*")
-#: A row of the catalogue of approved abstractions in section 9: its id in the first cell.
-CATALOGUE_ROW = re.compile(r"^\| `([a-z][a-z0-9_]*)` \| .*\|$")
 
 
 def ontology(path: Path) -> dict:
-    """{sha256, sections: {n: text}, rows: {table id: row}, units: {measure: (table id, unit)}} of an
-    ontology file: its numbered sections, the rows of sections 1-7 and 10, and section 11's units."""
-    text = Path(path).read_text(encoding="utf-8")
-    sections, cur, buf = {}, None, []
-    for line in text.split("\n"):
-        m = re.match(r"^## (\d+)\.", line)
-        if m:
-            if cur is not None:
-                sections[cur] = "\n".join(buf).strip()
-            cur, buf = int(m.group(1)), [line]
-        elif cur is not None:
-            buf.append(line)
-    if cur is not None:
-        sections[cur] = "\n".join(buf).strip()
-    rows = {}
-    for n in list(range(1, 8)) + [10]:
-        for line in sections[n].split("\n"):
-            m = ROW.match(line)
-            if m and m.group(1) not in rows:
-                rows[m.group(1)] = line
+    """{sha256, sections: {n: text}, rows: {table id: row}, catalogue: {abstraction id: row}, units: {measure:
+    (table id, unit)}} of an ontology file (`ontology.load`): its numbered sections, the rows of sections 1-7
+    and 10, the catalogue rows of section 9, and section 11's units."""
+    o = ontology_model.load(Path(path))
     units = {}
-    for line in sections[11].split("\n"):
+    for line in o.sections[11].split("\n"):
         r = UNIT_ROW.match(line)
         if r:
             units[r.group(2)] = (r.group(1), r.group(3).strip())
-    return {"sha256": sha(text), "sections": sections, "rows": rows, "units": units}
-
-
-def _enum_strings(text, typename):
-    a = text.index(f"namespace {typename}\ndef ofString")
-    b = text.index("| _ =>", a)
-    return re.findall(r'\| "([a-z_]+)" => some', text[a:b])
-
-
-def _lean_list(text, name):
-    a = text.index(f"{name} : List String := [")
-    b = text.index("]", a)
-    return re.findall(r'"([a-z_]+)"', text[a:b])
+    return {"sha256": sha(o.text), "sections": o.sections, "rows": o.rows, "catalogue": o.catalogue, "units": units}
 
 
 def core_names(core: Path) -> dict:
@@ -652,22 +622,18 @@ def core_names(core: Path) -> dict:
     a quantifier ranges over, the explicit argument sorts of `atomArgSorts`, and the unit names."""
     rd = lambda *p: Path(core, *p).read_text(encoding="utf-8")
     sem = rd("Language", "Semantics.lean")
-    attrs = _lean_list(sem, "boolAtomNames")
-    measures = _lean_list(sem, "measureNames")
-    kinds = {"region": _enum_strings(rd("Vocab", "Ontology", "Structure.lean"), "StructureKind"),
-             "device": _enum_strings(rd("Vocab", "Ontology", "Device.lean"), "DeviceKind"),
-             "road_user": _enum_strings(rd("Vocab", "Ontology", "RoadUser.lean"), "RoadUserClass")}
+    attrs = surface.string_list_names(sem, "boolAtomNames")
+    measures = surface.string_list_names(sem, "measureNames")
+    spellings = lambda f, typename: [s for s, _c in surface.codecs_of(rd("Vocab", "Ontology", f))[typename]]
+    kinds = {"region": spellings("Structure.lean", "StructureKind"),
+             "device": spellings("Device.lean", "DeviceKind"),
+             "road_user": spellings("RoadUser.lean", "RoadUserClass")}
     classes = {"st_" + k for k in kinds["region"]} | {"dev_" + k for k in kinds["device"]} | {"ru_" + k for k in kinds["road_user"]}
-    a = sem.index("def atomArgSorts")
-    b = sem.index("| n =>", a)
-    sorts = {}
-    for names, lst in re.findall(r'((?:\|\s*"[a-z_]+"\s*)+)=>\s*some\s*\[([^\]]*)\]', sem[a:b]):
-        for n in re.findall(r'"([a-z_]+)"', names):
-            sorts[n] = [s.strip() for s in lst.split(",")]
     exp = rd("Language", "Export.lean")
     a = exp.index("def PUnit'.toJson")
     units = re.findall(r'=> "([a-z_]+)"', exp[a:exp.index("def Q.toJson", a)])
-    return {"bool": set(attrs) | classes, "measures": set(measures), "kinds": kinds, "arg_sorts": sorts, "units": units}
+    return {"bool": set(attrs) | classes, "measures": set(measures), "kinds": kinds,
+            "arg_sorts": surface.explicit_arg_sorts(sem), "units": units}
 
 
 def table_id(name, onto):
@@ -739,7 +705,7 @@ def convention_entries(onto):
 
 def catalogue_rows(onto):
     """{abstraction id: its whole row} of the catalogue of approved abstractions in ontology section 9."""
-    return {m.group(1): line for line in onto["sections"][9].split("\n") for m in [CATALOGUE_ROW.match(line)] if m}
+    return onto["catalogue"]
 
 
 #: The titles of the entries of ontology sections 8 and 9 that permit a difference between a law's
