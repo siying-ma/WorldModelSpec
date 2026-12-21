@@ -1487,7 +1487,7 @@ def adjudicate_concept(run: Run, rec, blocks: dict[str, str], items: list[dict],
          + ("\n\n" + _item_facts(i) if _item_facts(i) else ""))
         if i["div"].get("kind") != "not_general" else
         (f"{k}. (not_general) the words \"{_ws(i['div'].get('words'))}\": {_ws(i['div'].get('why'))}"
-         + (" [a finding upheld before, decided again on this body]" if i.get("replay_of") or i.get("legacy_of") else ""))
+         + (" [a finding upheld before, decided again on this body]" if i.get("replay_of") else ""))
         for k, i in enumerate(items, 1))
     key = f"concept:{rec.id}"
     prompt = render.render("adjudicate_concept.md", {**{k: blocks[k] for k in ("contract", "record", "rendered", "contracts")},
@@ -1529,8 +1529,7 @@ def adjudicate_concept(run: Run, rec, blocks: dict[str, str], items: list[dict],
             replay = {"schema": CONCEPT_STRUCTURAL_SCHEMA, "finding_root": root,
                       "finding_id": i.get("replay_of") or concept_finding_id(root, rec, d.get("words"), blocks.get("rendered", "")),
                       "words": d.get("words"), "why": d.get("why"), "contract_digest": contract_digest(rec),
-                      "body_digest": body_digest, "obligation": "open" if ruling == "upheld" else None,
-                      **({"legacy_of": i["legacy_of"]} if i.get("legacy_of") else {})}
+                      "body_digest": body_digest, "obligation": "open" if ruling == "upheld" else None}
         else:
             replay = {
                 "schema": CONCEPT_CASE_SCHEMA, "case_id": concept_case_id(rec.id, d),
@@ -1622,8 +1621,6 @@ def literal_formals_line(rec) -> str:
 
 
 CONCEPT_STRUCTURAL_SCHEMA = "concept_structural/1"
-#: An older upheld concept row of a structural item, as its `item` was written before it had a schema.
-_LEGACY_ITEM = re.compile(r'^not general: "(.*)" — (.*)$', re.S)
 
 
 def concept_lineage(run: Run, rec, rows: list[dict] | None = None) -> list[str]:
@@ -1973,9 +1970,9 @@ def replay_concept(run: Run, rec, out_dir: Path, result_dim: tuple | None, body_
       recorded claim, and the answer is compared with the body; a body that departs from the answer
       goes to the adjudicator as a renewed case. What R2 records carries the current digest, so the
       next replay of the same contract takes R1 (or R0, for `undecided`) and pays no recheck.
-    An open structural finding, and an older upheld structural row without a schema, goes back to
-    the adjudicator against the current contract and rendering. Within a review, the rulings read
-    and written are its own (`rulings`: those the run had when it began, then its own)."""
+    An open structural finding goes back to the adjudicator against the current contract and
+    rendering. Within a review, the rulings read and written are its own (`rulings`: those the run
+    had when it began, then its own)."""
     every = (lambda: rulings.rows()) if rulings is not None else (lambda: _all_rows(run))
     keys = {f"concept:{c}" for c in concept_lineage(run, rec, every())}
     rows = [r for r in effective_rows(every()) if r.get("key") in keys and r.get("ruling") == "upheld"]
@@ -2027,27 +2024,14 @@ def replay_concept(run: Run, rec, out_dir: Path, result_dim: tuple | None, body_
             if r.get("obligation") != "satisfied" or r.get("subject") != rec.id:
                 _ruled(run, rulings, satisfied_on(run, rec, r, {x: r.get(x) for x in CONCEPT_CASE_FIELDS if r.get(x) is not None}, body_digest))
             out.notes.append(f"an upheld challenge is met by this body; it stays an obligation: {surface.shorten(meets[k], 240)}")
-    # structural findings: typed rows, and older rows written before they had a schema
-    migrated = {r.get("legacy_of") for r in every() if r.get("legacy_of")}     # any row that ever took an older row over
-    typed = [r for r in rows if r.get("schema") == CONCEPT_STRUCTURAL_SCHEMA and r.get("obligation") in ("open", None)
-             and r.get("ruling_id") not in migrated]
+    # structural findings, each carried under its own identity
+    typed = [r for r in rows if r.get("schema") == CONCEPT_STRUCTURAL_SCHEMA and r.get("obligation") in ("open", None)]
     for r in typed:
         item = {"line": f"not general: \"{_ws(r.get('words'))}\" — {_ws(r.get('why'))}", "rule": "not executed", "key": "not_general",
                 "div": {"kind": "not_general", "words": r.get("words"), "why": r.get("why")}}
-        if r.get("finding_root"):                         # carried under its own identity
+        if r.get("finding_root"):
             item.update({"replay_of": r.get("finding_id"), "finding_root": r["finding_root"]})
-        else:                                             # written before findings had a root: decided again under a rooted identity
-            item["legacy_of"] = r.get("ruling_id")
         out.items.append(item)
-    for r in rows:
-        if r.get("schema") or r.get("case_id") or r.get("finding_id") or r.get("ruling_id") in migrated:
-            continue
-        m = _LEGACY_ITEM.match(_ws(r.get("item")))
-        words, why = (m.group(1), m.group(2)) if m else ("", "")
-        out.items.append({**{f: _ws(r.get("item")) if m else f"an earlier upheld finding, as recorded: {cut(_ws(r.get('item')), 300)}"
-                             for f, cut in LINE_FORMS.items()},
-                          "rule": "not executed", "key": "not_general", "legacy_of": r.get("ruling_id"),
-                          "div": {"kind": "not_general", "words": words or _ws(r.get("item")), "why": why or _ws(r.get("reason"))}})
     return out
 
 
