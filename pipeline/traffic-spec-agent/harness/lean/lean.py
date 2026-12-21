@@ -91,9 +91,9 @@ def run(cmd: list[str], cwd: Path, timeout: float) -> tuple[int, str]:
     return p.returncode, out or ""
 
 
-def lake_build(library: Path, targets: Optional[list[str]] = None, timeout: float = 1800.0) -> tuple[int, str]:
-    """`lake build`: (exit code as `run` gives it, output)."""
-    return run(["lake", "build"] + (targets or []), library, timeout)
+def lake_build(library: Path, targets: Optional[list[str]] = None) -> tuple[int, str]:
+    """`lake build` with a deadline of 1800 s: (exit code as `run` gives it, output)."""
+    return run(["lake", "build"] + (targets or []), library, 1800.0)
 
 
 def lean_run(library: Path, file: Path, timeout: float = 900.0, args: tuple[str, ...] = ()) -> tuple[int, str]:

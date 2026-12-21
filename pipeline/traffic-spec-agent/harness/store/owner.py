@@ -109,10 +109,10 @@ def _members(pgid: int) -> list[int]:
     return [pid for pid in _pids() if (st := _stat(pid)) is not None and st[1] == pgid and st[0] != "Z"]
 
 
-def _ended(pids: list[int], wait: float = 5.0) -> list[int]:
-    """Wait until the given processes have ended (gone or defunct); the ones still running."""
+def _ended(pids: list[int]) -> list[int]:
+    """Wait up to 5 s until the given processes have ended (gone or defunct); the ones still running."""
     import time
-    deadline = time.monotonic() + wait
+    deadline = time.monotonic() + 5.0
     while True:
         left = [pid for pid in pids if (st := _stat(pid)) is not None and st[0] != "Z"]
         if not left or time.monotonic() > deadline:
