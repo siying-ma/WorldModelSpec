@@ -26,13 +26,6 @@ from ..store import owner
 sys.stdout.reconfigure(line_buffering=True)
 sys.stderr.reconfigure(line_buffering=True)
 
-MODEL_ALIASES = {
-    "opus": "claude-opus-5",
-    "sonnet": "claude-sonnet-5",
-    "haiku": "claude-haiku-4-5-20251001",
-    "fable": "claude-fable-5",
-}
-
 #: The environment variable that marks every process of one launch.
 LAUNCH_MARK = "TRAFFIC_SPEC_LAUNCH"
 
@@ -46,12 +39,6 @@ def _kill_all(signum, frame) -> None:
 
 signal.signal(signal.SIGINT, _kill_all)
 signal.signal(signal.SIGTERM, _kill_all)
-
-
-def resolve_model(model: Optional[str]) -> Optional[str]:
-    if not model:
-        return None
-    return MODEL_ALIASES.get(model, model)
 
 
 #: Every pipeline session runs with exactly the context its prompt gives it. Without these flags
@@ -124,9 +111,8 @@ def run_claude(
     ]
     if allow:
         cmd += ["--allowedTools", *allow]
-    resolved = resolve_model(model)
-    if resolved:
-        cmd += ["--model", resolved]
+    if model:
+        cmd += ["--model", model]
     if effort:
         cmd += ["--effort", effort]
     if max_budget_usd is not None:
