@@ -49,6 +49,85 @@ def permitted(allow: list[str], deny: list[str], tool: str, path: Path) -> bool:
     return any(rule_matches(r, tool, path) for r in allow)
 
 
+def _value_keys(expr, fn, funcs: dict) -> set[str] | None:
+    """The keys of the values dict `expr` builds inside function `fn`, read from the source, or None
+    where the source does not show them: a dict display with string keys and `**` splats, a
+    comprehension over a tuple of strings, a name assigned once in `fn` and never changed in place, or a call of a function of
+    the module (`funcs`) that returns one of these (an element of a returned tuple, when unpacked)."""
+    import ast
+    if isinstance(expr, ast.Dict):
+        out = set()
+        for k, v in zip(expr.keys, expr.values):
+            sub = {k.value} if isinstance(k, ast.Constant) and isinstance(k.value, str) else _value_keys(v, fn, funcs) if k is None else None
+            if sub is None:
+                return None
+            out |= sub
+        return out
+    if isinstance(expr, ast.DictComp) and len(expr.generators) == 1:
+        g = expr.generators[0]
+        if (not g.ifs and isinstance(expr.key, ast.Name) and isinstance(g.target, ast.Name) and expr.key.id == g.target.id
+                and isinstance(g.iter, (ast.Tuple, ast.List)) and all(isinstance(e, ast.Constant) and isinstance(e.value, str) for e in g.iter.elts)):
+            return {e.value for e in g.iter.elts}
+        return None
+    if isinstance(expr, ast.Call) and isinstance(expr.func, ast.Name) and expr.func.id in funcs:
+        return _returned_keys(funcs[expr.func.id], None, funcs)
+    if isinstance(expr, ast.Name):
+        found = []
+        for a in ast.walk(fn):
+            for t in a.targets if isinstance(a, ast.Assign) else ():
+                if isinstance(t, ast.Name) and t.id == expr.id:
+                    found.append((a.value, None))
+                elif isinstance(t, ast.Tuple) and any(isinstance(e, ast.Name) and e.id == expr.id for e in t.elts):
+                    found.append((a.value, next(i for i, e in enumerate(t.elts) if isinstance(e, ast.Name) and e.id == expr.id)))
+        changed = any(isinstance(a, ast.Subscript) and isinstance(a.value, ast.Name) and a.value.id == expr.id
+                      and isinstance(a.ctx, (ast.Store, ast.Del))
+                      or isinstance(a, ast.Attribute) and isinstance(a.value, ast.Name) and a.value.id == expr.id
+                      and a.attr in ("update", "pop", "popitem", "setdefault", "clear") for a in ast.walk(fn))
+        if len(found) != 1 or changed:
+            return None
+        value, i = found[0]
+        if i is None:
+            return _value_keys(value, fn, funcs)
+        if isinstance(value, ast.Call) and isinstance(value.func, ast.Name) and value.func.id in funcs:
+            return _returned_keys(funcs[value.func.id], i, funcs)
+    return None
+
+
+def _returned_keys(fn, i: int | None, funcs: dict) -> set[str] | None:
+    """The keys of the values dict function `fn` returns (element `i` of the tuple it returns), as
+    `_value_keys` reads them: one set every `return` agrees on, or None."""
+    import ast
+    got = set()
+    for r in ast.walk(fn):
+        if isinstance(r, ast.Return):
+            v = r.value
+            if i is not None:
+                v = v.elts[i] if isinstance(v, ast.Tuple) and i < len(v.elts) else None
+            keys = None if v is None else _value_keys(v, fn, funcs)
+            if keys is None:
+                return None
+            got.add(frozenset(keys))
+    return set(next(iter(got))) if len(got) == 1 else None
+
+
+def renderer_calls(source: str, template: str) -> list[tuple[str | None, set[str] | None]]:
+    """Each `render.render(template, values, ..., keys=TABLE)` call of a module's `source`: (the
+    name `keys` gives, or None; the keys of `values` as `_value_keys` reads them, or None)."""
+    import ast
+    tree = ast.parse(source)
+    funcs = {f.name: f for f in tree.body if isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef))}
+    out = []
+    for fn in funcs.values():
+        for c in ast.walk(fn):
+            if (isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) and c.func.attr == "render"
+                    and isinstance(c.func.value, ast.Name) and c.func.value.id == "render"
+                    and c.args and isinstance(c.args[0], ast.Constant) and c.args[0].value == template):
+                kw = next((k.value for k in c.keywords if k.arg == "keys"), None)
+                out.append((kw.id if isinstance(kw, ast.Name) else None,
+                            _value_keys(c.args[1], fn, funcs) if len(c.args) > 1 else None))
+    return out
+
+
 # Vocabulary that only appears in a file written with a particular law, rule, or
 # capture in view. Shared by the frozen artifacts and by the prompt templates:
 # both are fixed BEFORE the pipeline sees a corpus or records anything, so
@@ -150,7 +229,9 @@ class Doctor:
     # ── prompts ──────────────────────────────────────────────────────────
 
     def placeholders_supplied(self) -> Result:
-        """Every `{placeholder}` of a prompt template is supplied by the phase that renders it."""
+        """Every `{placeholder}` of a prompt template is supplied by the phase that renders it: the
+        template's placeholders are its PLACEHOLDERS table, and each of the phase's `render.render`
+        calls of the template names that table as its `keys` and passes values with exactly its keys."""
         import importlib
         sys.path.insert(0, str(self.repo))
         owners = {"plan.md": ("harness.phases.plan", "PLACEHOLDERS"),
@@ -164,20 +245,37 @@ class Doctor:
                   "plan_aggregates.md": ("harness.phases.aggregate", "PLACEHOLDERS_PLAN_AGGREGATES"),
                   "verify_aggregate.md": ("harness.phases.aggregate", "PLACEHOLDERS_VERIFY_AGGREGATE"),
                   "review_spec.md": ("harness.phases.spec_render", "PLACEHOLDERS")}
-        src = ("prompts/*.md → {placeholders}", "harness/phases/*.py → PLACEHOLDERS tables")
-        bad, n = [], 0
+        #: Rendered by `spec_render`'s own interpolation, not by `render.render`.
+        own_render = {"review_spec.md"}
+        src = ("prompts/*.md → {placeholders}", "harness/phases/*.py → PLACEHOLDERS tables and render.render(..., keys=) calls")
+        bad, n, calls = [], 0, 0
         for tmpl, (mod, attr) in owners.items():
             path = self.repo / "prompts" / tmpl
             if not path.exists():
                 bad.append(f"{tmpl}: missing"); continue
             ph = _nonempty(set(re.findall(r"\{([a-z_]+)\}", _read(path))), f"placeholders in {tmpl}")
-            supplied = set(getattr(importlib.import_module(mod), attr))
+            module = importlib.import_module(mod)
+            supplied = set(getattr(module, attr))
             if ph != supplied:
                 bad.append(f"{tmpl}: template {sorted(ph)} vs renderer {sorted(supplied)}")
             n += len(ph)
+            if tmpl in own_render:
+                continue
+            found = renderer_calls(_read(Path(module.__file__)), tmpl)
+            if not found:
+                bad.append(f"{tmpl}: {mod} has no render.render call of it")
+            for kw, keys in found:
+                calls += 1
+                if kw != attr:
+                    bad.append(f"{tmpl}: a render.render call in {mod} names keys={kw}, not {attr}")
+                if keys is None:
+                    bad.append(f"{tmpl}: the values of a render.render call in {mod} are not readable from its source")
+                elif keys != supplied:
+                    bad.append(f"{tmpl}: a render.render call in {mod} passes {sorted(keys)} vs {attr} {sorted(supplied)}")
         if bad:
             return Result("prompt placeholders", FAIL, "; ".join(bad), src)
-        return Result("prompt placeholders", OK, f"{n} placeholders across {len(owners)} templates all supplied", src)
+        return Result("prompt placeholders", OK, f"{n} placeholders across {len(owners)} templates all supplied; "
+                                                 f"{calls} render calls pass exactly their tables", src)
 
     def skeleton_tokens(self) -> Result:
         """The rule skeleton the harness writes for any law of the corpus uses no forbidden keyword

@@ -481,7 +481,7 @@ def run_code(run: Run, node: Node, reading: Reading, registry: dict | None = Non
         "core_dir": str(paths.CORE.resolve()),
         "anchors": ontology.anchors_text(ontology.load(run.opts.ontology), lean=True),
         "aggregate_atom": ontology.AGGREGATE.replace(".", "_"),
-        "prior": "" if prior is None else prior_block(prior, node.raw, rels)}, sections={"repair": prior is not None})
+        "prior": "" if prior is None else prior_block(prior, node.raw, rels)}, sections={"repair": prior is not None}, keys=PLACEHOLDERS)
     prompt += f"\n\n## Where to write\n\nWorking directory: `{d.resolve()}`. Write `task_result.md` there.\n"
     (d / "prompt.md").write_text(prompt, encoding="utf-8")
     if not run.opts.dry_run:
@@ -744,7 +744,8 @@ def run_code_concept(run: Run, rec: ConceptRecord, reading: Reading, registry: d
         "gate": gate_text, "concept_path": str(c_abs), "witness_path": str(w_abs), "concept_id": rec.id,
         "mode": run.opts.mode, "core_dir": str(paths.CORE.resolve()),
         "anchors": ontology.anchors_text(ontology.load(run.opts.ontology), lean=True),
-        "prior": "" if prior is None else prior_block(prior, rec.raw, rels)}, sections={"repair": prior is not None})
+        "prior": "" if prior is None else prior_block(prior, rec.raw, rels)}, sections={"repair": prior is not None},
+        keys=PLACEHOLDERS_CONCEPT)
     prompt += f"\n\n## Where to write\n\nWorking directory: `{d.resolve()}`. Write `task_result.md` there.\n"
     (d / "prompt.md").write_text(prompt, encoding="utf-8")
     if not run.opts.dry_run:
