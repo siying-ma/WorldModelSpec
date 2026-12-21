@@ -686,9 +686,6 @@ if [ "$ACTION" = new ]; then                            # the harness's own rule
 fi
 "$PYTHON" -c 'import nrs_tools.atoms_train' 2>/dev/null \
   || die "the doctor's split tools (nrs_tools) are missing: run from a checkout of the whole WorldModelSpec repository, which carries pipeline/ontology_provenance/ beside this directory"
-"$PYTHON" -c 'import sys; from harness.store.state import Options as O; raise SystemExit(0 if set(sys.argv[1:]) <= set(O.__dataclass_fields__) else 1)' \
-    label_deferred label_stage $([ "$STAGE" != review ] || echo review_stage) \
-  || die "this checkout's harness lacks the stage options of STAGE=$STAGE (--label_deferred, --label_stage, --review_stage)"
 command -v claude >/dev/null || die "the claude CLI is not on PATH"
 command -v lake >/dev/null || die "lake (Lean) is not on PATH"
 if [ -f "$OPENAI_KEY_FILE" ]; then set +x; set -a; . "$OPENAI_KEY_FILE"; set +a; fi

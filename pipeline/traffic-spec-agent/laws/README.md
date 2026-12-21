@@ -187,12 +187,13 @@ A corpus line is posted law and nothing else:
   is no word of the law, and is never quoted as law text. Every item is the preparer's
   responsibility; the pipeline does not resolve references itself.
 
-The pipeline renders exactly `id`, `title` and `text` (`format_laws`) and reads ids
-(`plan_validate.load_law_ids`). Nothing else about a line exists on the agent's side.
+The pipeline reads exactly `id`, `title`, `text` and `source` (`corpus.load_laws`, which refuses
+any other field) and renders them (`corpus.render_laws`). Nothing else about a line exists on the
+agent's side.
 
-**What is analysis, and where it lives.** Whose conduct a line judges (`subject`: `driver` on 224
-of the 298 corpus lines, `rider`, `pedestrian`, `motorcyclist`, `delivery_device_operator`, …), its coarse grouping
-(`theme`, 26 of them), whether it carries a judgement standard (`tier` C / Q / S, see the ontology
+**What is analysis, and where it lives.** Whose conduct a line judges (`subject`: `driver` on 229
+of the 298 corpus lines, `pedestrian`, `rider`, `motorcyclist`, `truck_driver`, …), its coarse grouping
+(`theme`, 25 among the corpus lines), whether it carries a judgement standard (`tier` C / Q / S, see the ontology
 §8), which lines of the other code state an overlapping obligation (`overlaps`), which ids its
 references resolve to (`refs`), and which references no source can resolve (`unresolved`, as
 `{phrase, kind, note}`) are things the corpus construction *inferred*. They are
@@ -418,8 +419,8 @@ expected to come back `unsupported`, or formalized with a stated residue:
 with it; run a split with `--laws laws/example/train/laws.jsonl`.
 [audit_and_scripts/SPLIT.md](audit_and_scripts/SPLIT.md) records the choice of test lines, the
 constraints checked (no training line references a test line; the test set introduces atoms no
-training line mentions; definitions follow their lines) and the atoms, values and derived concept
-that are test-only. `audit_and_scripts/split_atoms.json`
+training line mentions; definitions follow their lines) and the atoms and values that are
+test-only. `audit_and_scripts/split_atoms.json`
 is the machine-readable result the training-only ontology artifacts are derived from
 (`ontology/ATOMS_train.md`, `library/splits/train/`). Regenerate with
 `python -m nrs_tools.split && python -m nrs_tools.atoms_train` from

@@ -1,15 +1,15 @@
 # `library/` — the TrafficSpec Lean library
 
-Three parts, with different owners:
+Four parts, with different owners:
 
 | part | path | written by | changes when |
 |---|---|---|---|
 | **Core** | `TrafficSpec/Core/**` | hand, before any law is seen (the ontology files are generated from `ontology/ATOMS*.md`) | only by an explicit ontology or Core change, never during a run |
-| **Nodes** | `TrafficSpec/Rules/<Body>/<NodeId>.lean`, `TrafficSpecWitness/<Body>/<NodeId>.lean` | one coding session per node, accepted only by the harness's own gate call | a node is accepted, or reverted by integrate |
-| **Concepts** | `TrafficSpec/Concepts/<family>/<name>.lean`, `TrafficSpecWitness/Concepts/<family>/<name>.lean` | one coding session per concept record, gated and then reviewed | a concept is accepted; never edited afterwards (a fix is a superseding concept) |
+| **Nodes** | `TrafficSpec/Rules/<Body>/<NodeId>.lean`, `TrafficSpecWitness/<Body>/<NodeId>.lean` | one coding session per node, accepted only by the harness's own gate call | a node is accepted, revised by a repair (a label repair included), or reverted by integrate |
+| **Concepts** | `TrafficSpec/Concepts/<family>/<name>.lean`, `TrafficSpecWitness/Concepts/<family>/<name>.lean` | one coding session per concept record, gated and then reviewed | a concept is accepted; a repair (a label repair included) may then revise its body under its own id, its interface unchanged; a change of its interface takes a new id that supersedes it |
 | **Registries** | `TrafficSpec/Index.lean`, `TrafficSpecWitness.lean` | `harness/lean/index_sync.py` | every gate and integrate run; never by hand |
 
-`Main.lean` is the `monitor` executable; `splits/` holds the full and training variants of the split Core files.
+`Main.lean` is the `monitor` executable and `Explain.lean` the `explain` executable (why a rule has its verdict at an observation, and the values its comparisons take there); `splits/` holds the full and training variants of the split Core files.
 
 ---
 
@@ -165,7 +165,6 @@ concrete rules and never summed with them.
 |---|---|---|
 | plan | no Lean; the ontology text the Core vocabulary is generated from, and the reading's catalogue | `harness/phases/plan.py` |
 | validate A | `Primitives.reads`, the atom ids and the concept catalogue | `harness/lean/surface.py`, `harness/checks/validate_a.py` |
-| validate B | the ontology rows of the claimed atoms | `harness/phases/validate.py` |
 | code | a surface cut from `Formula`, `Time`, `Rule`, `Concept`, `Params`, `Builders`, `World`, `Ontology/*`, `Atoms`, `Semantics`, `Primitives`, `Units`, cited to each file, plus the concept catalogue | `harness/lean/surface.py` |
 | gate | a generated Lean harness that imports `TrafficSpec`, `Adequacy`, `Decode` and the node; runs `Rule.check` (on the expanded rule), `checkReading`, `Scenario.run`, `Adequacy.unexercised` over `allConcepts`; for a concept, `Concept.check`, the instances, the supersession diff and the export of the expanded body | `harness/checks/gate.py` |
 | integrate | the whole library build and `TrafficSpecWitness.failures` | `harness/phases/integrate.py` |
