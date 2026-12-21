@@ -147,7 +147,7 @@ class Options:
 
 
 #: The cross-law dependency policy this harness implements: a node of one law may compose another
-#: law's node once that node is usable for building (`Run.provider_code`), whatever the formal
+#: law's node once that node is usable for building (`Availability.code`), whatever the formal
 #: acceptance of its law; a law's acceptance is checked on the usability of everything it reaches.
 DEPENDENCY_POLICY = "build_usable_v1"
 
@@ -468,18 +468,12 @@ class Run:
 
     def usable_nodes(self, for_law: str | None, **view) -> dict[str, dict]:
         """The one rule of when a node may be composed (by a plan, a scheduled coding task, a registry
-        entry a caller relies on): the published nodes (`all_nodes`) whose `provider_code` for a node
+        entry a caller relies on): the published nodes (`all_nodes`) whose `Availability.code` for a node
         of `for_law` is `USABLE` (`for_law` None: a caller of no law). A fenced or superseded node, one
         whose law waits for the operator or is planned again, and one without admission evidence are
         left out; a law's formal acceptance plays no part. `view` as `Availability` takes it."""
         av = Availability(self, **view)
         return {nid: rec for nid, rec in self.all_nodes().items() if av.code(nid, for_law) == USABLE}
-
-    def provider_code(self, nid: str, for_law: str | None, **view) -> str:
-        """Whether node `nid` may be used to build a node of `for_law` (`USABLE`), or why not: the code
-        of `Availability.code`, computed from the run's state as it is now (`view` as
-        `Availability` takes it)."""
-        return Availability(self, **view).code(nid, for_law)
 
     @property
     def admission_file(self) -> Path:

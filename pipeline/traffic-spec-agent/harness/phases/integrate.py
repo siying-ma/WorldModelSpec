@@ -797,7 +797,7 @@ def verdict_entry(was, key: str | None, verdict: str, details: list[str], judged
 def dependency_blocker(run: Run, kind: str, ident: str) -> str | None:
     """Of the records a dependency-fenced record uses now (the nodes it composes, the concepts it
     calls, as its record names them), the first that still blocks it: fenced, or not usable
-    (`Run.provider_code`); None when none does."""
+    (`Availability.code`); None when none does."""
     from ..model.blueprint import ConceptRecord
     from ..store.state import Availability, USABLE
     from ..model.nodeid import is_concept_id

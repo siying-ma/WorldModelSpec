@@ -1584,7 +1584,7 @@ class Stale(RuntimeError):
 
 def wait_states(run, ledger, law: str) -> dict[str, str]:
     """Each law whose node a law's active repair waits on (`Waiting`, by node) and which is still not
-    usable for building it (`Run.provider_code`), with that law's ledger state: `planned` (a pending
+    usable for building it (`Availability.code`), with that law's ledger state: `planned` (a pending
     law, its node not yet published or judged) or a state only the operator ends (`blocked`, `failed`)."""
     from ..model import nodeid
     from ..store.state import Availability, USABLE

@@ -551,7 +551,7 @@ def validate_records(txn: "Candidate", nodes: list[Node], concepts: list[Concept
 
 def unavailable_compositions(view: Run, idents, gated=()) -> dict[str, dict[str, str]]:
     """Each node of `idents` that composes, directly or through the nodes it composes, a node that is
-    not usable for building it in the transaction's view (`Run.provider_code`: fenced, superseded,
+    not usable for building it in the transaction's view (`Availability.code`: fenced, superseded,
     missing, not yet published, its law planned again or held for the operator, without admission
     evidence): its id → {that dependency: its code}. `gated`: the records whose admission is this
     transaction's own gate (its changed records and the closure it checks again)."""

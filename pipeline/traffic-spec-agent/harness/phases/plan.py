@@ -112,7 +112,7 @@ def cases_cell(rec: dict) -> str:
 
 def library_summary(run: Run, pending: list[dict] | None = None) -> str:
     """The published nodes with two states apart: whether a node may be composed now (`build`, the
-    run's availability rule `Run.provider_code`, never its law's formal acceptance) and its law's
+    run's availability rule `Availability.code`, never its law's formal acceptance) and its law's
     ledger state (`law`); every node, published or planned, with the cases it declares."""
     from ..store.state import Availability, USABLE
     from ..store.ledger import Entry, _load
