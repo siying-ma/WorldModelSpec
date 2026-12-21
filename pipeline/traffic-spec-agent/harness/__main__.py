@@ -361,8 +361,7 @@ class Cli:
                 print(f"warning  {w}")
             for r in refusals:
                 print(f"refused  {r}")
-            print("not verified" if refusals else "verified, except the acceptance policy (policy anchor missing: not verified)"
-                  if any(w.startswith("policy anchor missing") for w in warnings) else "verified")
+            print("not verified" if refusals else "verified")
             return 1 if refusals else 0
         raise SystemExit("handoff: give `export` or `verify`")
 
@@ -532,8 +531,8 @@ class Cli:
         print(f"active selection ({len(active_nodes)} node(s), {len(active_concepts)} concept(s)): "
               + ("OK" if good else f"{status}\n" + "\n".join(problems)))
         print("checks covered: the gate of every accepted record (admission), the witnesses against the run's reading, and the "
-              "concept review's upheld challenges where a concept's context changed; no node semantic review exists in this "
-              "harness, and none is certified")                 # what an OK covers, and what it does not
+              "concept review's upheld challenges where a concept's context changed; the spec review's credentials and the "
+              "label check are not certified here")             # what an OK covers, and what it does not
         if run.fenced:
             print(f"fenced ({len(run.fenced)}), each with its recorded failure:")
             for ident, ev in sorted(run.fenced.items()):
@@ -551,7 +550,7 @@ class Cli:
         resumes instead.
 
         With `--admission` (`--laws` required) it is another path: the run's integrity is checked as a
-        launch checks it (its version and policy anchor, its handoff manifest when it has one), then
+        launch checks it (its options and snapshot, its handoff manifest when it has one), then
         only the paused admission rechecks of the records each law reaches are let run again
         (`loop.admission_reopen`); nothing else of the run changes."""
         from .store import owner
