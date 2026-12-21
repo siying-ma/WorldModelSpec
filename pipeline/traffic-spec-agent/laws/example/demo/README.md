@@ -5,13 +5,10 @@ signs, intersection right-of-way, turning position, turn signals, one-way and di
 backing and lane changes. Every line is in the training split, nothing is brought in by a
 bracketed id, and no line names a vehicle class, road user or road feature only a few lines use.
 Lines were chosen to keep judgement elements to a minimum: 13 of the first 14 are tier C (no
-judgement element) in `../../audit_and_scripts/laws_meta.jsonl`. The last two are the lines of
-`../carla_smoke/`, added so that the rules the CARLA recordings in `pipeline/datasets/carla_new/`
-evaluate are formalized in the same run. Six more were added on 2026-10-17 so that a run meets
-laws that CARLA traffic often breaks: following too closely and stop or yield signs. Labelled
-recordings exist for 15 lines: `pipeline/datasets/demo-thirteen-latest-share-20261010/` holds 13
-of the first 14 (all but 250-2) and `pipeline/datasets/carla_new/` the last two; the six added
-lines have none. `../smoke/` is a subset of it.
+judgement element) in `../../audit_and_scripts/laws_meta.jsonl`. The next two are the lines of
+`../carla_smoke/`. Six more were added on 2026-10-17 so that a run meets laws that CARLA traffic
+often breaks: following too closely and stop or yield signs. Which lines have labelled recordings
+depends on the training datasets a run names (`--label_dataset`).
 
 | id | the duty | what it exercises |
 |---|---|---|
@@ -45,7 +42,7 @@ than is reasonable or proper" (600-1a). "Business or residential district" (413-
 no definition here: the posted definitions are of "business district" and "residence district",
 and a district enters a rule only as a reading assumption declared per map or per trace.
 
-`definitions.jsonl` holds the 42 posted definitions the pipeline's definition resolver reaches from
+`definitions.jsonl` holds the 65 posted definitions the pipeline's definition resolver reaches from
 these lines (directly, resolved or ambiguous, and nested). Regenerate both files with
 
 ```bash
@@ -56,14 +53,12 @@ python -m nrs_tools.subset demo NRS-484B-600-1e NRS-484B-600-1c NRS-484B-307-6a 
   NRS-484B-127-1 NRS-484B-127-2 NRS-484B-127-3 NRS-484B-253 NRS-484B-257-1 NRS-484B-257-2
 ```
 
-Run it (see `../../../README.md` for the options) after `python -m harness split --use train`
-and `python -m harness init --fresh --snapshot <previous run>`:
+Run it as a staged run (see `../../../README.md` for the options and the stages) after
+`python -m harness split --use train`:
 
 ```bash
-source ~/.config/traffic-spec/openai.env
 python -m harness init --fresh --snapshot <the run the library holds>
-python -m harness loop --run_id demo7 --laws laws/example/demo/laws.jsonl \
-  --ontology_file ontology/ATOMS_train.md --reading library/TrafficSpec/Readings/lasvegas.json \
-  --reviewer_model gpt-6.1-sol --review_effort high --aggregate_verifier_model gpt-6.1-sol \
-  --plan_batch 4 --workers 6 --max_iterations 4
+RUN_ID=<run id> LAWS=laws/example/demo/laws.jsonl MODEL=<claude model> REVIEWER_MODEL=gpt-6.1-sol \
+  PLAN_BATCH=4 WORKERS=6 CLAUDE_BUDGET=<usd> OPENAI_BUDGET=<usd> REVIEW_BUDGET=<usd> \
+  BEHAVIOUR_REVIEWER=spec LABEL_DATASET=<dataset>[,<dataset>...] scripts/run-generation.sh new
 ```
