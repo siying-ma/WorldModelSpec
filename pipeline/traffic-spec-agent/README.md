@@ -1046,7 +1046,7 @@ stage handover` decides; the launcher then runs `stage-enter` on the same code w
 `auto-<stage left>-<kind>`, logging that command so that a stop midway is finished by running it
 again, and goes on launching in the new stage); otherwise it stops
 with status 0 on `awaiting_review`, `awaiting_labels`, `awaiting_generation` or
-`complete` (a run without a stage record is handed over by hand); with 4 on a handover that finds a
+`complete`; with 4 on a handover that finds a
 stop of the run active or would be a round trip without progress, on `paused_budget` ("raise the named limit explicitly and resume": the stop reason
 names the option, its used count, its limit and the laws affected), `paused_defect` (find the cause of the
 repeated gate failure before resuming) or `awaiting_operator` ("operator

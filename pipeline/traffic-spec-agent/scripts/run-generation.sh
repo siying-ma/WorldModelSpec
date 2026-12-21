@@ -23,7 +23,7 @@
 # TRANSITION auto-<stage left>-<kind>, and goes on launching in the new stage. Otherwise the run waits at its
 # checkpoint (exit 0) with the reasons logged, for a machine that can run the stage or for the operator; an
 # active stop of the run (any kind summary.json's `stops` lists) or a round trip without progress is the
-# operator's (exit 4). It never chooses a scope, raises a limit or acknowledges a stop. A run without a stage record is handed over by hand, as before.
+# operator's (exit 4). It never chooses a scope, raises a limit or acknowledges a stop.
 #
 #   RUN_ID=<id> scripts/run-generation.sh new      # a new run on a new branch runs/<id>, from the code baseline's tip
 #   RUN_ID=<id> scripts/run-generation.sh resume   # continue the run on its branch, from its persisted progress
@@ -275,8 +275,8 @@ stage_commit() { trailer_commit Stage-Transition "$1"; }   # the stage commit of
 # transition is short of `done`; the active stage allows the launch; the code equals the stage's code
 # baseline (its latest amendment's); prints the commit the run branch must descend from with no merge after
 # it: the commit of the stage's latest amendment (by its `Code-Amendment:` line; refused when it is not on
-# this branch), else the transition commit `stage confirm` recorded, or nothing for a first stage (adopted or
-# new, with no transition commit), which keeps the manifest's baseline commit. `enter <transition>`: the active stage was opened by that transition
+# this branch), else the transition commit `stage confirm` recorded, or nothing for a first stage (with no
+# transition commit), which keeps the manifest's baseline commit. `enter <transition>`: the active stage was opened by that transition
 # and its code baseline equals the code here; prints the stage id. A refusal is printed, with status 1.
 stage_check() { "$PYTHON" - "$RUN_DIR" "$1" "$2" <<'PY'
 import sys
@@ -752,13 +752,6 @@ stage_flags
 handover() {
   local to rc out
   case "$1" in awaiting_review) to=review;; *) to=labels;; esac
-  if [ ! -f "$RUN_DIR/stages.jsonl" ]; then
-    case "$to" in
-      labels) log "generation paused awaiting label checks: run STAGE=labels on the dataset machine";;
-      review) log "paused awaiting its review: run STAGE=review";;
-    esac
-    exit 0
-  fi
   set +e
   local -a named=()
   [ "$to" != review ] || [ -z "${BEHAVIOUR_REVIEWER:-}" ] || named=(--behaviour_reviewer "$BEHAVIOUR_REVIEWER")
