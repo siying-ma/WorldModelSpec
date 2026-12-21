@@ -231,14 +231,8 @@ class Cli:
                                                                           "review_stage", "behaviour_reviewer")}
         kw.update(given)
         kw.setdefault("laws", DEFAULT_LAWS); kw.setdefault("ontology", DEFAULT_ONTOLOGY); kw.setdefault("reading", DEFAULT_READING)
-        if kw.get("label_deferred"):                           # no dataset on a machine that defers its label checks
-            if kw.get("label_dataset"):
-                raise SystemExit("--label_deferred reads no training recording: do not give --label_dataset")
-        elif kw.get("label_repair") and not kw.get("label_dataset") and not kw.get("review_stage"):
-            kw["label_dataset"] = saved.get("label_dataset")
-            if not kw["label_dataset"]:
-                raise SystemExit("--label_repair reads training recordings: name their dataset folders with --label_dataset "
-                                 "(each a folder of pipeline/datasets/, several joined by a comma)")
+        if kw.get("label_repair") and not kw.get("label_deferred") and not kw.get("review_stage") and not kw.get("label_dataset"):
+            kw["label_dataset"] = saved.get("label_dataset")   # the recordings the run named; `check_options` refuses a launch without
         for k in ("laws", "ontology", "reading", "definition_precedence", "model_prices"):
             if kw.get(k):
                 kw[k] = _p(str(kw[k]))

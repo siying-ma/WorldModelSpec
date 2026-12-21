@@ -208,7 +208,8 @@ def check_options(opts: Options) -> str | None:
     if opts.label_deferred and opts.label_dataset:
         return "--label_deferred reads no training recording: do not give --label_dataset"
     if opts.label_repair and not opts.label_deferred and not getattr(opts, "review_stage", False) and not opts.label_dataset:
-        return "--label_repair needs the training recordings (--label_dataset)"
+        return ("--label_repair reads training recordings: name their dataset folders with --label_dataset "
+                "(each a folder of pipeline/datasets/, several joined by a comma)")
     if (opts.label_deferred or opts.label_stage or getattr(opts, "review_stage", False)) and (opts.base_run or opts.budget_peers):
         return ("a split run (--label_deferred / --label_stage) hands its state between machines, and its handoff does not "
                 "carry a base_run chain or the runs of budget_peers: run it without them")
