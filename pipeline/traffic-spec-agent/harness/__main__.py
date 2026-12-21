@@ -190,8 +190,8 @@ class Cli:
         `model_prices`; `aggregate_verifier_model` (required), `aggregate_verifier_effort`,
         `aggregate_verifier_budget_usd`; `label_repair` (each law whose plan is gated is checked on the training
         recordings inside the loop and routed by its outcome; off, a gated node is accepted and the frozen library
-        is scored by `label_check` after the run) with `label_dataset` (those recordings, by default the training
-        package; several datasets, each built from its own delivery and read apart, are named joined by a comma);
+        is scored by `label_check` after the run) with `label_dataset` (those recordings; several
+        datasets, each built from its own delivery and read apart, are named joined by a comma);
         `definition_precedence`; `copy_from` (a subset run's source, at the first launch of its generation stage only, its
         `laws` the files `python -m scripts.subset_laws <run> <source run> <corpus laws.jsonl> <law id>...` wrote: every law
         the subset does not list is copied from that run once, with its records, their files and what they read, and the
