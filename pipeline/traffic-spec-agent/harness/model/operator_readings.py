@@ -125,8 +125,6 @@ class Entry:
     node: str | None = None
     branch: str | None = None
     basis: str | None = None
-    decided_on: str | None = None
-    opened_on: str | None = None
     supersedes: str | None = None
     raw: dict = field(default_factory=dict, compare=False, repr=False)
 
@@ -172,7 +170,7 @@ def _entry(d: dict) -> Entry:
     s = d["scope"]
     return Entry(id=d["id"], status=d["status"], law=s["law"], source=s["source"], quote=s["quote"], occurrence=s.get("occurrence"),
                  source_sha256=s["source_sha256"], text=d["text"], node=s.get("node"), branch=s.get("branch"), basis=d.get("basis"),
-                 decided_on=d.get("decided_on"), opened_on=d.get("opened_on"), supersedes=d.get("supersedes"), raw=d)
+                 supersedes=d.get("supersedes"), raw=d)
 
 
 def parse(data, where: str = "the record") -> Record:
