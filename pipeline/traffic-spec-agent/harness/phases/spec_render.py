@@ -140,11 +140,11 @@ class RenderRefused(ValueError):
     """No input is rendered: `code` (one of CODES) says why, `detail` how; `defects` lists what a
     `render_defect` could not show."""
 
-    def __init__(self, code: str, detail: str = "", defects: list | None = None, nbytes: int | None = None):
+    def __init__(self, code: str, detail: str = "", defects: list | None = None):
         if code not in CODES:
             raise ValueError(f"no refusal code {code!r}")
         super().__init__(f"{code}: {detail}" if detail else code)
-        self.code, self.detail, self.defects, self.bytes = code, detail, list(defects or []), nbytes
+        self.code, self.detail, self.defects = code, detail, list(defects or [])
 
 
 @dataclass(frozen=True)
@@ -1008,42 +1008,6 @@ def lead_in(texts) -> str:
     return p[:i + 1] if i >= 0 else ""
 
 
-#: The end of a part's words: a full stop, a semicolon or a colon, or the connective "and" or "or", then whitespace.
-PART_END = re.compile(r"(?:[.;:]|\band|\bor)\s+$")
-
-
-#: A bracketed note the corpus writes after a reference (the id of the law or definition it names, or where
-#: the part it names is appended); two laws may note the same words differently.
-NOTE = re.compile(r"\s*\[[^\[\]]*\]")
-
-
-def _unnoted(text: str) -> tuple[str, list[int]]:
-    """The text without its bracketed notes, and the position in the text of each character kept."""
-    keep, at = [], 0
-    for m in NOTE.finditer(text):
-        keep += range(at, m.start())
-        at = m.end()
-    keep += range(at, len(text))
-    return "".join(text[k] for k in keep), keep
-
-
-def appended_start(text: str, peers) -> int | None:
-    """Where the parts appended to a law's own words (those its source names after `; with`) begin in a text
-    that carries no display mark (a corpus written before the marks): the first part end (PART_END) at or
-    after the start of the words the text ends with in common with every peer (the other laws of its section
-    that name the same appended parts), bracketed notes set aside; None without a peer or such an end."""
-    peers = list(peers)
-    if not peers:
-        return None
-    plain, at = _unnoted(text)
-    k = len(plain) - len(_common_prefix([t[::-1] for t in [plain] + [_unnoted(x)[0] for x in peers]]))
-    start = at[k] if k < len(at) else len(text)
-    for k in range(start, len(text)):
-        if not text[k].isspace() and PART_END.search(text[:k]):
-            return k
-    return None
-
-
 def _next_label(label: str) -> str:
     return str(int(label) + 1) if label.isdigit() else chr(ord(label) + 1)
 
@@ -1063,10 +1027,6 @@ def inline_parts(words: str) -> tuple[str, list[str]]:
             return words[:m.start() + 1], labels
         labels.append(_next_label(labels[-1]))
         at = n.end()
-
-
-def _appended(source) -> str:
-    return str(source or "").split(";", 1)[1].strip() if ";" in str(source or "") else ""
 
 
 PROVISION_HEAD = (
@@ -1094,11 +1054,8 @@ def provision_lines(law: dict, laws: dict[str, dict], shown=()) -> tuple[list[st
     - a branch the corpus cuts into deeper laws: its lead-in where those laws branch, and its next level of
       parts listed by citation only.
     A law's item is the part of its text its `[item: <citation>]` mark opens (`item_words`), so no lead-in or
-    word shown is taken from a supplementary part, and no display mark is shown. A text with no mark (a corpus
-    written before the marks) is its own item; where its source names appended parts, they are found as the
-    words it ends with in common with the other laws of its section naming the same parts (`appended_start`),
-    and where no such law exists its whole text after the lead-ins is shown, said to include them, uncut. The
-    text of a part is never rewritten: its posted label and its connective stay in its words. `sources` is
+    word shown is taken from a supplementary part, and no display mark is shown. A text with no mark is its own
+    item. The text of a part is never rewritten: its posted label and its connective stay in its words. `sources` is
     [(law id, the words shown)] of each part shown by its words, in the order shown. No lines for a law cited
     as a whole section or alone in its provision."""
     me = citation(law.get("source"))
@@ -1138,7 +1095,7 @@ def provision_lines(law: dict, laws: dict[str, dict], shown=()) -> tuple[list[st
         for n, c in enumerate(kids):
             if n == here:
                 continue
-            line = f"{ind}  - " + part_line(code, sec, c, [(i, q) for i, q in group if q[:j + 1] == c], text, laws, same, above, shown, sources)
+            line = f"{ind}  - " + part_line(code, sec, c, [(i, q) for i, q in group if q[:j + 1] == c], text, above, shown, sources)
             (lines if n < here else later).append(line)
         after.append(later)
     for later in reversed(after):
@@ -1147,7 +1104,7 @@ def provision_lines(law: dict, laws: dict[str, dict], shown=()) -> tuple[list[st
     return lines, sorted(sources, key=lambda x: shown_text.index(f"source id `{x[0]}`:"))
 
 
-def part_line(code, sec, c, members, text, laws, same, above, shown, sources) -> str:
+def part_line(code, sec, c, members, text, above, shown, sources) -> str:
     """The line of a branch `c` beside the law: a law cited at it by its own words, or its lead-in and its next
     parts by citation (`provision_lines`); a part shown by its words is added to `sources`."""
     exact = [i for i, q in members if q == c]
@@ -1155,16 +1112,9 @@ def part_line(code, sec, c, members, text, laws, same, above, shown, sources) ->
         i = exact[0]
         if i in shown:
             return f"{cite(code, sec, c)}: source id `{i}`, shown in full above"
-        t, w = text[i], _appended(laws[i].get("source"))
-        end = len(t) if corpus.PART_MARK.search(laws[i]["text"]) or not w else \
-            appended_start(t, [text[x] for x, _q in same if x != i and _appended(laws[x].get("source")) == w])
-        start = len(above) if t.startswith(above) and len(above) <= (len(t) if end is None else end) else 0
-        if end is None:
-            words = t[start:].strip()
-            sources.append((i, words))
-            return (f"{cite(code, sec, c)}, source id `{i}`: \"{words}\" (its text as the corpus holds it, with the parts appended "
-                    f"to it, {w}, which the corpus does not mark apart)")
-        words, labels = inline_parts(t[start:end].strip())
+        t = text[i]
+        start = len(above) if t.startswith(above) else 0
+        words, labels = inline_parts(t[start:].strip())
         words = words.strip()
         sources.append((i, words))
         out = f"{cite(code, sec, c)}, source id `{i}`: \"{words}\""
@@ -1553,13 +1503,13 @@ def _part(x, key):
     return x.get(key) if isinstance(x, dict) else getattr(x, key, None)
 
 
-def operator_entries(laws: dict[str, str], sources: dict[str, str], path: Path | None = None) -> list[dict]:
-    """[{id, status, text, law, source, quote, occurrence}] of the entries of the operator's record (`path`,
-    the module's `PATH` by default) that the record's module finds to bear on the shown laws (`laws`, {law id:
-    posted text}) on the shown sources (`sources`, {source id: posted text}), sorted by id; [] when the file
-    is absent. RenderRefused `operator_readings_refused` when the module refuses the record or an entry."""
+def operator_entries(laws: dict[str, str], sources: dict[str, str]) -> list[dict]:
+    """[{id, status, text, law, source, quote, occurrence}] of the entries of the operator's record (the
+    module's `PATH`) that the record's module finds to bear on the shown laws (`laws`, {law id: posted
+    text}) on the shown sources (`sources`, {source id: posted text}), sorted by id; [] when the file is
+    absent. RenderRefused `operator_readings_refused` when the module refuses the record or an entry."""
     from ..model import operator_readings as R
-    path = Path(R.PATH if path is None else path)
+    path = Path(R.PATH)
     if not path.exists():
         return []
     try:
@@ -1683,12 +1633,12 @@ def _placeholders(template: str) -> tuple[str, ...]:
 PLACEHOLDERS = _placeholders(TEMPLATE.read_text(encoding="utf-8")) if TEMPLATE.is_file() else BASE_PLACEHOLDERS
 
 
-def anchoring_available(template: Path | None = None, schema: Path | None = None) -> bool:
+def anchoring_available() -> bool:
     """Whether an anchored re-review can be asked: the template holds the anchored section and the
     output schema admits an answer's `withdrawn` list and an added condition's `id`."""
     try:
-        text = Path(template or TEMPLATE).read_text(encoding="utf-8")
-        sch = json.loads(Path(schema or SCHEMA).read_text(encoding="utf-8"))
+        text = TEMPLATE.read_text(encoding="utf-8")
+        sch = json.loads(SCHEMA.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return False
     extra = ((sch.get("$defs") or {}).get("extra") or {}).get("properties") or {}
@@ -1824,11 +1774,11 @@ def _definitions(view, law_id: str) -> dict:
             "all": {str(d.get("id")): d for d in defs}, "terms": terms}
 
 
-def render(view, reading, ledger, law: str, base: dict | None = None, *, exporter=None, max_bytes: int | None = None,
+def render(view, reading, ledger, law: str, *, exporter=None, max_bytes: int | None = None,
            earlier: dict | None = None) -> Rendered:
     """The spec reviewer's input for `law` on `view` (the run, or a candidate's view with its library in force), its
-    readings `reading` (a `Reading` or its data) and its plan in `ledger`. `base` (the run's context base)
-    is not read: the render reads Core, the ontology and the corpus itself. `exporter(view, nodes)` stands
+    readings `reading` (a `Reading` or its data) and its plan in `ledger`; the render reads Core, the ontology
+    and the corpus itself. `exporter(view, nodes)` stands
     in for `export` (tests); `max_bytes` for the reviewer's input bound (`review_spec.INPUT_BYTES` when None); `earlier` the
     items of an earlier answer to assess again, with its `answer_sha` (module docstring). RenderRefused (module docstring)
     when no input may be sent."""
@@ -1918,7 +1868,7 @@ def render(view, reading, ledger, law: str, base: dict | None = None, *, exporte
         from .review_spec import INPUT_BYTES as max_bytes
     limit = max_bytes
     if n > limit:
-        raise RenderRefused("input_too_large", f"{law}: the prompt is {n} bytes, over {limit}", nbytes=n)
+        raise RenderRefused("input_too_large", f"{law}: the prompt is {n} bytes, over {limit}")
     context = {"sources": {i: text for i, _k, text in rows}, "kinds": {i: kind for i, kind, _t in rows}, "index": index,
                "aliases": alias, "params": params, "approved": approved,
                "operator_entries": {e["id"]: {k: e[k] for k in ("status", "text", "law", "quote")} for e in entries},

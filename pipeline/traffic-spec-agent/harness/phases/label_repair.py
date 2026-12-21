@@ -531,7 +531,7 @@ DEPENDENTS_HEAD = ("Records of other laws rest on what this repair may change: t
                    "not written in `lean.diff`: a change to it is a revision of its record, which the coder writes.")
 
 
-def dependents_block(dep: Dependents, law: str) -> str:
+def dependents_block(dep: Dependents) -> str:
     """The section of a repair's prompt on what other laws' records rest on the law (`dependents_of`)."""
     def who(i: str) -> str:
         if dep.kinds.get(i) == "concept":
@@ -637,8 +637,8 @@ def prompt_parts(run, txn, law: corpus.Law, defs: list[dict], onto, repairs: int
     label = ((run.dir / st["evidence"]).read_text(encoding="utf-8") + reports + source_block(run, st)) if line != "review" else reports
     with txn.inside():
         dep = dependents_of(txn.view, law.id, txn.reading.path)
-    deps = dependents_block(dep, law.id)
-    return {**law_parts(run, txn, law, defs, onto),
+    deps = dependents_block(dep)
+    return {**law_parts(run, txn, law, onto),
             "verdict": law_state(run, law.id, repairs, line, row),
             "evidence": label + findings + matching_block(run, st) + deps,
             "dependents": deps if dep.kinds else ""}
@@ -690,7 +690,7 @@ def replan_evidence(run, law: str, repairs: int, line: str, row: dict | None, wi
     return law_state(run, law, repairs, line, row) + "\n" + label + shown_findings(run, law, line, row) + "\n".join(why) + "\n"
 
 
-def law_parts(run, txn, law: corpus.Law, defs: list[dict], onto) -> dict[str, str]:
+def law_parts(run, txn, law: corpus.Law, onto) -> dict[str, str]:
     """The parts of a law-level repair's `node_repair.md` prompt that are the law's and the
     vocabulary's own, the same for a label and a review repair: every part but `verdict` and `evidence`."""
     from .plan import parameter_catalogue, declaration_catalogue, definitions_for, FIXED_NODE_KEYS
@@ -1159,10 +1159,10 @@ def take_up_review(txn, earlier: Path | None, ident: str) -> None:
         shutil.copytree(old, new)
 
 
-def judge_report(run, txn, d: Path, law: str):
+def judge_report(txn, d: Path, law: str):
     """A label repair's report that a concept the law reaches computes what its contract excludes
-    (`dependency_defect.json`), judged on the candidate as every such report is, under both
-    feedbacks: its form, the concept run on its trace, and the concept adjudicator; never shown a
+    (`dependency_defect.json`), judged on the candidate as every such report is: its form, the
+    concept run on its trace, and the concept adjudicator; never shown a
     recording, a trace of one, a label or an Explain report. The report and its ruling's state are
     kept for the law's evidence (`record_report`)."""
     from ..loop import concept_deps, reached_concepts, report_of
@@ -1407,7 +1407,7 @@ def matching_block(run, st: dict) -> str:
     return "\n".join(out) + "\n"
 
 
-def concept_fix(run, txn, rep, d: Path, defs: list[dict], law: str) -> tuple[list, list[tuple[str, str]]]:
+def concept_fix(run, txn, rep, d: Path, defs: list[dict]) -> tuple[list, list[tuple[str, str]]]:
     """A concept found defective (upheld) repaired inside the same candidate: its repair session,
     shown the upheld counterexample, revises it under its id (body only, the same-id rule holding) and
     the coder writes it; a split or a withdrawal is no repair here (its callers are planned again)."""
@@ -1860,7 +1860,7 @@ def repair_law(run, ledger, training, law: corpus.Law, defs: list[dict], onto, g
                 except ValueError as e:                       # the harness's own versions, not the repair: nothing to charge
                     raise Unavailable(f"its candidate could not be bound to the run's label versions: {e}") from e
                 with owner.working_in(txn.id), production_watch(txn, law.id):
-                    result = _repair(run, ledger, txn, law, defs, onto, repairs, checks.plans, out, gaps, notes, lines,
+                    result = _repair(run, txn, law, defs, onto, repairs, checks.plans, out, gaps, notes, lines,
                                      line=line, row=row, keeps=checks.keeps, save=save)
                     if result == "kept":
                         take()
@@ -2098,7 +2098,7 @@ def _settle(run, ledger, txn, law, out: Output, gaps: list, record: dict, result
     return "dependency_report" if result == "pending" else result
 
 
-def _repair(run, ledger, txn, law, defs, onto, repairs, plans, out: Output, gaps: list, notes: list, to_user: list[str],
+def _repair(run, txn, law, defs, onto, repairs, plans, out: Output, gaps: list, notes: list, to_user: list[str],
             line: str = "label", row: dict | None = None, keeps=None, save=None) -> str:
     """The repair's work in its candidate, up to its verdict: `kept` for a candidate every check passed
     and the keep rule keeps (published by `_publish`), else how the repair ended."""
@@ -2118,7 +2118,7 @@ def _repair(run, ledger, txn, law, defs, onto, repairs, plans, out: Output, gaps
     kinds = {w["withdraw"].get("kind") for w in out.withdrawals}
     changes, coder = [], []
     if "concept" in kinds:
-        rep = judge_report(run, txn, d, law.id)
+        rep = judge_report(txn, d, law.id)
         if rep.status in review.NOT_JUDGED:         # no ruling yet: the same report is judged again, no new session
             with RUN_STATE:
                 st["active"]["stage"] = "report"
@@ -2129,7 +2129,7 @@ def _repair(run, ledger, txn, law, defs, onto, repairs, plans, out: Output, gaps
                 st["last_outcome"] = f"report on `{rep.concept}`: {rep.status}"
             to_user.append(f"`{law.id}`: its label repair reported a concept defect: {rep.status}")
             return "dependency_report"
-        changes, coder = concept_fix(run, txn, rep, d, defs, law.id)
+        changes, coder = concept_fix(run, txn, rep, d, defs)
         if not changes:
             with RUN_STATE:
                 st["last_outcome"] = f"concept `{rep.concept}` upheld defective; its repair did not revise it under its id"

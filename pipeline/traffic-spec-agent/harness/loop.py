@@ -2360,7 +2360,7 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
             prog["aggregate_waiters"] = aggregate_waiters(run, pending_aggregates(run, opts))
             persist()
         try:
-            a_notes, a_user, a_hold, a_stop = aggregate_phase.prepare(run, laws, defs, onto, run.iter / "aggregates")
+            a_notes, a_user, a_hold, a_stop = aggregate_phase.prepare(run, defs, onto, run.iter / "aggregates")
         except session.SessionUnavailable as ex:
             return stop_infrastructure("an aggregate session", ex)
         notes += a_notes; to_user += a_user

@@ -516,7 +516,7 @@ def _defs_block(pairs, table, defs_by_id, onto: Ontology) -> str:
             + _meanings_block(cited_uses(table, onto, defs_by_id), defs_by_id, set(ids) | set(cited)))
 
 
-def _answer_defects(a: dict, pairs, table, defs_by_id, onto, want_pairs: set) -> list[str]:
+def _answer_defects(a: dict, table, defs_by_id, onto, want_pairs: set) -> list[str]:
     errs = []
     if set(a) - {"selection", "aggregates"}:
         errs.append("the answer has exactly the keys `selection` and `aggregates`")
@@ -607,7 +607,7 @@ def select_and_derive(run: Run, table: dict, defs: list[dict], onto: Ontology, w
         "selection": "### Rows already selected (read-only)\n\n" + ("\n".join(f"- `{r['definition']}` / \"{r['term']}\": {r['representation']}"
                                                                         for r in existing.values()) or "(none)") + "\n",
         "aggregate_gate_feedback": feedback or "(none)"})
-    check = lambda a: _answer_defects(a, pairs, table, defs_by_id, onto, set(pairs))
+    check = lambda a: _answer_defects(a, table, defs_by_id, onto, set(pairs))
     answer, errs = validate_phase._session(run, out_dir, label, prompt, check=check, model=run.opts.model, effort=run.opts.plan_effort,
                                            role="work", keep_defective=keep_defective)
     if answer is None:
@@ -783,7 +783,7 @@ def admit(run: Run, recs: list[dict], table: dict, defs: list[dict], onto: Ontol
     return entries, notes, to_user
 
 
-def prepare(run: Run, laws: list[corpus.Law], defs: list[dict], onto: Ontology, out_dir: Path) -> tuple[list[str], list[str], dict[str, str], str]:
+def prepare(run: Run, defs: list[dict], onto: Ontology, out_dir: Path) -> tuple[list[str], list[str], dict[str, str], str]:
     """Before any plan batch: select and derive, batch by batch (`batches`), every resolved pair not
     yet selected, gate each batch's aggregates and merge the admitted ones before the next batch. A
     selected aggregate with no effective certificate is an interrupted admission and is selected and

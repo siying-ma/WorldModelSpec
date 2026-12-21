@@ -14,7 +14,6 @@ from ..model import blueprint, corpus, ontology
 from ..agents import render, session
 from ..checks import validate_a
 from ..model.blueprint import Node, ConceptRecord, no_effect_checks
-from ..model.mapping import MappingIndex
 from ..model.reading import Reading, declared_items
 from ..store.state import Run
 from ..store import jsonl
@@ -69,10 +68,10 @@ def validate_a_for_run(run: Run | None, plan_dir: Path | None, laws: dict[str, c
                        prior_nodes: list[Node] | None = None,
                        revalidated: set[str] | frozenset = frozenset()) -> tuple[list[Node], list[ConceptRecord], list[validate_a.Outcome], list[validate_a.ConceptOutcome]]:
     """Validator A over the concepts and nodes of a blueprint, against everything the run knows:
-    its accepted nodes and concepts, its mapping index and its
+    its accepted nodes and concepts and its
     mode. The loop, the `validate` command and a candidate transaction (whose view of the run holds
-    its own records, reading, mapping index and law ledger) all call this, so a draft is checked by
-    the check that will accept it. With no run, nothing is accepted and the mapping index is empty.
+    its own records, reading and law ledger) all call this, so a draft is checked by
+    the check that will accept it. With no run, nothing is accepted.
     The other planned laws' active plan records are known targets (`_other_plans`); a published node
     its law's current plan no longer lists is marked superseded, which `check_compositions` refuses.
     With no `plan_dir` and no `blueprint_file` only the records given are validated. `revalidated`
@@ -85,7 +84,6 @@ def validate_a_for_run(run: Run | None, plan_dir: Path | None, laws: dict[str, c
     users = nodes + list(extra_nodes or [])                               # held nodes may be a concept's users
     if run is not None:
         onto = onto or ontology.load(run.opts.ontology)
-        index = MappingIndex(run.mapping_file)
         entries = _law_entries(run)
         # a published node its law's current plan no longer lists is superseded: never a target to compose
         accepted = {k: Node({**v, "superseded": True} if _superseded(entries, k, v) else v) for k, v in run.all_nodes().items()
@@ -95,7 +93,7 @@ def validate_a_for_run(run: Run | None, plan_dir: Path | None, laws: dict[str, c
         mode = run.opts.mode
     else:
         assert onto is not None, "an ontology is required without a run"
-        index, accepted, accepted_concepts, mode = MappingIndex(plan_dir / "mapping.json"), {}, {}, "train"
+        accepted, accepted_concepts, mode = {}, {}, "train"
     concept_outcomes = validate_a.validate_concepts(concepts, defs, onto, accepted_concepts, users, mode)
     valid_concepts = [o.concept for o in concept_outcomes if o.kind == validate_a.ACCEPT]
     gap_ledger = GapLedger.for_run(paths.GAPS_DIR, run)
@@ -103,7 +101,7 @@ def validate_a_for_run(run: Run | None, plan_dir: Path | None, laws: dict[str, c
     from ..model import definitions as definitions_mod
     sources = (definitions_mod.source_texts(run) if run is not None
                else {**{str(d.get("id")): str(d.get("text", "")) for d in defs}, **{i: l.text for i, l in laws.items()}})
-    outcomes = validate_a.validate(nodes, laws, onto, reading, index, accepted, accepted_concepts, valid_concepts,
+    outcomes = validate_a.validate(nodes, laws, onto, reading, accepted, accepted_concepts, valid_concepts,
                                    known_nodes=known_nodes, rejected_gaps=rejected, prior_nodes=prior_nodes, sources=sources,
                                    ledger_gaps=gap_ledger.rows,
                                    resolved_terms=definitions_mod.load_table(run).get("laws", {}) if run is not None else None)
@@ -202,7 +200,7 @@ def answer_digest(run: Run, prompt: str, model: str | None = None, effort: str |
 
 def _session(run: Run, out_dir: Path, label: str, prompt: str, check=None, model: str | None = None,
              effort: str | None = None, usage_label: str | None = None, role: str = "judge",
-             shared: bool = False, keep_defective: bool = False) -> tuple[dict | None, list[str]]:
+             keep_defective: bool = False) -> tuple[dict | None, list[str]]:
     """One tool-less session: its JSON and the schema defects that remain. `check(parsed)` names the
     defects of an answer; an answer with defects is asked for once more with the defects appended,
     and the second answer stands whole, with whatever defects it keeps (the caller decides what
@@ -211,9 +209,7 @@ def _session(run: Run, out_dir: Path, label: str, prompt: str, check=None, model
     defect, which the caller counts against the node. An answer without defects is kept with the
     digest of the prompt, model and effort (`<label>_answer.json`), and the same session asked again
     in the same directory on the same inputs takes it back without a call: a review resumed after a
-    pause pays for no judgment it already has. With `shared`, an answer kept in the same directory
-    under another label on the same digest is taken back too (and kept under this label), so one
-    complete input is answered once however many items ask it. With `keep_defective`, the answer
+    pause pays for no judgment it already has. With `keep_defective`, the answer
     that stands after the re-ask is kept too, with its defects (a silence as no answer), and taken
     back with them on the same inputs, so a resumed caller neither pays for nor counts that answer
     again. `usage_label` names the session's rows in
@@ -226,20 +222,15 @@ def _session(run: Run, out_dir: Path, label: str, prompt: str, check=None, model
         return None, []
     digest = answer_digest(run, prompt, model, effort)
     kept_file = out_dir / f"{label}_answer.json"
-    others = sorted(f for f in out_dir.glob("*_answer.json") if f != kept_file) if shared else []
-    for f in [kept_file] + others:
-        try:
-            kept = json.loads(f.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            continue
-        if f == kept_file and keep_defective and kept.get("digest") == digest and "defects" in kept:
-            return kept["answer"], list(kept["defects"])
-        if kept.get("digest") == digest and isinstance(kept.get("answer"), dict) and not kept.get("defects") \
-                and not (check and list(check(kept["answer"]))):
-            if f != kept_file:
-                jsonl.write_atomic(kept_file, json.dumps({"digest": digest, "answer": kept["answer"], "taken_from": f.name},
-                                                         ensure_ascii=False, indent=1))
-            return kept["answer"], []
+    try:
+        kept = json.loads(kept_file.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        kept = {}
+    if keep_defective and kept.get("digest") == digest and "defects" in kept:
+        return kept["answer"], list(kept["defects"])
+    if kept.get("digest") == digest and isinstance(kept.get("answer"), dict) and not kept.get("defects") \
+            and not (check and list(check(kept["answer"]))):
+        return kept["answer"], []
     ask = prompt
     parsed, errs = None, []
     timeout = run.opts.session_timeout if role == "work" else 900

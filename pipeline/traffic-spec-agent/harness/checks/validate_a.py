@@ -12,7 +12,6 @@ from ..model.units import FACTORS, stated_figures, to_core, unsupported_figures
 from ..model import corpus
 from ..model import definitions as definitions_mod
 from ..model.corpus import Law
-from ..model.mapping import MappingIndex
 from ..model.ontology import AGGREGATE, Ontology
 from .aggregates import NOT_CLASSES, road_user_classes
 from ..model.reading import Reading, DECLARED_ID, FACT_TERMS, declared_items, fact_terms_defects, held_values, meaning_citations, same_meaning
@@ -1977,7 +1976,7 @@ def identifier_collisions(ident: str, groups: dict[str, list[str]]) -> list[str]
 
 
 def validate(nodes: list[Node], laws: dict[str, Law], onto: Ontology, reading: Reading,
-             index: MappingIndex, accepted: dict[str, Node],
+             accepted: dict[str, Node],
              accepted_concepts: dict[str, dict] | None = None, plan_concepts: list[ConceptRecord] | None = None,
              known_nodes: list[Node] | None = None, rejected_gaps: dict[str, dict] | None = None,
              prior_nodes: list[Node] | None = None, sources: dict[str, str] | None = None,

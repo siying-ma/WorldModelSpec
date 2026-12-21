@@ -213,7 +213,7 @@ CONFIG_FIELDS = {"reviewer": lambda v: v is None or (isinstance(v, str) and bool
 #: (`--reviewer_model`, None when the run names none) and the run's model aliases (`session.model_aliases`)
 #: giving an object with `test_only`, `model`, `effort`, `max_output_tokens`, `input_bytes`, `digest() -> str`, `refusal() ->
 #: str | None`, `prepare(view, reading, ledger, law, base) -> rendered` (`prompt`, `context`,
-#: `request_sha`, `bytes`, `defects`; or `RenderRefused`), `send(run, rendered, call_dir, label, stop_fields) ->
+#: `request_sha`, `bytes`, `defects`; or `spec_render.RenderRefused`), `send(run, rendered, call_dir, label, stop_fields) ->
 #: outcome` (`state` answered|not_executed|unknown|wrong_model, `text`, `served_model`, `cost_usd`,
 #: `response_path`, `response_sha`, `usage_request`, `invalid`, `rejected`, `detail`), `recover(call_dir, opts) ->
 #: outcome | None` and
@@ -247,22 +247,6 @@ class ReviewerUnavailable(RuntimeError):
     def __init__(self, msg: str, executed: bool | None = False):
         super().__init__(msg)
         self.executed = executed
-
-
-class RenderRefused(RuntimeError):
-    """A law's request was not rendered (`code`: why). The renderer's own refusal is taken as well."""
-
-    def __init__(self, code: str, msg: str = ""):
-        super().__init__(msg or code)
-        self.code = code
-
-
-def _refused_types() -> tuple:
-    try:
-        from .spec_render import RenderRefused as theirs
-    except ImportError:
-        return (RenderRefused,)
-    return (RenderRefused, theirs)
 
 
 def register(name: str, factory: Callable[[str | None, dict], object]) -> None:
@@ -966,7 +950,7 @@ def _op_event(run, op: str, event: str, **fields) -> None:
     jsonl.append_atomic(f, {"op": op, "event": event, **fields, "at": _now()})
 
 
-def _call_dir(run, law: str, op: str) -> Path:
+def _call_dir(run, op: str) -> Path:
     return Path(run.iter) / CALLS_DIR / re.sub(r"[^A-Za-z0-9._-]", "_", op)
 
 
@@ -1059,7 +1043,7 @@ def call(run, reviewer, law: str, rendered, key: str, op: str, send: bool = True
         return "answered", got
     if not send:
         return "none", None
-    d = _call_dir(run, law, op)
+    d = _call_dir(run, op)
     from ..store import budget
     label = f"{run.opts.run_id}{getattr(reviewer, 'label_role', budget.ROLE_BEHAVIOUR_REVIEW)}{law}:{op}"
     _keep_request(d, rendered)
@@ -1233,16 +1217,15 @@ def render_for(view, reading, ledger, law: str, reviewer, base: dict, earlier: d
     code of why it is not sent (`spec_incomplete`): a render defect, an input beyond the bound, any other
     refusal of the renderer; `ReviewerUnavailable` for a refusal of `INFRA_RENDER` or an index that does
     not build."""
+    from .spec_render import RenderRefused
     if not getattr(reviewer, "test_only", False):
         index_built()
     try:
         rendered = reviewer.prepare(view, reading, ledger, law, base, **({"earlier": earlier} if earlier is not None else {}))
-    except _refused_types() as e:
-        code = getattr(e, "code", None) or "render_refused"
-        if code in INFRA_RENDER:
-            raise ReviewerUnavailable(f"the law's rules could not be rendered ({code}: {getattr(e, 'detail', '') or e})",
-                                      executed=False) from e
-        return None, f"{code}: {getattr(e, 'detail', '') or e}"
+    except RenderRefused as e:
+        if e.code in INFRA_RENDER:
+            raise ReviewerUnavailable(f"the law's rules could not be rendered ({e.code}: {e.detail or e})", executed=False) from e
+        return None, f"{e.code}: {e.detail or e}"
     if list(getattr(rendered, "defects", None) or []):
         return None, "render_defect: " + "; ".join(str(x) for x in list(rendered.defects)[:4])
     from .review_spec import size_of
@@ -2177,10 +2160,10 @@ def regressed(row: dict) -> str:
             + "; ".join(f"{x.get('entry')} {x.get('kind')} at {_where_in_rules(x.get('location'))}" for x in reg[:4])) if reg else ""
 
 
-def repair_goal(was: dict, row: dict) -> tuple[bool, str]:
+def repair_goal(row: dict) -> tuple[bool, str]:
     """The target of a review repair, on the candidate's row of the law (`after_recheck`): no regression
     (`regressed`), every finding of the law's repair list resolved (the row keeps the listed findings
-    the re-check did not resolve), and the law's own holes leaving it `spec_clear` or, under `bounded`,
+    the re-check did not resolve), and the law's own holes leaving it `spec_clear` or
     `spec_conditional`; read as a repair is
     measured (`repair_disposition`): a conditional difference, or an open premise contradicting its own
     difference, is neither asked of the repair nor counted against it, and the row it stands in stays the
@@ -2195,7 +2178,7 @@ def repair_goal(was: dict, row: dict) -> tuple[bool, str]:
         return True, ("the finding is cleared: spec_clear" if now == row["disposition"] else
                       f"the finding is cleared; the review is {row['disposition']} only on holes no repair is shown, "
                       "left to the operator")
-    if now == "spec_conditional" and row.get("policy") == "bounded":
+    if now == "spec_conditional":
         return True, "the finding is cleared: spec_conditional"
     return False, f"the finding is not cleared: the review is now {now}"
 
@@ -2487,7 +2470,7 @@ def _initiator(txn) -> str:
     return f"candidate:{txn.id}"
 
 
-def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, list[str]], target: str | None = None,
+def review_hook(run, prior_status: dict[str, dict], plans: dict[str, list[str]], target: str | None = None,
                 goal: str | None = None, initiator: str | None = None, adopt: tuple[str, ...] = ()):
     """The review check of a candidate (`review_non_regression`, a `candidate.Hook`), run with the
     candidate's library in force: for every law the change reaches (and `target`) that holds a
@@ -2639,7 +2622,7 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
             if row["disposition"] == "spec_failed":
                 res(law, "fail", f"its review failed: {row.get('why')}")
                 continue
-            ok, why = repair_goal(was, row) if whole else non_regression(was, row)
+            ok, why = repair_goal(row) if whole else non_regression(was, row)
             res(law, "pass" if ok else "fail", why, *[f"{f.get('kind')}: {f.get('reason') or f.get('detail') or ''}" for f in row.get("findings", [])[:2]])
         return out
     return hook

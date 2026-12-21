@@ -328,16 +328,16 @@ def merge_reports(per_rule: dict[str, list[str]]) -> list[str]:
     return out
 
 
-def prune(obj, budget: int, items: int = 3):
-    """`obj` with every list cut to its first `items` entries (a cut list ends with
+def prune(obj, budget: int):
+    """`obj` with every list cut to its first three entries (a cut list ends with
     `{"omitted": n}`), deepest first, until its JSON is within `budget` characters or nothing is
     left to cut. Returns the pruned value and whether anything was cut."""
     def cut(x, depth):
         if isinstance(x, dict):
             return {k: cut(v, depth + 1) for k, v in x.items()}
         if isinstance(x, list):
-            kept = [cut(v, depth + 1) for v in x[:items]]
-            return kept + ([{"omitted": len(x) - items}] if len(x) > items else [])
+            kept = [cut(v, depth + 1) for v in x[:3]]
+            return kept + ([{"omitted": len(x) - 3}] if len(x) > 3 else [])
         return x
     if len(json.dumps(obj, ensure_ascii=False)) <= budget:
         return obj, False

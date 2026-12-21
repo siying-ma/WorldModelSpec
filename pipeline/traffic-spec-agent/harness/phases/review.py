@@ -276,7 +276,7 @@ def _field_path(atoms_src: str, name: str, fields: dict, depth: int = 0) -> str 
     return None
 
 
-def trace_place(atom: str, keys: dict[str, list[str]] | None = None) -> str:
+def trace_place(atom: str) -> str:
     """Where a trace writes what an atom (Lean name) reads: the field its accessor in
     `Core/Vocab/Atoms.lean` projects, found under its JSON key in the decoder; a class or a kind
     where the codecs put it; occupancy where it is declared; a relation measured or computed."""
@@ -348,8 +348,7 @@ def atoms_read(rule_json: dict, concepts: dict[str, dict]) -> list[str]:
 
 
 def atoms_read_block(rule_json: dict, concepts: dict[str, dict], what: str = "rule") -> str:
-    keys = decoder_keys(_decode_source())
-    rows = "\n".join(f"- `{a}` — in the trace: {trace_place(a, keys)}" for a in atoms_read(rule_json, concepts))
+    rows = "\n".join(f"- `{a}` — in the trace: {trace_place(a)}" for a in atoms_read(rule_json, concepts))
     return (f"### The atoms this {what} reads\n\nEvery atom the {what} reads, including those its concepts and primitives "
             f"read, and where a trace writes it. A trace that leaves one out where the {what} reads it leaves the {what} "
             "unknown there.\n\n" + rows + "\n")
@@ -574,8 +573,7 @@ def rows_of(run_id: str) -> list[dict]:
 
 
 def effective_rows(rows: list[dict]) -> list[dict]:
-    """Every row that no later row supersedes, in file order; rows without a `ruling_id` (earlier
-    runs' rows) stand as they are. A broken chain is an error, never a guess."""
+    """Every row that no later row supersedes, in file order. A broken chain is an error, never a guess."""
     by_id = {r["ruling_id"]: r for r in rows if r.get("ruling_id")}
     children: dict[str, list[str]] = {}
     for r in rows:
@@ -607,9 +605,7 @@ def ruling_identity(row: dict) -> tuple | None:
     if row.get("case_id") and str(row.get("key", "")).startswith("concept:"):
         return ("concept_case", row["case_id"])
     if row.get("finding_id") and str(row.get("key", "")).startswith("concept:"):
-        if row.get("finding_root"):
-            return ("concept_finding", row["finding_id"])
-        return ("concept_finding_unrooted", row.get("subject"), row["finding_id"])   # written before findings had a root
+        return ("concept_finding", row["finding_id"])
     return None
 
 
@@ -1389,9 +1385,8 @@ def execute_concept_divergences(rec, answer: dict, out_dir: Path, result_dim: tu
     for k, fields in rel.items():                          # a fresh trace's supplied relation Core computes: a defect of the submission
         lint.setdefault(k, []).extend(f"a supplied relation at t={t} ({pair}): {atom}: supplied, but Core computes it from the scene; "
                                       "remove it from the trace" for t, pair, atom in fields)
-    keys = decoder_keys(_decode_source())
     read_paths = [m.group(1) for a in sorted({str(x).split("=")[0].replace(".", "_") for x in rec.claimed_atoms()})
-                  if (m := re.match(r"`([^`]+)`", trace_place(a, keys)))]
+                  if (m := re.match(r"`([^`]+)`", trace_place(a)))]
     confirmed, unconfirmed, errors, incomplete = [], [], [], []
     for k, d in divs.items():
         tag, why = got.get(k, ("missing", ""))
@@ -2028,9 +2023,8 @@ def replay_concept(run: Run, rec, out_dir: Path, result_dim: tuple | None, body_
     typed = [r for r in rows if r.get("schema") == CONCEPT_STRUCTURAL_SCHEMA and r.get("obligation") in ("open", None)]
     for r in typed:
         item = {"line": f"not general: \"{_ws(r.get('words'))}\" — {_ws(r.get('why'))}", "rule": "not executed", "key": "not_general",
-                "div": {"kind": "not_general", "words": r.get("words"), "why": r.get("why")}}
-        if r.get("finding_root"):
-            item.update({"replay_of": r.get("finding_id"), "finding_root": r["finding_root"]})
+                "div": {"kind": "not_general", "words": r.get("words"), "why": r.get("why")},
+                "replay_of": r.get("finding_id"), "finding_root": r["finding_root"]}
         out.items.append(item)
     return out
 

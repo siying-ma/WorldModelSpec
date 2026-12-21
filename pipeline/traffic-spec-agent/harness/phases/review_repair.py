@@ -268,7 +268,7 @@ def spec_progress(old: dict, new: dict) -> SProgress:
         regressed.append(f"new findings or holes on rule parts the candidate changed{both}: " + "; ".join(
             f"{x.get('entry')} {x.get('kind')} at {behaviour_review._where_in_rules(x.get('location'))}" for x in reg[:4]))
     alone = len(rc.get("single_sample_regressions") or [])
-    clean = behaviour_review.repair_goal({"row": old}, new)[0]
+    clean = behaviour_review.repair_goal(new)[0]
     unassessed = rc.get("uncovered") or ([] if rc or new.get("kind") == "carried" else [f.get("key") for f in findings_of(old)])
     p = SProgress(regressed, clean=clean, uncovered=[str(k) for k in unassessed],
                   pending=[str(k) for k in rc.get("pending") or []], evidence=list(rc.get("unconfirmed") or []))
@@ -311,7 +311,7 @@ def review_check(run, ledger, plans: dict, law: str, old: dict | None, attempt_i
     from . import behaviour_review
     from .candidate import CheckResult
     whole = old is not None and old.get("disposition") == FINDING
-    inner = behaviour_review.review_hook(run, ledger, behaviour_review.prior(run, ledger), plans, target=law,
+    inner = behaviour_review.review_hook(run, behaviour_review.prior(run, ledger), plans, target=law,
                                          goal="finding" if whole else None, initiator=attempt_initiator,
                                          **({"adopt": tuple(adopt)} if adopt else {}))
 

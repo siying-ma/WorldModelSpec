@@ -203,7 +203,7 @@ class Spec:
 
     def prepare(self, view, reading, ledger, law: str, base: dict, earlier: dict | None = None):
         from . import spec_render
-        return spec_render.render(view, shown_reading(reading), ledger, law, base, max_bytes=INPUT_BYTES, earlier=earlier)
+        return spec_render.render(view, shown_reading(reading), ledger, law, max_bytes=INPUT_BYTES, earlier=earlier)
 
     def send(self, run, rendered, call_dir: Path, label: str, stop_fields: dict | None = None):
         from ..agents import session

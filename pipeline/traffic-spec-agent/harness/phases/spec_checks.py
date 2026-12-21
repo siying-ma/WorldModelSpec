@@ -363,7 +363,6 @@ GROUNDING_SECTION = 9
 CORPUS_KINDS = ("definition", "atom")
 QUOTE_MARKS = str.maketrans({"“": '"', "”": '"', "„": '"', "‟": '"', "″": '"',
                              "‘": "'", "’": "'", "‚": "'", "‛": "'", "′": "'"})
-POLICIES = ("bounded",)
 #: The hole kinds a bounded policy may leave open.
 BOUNDED_HOLES = ("cannot_rate", "ungrounded", "conditional_difference")
 #: The hole every conditional row adds, keyed by that row's finding identity.
@@ -1070,9 +1069,10 @@ def bounded_hole(h):
 
 def disposition(problems, derived, policy):
     """spec_failed, spec_finding, spec_clear, spec_incomplete or spec_conditional of one answer under the coverage
-    `policy` (module docstring)."""
-    if policy not in POLICIES:
-        raise ValueError(f"unknown coverage policy {policy!r}; the policies are {', '.join(POLICIES)}")
+    `policy` (module docstring): one of `behaviour_review.COVERAGE_POLICIES`."""
+    from .behaviour_review import COVERAGE_POLICIES
+    if policy not in COVERAGE_POLICIES:
+        raise ValueError(f"unknown coverage policy {policy!r}; the policies are {', '.join(COVERAGE_POLICIES)}")
     if problems or derived is None:
         return "spec_failed"
     if derived["findings"]:
@@ -1098,7 +1098,7 @@ def _key(f):
     return str(f.get("key") or _sha(f))
 
 
-def _target_of(f, ctx):
+def _target_of(f):
     """(target key, (of, condition kind, source, [start, end], dimension)) of an old finding that stands
     on the law's decomposition, or None for one that does not (an added condition)."""
     t = f.get("target")
@@ -1210,7 +1210,7 @@ def correspond(old_row, new_answer, ctx):
     for f in old_row.get("findings") or []:
         if _is_extra(f):
             continue
-        got = _target_of(f, ctx)
+        got = _target_of(f)
         tk, parts = got if got else (json.dumps(["no target", _key(f)]), None)
         targets.setdefault(tk, parts)
         keys.setdefault(tk, []).append(_key(f))
