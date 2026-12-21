@@ -1407,7 +1407,7 @@ def matching_block(run, st: dict) -> str:
     return "\n".join(out) + "\n"
 
 
-def concept_fix(run, txn, rep, d: Path, defs: list[dict]) -> tuple[list, list[tuple[str, str]]]:
+def concept_fix(txn, rep, d: Path, defs: list[dict]) -> tuple[list, list[tuple[str, str]]]:
     """A concept found defective (upheld) repaired inside the same candidate: its repair session,
     shown the upheld counterexample, revises it under its id (body only, the same-id rule holding) and
     the coder writes it; a split or a withdrawal is no repair here (its callers are planned again)."""
@@ -2129,7 +2129,7 @@ def _repair(run, txn, law, defs, onto, repairs, plans, out: Output, gaps: list, 
                 st["last_outcome"] = f"report on `{rep.concept}`: {rep.status}"
             to_user.append(f"`{law.id}`: its label repair reported a concept defect: {rep.status}")
             return "dependency_report"
-        changes, coder = concept_fix(run, txn, rep, d, defs)
+        changes, coder = concept_fix(txn, rep, d, defs)
         if not changes:
             with RUN_STATE:
                 st["last_outcome"] = f"concept `{rep.concept}` upheld defective; its repair did not revise it under its id"

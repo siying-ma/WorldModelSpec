@@ -29,7 +29,7 @@ class Support:
     absent: list[str] = field(default_factory=list)
 
 
-def rule_support(monitor: Path, manifest: Path, rules: Iterable[str] | None = None, timeout: float = 120) -> dict[str, Support]:
+def rule_support(monitor: Path, manifest: Path, rules: Iterable[str] | None = None) -> dict[str, Support]:
     """Each registered rule's support under `manifest` (all registered rules when `rules` is None)."""
     with tempfile.TemporaryDirectory() as t:
         probe = Path(t) / "probe.json"
@@ -37,7 +37,7 @@ def rule_support(monitor: Path, manifest: Path, rules: Iterable[str] | None = No
         cmd = [str(monitor), "--manifest", str(manifest), "--json"]
         if rules:
             cmd += ["--rules", ",".join(rules)]
-        p = subprocess.run(cmd + [str(probe)], capture_output=True, text=True, timeout=timeout)
+        p = subprocess.run(cmd + [str(probe)], capture_output=True, text=True, timeout=120)
     if p.returncode != 0:
         raise RuntimeError(f"monitor failed on the probe trace: {p.stderr.strip()[-400:]}")
     out = {}

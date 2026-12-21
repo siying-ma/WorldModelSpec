@@ -212,7 +212,7 @@ CONFIG_FIELDS = {"reviewer": lambda v: v is None or (isinstance(v, str) and bool
 #: The reviewer implementations this harness knows, by name: a factory of the run's reviewer model
 #: (`--reviewer_model`, None when the run names none) and the run's model aliases (`session.model_aliases`)
 #: giving an object with `test_only`, `model`, `effort`, `max_output_tokens`, `input_bytes`, `digest() -> str`, `refusal() ->
-#: str | None`, `prepare(view, reading, ledger, law, base) -> rendered` (`prompt`, `context`,
+#: str | None`, `prepare(view, reading, ledger, law) -> rendered` (`prompt`, `context`,
 #: `request_sha`, `bytes`, `defects`; or `spec_render.RenderRefused`), `send(run, rendered, call_dir, label, stop_fields) ->
 #: outcome` (`state` answered|not_executed|unknown|wrong_model, `text`, `served_model`, `cost_usd`,
 #: `response_path`, `response_sha`, `usage_request`, `invalid`, `rejected`, `detail`), `recover(call_dir, opts) ->
@@ -585,7 +585,7 @@ def publish(states: dict, law: str, row: dict) -> None:
 
 # -- status --------------------------------------------------------------------------------------------
 
-def own_status(run, ledger, law: str, base: dict | None = None, reading=None, rows: dict | None = None) -> dict:
+def own_status(run, ledger, law: str, rows: dict | None = None) -> dict:
     """A law's own review on `run` (the run, or a candidate's view with its library in force): `class`
     is its last row's disposition, or `not_run` (no committed pointer, or one naming no row), `stale`
     (its plan or its key differ from now, or its implementation is not the run's), `damaged` (a
@@ -618,8 +618,8 @@ def own_status(run, ledger, law: str, base: dict | None = None, reading=None, ro
     impl = implementation_digest(config(run).get("reviewer"), model=run_model(run), aliases=run_aliases(run))
     if row.get("impl") != impl:
         return out("stale", "the reviewer's implementation is not the one the row was made with", row=row)
-    base = base or context_base(run.opts, semantic_inputs(run.opts))
-    reading = reading or Reading(run.reading_file)
+    base = context_base(run.opts, semantic_inputs(run.opts))
+    reading = Reading(run.reading_file)
     key = check_key(run, reading, law, list(e.nodes), row.get("roots") or [], None, impl["spec"], base,
                     kind="exempt" if row["kind"] == "exempt" else "check")
     if key != row.get("check_key"):
@@ -640,7 +640,7 @@ def readers(run, ledger, law: str) -> list[str]:
 EXEMPTIONS = ("not_applicable_permission",)
 
 
-def status(run, ledger, law: str, base: dict | None = None, reading=None) -> dict:
+def status(run, ledger, law: str) -> dict:
     """Whether the review allows `law` to be accepted: `ok` when it and every law its nodes reach hold
     a current credential (a reached law whose credential is stale, an exemption's included, holds it);
     `strict` when its own is `spec_clear` and no reached law is `spec_conditional`; `inherited_from`, the
@@ -655,12 +655,12 @@ def status(run, ledger, law: str, base: dict | None = None, reading=None) -> dic
     if law not in ledger.entries:
         return {"ok": False, "class": "not_run", "strict": False, "inherited_from": [], "exemption_dependencies": [], "why": "not in the ledger"}
     rows = read_rows(evidence_file(run))
-    own = own_status(run, ledger, law, base, reading, rows)
+    own = own_status(run, ledger, law, rows)
     if not own["ok"]:
         return {**own, "strict": False, "inherited_from": [], "exemption_dependencies": []}
     inherited, exempt = [], []
     for dep in sorted(reached_laws(run, ledger, law)):
-        s = own_status(run, ledger, dep, base, reading, rows)
+        s = own_status(run, ledger, dep, rows)
         if not s["ok"]:
             return {"ok": False, "class": "dependency_unreviewed", "strict": False, "inherited_from": [], "exemption_dependencies": [],
                     "waits": dep, "why": f"`{dep}`, which it reaches, holds no current review credential ({s['class']}: {s.get('why', '')[:160]})"}
@@ -1211,7 +1211,7 @@ def index_built() -> None:
     _INDEX_BUILT.add(key)
 
 
-def render_for(view, reading, ledger, law: str, reviewer, base: dict, earlier: dict | None = None) -> tuple[object | None, str | None]:
+def render_for(view, reading, ledger, law: str, reviewer, earlier: dict | None = None) -> tuple[object | None, str | None]:
     """The law's rendered request on the library in force (anchored on `earlier`, the items of an
     earlier answer, when given: `earlier_for`), its index built first (`index_built`), or None with the
     code of why it is not sent (`spec_incomplete`): a render defect, an input beyond the bound, any other
@@ -1221,7 +1221,7 @@ def render_for(view, reading, ledger, law: str, reviewer, base: dict, earlier: d
     if not getattr(reviewer, "test_only", False):
         index_built()
     try:
-        rendered = reviewer.prepare(view, reading, ledger, law, base, **({"earlier": earlier} if earlier is not None else {}))
+        rendered = reviewer.prepare(view, reading, ledger, law, **({"earlier": earlier} if earlier is not None else {}))
     except RenderRefused as e:
         if e.code in INFRA_RENDER:
             raise ReviewerUnavailable(f"the law's rules could not be rendered ({e.code}: {e.detail or e})", executed=False) from e
@@ -1397,7 +1397,7 @@ def recheck_stored(run, ledger, law: str, reviewer, txn, base: dict, impl: str, 
         view, reading, ctx = _on(run, txn)
         try:
             with ctx:
-                second, _why = render_for(view, reading, ledger, law, reviewer, base, earlier)
+                second, _why = render_for(view, reading, ledger, law, reviewer, earlier)
         except (ReviewerUnavailable, OSError, KeyError, ValueError):
             return None, None
         if second is None or second.request_sha != s1.get("request_sha") \
@@ -1442,7 +1442,7 @@ def review_law(run, ledger, law: str, reviewer, persist: Callable[[], None], to_
             roots = roots_of(view, ledger, law)
             closure = plan_closure(view, plan)
             ck = check_key(view, reading, law, plan, roots, None, impl["spec"], base)
-            rendered, why = render_for(view, reading, ledger, law, reviewer, base)
+            rendered, why = render_for(view, reading, ledger, law, reviewer)
     except (ReviewerUnavailable, OSError, KeyError, ValueError) as e:
         n = note_infra(run, law, getattr(e.__cause__, "code", None) or getattr(e, "code", None) or type(e).__name__, str(e), where)
         persist()
@@ -1586,7 +1586,7 @@ def second_sample(run, ledger, law: str, reviewer, txn, base: dict, impl: str, c
     view, reading, ctx = _on(run, txn)
     try:
         with ctx:
-            second, why = render_for(view, reading, ledger, law, reviewer, base, earlier)
+            second, why = render_for(view, reading, ledger, law, reviewer, earlier)
     except (ReviewerUnavailable, OSError, KeyError, ValueError) as e:
         why = f"{getattr(e.__cause__, 'code', None) or getattr(e, 'code', None) or type(e).__name__}: {e}"
         second = None
@@ -2548,7 +2548,7 @@ def review_hook(run, prior_status: dict[str, dict], plans: dict[str, list[str]],
                     continue
                 earlier = earlier_for(run, reviewer, was.get("row"))
                 try:
-                    rendered, why = render_for(view, txn.reading, txn.ledger, law, reviewer, base, earlier)
+                    rendered, why = render_for(view, txn.reading, txn.ledger, law, reviewer, earlier)
                 except ReviewerUnavailable as e:
                     n = note_infra(run, law, getattr(e.__cause__, "code", None) or "render_infrastructure", str(e), where)
                     res(law, "unavailable", f"{e} (an infrastructure failure, {n} of {cfg.get('infra_attempts')} retries beyond "

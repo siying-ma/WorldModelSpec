@@ -17,7 +17,7 @@ the export program's template and the approved titles by ontology are in it) and
 
 The three steps the review stage calls (`behaviour_review.review_law` and the candidate's review
 check), each on the library in force:
-- `prepare(view, reading, ledger, law, base, earlier=None)`: the rendered request (`spec_render.render`), or
+- `prepare(view, reading, ledger, law, earlier=None)`: the rendered request (`spec_render.render`), or
   `spec_render.RenderRefused` with its code; with `earlier` (the items of the law's earlier answer, which
   `anchoring()` says may be asked: `spec_render.anchoring_available`) a re-review anchored on them;
 - `send(run, rendered, call_dir, label)`: one call (`session.call_once`) to the run's reviewer model:
@@ -201,7 +201,7 @@ class Spec:
         from . import spec_render
         return spec_render.anchoring_available()
 
-    def prepare(self, view, reading, ledger, law: str, base: dict, earlier: dict | None = None):
+    def prepare(self, view, reading, ledger, law: str, earlier: dict | None = None):
         from . import spec_render
         return spec_render.render(view, shown_reading(reading), ledger, law, max_bytes=INPUT_BYTES, earlier=earlier)
 
@@ -280,7 +280,7 @@ class SpecTest(Spec):
     def anchoring(self) -> bool:
         return False
 
-    def prepare(self, view, reading, ledger, law: str, base: dict, earlier: dict | None = None):
+    def prepare(self, view, reading, ledger, law: str, earlier: dict | None = None):
         from ..loop import plan_closure
         from ..model import nodeid
         from . import behaviour_review

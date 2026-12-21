@@ -31,12 +31,6 @@ def _read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
-def _read_opt(path: Path) -> str:
-    """The file's text, or empty when it does not exist (a v1 artifact the redraft removed)."""
-    return path.read_text(encoding="utf-8") if path.exists() else ""
-
-
-
 def rule_matches(rule: str, tool: str, path: Path) -> bool:
     """Whether a permission rule `Tool(//abs/pattern)` covers `path` for `tool`: `**` spans
     directories, `*` one path segment, a pattern without a wildcard is exact."""
@@ -402,7 +396,7 @@ class Doctor:
             [self.repo / "README.md"]
         pat = LAW_FREE_PATTERNS["law id"]
         # the pattern must recognise a real id, or the check certifies silence
-        corpus_ids = re.findall(r'"id": "([^"]+)"', _read_opt(self.repo / "laws" / "full_list" / "laws.jsonl")[:20000])
+        corpus_ids = re.findall(r'"id": "([^"]+)"', _read(self.repo / "laws" / "full_list" / "laws.jsonl")[:20000])
         _nonempty(corpus_ids, "corpus ids")
         unmatched = [i for i in corpus_ids[:50] if not re.fullmatch(pat.strip("\\b"), i)]
         if unmatched:

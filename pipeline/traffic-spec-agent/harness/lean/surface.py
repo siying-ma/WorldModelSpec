@@ -545,13 +545,11 @@ def shorten(text: str, limit: int) -> str:
 
 
 def _catalogue_notes(rec: dict) -> tuple[list[str], list[str]]:
-    """A concept record's review notes as the catalogue shows them: the confirmed differences, and
-    the rest. A record whose notes carry no provenance (`approximations`, as earlier runs wrote
-    them) is shown among the rest, since nothing says the review confirmed them."""
+    """A concept record's review notes as the catalogue shows them: the confirmed differences (the
+    notes whose standing is `upheld`), and the rest."""
     confirmed, other = [], []
     for n in rec.get("review_notes", []):
         (confirmed if n.get("standing") == "upheld" else other).append(" ".join(str(n.get("text", "")).split()))
-    other += [" ".join(str(a).split()) for a in rec.get("approximations", [])]
     return confirmed, other
 
 

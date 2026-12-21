@@ -90,9 +90,9 @@ def load(path: Path | None = None) -> list[dict]:
     return rows
 
 
-def digest(path: Path | None = None) -> str:
+def digest() -> str:
     """The digest of the declarations file, after it is read whole (`load`)."""
-    path = Path(path or DECLARATIONS)
+    path = Path(DECLARATIONS)
     load(path)
     return _digest(path.read_bytes())
 

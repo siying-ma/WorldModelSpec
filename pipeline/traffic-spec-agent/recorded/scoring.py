@@ -259,11 +259,9 @@ def blockers_of(results: dict[str, RuleResult], rules: list[str], declared: dict
 
 
 def score(recording_id: str, law_id: str, label: str | None, results: dict[str, RuleResult] | None,
-          law_of: dict[str, str], failure: str | None = None, declared: dict[str, str] | None = None,
-          failed: dict[str, str] | None = None) -> Scored:
+          law_of: dict[str, str], declared: dict[str, str] | None = None, failed: dict[str, str] | None = None) -> Scored:
     """The status of one recording. `results` are the monitor's results of the rules that finished
-    (None when none did); `failed` maps each rule that did not to `deadline` or `crash`, and `failure`
-    is the recording's own when no rule is named; `law_of` maps every rule the
+    (None when none did); `failed` maps each rule that did not to `deadline` or `crash`; `law_of` maps every rule the
     candidate registers to its law, so the law's expected rules are those it maps to the law;
     `declared` is the recording manifest's atom declarations, which classify its blockers.
     A failure decides the status (`deadline` over `crash`) and leaves no verdict; the finished
@@ -276,7 +274,7 @@ def score(recording_id: str, law_id: str, label: str | None, results: dict[str, 
         return s
 
     failed = dict(failed or {})
-    kinds = set(failed.values()) | ({failure} if failure is not None else set())
+    kinds = set(failed.values())
     if kinds:
         if not kinds <= set(FAILURES):
             raise ValueError(f"unknown failure {sorted(kinds - set(FAILURES))!r}")

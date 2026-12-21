@@ -683,7 +683,7 @@ def _statuses(rec: dict) -> dict[str, str]:
 
 def gate(run: Run, rec: dict, sources: dict[str, str], onto: Ontology, out_dir: Path, retry,
          digests: dict[str, str], uses: list[dict] | None = None) -> tuple[dict, dict]:
-    """Admit one mapping: (the reading entry, the certificate row). `retry(rec, feedback)` is the
+    """Admit one mapping: (the reading entry, the certificate row). `retry(feedback)` is the
     planner's one re-proposal after a contradiction (None when it wrote no valid mapping); `uses`
     names, for the verifier, which word of which cited definition each meaning in `sources` explains."""
     aid = rec["aggregate_id"]
@@ -698,7 +698,7 @@ def gate(run: Run, rec: dict, sources: dict[str, str], onto: Ontology, out_dir: 
     if contradicted:
         feedback = "\n".join(f"- `{aid}` class `{c}`: proposed {_statuses(rec)[c]}; the gate found the posted words support "
                              f"another decided status: {_ws(verdicts[c]['reason'])}" for c in contradicted)
-        new = retry(rec, feedback)
+        new = retry(feedback)
         cert["retry"] = {"feedback": feedback, "record": new, "model": _identity(run, run.opts.model), "effort": run.opts.plan_effort}
         if new is not None:
             current = new
@@ -760,7 +760,7 @@ def admit(run: Run, recs: list[dict], table: dict, defs: list[dict], onto: Ontol
                    "selection_digest": checks.digest(row), "resolution_digest": checks.digest(checks.resolution_of(table, rec.get("definition") or "")),
                    "precedence_digest": precedence_digest}
 
-        def retry(old: dict, feedback: str, aid=aid, row=row) -> dict | None:
+        def retry(feedback: str, aid=aid, row=row) -> dict | None:
             if row is None:
                 return None                                   # a law-local mapping is re-planned with its law
             _sel, new_recs, _errs = select_and_derive(run, table, defs, onto, {(row["definition"], row["term"])}, out_dir,

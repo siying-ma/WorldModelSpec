@@ -81,7 +81,7 @@ UNJUDGED = (gate.INFRA, gate.GATE_TIMEOUT, "BUDGET_EXHAUSTED")
 #: The run's state a transaction holds in its view, commits into the snapshot and leaves in the run's memory.
 OWNED = ("accepted_nodes", "accepted_concepts", "fenced", "fence_history", "rechecked")
 #: A concept record's fields an accepting review's notes replace (`Candidate.stamp`).
-REVIEW_FIELDS = ("review_notes", "approximations")
+REVIEW_FIELDS = ("review_notes",)
 #: The versions a label check binds besides the candidate's own (the label check's data and contract).
 LABEL_VERSIONS = ("data", "label_contract", "scoring", "limits")
 
@@ -504,15 +504,6 @@ def concept_review(txn: "Candidate", aff: Affected) -> list[CheckResult]:
     return out
 
 
-def label_check_pending(txn: "Candidate", aff: Affected) -> list[CheckResult]:
-    """Every law the change reaches keeps the matches it had; until the label check runs in the
-    candidate, its result is `not_run`, which refuses the commit."""
-    return [CheckResult("label_non_regression", law, "not_run", ["the label check does not run in a candidate yet"]) for law in aff.laws]
-
-
-DEFAULT_HOOKS: tuple[Hook, ...] = (concept_review, label_check_pending)
-
-
 def validate_records(txn: "Candidate", nodes: list[Node], concepts: list[ConceptRecord]) -> list[CheckResult]:
     """The plan validator on the affected records, in the candidate: the loop's own validation
     (`validate.validate_a_for_run`) on the candidate's view of the run, so with its records, its
@@ -562,9 +553,6 @@ def unavailable_compositions(view: Run, idents, gated=()) -> dict[str, dict[str,
     return out
 
 
-Validator = Callable[["Candidate", list[Node], list[ConceptRecord]], list[CheckResult]]
-
-
 # ---------------------------------------------------------------------------------------------
 # The transaction
 # ---------------------------------------------------------------------------------------------
@@ -572,9 +560,9 @@ class Candidate:
     """One transaction over a run's library and state (see the module's description). Opened with
     `Candidate.open`; usable as a context manager, which rolls back a transaction left open."""
 
-    def __init__(self, run: Run, area: Path, base: dict, validator: Validator, hooks, scheduling: Scheduling):
+    def __init__(self, run: Run, area: Path, base: dict, hooks):
         self.run, self.area, self.base = run, area, base
-        self.validator, self.hooks, self.scheduling = validator, tuple(hooks), scheduling
+        self.hooks, self.scheduling = tuple(hooks), SCHEDULING
         self.id = area.name
         self.tree = area / "tree"
         self.library = self.tree / "library"
@@ -604,17 +592,15 @@ class Candidate:
 
     # -- opening ---------------------------------------------------------------------------------
     @classmethod
-    def open(cls, run: Run, *, base: dict | None = None, validator: Validator | None = None,
-             hooks=DEFAULT_HOOKS, scheduling: Scheduling = SCHEDULING, tunable: bool = False, slots: int = 1) -> "Candidate":
+    def open(cls, run: Run, *, hooks, tunable: bool = False, slots: int = 1) -> "Candidate":
         """Copy the run's library (without its owner's lock and record) and state into a new
-        candidate. `base` is what every dependency
-        context is computed against besides the record (Core and the ontology; by default the run's
-        current semantic inputs); `validator` the validator the affected records go through
-        (`validate_records` by default); `hooks` the checks run after the gates and witnesses;
-        `tunable` for a label repair, whose proposals may change parameter values (`tunes`); `slots`
-        how many candidates of the run may be open at once (the repairs of several laws, each with
-        one candidate, and one re-opened at its commit)."""
-        why = scheduling.drained()
+        candidate, whose dependency contexts are computed against the run's current Core and
+        ontology besides the record, and whose affected records go through `validate_records`.
+        `hooks` the checks run after the gates and witnesses; `tunable` for a label repair, whose
+        proposals may change parameter values (`tunes`); `slots` how many candidates of the run may
+        be open at once (the repairs of several laws, each with one candidate, and one re-opened at
+        its commit)."""
+        why = SCHEDULING.drained()
         if why:
             raise NotDrained("a candidate opens only while the loop's scheduling is paused and drained: " + "; ".join(why))
         area = run.iter / "candidate" / f"{time.strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:6]}"
@@ -624,11 +610,9 @@ class Candidate:
                                  else f"run `{run.opts.run_id}` already has {slots} open candidates")
             _OPEN.add(run.opts.run_id, area.name)
         try:
-            if base is None:
-                from ..loop import semantic_inputs
-                sem = semantic_inputs(run.opts)
-                base = {"core": sem["core"], "ontology": sem["ontology"]}
-            txn = cls(run, area, base, validator or validate_records, hooks, scheduling)
+            from ..loop import semantic_inputs
+            sem = semantic_inputs(run.opts)
+            txn = cls(run, area, {"core": sem["core"], "ontology": sem["ontology"]}, hooks)
             txn.tunable = tunable
             txn._copy()
             return txn
@@ -886,7 +870,7 @@ class Candidate:
             index_sync.set_inactive(set(view.fenced), view.opts.run_id)
             # each record enters in the form the validator gives what it judges, as a plan's record does before it is stored;
             # what the validator finds is judged at `verify`
-            self.validator(self, [Node(view.accepted_nodes[c.ident]) for c in changes if c.kind == "node" and c.ident in view.accepted_nodes],
+            validate_records(self, [Node(view.accepted_nodes[c.ident]) for c in changes if c.kind == "node" and c.ident in view.accepted_nodes],
                            [ConceptRecord(view.accepted_concepts[c.ident]) for c in changes if c.kind == "concept" and c.ident in view.accepted_concepts])
         self.results, self.gated, self.extras = [], {}, {}
         with open(self.area / "changes.jsonl", "a", encoding="utf-8") as f:
@@ -1053,7 +1037,7 @@ class Candidate:
                     except ValueError:                    # a declaration under another meaning: `apply` refuses it, the validator names it
                         pass
                 with self.inside():
-                    return self.validator(self, nodes, concepts)
+                    return validate_records(self, nodes, concepts)
             finally:
                 view._candidate_reading = was
 
@@ -1078,7 +1062,7 @@ class Candidate:
             nodes = topological([Node(view.all_nodes()[i]) for i, k in aff.closure.items() if k == "node"])
             # the validator normalises what it judges (a null optional field dropped, a verdict spelled one way): it judges
             # copies, so the candidate keeps the records it was given while they are checked
-            results += self.validator(self, [Node(copy.deepcopy(n.raw)) for n in nodes], [ConceptRecord(copy.deepcopy(c.raw)) for c in concepts])
+            results += validate_records(self, [Node(copy.deepcopy(n.raw)) for n in nodes], [ConceptRecord(copy.deepcopy(c.raw)) for c in concepts])
             for ident, bad in unavailable_compositions(view, [i for i, k in aff.changed.items() if k == "node"], gated=set(aff.closure)).items():
                 results.append(CheckResult("availability", ident, "fail", ["composes " + ", ".join(f"{d} ({c})" for d, c in sorted(bad.items()))
                                                                           + ": not usable for building"]))
@@ -1181,10 +1165,9 @@ class Candidate:
                 rec.update({"reads": ex.get("reads", []), "refs": ex.get("refs", sorted(ConceptRecord(rec).refs())),
                             "canonical_body": ex.get("canonical_body"), "body_json": ex.get("body_json")})
                 if only is None:
-                    if ex.get("review_notes"):                    # what its review said, with its provenance; it replaces
+                    if ex.get("review_notes"):                    # what its review said, with its provenance, replaces the earlier notes
                         self.unreviewed.setdefault(ident, {k: rec[k] for k in REVIEW_FIELDS if k in rec})
-                        rec["review_notes"] = ex["review_notes"]  # the notes of an earlier review, in either form
-                        rec.pop("approximations", None)
+                        rec["review_notes"] = ex["review_notes"]
                     rec["accepted_in"] = f"{run.opts.run_id}/iter-{run.iteration:03d}/candidate-{self.id}"
             added = [n for n in ex.get("narrowings_added", []) if n not in rec.get("narrowings", [])]
             if added:
@@ -1399,8 +1382,7 @@ class Candidate:
         changes = [Change(ch["kind"], i, ch["record"], {} if ch["record"] is None else
                           {rel: (self.library / rel).read_text(encoding="utf-8") for rel in nodeid.record_files(ch["kind"], i) if (self.library / rel).is_file()})
                    for i, ch in logged.items()]
-        new = Candidate.open(self.run, base=self.base, validator=self.validator, hooks=hooks, scheduling=self.scheduling,
-                             tunable=self.tunable, slots=slots)
+        new = Candidate.open(self.run, hooks=hooks, tunable=self.tunable, slots=slots)
         try:
             new.reuse = self
             if (self.area / "review").is_dir():

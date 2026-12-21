@@ -1732,7 +1732,7 @@ def parse_export(text: str) -> dict:
     return {"rules": rules, "sets": sets, "missing": missing, "plain": plain, "concepts": concepts}
 
 
-def export(view, nodes: list[str], timeout: float = 900.0) -> dict:
+def export(view, nodes: list[str]) -> dict:
     """The gate's export of every rule the nodes reach, with the members of the rule sets they read
     (`parse_export`'s value), from a Lean program run on the view's library over the run's accepted
     records (as a review program registers them); RenderRefused `export_failed` when it did not run."""
@@ -1743,7 +1743,7 @@ def export(view, nodes: list[str], timeout: float = 900.0) -> dict:
         prog.write_text(program_text(reg, list(nodes)), encoding="utf-8")
         try:
             with lean.evaluation_lock(paths.LIBRARY):
-                code, out = lean.lean_run(paths.LIBRARY, prog, timeout=timeout)
+                code, out = lean.lean_run(paths.LIBRARY, prog, timeout=900.0)
         except lean.LeanUnavailable as e:
             raise RenderRefused("export_failed", str(e)) from e
     if code != 0:
@@ -1774,12 +1774,10 @@ def _definitions(view, law_id: str) -> dict:
             "all": {str(d.get("id")): d for d in defs}, "terms": terms}
 
 
-def render(view, reading, ledger, law: str, *, exporter=None, max_bytes: int | None = None,
-           earlier: dict | None = None) -> Rendered:
+def render(view, reading, ledger, law: str, *, max_bytes: int | None = None, earlier: dict | None = None) -> Rendered:
     """The spec reviewer's input for `law` on `view` (the run, or a candidate's view with its library in force), its
     readings `reading` (a `Reading` or its data) and its plan in `ledger`; the render reads Core, the ontology
-    and the corpus itself. `exporter(view, nodes)` stands
-    in for `export` (tests); `max_bytes` for the reviewer's input bound (`review_spec.INPUT_BYTES` when None); `earlier` the
+    and the corpus itself. `max_bytes` is the reviewer's input bound (`review_spec.INPUT_BYTES` when None); `earlier` the
     items of an earlier answer to assess again, with its `answer_sha` (module docstring). RenderRefused (module docstring)
     when no input may be sent."""
     from ..loop import permission_only, plan_closure
@@ -1802,7 +1800,7 @@ def render(view, reading, ledger, law: str, *, exporter=None, max_bytes: int | N
     if missing:
         raise RenderRefused("render_defect", f"{law}: closure nodes without a record: {missing}",
                             [{"kind": "record_missing", "node": i} for i in missing])
-    got = (exporter or export)(view, closure)
+    got = export(view, closure)
     defects = [{"kind": "export_missing", "node": i} for i in got["missing"]]
     shown = roots + [i for i in closure if i not in roots] + sorted(i for i in got["rules"] if i not in closure)
     defects += [{"kind": "export_missing", "node": i} for i in shown if i not in got["rules"]]

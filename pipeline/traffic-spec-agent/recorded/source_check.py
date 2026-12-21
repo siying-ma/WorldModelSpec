@@ -472,13 +472,13 @@ def _sha_reader(stream, h):
     return R()
 
 
-def check_files(trace: Path, manifest: Path, library: Path | None = None) -> dict:
+def check_files(trace: Path, manifest: Path) -> dict:
     """One recording's report from its files, streamed (the trace is never held whole), with the
     sha256 of the trace and the manifest it was computed on; a file that cannot be read gives an
     `error` and no findings."""
     out = {"trace_sha256": None, "manifest_sha256": None}
     try:
-        kinds = Kinds.from_library(library)
+        kinds = Kinds.from_library()
         mb = Path(manifest).read_bytes()
         out["manifest_sha256"] = hashlib.sha256(mb).hexdigest()
         h = hashlib.sha256()
@@ -494,20 +494,20 @@ def check_files(trace: Path, manifest: Path, library: Path | None = None) -> dic
     return out
 
 
-def version(library: Path | None = None) -> str:
+def version() -> str:
     """The digest a stored report is bound to: this module and the library's ontology."""
-    return hashlib.sha256(Path(__file__).read_bytes() + Kinds.from_library(library).digest.encode()).hexdigest()
+    return hashlib.sha256(Path(__file__).read_bytes() + Kinds.from_library().digest.encode()).hexdigest()
 
 
 def _one(args):
-    rid, trace, manifest, library = args
-    return rid, check_files(Path(trace), Path(manifest), library)
+    rid, trace, manifest = args
+    return rid, check_files(Path(trace), Path(manifest))
 
 
-def run(items: list[tuple[str, Path, Path]], jobs: int = 8, library: Path | None = None) -> dict[str, dict]:
+def run(items: list[tuple[str, Path, Path]], jobs: int = 8) -> dict[str, dict]:
     """Reports of several recordings, `(recording id, trace, manifest)`, in processes; keyed by id in
     sorted order."""
-    args = [(rid, str(t), str(m), library) for rid, t, m in items]
+    args = [(rid, str(t), str(m)) for rid, t, m in items]
     if jobs <= 1 or len(args) <= 1:
         res = [_one(a) for a in args]
     else:
@@ -516,8 +516,7 @@ def run(items: list[tuple[str, Path, Path]], jobs: int = 8, library: Path | None
     return dict(sorted(res))
 
 
-def ensure(path: Path, ds, rids: list[str], bound: dict[str, dict] | None = None, jobs: int = 8,
-           library: Path | None = None) -> dict[str, dict]:
+def ensure(path: Path, ds, rids: list[str], bound: dict[str, dict] | None = None, jobs: int = 8) -> dict[str, dict]:
     """The reports of `rids` of dataset `ds` (each recording's trace against its source's manifest),
     kept in `path` with the run: a report already there is
     reused when it was made by this version on the same trace and manifest (`bound`, recording id →
@@ -525,7 +524,7 @@ def ensure(path: Path, ds, rids: list[str], bound: dict[str, dict] | None = None
     computed once and the file rewritten. A report whose files differ from `bound` says so in its
     `error`. Returns recording id → report."""
     path = Path(path)
-    ver = version(library)
+    ver = version()
     try:
         was = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     except (OSError, ValueError):
@@ -538,7 +537,7 @@ def ensure(path: Path, ds, rids: list[str], bound: dict[str, dict] | None = None
         return bool(r and b and b.get("trace") and r.get("trace_sha256") == b["trace"] and r.get("manifest_sha256") == b["manifest"])
 
     todo = [rid for rid in sorted(set(rids)) if not fits(rid)]
-    new = run([(rid, ds.files(rid)["trace"], ds.files(rid)["manifest"]) for rid in todo], jobs, library) if todo else {}
+    new = run([(rid, ds.files(rid)["trace"], ds.files(rid)["manifest"]) for rid in todo], jobs) if todo else {}
     for rid, r in new.items():
         b = bound.get(rid)
         if b and b.get("trace") and not r.get("error") and (r["trace_sha256"], r["manifest_sha256"]) != (b["trace"], b["manifest"]):

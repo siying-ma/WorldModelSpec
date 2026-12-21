@@ -304,9 +304,6 @@ class ConceptRecord:
     def id(self) -> str:
         return self.raw["concept_id"]
 
-    def lean_name(self) -> str:
-        return self.id.replace(".", "_")
-
     def args(self) -> list[dict]:
         return list(self.raw.get("args", []))
 
