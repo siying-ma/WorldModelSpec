@@ -19,7 +19,8 @@ import re
 from pathlib import Path
 
 from .doctor_result import Result, OK, FAIL, SKIP, _nonempty
-from harness.checks.gate import ALLOWED_RULE_IMPORTS, ALLOWED_CONCEPT_IMPORTS
+from harness.checks.gate import ALLOWED_RULE_IMPORTS, ALLOWED_CONCEPT_IMPORTS, IMPORT_LINE
+from recorded import projection
 
 
 def _def_name(atom_id: str) -> str:
@@ -32,10 +33,12 @@ class LibraryV2Checks:
         self.lib = library_root
         self.core = library_root / "TrafficSpec" / "Core"
 
-    def _ids(self, core: Path | None = None) -> tuple[list[str], list[str]]:
-        text = ((core or self.core) / "Vocab" / "Ontology" / "Ids.lean").read_text(encoding="utf-8")
-        atoms_part, _, prim_part = text.partition("def primitiveIds")
-        atoms = _nonempty(re.findall(r'^\s*"([a-z]+\.[a-z_]+)"', atoms_part, re.M), "atomIds")
+    @staticmethod
+    def _ids(core: Path) -> tuple[list[str], list[str]]:
+        """(atom ids, primitive ids) of the `Vocab/Ontology/Ids.lean` of the Core at `core`."""
+        ids = core / "Vocab" / "Ontology" / "Ids.lean"
+        atoms = _nonempty(projection.atom_ids(ids), "atomIds")
+        prim_part = ids.read_text(encoding="utf-8").partition("def primitiveIds")[2]
         prims = _nonempty(re.findall(r'^\s*"(prim\.[a-z_]+)"', prim_part, re.M), "primitiveIds")
         return atoms, prims
 
@@ -80,8 +83,7 @@ class LibraryV2Checks:
                  if not (out / n).exists() or (out / n).read_text(encoding="utf-8") != t]
         full_core = self.lib / "splits" / "full" / "TrafficSpec" / "Core"
         full_core = full_core if (full_core / "Vocab" / "Atoms.lean").exists() else self.core   # before any swap the Core holds the full files
-        full_ids = set(re.findall(r'"([a-z]+\.[a-z_]+)"', (full_core / "Vocab" / "Ontology" / "Ids.lean").read_text(encoding="utf-8")))
-        train_ids = set(re.findall(r'"([a-z]+\.[a-z_]+)"', (out / "Ids.lean").read_text(encoding="utf-8")))
+        full_ids, train_ids = (set().union(*self._ids(c)) for c in (full_core, train_root))
         expected_gone = set(split["test_only_atoms"]) | set(split.get("test_only_primitives", []))
         if (full_ids - train_ids) != expected_gone:
             return Result("training split", FAIL,
@@ -130,7 +132,7 @@ class LibraryV2Checks:
     def atoms_bijection(self) -> Result:
         src = ("library/TrafficSpec/Core/Vocab/Ontology/Ids.lean → atomIds",
                "library/TrafficSpec/Core/Vocab/Atoms.lean → def", "Language/Semantics.lean → dispatch tables")
-        atoms, _ = self._ids()
+        atoms, _ = self._ids(self.core)
         text = (self.core / "Vocab" / "Atoms.lean").read_text(encoding="utf-8")
         defs = _nonempty(re.findall(r"^def ([a-z]+_\w+)", text, re.M), "Atoms.lean defs")
         wanted = {_def_name(a) for a in atoms}
@@ -158,7 +160,7 @@ class LibraryV2Checks:
     def primitive_bijection(self) -> Result:
         src = ("library/TrafficSpec/Core/Vocab/Ontology/Ids.lean → primitiveIds",
                "library/TrafficSpec/Core/Vocab/Primitives.lean → def prim_*, primitiveNames, reads")
-        _, prims = self._ids()
+        _, prims = self._ids(self.core)
         text = (self.core / "Vocab" / "Primitives.lean").read_text(encoding="utf-8")
         defs = set(_nonempty(re.findall(r"^def (prim_\w+)", text, re.M), "Primitives.lean defs"))
         wanted = {_def_name(d) for d in prims}
@@ -188,7 +190,7 @@ class LibraryV2Checks:
             return Result("rule imports", SKIP, "no rule or concept files yet", src)
         bad = []
         for p, allowed in [(p, ALLOWED_RULE_IMPORTS) for p in rules] + [(p, ALLOWED_CONCEPT_IMPORTS) for p in concepts]:
-            for m in re.finditer(r"^import (\S+)", p.read_text(encoding="utf-8"), re.M):
+            for m in IMPORT_LINE.finditer(p.read_text(encoding="utf-8")):
                 if m.group(1) not in allowed:
                     bad.append(f"{p.relative_to(self.lib)} imports {m.group(1)}")
         if bad:

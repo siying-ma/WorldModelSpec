@@ -1,5 +1,6 @@
 """Small helpers every layer of the harness shares, each defined once: content digests, the time a
-record is written, whitespace folding and the count test. The same input gives the same digest
+record is written, whitespace folding, the count test, a field of a mapping or an object, and the
+defects of a saved table of fields. The same input gives the same digest
 wherever it is taken."""
 from __future__ import annotations
 
@@ -58,3 +59,20 @@ def flat(text) -> str:
 def is_count(x) -> bool:
     """A non-negative integer, never a bool."""
     return isinstance(x, int) and not isinstance(x, bool) and x >= 0
+
+
+def field_of(x, key: str):
+    """The field `key` of `x`, whether it is a mapping or an object; None when it has none."""
+    return x.get(key) if isinstance(x, dict) else getattr(x, key, None)
+
+
+def field_defects(saved, fields: dict, name: str | None = None) -> list[str]:
+    """Why a saved table (`saved`) does not hold every field of `fields` (field → the test of a legal
+    value) with a legal value, in the order of `fields`: it is no object, a field is missing, or a
+    value is not legal. Each field is named `name.field` (the bare field when `name` is None), and
+    the table `name` (`it` when None)."""
+    if not isinstance(saved, dict):
+        return [f"`{name}` is not an object" if name else "it is not an object"]
+    at = f"{name}." if name else ""
+    return [f"`{at}{k}` is missing" if k not in saved else f"`{at}{k}` is {saved[k]!r}, not a legal value"
+            for k, legal in fields.items() if k not in saved or not legal(saved[k])]

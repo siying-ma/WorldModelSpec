@@ -28,17 +28,17 @@ def git(*args: str) -> str:
     return subprocess.run(["git", *args], cwd=paths.REPO, check=True, capture_output=True, text=True).stdout
 
 
-def ledger_at(commit: str, ledger: str = LEDGER) -> dict[str, dict]:
+def ledger_at(commit: str) -> dict[str, dict]:
     """The gaps of the ledger at `commit`, each with its latest decision applied (`state`)."""
-    rows = lambda name: [json.loads(x) for x in git("show", f"{commit}:{ledger}/{name}").splitlines() if x.strip()]
+    rows = lambda name: [json.loads(x) for x in git("show", f"{commit}:{LEDGER}/{name}").splitlines() if x.strip()]
     latest = {d["id"]: d for d in rows("decisions.jsonl")}
     return {p["id"]: {**p, "state": latest.get(p["id"], {}).get("state", "proposed")} for p in rows("proposals.jsonl")}
 
 
-def export(commit: str, run: str, ids: list[str], texts: dict[str, str], ledger: str = LEDGER) -> tuple[list[dict], list[str]]:
+def export(commit: str, run: str, ids: list[str], texts: dict[str, str]) -> tuple[list[dict], list[str]]:
     """The declaration rows of `ids`, and every reason one cannot be declared."""
     sha = git("rev-parse", "--verify", f"{commit}^{{commit}}").strip()
-    gaps = ledger_at(sha, ledger)
+    gaps = ledger_at(sha)
     out, bad = [], []
     for gid in ids:
         g = gaps.get(gid)

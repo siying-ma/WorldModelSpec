@@ -161,7 +161,7 @@ from typing import Callable
 
 from ..store import jsonl
 from ..store.budget import RunPaused
-from ..store.common import now as _now, sha_json as _sha
+from ..store.common import field_defects, field_of, now as _now, sha_json as _sha
 
 SCHEMA = "review_spec/1"
 SOURCE = "behaviour_property"
@@ -317,10 +317,7 @@ def credential(cfg: dict) -> str:
 
 
 def config_defects(cfg) -> list[str]:
-    if not isinstance(cfg, dict):
-        return ["`review_config` is not an object"]
-    return [f"`review_config.{k}` is missing" if k not in cfg else f"`review_config.{k}` is {cfg[k]!r}, not a legal value"
-            for k, legal in CONFIG_FIELDS.items() if k not in cfg or not legal(cfg[k])]
+    return field_defects(cfg, CONFIG_FIELDS, "review_config")
 
 
 def config_refusal(fixed: dict, opts) -> str | None:
@@ -331,8 +328,7 @@ def config_refusal(fixed: dict, opts) -> str | None:
     the run's life; a limit (`DEFAULT_LIMITS`) is a run limit, which an explicit launch option may raise,
     never below the fixed value (`config`)."""
     now = config_of(opts)
-    get = (lambda k: opts.get(k)) if isinstance(opts, dict) else (lambda k: getattr(opts, k, None))
-    named = get("behaviour_reviewer")
+    named = field_of(opts, "behaviour_reviewer")
     if named and fixed.get("reviewer") is None:
         return (f"the run's reviewer is fixed when the run enters its review stage (stage enter --kind review "
                 f"--behaviour_reviewer {named}), never by a launch: give no --behaviour_reviewer")

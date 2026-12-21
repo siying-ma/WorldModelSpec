@@ -87,18 +87,43 @@ EDGE_TOLERANCE = 0.05
 # ---------------------------------------------------------------------------------------------
 # The kinds, as Core's generated ontology states them
 # ---------------------------------------------------------------------------------------------
+def codecs_of(text: str) -> dict[str, list[tuple[str, str]]]:
+    """Enumeration name → [(spelling, constructor)] its `ofString` accepts, of one generated
+    `Vocab/Ontology/*.lean` file's text; a parametrized constructor is spelt
+    `ctor(<value of its parameter's enumeration>)`."""
+    out: dict[str, list[tuple[str, str]]] = {}
+    for name, body in re.findall(r"namespace (\w+)\ndef ofString[^\n]*\n(.*?)\ndef toString", text, re.S):
+        pairs = re.findall(r'\| "([^"]+)" => some \.(\w+)', body)
+        pairs += [(f"{ctor}(<{ptype}>)", re.sub(r"_(\w)", lambda m: m.group(1).upper(), ctor))
+                  for ctor, ptype in re.findall(r'if let some x := "(\w+)\("\.toList\.isPrefixOf\? a then \((\w+)\.ofString', body)]
+        out[name] = pairs
+    return out
+
+
 def _camel_map(text: str, typ: str) -> dict[str, str]:
     """Constructor name → string, from a generated `ofString` of `typ`."""
-    m = re.search(rf"def ofString \(s : String\) : Option {typ} :=(.*?)\n  \| _ =>", text, re.S)
-    if not m:
+    codecs = codecs_of(text)
+    if typ not in codecs:
         raise ValueError(f"no ofString for {typ}")
-    return {c: s for s, c in re.findall(r'\| "([^"]+)" => some \.(\w+)', m.group(1))}
+    return {c: s for s, c in codecs[typ]}
 
 
 def _block(text: str, head: str) -> str:
     i = text.index(head)
     j = text.find("\n/--", i)
     return text[i:j if j >= 0 else None]
+
+
+def kind_parents(structure: str) -> dict[str, str]:
+    """Constructor → the constructor it refines, from the generated `StructureKind.parent?` of the
+    text of `Structure.lean`."""
+    return dict(re.findall(r"\| \.(\w+) => some \.(\w+)", _block(structure, "def parent? : StructureKind")))
+
+
+def abstract_kinds(structure: str) -> list[str]:
+    """The constructors the generated `StructureKind.isAbstract` of the text of `Structure.lean`
+    marks abstract."""
+    return re.findall(r"\| \.(\w+) => true", _block(structure, "def isAbstract : StructureKind"))
 
 
 @dataclass(frozen=True)
@@ -117,9 +142,8 @@ class Kinds:
         d = Path(library or REPO / "library") / ONTOLOGY_DIR
         st, dev, ru = ((d / f).read_text(encoding="utf-8") for f in ("Structure.lean", "Device.lean", "RoadUser.lean"))
         names = _camel_map(st, "StructureKind")
-        parent = {names[a]: names[b] for a, b in re.findall(r"\| \.(\w+) => some \.(\w+)",
-                                                             _block(st, "def parent? : StructureKind"))}
-        abstract = frozenset(names[a] for a in re.findall(r"\| \.(\w+) => true", _block(st, "def isAbstract : StructureKind")))
+        parent = {names[a]: names[b] for a, b in kind_parents(st).items()}
+        abstract = frozenset(names[a] for a in abstract_kinds(st))
         digest = hashlib.sha256((st + dev + ru).encode()).hexdigest()
         return cls(tuple(names.values()), parent, abstract, tuple(_camel_map(dev, "DeviceKind").values()),
                    tuple(_camel_map(ru, "RoadUserClass").values()), digest)
@@ -463,15 +487,6 @@ def check(scenes, manifest: dict, kinds: Kinds) -> dict:
     return {"findings": findings, "facts": facts}
 
 
-def _sha_reader(stream, h):
-    class R:
-        def read(self, k=-1):
-            b = stream.read(k)
-            h.update(b)
-            return b
-    return R()
-
-
 def check_files(trace: Path, manifest: Path) -> dict:
     """One recording's report from its files, streamed (the trace is never held whole), with the
     sha256 of the trace and the manifest it was computed on; a file that cannot be read gives an
@@ -483,7 +498,7 @@ def check_files(trace: Path, manifest: Path) -> dict:
         out["manifest_sha256"] = hashlib.sha256(mb).hexdigest()
         h = hashlib.sha256()
         with Path(trace).open("rb") as f:
-            rep = check(projection.iter_scenes(_sha_reader(f, h), chunk_size=1 << 22), json.loads(mb), kinds)
+            rep = check(projection.iter_scenes(projection.hashing_reader(f, h), chunk_size=1 << 22), json.loads(mb), kinds)
             while f.read(1 << 22):
                 pass
         out["trace_sha256"] = h.hexdigest()

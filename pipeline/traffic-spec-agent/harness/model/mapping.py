@@ -4,9 +4,11 @@ import json
 import re
 from pathlib import Path
 
+from .corpus import CITATION_MARK
+
 
 def normalize(text: str) -> str:
-    return re.sub(r"\s+", " ", re.sub(r"\[[A-Z]+-[^\]]+\]", "", text)).strip().lower()
+    return re.sub(r"\s+", " ", CITATION_MARK.sub("", text)).strip().lower()
 
 
 class MappingIndex:

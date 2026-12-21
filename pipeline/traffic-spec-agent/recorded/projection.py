@@ -111,6 +111,16 @@ def project_manifest(manifest: dict, active: Iterable[str], full: Iterable[str],
     return out, rec
 
 
+def hashing_reader(stream: BinaryIO, h):
+    """A reader of `stream` that feeds every chunk it returns to the hash `h`."""
+    class Reader:
+        def read(self, n=-1):
+            b = stream.read(n)
+            h.update(b)
+            return b
+    return Reader()
+
+
 def iter_scenes(stream: BinaryIO, chunk_size: int = 1 << 16) -> Iterator[dict]:
     """The scenes of a scenes-only trace document, one at a time (the trace is never held whole)."""
     decoder = json.JSONDecoder()
@@ -204,19 +214,13 @@ def project_trace(trace: BinaryIO, out_path: Path) -> TraceRecord:
     in_hash = hashlib.sha256()
     out_hash = hashlib.sha256()
 
-    class _Tee:
-        def read(self, n=-1):
-            b = trace.read(n)
-            in_hash.update(b)
-            return b
-
     with out_path.open("wb") as out:
         def w(s: str) -> None:
             b = s.encode("utf-8")
             out_hash.update(b)
             out.write(b)
         w('{"scenes":[')
-        for scene in iter_scenes(_Tee()):
+        for scene in iter_scenes(hashing_reader(trace, in_hash)):
             rec.retired_unobserved_classes_dropped += _migrate(scene)
             if rec.scenes:
                 w(",")

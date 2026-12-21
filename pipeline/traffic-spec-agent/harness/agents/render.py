@@ -13,6 +13,8 @@ from ..store import paths
 #: A conditional block with its markers, the line end after each marker and the blank line after it.
 SECTION = re.compile(r"<!-- section:([a-z_]+) -->\n?(.*?)<!-- /section:\1 -->\n?\n?", re.S)
 MARKER = re.compile(r"<!-- /?section:[a-z_]*")
+#: A placeholder of a template; its group is the placeholder's name.
+PLACEHOLDER = re.compile(r"\{([a-z_]+)\}")
 
 
 def _sections(text: str, sections: dict[str, bool]) -> str:
@@ -42,7 +44,7 @@ def render(template: str, values: dict[str, str], sections: dict[str, bool] | No
     if not isinstance(sections, dict) or not all(isinstance(v, bool) for v in sections.values()):
         raise TypeError(f"{template}: sections must map a section name to true or false, not {sections!r}")
     text = _sections((paths.PROMPTS / template).read_text(encoding="utf-8"), sections)
-    missing = set(re.findall(r"\{([a-z_]+)\}", text)) - set(values)
+    missing = set(PLACEHOLDER.findall(text)) - set(values)
     if missing:
         raise KeyError(f"{template}: placeholders not supplied: {sorted(missing)}")
     for k, v in values.items():

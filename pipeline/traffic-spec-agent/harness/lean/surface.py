@@ -14,6 +14,8 @@ from __future__ import annotations
 import json
 import re
 from functools import lru_cache
+from recorded import projection, source_check
+from recorded.source_check import codecs_of
 from ..store import paths
 
 
@@ -217,7 +219,7 @@ def string_list_names(text: str, name: str) -> list[str]:
 
 
 def atoms_table() -> str:
-    ids = re.findall(r'^\s*"([a-z]+\.[a-z_]+)"', _read("Vocab/Ontology/Ids.lean").split("primitiveIds")[0], re.M)
+    ids = core_atom_ids()
     sem = _read("Language/Semantics.lean")
     sorts = _block(sem, "def atomArgSorts", r"^/--|^def knowsAtom")
     bools = string_list(sem, "boolAtomNames")
@@ -254,19 +256,6 @@ def enumerations() -> str:
     return "\n".join(out) + "\n"
 
 
-def codecs_of(text: str) -> dict[str, list[tuple[str, str]]]:
-    """Enumeration name → [(spelling, constructor)] its `ofString` accepts, of one generated
-    `Vocab/Ontology/*.lean` file's text; a parametrized constructor is spelt
-    `ctor(<value of its parameter's enumeration>)`."""
-    out: dict[str, list[tuple[str, str]]] = {}
-    for name, body in re.findall(r"namespace (\w+)\ndef ofString[^\n]*\n(.*?)\ndef toString", text, re.S):
-        pairs = re.findall(r'\| "([^"]+)" => some \.(\w+)', body)
-        pairs += [(f"{ctor}(<{ptype}>)", re.sub(r"_(\w)", lambda m: m.group(1).upper(), ctor))
-                  for ctor, ptype in re.findall(r'if let some x := "(\w+)\("\.toList\.isPrefixOf\? a then \((\w+)\.ofString', body)]
-        out[name] = pairs
-    return out
-
-
 def _codecs() -> dict[str, list[tuple[str, str]]]:
     """`codecs_of` every enumeration of the active Core (`Vocab/Ontology/*.lean`)."""
     out: dict[str, list[tuple[str, str]]] = {}
@@ -281,17 +270,15 @@ def kind_refinements() -> dict[str, str]:
     """Region kind spelling → the spelling of the kind it refines, from the generated
     `StructureKind.parent?` (`Vocab/Ontology/Structure.lean`)."""
     spell = {ctor: s for s, ctor in _codecs().get("StructureKind", [])}
-    body = re.search(r"def parent\? : StructureKind → Option StructureKind\n(.*?)\n\s*\| _ => none", _read("Vocab/Ontology/Structure.lean"), re.S)
-    pairs = re.findall(r"\| \.(\w+) => some \.(\w+)", body.group(1)) if body else []
-    return {spell[c]: spell[p] for c, p in pairs if c in spell and p in spell}
+    pairs = source_check.kind_parents(_read("Vocab/Ontology/Structure.lean"))
+    return {spell[c]: spell[p] for c, p in pairs.items() if c in spell and p in spell}
 
 
 def abstract_kinds() -> set[str]:
     """The spellings of the abstract region kinds, from the generated `StructureKind.isAbstract`
     (`Vocab/Ontology/Structure.lean`): a formula reads them, no trace writes them."""
     spell = {ctor: s for s, ctor in _codecs().get("StructureKind", [])}
-    body = re.search(r"def isAbstract : StructureKind → Bool\n(.*?)\n\s*\| _ => false", _read("Vocab/Ontology/Structure.lean"), re.S)
-    return {spell[c] for c in re.findall(r"\| \.(\w+) => true", body.group(1)) if c in spell} if body else set()
+    return {spell[c] for c in source_check.abstract_kinds(_read("Vocab/Ontology/Structure.lean")) if c in spell}
 
 
 #: The exporter of Core's declared region-argument kinds (`TraceLint.regionArgKinds`), and the
@@ -694,7 +681,7 @@ def atom_id_of(lean_name: str, atom_ids: set[str]) -> str | None:
 
 def core_atom_ids() -> list[str]:
     """The atom ids of the active Core (`Vocab/Ontology/Ids.lean`)."""
-    return re.findall(r'^\s*"([a-z]+\.[a-z_]+)"', _read("Vocab/Ontology/Ids.lean").split("primitiveIds")[0], re.M)
+    return projection.atom_ids(paths.CORE / "Vocab" / "Ontology" / "Ids.lean")
 
 
 # ---------------------------------------------------------------------------------------------

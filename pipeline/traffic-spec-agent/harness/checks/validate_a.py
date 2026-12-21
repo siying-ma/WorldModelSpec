@@ -23,7 +23,7 @@ _STRIP = re.compile(r"[\s\.,;:()\[\]“”\"'‘’—–-]+")
 
 def _bare(t: str) -> str:
     """The words a coverage comparison reads: citation brackets and display marks dropped."""
-    return _STRIP.sub("", re.sub(r"\[[A-Z]+-[^\]]+\]", "", corpus.PART_MARK.sub("", t))).lower()
+    return _STRIP.sub("", corpus.CITATION_MARK.sub("", corpus.PART_MARK.sub("", t))).lower()
 
 
 @dataclass

@@ -117,10 +117,11 @@ import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from ..agents.render import PLACEHOLDER
 from ..lean import surface
 from ..model import corpus, ontology as ontology_model
 from ..store import paths
-from ..store.common import flat, sha_bytes
+from ..store.common import field_of, flat, sha_bytes
 
 #: The template of the spec reviewer's prompt and the output schema the spec reviewer is shown and validated against.
 TEMPLATE = paths.PROMPTS / "review_spec.md"
@@ -1463,11 +1464,6 @@ def declarations_read(rules, reading: dict) -> list[dict]:
     return [d for d in reading.get("declarations", []) or [] if d["id"] in read]
 
 
-def _part(x, key):
-    """A field of an operator entry or of its scope, whether the record gives it as a mapping or an object."""
-    return x.get(key) if isinstance(x, dict) else getattr(x, key, None)
-
-
 def operator_entries(laws: dict[str, str], sources: dict[str, str]) -> list[dict]:
     """[{id, status, text, law, source, quote, occurrence}] of the entries of the operator's record (the
     module's `PATH`) that the record's module finds to bear on the shown laws (`laws`, {law id: posted
@@ -1483,10 +1479,10 @@ def operator_entries(laws: dict[str, str], sources: dict[str, str]) -> list[dict
         raise RenderRefused("operator_readings_refused", f"{path.name}: {e}") from e
     out = []
     for e in got:
-        scope = _part(e, "scope") or {}
-        out.append({"id": str(_part(e, "id")), "status": str(_part(e, "status")), "text": str(_part(e, "text")),
-                    "law": str(_part(scope, "law")), "source": str(_part(scope, "source")), "quote": str(_part(scope, "quote")),
-                    "occurrence": _part(scope, "occurrence")})
+        scope = field_of(e, "scope") or {}
+        out.append({"id": str(field_of(e, "id")), "status": str(field_of(e, "status")), "text": str(field_of(e, "text")),
+                    "law": str(field_of(scope, "law")), "source": str(field_of(scope, "source")), "quote": str(field_of(scope, "quote")),
+                    "occurrence": field_of(scope, "occurrence")})
     return sorted(out, key=lambda x: x["id"])
 
 
@@ -1619,7 +1615,7 @@ def assemble(template: str, blocks: dict) -> str:
     """The template with each placeholder replaced by its block, in one pass; RenderRefused when the template
     names a placeholder this module does not fill or one is left without a block."""
     filled = BASE_PLACEHOLDERS + (EARLIER,)
-    names = re.findall(r"\{([a-z_]+)\}", template)
+    names = PLACEHOLDER.findall(template)
     unknown = [n for n in names if n not in filled]
     missing = [n for n in names if n not in blocks]
     if unknown or missing:

@@ -822,8 +822,12 @@ def _save_output(work: Path, phase: str, hout: str) -> None:
         f.write(hout if hout.endswith("\n") or not hout else hout + "\n")
 
 
+#: A Lean file's import line; its group is the imported module.
+IMPORT_LINE = re.compile(r"^import (\S+)", re.M)
+
+
 def _imports(text: str) -> set[str]:
-    return set(re.findall(r"^import (\S+)", text, re.M))
+    return set(IMPORT_LINE.findall(text))
 
 
 def _admitted(budget_used: int, budget: int, reading: Reading, baseline: dict[str, str], work: Path, owner: str,
@@ -994,9 +998,7 @@ def run_gate(node: Node, reading: Reading, baseline: dict[str, str], work: Path,
     if isinstance(ran, Verdict):
         return ran
     hout, cut = ran
-    rows = cut.rows
-    def col(tag: str) -> list[list[str]]:
-        return [r[1:] for r in rows if r[0] == tag]
+    col = cut.col
 
     # 4. static check
     checks = [r[0] for r in col("CHECK")] + [r[0] for r in col("READING")] + [f"units: {r[1]}" for r in col("DIM")]
@@ -1784,6 +1786,10 @@ class Cut:
     def __init__(self, hout: str):
         self.stopped = lean.timed_out(hout)
         self.rows = [l.split("\t") for l in hout.splitlines() if "\t" in l]
+
+    def col(self, tag: str) -> list[list[str]]:
+        """The fields after the tag of every row tagged `tag`, in order."""
+        return [r[1:] for r in self.rows if r[0] == tag]
 
     def reached(self, part: str) -> bool:
         return any(r[0] == "TIME" and len(r) > 1 and r[1] == part for r in self.rows)
@@ -2635,9 +2641,7 @@ def run_concept_gate(rec, reading: Reading, baseline: dict[str, str], work: Path
     if isinstance(ran, Verdict):
         return ran
     hout, cut = ran
-    rows = cut.rows
-    def col(tag: str) -> list[list[str]]:
-        return [r[1:] for r in rows if r[0] == tag]
+    col = cut.col
 
     # 4. cycle, static check
     cyc = [r[0] for r in col("CYCLE")]

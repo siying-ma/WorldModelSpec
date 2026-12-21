@@ -13,6 +13,8 @@ CITED_ID = re.compile(r"\b[A-Z]+-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*")
 #: before the item, `[supplementary: <citation>]` before each other paragraph. A mark is no word of the
 #: law; no other bracket is one.
 PART_MARK = re.compile(r"\[(item|supplementary): ([^\[\]]+)\]")
+#: A citation mark in brackets, `[<CODE>-<citation>]`: no word of the law.
+CITATION_MARK = re.compile(r"\[[A-Z]+-[^\]]+\]")
 
 
 @dataclass(frozen=True)

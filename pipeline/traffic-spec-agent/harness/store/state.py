@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 from . import jsonl, paths
+from .common import field_defects
 from ..model import corpus
 from ..model.blueprint import Node
 
@@ -181,10 +182,7 @@ POLICY_FIELDS = {"label_repair": lambda v: isinstance(v, bool), "dependency": la
 def policy_defects(saved) -> list[str]:
     """Why a saved acceptance policy (a run's saved options, or the policy a handoff recorded) is not
     whole: a field missing, or a value of the wrong type or not legal. Nothing is filled by default."""
-    if not isinstance(saved, dict):
-        return ["it is not an object"]
-    return [f"`{k}` is missing" if k not in saved else f"`{k}` is {saved[k]!r}, not a legal value"
-            for k, legal in POLICY_FIELDS.items() if k not in saved or not legal(saved[k])]
+    return field_defects(saved, POLICY_FIELDS)
 
 
 def acceptance_policy(opts) -> dict:
@@ -232,9 +230,7 @@ def stage_policy_refusal(stage: dict, opts) -> str | None:
     filled by default), and the options' policy fields must equal it as `acceptance_policy_refusal`
     compares them. A stage fixes the policy for its life; only a transition opens another."""
     fixed, sid = stage.get("acceptance_policy"), stage.get("stage_id")
-    bad = (["it is not an object"] if not isinstance(fixed, dict) else
-           [f"`{k}` is missing" if k not in fixed else f"`{k}` is {fixed[k]!r}, not a legal value"
-            for k, legal in STAGE_POLICY_FIELDS.items() if k not in fixed or not legal(fixed[k])])
+    bad = field_defects(fixed, STAGE_POLICY_FIELDS)
     if not bad and fixed.get("review") == "required":
         from ..phases import behaviour_review
         bad = behaviour_review.config_defects(fixed.get("review_config"))

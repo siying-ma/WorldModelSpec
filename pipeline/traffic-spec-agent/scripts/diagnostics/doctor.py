@@ -234,6 +234,7 @@ class Doctor:
         calls of the template names that table as its `keys` and passes values with exactly its keys."""
         import importlib
         sys.path.insert(0, str(self.repo))
+        from harness.agents.render import PLACEHOLDER
         owners = {"plan.md": ("harness.phases.plan", "PLACEHOLDERS"),
                   "code.md": ("harness.phases.code", "PLACEHOLDERS"),
                   "code_concept.md": ("harness.phases.code", "PLACEHOLDERS_CONCEPT"),
@@ -253,7 +254,7 @@ class Doctor:
             path = self.repo / "prompts" / tmpl
             if not path.exists():
                 bad.append(f"{tmpl}: missing"); continue
-            ph = _nonempty(set(re.findall(r"\{([a-z_]+)\}", _read(path))), f"placeholders in {tmpl}")
+            ph = _nonempty(set(PLACEHOLDER.findall(_read(path))), f"placeholders in {tmpl}")
             module = importlib.import_module(mod)
             supplied = set(getattr(module, attr))
             if ph != supplied:

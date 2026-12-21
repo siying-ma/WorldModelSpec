@@ -258,11 +258,6 @@ class Budget:
         self.by_vendor, self.unresolved, self.settled, self.unresolved_vendor = fold(jsonl.read_strict(usage_file))
 
     @property
-    def limit(self) -> float | None:
-        """The second vendor's limit."""
-        return self.limits["openai"]
-
-    @property
     def spent(self) -> float:
         """This run's spend over both vendors, unknown requests at their reservation."""
         return sum(self.by_vendor.values())

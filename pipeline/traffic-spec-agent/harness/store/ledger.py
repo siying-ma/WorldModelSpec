@@ -41,8 +41,13 @@ def _saved(e) -> dict:
     return d
 
 
-def _rows(entries) -> str:
-    return "".join(json.dumps(_saved(e), ensure_ascii=False) + "\n" for e in entries)
+class _Saved:
+    """A ledger saved whole to its file (`path`), one row per entry (`_saved`)."""
+    path: Path
+    entries: dict
+
+    def save(self) -> None:
+        jsonl.write_atomic(self.path, "".join(json.dumps(_saved(e), ensure_ascii=False) + "\n" for e in self.entries.values()))
 
 
 def _load(path: Path, cls, key: str) -> dict:
@@ -90,7 +95,7 @@ class ReopenRefused(ValueError):
         self.reasons = reasons
 
 
-class Ledger:
+class Ledger(_Saved):
     def __init__(self, path: Path, law_ids: list[str], plan_attempts: int):
         self.path = path
         self.plan_attempts = plan_attempts
@@ -98,9 +103,6 @@ class Ledger:
         self.entries: dict[str, Entry] = _load(path, Entry, "law")
         for lid in law_ids:
             self.entries.setdefault(lid, Entry(lid))
-
-    def save(self) -> None:
-        jsonl.write_atomic(self.path, _rows(self.entries.values()))
 
     def _settles(self, e: Entry, new: str) -> bool:
         """Whether an outcome `new` of the current attempt may set the law's state: never over an
@@ -445,14 +447,11 @@ class ConceptEntry:
     refuted: list[str] = field(default_factory=list)   # why its last coding attempt was returned (gate, review or integration): what sent it to repair
 
 
-class ConceptLedger:
+class ConceptLedger(_Saved):
     def __init__(self, path: Path, attempts: int):
         self.path = path
         self.attempts = attempts
         self.entries: dict[str, ConceptEntry] = _load(path, ConceptEntry, "concept")
-
-    def save(self) -> None:
-        jsonl.write_atomic(self.path, _rows(self.entries.values()))
 
     def planned(self, cid: str, used_by: list[str], iteration: int, planned_laws: set[str] | None = None) -> None:
         """A failed concept stays failed (only the operator's `reopen` of its laws clears it), and an
@@ -613,7 +612,7 @@ class NodeEntry:
     iteration: int = 0
 
 
-class NodeLedger:
+class NodeLedger(_Saved):
     def __init__(self, path: Path, attempts: int):
         self.path = path
         self.attempts = attempts
@@ -621,9 +620,6 @@ class NodeLedger:
         blank = sorted(n for n, e in self.entries.items() if not e.law)
         if blank:
             raise jsonl.DataIntegrityError(path, None, f"node entries without a law: {blank}; migrate them from the law's plan")
-
-    def save(self) -> None:
-        jsonl.write_atomic(self.path, _rows(self.entries.values()))
 
     def budget_left(self, node: str) -> bool:
         """Whether another coding of the node may follow a repair: a node has `attempts` codings,

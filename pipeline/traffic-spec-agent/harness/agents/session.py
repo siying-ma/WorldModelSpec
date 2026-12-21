@@ -44,7 +44,7 @@ from typing import Callable, Optional
 from . import runner
 from ..store import budget, jsonl, owner, paths
 from ..store.state import Options
-from ..store.common import sha_bytes as _sha
+from ..store.common import field_of, sha_bytes as _sha
 
 
 class SessionUnavailable(RuntimeError):
@@ -201,10 +201,6 @@ SAME_MODEL_AS = "same_model_as"
 MODEL_ROLES = ("model", "reviewer_model", "aggregate_verifier_model")
 
 
-def _opt(opts, k: str):
-    return opts.get(k) if isinstance(opts, dict) else getattr(opts, k, None)
-
-
 def _bare(name: str) -> str:
     return name.split(":", 1)[1] if name.startswith("openai:") else name
 
@@ -213,7 +209,7 @@ def model_names(opts) -> dict[str, Optional[str]]:
     """The model a run's options (`Options`, or its saved options read raw) name for each role
     (`MODEL_ROLES`), as given; the aggregate verifier's is the reviewer's when none is named
     (`aggregate.verifier_of`)."""
-    names = {role: _opt(opts, role) for role in MODEL_ROLES}
+    names = {role: field_of(opts, role) for role in MODEL_ROLES}
     return {**names, "aggregate_verifier_model": names["aggregate_verifier_model"] or names["reviewer_model"]}
 
 
@@ -247,16 +243,16 @@ def model_aliases(opts, *, strict: bool = True) -> dict[str, str]:
     price table declares them the same model (`declared_same`). So a run named on a gateway's route
     keeps the records it copied from a source named on the direct name, and every other run's
     identities are its names as given."""
-    source = _opt(opts, "copy_from")
+    source = field_of(opts, "copy_from")
     if not source:
         return {}
     from ..store import copy_entry
-    run_id = _opt(opts, "run_id")
+    run_id = field_of(opts, "run_id")
     record = copy_entry.read_record(paths.run_dir(run_id)) if run_id else None
     theirs = ((record or {}).get("source") or {}).get("models") if isinstance(record, dict) else None
     if not isinstance(theirs, dict):
         theirs = source_identities(source, strict=strict)
-    prices = _opt(opts, "model_prices")
+    prices = field_of(opts, "model_prices")
     table = budget.price_table(paths.local(prices) if prices else None)
     out: dict[str, str] = {}
     for role, name in model_names(opts).items():
