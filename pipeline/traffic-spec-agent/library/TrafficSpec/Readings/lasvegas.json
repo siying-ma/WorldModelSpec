@@ -26,6 +26,8 @@
  "aggregates": [],
  "declarations": [],
  "_fields": {
-  "aggregates": "optional operator overrides only: word, classes (ru.* ids or other words). The run derives every aggregate the laws use from the corpus definitions (results/<run>/reading.json, for review); an operator entry here takes precedence over the derived one."
+  "params": "name (p.<name>), value (number), unit (one of Core's spellings: 1/m|count|deg|deg/s|degree|degree_per_second|degrees|feet|foot|ft|h|hour|hours|in|inch|inches|kg|kilogram|kilograms|km|km/h|kph|lb|m|m/s|m/s2|m/s^2|metre|metre_per_second|metre_per_second_sq|mi|mi/h|mile|miles|min|minute|minutes|mph|ms|per_metre|pound|pounds|ratio|s|second|seconds|yard|yd), convention (text), figure_review (optional: why a value that equals a figure some law states is a convention, not that figure)",
+  "aggregates": "admitted by the run's aggregate gate, never written by hand: id (<definition id>::<term>), included and unresolved ru.* classes, and the covered classes with their covering classes (for audit; not read by Core)",
+  "declarations": "id (asm.<name>, int.<name> or fact.<name>), meaning (what the id states); for a fact.* id also kind (one of assignment|consent|duty|emergency|map_record|membership|permit), subjects (region|user|user_pair|user_region), true_when and false_when (what a source must hold to declare it true, and false); proposed (the run, iteration and node that proposed it, until reviewed)"
  }
 }

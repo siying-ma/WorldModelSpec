@@ -34,7 +34,7 @@ unchanged. Historical scope notes follow.
 | `full_list/` | the whole corpus as **posted law**: `laws.jsonl` (298 obligations) and `definitions.jsonl` (136), each record `id`, `title`, `text`, `source` and nothing else — what a government website shows and what a person adds a new law with |
 | `example/train/`, `example/test/` | the training / test split of `full_list/laws.jsonl` (267 / 31), each with the `definitions.jsonl` that goes with it (`audit_and_scripts/SPLIT.md`) |
 | `example/demo/`, `example/carla_smoke/` | reference-closed subsets of the training set for a first run (22 demo laws) and for a CARLA smoke test (2 lines whose duties carry standards of judgement, one of them a surrogate); each has a README saying what its lines exercise (`python -m nrs_tools.subset <name> <law id> … [--split train\|test\|full]` from `pipeline/ontology_provenance/`: the named laws, every law their texts name, all in the named split, and the posted definitions whose terms occur in a line that the definition's own applicability clause reaches) |
-| `audit_and_scripts/` | the **analysis**, never the law: the sidecars `laws_meta.jsonl` (subject, theme, tier, overlap pairs, reference resolution per line) and `definitions_meta.jsonl`; the lines kept out (`excluded.jsonl` 56, `unobservable.jsonl` 8, `unresolvable.jsonl` 27) and `laws_full.jsonl` (corpus + excluded, 354); the record of how the corpus was decided: `OVERLAPS.md`, `CONCRETE_DEPENDENCIES.md`, `SPLIT.md`, `SPLIT_AUDIT.md`, `split_atoms.json` |
+| `audit_and_scripts/` | the **analysis**, never the law: the sidecars `laws_meta.jsonl` (subject, theme, tier, overlap pairs, reference resolution per line) and `definitions_meta.jsonl`; the lines kept out (`excluded.jsonl` 56, `unobservable.jsonl` 8, `unresolvable.jsonl` 27) and `laws_full.jsonl` (corpus + excluded, 354); the record of how the corpus was decided: `OVERLAPS.md`, `CONCRETE_DEPENDENCIES.md`, `SPLIT.md`, `split_atoms.json` |
 
 The parsers, the selection list and the generators that produce all of it live outside the agent's
 reach in `pipeline/ontology_provenance/nrs_tools/`.
@@ -397,12 +397,6 @@ expected to come back `unsupported`, or formalized with a stated residue:
 - **Composite temporal offences**: aggressive driving (NRS 484B.650(1)); aiding a speed contest
   (LVMC 11.16.090).
 
-## Sizing
-
-252 lines; 193 bind a `driver`. At `--max-nodes-per-iter 4` a full pass is on the order of 71
-iterations. To measure on a shorter budget, filter by `subject`, `theme` or id prefix into
-`laws/<name>/laws.jsonl` and point `--laws` at it.
-
 ## Transcription notes
 
 - Unicode is preserved (curly quotes, section signs, em dashes in municipal catchlines).
@@ -425,8 +419,7 @@ with it; run a split with `--laws laws/example/train/laws.jsonl`.
 [audit_and_scripts/SPLIT.md](audit_and_scripts/SPLIT.md) records the choice of test lines, the
 constraints checked (no training line references a test line; the test set introduces atoms no
 training line mentions; definitions follow their lines) and the atoms, values and derived concept
-that are test-only. [audit_and_scripts/SPLIT_AUDIT.md](audit_and_scripts/SPLIT_AUDIT.md) says what
-in the unsplit Core files exists only because of a test line. `audit_and_scripts/split_atoms.json`
+that are test-only. `audit_and_scripts/split_atoms.json`
 is the machine-readable result the training-only ontology artifacts are derived from
 (`ontology/ATOMS_train.md`, `library/splits/train/`). Regenerate with
 `python -m nrs_tools.split && python -m nrs_tools.atoms_train` from

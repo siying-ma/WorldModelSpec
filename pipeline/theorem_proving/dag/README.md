@@ -36,9 +36,3 @@ authorize replacing it with another rule's compliance: preserve applicability,
 binder classes, parameter meanings and unknown behaviour. Use a concept for
 shared observed content. Run the audit on each generated library before proving
 it; an older export does not clear a new run.
-
-Run graph regression tests without modifying historical artifacts:
-
-```sh
-python -m unittest discover -s pipeline/theorem_proving/dag -p test_graphs.py -q
-```
