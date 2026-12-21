@@ -899,6 +899,7 @@ def base_view(run_id: str, seen: frozenset = frozenset()) -> dict:
     if not (d / "options.json").exists():
         raise SystemExit(f"the base_run chain names `{run_id}`, but {d} holds no options.json: its records cannot be read")
     opts = jsonl.read_json(d / "options.json", None) or {}
+    paths.register_roots(opts.get("repo_roots"))         # a base run saved at another root: its saved paths read here
     bad = policy_defects(opts)
     if bad:                                              # every run of the chain was built on the same, whole policy
         raise SystemExit(f"the base_run chain names `{run_id}`, whose options.json holds no whole acceptance policy ("

@@ -228,8 +228,8 @@ def source_identities(source: str, *, strict: bool = True) -> dict[str, Optional
     sopts = jsonl.read_json(paths.run_dir(source) / "options.json", None)
     if not isinstance(sopts, dict):
         if strict:
-            raise ValueError(f"the copy run's source `{source}` has no readable options.json under {paths.RESULTS}, and the run's "
-                             "copy.json records none of its model names: the run's model identities cannot be derived")
+            raise ValueError(f"the run's source `{source}` (copied or inherited) has no readable options.json under {paths.RESULTS}, "
+                             "and no copy.json records its model names: the run's model identities cannot be derived")
         return {}
     paths.register_roots(sopts.get("repo_roots"))
     return model_identities(sopts, strict=False)
@@ -237,21 +237,23 @@ def source_identities(source: str, *, strict: bool = True) -> dict[str, Optional
 
 def model_aliases(opts, *, strict: bool = True) -> dict[str, str]:
     """The aliases of a run's model names (`opts`: its `Options`, or its saved options read raw): none
-    for a run that copied nothing; for a copy run (`copy_from`), each role's name (`model_names`) mapped
-    to the name its source's records give the same role (`copy.json`'s `source.models` when entry
-    recorded them, else `source_identities`), where the two are spelled differently and the run's
-    price table declares them the same model (`declared_same`). So a run named on a gateway's route
-    keeps the records it copied from a source named on the direct name, and every other run's
-    identities are its names as given."""
-    source = field_of(opts, "copy_from")
+    for a run that neither copied a run nor inherits one; for a copy run (`copy_from`) or a test run
+    (`base_run`), each role's name (`model_names`) mapped to the name its source's records give the
+    same role (a copy run's `copy.json` `source.models` when entry recorded them, else
+    `source_identities`), where the two are spelled differently and the run's price table declares
+    them the same model (`declared_same`). So a run named on a gateway's route keeps the records it
+    copied or inherits from a source named on the direct name, and every other run's identities are
+    its names as given."""
+    copied = field_of(opts, "copy_from")
+    source = copied or field_of(opts, "base_run")
     if not source:
         return {}
     from ..store import copy_entry
     run_id = field_of(opts, "run_id")
-    record = copy_entry.read_record(paths.run_dir(run_id)) if run_id else None
+    record = copy_entry.read_record(paths.run_dir(run_id)) if run_id and copied else None
     theirs = ((record or {}).get("source") or {}).get("models") if isinstance(record, dict) else None
     if not isinstance(theirs, dict):
-        theirs = source_identities(source, strict=strict)
+        theirs = source_identities(source, strict=strict and bool(copied))   # a base run without options is refused by base_view
     prices = field_of(opts, "model_prices")
     table = budget.price_table(paths.local(prices) if prices else None)
     out: dict[str, str] = {}
