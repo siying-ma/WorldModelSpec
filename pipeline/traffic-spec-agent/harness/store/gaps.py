@@ -186,7 +186,7 @@ class GapLedger:
 
     def rejected(self) -> dict[str, dict]:
         """Each rejected gap, as a cited narrowing is checked and shown against it: the laws it was
-        filed on, the occurrence of its words (`<law>@<digest>:<start>-<end>`, absent on older rows),
+        filed on, the occurrence of its words (`<law>@<digest>:<start>-<end>`, absent when the words were not located),
         its words, and the operator's decision."""
         return {r["id"]: {"laws": set(r.get("law_refs", [])), "occurrence": r.get("occurrence"), "span": r.get("span", ""),
                           "decision": str(r.get("decision", ""))} for r in self.archived_rows() + self.rows if r.get("state") == "rejected"}

@@ -34,7 +34,7 @@ The lines (`line_of`), under `review: required`:
   a current credential, `behaviour_review.ready`, which a row standing on findings never is); it is
   never label-checked and never counted as `unverified`.
 A law with neither findings nor label evidence to repair has no repair line.
-Without `review: required` every repair is a label repair (`label`), as before.
+In a stage without `review: required` every repair is a label repair (`label`).
 
 The review side of a candidate (`review_check`). The review hook (`behaviour_review.review_hook`)
 re-checks every law the change reaches that holds a credential or finding result, and the target: one

@@ -1061,8 +1061,8 @@ def coder_notes(run, st: dict) -> str:
     """The `task_result` part of a law-level repair's prompt: for each coder of the law's previous
     repair whose own gate refused what it wrote, its verdict and details, the files it left (readable
     by path) and its whole result note, and the coders of that repair whose own gate passed; else
-    whether that repair ran a coding session (its `coders`; a repair recorded without them is said
-    only to have had no coder refused), or that the law has no earlier repair that published nothing."""
+    whether that repair ran a coding session (its `coders`), or that the law has no earlier repair that
+    published nothing."""
     last = st.get("last_repair") or {}
     rows = _previous_coders(st)
     passed = [c for c in last.get("coders") or [] if isinstance(c, dict) and c.get("status") == "OK"]
@@ -1071,10 +1071,8 @@ def coder_notes(run, st: dict) -> str:
         if passed:
             return (f"The coding sessions of the previous repair's candidate (`{last.get('candidate')}`) ran, and each one's own gate "
                     f"passed what it wrote: {said}. How that candidate ended is under The law's state.")
-        if "coders" in last:
-            return f"(the law's previous repair, candidate `{last.get('candidate')}`, ran no coding session)"
         if last:
-            return f"(no coding session of the law's previous repair, candidate `{last.get('candidate')}`, had its own gate refuse what it wrote)"
+            return f"(the law's previous repair, candidate `{last.get('candidate')}`, ran no coding session)"
         return "(the law has no earlier repair that published nothing, so no coder's note)"
     out = ["The coding sessions of the previous repair's candidate whose own gate refused what they wrote. When each stopped, "
            "its record's files were put back as they were before it started, so that candidate's gate judged the revised "

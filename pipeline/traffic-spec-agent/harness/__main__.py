@@ -600,7 +600,7 @@ class Cli:
         except ReopenRefused as e:                # the whole request is refused, nothing of it applied
             print("reopen refused, nothing changed:\n" + "\n".join(f"- {r}" for r in e.reasons))
             return 1
-        # a reopened law is planned afresh: its held nodes and its node entries (repairs, judge counts) are dropped
+        # a reopened law is planned afresh: its held nodes and its node entries (repair attempts) are dropped
         run.deferred_nodes = [d for d in run.deferred_nodes if not (set(d.get("law_refs", [])) & set(out))]
         for law in out:
             node_ledger.drop_law(law)

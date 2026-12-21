@@ -839,17 +839,10 @@ def route_holds(run, ledger, to_user: list[str]) -> list[str]:
     return out
 
 
-def held_calls(st: dict, law: str, ops: dict[str, dict]) -> list[str]:
-    """The review calls of unknown outcome a law's hold (`route_holds`) was set for: its `held_calls`,
-    or, for a hold recorded without them, the law's operations its reason names when that reason is
-    the unknown-call one (`UNKNOWN_HOLD`). Empty for a hold of any other kind."""
-    if st.get("held_calls"):
-        return list(st["held_calls"])
-    why = str(st.get("held") or "")
-    if not why.startswith(f"{UNKNOWN_HOLD} (") or "): reconcile it" not in why:
-        return []
-    named = set(why[len(UNKNOWN_HOLD) + 2:why.index("): reconcile it")].split(", "))
-    return sorted(op for op, o in ops.items() if o.get("law") == law and op in named)
+def held_calls(st: dict) -> list[str]:
+    """The review calls of unknown outcome a law's hold (`route_holds`) was set for: its `held_calls`.
+    Empty for a hold of any other kind."""
+    return list(st.get("held_calls") or [])
 
 
 def release_reconciled(run, ledger, to_user: list[str]) -> list[str]:
@@ -867,7 +860,7 @@ def release_reconciled(run, ledger, to_user: list[str]) -> list[str]:
     out = []
     ops = read_ops(run)
     for law, st in sorted((run.review_states or {}).items()):
-        calls, e = held_calls(st, law, ops), ledger.entries.get(law)
+        calls, e = held_calls(st), ledger.entries.get(law)
         if not calls or e is None or e.state != "blocked" or e.reasons != [f"review: {st.get('held')}"]:
             continue
         if unknown_ops(run, law) or st.get("pending_call") or hold_reason(run, law, own_status(run, ledger, law), run_wide=False):

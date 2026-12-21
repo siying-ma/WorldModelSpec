@@ -11,8 +11,8 @@ from ..model.blueprint import Node
 #: The state schema version this harness writes into a run's semantic inputs (`options.json` →
 #: `semantic` → `run_version`): the layout and meaning of a run's saved files, which decides whether
 #: this harness can read them. Which code a run continues on is not this number's business: a run
-#: continues only on the code of its active stage. Version 3: a run has no feedback mode (a gated
-#: node is accepted on its gate, its law by the label check when `label_repair` is on). A change of
+#: continues only on the code of its active stage. Version 3: a gated node is accepted on its gate,
+#: its law by the label check when `label_repair` is on. A change of
 #: the files' layout or meaning raises it, and adds the older version to `READABLE_RUN_VERSIONS` only
 #: with a migration.
 RUN_VERSION = 3
@@ -220,7 +220,7 @@ def acceptance_policy_refusal(fixed, opts) -> str | None:
 
 
 #: The fields of a stage's acceptance policy (its `open` row): the run's policy fields and `review`:
-#: "none" (a run made before the review, accepted on its label route alone) or "required" (a law is
+#: "none" (a test stage: never reviewed) or "required" (a law is
 #: accepted only with its review certificate too; the policy then also holds `review_config`: the
 #: coverage and limits the run fixed at its start, and the reviewer its first review entry fixed).
 STAGE_POLICY_FIELDS = {**POLICY_FIELDS, "review": lambda v: v in ("none", "required")}
