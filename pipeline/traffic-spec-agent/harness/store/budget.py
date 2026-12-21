@@ -215,8 +215,8 @@ def fold(rows: list[dict]) -> tuple[dict[str, float], dict[str, float], set[str]
     """The spend over `usage.jsonl` rows: (spent by vendor, the requests whose cost is unknown with
     their reservations, the requests settled, the vendor of each unresolved request). Each request's
     rows fold into one state: its first `settled` row counts its cost; otherwise (`pending`,
-    `unknown`) its reservation counts once. A settled row naming no request (written before requests
-    were named) counts its own cost, a missing cost as zero, since nothing reserved it."""
+    `unknown`) its reservation counts once. A settled row naming no request (an operator's reconcile of
+    a call no request reserved) counts its own cost, a missing cost as zero, since nothing reserved it."""
     reservation: dict[str, float] = {}
     vendor_of: dict[str, str] = {}
     settled: dict[str, tuple[str, float]] = {}
@@ -408,13 +408,10 @@ class Budget:
                     raise BudgetPaused(why)
                 self.lock.wait(timeout=min(left, 30.0))      # a settlement in flight may free room
 
-    def reserve_bound(self, model: str, request_bytes: int, max_output_tokens: int, label: str = "") -> str:
+    def reserve(self, model: str, request_bytes: int, max_output_tokens: int, label: str = "") -> str:
         """Reserve an OpenAI call at its bound (`bound`) and record it as pending; raises `BudgetPaused`
         when it does not fit, `RunStopped` while a stop stands."""
         return self._reserve("openai", model, self.bound(model, request_bytes, max_output_tokens), label)
-
-    #: the same reservation under its earlier name: the second argument is the request's bytes
-    reserve = reserve_bound
 
     def reserve_body(self, model: str, body_bytes: int, max_output_tokens: int, label: str = "",
                      fields: dict | None = None) -> str:
