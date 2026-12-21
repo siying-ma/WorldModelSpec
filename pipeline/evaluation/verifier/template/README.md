@@ -16,8 +16,8 @@ Requirements: Linux or macOS, `bash`, `curl`, `git`, Python 3.8+, about 2 GB of 
 ```
 
 This installs elan, the Lean toolchain manager, into `~/.elan` if no `lake` is on the path. elan
-then fetches the Lean version pinned in `lean/lean-toolchain`. Finally it builds the monitor
-(`lean/.lake/build/bin/monitor`). The first build takes a few minutes; later builds are cached.
+then fetches the Lean version pinned in `lean/lean-toolchain`. Finally it builds the monitor and the explainer
+(`lean/.lake/build/bin/monitor`, `lean/.lake/build/bin/explain`). The first build takes a few minutes; later builds are cached.
 
 ## Run
 

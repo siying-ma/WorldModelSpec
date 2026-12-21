@@ -1345,7 +1345,7 @@ evidence that the rule says what the law says — that is the review's job.
 (tokens, reasoning tokens, cost; OpenAI costs from the operator's `config/model_prices.json`, keyed
 by the model name the run requests; a name without a price launches no call).
 `--openai_budget_usd` limits the second vendor's calls run-wide: each call's worst case (its input
-estimated at three characters a token) is reserved and written as a `pending` row before it is
+counted at one token per UTF-8 byte of the request, plus the framing tokens) is reserved and written as a `pending` row before it is
 sent. `--claude_budget_usd` limits Claude's sessions the same way, each reserved at its role's cap
 (above), and `--total_budget_usd` both vendors together; a limit needs every role capped. A request's rows fold into one state:
 - **`settled`:** its actual cost, idempotent.
@@ -1411,8 +1411,8 @@ process ended before it was settled) and
 `unsettled_requests` (each counted at its reservation, never as zero), and `by_basis`, each vendor's
 spend split into `verified` (a known cost), `conservative` (settled at the reservation because the
 charge is not known: still spent, reported apart, never read as a confirmed charge) and `unresolved`
-(pending or unknown), with `conservative_requests`. Every Claude row records its
-`billing` (`api_key` or `account`).
+(pending or unknown), with `conservative_requests`. Every settled or unknown Claude row
+records its `billing` (`api_key` or `account`).
 
 **Definitions and aggregates.** Which posted definition applies to a law's words is resolved
 mechanically (`harness/model/definitions.py`) from the run's `laws.jsonl` and the `definitions.jsonl`

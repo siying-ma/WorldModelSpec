@@ -25,8 +25,8 @@ Current (2026-09-18, Nevada Revised Statutes target):
 - `nrs_tools/references.py` — reference resolution: the id annotations inserted into line text
   (`REFS`), the extra appended subsections (`APP_MORE`, `XAPP`), the definitions rendered to the
   planner (`DEFS` → `laws/full_list/definitions.jsonl`) and the `unresolved` marks.
-- `nrs_tools/tiers.py` — the classification of every line into the four views (excluded / unresolvable /
-  judgement S-Q / concrete C) with the reason for each exclusion and each blocking mark.
+- `nrs_tools/tiers.py` — the classification of every line into the five views (excluded / unobservable /
+  unresolvable / judgement S-Q / concrete C) with the reason for each exclusion and each blocking mark.
 - `nrs_tools/sources/` — the parsed section files the generator reads (`484A.json`, `484B.json`,
   `484D.json`, `486.json`, `lvmc.json`) and the text of the City's Transportation Engineering Fact
   Sheets (March 2025), which were read and found to contribute no obligations of their own. Beside

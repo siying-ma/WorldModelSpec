@@ -34,7 +34,7 @@ Files in this folder:
 |---|---|
 | `README.md` | this guide |
 | `trace.example.json` | a two-scene CARLA-shaped trace; decodes with the Core decoder |
-| `manifest.example.json` | a complete manifest (all 130 atom ids), written by `make_manifest.py` |
+| `manifest.example.json` | a complete manifest (all 143 atom ids), written by `make_manifest.py` |
 | `make_manifest.py` | writes a complete manifest from the full ontology; edit its `OBSERVED` table |
 
 Paths below are relative to `pipeline/traffic-spec-agent/`.
@@ -98,7 +98,7 @@ Step by step:
    rule (support, absent atoms, verdict counts), `GROUND` lines (one episode verdict per binding),
    `TL` lines (runs of equal verdicts over time), `UNK` lines (why a verdict was unknown) and a
    `SUMMARY`.
-4. **Scoring** (not built yet). It compares the report with violation labels from scripted
+4. **Scoring** (`recorded/scoring.py` in the pipeline, `verifier/evaluate_cases.py` here). It compares the report with violation labels from scripted
    scenarios (ScenarioRunner or our own runs) that have known violations:
    - precision and recall of `violated`, per frame and per episode;
    - `unknown` left out of the denominator and reported beside it;
@@ -687,7 +687,7 @@ trace: the reading maps them to classes.
 This is the trace the decoder is tested on, abridged. The full
 trace also carries track 1's `engine_running`, `gear`, `throttle`, `hand_signal` and
 `sight_along_way`, lane 7's `enters_intersection`, intersection 20 with its `ways`, and a `visible`
-relation. The `#guard` lines beneath it there pin what each value decodes to.
+relation. The decoder's development test (not versioned) pins what each value decodes to.
 
 ```json
 {"scenes": [
@@ -763,7 +763,7 @@ signal that governs them controls that intersection.
   "facts": [ "<fact id>", ... ] }
 ```
 
-- **List every atom id.** There are 142 in the full ontology, read from
+- **List every atom id.** There are 143 in the full ontology, read from
   `library/splits/full/TrafficSpec/Core/Vocab/Ontology/Ids.lean`. An id the manifest omits counts
   as `absent`, and the monitor warns that the manifest is not complete.
 - `st.travel_region` is abstract: no source declares it, and its entry has no effect. Whether a
@@ -781,10 +781,11 @@ signal that governs them controls that intersection.
   manifest: a road-user class, structure kind or device kind that manifest declares `absent` is
   read as a thing CARLA does not produce (declared `exact` and dropped from every
   `unobserved_classes` and `unobserved_kinds` of that recording), even where a later CARLA could
-  produce it; a value attribute (a gear, an engine state, a time of day, an occupant count, a mass,
-  a posture, a curvature, a grade, a sight distance), a boolean state read from an optional field
-  (a horn, a siren, a door, a warning lamp, a compression brake, a disabled vehicle, a sign's
-  sidewalk or parking-space record) and the abstract `st.travel_region` stay `absent`. A
+  produce it; a per-entity state CARLA never gives (the arm signal, a horn, a siren, a door, a
+  warning lamp, a compression brake, a disabled vehicle, a sign's sidewalk, parking-space or
+  crossing record) is declared `exact` with the ontology's value for none on every entity; a value
+  attribute (a gear, an engine state, a time of day, an occupant count, a mass, a posture, a
+  curvature, a grade, a sight distance) and the abstract `st.travel_region` stay `absent`. A
   real-world parser gets its own profile; until it has one, its `absent` atoms read unknown.
 - `subject` means the source supplies it for the ego (the scene's `subject`) alone: the ego's
   controls (`kin.steer_angle`, `kin.parking_brake`, `kin.gear`, `kin.throttle`,

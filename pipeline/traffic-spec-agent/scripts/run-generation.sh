@@ -4,7 +4,7 @@
 #
 #   STAGE=generation (the remote machine, default): plans, codes and gates laws with the concept review
 #     and the aggregate verifier; no training recording is read (--label_deferred). It pauses with
-#     `awaiting_labels` when nothing runnable is left without a label check.
+#     `awaiting_review` when nothing runnable is left and laws await their review, else `awaiting_labels`.
 #   STAGE=labels (the machine with the training recordings): checks every law whose plan is gated on
 #     its recordings and repairs it (--label_stage); it plans and codes nothing new.
 #   STAGE=review (in a review stage): runs the spec review of each generated law with

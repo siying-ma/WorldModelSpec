@@ -6,7 +6,7 @@ formalized, and says, for every law, whether the trace violates it and why.
 
 | path | what it is |
 |---|---|
-| `demo53/` | The package built from pipeline run `demo53-1215-1114` after its label stage ended (2026-12-15 20:10, awaiting an operator decision), from the run's tree on 2026-12-15: 28 rules of the 22 demo laws, 23 concepts, the monitor, the explainer, the `verify` command with its optional intake, and its Python API. The run is a copy of `demo52-1214-0521` (the last of the copy runs demo50, demo51 and demo52) with the operator's readings of 2026-12-15. The rules are generated, gated, reviewed by the rule reviewer and label-repaired to the end of the stage; 21 laws were accepted (NRS-484B-400-2a without training data) and one ended blocked: NRS-484B-223-1b, whose one mismatched recording the operator ruled an extreme boundary case (section 2); its last rule is in the package. Its code, Core and explainer are those of main 38f09f9c; its Python and README are `template/` of main 584209c0. Its own `README.md` is the reference for the package. |
+| `demo53/` | The package built from pipeline run `demo53-1215-1114` after its label stage ended (2026-12-15 20:10, awaiting an operator decision), from the run's tree on 2026-12-15: 28 rules of the 22 demo laws, 23 concepts, the monitor, the explainer, the `verify` command with its optional intake, and its Python API. The run is a copy of `demo52-1214-0521` (the last of the copy runs demo50, demo51 and demo52) with the operator's readings of 2026-12-15. The rules are generated, gated, reviewed by the rule reviewer and label-repaired to the end of the stage; 21 laws were accepted (NRS-484B-400-2a without training data) and one ended blocked: NRS-484B-223-1b, whose one mismatched recording the operator ruled an extreme boundary case (section 2); its last rule is in the package. Its code, Core and explainer are those of main 38f09f9c; its Python and README are `template/` of main 584209c0, with the intake and README updated to intake v9 in 278456afd (2026-12-20). Its own `README.md` is the reference for the package. |
 | `template/` | The package's command, Python API, `install.sh` and README, copied into every package that is built. Edit here, not in a package. |
 | `evaluate_cases.py` | Runs a package on every recorded case of a dataset and compares each law verdict with the case's label. |
 
@@ -228,7 +228,7 @@ python3 ../verifier_tools/make_package.py demo53-1215-1114 --pipeline /local-scr
 
 The package takes the run's accepted rules and concepts, its reading, the full split's Core,
 the monitor and the explainer from the pipeline library, and `template/`.
-`demo53/` is the builder's output as is: nothing was changed or left out after it was built.
+`demo53/` is the builder's output, with one change after it was built: its intake and README were updated to intake v9 (278456afd, 2026-12-20).
 
 ### 1.7 Time and memory
 

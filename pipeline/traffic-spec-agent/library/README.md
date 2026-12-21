@@ -166,7 +166,7 @@ concrete rules and never summed with them.
 | plan | no Lean; the ontology text the Core vocabulary is generated from, and the reading's catalogue | `harness/phases/plan.py` |
 | validate A | `Primitives.reads`, the atom ids and the concept catalogue | `harness/lean/surface.py`, `harness/checks/validate_a.py` |
 | code | a surface cut from `Formula`, `Time`, `Rule`, `Concept`, `Params`, `Builders`, `World`, `Ontology/*`, `Atoms`, `Semantics`, `Primitives`, `Units`, cited to each file, plus the concept catalogue | `harness/lean/surface.py` |
-| gate | a generated Lean harness that imports `TrafficSpec`, `Adequacy`, `Decode` and the node; runs `Rule.check` (on the expanded rule), `checkReading`, `Scenario.run`, `Adequacy.unexercised` over `allConcepts`; for a concept, `Concept.check`, the instances, the supersession diff and the export of the expanded body | `harness/checks/gate.py` |
+| gate | a generated Lean harness that imports the node's own registry, `Adequacy`, `Decode`, `Export`, `TraceLint`, the rule and its witness; runs `Rule.check` (on the expanded rule), `checkReading`, `Scenario.run`, `Adequacy.unexercised` over `allConcepts`; for a concept, `Concept.check`, the instances, the supersession diff and the export of the expanded body | `harness/checks/gate.py` |
 | integrate | the whole library build and `TrafficSpecWitness.failures` | `harness/phases/integrate.py` |
 | monitor | `Main` → `Decode` → `Manifest` → `Grounding` → `Monitor` over `allRules` | `lake exe monitor` |
 
@@ -175,8 +175,10 @@ Gate verdicts, in order (`VERDICTS` in `harness/checks/gate.py`): `SCOPE_VIOLATI
 `UNCLAIMED_ATOM`, `UNUSED_CLAIM`, `BARE_LITERAL`, `WITNESS_FAIL`, `VACUOUS`, `PARAM_MISMATCH`,
 `GATE_TIMEOUT`, `OK`.
 
-**Scope.** Before a session, the gate hashes every `.lean` file except the two registries. Any
-change outside the node's two files is reported as `SCOPE_VIOLATION`.
+**Scope.** Before a session, the gate digests every pipeline file a session could touch (the library,
+the harness, the prompts, the ontology, the corpus, the readings, the gap ledger and the run's
+records; not build outputs, caches or task directories). A change outside the node's two files, other
+than a concurrent task's own files or the candidate's write set, is reported as `SCOPE_VIOLATION`.
 
 ## 5. Training split
 
