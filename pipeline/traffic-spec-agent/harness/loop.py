@@ -3754,10 +3754,13 @@ def reached_laws(run: Run, ledger: Ledger, law: str) -> set[str]:
     return out
 
 
-def unready(run: Run, ledger: Ledger, law: str, av: Availability) -> list[list[str]]:
+def unready(run: Run, ledger: Ledger, law: str, av: Availability, accepted: bool = False) -> list[list[str]]:
     """Why a law is not label-ready, as [node, dependency, code]: each node of its plan not usable
-    (with the first dependency its code names), each node of a law it reaches that is not, and, for a
-    law that reads a rule-set operator, the library not yet settled."""
+    (with the first dependency its code names), each node of a law it reaches that is not, for a law
+    that reads a rule-set operator the library not yet settled, and for a law whose every node is a
+    permission that no label check judges it. With `accepted`, why an accepted law no longer is: the
+    permission reason is left out, since it holds of every permission law and acceptance never waits
+    on it."""
     out = []
     for l in [law] + sorted(reached_laws(run, ledger, law)):
         e = ledger.entries[l]
@@ -3769,7 +3772,7 @@ def unready(run: Run, ledger: Ledger, law: str, av: Availability) -> list[list[s
             if c != USABLE:
                 ids, last = code_chain(i, c)
                 out.append([i, ids[-1], last])
-    if law in ledger.entries and permission_only(run, law, ledger):
+    if not accepted and law in ledger.entries and permission_only(run, law, ledger):
         out.append([law, "permission", "a permission: accepted as generated, not label-aligned, never label-checked"])
     if law in ledger.entries and reads_rule_sets(run, law, ledger) and not library_settled(run, ledger, law, av):
         out.append([law, "library", "reads a rule-set operator: waits until every other law has settled"])
@@ -3895,7 +3898,7 @@ def revalidate_acceptance(run: Run, ledger: Ledger, to_user: list[str] | None = 
         codes = {n: c for n, c in codes.items() if c != USABLE and code_route(n, c) == "operator"}
         if codes:
             held[e.law] = codes
-    why = {e.law: unready(run, ledger, e.law, av) for e in ledger.entries.values() if e.state == "accepted"}
+    why = {e.law: unready(run, ledger, e.law, av, accepted=True) for e in ledger.entries.values() if e.state == "accepted"}
     why = {law: w for law, w in why.items() if w}
     codes = {law: {n: av.code(n, law) for n in ledger.entries[law].nodes if av.code(n, law) != USABLE} for law in why}
     for law, c in sorted(held.items()):
