@@ -276,7 +276,7 @@ partial def occFn (n : Bool) (ρ : List (String × Bool)) : TrafficSpec.Formula 
   | .implies φ ψ => occFn (!n) ρ φ ++ occFn n ρ ψ
   | .always φ | .eventually φ => occFn n ρ φ
   | .and φ ψ | .or φ ψ | .until φ ψ | .since φ ψ => occFn n ρ φ ++ occFn n ρ ψ
-  | .holdsFor _ d s φ | .within _ d s φ | .onceWithin _ d s φ => [s] :: (occTn n ρ d ++ occFn n ρ φ)
+  | .holdsFor _ d s φ | .within _ d s φ | .onceWithin _ d s φ | .countWithin _ d s φ _ _ => [s] :: (occTn n ρ d ++ occFn n ρ φ)
   | .untilWithin _ d s φ ψ => [s] :: (occTn n ρ d ++ occFn n ρ φ ++ occFn n ρ ψ)
   | .atLast _ d s ψ φ => [s] :: (occTn n ρ d ++ occFn n ρ ψ ++ occFn n ρ φ)
   | .count e s _ _ => occFn n ρ e ++ occFn n ρ s
@@ -1910,12 +1910,13 @@ def harness_failure(hout: str) -> Verdict:
 
 
 #: Operators whose reading starts at an observed event: an edge, a past-time "since", the time, the
-#: distance or the heading change since a formula rose or held, and edges counted since one. The step
-#: bound of `heading_since` is a sampling standard, not a window: it never stands as a look-back length.
-ONSET_OPERATORS = {"rises", "since", "since_rise", "count", "distance_while", "heading_since"}
+#: distance or the heading change since a formula rose or held, edges counted since one, and edges
+#: counted in a window behind. The step bound of `heading_since` is a sampling standard, not a window:
+#: it never stands as a look-back length.
+ONSET_OPERATORS = {"rises", "since", "since_rise", "count", "count_within", "distance_while", "heading_since"}
 #: Operators whose `length` is a window behind the judged observation. `within` and `until_within`
 #: look ahead and are not among them.
-LOOKBACK_OPERATORS = {"holds_for", "once_within", "at_last"}
+LOOKBACK_OPERATORS = {"holds_for", "once_within", "count_within", "at_last"}
 #: The parameter position of each primitive that is a window behind the judged observation, from the
 #: primitive's semantics: the heading change is taken over the window behind. A closest-approach
 #: horizon projects motion ahead and is no look-back; the other primitives take no time parameter.
@@ -2306,7 +2307,7 @@ def act_support_defects(act: dict | None, body_json) -> list[str]:
     expands it (`Concept.expand`: every called concept inlined with its actuals substituted, so a
     formal forwarded to a callee appears where the callee reads it). A window boundary needs the
     window formal, as it stands, to be the length of a look-back: the window behind of `holds_for`,
-    `once_within` or `at_last` over time, or a primitive's look-back parameter. An event boundary needs an
+    `once_within`, `count_within` or `at_last` over time, or a primitive's look-back parameter. An event boundary needs an
     operator that starts at an observed event. This is a capability precheck: it does not show that
     the onset the record declares is the one the body anchors to. Empty when the body supports the
     declaration, or when the record declares no act."""
@@ -2335,7 +2336,7 @@ def act_support_defects(act: dict | None, body_json) -> list[str]:
     visit(body_json)
     if act.get("boundary") == "window" and not found["window"]:
         return [f"the record declares a window act over `{act.get('window')}`, but the expanded body never reads that parameter as "
-                "the length of a window behind the judged observation (`holds_for`, `once_within` or `at_last` over time, or a primitive's "
+                "the length of a window behind the judged observation (`holds_for`, `once_within`, `count_within` or `at_last` over time, or a primitive's "
                 "look-back parameter); a window ahead, a horizon of projected motion or another use is no look-back"]
     if act.get("boundary") == "event" and not found["event"]:
         return ["the record declares an act that starts at its observed onset, but the expanded body reads no operator that "

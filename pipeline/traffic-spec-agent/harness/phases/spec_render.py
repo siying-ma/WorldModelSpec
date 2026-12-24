@@ -176,7 +176,7 @@ def sha(b) -> str:
 # per edge, each naming the parent's construct and the child it selects: `and[i]`, `or[i]` (the i-th
 # operand of a flattened chain of one connective), `implies[0|1]`, `not`, `always`, `eventually`,
 # `until[0|1]`, `since[0|1]`, `exists_region(<kind> <var>).body` and the other quantifiers,
-# `holds_for.body`, `within.body`, `once_within.body`, `at_last.when|body`, `until_within.hold|reach`,
+# `holds_for.body`, `within.body`, `once_within.body`, `count_within.edge`, `at_last.when|body`, `until_within.hold|reach`,
 # `duration_within.body`, `rises`, `defined_when.when|body`. Atoms, comparisons, declared facts, primitives,
 # concepts, rule and rule-set references are leaves; a term is written inline.
 
@@ -347,6 +347,10 @@ def children(f):
     for op in ("holds_for", "within", "once_within"):
         if op in f:
             return [(f"{op}.body", f["body"])], f"{op.upper()} {f[op]} length {term(f['length'])} (subject {f['subject']}):"
+    if "count_within" in f:
+        return [("count_within.edge", f["edge"])], \
+            (f"COUNT_WITHIN {f['count_within']} length {term(f['length'])} (subject {f['subject']}): the observations of "
+             f"the window behind at which the edge rose {CMP.get(f['op'], f['op'])} {f['n']}")
     if "at_last" in f:
         return [("at_last.when", f["when"]), ("at_last.body", f["body"])], f"AT_LAST {f['at_last']} length {term(f['length'])} (subject {f['subject']}):"
     if "until_within" in f:
@@ -449,7 +453,7 @@ def concept_marks(plain, expanded, bodies: dict, names: dict) -> dict[int, list[
 #: The time operators whose node an alias may name by its construct: the ones whose child steps carry a
 #: suffix (`.body`, `[0]`, `.when`, ...), so `<path>.<construct>` is no canonical path. `always`,
 #: `eventually`, `rises` and `not` step to their child by the bare construct name and get no alias.
-TIME_WRAPPERS = ("until", "since", "holds_for", "within", "once_within", "at_last", "until_within", "duration_within")
+TIME_WRAPPERS = ("until", "since", "holds_for", "within", "once_within", "count_within", "at_last", "until_within", "duration_within")
 
 
 def alias_step(f) -> str | None:

@@ -93,9 +93,9 @@ and 3 apply only to what you change.
   devices or users of the kind named. A region that must exist for a leaf to speak is built.
 - A lookback reaches no further than the trace's first observation: `holdsFor` is false until its
   length has passed since it (for a `.path` window, until the subject has travelled that distance),
-  `since`, `onceWithin` and `atLast` read only the observations the trace holds, and `rises` is
-  false at the first observation. Pad the trace (`Build.pad`) or set `window` to the instants the
-  witness speaks about.
+  `since`, `onceWithin`, `countWithin` and `atLast` read only the observations the trace holds, and
+  `rises` is false at the first observation (`countWithin` counts no rise there). Pad the trace
+  (`Build.pad`) or set `window` to the instants the witness speaks about.
 - The time or heading change since a condition that has never held is undefined, not zero. Where a
   rule requires such a start, its formula checks that the start exists before relying on the
   quantity.
@@ -107,6 +107,14 @@ and 3 apply only to what you change.
   even the greatest is not (equal is not more), unknown otherwise (`samplingGap`, φ's reasons). Its
   `step` is the run's reviewed step parameter, taken as for `headingSince` (hard rule 4). Core marks
   every verdict that reads it `sampled_duration`; the rule declares nothing for it.
+- `countWithin m d s e op n` counts the observations of the window behind, the judged one included,
+  at which `e` rose (true there, false at the observation before, which may lie outside the
+  window), and compares the count by `op` with the literal `n`. An unknown rise widens the count
+  by one; a window not adequately sampled, or reaching back past positions missing at the start,
+  bounds it from below only. It is true where every count the trace allows satisfies the
+  comparison, false where none does, unknown otherwise. Repeated occurrences of an act within a
+  stretch are counted with it; `count` counts since a condition began, and nested `onceWithin`
+  lets two occurrences lie up to twice the window apart.
 - The episode verdict aggregates the instants: violated if any instant is violated, else unknown
   if any is unknown, else compliant if any is compliant, else not applicable. A `permit` witness
   with one violated instant fails, and one with an unknown instant reports unknown.

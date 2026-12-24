@@ -82,6 +82,8 @@ mutual
     | .atLast m d s ψ φ =>
       Json.mkObj [("at_last", m.toJson), ("length", d.toJson), ("subject", s), ("when", ψ.toJson), ("body", φ.toJson)]
     | .count e s op n => Json.mkObj [("count", e.toJson), ("since", s.toJson), ("op", op.toJson), ("n", n)]
+    | .countWithin m d s e op n =>
+      Json.mkObj [("count_within", m.toJson), ("length", d.toJson), ("subject", s), ("edge", e.toJson), ("op", op.toJson), ("n", n)]
     | .durationWithin w g φ op b =>
       Json.mkObj [("duration_within", φ.toJson), ("length", w.toJson), ("step", g.toJson), ("op", op.toJson), ("bound", b.toJson)]
     | .rises φ => Json.mkObj [("rises", φ.toJson)]

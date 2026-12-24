@@ -140,6 +140,7 @@ mutual
     | .holdsFor m d s φ => .holdsFor m (substT σ d) (σ.name s) (substF σ φ)
     | .within m d s φ => .within m (substT σ d) (σ.name s) (substF σ φ)
     | .onceWithin m d s φ => .onceWithin m (substT σ d) (σ.name s) (substF σ φ)
+    | .countWithin m d s e op n => .countWithin m (substT σ d) (σ.name s) (substF σ e) op n
     | .untilWithin m d s φ ψ => .untilWithin m (substT σ d) (σ.name s) (substF σ φ) (substF σ ψ)
     | .atLast m d s ψ φ => .atLast m (substT σ d) (σ.name s) (substF σ ψ) (substF σ φ)
     | .count e s op n => .count (substF σ e) (substF σ s) op n
@@ -226,6 +227,7 @@ mutual
     | .holdsFor m d s φ => do pure (.holdsFor m (← walkT onT onF d) s (← walkF onT onF φ))
     | .within m d s φ => do pure (.within m (← walkT onT onF d) s (← walkF onT onF φ))
     | .onceWithin m d s φ => do pure (.onceWithin m (← walkT onT onF d) s (← walkF onT onF φ))
+    | .countWithin m d s e op n => do pure (.countWithin m (← walkT onT onF d) s (← walkF onT onF e) op n)
     | .untilWithin m d s φ ψ => do
       pure (.untilWithin m (← walkT onT onF d) s (← walkF onT onF φ) (← walkF onT onF ψ))
     | .atLast m d s ψ φ => do

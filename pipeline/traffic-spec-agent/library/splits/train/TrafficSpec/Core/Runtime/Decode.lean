@@ -589,6 +589,9 @@ mutual
       return .atLast (← win "at_last") (← len ()) (← s "subject") (← sub "when") (← sub "body")
     if keyed ks ["count", "since", "op", "n"] then
       return .count (← sub "count") (← sub "since") (← need path j "op" >>= cmpOp (at_ "op")) (← need path j "n" >>= strictNat (at_ "n"))
+    if keyed ks ["count_within", "length", "subject", "edge", "op", "n"] then
+      return .countWithin (← win "count_within") (← len ()) (← s "subject") (← sub "edge")
+        (← need path j "op" >>= cmpOp (at_ "op")) (← need path j "n" >>= strictNat (at_ "n"))
     if keyed ks ["duration_within", "length", "step", "op", "bound"] then
       return .durationWithin (← len ()) (← need path j "step" >>= term (at_ "step")) (← sub "duration_within")
         (← need path j "op" >>= cmpOp (at_ "op")) (← need path j "bound" >>= term (at_ "bound"))
