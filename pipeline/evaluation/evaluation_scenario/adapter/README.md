@@ -171,7 +171,7 @@ What to drop:
 | Observed false | Write `false`. A brake lamp seen off is `"brake_lamp": false`. |
 | Track ids | Natural numbers, stable for the whole capture: the CARLA actor id, or a fixed renumbering of it. The same physical actor keeps one id. |
 | Region and device ids | Natural numbers, fixed for the whole capture. For lanes, number each (road, section, lane) triple once. Regions and devices share no id space with tracks, but each id must be unique within its own kind (structures, devices). |
-| Static map | Repeat every structure and device in **every** scene. A rule sees only what a scene lists; a lane missing from a scene is absent at that instant. |
+| Static map | Repeat every structure and device in **every** scene. A rule sees only what a scene lists; a lane missing from a scene is absent at that instant. A structure is the same in every scene except a lane's `direction`, which is the direction designated at the scene's time: where it changes (a reversible lane), write in each scene the direction designated then, and omit it where the source does not record the current designation. A device is the same except its state. |
 | Subject | `subject` is the ego's track id, in every scene. |
 | Enumeration spellings | Exactly as the `ofString` tables in `library/splits/full/TrafficSpec/Core/Vocab/Ontology/*.lean` spell them (§4.6). |
 
@@ -323,7 +323,7 @@ reading them for another vehicle reports unknown.
 | `hazard` | bool | both blinkers |
 | `headlamp` | `off` / `low_beam` / `high_beam` | `LowBeam` / `HighBeam` |
 | `position_lamp` | bool | `Position` |
-| `reverse_lamp` | bool | `Reverse` (full split only) |
+| `reverse_lamp` | bool | `Reverse` |
 | `siren` | bool | `Special1` / `Special2` |
 | `warning_lamps` | [{`colour`, `mode`, `facing`}] | the lit warning lamps, each key required (§4.6) |
 | `hand_signal` | `no_signal` / `left` / `right` / `stop_or_slow` / `re_enter` | CARLA renders no arm signals: write `no_signal` on every road user |
@@ -344,7 +344,7 @@ lamps also need the modified generator.
 | `id`, `kind` | natural, enum, **required** | `kind` from StructureKind (§4.6) |
 | `boundary` | [[x, y], …] | polygon, world frame; needed for occupancy and every distance-to-region |
 | `position` | [x, y] | reference point of a point-like structure |
-| `lane` | {`direction` [x, y], `left`, `right` (neighbour lane ids in the same direction), `ordinal` (1 = leftmost), `count` (lanes in this direction), `leads_to` [lane ids], `enters_intersection` (the intersection region this carrier is an approach to, or `null` where it enters none; omitted where not recorded; Entrance carriers, below), `marking_left`, `marking_right` ([type, colour]), `width` m} | on a lane, reserved lane, turn lane, centre turn lane, ramp lane or bicycle lane or path. `direction` and `enters_intersection` alone may also be written on a roadway, one-way roadway or shoulder a vehicle travels in (a road written without lane regions); a centre turn lane has no `direction`. `enters_intersection` is written only on an entrance carrier (Entrance carriers, below). A direction is local to its region (write a bend or a loop as segments); regions that overlap or cross may have different directions; a place no region carries a direction for has none — never infer one. `direction` may have any non-zero length: it is read normalised. A zero vector reads unknown, and the hand-written trace check rejects it |
+| `lane` | {`direction` [x, y], `left`, `right` (neighbour lane ids in the same direction), `ordinal` (1 = leftmost), `count` (lanes in this direction), `leads_to` [lane ids], `enters_intersection` (the intersection region this carrier is an approach to, or `null` where it enters none; omitted where not recorded; Entrance carriers, below), `marking_left`, `marking_right` ([type, colour]), `width` m} | on a lane, reserved lane, turn lane, centre turn lane, ramp lane or bicycle lane or path. `direction` and `enters_intersection` alone may also be written on a roadway, one-way roadway or shoulder a vehicle travels in (a road written without lane regions); a centre turn lane has no `direction`. `enters_intersection` is written only on an entrance carrier (Entrance carriers, below). A direction is local to its region (write a bend or a loop as segments); regions that overlap or cross may have different directions; a place no region carries a direction for has none — never infer one. It is the direction designated at the scene's time and may differ between scenes (a reversible lane). `direction` may have any non-zero length: it is read normalised. A zero vector reads unknown, and the hand-written trace check rejects it |
 | `unobserved_kinds` | [kind] | kinds the source cannot tell for this region; refinement-aware (Kind refinement, below) |
 | `ways` | [highway region ids] | the public ways (`highway` regions) this region lies on (`st.on_way`): a lane, roadway, shoulder, crosswalk, stop line or median its road's; a junction every highway whose road connects there |
 | `entrance_of` | [carrier ids] | on a `stop_line` or a `crosswalk` only: the entrance carriers (Entrance carriers, below) whose entrance into an intersection this line or crossing marks (`st.entrance_of`), exactly that entrance: the line or crossing a vehicle approaching through the carrier halts at or before, not a line near the carrier or on its way. One line may list several carriers (several lanes, or lanes and a segment or a bicycle lane beside them), and a carrier may have a stop line and a crosswalk. Write the complete list when the source observes it (`[]` when it observes that the line marks none): a carrier the list omits is then read as not marked by it. Omit the key when the source cannot tell; it is then read as unknown, never as "this carrier has no stop line". Each id is a structure in the same scene of kind `lane` or a kind refining it (reserved, turn, centre turn or ramp lane), or `roadway`, `one_way_roadway`, `shoulder` or `bicycle_lane_or_path`. The intersection is not written here: it is the carrier's own `enters_intersection`, and a rule reads both on the same carrier, so listing a roadway that carries no `enters_intersection` gives it no entrance (which intersection stays unknown) |
@@ -669,8 +669,12 @@ authority. The ones CARLA needs:
 - **DoorSide** `traffic`, `curb`
 - Warning lamps: **LampColour** `red`, `blue`, `amber`, `white`; **LampMode** `flashing`,
   `rotating`, `steady`; **Facing** `front`, `rear`, `side`
-- **Full split only** (held out of the training split): DeviceKind `school_bus_signal`; SignCode
-  (`code`) `lane_use_arrow` and `turn_course_marker`
+- **Full split only** (held out of the training split): DeviceKind `school_bus_signal`
+- SignCode (`code`) `turn_course_marker`: pavement markings or raised markers placed within an
+  intersection to guide turning vehicles; write in `governs` the carriers of the course they mark
+  (the connecting lanes through the intersection among them). `lane_use_arrow`: a sign designating
+  lanes for traffic moving in a direction; write the lanes in `governs` — the direction is read from
+  each governed lane's `direction` at that scene, the sign carries none
 
 List every class whose contract the road user meets, the general one and each specific one: a truck
 is `["motor_vehicle", "truck"]`, never `["truck"]` alone. A class carries no implied membership:
@@ -883,11 +887,10 @@ track.
 
 ## 7. Known limits that affect the adapter
 
-- **Build against the full split.** The training split's decoder silently ignores five keys:
-  `reverse_lamp`, `on_track`, `red_flashing`, `amber_flashing` and `stop_arm`. It rejects the
-  held-out enumeration values of §4.6 (`school_bus_signal`, `lane_use_arrow`,
-  `turn_course_marker`) as a decode error: an unknown key is ignored, an unknown value is not. Its
-  atom list also lacks 2 ids (`dev.school_bus_signal`, `sig.reverse_lamp`), so a manifest over the
+- **Build against the full split.** The training split's decoder silently ignores four keys:
+  `on_track`, `red_flashing`, `amber_flashing` and `stop_arm`. It rejects the held-out enumeration
+  value of §4.6 (`school_bus_signal`) as a decode error: an unknown key is ignored, an unknown value
+  is not. Its atom list also lacks 1 id (`dev.school_bus_signal`), so a manifest over the
   full list is reported incomplete. Build the monitor while `library/splits/ACTIVE` says `full`.
   Swap with `python -m harness split --use full`, never by hand.
 - **A kind the trace never lists is decided, not unknown.** A rule quantifies over the regions and

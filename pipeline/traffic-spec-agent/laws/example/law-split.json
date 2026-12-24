@@ -305,5 +305,10 @@
   "corpus_changes": "python -m nrs_tools.split writes laws/example/{train,test} from this roster",
   "demo_unchanged": true,
   "ontology_mode": "withhold_exclusive_vocabulary",
+  "released_vocabulary": [
+    "dev.regulatory_sign=lane_use_arrow",
+    "dev.regulatory_sign=turn_course_marker",
+    "sig.reverse_lamp"
+  ],
   "training_reference_policy": "Training is reference-closed: no training line cites a held-out line; the generator refuses a roster that breaks this"
 }

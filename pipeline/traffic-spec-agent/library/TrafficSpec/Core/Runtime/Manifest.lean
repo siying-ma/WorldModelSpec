@@ -181,6 +181,7 @@ def user (id : String) (u : RoadUser) : RoadUser :=
   | "sig.hazard" => { u with sig := { u.sig with hazard := none } }
   | "sig.headlamp" => { u with sig := { u.sig with headlamp := none } }
   | "sig.position_lamp" => { u with sig := { u.sig with positionLamp := none } }
+  | "sig.reverse_lamp" => { u with sig := { u.sig with reverseLamp := none } }
   | "sig.warning_lamp" => { u with sig := { u.sig with warningLamps := none } }
   | "sig.siren" => { u with sig := { u.sig with siren := none } }
   | "sig.horn" => { u with sig := { u.sig with horn := none } }

@@ -828,6 +828,14 @@ APPROVED_TITLES_BY_ONTOLOGY = {
                                                                                             "Animals on a way",
                                                                                             "A distance to a fire station",
                                                                                             "A distance to a control device"),
+    "b17df1e02d7253a026517606083886e60b2fbc13304b4fcd50f9e5a4678bf8ba": _APPROVED_SMOKE34 + ("A distance read along a carrier",
+                                                                                            "Marks of a blind pedestrian",
+                                                                                            "Adjacent intersections along a way",
+                                                                                            "Why a device shows what it shows",
+                                                                                            "The sign a speed limit beacon belongs to",
+                                                                                            "Animals on a way",
+                                                                                            "A distance to a fire station",
+                                                                                            "A distance to a control device"),
 }
 
 

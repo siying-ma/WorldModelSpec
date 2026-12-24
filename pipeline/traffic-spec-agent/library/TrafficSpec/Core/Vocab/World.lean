@@ -76,6 +76,7 @@ structure Signals where
   hazard : Option Bool := none
   headlamp : Option HeadlampState := none
   positionLamp : Option Bool := none
+  reverseLamp : Option Bool := none
   warningLamps : Option (List WarningLamp) := none
   siren : Option Bool := none
   horn : Option Bool := none
@@ -356,6 +357,12 @@ def references (st : Structure) : List Reference :=
   ++ (st.lane.bind (·.entersIntersection)).toList.map (fun r => { place := at_ "lane.enters_intersection", kind := .region, id := r })
   ++ (st.ways.getD []).map (fun r => { place := at_ "ways", kind := .region, id := r })
   ++ st.entranceOf.map (fun r => { place := at_ "entrance_of", kind := .region, id := r, structureKinds := StructureKind.entranceCarriers })
+
+/-- The structure without its state: what is the same at every appearance of the structure. A
+    carrier's designated direction is the one designated at the observation and may differ between
+    scenes. -/
+def staticPart (st : Structure) : Structure :=
+  { st with lane := st.lane.map fun l => { l with direction := none } }
 end Structure
 
 namespace Scene

@@ -129,6 +129,7 @@ def atomIds : List String := [
   "sig.headlamp",
   "sig.position_lamp",
   "sig.compression_brake",
+  "sig.reverse_lamp",
   "sig.warning_lamp",
   "sig.siren",
   "sig.horn",
