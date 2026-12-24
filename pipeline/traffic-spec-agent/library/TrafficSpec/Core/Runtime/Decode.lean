@@ -152,7 +152,6 @@ def signals (path : String) (j : Json) : D Signals := do
          hazard := ← opt j path "hazard" bool
          headlamp := ← opt j path "headlamp" (enum HeadlampState.ofString)
          positionLamp := ← opt j path "position_lamp" bool
-         reverseLamp := ← opt j path "reverse_lamp" bool
          warningLamps := ← optList j path "warning_lamps" warningLamp
          siren := ← opt j path "siren" bool
          horn := ← opt j path "horn" bool

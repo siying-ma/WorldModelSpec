@@ -13,10 +13,9 @@
     highway or a railway track (`StructureKind.sightWays`), and an `entrance_of` entry names a
     lane, a roadway, a shoulder or a bicycle lane or path, or a kind refining one
     (`StructureKind.entranceCarriers`); every track a link names appears in some scene;
-  - a static map: the same structures in every scene, each identical at every appearance outside
-    its designated direction (`Structure.staticPart`); every device that does not move
-    (`Device.mobile`) in every scene; a device identical at every appearance outside its state
-    (`Device.staticPart`);
+  - a static map: the same structures in every scene, each identical at every appearance; every
+    device that does not move (`Device.mobile`) in every scene; a device identical at every
+    appearance outside its state (`Device.staticPart`);
   - one representation of direction and control: a designated direction (`lane.direction`) is
     carried only by a structure a vehicle travels in (`directionKinds`: a lane, reserved lane,
     turn lane, ramp lane, bicycle lane or path, roadway, one-way roadway or shoulder; a centre turn lane
@@ -117,7 +116,7 @@ private def staticMap (τ : Trace) : List String :=
       (ids0.filter (!ids.contains ·)).map (fun r => s!"{at_ s}: structure {r} is missing; the map is the same in every scene")
       ++ (ids.filter (!ids0.contains ·)).map (fun r => s!"{at_ s}: structure {r} is not in the first scene; the map is the same in every scene")
       ++ s.structures.filterMap fun st => match first st.id with
-        | some st0 => if reprStr st0.staticPart != reprStr st.staticPart then some s!"{at_ s}: structure {st.id} differs from its first appearance in a field other than its designated direction; every other field of a structure is the same in every scene" else none
+        | some st0 => if reprStr st0 != reprStr st then some s!"{at_ s}: structure {st.id} differs from its first appearance; every field of a structure is the same in every scene" else none
         | none => none
 
 private def devices (τ : Trace) : List String :=

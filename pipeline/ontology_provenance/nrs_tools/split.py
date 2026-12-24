@@ -181,10 +181,8 @@ def held_out_rows(atoms: list[str]) -> dict[str, dict[str, str]]:
 
 
 
-def training_vocabulary(laws, definitions, held, atom_ids, released=()):
-    """Withhold only atoms or values whose recorded support is exclusively held out, except those
-    the roster releases (`released`: atom ids and `atom=value` items the operator moved to the
-    training vocabulary after a gap decision)."""
+def training_vocabulary(laws, definitions, held, atom_ids):
+    """Withhold only atoms or values whose recorded support is exclusively held out."""
     lex_atoms, lex_values = defaultdict(set), defaultdict(set)
     for row in laws + definitions:
         atoms, values = scan(row["text"] + " " + row["title"])
@@ -194,9 +192,9 @@ def training_vocabulary(laws, definitions, held, atom_ids, released=()):
             lex_values[value].add(row["id"])
     prov = provenance_support([law["id"] for law in laws])
     support = {atom: lex_atoms[atom] | prov.get(atom, set()) for atom in atom_ids}
-    atoms = sorted(atom for atom, ids in support.items() if ids and ids <= held and atom not in released)
+    atoms = sorted(atom for atom, ids in support.items() if ids and ids <= held)
     values = sorted(value for value, ids in lex_values.items()
-                    if ids and ids <= held and value.split("=")[0] not in atoms and value not in released)
+                    if ids and ids <= held and value.split("=")[0] not in atoms)
     return atoms, values, sorted(atom for atom, ids in support.items() if not ids)
 
 
@@ -261,16 +259,12 @@ def update_versioned_views():
     # Use the ontology's current declarations, including atoms added upstream,
     # rather than treating the lexical scanner as the vocabulary catalogue.
     atom_ids = set(re.findall(r"^\| `((?:ru|kin|st|dev|sig|env|rel)\.[a-z_]+)` \|", ATOMS_MD.read_text(), re.M))
-    released = sorted(policy.get("released_vocabulary", []))
-    unknown = [r for r in released if r.split("=")[0] not in atom_ids]
-    if unknown:
-        raise SystemExit(f"the roster releases items of no ontology atom: {unknown}")
-    atoms, values, zero = training_vocabulary(laws, definitions, held, atom_ids, set(released))
+    atoms, values, zero = training_vocabulary(laws, definitions, held, atom_ids)
     path = AUDIT_DIR / "split_atoms.json"
     data = json.loads(path.read_text())
     data.update(test_ids=sorted(held), test_only_atoms=atoms, test_only_values=values,
                 held_out_rows=held_out_rows(atoms), train_atoms=sorted(atom_ids - set(atoms)),
-                zero_support_atoms_kept_in_train=zero, released_vocabulary=released, split_version=policy["version"])
+                zero_support_atoms_kept_in_train=zero, split_version=policy["version"])
     # The runtime split implementation owns all dependent Core projections.
     agent = LAWS_ROOT.parent
     sys.path.insert(0, str(agent))

@@ -214,7 +214,6 @@ def evalAtomE (s : Scene) (name : String) (args : List DArg) (ps : List Q) : Exc
   | "sig_hazard", [x] => pure (b (sig_hazard s (← ent x)) name)
   | "sig_headlamp", [x, k] => pure (eqEnum (sig_headlamp s (← ent x)) (← enumLit HeadlampState.ofString k) name)
   | "sig_position_lamp", [x] => pure (b (sig_position_lamp s (← ent x)) name)
-  | "sig_reverse_lamp", [x] => pure (b (sig_reverse_lamp s (← ent x)) name)
   | "sig_warning_lamp", [x, col] => pure (b (sig_warning_lamp_colour s (← ent x) (← enumLit LampColour.ofString col)) name)
   | "sig_warning_lamp", [x, col, m] => pure (b (sig_warning_lamp_shows s (← ent x) (← enumLit LampColour.ofString col) (← enumLit LampMode.ofString m)) name)
   | "sig_warning_lamp", [x, col, m, f] => pure (b (sig_warning_lamp_facing s (← ent x) (← enumLit LampColour.ofString col) (← enumLit LampMode.ofString m) (← enumLit Facing.ofString f)) name)
@@ -293,7 +292,7 @@ where
     "dev_human_direction_indication", "dev_governs", "dev_governs_sidewalk",
     "dev_governs_parking_space", "dev_governs_crossing", "dev_mounting", "dev_inoperative",
     "sig_turn_indicator", "sig_brake_lamp", "sig_hazard", "sig_headlamp", "sig_position_lamp",
-    "sig_reverse_lamp", "sig_warning_lamp", "sig_siren", "sig_horn", "sig_hand_signal",
+    "sig_warning_lamp", "sig_siren", "sig_horn", "sig_hand_signal",
     "sig_door_open", "sig_compression_brake", "env_darkness", "env_precipitation", "env_wet_road",
     "env_ice_or_snow", "rel_ahead_behind_in_lane", "rel_ahead_in_lane", "rel_behind_in_lane", "rel_oncoming",
     "rel_same_direction", "rel_bearing", "rel_contact", "rel_contact_structure", "rel_visible"]

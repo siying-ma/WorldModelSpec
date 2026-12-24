@@ -50,6 +50,8 @@ def filter_atoms_md(text: str, atoms: list[str], values: list[str], derived: lis
             line = re.sub(r"\s*\(`" + re.escape(aid) + r"`\)", "", line)
             line = line.replace("`" + aid + "`", aid.split(".", 1)[1].replace("_", " "))
         for aid, val in (v.split("=") for v in values):
+            # a clause between semicolons that names a withheld value is withheld with it
+            line = re.sub(r"(?<=; )[^;|]*`" + re.escape(val) + r"`[^;|]*; ", "", line)
             if m and m.group(1) == aid:
                 # inside a `{a, b, val, c}` set or a `: a, b, val, c **Not` code list
                 line = re.sub(r"(\{[^}]*?), " + re.escape(val) + r"(?=[,}])", r"\1", line)
