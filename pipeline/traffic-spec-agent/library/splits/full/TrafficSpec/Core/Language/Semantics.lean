@@ -432,6 +432,16 @@ def defName (id : String) : String := id.replace "." "_"
 -- ---------------------------------------------------------------------------------------------
 def constU (n : Nat) (w : UnknownReason) : Array R := const n (R.u w)
 def constE (n : Nat) (w : UnknownReason) : Array QR := Array.replicate n (.error w)
+
+/-- `op` with the literal `n`, read over every count in `[lo, hi]` (`hi = none`: no upper bound):
+    true where it holds for every such count, false where it holds for none, unknown otherwise. -/
+def onCounts : CmpOp → Nat → Nat → Option Nat → Tri
+  | .lt, n, lo, hi => if hi.any (· < n) then .t else if lo < n then .u else .f
+  | .le, n, lo, hi => if hi.any (· ≤ n) then .t else if lo ≤ n then .u else .f
+  | .eq, n, lo, hi => if lo = n && hi = some n then .t else if lo ≤ n && hi.all (n ≤ ·) then .u else .f
+  | .ge, n, lo, hi => if n ≤ lo then .t else if hi.all (n ≤ ·) then .u else .f
+  | .gt, n, lo, hi => if n < lo then .t else if hi.all (n < ·) then .u else .f
+
 def liftA (n : Nat) (e : Except UnknownReason (Array R)) : Array R :=
   match e with | .ok a => a | .error w => constU n w
 def liftQ (n : Nat) (e : Except UnknownReason (Array QR)) : Array QR :=
@@ -705,6 +715,12 @@ mutual
         let x ← subjectFor c.β m subj
         let dv ← constOf d (evalTAll c d)
         pure (onceWithinAll (Primitives.positions c.d m x) dv "onceWithin" (Primitives.missingPos m) (evalAll c φ))
+    | .countWithin m d subj edge op k =>
+      liftA c.n do
+        let x ← subjectFor c.β m subj
+        let dv ← constOf d (evalTAll c d)
+        pure ((countWithinAll (Primitives.positions c.d m x) dv "countWithin" (Primitives.missingPos m) (evalAll c edge)).map
+          fun (lo, hi, why) => R.settle (onCounts op k lo hi) why)
     | .untilWithin m d subj φ ψ =>
       liftA c.n do
         let x ← subjectFor c.β m subj
@@ -898,6 +914,11 @@ mutual
         cases hx : subjectFor c.β m s <;> cases hd : constOf d (evalTAll c d) <;>
           simp only [hx, hd, bind, Except.bind, pure, Except.pure] at h <;> try contradiction
         cases h; rw [Temporal.size_onceWithinAll]; exact size_evalAll c φ
+    | .countWithin m d s edge _ _ => by
+        rw [evalAll]; apply size_liftA; intro a h
+        cases hx : subjectFor c.β m s <;> cases hd : constOf d (evalTAll c d) <;>
+          simp only [hx, hd, bind, Except.bind, pure, Except.pure] at h <;> try contradiction
+        cases h; rw [Array.size_map, Temporal.size_countWithinAll]; exact size_evalAll c edge
     | .untilWithin m d s φ ψ => by
         rw [evalAll]; apply size_liftA; intro a h
         cases hx : subjectFor c.β m s <;> cases hd : constOf d (evalTAll c d) <;>

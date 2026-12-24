@@ -9,9 +9,9 @@
   observation or after its last are not counted. Lookback and lookahead windows are restricted to
   the recording, except that a minimum-duration requirement is false until the required duration
   (for a window measured along the path, the required distance) has elapsed within it; a search for
-  a witness in a window behind (`onceWithin`) is decided by the recording's part of the window. A
-  rising edge requires an observed false-to-true change and is false at the first observation.
-  Accumulation may start at the recording boundary without
+  a witness in a window behind (`onceWithin`) and a count of rises in it (`countWithin`) are decided
+  by the recording's part of the window. A rising edge requires an observed false-to-true change
+  and is false at the first observation. Accumulation may start at the recording boundary without
   asserting an onset there; a count of edges since a condition that has held at no observation so
   far is zero, and the time or heading change since such a condition became true is undefined.
   The recording boundary alone introduces no unknown; missing or uncertain inputs within the
@@ -343,6 +343,38 @@ def risesAll (φ : Array R) : Array R :=
   (Array.range φ.size).map fun i =>
     if i = 0 then R.f else R.and φ[i]! (R.not φ[i - 1]!)
 
+/-- The number of observations in the window of length `d` behind each instant, the instant
+    included, at which `edge` rose (`risesAll`: true there and false at the observation before,
+    which may lie outside the window; never at the first observation of the recording), as a range
+    `(lo, hi, why)`: at least `lo`, the rises known true in the window, and at most `hi`, `lo` plus
+    the observations whose rise is unknown, or no upper bound (`hi = none`) where the window is not
+    adequately sampled (`samplingGap`: a rise may fall between two samples) or reaches back past
+    positions missing at the start of the recording (`missing`); `why` holds the reasons that leave
+    the range wider than one count, the first unknown rise's among them. Where the window is
+    undefined (a position in it missing) the range is every count (`missing`). The window is
+    clipped to the recording: its start alone never widens the range. -/
+def countWithinAll (pos : Array (Option Q)) (d : Q) (op : String) (missing : UnknownReason) (edge : Array R) :
+    Array (Nat × Option Nat × List UnknownReason) :=
+  let n := edge.size
+  let rises := risesAll edge
+  let prefT := (List.range n).foldl (fun (acc : Array Nat) k =>
+    acc.push (acc[k]! + (if rises[k]!.v = .t then 1 else 0))) #[0]
+  let prefU := (List.range n).foldl (fun (acc : Array Nat) k =>
+    acc.push (acc[k]! + (if rises[k]!.v = .u then 1 else 0))) #[0]
+  let nextU := (List.range n).reverse.foldl (fun (acc : Array Nat) k =>
+    acc.set! k (if rises[k]!.v = .u then k else acc[k + 1]!)) (Array.replicate (n + 1) n)
+  let wins := Time.backWindows pos d
+  (Array.range n).map fun i =>
+    match wins[i]! with
+    | none => (0, none, [missing])
+    | some w =>
+      let known := prefT[i + 1]! - prefT[w.j0]!
+      let open_ := prefU[i + 1]! - prefU[w.j0]!
+      let unknown := if open_ = 0 then [] else rises[nextU[w.j0]!]!.why
+      let sparse := if w.adequate then [] else [UnknownReason.samplingGap op]
+      let early := if w.covered || w.j0 = 0 then [] else [missing]
+      (known, (if sparse.isEmpty && early.isEmpty then some (known + open_) else none), unknown ++ sparse ++ early)
+
 /-- Seconds since φ last became true: from the start of the latest run of true values, the first
     observation where that run reaches it (counted from there, no onset asserted); unknown where an
     unknown value hides that start; undefined where φ has held at no observation so far (there is
@@ -422,6 +454,8 @@ theorem size_distanceWhileAll (pathPos : Array (Option Q)) (holds : Array R) :
 theorem size_countEdgesAll (op : String) (edge sinceφ : Array R) :
     (countEdgesAll op edge sinceφ).size = edge.size := by simp [countEdgesAll]
 theorem size_risesAll (φ : Array R) : (risesAll φ).size = φ.size := by simp [risesAll]
+theorem size_countWithinAll (pos : Array (Option Q)) (d : Q) (op : String) (w : UnknownReason) (edge : Array R) :
+    (countWithinAll pos d op w edge).size = edge.size := by simp [countWithinAll]
 theorem size_sinceRiseAll (times : Array Q) (φ : Array R) : (sinceRiseAll times φ).size = φ.size := by
   simp [sinceRiseAll]
 

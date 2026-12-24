@@ -198,6 +198,7 @@ mutual
     | untilWithin (m : Measure) (d : Term) (subject : String) (φ ψ : Formula)   -- ψ at some observation in the window ahead, φ at every one before it
     | atLast (m : Measure) (d : Term) (subject : String) (ψ φ : Formula)   -- φ at the last observation in the window behind at which ψ held
     | count (edge : Formula) (sinceφ : Formula) (op : CmpOp) (n : Nat)   -- rising edges of `edge` since `sinceφ` became true (start of its latest run, the first observation where that run reaches it); `n` is a literal in unit count
+    | countWithin (m : Measure) (d : Term) (subject : String) (edge : Formula) (op : CmpOp) (n : Nat)   -- the observations in the window behind, this one included, at which `edge` rose (true there, false at the observation before, which may lie outside the window; never at the first observation), counted and compared by `op` with `n`, a literal in unit count
     /-- The time φ held in the window of length `w` behind the judged observation, as the trace's
         samples show it, compared by `op` with `bound`. Observation `k` stands for the interval
         since the observation before it (the first observation for nothing): that interval counts
@@ -282,7 +283,7 @@ mutual
     | .cmp l _ r => termAtoms l ++ termAtoms r
     | .not φ | .always φ | .eventually φ | .rises φ => atoms φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ => atoms φ ++ atoms ψ
-    | .holdsFor m d _ φ | .within m d _ φ | .onceWithin m d _ φ => measureAtom m :: termAtoms d ++ atoms φ
+    | .holdsFor m d _ φ | .within m d _ φ | .onceWithin m d _ φ | .countWithin m d _ φ _ _ => measureAtom m :: termAtoms d ++ atoms φ
     | .untilWithin m d _ φ ψ => measureAtom m :: termAtoms d ++ atoms φ ++ atoms ψ
     | .atLast m d _ ψ φ => measureAtom m :: termAtoms d ++ atoms ψ ++ atoms φ
     | .count e s _ _ => atoms e ++ atoms s
@@ -315,7 +316,7 @@ mutual
     | .cmp l _ r => termParams l ++ termParams r
     | .not φ | .always φ | .eventually φ | .rises φ => params φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ => params φ ++ params ψ
-    | .holdsFor _ d _ φ | .within _ d _ φ | .onceWithin _ d _ φ => termParams d ++ params φ
+    | .holdsFor _ d _ φ | .within _ d _ φ | .onceWithin _ d _ φ | .countWithin _ d _ φ _ _ => termParams d ++ params φ
     | .untilWithin _ d _ φ ψ => termParams d ++ params φ ++ params ψ
     | .atLast _ d _ ψ φ => termParams d ++ params ψ ++ params φ
     | .count e s _ _ => params e ++ params s
@@ -346,7 +347,7 @@ mutual
     | .cmp l _ r => termCompositions l ++ termCompositions r
     | .not φ | .always φ | .eventually φ | .rises φ => compositions φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ => compositions φ ++ compositions ψ
-    | .holdsFor _ d _ φ | .within _ d _ φ | .onceWithin _ d _ φ => termCompositions d ++ compositions φ
+    | .holdsFor _ d _ φ | .within _ d _ φ | .onceWithin _ d _ φ | .countWithin _ d _ φ _ _ => termCompositions d ++ compositions φ
     | .untilWithin _ d _ φ ψ => termCompositions d ++ compositions φ ++ compositions ψ
     | .atLast _ d _ ψ φ => termCompositions d ++ compositions ψ ++ compositions φ
     | .count e s _ _ => compositions e ++ compositions s
@@ -380,7 +381,7 @@ mutual
     | .cmp l _ r => termRefLeaves l ++ termRefLeaves r
     | .not φ | .always φ | .eventually φ | .rises φ => refLeaves φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ => refLeaves φ ++ refLeaves ψ
-    | .holdsFor _ d _ φ | .within _ d _ φ | .onceWithin _ d _ φ => termRefLeaves d ++ refLeaves φ
+    | .holdsFor _ d _ φ | .within _ d _ φ | .onceWithin _ d _ φ | .countWithin _ d _ φ _ _ => termRefLeaves d ++ refLeaves φ
     | .untilWithin _ d _ φ ψ => termRefLeaves d ++ refLeaves φ ++ refLeaves ψ
     | .atLast _ d _ ψ φ => termRefLeaves d ++ refLeaves ψ ++ refLeaves φ
     | .count e s _ _ => refLeaves e ++ refLeaves s
@@ -411,7 +412,7 @@ mutual
     | .not φ | .always φ | .eventually φ | .rises φ => readsDuration φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ | .count φ ψ _ _ =>
       readsDuration φ || readsDuration ψ
-    | .holdsFor _ d _ φ | .within _ d _ φ | .onceWithin _ d _ φ => termReadsDuration d || readsDuration φ
+    | .holdsFor _ d _ φ | .within _ d _ φ | .onceWithin _ d _ φ | .countWithin _ d _ φ _ _ => termReadsDuration d || readsDuration φ
     | .untilWithin _ d _ φ ψ | .atLast _ d _ φ ψ => termReadsDuration d || readsDuration φ || readsDuration ψ
     | .existsRegion _ _ φ | .forallRegion _ _ φ | .existsDevice _ _ φ | .forallDevice _ _ φ
     | .existsUser _ φ | .forallUser _ φ => readsDuration φ
@@ -423,7 +424,7 @@ def ruleSets (φ : Formula) : List Formula := (refLeaves φ).filter fun | .ruleC
 /-- The rule cases a formula reads, as (rule, case). -/
 def caseRefs (φ : Formula) : List (String × String) := (refLeaves φ).filterMap fun | .ruleCase id n _ => some (id, n) | _ => none
 
--- Numeric literals other than zero, with their units, a `count`'s bound among them in unit count:
+-- Numeric literals other than zero, with their units, a `count`'s or `countWithin`'s bound among them in unit count:
 -- what the gate holds against the node's declared parameters (a magnitude belongs in the reading,
 -- not in a rule).
 mutual
@@ -450,6 +451,7 @@ mutual
     | .untilWithin _ d _ φ ψ => termLiterals d ++ literals φ ++ literals ψ
     | .atLast _ d _ ψ φ => termLiterals d ++ literals ψ ++ literals φ
     | .count e s _ n => literals e ++ literals s ++ (if n = 0 then [] else [(Q.ofInt (Int.ofNat n), .count)])
+    | .countWithin _ d _ e _ n => termLiterals d ++ literals e ++ (if n = 0 then [] else [(Q.ofInt (Int.ofNat n), .count)])
     | .durationWithin w g φ _ b => termLiterals w ++ termLiterals g ++ literals φ ++ termLiterals b
     | .derived _ _ ps => termsLiterals ps
     | .existsRegion _ _ φ | .forallRegion _ _ φ | .existsDevice _ _ φ | .forallDevice _ _ φ
@@ -479,7 +481,7 @@ def leaves : Formula → List String
   | .ruleCase id n _ => [s!"ruleCase {id} {n}"]
   | .not φ | .always φ | .eventually φ | .rises φ => leaves φ
   | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ => leaves φ ++ leaves ψ
-  | .holdsFor _ _ _ φ | .within _ _ _ φ | .onceWithin _ _ _ φ => leaves φ
+  | .holdsFor _ _ _ φ | .within _ _ _ φ | .onceWithin _ _ _ φ | .countWithin _ _ _ φ _ _ => leaves φ
   | .untilWithin _ _ _ φ ψ => leaves φ ++ leaves ψ
   | .atLast _ _ _ ψ φ => leaves ψ ++ leaves φ
   | .count e s _ _ => leaves e ++ leaves s
@@ -507,6 +509,7 @@ def replaceLeafAux (k : Nat) (r : Formula) : Formula → Formula × Nat
   | .holdsFor m d s φ => let (φ', n) := replaceLeafAux k r φ; (.holdsFor m d s φ', n)
   | .within m d s φ => let (φ', n) := replaceLeafAux k r φ; (.within m d s φ', n)
   | .onceWithin m d s φ => let (φ', n) := replaceLeafAux k r φ; (.onceWithin m d s φ', n)
+  | .countWithin m d s φ op c => let (φ', n) := replaceLeafAux k r φ; (.countWithin m d s φ' op c, n)
   | .untilWithin m d s φ ψ => let (φ', ψ', n) := two k (replaceLeafAux k r φ) ψ (replaceLeafAux · r ψ); (.untilWithin m d s φ' ψ', n)
   | .atLast m d s ψ φ => let (ψ', φ', n) := two k (replaceLeafAux k r ψ) φ (replaceLeafAux · r φ); (.atLast m d s ψ' φ', n)
   | .count e s op c => let (e', s', n) := two k (replaceLeafAux k r e) s (replaceLeafAux · r s); (.count e' s' op c, n)
@@ -562,7 +565,7 @@ mutual
     | .cmp l _ r => termDeclared l ++ termDeclared r
     | .not φ | .always φ | .eventually φ | .rises φ => declared φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ => declared φ ++ declared ψ
-    | .holdsFor _ d _ φ | .within _ d _ φ | .onceWithin _ d _ φ => termDeclared d ++ declared φ
+    | .holdsFor _ d _ φ | .within _ d _ φ | .onceWithin _ d _ φ | .countWithin _ d _ φ _ _ => termDeclared d ++ declared φ
     | .untilWithin _ d _ φ ψ => termDeclared d ++ declared φ ++ declared ψ
     | .atLast _ d _ ψ φ => termDeclared d ++ declared ψ ++ declared φ
     | .count e s _ _ => declared e ++ declared s
@@ -600,7 +603,7 @@ mutual
     | .cmp l _ r => termAggregateIds l ++ termAggregateIds r
     | .not φ | .always φ | .eventually φ | .rises φ => aggregateIds φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ => aggregateIds φ ++ aggregateIds ψ
-    | .holdsFor _ d _ φ | .within _ d _ φ | .onceWithin _ d _ φ => termAggregateIds d ++ aggregateIds φ
+    | .holdsFor _ d _ φ | .within _ d _ φ | .onceWithin _ d _ φ | .countWithin _ d _ φ _ _ => termAggregateIds d ++ aggregateIds φ
     | .untilWithin _ d _ φ ψ => termAggregateIds d ++ aggregateIds φ ++ aggregateIds ψ
     | .atLast _ d _ ψ φ => termAggregateIds d ++ aggregateIds ψ ++ aggregateIds φ
     | .count e s _ _ => aggregateIds e ++ aggregateIds s
@@ -680,6 +683,7 @@ def elimCond : Formula → Formula
   | .holdsFor m d s φ => .holdsFor m d s (elimCond φ)
   | .within m d s φ => .within m d s (elimCond φ)
   | .onceWithin m d s φ => .onceWithin m d s (elimCond φ)
+  | .countWithin m d s e op n => .countWithin m d s (elimCond e) op n
   | .untilWithin m d s φ ψ => .untilWithin m d s (elimCond φ) (elimCond ψ)
   | .atLast m d s ψ φ => .atLast m d s (elimCond ψ) (elimCond φ)
   | .count e s op n => .count (elimCond e) (elimCond s) op n

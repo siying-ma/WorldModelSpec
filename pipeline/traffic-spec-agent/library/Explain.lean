@@ -137,6 +137,7 @@ mutual
     | .onceWithin _ _ s _ => s!"at some observation of the window behind ({s})"
     | .untilWithin _ _ s _ _ => s!"until, within the window ahead ({s})" | .atLast _ _ s _ _ => s!"at the last time, in the window behind ({s})"
     | .count _ _ op k => s!"count of rising edges {opStr op} {k}"
+    | .countWithin _ _ s _ op k => s!"count of rising edges in the window behind ({s}) {opStr op} {k}"
     | .durationWithin w _ _ op b => s!"time held by the samples in the window behind ({termStr β w}) {opStr op} {termStr β b}"
     | .rises _ => "becomes true here (was not at the previous observation)"
     | .definedWhen _ _ => "defined when"
@@ -203,7 +204,7 @@ partial def params : Term → List String
 def fkids : Formula → List Formula
   | .not a | .always a | .eventually a | .rises a => [a]
   | .and a b | .or a b | .implies a b | .until a b | .since a b | .definedWhen a b => [a, b]
-  | .holdsFor _ _ _ a | .within _ _ _ a | .onceWithin _ _ _ a => [a]
+  | .holdsFor _ _ _ a | .within _ _ _ a | .onceWithin _ _ _ a | .countWithin _ _ _ a _ _ => [a]
   | .untilWithin _ _ _ a b | .atLast _ _ _ a b | .count a b _ _ => [a, b]
   | .durationWithin _ _ a _ _ => [a]
   | .existsUser _ a | .forallUser _ a | .existsRegion _ _ a | .forallRegion _ _ a
@@ -554,6 +555,15 @@ def winOf (c : SemCtx) (i : Nat) (φ : Formula) : EM (Option (Win × Option Nat)
           if !open_ then pure ({ b with supportFromMs := tAt c w.j0, supportToMs := tAt c i, how := s!"the operand fails at every observation of the window{if w.covered then "" else " (cut at the first observation)"}" }, none)
           else pure ({ b with how := "the operand holds nowhere in the observed window, which reaches back past positions missing at the start of the recording: unknown" }, none)
     | none, _ => pure ({ b with how := "the operand holds at no observation known to lie in the window, and a position in the window is missing" }, none)
+  | .countWithin m d s a op k => metric "countWithin" m d s fun b pos dv => do
+    let A ← allAt c a
+    let (lo, hi, _) := (Temporal.countWithinAll pos dv "countWithin" (Primitives.missingPos m) A)[i]!
+    match (Time.backWindows pos dv)[i]? with
+    | some (some w) =>
+      let b := { b with fromMs := tAt c w.j0, toMs := tAt c i, covered := w.covered, adequate := w.adequate }
+      let most := match hi with | some h => s!"at most {h}" | none => "no upper bound"
+      pure ({ b with how := s!"rises of the operand in the window: at least {lo}, {most}; compared {opStr op} {k}" }, none)
+    | _ => pure ({ b with how := "a position in the window is missing" }, none)
   | .untilWithin m d s a g => metric "untilWithin" m d s fun b pos dv => do
     let A ← allAt c a
     let G ← allAt c g
@@ -672,7 +682,7 @@ partial def build (c : SemCtx) (i : Nat) (φ : Formula) (d : Nat) : EM Item := d
     | _, _ => return .node v head cmp none none [] []
   | .since a b => return .node v head cmp (w.map (·.1)) (some atNote) [] [← build c atI b (d + 1), ← build c atI a (d + 1)]
   | .until a b => return .node v head cmp none none [] [← build c i b (d + 1), ← build c i a (d + 1)]
-  | .rises a | .holdsFor _ _ _ a | .within _ _ _ a | .onceWithin _ _ _ a => return .node v head cmp (w.map (·.1)) (some atNote) [] [← build c atI a (d + 1)]
+  | .rises a | .holdsFor _ _ _ a | .within _ _ _ a | .onceWithin _ _ _ a | .countWithin _ _ _ a _ _ => return .node v head cmp (w.map (·.1)) (some atNote) [] [← build c atI a (d + 1)]
   | .always a | .eventually a => return .node v head cmp none (some "(the operator also reads other observations; the operand here:)") [] [← build c i a (d + 1)]
   | .atLast _ _ _ g a | .untilWithin _ _ _ a g => return .node v head cmp (w.map (·.1)) (some atNote) [] [← build c atI g (d + 1), ← build c atI a (d + 1)]
   | .definedWhen a b => return .node v head cmp none none [] [← build c i a (d + 1), ← build c i b (d + 1)]
@@ -700,7 +710,8 @@ partial def values (c : SemCtx) (i : Nat) (φ : Formula) (path : String) : EM (L
   | .and a b | .or a b | .implies a b | .since a b | .until a b | .definedWhen a b
   | .atLast _ _ _ a b | .untilWithin _ _ _ a b =>
     pure ((← values c i a s!"{path}.0") ++ (← values c i b s!"{path}.1"))
-  | .not a | .rises a | .always a | .eventually a | .holdsFor _ _ _ a | .within _ _ _ a | .onceWithin _ _ _ a => values c i a s!"{path}.0"
+  | .not a | .rises a | .always a | .eventually a | .holdsFor _ _ _ a | .within _ _ _ a | .onceWithin _ _ _ a
+  | .countWithin _ _ _ a _ _ => values c i a s!"{path}.0"
   | .existsUser .. | .forallUser .. | .existsRegion .. | .forallRegion .. | .existsDevice .. | .forallDevice .. =>
     match ← members c i φ, body φ with
     | some (var, ms), some b => do
@@ -865,7 +876,7 @@ partial def allComparisons : Formula → Nat
   | .and a b | .or a b | .implies a b | .since a b | .until a b | .definedWhen a b
   | .atLast _ _ _ a b | .untilWithin _ _ _ a b => allComparisons a + allComparisons b
   | .not a | .rises a | .always a | .eventually a | .holdsFor _ _ _ a | .within _ _ _ a | .onceWithin _ _ _ a
-  | .existsUser _ a | .forallUser _ a | .existsRegion _ _ a | .forallRegion _ _ a
+  | .countWithin _ _ _ a _ _ | .existsUser _ a | .forallUser _ a | .existsRegion _ _ a | .forallRegion _ _ a
   | .existsDevice _ _ a | .forallDevice _ _ a => allComparisons a
   | _ => 0
 

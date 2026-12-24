@@ -161,6 +161,9 @@ def formula(f, glosses: dict[str, str], depth: int = 0) -> str:
     if "holds_for" in f:
         return (f"at every observation of the last {term(f['length'], glosses)} of {f['holds_for']} of `{f['subject']}`: "
                 f"({formula(f['body'], glosses, depth)})")
+    if "count_within" in f:
+        return (f"the number of observations of the last {term(f['length'], glosses)} of {f['count_within']} of `{f['subject']}` "
+                f"at which ({formula(f['edge'], glosses, depth)}) became true {_CMP[f['op']]} {f['n']}")
     if "once_within" in f:
         return (f"at some observation of the last {term(f['length'], glosses)} of {f['once_within']} of `{f['subject']}`: "
                 f"({formula(f['body'], glosses, depth)})")
