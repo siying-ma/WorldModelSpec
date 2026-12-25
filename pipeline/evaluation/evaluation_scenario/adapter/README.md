@@ -552,7 +552,6 @@ CARLA mapping:
 | `inoperative`, `flashing`, `active`, `uncovered`, `ped_state`, `countdown`, `lane_control`, `zone_kind`, `is_end`, `rail_lights`, `gate`, `bell`, `human_role`, `human_indication` | | see `Decode.lean`; omit what CARLA lacks. A source that supplies `dev.pedestrian_signal` supplies `governs_crossing` too, and declares it in the manifest as its own capability (`dev.governs_crossing`). `human_role` includes `fire_official`, the fire department official in command at a fire; never write another role for that person |
 | `code` | SignCode | a `regulatory_sign`'s catalogue code (`dev.regulatory_sign`). Two codes need a reading of the legend: `lamps_on` for a sign directing vehicles' lamps to be lit, `parking_permitted` for a sign permitting parking (write its hours, duration or class in `conditions`); both need `governs` naming the regions the sign applies to. `bicycle_ebike_escooter_prohibited` is a sign prohibiting riding a bicycle, an electric bicycle or an electric scooter, exactly these three; `bicycles_prohibited` concerns bicycles alone, and neither is written for the other. `nonmotorized_prohibited` is a sign restricting the road users that move without a motor, which the pipeline reads as the classes `bicycle` and `pedestrian` (with `child` and `pedestrian_with_white_cane_or_guide_animal`) and no other; write it for such a sign whatever classes its legend lists, never `pedestrians_prohibited` or `bicycles_prohibited` in its place. Absent: the code is unknown, never read as a different code |
 | `conditions` | {windows, min_occupancy, …} | a sign's legend as read: `{}` for a sign known to state no restriction (the regulation holds at every time and for every road user); omitted only when the legend is not read, which leaves every condition on the sign unknown. Never omit it for a sign known to be unconditional. |
-| `on_track`, `red_flashing`, `amber_flashing`, `stop_arm` | | full split only (school-bus signal) |
 
 CARLA mapping:
 - traffic-light actors → `traffic_signal`;
@@ -653,7 +652,7 @@ authority. The ones CARLA needs:
 - **DeviceKind**: `traffic_signal`, `pedestrian_signal`, `lane_control_signal`,
   `speed_limit_beacon`, `crossing_warning_signal`, `stop_sign`, `yield_sign`, `speed_limit_sign`,
   `regulatory_sign`, `zone_sign`, `railway_signal_or_gate`, `temporary_traffic_control`,
-  `human_direction`, `school_bus_signal`
+  `human_direction`
 - **SignalIndication**: `circular_green`, `circular_yellow`, `circular_red`, `flashing_red`,
   `flashing_yellow`, `dark`, `unknown`, `green_arrow(<dir>)`, `yellow_arrow(<dir>)`,
   `red_arrow(<dir>)`, `flashing_yellow_arrow(<dir>)`, where `<dir>` is `left`, `right`,
@@ -669,8 +668,7 @@ authority. The ones CARLA needs:
 - **DoorSide** `traffic`, `curb`
 - Warning lamps: **LampColour** `red`, `blue`, `amber`, `white`; **LampMode** `flashing`,
   `rotating`, `steady`; **Facing** `front`, `rear`, `side`
-- **Full split only** (held out of the training split): DeviceKind `school_bus_signal`; SignCode
-  (`code`) `lane_use_arrow` and `turn_course_marker`. A `turn_course_marker` is pavement markings or
+- **Full split only** (held out of the training split): SignCode (`code`) `lane_use_arrow` and `turn_course_marker`. A `turn_course_marker` is pavement markings or
   raised markers placed within an intersection to guide turning vehicles: write in `governs` the
   carriers of the course they mark (the connecting lanes through the intersection among them). A
   `lane_use_arrow` sign designates lanes for traffic moving in a direction: write the lanes in
@@ -888,12 +886,15 @@ track.
 
 ## 7. Known limits that affect the adapter
 
-- **Build against the full split.** The training split's decoder silently ignores five keys:
-  `reverse_lamp`, `on_track`, `red_flashing`, `amber_flashing` and `stop_arm`. It rejects the
-  held-out enumeration values of §4.6 (`school_bus_signal`, `lane_use_arrow`,
+- **Build against the full split.** The training split's decoder silently ignores the key
+  `reverse_lamp`. It rejects the held-out enumeration values of §4.6 (`lane_use_arrow`,
   `turn_course_marker`) as a decode error: an unknown key is ignored, an unknown value is not. Its
-  atom list also lacks 2 ids (`dev.school_bus_signal`, `sig.reverse_lamp`), so a manifest over the
-  full list is reported incomplete. Build the monitor while `library/splits/ACTIVE` says `full`.
+  atom list also lacks 1 id (`sig.reverse_lamp`), so a manifest over the full list is reported
+  incomplete.
+- **No split has a school-bus signal device.** The DeviceKind `school_bus_signal` and the keys
+  `on_track`, `red_flashing`, `amber_flashing` and `stop_arm` are not part of the trace format; a
+  trace that writes the kind fails to decode. A school bus's lit lamps are written as the bus's own
+  `warning_lamps` (colour, mode, facing), on a road user listed with the class `school_bus`. Build the monitor while `library/splits/ACTIVE` says `full`.
   Swap with `python -m harness split --use full`, never by hand.
 - **A kind the trace never lists is decided, not unknown.** A rule quantifies over the regions and
   devices that are listed in the trace. If the generator emits no crosswalks, "there is no

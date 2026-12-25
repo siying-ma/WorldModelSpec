@@ -116,7 +116,6 @@ def atomIds : List String := [
   "dev.railway_signal_or_gate",
   "dev.temporary_traffic_control",
   "dev.human_direction",
-  "dev.school_bus_signal",
   "dev.governs",
   "dev.governs_sidewalk",
   "dev.governs_parking_space",

@@ -24,7 +24,7 @@ side because the line they overlap is held out, so that training does not carry 
 obligation in another code's words: LVMC 11.06.030 (beside NRS 484B.100), LVMC 11.12.050 (beside NRS
 484B.403(1); it also overlaps the training line 484B.403(3)) and NRS 484B.223(1)(a) (beside LVMC
 11.18.030(B)). No training line cites a held-out line, no line changed side, the demo lines are
-unchanged, and the held-out vocabulary is the same (test-only atoms `dev.school_bus_signal`,
+unchanged, and the held-out vocabulary is the same (test-only atom
 `sig.reverse_lamp`; values `dev.regulatory_sign=lane_use_arrow`, `=turn_course_marker`). The
 held-out definitions gain `DEF-NRS-484B-010`, which a new held-out line uses; the training
 definitions gain the provision `DEF-LVMC-11-60-050`.
@@ -77,7 +77,8 @@ Lines of the previous roster that failed this test (484A.450(3), 484B.260, 484B.
 
 ## Held-out vocabulary
 
-Withheld atoms: `dev.school_bus_signal` (484B.353(1)) and `sig.reverse_lamp` (484D.205(4)).
+Withheld atom: `sig.reverse_lamp` (484D.205(4)). The final full ontology is the training ontology plus
+the held-out gap decisions only; it has no school-bus signal device.
 Withheld values: `dev.regulatory_sign` `lane_use_arrow` and `turn_course_marker` (LVMC 11.12.020).
 An atom or value is withheld when every corpus line or training definition that supports it is held
 out (keyword lexicon over text and title, plus the statute references in

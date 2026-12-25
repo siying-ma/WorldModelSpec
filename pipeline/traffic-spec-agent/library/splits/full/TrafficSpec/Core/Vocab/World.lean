@@ -230,7 +230,6 @@ structure Device where
   /-- The crosswalks whose pedestrian crossing a pedestrian or traffic signal head directs, as
       recorded: complete where `some`; `none` where the source does not record them. -/
   governsCrossing : Option (List RegionId) := none
-  onTrack : Option TrackId := none                  -- a device carried by a road user (school bus)
   indications : Option (List SignalIndication) := none
   uncovered : Option Bool := none
   mounting : Option DeviceMounting := none
@@ -254,9 +253,6 @@ structure Device where
   bell : Option Bool := none
   humanRole : Option HumanRole := none
   humanIndication : Option HumanIndication := none
-  redFlashing : Option Bool := none
-  amberFlashing : Option Bool := none
-  stopArm : Option Bool := none
   deriving Repr, Inhabited
 
 structure Env where
@@ -372,7 +368,6 @@ def references (s : Scene) : List Reference :=
   ++ (s.devices.flatMap fun d => (d.governsSidewalk.getD []).map fun r => { place := s!"device {d.id} governs_sidewalk", kind := .region, id := r })
   ++ (s.devices.flatMap fun d => (d.governsParkingSpace.getD []).map fun r => { place := s!"device {d.id} governs_parking_space", kind := .region, id := r })
   ++ (s.devices.flatMap fun d => (d.governsCrossing.getD []).map fun r => { place := s!"device {d.id} governs_crossing", kind := .region, id := r })
-  ++ (s.devices.flatMap fun d => d.onTrack.toList.map fun t => { place := s!"device {d.id} on_track", kind := .track, id := t })
   ++ (s.structures.flatMap Structure.references)
   ++ (s.users.flatMap fun u => (u.sightAlongWay.getD []).map fun (w, _) =>
        { place := s!"user {u.track} sight_along_way", kind := .region, id := w, structureKinds := StructureKind.sightWays })
@@ -393,16 +388,12 @@ def stateFields : List String := [
   "gate",
   "bell",
   "human_indication",
-  "red_flashing",
-  "amber_flashing",
-  "stop_arm"
   ]
 
 /-- A device that moves: one carried by a road user, or a person directing traffic. Its position is
     state too. -/
 def mobile (d : Device) : Bool :=
   d.kind == .humanDirection
-  || d.onTrack.isSome
 
 /-- The device without its state: what is the same at every appearance of the device. -/
 def staticPart (d : Device) : Device :=
@@ -420,9 +411,6 @@ def staticPart (d : Device) : Device :=
     gate := none
     bell := none
     humanIndication := none
-    redFlashing := none
-    amberFlashing := none
-    stopArm := none
     }
 end Device
 

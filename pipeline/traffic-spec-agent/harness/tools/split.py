@@ -3,8 +3,8 @@
 
 `library/splits/full/` archives the full files the first time a swap happens; `library/splits/train/`
 holds the training variants: `Atoms.lean` and `Ontology/*` from `nrs_tools/atoms_train.py`, and the
-files that read the omitted atoms (`World`, `Decode`, `Manifest`, `Semantics`, `Primitives`, `Grounding`)
-derived here by removing exactly the lines that read them. `library/splits/ACTIVE` records which
+files that read the omitted atoms (`World`, `Decode`, `Manifest`, `Semantics`, `Primitives`) derived
+here by removing exactly the lines that read them, with `Grounding`, which reads none, carried as is. `library/splits/ACTIVE` records which
 variant the Core directory currently holds; the doctor reads it.
 """
 from __future__ import annotations
@@ -32,7 +32,6 @@ FIELDS_OF_ATOM: dict[str, list[tuple[str, str]]] = {
     "sig.position_lamp": [("positionLamp", "position_lamp")],
     "sig.reverse_lamp": [("reverseLamp", "reverse_lamp")],
     "sig.door_open": [("doorsOpen", "doors_open")],
-    "dev.school_bus_signal": [("onTrack", "on_track"), ("redFlashing", "red_flashing"), ("amberFlashing", "amber_flashing"), ("stopArm", "stop_arm")],
 }
 
 
@@ -102,10 +101,8 @@ def generate_train(full_dir: Path, out: Path) -> None:
     mf = (full_dir / MANIFEST).read_text(encoding="utf-8")
     mf = _drop_lines(mf, lambda l: any(f'| "{a}"' in l for a in atoms))
     (out / MANIFEST).write_text(banner + mf, encoding="utf-8")
-    # Grounding: the device track relink
+    # Grounding: reads no omitted atom; carried with the banner
     g = (full_dir / GROUNDING).read_text(encoding="utf-8")
-    if any(f == "onTrack" for f, _ in fields):
-        g = _drop_lines(g, lambda l: "onTrack" in l)
     (out / GROUNDING).write_text(banner + g, encoding="utf-8")
     # Semantics: dispatch arms and name lists
     s = (full_dir / SEMANTICS).read_text(encoding="utf-8")

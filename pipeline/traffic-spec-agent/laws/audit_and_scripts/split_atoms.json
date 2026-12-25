@@ -33,7 +33,6 @@
     "NRS-484D-215-2"
   ],
   "test_only_atoms": [
-    "dev.school_bus_signal",
     "sig.reverse_lamp"
   ],
   "test_only_values": [
@@ -64,10 +63,6 @@
     "st.travel_region"
   ],
   "held_out_rows": {
-    "dev.school_bus_signal": {
-      "row": "| `dev.school_bus_signal` | the school bus's own devices; **red_flashing**, **amber_flashing**, **stop_arm** attributes | general |",
-      "sha256": "364846e7c56848f8971552af6d21c09b842d4a61f5f16bebf2d997a8dbbd3b73"
-    },
     "sig.reverse_lamp": {
       "row": "| `sig.reverse_lamp` | backup (reversing) lamps lit: the white rear lamps that light the road behind a vehicle and show that it moves or is set to move backward **Not a stand-in for:** the gear selected (`kin.gear`), backing motion (read from kinematics), or a position or tail lamp (`sig.position_lamp`) \u2014 a lamp is an actuation, lit or dark whatever the gear or the motion | general |",
       "sha256": "4d7b2b56e6342c4c16184e000210655c710b478acdb7ddfcb743992ba88e865f"

@@ -250,7 +250,6 @@ def device (path : String) (j : Json) : D Device := do
          governsSidewalk := ← optList j path "governs_sidewalk" nat
          governsParkingSpace := ← optList j path "governs_parking_space" nat
          governsCrossing := ← optList j path "governs_crossing" nat
-         onTrack := ← opt j path "on_track" nat
          indications := ← optList j path "indications" (enum SignalIndication.ofString)
          uncovered := ← opt j path "uncovered" bool
          mounting := ← opt j path "mounting" (enum DeviceMounting.ofString)
@@ -272,9 +271,7 @@ def device (path : String) (j : Json) : D Device := do
          bell := ← opt j path "bell" bool
          humanRole := ← opt j path "human_role" (enum HumanRole.ofString)
          humanIndication := ← opt j path "human_indication" (enum HumanIndication.ofString)
-         redFlashing := ← opt j path "red_flashing" bool
-         amberFlashing := ← opt j path "amber_flashing" bool
-         stopArm := ← opt j path "stop_arm" bool }
+         }
 
 def civilTime (path : String) (j : Json) : D CivilTime := do
   pure { year := ← req j path "year" nat

@@ -43,7 +43,6 @@ def canonicalScene (cm : List (TrackId × TrackId)) (s : Scene) : Scene :=
   { s with
     subject := s.subject.map c
     users := s.users.map fun u => { u with track := c u.track }
-    devices := s.devices.map fun d => { d with onTrack := d.onTrack.map c }
     occupancyObserved := s.occupancyObserved.map c
     occupies := s.occupies.map fun (t, r) => (c t, r)
     relations := s.relations.map fun m => { m with a := c m.a, b := c m.b }

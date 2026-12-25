@@ -198,10 +198,6 @@ def evalAtomE (s : Scene) (name : String) (args : List DArg) (ps : List Q) : Exc
   | "dev_railway_signal_or_gate_bell", [d] => pure (b (dev_railway_signal_or_gate_bell s (← ent d)) name)
   | "dev_human_direction_role", [d, k] => pure (eqEnum (dev_human_direction_role s (← ent d)) (← enumLit HumanRole.ofString k) name)
   | "dev_human_direction_indication", [d, k] => pure (eqEnum (dev_human_direction_indication s (← ent d)) (← enumLit HumanIndication.ofString k) name)
-  | "dev_school_bus_signal_on_track", [d, x] => pure (b ((dev_school_bus_signal_on_track s (← ent d)).map (· == (← ent x))) name)
-  | "dev_school_bus_signal_red_flashing", [d] => pure (b (dev_school_bus_signal_red_flashing s (← ent d)) name)
-  | "dev_school_bus_signal_amber_flashing", [d] => pure (b (dev_school_bus_signal_amber_flashing s (← ent d)) name)
-  | "dev_school_bus_signal_stop_arm", [d] => pure (b (dev_school_bus_signal_stop_arm s (← ent d)) name)
   | "dev_governs", [d, r] => pure (b (dev_governs s (← ent d) (← ent r)) name)
   | "dev_governs_sidewalk", [d, r] => pure (b (dev_governs_sidewalk s (← ent d) (← ent r)) name)
   | "dev_governs_parking_space", [d, r] => pure (b (dev_governs_parking_space s (← ent d) (← ent r)) name)
@@ -290,8 +286,7 @@ where
     "dev_crossing_warning_signal_active", "dev_speed_limit_sign_kind", "dev_regulatory_sign_code", "dev_regulatory_sign_legend_angle_stated",
     "dev_zone_sign_kind", "dev_zone_sign_end", "dev_railway_signal_or_gate_lights",
     "dev_railway_signal_or_gate_gate", "dev_railway_signal_or_gate_bell", "dev_human_direction_role",
-    "dev_human_direction_indication", "dev_school_bus_signal_on_track", "dev_school_bus_signal_red_flashing",
-    "dev_school_bus_signal_amber_flashing", "dev_school_bus_signal_stop_arm", "dev_governs", "dev_governs_sidewalk",
+    "dev_human_direction_indication", "dev_governs", "dev_governs_sidewalk",
     "dev_governs_parking_space", "dev_governs_crossing", "dev_mounting", "dev_inoperative",
     "sig_turn_indicator", "sig_brake_lamp", "sig_hazard", "sig_headlamp", "sig_position_lamp",
     "sig_reverse_lamp", "sig_warning_lamp", "sig_siren", "sig_horn", "sig_hand_signal",
@@ -404,7 +399,6 @@ def atomArgSorts (name : String) : Option (List (Option EntityKind)) :=
   | "rel_occupies" => some [t, r]
   | "ru_aggregate" => some [t, none]
   | "dev_governs" | "dev_governs_sidewalk" | "dev_governs_parking_space" | "dev_governs_crossing" => some [d, r]
-  | "dev_school_bus_signal_on_track" => some [d, t]
   | "st_region_geometry_distance" | "st_sight_along_way" => some [t, r]
   | "st_curvature" | "st_grade" => some [t]
   | "st_lane_adjacency" => some [r, none, r]
