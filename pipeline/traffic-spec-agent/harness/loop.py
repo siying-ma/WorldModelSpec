@@ -279,17 +279,41 @@ def refresh_inactive(run: Run) -> None:
     index_sync.set_inactive(set(run.fenced) | set(run.awaiting), run.opts.run_id)
 
 
-def subset_command(run: Run, opts: Options, node_ids: list[str]) -> str:
-    """The subset continuation that re-plans the laws of these nodes, for a test run (the one launch
-    `admission_preflight` stops on them): a subset run copying from its base run, its corpus the
-    source's."""
-    laws = {Node(run.all_nodes()[i]).law for i in node_ids if i in run.all_nodes()}
-    source = opts.base_run
+def _is_test_run(run_id: str | None) -> bool:
+    """Whether the stored run `run_id` is a test run (its active stage of kind `test`); a run whose
+    stage record cannot be read is none."""
     try:
-        corpus = copy_entry.source_corpus(source)
-    except (ValueError, KeyError):
-        corpus = "<corpus laws.jsonl>"
-    return copy_entry.subset_command(f"{opts.run_id}_fix", source, corpus, laws)
+        st = stages.active_stage(paths.run_dir(run_id)) if run_id else None
+    except jsonl.DataIntegrityError:
+        return False
+    return st is not None and st.get("stage_kind") == "test"
+
+
+def subset_command(run: Run, opts: Options, node_ids: list[str]) -> str:
+    """The continuation that re-plans the laws of these nodes, for a test run (the one launch
+    `admission_preflight` stops on them). A law whose node a training run accepted is re-planned in a
+    subset run copying from the latest training run of the base chain, its corpus the source's. A law
+    whose node a test run accepted (this run or one of its base chain) is re-planned by a new test run
+    over the same base run that lists it: no training run copies from a test run."""
+    nodes = run.all_nodes()
+    by_test, by_training = set(), set()
+    for i in node_ids:
+        if i in nodes:
+            holder = run.accepted_by(i)
+            (by_test if holder == opts.run_id or _is_test_run(holder) else by_training).add(Node(nodes[i]).law)
+    out = []
+    if by_training:
+        source = next((r for r in reversed(list(run.base_chain) or [opts.base_run]) if not _is_test_run(r)), opts.base_run)
+        try:
+            corpus = copy_entry.source_corpus(source)
+        except (ValueError, KeyError):
+            corpus = "<corpus laws.jsonl>"
+        out.append(copy_entry.subset_command(f"{opts.run_id}_fix", source, corpus, by_training))
+    if by_test:
+        out.append(f"a new test run over `{opts.base_run}` whose laws file lists {', '.join(sorted(by_test))} with the laws it "
+                   f"plans: python -m harness loop --run_id {opts.run_id}_retest --laws <its laws.jsonl> --mode test "
+                   f"--base_run {opts.base_run} ...")
+    return "; and ".join(out)
 
 
 def effective_laws(run: Run, by_id: dict) -> dict:
@@ -1906,9 +1930,13 @@ def metadata_refusal(run: Run) -> str | None:
     return None
 
 
-def test_base_refusal(base_run: str | None) -> str | None:
-    """Why the base-run chain starting at `base_run` cannot be built on: a run of it is a test run (its
-    active stage of kind `test`), whose results are no training evidence; None otherwise."""
+def test_base_refusal(base_run: str | None, mode: str = "train") -> str | None:
+    """Why a run of `mode` cannot be built on the base-run chain starting at `base_run`: the run is not
+    a test run and a run of the chain is one (its active stage of kind `test`), whose results are no
+    training evidence; None otherwise. A test run may build on a chain holding test runs: it adds to
+    what they accepted and is itself no training evidence."""
+    if mode == "test":
+        return None
     seen, rid = set(), base_run
     while rid and rid not in seen:
         seen.add(rid)
@@ -2024,7 +2052,7 @@ def _run_loop(opts: Options) -> dict:
     new = run_is_new(run.dir)
     # another run version's run, or a base chain holding one, is refused on its raw saved version before anything is read whole
     refusal = (None if new else saved_version_refusal(run.dir)) or (chain_version_refusal(opts.base_run, opts.run_id)
-                                                                      if opts.base_run else None) or test_base_refusal(opts.base_run)
+                                                                      if opts.base_run else None) or test_base_refusal(opts.base_run, opts.mode)
     if refusal:
         raise SystemExit(f"[loop] run `{opts.run_id}` cannot be resumed or started: {refusal} — nothing of this run was rewritten")
     from .tools import handoff                          # a run is pinned to its active stage

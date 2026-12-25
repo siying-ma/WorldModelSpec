@@ -161,7 +161,8 @@ python -m recorded.dataset build <delivery_dir> <out_dir> [--split train] [--job
 # the report-only source check of a dataset: each recording's trace against its source's declarations
 python -m recorded.source_check <dataset> [--out <file>] [--laws <id>,<id>] [--jobs <n>]
 
-# a test run on top of a training run: add-only, the training run's nodes and concepts read-only
+# a test run on top of a training run, or of a test run over one: add-only, the base chain's nodes and concepts
+# read-only; a law its laws file lists is planned again, so it lists only the laws to plan
 python -m harness loop --run_id <test run> --laws laws/example/test/laws.jsonl --mode test --base_run <training run> \
     --ontology_file ontology/ATOMS_train.md --reading library/TrafficSpec/Readings/lasvegas.json --max_iterations <n> \
     --reviewer_model <openai model> --aggregate_verifier_model <openai model>

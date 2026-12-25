@@ -51,11 +51,13 @@ KINDS = ("generation", "review", "labels", "test")
 #: label-checked in that order, so no launch both generates and checks labels, and no label check
 #: runs on a law the review has not passed.
 LAUNCH_KINDS = {"generation": ("generation",), "review": ("review",), "labels": ("labels",), "test": ("test",)}
-#: A test run (`--mode test` over a training run, `base_run`) has one stage of its own kind, `T0`: it
-#: generates the held-out laws add-only over the training run's records and is scored by
+#: A test run (`--mode test` over a `base_run` chain rooted in a training run) has one stage of its own kind, `T0`: it
+#: generates the held-out laws add-only over the records of its base chain and is scored by
 #: `score_split`. It is never reviewed or label-checked, enters and leaves no stage by a transition,
-#: is never handed over, and is no training evidence: no run builds on it as its base run.
-TEST_REFUSAL = "a test run's results are no training evidence: no run takes a test run as its base run"
+#: is never handed over, and is no training evidence: no training run builds on it as its base run or
+#: copies from it; a later test run may take it as its base run.
+TEST_REFUSAL = ("a test run's results are no training evidence: no training run takes a test run as its base run "
+                "or copies from it")
 #: The transitions: generation → review → labels in that order, labels → review when a law needs a
 #: review again, review or labels → generation (the operator's, after a gap decision), and any
 #: stage's code replaced within its kind. Generation → labels is refused: no law is label-checked

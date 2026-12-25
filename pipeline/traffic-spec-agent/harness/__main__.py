@@ -181,7 +181,7 @@ class Cli:
         before any record is rewritten (the loop checks the digests).
 
         The options: `laws`, `ontology_file`, `reading`, `model`; `mode` (`train`: concepts may
-        supersede; `test`: add-only over `base_run`, read-only); `max_iterations` (iterations, not
+        supersede; `test`: add-only over `base_run`, read-only, whose chain may hold test runs); `max_iterations` (iterations, not
         launches); `plan_attempts`, `concept_attempts`, `node_attempts` (the attempt budgets);
         `gate_budget`; `plan_batch`, `workers`, `plan_turns`, `max_turns`, `session_timeout`;
         `model` (the Claude model of every planning, coding and judge session); the efforts; `session_budget_usd`, `repair_budget_usd`, `judge_budget_usd` (each role's cap), `session_retries`, `retry_wait`; `reviewer_model`
@@ -246,7 +246,7 @@ class Cli:
         if opts.mode not in ("train", "test"):
             raise SystemExit("mode must be `train` or `test`")
         if opts.mode == "test" and not opts.base_run:
-            raise SystemExit("a test run names the training run it starts from: --base_run <run id>")
+            raise SystemExit("a test run names the run it starts from, a training run or a test run over one: --base_run <run id>")
         result = run_loop(opts)                                # the loop checks the listed options as given, then normalises them
         print(json.dumps(result, indent=1))
         return 0 if result.get("status") == "complete" else 1
