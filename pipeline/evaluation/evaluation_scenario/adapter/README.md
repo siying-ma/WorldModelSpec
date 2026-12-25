@@ -34,7 +34,7 @@ Files in this folder:
 |---|---|
 | `README.md` | this guide |
 | `trace.example.json` | a two-scene CARLA-shaped trace; decodes with the Core decoder |
-| `manifest.example.json` | a complete manifest (all 143 atom ids), written by `make_manifest.py` |
+| `manifest.example.json` | a complete manifest (all 142 atom ids), written by `make_manifest.py` |
 | `make_manifest.py` | writes a complete manifest from the full ontology; edit its `OBSERVED` table |
 
 Paths below are relative to `pipeline/traffic-spec-agent/`.
@@ -766,7 +766,7 @@ signal that governs them controls that intersection.
   "facts": [ "<fact id>", ... ] }
 ```
 
-- **List every atom id.** There are 143 in the full ontology, read from
+- **List every atom id.** There are 142 in the full ontology, read from
   `library/splits/full/TrafficSpec/Core/Vocab/Ontology/Ids.lean`. An id the manifest omits counts
   as `absent`, and the monitor warns that the manifest is not complete.
 - `st.travel_region` is abstract: no source declares it, and its entry has no effect. Whether a
