@@ -8,7 +8,9 @@ Per recording, the monitor runs each of the law's expected rules in its own proc
 budget per rule and recording (a deadline and a memory cap), on the recording's trace with its
 source's manifest (one manifest per scene-graph generator or adapter version, never one per
 recording); the results are joined and scored by `recorded.scoring` (only the groundings whose
-subject binder is the ego are joined). Explain reads the same trace and manifest.
+subject binder is the ego are joined). The monitor is asked for those groundings alone
+(`--subject-only`): each is evaluated as it would be without the flag, and the groundings of other
+road users, which nothing joins, are not evaluated. Explain reads the same trace and manifest.
 
 The expected rules of a law are the nodes of its final plan (the run's ledger), whether or not each
 was accepted: a node that was not accepted, or is fenced, is not run, and every recording of the law
@@ -292,13 +294,13 @@ def slot(lim: Limits) -> threading.BoundedSemaphore:
 
 def run_rule(monitor: Path, files: dict[str, Path], rule: str, reading: Path,
              lim: Limits, incomplete: list[str] | tuple = ()) -> tuple[list[str] | None, str | None]:
-    """The monitor's JSON lines for one rule on one recording, with each grounding's reason-carrying
-    segments, or its failure (`deadline` for the time or memory budget, `crash` otherwise). The
+    """The monitor's JSON lines for one rule on one recording, with the reason-carrying segments of each
+    grounding that binds the rule's subject to the trace's subject, or its failure (`deadline` for the time or memory budget, `crash` otherwise). The
     rule-set ids in `incomplete` are passed to the monitor as sets that may lack a rule."""
     refuse_if_deferred("the label monitor")
     cmd = [str(monitor), "--manifest", str(files["manifest"]), "--reading", str(reading), "--rules", rule,
            *(["--incomplete", ",".join(incomplete)] if incomplete else []),
-           "--json", "--segments", str(files["trace"])]
+           "--subject-only", "--json", "--segments", str(files["trace"])]
     try:
         with slot(lim):
             p = subprocess.run(cmd, capture_output=True, text=True, timeout=lim.deadline_s, preexec_fn=_limit(lim.memory_gb))
@@ -499,7 +501,9 @@ def check_law(law_id: str, rules: list[str], law_of: dict[str, str], ds: dataset
                 per_rule[r] = lines
         results = scoring.rule_results(merge_reports(per_rule)) if per_rule else {}
         declared = json.loads(Path(files["manifest"]).read_text(encoding="utf-8")).get("atoms", {})
-        s = scoring.score(rid, law_id, lab.verdict, results, law_of, declared=declared, failed=failures)
+        s = scoring.score(rid, law_id, lab.verdict, results, law_of, declared=declared, failed=failures, window=lab.window_ms)
+        if lab.window_ms is not None and results:
+            results = scoring.windowed(results, lab.window_ms)     # the groundings explained are judged on the window
         if failures:
             s.note = "; ".join(f"{r}: {f}" for r, f in sorted(failures.items()))
         ev: list[Evidence] = []
@@ -623,6 +627,7 @@ def render_evidence(chk: LawCheck) -> str:
     else:
         goal = f" Repair goal: {goal_for(chk.outcome)}."
     c = labels.CONTRACT
+    windows = {s.recording_id: s.window for s in eligible if s.window is not None}
     out = ["## Label mismatches", "",
            f"Law: {chk.law_id}. Rules checked together: {', '.join(chk.rules)}.{goal}"
            + (f" The rules rest on the approved abstraction(s) {', '.join(chk.abstractions)}: their verdicts are partial "
@@ -630,9 +635,14 @@ def render_evidence(chk: LawCheck) -> str:
            + (" The rules read a duration from the trace's samples (`durationWithin`): their verdicts judge the time the "
               "samples show, not a proof of the continuous state between frames; this is not partial coverage, and these "
               "recordings count in the comparison like any other." if chk.sampled_duration else ""),
-           f"Label contract: a label judges the {c['subject']} (the trace's subject) over the {c['scope']}; "
-           "violated = the situation was violated at least once, compliant = every occurrence complied, "
-           "not_applicable = the situation never arose for the subject.",
+           (f"Label contract: a label judges the {c['subject']} (the trace's subject) over the {c['scope']}; "
+            "violated = the situation was violated at least once, compliant = every occurrence complied, "
+            "not_applicable = the situation never arose for the subject." if not windows else
+            f"Label contract (window): a label judges the {c['subject']} (the trace's subject) within its recording's "
+            "label window only, given with each recording below in trace milliseconds; the trace before the window is "
+            "history the rules read, and a violation outside the window is not compared. violated = the situation was "
+            "violated at least once within the window; not_violated = it was not (compliant or not applicable alike, "
+            "either verdict agrees). The verdicts below are judged on the window."),
            f"Fixed comparison set: {len(eligible)} labelled recording(s) of this law (data version {chk.data_version[:12]}); "
            f"{chk.coverage['matched']} match. Every match must stay a match and no decided recording may become undecided.", ""]
     counts = {k: sum(s.status == k for s in eligible) for k in scoring.STATUSES if any(s.status == k for s in eligible)}
@@ -642,6 +652,8 @@ def render_evidence(chk: LawCheck) -> str:
         if s.status == "match":
             continue
         out += ["", f"### Recording {short_id(s.recording_id)}: label {s.label}, the law's verdict {s.verdict}, status {s.status}"]
+        if s.window is not None:
+            out.append(f"Label window: {s.window[0]:g}–{s.window[1]:g} ms.")
         if s.note:
             out.append(s.note)
         if s.partial:

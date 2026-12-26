@@ -14,7 +14,14 @@ new dataset folder and a new data version. A delivery is a restored directory ho
 - `sets/demo-train/`: `manifest.json`, `scope.json` (the set id and split) and `selection.json`
   (every member with its split and status);
 - per recording, beside its `trace.json`: `manifest.json` and `metadata.json` (`recording_id`,
-  `case_id`, `law_id`, `expected_label`, `trace_sha256`, `manifest_sha256`, ...).
+  `case_id`, `law_id`, `expected_label`, `trace_sha256`, `manifest_sha256`, ...; under the window
+  contract also `label_contract` and `label_window_ms`).
+
+Label contract. Every recording of a delivery states the same contract (`recorded.labels`): v1 (none
+stated: a label judges the whole recording), or window-v1, where each recording's metadata gives the
+window its label judges (`label_window_ms`). The dataset keeps the contract in `DATASET.json` and each
+window in the recording's `record.json` and in `DATASET.json` (`label_windows`); the windows enter the
+data version, so a v1 dataset's version is what it was before the window contract existed.
 
 Human labels. A judgment-call recording names no verdict until the independent human study, which
 lies outside the simulation and formalization pipelines, labels it. The build may be given that
@@ -53,8 +60,8 @@ Layout of `<out>/`:
   the row applied);
 - `INDEX.csv`: one row per recording (id, case, law, source, normalized verdict, recorded label,
   scenes, sha256 of the projected trace);
-- `DATASET.json`: the layout, the data version, the split, the label contract (`recorded.labels`: a
-  label judges the whole recording), the delivery's path and identity, the sources, every excluded
+- `DATASET.json`: the layout, the data version, the split, the label contract (`recorded.labels`)
+  and, under window-v1, every recording's window, the delivery's path and identity, the sources, every excluded
   recording with its reason, the human labels and the operator labels applied (each with the sha256
   of its file), and the counts.
 
@@ -209,10 +216,13 @@ def read_operator_labels(path: str | Path) -> tuple[list[dict], str]:
 
 def data_version(identity: str, split: str, active: list[str], exclude: dict[str, str], sources: dict[str, dict],
                  rows: list[dict], human: dict[str, dict] | None = None,
-                 operator: dict[str, dict] | None = None) -> str:
+                 operator: dict[str, dict] | None = None, windows: dict[str, list] | None = None) -> str:
     """The sha256 over every input of a dataset (see the module's description)."""
-    parts = [["delivery", identity], ["split", split, sorted(active)], ["label_contract", labels.CONTRACT],
+    parts = [["delivery", identity], ["split", split, sorted(active)],
+             ["label_contract", labels.WINDOW_CONTRACT if windows else labels.CONTRACT],
              ["excluded", sorted(exclude.items())]]
+    if windows:
+        parts.append(["label_windows", sorted((rid, list(w)) for rid, w in windows.items())])
     if human:
         parts.append(["human_labels", sorted((rid, h["verdict"], h["basis"]) for rid, h in human.items())])
     if operator:
@@ -260,7 +270,7 @@ def build(delivery: str | Path, out: str | Path, library: str | Path, split: str
         raise DatasetError(f"operator labels for recordings the build does not include (not listed or excluded): {stray[:6]}")
 
     # metadata, labels and manifests: small, read first; every check before a trace is projected
-    recs, manifests, meta_sha = [], {}, {}
+    recs, manifests, meta_sha, contracts, windows = [], {}, {}, set(), {}
     for r in chosen:
         rid = r["recording_id"]
         trace, mpath = _inside(delivery, r["trace"], "trace"), _inside(delivery, r["metadata"], "metadata")
@@ -278,19 +288,24 @@ def build(delivery: str | Path, out: str | Path, library: str | Path, split: str
                 raise DatasetError(f"recording {rid}: its metadata's {k} {meta.get(k)!r} is not the index's {r[k]!r}")
         try:
             lab = labels.from_metadata(meta, f"recording {rid} metadata")
+            contracts.add(labels.contract_of(meta, f"recording {rid} metadata"))
         except labels.LabelError as e:
             raise DatasetError(str(e)) from None
+        if len(contracts) > 1:
+            raise DatasetError(f"recording {rid}: the delivery's recordings state different label contracts {sorted(contracts)}")
+        if lab.window_ms is not None:
+            windows[rid] = [lab.window_ms[0], lab.window_ms[1]]
         if rid in human:
             if not labels.is_judgment_call(lab.recorded_label):
                 raise DatasetError(f"recording {rid}: a human label replaces only a judgment call; its delivery label "
                                    f"is {lab.recorded_label!r}")
             human[rid] = {**human[rid], "delivery_label": lab.recorded_label}
             lab = labels.Label(law_id=lab.law_id, verdict=human[rid]["verdict"],
-                               recorded_label=labels.human(human[rid]["verdict"]))
+                               recorded_label=labels.human(human[rid]["verdict"]), window_ms=lab.window_ms)
         if rid in operator:
             operator[rid] = {**operator[rid], "delivery_label": lab.recorded_label}
             lab = labels.Label(law_id=lab.law_id, verdict=operator[rid]["verdict"],
-                               recorded_label=labels.operator(operator[rid]["verdict"]))
+                               recorded_label=labels.operator(operator[rid]["verdict"]), window_ms=lab.window_ms)
         man = (trace.parent / "manifest.json").read_bytes()
         man_sha = _sha(man)
         if man_sha != meta.get("manifest_sha256"):
@@ -338,6 +353,8 @@ def build(delivery: str | Path, out: str | Path, library: str | Path, split: str
                 record["human_label"] = {k: human[rid][k] for k in ("delivery_label", "verdict", "basis")}
             if rid in operator:
                 record["operator_label"] = {k: operator[rid][k] for k in ("delivery_label", "verdict", "basis")}
+            if rid in windows:
+                record["label_window_ms"] = windows[rid]
             (tmp / "recordings" / rid / "record.json").write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
             rows.append({"recording_id": rid, "case_id": r["case_id"], "law_id": r["law_id"], "source": s,
                          "verdict": lab.verdict or "", "recorded_label": lab.recorded_label,
@@ -353,9 +370,10 @@ def build(delivery: str | Path, out: str | Path, library: str | Path, split: str
             h.update(part.encode("utf-8") + b"\0")
         identity = h.hexdigest()
         scope = json.loads(shared[f"sets/{SET}/scope.json"])
-        version = data_version(identity, split, active, exclude, sources, rows, human, operator)
+        version = data_version(identity, split, active, exclude, sources, rows, human, operator, windows)
         meta = {"layout": LAYOUT, "data_version": version, "split": split, "split_atoms": len(active),
-                "label_contract": labels.CONTRACT,
+                "label_contract": labels.WINDOW_CONTRACT if "window-v1" in contracts else labels.CONTRACT,
+                **({"label_windows": dict(sorted(windows.items()))} if "window-v1" in contracts else {}),
                 "delivery": {"path": str(delivery), "identity": identity, "files": files_sha, "set": SET,
                              "scope_source_version": scope.get("source_version"),
                              "law_split_version": scope.get("law_split_version")},
@@ -395,9 +413,14 @@ class Dataset:
             raise DatasetError(f"{self.path}: not a dataset of the current layout (one delivery, one manifest per source, "
                                f"the labels in the index): {REBUILD}")
         try:
-            labels.require_v1(self.meta, f"{self.path}/DATASET.json")
+            self.contract = labels.contract_of(self.meta, f"{self.path}/DATASET.json")
         except ValueError as e:
             raise DatasetError(str(e)) from None
+        self.windows: dict[str, list] = dict(self.meta.get("label_windows") or {}) if self.contract == "window-v1" else {}
+        if self.contract == "window-v1":
+            missing = sorted(r["recording_id"] for r in self.rows if r["recording_id"] not in self.windows)
+            if missing:
+                raise DatasetError(f"{self.path}: a window-v1 dataset lists recordings without a label window: {missing[:6]}")
         self.sources: dict[str, dict] = dict(self.meta.get("sources") or {})
         self._row = {r["recording_id"]: r for r in self.rows}
         if len(self._row) != len(self.rows):
@@ -433,8 +456,8 @@ class Dataset:
         return _sha((self.path / "INDEX.csv").read_bytes())
 
     def label(self, recording_id: str) -> labels.Label:
-        """The recording's label from the index, read again under the label contract; an index row whose
-        verdict is not what its recorded label gives is refused."""
+        """The recording's label from the index, read again under the label contract, with its window
+        under window-v1; an index row whose verdict is not what its recorded label gives is refused."""
         r = self.row(recording_id)
         where = f"{self.path}/INDEX.csv {recording_id}"
         try:
@@ -443,7 +466,9 @@ class Dataset:
             raise DatasetError(f"{where}: {e}") from None
         if (verdict or "") != r["verdict"]:
             raise DatasetError(f"{where}: verdict {r['verdict']!r} is not the {verdict!r} its recorded label gives")
-        return labels.Label(law_id=r["law_id"], verdict=verdict, recorded_label=r["recorded_label"])
+        w = self.windows.get(recording_id)
+        return labels.Label(law_id=r["law_id"], verdict=verdict, recorded_label=r["recorded_label"],
+                            window_ms=(float(w[0]), float(w[1])) if w else None)
 
 
 #: Joins several dataset locations in one option value.

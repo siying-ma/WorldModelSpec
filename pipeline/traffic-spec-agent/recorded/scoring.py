@@ -8,7 +8,13 @@ The label contract: a label judges the subject's conduct (the trace's `subject`,
 reports after identity merging) over the whole recording; `violated` means at least one occurrence
 of the law's situation was violated, `compliant` that every occurrence complied, `not_applicable`
 that the situation never arose for the subject. Core reads every observation of the recording, its
-start and end included.
+start and end included. Under the window contract a label judges only its window [start, end] of
+trace time: each judged grounding's verdict is joined from the monitor's segments of that grounding
+(`--segments`: every observation once, each stretch with its verdict and reasons) that overlap the
+window, a grounding with no overlapping segment being not applicable there, and its unknown reasons
+are those of the overlapping segments; Core still reads the whole trace, so the history before the
+window decides what the rules read. A `not_violated` label (the situation was not violated, compliant
+or not applicable alike) agrees with a compliant or a not applicable verdict.
 
 Joins: a rule's verdict joins the episode verdicts of the groundings that bind its subject binder
 (its first binder) to the subject; the other groundings are kept and reported, never joined. A
@@ -59,6 +65,8 @@ import json
 from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass, field
 from typing import Iterable
+
+from . import labels
 
 ORDER = ("violated", "unknown", "compliant", "not_applicable")
 STATUSES = ("match", "mismatch", "unknown", "deadline", "crash", "no_rule", "incomplete", "contract_failed",
@@ -189,6 +197,7 @@ class Scored:
     found_violation: dict | None = None     # on a failed recording, the finished rules that proved a violation: {nodes, complete, status}
     abstractions: list = field(default_factory=list)   # the approved abstractions the rules with a result rest on: partial coverage
     sampled_duration: bool = False     # a rule with a result rests on a duration read from the samples
+    window: tuple | None = None        # under the window contract: the stretch of trace time the label judges
 
     @property
     def partial_coverage(self) -> bool:
@@ -259,17 +268,20 @@ def blockers_of(results: dict[str, RuleResult], rules: list[str], declared: dict
 
 
 def score(recording_id: str, law_id: str, label: str | None, results: dict[str, RuleResult] | None,
-          law_of: dict[str, str], declared: dict[str, str] | None = None, failed: dict[str, str] | None = None) -> Scored:
+          law_of: dict[str, str], declared: dict[str, str] | None = None, failed: dict[str, str] | None = None,
+          window: tuple[float, float] | None = None) -> Scored:
     """The status of one recording. `results` are the monitor's results of the rules that finished
     (None when none did); `failed` maps each rule that did not to `deadline` or `crash`; `law_of` maps every rule the
     candidate registers to its law, so the law's expected rules are those it maps to the law;
-    `declared` is the recording manifest's atom declarations, which classify its blockers.
+    `declared` is the recording manifest's atom declarations, which classify its blockers; `window`, under
+    the window contract, the stretch of trace time the label judges (`windowed`).
     A failure decides the status (`deadline` over `crash`) and leaves no verdict; the finished
     rules' results are kept, and a violation one of them proved is reported apart."""
     def done(verdict, status, rules=None, note="", fail=None, blockers=()):
         s = Scored(recording_id, law_id, label, verdict, "unlabelled" if label is None else status,
                    rules or {}, note, fail, list(blockers))
         s.abstractions = list(dict.fromkeys(a for x in (rules or {}).values() for a in x.get("abstractions", [])))
+        s.window = None if window is None else (float(window[0]), float(window[1]))
         s.sampled_duration = any(x.get("sampled_duration") for x in (rules or {}).values())
         return s
 
@@ -292,6 +304,8 @@ def score(recording_id: str, law_id: str, label: str | None, results: dict[str, 
     if not expected:
         return done(None, "no_rule")
     got = results or {}
+    if window is not None:
+        got = windowed(got, window)
     rules = {r: _rule_dict(got[r]) for r in expected if r in got}
     missing = [r for r in expected if r not in got]
     if missing:
@@ -305,7 +319,35 @@ def score(recording_id: str, law_id: str, label: str | None, results: dict[str, 
         return done(verdict, "unlabelled", rules, blockers=blockers)
     if verdict == "unknown":
         return done(verdict, "unknown", rules, blockers=blockers)
-    return done(verdict, "match" if verdict == label else "mismatch", rules)
+    return done(verdict, "match" if labels.matches(verdict, label) else "mismatch", rules)
+
+
+def windowed(results: dict[str, RuleResult], window: tuple[float, float]) -> dict[str, RuleResult]:
+    """Each rule's result judged on `window` alone: its subject groundings' verdicts and reasons
+    joined from their segments that overlap the window (a segment [from, to] overlaps when from is no
+    later than the window's end and to no earlier than its start). A judged grounding without segments
+    cannot be judged on a window and is refused (`ValueError`); an unsupported or contract-failed
+    rule keeps its verdict."""
+    a, b = window
+    out = {}
+    for r, x in results.items():
+        if x.support == "unsupported" or x.verdict == "contract_failed":
+            out[r] = x
+            continue
+        judged = []
+        for g in x.judged:
+            if g.segments is None:
+                raise ValueError(f"{r}: a judged grounding has no segments, so it cannot be judged on a label window")
+            inside = [s for s in g.segments if s.get("from") is not None and s["from"] <= b and s["to"] >= a]
+            verdict = join(s.get("verdict") for s in inside)
+            reasons = list(dict.fromkeys(t for s in inside if s.get("verdict") == "unknown" for t in s.get("reasons") or []))
+            judged.append(GroundingResult(g.binding, verdict, reasons if verdict == "unknown" else [], g.timeline,
+                                          dict(Counter(t for s in inside if s.get("verdict") == "unknown"
+                                                       for t in s.get("reasons") or [])) if verdict == "unknown" else {},
+                                          inside))
+        out[r] = RuleResult(x.rule, join(g.verdict for g in judged), x.support, x.absent, x.subject_binder, x.subject,
+                            judged, x.others, x.abstractions, x.sampled_duration)
+    return out
 
 
 def library_actionable(s: Scored) -> bool:

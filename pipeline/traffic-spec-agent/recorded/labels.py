@@ -4,14 +4,20 @@ Reason: training compares a law's verdict with a label, so what a label means (i
 road user it is about and the stretch of the recording it covers) must be stated once and carried
 with every comparison.
 
-The contract (v1, the only one): a label judges the subject's conduct (the trace's `subject`, one
-track for the whole recording) over the whole recording; a violated label means the law's situation
-was violated at least once, compliant that every occurrence complied, not applicable that it never
-arose for the subject. A dataset (`DATASET.json`) or a recording's delivery metadata may state its
-`label_contract`; anything stated other than v1 is refused, never read as v1.
+The contract v1: a label judges the subject's conduct (the trace's `subject`, one track for the whole
+recording) over the whole recording; a violated label means the law's situation was violated at least
+once, compliant that every occurrence complied, not applicable that it never arose for the subject.
+The contract window-v1 (operator, 2026-12-26, for a source whose labels judge a stretch of the trace,
+such as NuRec): a label judges the subject's conduct within its recording's window, `label_window_ms`
+[start, end] in trace time; a violation outside the window is not compared, and the trace before the
+window is history the rules may read. A dataset (`DATASET.json`) or a recording's delivery metadata
+may state its `label_contract`; one that states none follows v1; anything stated other than v1 or
+window-v1 is refused, never read as v1.
 
 A recorded label is read by `verdict_of`: `violation`, `violated` and `non_compliant` mean violated,
-`compliant` compliant, `not applicable` and `not_applicable` not applicable; an empty or null label,
+`compliant` compliant, `not applicable` and `not_applicable` not applicable, `not violated` and
+`not_violated` not violated (the law's situation was not violated: compliant or not applicable alike,
+which a label that tells the two apart does not); an empty or null label,
 `unknown`, `inconclusive` and any label beginning with `unresolved` name no verdict (the recording is
 unlabelled); so do `judgment call` and `judgment_call`: such a recording awaits its label from the
 independent human study. A label the human study gave is recorded as `human study: compliant` or
@@ -29,7 +35,8 @@ from dataclasses import dataclass
 
 VERDICTS = {"violation": "violated", "violated": "violated", "non_compliant": "violated",
             "compliant": "compliant",
-            "not applicable": "not_applicable", "not_applicable": "not_applicable"}
+            "not applicable": "not_applicable", "not_applicable": "not_applicable",
+            "not violated": "not_violated", "not_violated": "not_violated"}
 #: Recorded labels that name no verdict (besides the empty label and any label beginning with `unresolved`).
 NO_VERDICT = {"unknown", "inconclusive", "judgment call", "judgment_call"}
 
@@ -43,6 +50,16 @@ OPERATOR_VERDICTS = ("compliant", "violated", "not_applicable")
 
 #: The label contract, confirmed by the operator.
 CONTRACT = {"subject": "ego", "scope": "whole recording", "provisional": False}
+#: The window contract (operator, 2026-12-26): a label judges the subject within its recording's window.
+WINDOW_CONTRACT = {"subject": "ego", "scope": "label window", "provisional": False}
+#: Each contract by its name.
+CONTRACTS = {"v1": CONTRACT, "window-v1": WINDOW_CONTRACT}
+
+
+def matches(verdict: str, label: str) -> bool:
+    """Whether a decided law verdict agrees with a label's verdict: `not_violated` agrees with compliant
+    and not applicable, every other label with itself."""
+    return verdict in ("compliant", "not_applicable") if label == "not_violated" else verdict == label
 
 
 class LabelError(ValueError):
@@ -52,16 +69,31 @@ class LabelError(ValueError):
 @dataclass(frozen=True)
 class Label:
     law_id: str
-    verdict: str | None          # violated, compliant, not_applicable; None: no explicit label
+    verdict: str | None          # violated, compliant, not_applicable, not_violated; None: no explicit label
     recorded_label: str
+    window_ms: tuple[float, float] | None = None     # under window-v1: the stretch of trace time the label judges
 
 
-def require_v1(doc: dict, where: str) -> None:
-    """Refuse (`ValueError`) a document whose `label_contract` is stated and is not v1 (the name
-    `v1` or the contract itself); a document that states none follows v1."""
-    if "label_contract" in doc and doc["label_contract"] not in ("v1", CONTRACT):
-        raise LabelError(f"{where}: label contract {doc['label_contract']!r} is refused: only v1 (a label judges the "
-                         "whole recording) is read")
+def contract_of(doc: dict, where: str) -> str:
+    """The name of the contract a document states (`v1` or `window-v1`, by name or as the contract
+    itself); `v1` for a document that states none; `LabelError` for any other."""
+    if "label_contract" not in doc:
+        return "v1"
+    c = doc["label_contract"]
+    for name, contract in CONTRACTS.items():
+        if c in (name, contract):
+            return name
+    raise LabelError(f"{where}: label contract {c!r} is refused: only v1 (a label judges the whole recording) and "
+                     "window-v1 (a label judges its recording's window) are read")
+
+
+def window_of(doc: dict, where: str) -> tuple[float, float]:
+    """A window-v1 document's `label_window_ms`: two numbers, start no later than end."""
+    w = doc.get("label_window_ms")
+    if not (isinstance(w, list) and len(w) == 2 and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in w)
+            and w[0] <= w[1]):
+        raise LabelError(f"{where}: label_window_ms {w!r} is not [start, end] in trace milliseconds, start no later than end")
+    return float(w[0]), float(w[1])
 
 
 def verdict_of(recorded_label: str | None) -> str | None:
@@ -100,8 +132,9 @@ def operator(verdict: str) -> str:
 
 def from_metadata(meta: dict, where: str = "metadata") -> Label:
     """A recording's label from its delivery metadata: `expected_label` (a string or null). A
-    contract other than v1 or an unrecognized label is refused (`LabelError`)."""
-    require_v1(meta, where)
+    contract other than v1 or window-v1, a window-v1 metadata without its window, or an unrecognized
+    label is refused (`LabelError`)."""
+    window = window_of(meta, where) if contract_of(meta, where) == "window-v1" else None
     raw = meta.get("expected_label")
     if raw is not None and not isinstance(raw, str):
         raise LabelError(f"{where}: expected_label {raw!r} is not a string or null")
@@ -116,4 +149,4 @@ def from_metadata(meta: dict, where: str = "metadata") -> Label:
         verdict = verdict_of(raw)
     except LabelError as e:
         raise LabelError(f"{where}: {e}") from None
-    return Label(law_id=str(meta.get("law_id", "")), verdict=verdict, recorded_label=raw or "")
+    return Label(law_id=str(meta.get("law_id", "")), verdict=verdict, recorded_label=raw or "", window_ms=window)
