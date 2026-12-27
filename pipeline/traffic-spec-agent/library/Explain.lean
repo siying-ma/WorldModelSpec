@@ -46,9 +46,12 @@
   The decisive comparisons at an observation are those the obligation's value rests on there
   (`decisive`), through connectives, quantifier members and temporal operators; a site is a
   comparison's path, a quantifier's variable without its value. Each grounding reports its margins
-  (at most 6), comparisons with a side unknown left out: violated somewhere, per site the decisive
-  false comparison of the largest relative margin over the violated observations; else per site
-  the decisive true comparison of the smallest relative margin over the engaged compliant ones.
+  (at most 8), comparisons with a side unknown left out: violated somewhere, per site the decisive
+  false comparison of the largest relative margin over the violated observations, each followed by
+  the same comparison, same binding, at the observation of the window where its relative margin
+  is smallest, whatever its value (`closest_in_window`, omitted where it is the same observation);
+  else per site the decisive true comparison of the smallest relative margin over the engaged
+  compliant ones.
   Without `--bind`, every grounding of the monitor is explained (at most `--max-groundings`, every
   one by default; a cut is reported).
 -/
@@ -818,8 +821,9 @@ partial def decisive (c : SemCtx) (i : Nat) (φ : Formula) (path : String) : WM 
     pure xs.flatten
   | _ => pure []
 
-/-- A decisive comparison with both sides known: its sides, the difference left minus right, and the
-    relative margin |x − y| / max(|x|, |y|, 1e-9). -/
+/-- A decisive comparison with both sides known at an observation: its sides, the difference left
+    minus right, and the relative margin |x − y| / max(|x|, |y|, 1e-9); with the comparison and its
+    side values over the whole trace under its binding. -/
 structure Margin where
   site : String
   kind : String
@@ -833,11 +837,29 @@ structure Margin where
   diff : Q
   rel : Float
   params : List (String × Option Q)
+  src : Decisive
+  lv : Array QR
+  rv : Array QR
 
 /-- A relative margin rounded to 1/1000. -/
 def relQ (m : Float) : Q := Q.mk' (Float.round (m * 1000)).toInt64.toInt 1000
 
 def relStr (m : Float) : String := let (num, den) := qNorm (relQ m); s!"{num}/{den}"
+
+/-- The margin of `d`'s comparison at observation `j`, its value there `value`, both sides known. -/
+def marginAt (kind : String) (d : Decisive) (L Rr : Array QR) (j : Nat) (value : R) : Option Margin :=
+  match L[j]?, Rr[j]? with
+  | some (.ok x), some (.ok y) =>
+    let c := d.ctx
+    let fx := qFloat x
+    let fy := qFloat y
+    some { site := d.site, kind, head := cut (headStr c.β (.cmp d.l d.op d.r)) 160, op := opStr d.op,
+           t := tAt c j, i := j, value,
+           lhs := (cut (termStr c.β d.l) 160, qStr x), rhs := (cut (termStr c.β d.r) 160, qStr y),
+           diff := Q.sub x y, rel := (fx - fy).abs / max (max fx.abs fy.abs) 1e-9,
+           params := (params d.l ++ params d.r).eraseDups.map fun q => (q, c.d.ρ.param q),
+           src := d, lv := L, rv := Rr }
+  | _, _ => none
 
 /-- The margins of the comparisons `ds`, each side's values computed once per binding. -/
 def marginsOf (kind : String) (ds : List Decisive) : List Margin := Id.run do
@@ -853,18 +875,7 @@ def marginsOf (kind : String) (ds : List Decisive) : List Margin := Id.run do
     vals := vals.insert (bk ++ p.1) L
     let Rr := match vals[bk ++ p.2]? with | some a => a | none => evalTAll c d.r
     vals := vals.insert (bk ++ p.2) Rr
-    match L[d.i]?, Rr[d.i]? with
-    | some (.ok x), some (.ok y) =>
-      let fx := qFloat x
-      let fy := qFloat y
-      let m : Margin :=
-        { site := d.site, kind, head := cut (headStr c.β (.cmp d.l d.op d.r)) 160, op := opStr d.op,
-          t := tAt c d.i, i := d.i, value := d.value,
-          lhs := (cut (termStr c.β d.l) 160, qStr x), rhs := (cut (termStr c.β d.r) 160, qStr y),
-          diff := Q.sub x y, rel := (fx - fy).abs / max (max fx.abs fy.abs) 1e-9,
-          params := (params d.l ++ params d.r).eraseDups.map fun q => (q, c.d.ρ.param q) }
-      out := out.push m
-    | _, _ => pure ()
+    if let some m := marginAt kind d L Rr d.i d.value then out := out.push m
   return out.toList
 
 /-- Over the observations `obs`, the decisive comparisons of `obligation` with value `want`, per
@@ -878,7 +889,33 @@ def siteMargins (c : SemCtx) (obligation : Formula) (obs : List Nat) (want : Tri
     | none => acc.insert m.site m) {}
   pure ((best.toList.map (·.2)).toArray.qsort (fun a b => better a.rel b.rel || (a.rel == b.rel && a.site < b.site))).toList
 
-def maxMargins : Nat := 6
+/-- The comparison of `m` under its binding at the observation of `obs` where both sides are known
+    and its relative margin is smallest, whatever its value there; none where that is `m`'s own
+    observation. -/
+def closestInWindow (m : Margin) (obs : List Nat) : EM (Option Margin) := do
+  let d := m.src
+  let V ← allAt d.ctx (.cmp d.l d.op d.r)
+  let cands := obs.filterMap fun j => marginAt "closest_in_window" d m.lv m.rv j (V[j]?.getD (R.u .outOfRange))
+  let best := cands.foldl (fun acc x => match acc with
+    | some b => if x.rel < b.rel then some x else acc
+    | none => some x) none
+  pure (best.filter (·.i != m.i))
+
+def maxMargins : Nat := 8
+
+/-- The deepest violations, each followed by its closest observation in the window, at most
+    `maxMargins` entries, the deepest ones first to be kept. -/
+def withClosest (deep : List Margin) (obs : List Nat) : EM (List Margin) := do
+  let deep := deep.take maxMargins
+  let mut room := maxMargins - deep.length
+  let mut out : List Margin := []
+  for m in deep do
+    out := out ++ [m]
+    if room > 0 then
+      if let some x ← closestInWindow m obs then
+        out := out ++ [x]
+        room := room - 1
+  pure out
 
 -- ---------------------------------------------------------------------------------------------
 -- Rendering: text and JSON from the same tree
@@ -1058,7 +1095,7 @@ def choose (S : Setup) (r : Rule) (g : Grounding) (tl : Array (Timestamp × Verd
     let picks := match ms.head? with
       | some m => addPick picks (m.i, s!"the deepest violation in the window: `{cut m.head 60}` (relative margin {relStr m.rel})")
       | none => picks
-    return (picks, if viol.length > k then [s!"violated intervals: {k} of {viol.length} explained"] else [], ms.take maxMargins)
+    return (picks, if viol.length > k then [s!"violated intervals: {k} of {viol.length} explained"] else [], ← withClosest ms idx)
   let eng := r.engagedAll c
   let engaged := idx.filter fun i => (eng[i]?.map (·.v == .t)).getD false && tag i != "not_applicable"
   if !engaged.isEmpty then
