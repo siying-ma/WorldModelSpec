@@ -176,10 +176,15 @@ feature is not better for being there, and one whose use cannot be stated is rem
   the instants and unknown reasons that decided it, and the parameters the law's rules read with
   their values (a value is one possible cause of a mismatch), and, so that a repair keeps them, the
   recordings that match with their labels, verdicts and deciding instants and what their source
-  report finds they lack; never the trace, the video or a mapping. A label
+  report finds they lack; and, over what the label judges, the margins of each rule's comparisons
+  (the deepest violation, or the closest a compliant comparison came to its bound) for every
+  recording that does not match and, when the law is sent to a label repair, for every one that
+  does; never the trace, the video or a mapping. A repair session is also shown what each earlier
+  repair of its law changed and how it ended. A label
   judges the ego (the trace's subject), so only the groundings that bind a rule's subject binder to
-  the ego are joined. A label covers the whole recording (label contract v1, the only one); a
-  dataset or label stating any other contract is refused. A rule whose look-back does not fit a
+  the ego are joined. A CARLA label covers the whole recording (label contract v1); a NuRec label
+  covers its window of the recording (window-v1, operator 2026-12-26); a dataset or label stating
+  any other contract is refused. A rule whose look-back does not fit a
   recording is the planner's to repair, never a request for longer recordings or for an interval. The
   recordings compared are fixed by their labels before the run; a recording that passed its
   deadline, or whose verdict is unknown, keeps its own status in that fixed set and is never counted

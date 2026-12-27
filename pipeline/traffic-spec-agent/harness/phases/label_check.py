@@ -644,10 +644,12 @@ def whole_report(e: Evidence):
     return e.report
 
 
-MARGIN_KINDS = {"deepest_violation": "deepest violation", "closest_compliance": "closest compliance"}
-MARGINS_HEAD = ("Margins in the window (per comparison site of each rule, the extreme over the label window or the whole "
-                "trace: the deepest violation, or the closest a compliant comparison came to its bound; values as Core "
-                "computes them for the rule):")
+MARGIN_KINDS = {"deepest_violation": "deepest violation", "closest_in_window": "closest to its bound in the window",
+                "closest_compliance": "closest compliance"}
+MARGINS_HEAD = ("Margins in the window (per comparison site of each rule, over the label window or the whole trace: the "
+                "deepest violation and, for the same comparison, the observation where it came closest to its bound, "
+                "whether it held there or not; or, with no violation, the closest a compliant comparison came to its "
+                "bound; values as Core computes them for the rule):")
 
 
 def margin_text(m: dict) -> str:

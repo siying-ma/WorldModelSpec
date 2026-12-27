@@ -1369,7 +1369,7 @@ SOURCE_REPORTS = "source_check.json"
 #: recordings named per atom.
 MATCHES_SHOWN, INSTANTS_SHOWN, GROUNDINGS_SHOWN, LACKS_SHOWN, NAMED_SHOWN = 12, 3, 2, 12, 4
 #: The margins shown per rule of a recording that matches.
-MARGINS_SHOWN = 3
+MARGINS_SHOWN = 4
 #: What the section on the recordings that match asks of a repair, and how to read it.
 MATCHING_GOAL = ("The repaired rules must keep every recording that matches now matching and decided, and must not come "
                  "to depend on an atom these recordings lack.")
@@ -1377,8 +1377,8 @@ MATCHING_HOW = ("Each line gives a recording's plain label, the law's verdict, a
                 "(milliseconds on the trace's clock) at which a grounding that judges the subject held that verdict; a rule "
                 "that never engaged the subject shows none, and an instant marked unknown is one where the rule gives no "
                 "verdict already. Where the check has them, the line ends with the margins of each rule's deciding grounding "
-                "(per comparison site, over the label window or the whole trace: the deepest violation, or the closest a "
-                "compliant comparison came to its bound), both sides' values as Core computes them and their difference: "
+                "(per comparison site, over the label window or the whole trace: the deepest violation and where the same "
+                "comparison came closest to its bound, or the closest a compliant comparison came to its bound), both sides' values as Core computes them and their difference: "
                 "how far a changed value or bound may move before the recording stops matching. No trace, video or "
                 "mapping is shown.")
 MATCHING_LACKS = ("What the source report finds these recordings lack (a report computed when the run fixed its comparison "
