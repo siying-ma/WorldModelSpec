@@ -37,12 +37,18 @@
   `--scan` chooses the observations (at most `--max`, default 3) on the whole trace, or, with
   `--from <ms> --to <ms>`, among the observations of that closed interval only (the trace is still
   evaluated whole, a violated run entering the interval is chosen at its first observation inside):
-  - violated somewhere: the first observation of each violated interval;
-  - else engaged somewhere: the first unknown observation, and, for each comparison of the obligation
-    outside quantifiers and temporal operators, the engaged compliant observation at which it is
-    relatively closest to its boundary; the comparisons not searched are counted;
+  - violated somewhere: the first observation of each violated interval, and the violated
+    observation of the deepest decisive violation, if it is not one of them;
+  - else engaged somewhere: the first unknown observation, and, for each site of a decisive
+    comparison, the engaged compliant observation at which it is relatively closest to its boundary;
   - else never engaged: the observation at which the most binder classes and applicability
     conjuncts hold (a heuristic, not a distance).
+  The decisive comparisons at an observation are those the obligation's value rests on there
+  (`decisive`), through connectives, quantifier members and temporal operators; a site is a
+  comparison's path, a quantifier's variable without its value. Each grounding reports its margins
+  (at most 6), comparisons with a side unknown left out: violated somewhere, per site the decisive
+  false comparison of the largest relative margin over the violated observations; else per site
+  the decisive true comparison of the smallest relative margin over the engaged compliant ones.
   Without `--bind`, every grounding of the monitor is explained (at most `--max-groundings`, every
   one by default; a cut is reported).
 -/
@@ -721,6 +727,160 @@ partial def values (c : SemCtx) (i : Nat) (φ : Formula) (path : String) : EM (L
   | _ => pure []
 
 -- ---------------------------------------------------------------------------------------------
+-- Decisive comparisons and their margins
+-- ---------------------------------------------------------------------------------------------
+
+/-- A comparison the decisive walk reaches: its site (the formula path, a quantifier's variable
+    without its value), its binding, the observation at which it is read, and its value there. -/
+structure Decisive where
+  site : String
+  ctx : SemCtx
+  i : Nat
+  l : Term
+  op : CmpOp
+  r : Term
+  value : R
+
+/-- The domain of a quantifier: each candidate with its membership of the kind per observation
+    (none for road users). -/
+abbrev Domain := List (Val × Option (Array R))
+
+abbrev WM := StateT (Std.HashMap String Domain) EM
+
+/-- `φ`'s value at `i`, its array cached under the binding and the path of `φ`. -/
+def valP (c : SemCtx) (i : Nat) (φ : Formula) (path : String) : EM R := do
+  let k := "@" ++ bindingKey c.β ++ "|" ++ path
+  let a ← match (← get)[k]? with
+    | some a => pure a
+    | none => do
+      let a ← allAt c φ
+      modify (·.insert k a)
+      pure a
+  pure (a[i]?.getD (R.u .outOfRange))
+
+def domainOf (c : SemCtx) : Formula → Option Domain
+  | .existsUser .. | .forallUser .. => some ((usersOf c).map fun t => (Val.track t, none))
+  | .existsRegion (.lit k) _ _ | .forallRegion (.lit k) _ _ =>
+    (StructureKind.ofString k).map fun kd => (regionsOf c kd).map fun r => (Val.region r, some (regionIsKind c r kd))
+  | .existsDevice (.lit k) _ _ | .forallDevice (.lit k) _ _ =>
+    (DeviceKind.ofString k).map fun kd => (devicesOf c kd).map fun d => (Val.device d, some (deviceIsKind c d kd))
+  | _ => none
+
+def qVar : Formula → Option String
+  | .existsUser v _ | .forallUser v _ | .existsRegion _ v _ | .forallRegion _ v _
+  | .existsDevice _ v _ | .forallDevice _ v _ => some v
+  | _ => none
+
+def presentAt (c : SemCtx) (i : Nat) : Val → Bool
+  | .track t => c.scenes[i]!.tracks.contains t
+  | .region r => (c.scenes[i]!.structure? r).isSome
+  | .device d => (c.scenes[i]!.device d).isSome
+
+/-- The comparisons that decide `φ`'s value at `i`: a conjunction or disjunction into the operands
+    that carry its value, an implication into its condition where that is false and into its
+    consequent otherwise, a negation into its operand, a quantifier into the members present whose
+    clause and body carry its value, a temporal operator into its operands at the observation that
+    decides it (`winOf`, else `i`). -/
+partial def decisive (c : SemCtx) (i : Nat) (φ : Formula) (path : String) : WM (List Decisive) := do
+  let v ← valP c i φ path
+  let same (ψ : Formula) (p : String) : WM (List Decisive) := do
+    if (← valP c i ψ p).v == v.v then decisive c i ψ p else pure []
+  match φ with
+  | .cmp l op r => pure [{ site := path, ctx := c, i, l, op, r, value := v }]
+  | .and a b | .or a b => pure ((← same a s!"{path}.0") ++ (← same b s!"{path}.1"))
+  | .implies a b =>
+    if (← valP c i a s!"{path}.0").v == .f then decisive c i a s!"{path}.0" else decisive c i b s!"{path}.1"
+  | .not a => decisive c i a s!"{path}.0"
+  | .existsUser .. | .forallUser .. | .existsRegion .. | .forallRegion .. | .existsDevice .. | .forallDevice .. =>
+    let dom ← match (← get)[path]? with
+      | some d => pure (some d)
+      | none =>
+        match domainOf c φ with
+        | some d => do modify (·.insert path d); pure (some d)
+        | none => pure none
+    match dom, body φ, qVar φ with
+    | some dom, some b, some var =>
+      let isE := match φ with | .existsUser .. | .existsRegion .. | .existsDevice .. => true | _ => false
+      let p := s!"{path}[{var}]"
+      let xs ← (dom.filter fun (x, _) => presentAt c i x).mapM fun (x, kind?) => do
+        let cx := c.bindVar var x
+        let bv ← valP cx i b p
+        let clause := match kind? with
+          | none => bv
+          | some K => let kd := K[i]?.getD (R.u .outOfRange); if isE then R.and kd bv else R.implies kd bv
+        if clause.v == v.v && bv.v == v.v then decisive cx i b p else pure []
+      pure xs.flatten
+    | _, _, _ => pure []
+  | .since .. | .until .. | .rises .. | .holdsFor .. | .within .. | .onceWithin .. | .countWithin ..
+  | .always .. | .eventually .. | .atLast .. | .untilWithin .. | .definedWhen .. =>
+    let j := ((← winOf c i φ).bind (·.2)).getD i
+    let xs ← (fkids φ).zipIdx.mapM fun (ψ, k) => decisive c j ψ s!"{path}.{k}"
+    pure xs.flatten
+  | _ => pure []
+
+/-- A decisive comparison with both sides known: its sides, the difference left minus right, and the
+    relative margin |x − y| / max(|x|, |y|, 1e-9). -/
+structure Margin where
+  site : String
+  kind : String
+  head : String
+  op : String
+  t : Int
+  i : Nat
+  value : R
+  lhs : String × String   -- term, value text
+  rhs : String × String
+  diff : Q
+  rel : Float
+  params : List (String × Option Q)
+
+/-- A relative margin rounded to 1/1000. -/
+def relQ (m : Float) : Q := Q.mk' (Float.round (m * 1000)).toInt64.toInt 1000
+
+def relStr (m : Float) : String := let (num, den) := qNorm (relQ m); s!"{num}/{den}"
+
+/-- The margins of the comparisons `ds`, each side's values computed once per binding. -/
+def marginsOf (kind : String) (ds : List Decisive) : List Margin := Id.run do
+  let mut reprs : Std.HashMap String (String × String) := {}
+  let mut vals : Std.HashMap String (Array QR) := {}
+  let mut out : Array Margin := #[]
+  for d in ds do
+    let c := d.ctx
+    let p := match reprs[d.site]? with | some p => p | none => (reprStr d.l, reprStr d.r)
+    reprs := reprs.insert d.site p
+    let bk := bindingKey c.β ++ "|"
+    let L := match vals[bk ++ p.1]? with | some a => a | none => evalTAll c d.l
+    vals := vals.insert (bk ++ p.1) L
+    let Rr := match vals[bk ++ p.2]? with | some a => a | none => evalTAll c d.r
+    vals := vals.insert (bk ++ p.2) Rr
+    match L[d.i]?, Rr[d.i]? with
+    | some (.ok x), some (.ok y) =>
+      let fx := qFloat x
+      let fy := qFloat y
+      let m : Margin :=
+        { site := d.site, kind, head := cut (headStr c.β (.cmp d.l d.op d.r)) 160, op := opStr d.op,
+          t := tAt c d.i, i := d.i, value := d.value,
+          lhs := (cut (termStr c.β d.l) 160, qStr x), rhs := (cut (termStr c.β d.r) 160, qStr y),
+          diff := Q.sub x y, rel := (fx - fy).abs / max (max fx.abs fy.abs) 1e-9,
+          params := (params d.l ++ params d.r).eraseDups.map fun q => (q, c.d.ρ.param q) }
+      out := out.push m
+    | _, _ => pure ()
+  return out.toList
+
+/-- Over the observations `obs`, the decisive comparisons of `obligation` with value `want`, per
+    site the one whose relative margin is best by `better`, ordered best first. -/
+def siteMargins (c : SemCtx) (obligation : Formula) (obs : List Nat) (want : Tri) (kind : String)
+    (better : Float → Float → Bool) : EM (List Margin) := do
+  let ds ← ((obs.mapM fun i => decisive c i obligation "obligation") : WM _).run' {}
+  let ms := marginsOf kind (ds.flatten.filter (·.value.v == want))
+  let best : Std.HashMap String Margin := ms.foldl (fun acc m => match acc[m.site]? with
+    | some b => if better m.rel b.rel then acc.insert m.site m else acc
+    | none => acc.insert m.site m) {}
+  pure ((best.toList.map (·.2)).toArray.qsort (fun a b => better a.rel b.rel || (a.rel == b.rel && a.site < b.site))).toList
+
+def maxMargins : Nat := 6
+
+-- ---------------------------------------------------------------------------------------------
 -- Rendering: text and JSON from the same tree
 -- ---------------------------------------------------------------------------------------------
 
@@ -818,6 +978,17 @@ partial def itemJson : Item → Json
   | .member var is b => Json.mkObj [("member", toJson var), ("is", toJson is), ("body", itemJson b)]
   | .other r h role => Json.mkObj (rJson r ++ [("head", toJson h), ("role", toJson role)])
 
+open Lean (Json toJson) in
+def marginJson (m : Margin) : Json :=
+  let sj (s : String × String) : Json := Json.mkObj [("term", toJson s.1), ("text", toJson s.2)]
+  Json.mkObj [("site", toJson m.site), ("kind", toJson m.kind), ("head", toJson m.head), ("op", toJson m.op),
+    ("at_ms", toJson m.t), ("observation", toJson (m.i + 1)), ("value", toJson (triStr m.value.v)),
+    ("lhs", sj m.lhs), ("rhs", sj m.rhs), ("difference", toJson (qStr m.diff)), ("relative", toJson (qStr (relQ m.rel))),
+    ("params", Json.mkObj (m.params.map fun (p, q) => (p, match q with | some q => toJson (qStr q) | none => Json.null)))]
+
+def marginLine (m : Margin) : String :=
+  s!"margin: {m.kind} at t={m.t} ms: {m.lhs.1} = {m.lhs.2} {m.op} {m.rhs.2} = {m.rhs.1} (difference {qStr m.diff}, relative {qStr (relQ m.rel)})"
+
 -- ---------------------------------------------------------------------------------------------
 -- Execution as the monitor executes, one observation, and the choice of observations
 -- ---------------------------------------------------------------------------------------------
@@ -863,31 +1034,6 @@ def report (S : Setup) (r : Rule) (g : Grounding) (tl : Array (Timestamp × Verd
          applicability := ← build c i r.applicability 1,
          obligation := ← build c i r.obligation 1, because }
 
-/-- The comparisons reached through the connectives alone, and how many others lie under a
-    quantifier or a temporal operator. -/
-partial def topComparisons : Formula → List (Term × Term)
-  | .and a b | .or a b | .implies a b => topComparisons a ++ topComparisons b
-  | .not a => topComparisons a
-  | .cmp l _ r => [(l, r)]
-  | _ => []
-
-partial def allComparisons : Formula → Nat
-  | .cmp .. => 1
-  | .and a b | .or a b | .implies a b | .since a b | .until a b | .definedWhen a b
-  | .atLast _ _ _ a b | .untilWithin _ _ _ a b => allComparisons a + allComparisons b
-  | .not a | .rises a | .always a | .eventually a | .holdsFor _ _ _ a | .within _ _ _ a | .onceWithin _ _ _ a
-  | .countWithin _ _ _ a _ _ | .existsUser _ a | .forallUser _ a | .existsRegion _ _ a | .forallRegion _ _ a
-  | .existsDevice _ _ a | .forallDevice _ _ a => allComparisons a
-  | _ => 0
-
-def relMargin (L R' : Array QR) (i : Nat) : Option Float :=
-  match L[i]?, R'[i]? with
-  | some (.ok a), some (.ok b) =>
-    let x := qFloat a
-    let y := qFloat b
-    some ((x - y).abs / max (max x.abs y.abs) 1e-9)
-  | _, _ => none
-
 def argBest (xs : List (Nat × Float)) (better : Float → Float → Bool) : Option (Nat × Float) :=
   xs.foldl (fun acc p => match acc with
     | none => some p
@@ -896,45 +1042,43 @@ def argBest (xs : List (Nat × Float)) (better : Float → Float → Bool) : Opt
 def addPick (acc : List (Nat × String)) (p : Nat × String) : List (Nat × String) :=
   if acc.any (·.1 == p.1) then acc else acc ++ [p]
 
-/-- The observations `--scan` explains, each with the reason it was chosen, and what the choice
-    left out. -/
+/-- The observations `--scan` explains, each with the reason it was chosen, what the choice left
+    out, and the margins of the grounding (at most `maxMargins`): violated somewhere, per site the
+    deepest decisive violation; else engaged somewhere, per site the closest decisive compliance. -/
 def choose (S : Setup) (r : Rule) (g : Grounding) (tl : Array (Timestamp × Verdict)) (k : Nat)
-    (inW : Nat → Bool := fun _ => true) : EM (List (Nat × String) × List String) := do
+    (inW : Nat → Bool := fun _ => true) : EM (List (Nat × String) × List String × List Margin) := do
   let c := S.ctx g.binding
   let n := tl.size
   let tag (i : Nat) := ((tl[i]?).map (·.2.tag)).getD ""
   let idx := (List.range n).filter inW
   let viol := idx.filter fun i => tag i == "violated" && (i == 0 || !inW (i - 1) || tag (i - 1) != "violated")
   if !viol.isEmpty then
-    return ((viol.take k).map (·, "first observation of a violated interval"),
-            if viol.length > k then [s!"violated intervals: {k} of {viol.length} explained"] else [])
+    let ms ← siteMargins c r.obligation (idx.filter (tag · == "violated")) .f "deepest_violation" (· > ·)
+    let picks := (viol.take k).map (·, "first observation of a violated interval")
+    let picks := match ms.head? with
+      | some m => addPick picks (m.i, s!"the deepest violation in the window: `{cut m.head 60}` (relative margin {relStr m.rel})")
+      | none => picks
+    return (picks, if viol.length > k then [s!"violated intervals: {k} of {viol.length} explained"] else [], ms.take maxMargins)
   let eng := r.engagedAll c
   let engaged := idx.filter fun i => (eng[i]?.map (·.v == .t)).getD false && tag i != "not_applicable"
   if !engaged.isEmpty then
-    let tops := topComparisons r.obligation
-    let skipped := allComparisons r.obligation - tops.length
     let mut picks : List (Nat × String) := []
     if let some i := engaged.find? (tag · == "unknown") then
       picks := addPick picks (i, "first engaged observation whose verdict is unknown")
-    let compliant := engaged.filter (tag · == "compliant")
-    for (l, rt) in tops do
-      let L := evalTAll c l
-      let Rr := evalTAll c rt
-      if let some (i, m) := argBest (compliant.filterMap fun i => (relMargin L Rr i).map (i, ·)) (· < ·) then
-        let (num, den) := qNorm (Q.mk' (Float.round (m * 1000)).toInt64.toInt 1000)
-        picks := addPick picks (i, s!"engaged observation at which `{cut (termStr c.β l) 60}` is relatively closest to `{cut (termStr c.β rt) 60}` (margin {num}/{den})")
+    let ms ← siteMargins c r.obligation (engaged.filter (tag · == "compliant")) .t "closest_compliance" (· < ·)
+    for m in ms do
+      picks := addPick picks (m.i, s!"engaged observation at which `{cut m.lhs.1 60}` is relatively closest to `{cut m.rhs.1 60}` (margin {relStr m.rel})")
     if picks.isEmpty then
-      picks := [(engaged.head!, "first engaged observation (no comparison of the obligation outside quantifiers and temporal operators decides a margin)")]
-    let notes := (if skipped > 0 then [s!"comparisons not searched for a margin (under a quantifier or a temporal operator): {skipped}"] else [])
-      ++ (if picks.length > k then [s!"observations: {k} of {picks.length} explained"] else [])
-    return (picks.take k, notes)
+      picks := [(engaged.head!, "first engaged observation (no decisive comparison of the obligation has both sides known at an engaged compliant observation)")]
+    let notes := if picks.length > k then [s!"observations: {k} of {picks.length} explained"] else []
+    return (picks.take k, notes, ms.take maxMargins)
   let parts := r.binders.map (·.cls) ++ conj r.applicability
   let arrs ← parts.mapM (allAt c)
   let present := idx.filter fun i => g.assign.all fun (_, t) => (S.scenes[i]!).tracks.contains t
   let scored := present.map fun i => (i, Float.ofNat (arrs.filter (fun a => (a[i]?.map (·.v == .t)).getD false)).length)
   match argBest scored (· > ·) with
-  | some (i, s) => return ([(i, s!"never engaged; the observation at which the most binder classes and applicability conjuncts hold ({s.toUInt64} of {parts.length}; a count, not a distance)")], [])
-  | none => return ([(idx.headD 0, "never engaged, and no observation has every bound track present")], [])
+  | some (i, s) => return ([(i, s!"never engaged; the observation at which the most binder classes and applicability conjuncts hold ({s.toUInt64} of {parts.length}; a count, not a distance)")], [], [])
+  | none => return ([(idx.headD 0, "never engaged, and no observation has every bound track present")], [], [])
 
 def bindingStr (g : Grounding) : String := ", ".intercalate (g.assign.map fun (n, t) => s!"{n}=track {t}")
 
@@ -1044,14 +1188,15 @@ def main (args : List String) : IO UInt32 := do
       if !json && (sup.tag != "supported" || chosen.length < total) then
         IO.println s!"rule {rid}: support {sup.tag}{if sup.absent.isEmpty then "" else s!" (absent: {", ".intercalate sup.absent})"}; {chosen.length} of {total} grounding(s) explained"
       for (g, tl, ep) in chosen do
-        let picks : List (Nat × String) × List String ← match atT? with
+        let sel : List (Nat × String) × List String × List Margin ← match atT? with
           | some atT =>
             match (List.range S.n).find? (fun j => S.scenes[j]!.t == atT) with
-            | some i => pure ([(i, "")], [])
+            | some i => pure ([(i, "")], [], [])
             | none => IO.eprintln s!"explain: no observation at t={atT}"; return (2 : UInt32)
           | none => pure (Id.run ((choose S r g tl k inW).run' {}))
+        let (picks, notes, margins) := sel
         if vals then
-          let (i, _) := picks.1.head!
+          let (i, _) := picks.head!
           let (xs, cutV) := Id.run ((allValues S r g i).run' {})
           if json then
             out := out.push (Lean.Json.mkObj [("binding", Lean.Json.mkObj (g.assign.map fun (n, t) => (n, Lean.toJson t))),
@@ -1062,13 +1207,18 @@ def main (args : List String) : IO UInt32 := do
             for x in xs do
               IO.println s!"  {x.path} [{x.binding}] {triStr x.value.v}: {x.cmp.lhs.term} = {sideStr x.cmp.lhs}  {x.cmp.op}  {sideStr x.cmp.rhs} = {x.cmp.rhs.term}"
         else
-          let rps : List Report := Id.run ((picks.1.mapM fun (i, why) => report S r g tl i why).run' {})
+          let rps : List Report := Id.run ((picks.mapM fun (i, why) => report S r g tl i why).run' {})
           if json then
-            out := out.push (Lean.Json.mkObj [("binding", Lean.Json.mkObj (g.assign.map fun (n, t) => (n, Lean.toJson t))),
-              ("episode", Lean.toJson ep.tag), ("episode_reasons", Lean.toJson (ep.reasons.map UnknownReason.tag |>.eraseDups)),
-              ("choice_notes", Lean.toJson picks.2), ("explanations", Lean.Json.arr (rps.map (reportJson rid g)).toArray)])
+            let fields : List (String × Lean.Json) :=
+              [("binding", Lean.Json.mkObj (g.assign.map fun (n, t) => (n, Lean.toJson t))),
+               ("episode", Lean.toJson ep.tag), ("episode_reasons", Lean.toJson (ep.reasons.map UnknownReason.tag |>.eraseDups)),
+               ("choice_notes", Lean.toJson notes)]
+              ++ (if scan then [("margins", Lean.Json.arr (margins.map marginJson).toArray)] else [])
+              ++ [("explanations", Lean.Json.arr (rps.map (reportJson rid g)).toArray)]
+            out := out.push (Lean.Json.mkObj fields)
           else
-            for n in picks.2 do IO.println s!"note: {n}"
+            for n in notes do IO.println s!"note: {n}"
+            for m in margins do IO.println (marginLine m)
             for rp in rps do
               for l in (reportText rid g rp).take maxLines do IO.println l
       if json then
