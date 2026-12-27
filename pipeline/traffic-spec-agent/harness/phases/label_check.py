@@ -44,11 +44,18 @@ judges.
 
 The evidence for an eligible recording that does not match is the Explain report of each of the
 law's rules for the groundings that judge the ego, with each grounding's whole binding, at the
-observations `--scan` chooses. The groundings whose episode verdict is the rule's joined verdict
+observations `--scan` chooses: within the recording's label window (`--from`, `--to`) where its
+label has one, else on the whole trace. The groundings whose episode verdict is the rule's joined verdict
 decide it and come first, in report order, then the others; at most `Limits.explain_groundings`
 are explained per rule, and a cut is stated with how many deciding groundings it left out. A report is pruned at structural boundaries to stay valid JSON, with every pruned list
-marked; the whole report is kept as a file when an artifact folder is given. An Explain that
-fails or passes its own deadline is a diagnostic failure and changes nothing in the score.
+marked; the whole report is kept as a file when an artifact folder is given. Each report gives, per
+grounding, its margins: per comparison site of the rule, the extreme over the scanned stretch (the
+deepest violation, or the closest a compliant comparison came to its bound), both sides with their
+values and their difference. When the law goes to a label repair, each matched plain-labelled
+recording is explained as well, for the first grounding that decides each rule's verdict and over
+the same stretch, and only those margins are kept (`LawCheck.margins`): what a repair must keep, in
+values. An Explain that fails or passes its own deadline is a diagnostic failure and changes nothing
+in the score, the statuses or the outcome.
 """
 from __future__ import annotations
 
@@ -105,6 +112,7 @@ class LawCheck:
     versions: dict = field(default_factory=dict)   # what the check is bound to, when it ran on a candidate library
     source_check: dict = field(default_factory=dict)   # the source report of its recordings (`recorded.source_check`): reported, never scored
     parameters: dict = field(default_factory=dict)     # the reading's parameters its rules read (`law_parameters`)
+    margins: dict = field(default_factory=dict)        # matched recording id → [{rule, binding, margins}]: evidence only, never scored
 
     @property
     def summary(self) -> dict:
@@ -139,7 +147,8 @@ class LawCheck:
                 "scored": [s.to_dict() for s in self.scored], "evidence": [_evidence_dict(e) for e in self.evidence],
                 **({"versions": self.versions} if self.versions else {}),
                 **({"source_check": self.source_check} if self.source_check else {}),
-                **({"parameters": self.parameters} if self.parameters else {})}
+                **({"parameters": self.parameters} if self.parameters else {}),
+                **({"margins": self.margins} if self.margins else {})}
 
 
 def _evidence_dict(e: Evidence) -> dict:
@@ -395,33 +404,56 @@ def parameters_block(ps: dict) -> list[str]:
     return out
 
 
-def run_explain(explain: Path, files: dict[str, Path], rule: str, binding: dict, reading: Path, lim: Limits,
-                artifacts: Path | None = None, rid: str | None = None) -> Evidence:
-    """Explain's report of one grounding at the observations `--scan` chooses on the whole trace. The
-    evidence names the recording `rid` (its key among several datasets), by default the trace's folder
-    name."""
+def explain_report(explain: Path, files: dict[str, Path], rule: str, binding: dict, reading: Path, lim: Limits,
+                   window: tuple | list | None = None) -> tuple[dict | None, str, str]:
+    """Explain's whole report of one grounding at the observations `--scan` chooses: within `window`
+    ([start, end] trace milliseconds, passed as `--from <floor start> --to <ceil end>`) when given,
+    else on the whole trace. Returns the report, Explain's output as printed, and an error (empty when
+    the report was read)."""
+    import math
     refuse_if_deferred("Explain on a recording")
     cmd = [str(explain), "--manifest", str(files["manifest"]), "--reading", str(reading), "--rule", rule]
     for name, track in binding.items():
         cmd += ["--bind", f"{name}={track}"]
-    cmd += ["--scan", "--json", str(files["trace"])]
-    rid = rid or files["trace"].parent.name
+    cmd += ["--scan"]
+    if window is not None:
+        cmd += ["--from", str(math.floor(window[0])), "--to", str(math.ceil(window[1]))]
+    cmd += ["--json", str(files["trace"])]
     try:
         with slot(lim):
             p = subprocess.run(cmd, capture_output=True, text=True, timeout=lim.explain_s, preexec_fn=_limit(lim.memory_gb))
     except subprocess.TimeoutExpired:
-        return Evidence(rid, rule, binding, False, error=f"explain did not finish within {lim.explain_s:.0f} s")
+        return None, "", f"explain did not finish within {lim.explain_s:.0f} s"
     if p.returncode != 0:
-        return Evidence(rid, rule, binding, False, error=p.stderr.strip()[-400:])
+        return None, "", p.stderr.strip()[-400:]
     try:
-        report = json.loads(p.stdout)
+        return json.loads(p.stdout), p.stdout, ""
     except json.JSONDecodeError as e:
-        return Evidence(rid, rule, binding, False, error=f"explain output is not JSON: {e}")
+        return None, "", f"explain output is not JSON: {e}"
+
+
+def margins_of(report) -> list[dict]:
+    """The margins Explain gives in a report, over its groundings in report order (a grounding without
+    them, as an older Explain prints it, gives none)."""
+    groundings = report.get("groundings") if isinstance(report, dict) else None
+    return [m for g in groundings or [] if isinstance(g, dict) for m in g.get("margins") or [] if isinstance(m, dict)]
+
+
+def run_explain(explain: Path, files: dict[str, Path], rule: str, binding: dict, reading: Path, lim: Limits,
+                artifacts: Path | None = None, rid: str | None = None, window: tuple | list | None = None) -> Evidence:
+    """Explain's report of one grounding at the observations `--scan` chooses, within the label's
+    `window` when given, else on the whole trace (`explain_report`). The evidence names the recording
+    `rid` (its key among several datasets), by default the trace's folder name."""
+    refuse_if_deferred("Explain on a recording")
+    rid = rid or files["trace"].parent.name
+    report, text, error = explain_report(explain, files, rule, binding, reading, lim, window)
+    if error:
+        return Evidence(rid, rule, binding, False, error=error)
     kept = ""
     if artifacts is not None:
         artifacts.mkdir(parents=True, exist_ok=True)
         name = f"{rid}__{rule}__{'_'.join(f'{k}{v}' for k, v in binding.items())}.json"
-        (artifacts / name).write_text(p.stdout, encoding="utf-8")
+        (artifacts / name).write_text(text, encoding="utf-8")
         kept = str(artifacts / name)
     small, pruned = prune(report, lim.evidence_chars)
     return Evidence(rid, rule, binding, True, small, pruned, kept)
@@ -515,7 +547,7 @@ def check_law(law_id: str, rules: list[str], law_of: dict[str, str], ds: dataset
                 deciding = [g for g in x.judged if g.verdict == x.verdict]
                 ordered = deciding + [g for g in x.judged if g.verdict != x.verdict]
                 for g in ordered[:lim.explain_groundings]:
-                    ev.append(run_explain(explain, files, r, g.binding, reading, lim, artifacts, rid))
+                    ev.append(run_explain(explain, files, r, g.binding, reading, lim, artifacts, rid, lab.window_ms))
                 if len(ordered) > lim.explain_groundings:
                     left = max(0, len(deciding) - lim.explain_groundings)
                     notes.append(f"{short_id(rid)} {r}: {len(ordered) - lim.explain_groundings} of {len(ordered)} groundings "
@@ -523,13 +555,32 @@ def check_law(law_id: str, rules: list[str], law_of: dict[str, str], ds: dataset
                 if not x.judged:
                     notes.append(f"{short_id(rid)} {r}: no grounding binds the ego, so nothing to explain "
                                  "(the rule never engaged the subject)")
-        return s, ev
+        # what a matched recording would give for its margins: each rule's first grounding deciding its verdict
+        asks = [] if s.status != "match" or lab.verdict is None or s.failure is not None or not results else \
+            [(rid, files, r, g.binding, lab.window_ms) for r in expected
+             for x in [results.get(r)] if x and x.support != "unsupported"
+             for g in [next((g for g in x.judged if g.verdict == x.verdict), None)] if g is not None]
+        return s, ev, asks
+
+    def margin(ask):
+        rid, files, r, binding, window = ask
+        report, _text, error = explain_report(explain, files, r, binding, reading, lim, window)
+        return rid, r, binding, margins_of(report) if not error else [], error
 
     with ThreadPoolExecutor(max(1, lim.jobs)) as pool:
         out = list(pool.map(one, rows))
-    scored = [s for s, _ in out]
-    complete = bool(expected) and not unavailable
-    return LawCheck(law_id, expected, outcome_of(scored, complete), scored, [e for _, ev in out for e in ev], ds.data_version, notes)
+        scored = [s for s, _, _ in out]
+        complete = bool(expected) and not unavailable
+        outcome = outcome_of(scored, complete)
+        margins: dict[str, list[dict]] = {}
+        if explain is not None and outcome in REPAIR_OUTCOMES:   # evidence for the repair only: no status or outcome reads it
+            for rid, r, binding, ms, error in pool.map(margin, [a for _, _, asks in out for a in asks]):
+                if error:
+                    notes.append(f"{short_id(rid)} {r}: margins of the matched recording unavailable ({error[:200]})")
+                elif ms:
+                    margins.setdefault(rid, []).append({"rule": r, "binding": binding, "margins": ms})
+    return LawCheck(law_id, expected, outcome, scored, [e for _, ev, _ in out for e in ev], ds.data_version, notes,
+                    margins=margins)
 
 
 #: The outcomes that send a law to a label repair; every other outcome gives the law no label repair
@@ -573,19 +624,46 @@ def deciding_facts(evidence: list[Evidence]) -> list[str]:
                 walk(x, rule)
 
     for e in evidence:
-        report = e.report
-        if e.pruned and e.artifact and Path(e.artifact).is_file():
-            try:
-                report = json.loads(Path(e.artifact).read_text(encoding="utf-8"))
-            except (OSError, json.JSONDecodeError):
-                report = e.report
-        walk(report, e.rule)
+        walk(whole_report(e), e.rule)
     lines = [f"- {rule}: `{op}` = {value}, decided at {at} ms ({head}): its deciding operand held {lo}–{hi} ms, "
              f"{n} observation(s)" + "".join(f"; there `{h}` is {v} ({lt} {o} {rt})" for h, v, lt, o, rt in cmps)
              for (rule, op, at, lo, hi), (n, head, value, cmps)
              in sorted(holds.items(), key=lambda kv: (kv[1][0], kv[0][0], kv[0][2] or 0))]
     margins = margins[:2]
     return lines[:DECIDING_FACTS_MAX - len(margins)] + margins
+
+
+def whole_report(e: Evidence):
+    """An evidence record's report as Explain gave it: a pruned one read whole from the file the check
+    kept (`artifact`), else what the record holds."""
+    if e.pruned and e.artifact and Path(e.artifact).is_file():
+        try:
+            return json.loads(Path(e.artifact).read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            pass
+    return e.report
+
+
+MARGIN_KINDS = {"deepest_violation": "deepest violation", "closest_compliance": "closest compliance"}
+MARGINS_HEAD = ("Margins in the window (per comparison site of each rule, the extreme over the label window or the whole "
+                "trace: the deepest violation, or the closest a compliant comparison came to its bound; values as Core "
+                "computes them for the rule):")
+
+
+def margin_text(m: dict) -> str:
+    """One margin as the evidence states it: its kind, instant, both sides with their terms, and the difference."""
+    lhs, rhs = m.get("lhs") or {}, m.get("rhs") or {}
+    return (f"{MARGIN_KINDS.get(m.get('kind'), m.get('kind'))} at {m.get('at_ms')} ms: `{lhs.get('term')}` = {lhs.get('text')} "
+            f"{m.get('op')} {rhs.get('text')} = `{rhs.get('term')}` (difference {m.get('difference')}, relative {m.get('relative')})")
+
+
+def margin_lines(evidence: list[Evidence]) -> list[str]:
+    """The margins of a recording's Explain reports (`margins_of`), one line each, with the rule and binding."""
+    out = []
+    for e in evidence:
+        bind = ", ".join(f"{k}={v}" for k, v in e.binding.items())
+        out += [f"- {e.rule} ({bind}): {margin_text(m)}" for m in margins_of(whole_report(e))]
+    return out
 
 
 #: The most comparisons of a deciding operand a line of `deciding_facts` gives.
@@ -619,8 +697,9 @@ def render_evidence(chk: LawCheck) -> str:
     """The `## Label mismatches` block for the planner: the contract, the goal (`goal_for` of an
     outcome in `REPAIR_OUTCOMES`; for any other outcome, that the check gives the law no label repair
     goal and its results are context only), the fixed comparison set, the parameters the law's rules
-    read with their values, and each eligible recording that does not match with its deciding facts
-    (`deciding_facts`) and its derivations. No trace, video or mapping."""
+    read with their values, and each eligible recording that does not match with its margins
+    (`margin_lines`), its deciding facts (`deciding_facts`) and its derivations. No trace, video or
+    mapping."""
     eligible = [s for s in chk.scored if s.label is not None]
     if chk.outcome not in REPAIR_OUTCOMES:
         goal = " The label check gives this law no label repair goal: its results are context only."
@@ -665,7 +744,11 @@ def render_evidence(chk: LawCheck) -> str:
         for r, x in sorted(s.rules.items()):
             out.append(f"- {r}: verdict {x.get('verdict')}, support {x.get('support')}"
                        + (f", absent {', '.join(x.get('absent', []))}" if x.get("absent") else ""))
-        facts = deciding_facts([e for e in chk.evidence if e.recording_id == s.recording_id and e.ok])
+        own = [e for e in chk.evidence if e.recording_id == s.recording_id and e.ok]
+        margins = margin_lines(own)
+        if margins:
+            out += [MARGINS_HEAD] + margins
+        facts = deciding_facts(own)
         if facts:
             out.append("Deciding facts (read from the derivations below, shortest hold first; each temporal operator with the "
                        "observation that decides it, how long its operand kept its value there, and the operand's comparisons "

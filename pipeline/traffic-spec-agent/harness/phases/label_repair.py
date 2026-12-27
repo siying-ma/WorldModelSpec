@@ -38,7 +38,8 @@ The candidate is verified with the label hook (the law's repair goal; no law it 
 or a decided recording) and the concept review hook; committed, the law is routed again by its new
 check (a kept repair is not an aligned law), the law's new route in the same commit; rolled back,
 the law stays awaiting its repair, the attempt counted, the candidate kept for diagnosis and what it
-failed shown to the law's next repair.
+failed shown to the law's next repair, with what each earlier session of the law changed
+(`attempts_block`: records, parameter values, Lean files, change requests, the opening of its summary).
 A repair that has not ended (a part that did not run, a report not decided) stays the law's active
 repair, in its own directory whatever the iteration: taken up again without a new session while
 what it was asked on is unchanged, asked again in a new directory once a commit changed it.
@@ -625,6 +626,74 @@ def previous_block(st: dict) -> str:
     return "\n".join(out) + "\n"
 
 
+#: How much of an earlier session's own summary `attempts_block` shows, and of a change request's target.
+SUMMARY_SHOWN, TARGET_SHOWN = 600, 160
+ATTEMPTS_HEAD = ("Earlier repair sessions of this law: what each changed and how it ended (their directories are not readable; "
+                 "do not repeat a change that was rolled back unless the evidence now shows why it would pass):")
+
+
+def _attempt_facts(d: Path) -> list[str]:
+    """What one ended repair session wrote, read from its directory: the records it revised, the parameter
+    values it proposed, the library files its `lean.diff` touched, its change requests, and the opening of
+    its own summary. A file missing or garbled is left out."""
+    out = []
+    try:
+        lines = [l for l in (d / "record.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    except OSError:
+        lines = []
+    revised, proposals = [], []
+    for line in lines:
+        try:
+            r = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(r, dict):
+            continue
+        ident = r.get("node_id") if isinstance(r.get("node_id"), str) else r.get("concept_id") if isinstance(r.get("concept_id"), str) else None
+        if ident:
+            revised.append(f"`{ident}`" + (" (withdrawn)" if r.get("withdraw") else ""))
+        proposals += [f"`{q.get('name')}` = {q.get('value')} {q.get('unit')}" for q in r.get("param_proposals") or [] if isinstance(q, dict)]
+    if revised:
+        out.append("records revised: " + ", ".join(revised))
+    if proposals:
+        out.append("parameter values proposed: " + ", ".join(proposals))
+    try:
+        touched = diff_files((d / "lean.diff").read_text(encoding="utf-8"))
+    except OSError:
+        touched = []
+    if touched:
+        out.append("Lean files its diff changed: " + ", ".join(f"`{f}`" for f in touched))
+    try:
+        reqs = json.loads((d / "change_request.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        reqs = []
+    for q in reqs if isinstance(reqs, list) else []:
+        if isinstance(q, dict):
+            out.append(f"change request: {q.get('type')} on {q.get('object')}: {' '.join(str(q.get('target', '')).split())[:TARGET_SHOWN]}")
+    try:
+        summary = json.loads((d / "session_result.json").read_text(encoding="utf-8"))["result"]["result"]
+    except (OSError, json.JSONDecodeError, KeyError, TypeError):
+        summary = None
+    if isinstance(summary, str) and summary.strip():
+        out.append("its own summary begins: " + " ".join(summary.split())[:SUMMARY_SHOWN].rstrip())
+    return out
+
+
+def attempts_block(run, st: dict) -> str:
+    """Every ended repair session of the law whose directory is in the run (`attempts`, in order): its
+    number, iteration, candidate, result and outcome, and what it changed (`_attempt_facts`), so that a
+    session never given an earlier one's directory does not repeat its change blindly. Empty when there is
+    none."""
+    out = []
+    for a in st.get("attempts") or []:
+        if not isinstance(a, dict) or not a.get("dir") or not (run.dir / a["dir"]).is_dir():
+            continue
+        out.append(f"- session {a.get('session')} (iteration {a.get('iteration')}, candidate `{a.get('candidate')}`): {a.get('result')}"
+                   + (f"; {a['outcome']}" if a.get("outcome") else ""))
+        out += [f"  - {f}" for f in _attempt_facts(run.dir / a["dir"])]
+    return "\n".join(["", ATTEMPTS_HEAD] + out) + "\n" if out else ""
+
+
 def prompt_parts(run, txn, law: corpus.Law, onto, repairs: int, line: str = "label", row: dict | None = None,
                  findings: str = "") -> dict[str, str]:
     """The `node_repair.md` parts of a law-level repair on its `line` (`label`, `joint` or `review`, `review_repair.line_of`): the
@@ -647,7 +716,8 @@ def prompt_parts(run, txn, law: corpus.Law, onto, repairs: int, line: str = "lab
 def law_state(run, law: str, repairs: int, line: str = "label", row: dict | None = None) -> str:
     """The law's state as a repair on its `line` is shown it: the label check's sentence where it was
     label-checked, the repair goal only where its labels disagree, the review's sentence with `row`,
-    and how the law's previous repair ended (`previous_block`)."""
+    what each earlier repair session of the law changed (`attempts_block`), and how the law's previous
+    repair ended (`previous_block`)."""
     from . import review_repair
     st = run.label_states[law]
     limit = review_repair.attempt_limit(run, law) if line != "label" else run.opts.label_repair_attempts + granted(st)
@@ -663,7 +733,7 @@ def law_state(run, law: str, repairs: int, line: str = "label", row: dict | None
                  f"{goal} Label repair {repairs + 1} of {limit} for this law.\n")
     if row is not None:
         state += review_repair.review_verdict(row, repairs + 1, limit, own_count=line == "review")
-    return "## The law's state\n\n" + state + previous_block(st)
+    return "## The law's state\n\n" + state + attempts_block(run, st) + previous_block(st)
 
 
 def shown_findings(run, law: str, line: str, row: dict | None) -> str:
@@ -1298,13 +1368,19 @@ SOURCE_REPORTS = "source_check.json"
 #: others counted by label), instants per grounding, groundings per rule, atoms per kind of lack, and
 #: recordings named per atom.
 MATCHES_SHOWN, INSTANTS_SHOWN, GROUNDINGS_SHOWN, LACKS_SHOWN, NAMED_SHOWN = 12, 3, 2, 12, 4
+#: The margins shown per rule of a recording that matches.
+MARGINS_SHOWN = 3
 #: What the section on the recordings that match asks of a repair, and how to read it.
 MATCHING_GOAL = ("The repaired rules must keep every recording that matches now matching and decided, and must not come "
                  "to depend on an atom these recordings lack.")
 MATCHING_HOW = ("Each line gives a recording's plain label, the law's verdict, and per rule its verdict with the instants "
                 "(milliseconds on the trace's clock) at which a grounding that judges the subject held that verdict; a rule "
                 "that never engaged the subject shows none, and an instant marked unknown is one where the rule gives no "
-                "verdict already. No trace, video or mapping is shown.")
+                "verdict already. Where the check has them, the line ends with the margins of each rule's deciding grounding "
+                "(per comparison site, over the label window or the whole trace: the deepest violation, or the closest a "
+                "compliant comparison came to its bound), both sides' values as Core computes them and their difference: "
+                "how far a changed value or bound may move before the recording stops matching. No trace, video or "
+                "mapping is shown.")
 MATCHING_LACKS = ("What the source report finds these recordings lack (a report computed when the run fixed its comparison "
                   "set: it shows no adapter defect and obliges no rule change). Where a rule comes to read an atom a "
                   "recording lacks, that recording's verdict there is unknown:")
@@ -1341,6 +1417,20 @@ def _rule_line(rule: str, x: dict) -> str:
     return f"{rule} {verdict}{shown}{absent}"
 
 
+def _margins(entries: list) -> str:
+    """The margins of a matched recording's deciding groundings (the check's `margins` of it), at most
+    `MARGINS_SHOWN` per rule, each with its rule, kind, instant, both sides and their difference."""
+    parts = []
+    for e in entries or []:
+        if not isinstance(e, dict):
+            continue
+        for m in [m for m in e.get("margins") or [] if isinstance(m, dict)][:MARGINS_SHOWN]:
+            parts.append(f"{e.get('rule')}: {label_check.MARGIN_KINDS.get(m.get('kind'), m.get('kind'))} at {m.get('at_ms')} ms, "
+                         f"{(m.get('lhs') or {}).get('text')} {m.get('op')} {(m.get('rhs') or {}).get('text')} "
+                         f"(difference {m.get('difference')})")
+    return f" — margins: {'; '.join(parts)}" if parts else ""
+
+
 def _named(rids: list[str], of: int) -> str:
     """The recordings `rids` among `of`, by their short ids (at most `NAMED_SHOWN`), or `all` of them."""
     if len(rids) == of:
@@ -1352,7 +1442,8 @@ def _named(rids: list[str], of: int) -> str:
 def matching_block(run, st: dict) -> str:
     """The plain-labelled recordings the law's committed check matches, for a repair session to keep:
     the goal (`MATCHING_GOAL`); per recording (at most `MATCHES_SHOWN`, the rest counted by label) its
-    label, the law's verdict and each rule's verdict with the instants that decided it; and, from the
+    label, the law's verdict and each rule's verdict with the instants that decided it, and the margins
+    the check kept for it (`_margins`); and, from the
     run's stored source reports (`SOURCE_REPORTS`, nothing computed again), the atoms these recordings'
     source declares absent (case ii) and those it declares observed yet lacks on some entity (case iii),
     atoms lacking on the same recordings on one line (at most `LACKS_SHOWN` lines of each case). Empty
@@ -1366,7 +1457,8 @@ def matching_block(run, st: dict) -> str:
            f"{len(matches)} of the law's {len(eligible)} plain-labelled recording(s) match now. {MATCHING_HOW}"]
     for s in matches[:MATCHES_SHOWN]:
         rules = "; ".join(_rule_line(r, x) for r, x in sorted((s.get("rules") or {}).items()))
-        out.append(f"- `{label_check.short_id(s['recording_id'])}`: label {s['label']}, the law's verdict {s['verdict']} — {rules}")
+        out.append(f"- `{label_check.short_id(s['recording_id'])}`: label {s['label']}, the law's verdict {s['verdict']} — {rules}"
+                   + _margins(((chk or {}).get("margins") or {}).get(s["recording_id"])))
     rest = matches[MATCHES_SHOWN:]
     if rest:
         by: dict[str, int] = {}
@@ -1500,16 +1592,19 @@ COUNTED = ("rolled_back", "refused", "requested", "gap", "dependency_report", "d
 def attempt_row(run, st: dict, result: str, counted: bool, kept: bool = False, candidate: str | None = None) -> dict:
     """The row of the law's attempt record (`attempts`) for its active repair session ending now: the
     session's number and directory, its iteration and candidate, what became of it, whether it counted
-    against the law's attempts and whether it was kept, and why an earlier pass of it stopped unfinished."""
+    against the law's attempts and whether it was kept, how it ended in words where the repair stated it
+    (`last_outcome`), and why an earlier pass of it stopped unfinished."""
     act = st.get("active") or {}
     return {"session": int(st.get("sessions", 0)) + 1, "dir": act.get("dir"), "iteration": run.iteration, "candidate": candidate,
-            "result": result, "counted": counted, "kept": kept, **({"interrupted": act["interrupted"]} if act.get("interrupted") else {})}
+            "result": result, "counted": counted, "kept": kept, **({"outcome": st["last_outcome"]} if st.get("last_outcome") else {}),
+            **({"interrupted": act["interrupted"]} if act.get("interrupted") else {})}
 
 
 def session_ended(run, st: dict, result: str, counted: bool, candidate: str | None = None) -> None:
     """The law's active repair session ended without a commit: its row appended to the law's attempt
-    record, its count of sessions advanced (the next repair is asked in a new directory, never given this
-    one's answer), the attempt counted when `counted`, and the active repair removed."""
+    record, its count of sessions advanced (the next repair is asked in a new directory and is never given
+    this one's directory, but is shown what it changed and how it ended, `attempts_block`), the attempt
+    counted when `counted`, and the active repair removed."""
     st["attempts"] = list(st.get("attempts") or []) + [attempt_row(run, st, result, counted, candidate=candidate)]
     st["sessions"] = int(st.get("sessions", 0)) + 1
     if counted:
