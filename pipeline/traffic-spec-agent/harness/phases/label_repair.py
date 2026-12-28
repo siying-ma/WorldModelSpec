@@ -760,9 +760,25 @@ def replan_evidence(run, law: str, repairs: int, line: str, row: dict | None, wi
     return law_state(run, law, repairs, line, row) + "\n" + label + shown_findings(run, law, line, row) + "\n".join(why) + "\n"
 
 
+OPERATOR_REPAIR_NOTE = ("The repaired rules must follow every approved entry. An entry that states a standard without a value "
+                        "leaves the value to this repair: a parameter proposed from the evidence, under the parameter rules below.")
+
+
+def operator_block(law: corpus.Law, defs: list[dict]) -> str:
+    """The entries of the operator's record that bear on the law's words (`spec_render.operator_entries`,
+    as the spec review is shown them), shown on the law and the definitions that apply; "" when none does."""
+    from . import spec_render
+    sources = {law.id: law.text, **{d["id"]: d.get("text", "") for d in defs if d.get("id")}}
+    entries = spec_render.operator_entries({law.id: law.text}, sources)
+    if not entries:
+        return ""
+    return "\n" + "\n".join([spec_render.OPERATOR_HEAD, *spec_render.operator_lines(entries), "", OPERATOR_REPAIR_NOTE]) + "\n"
+
+
 def law_parts(run, txn, law: corpus.Law, onto) -> dict[str, str]:
     """The parts of a law-level repair's `node_repair.md` prompt that are the law's and the
-    vocabulary's own, the same for a label and a review repair: every part but `verdict` and `evidence`."""
+    vocabulary's own, the same for a label and a review repair: every part but `verdict` and `evidence`;
+    the law's part ends with the operator's entries on its words (`operator_block`)."""
     from .plan import parameter_catalogue, declaration_catalogue, definitions_for, FIXED_NODE_KEYS
     view = txn.view
     nodes = law_nodes(view, law.id)
@@ -772,9 +788,11 @@ def law_parts(run, txn, law: corpus.Law, onto) -> dict[str, str]:
         for rel in shown_files(view, law.id):
             files.append(f"```lean\n-- {rel}\n{(paths.LIBRARY / rel).read_text(encoding='utf-8')}\n```")
     reading = txn.reading
+    defs = definitions_for(run, [law])
     return {
-        "law": f"## The law\n\n**{law.id}** — {law.title}\n\n{law.text}\n\nSpans (the segmentation of its nodes):\n{seg}\n",
-        "definitions": "## Definitions that apply\n\n" + corpus.render_definitions(definitions_for(run, [law]))
+        "law": f"## The law\n\n**{law.id}** — {law.title}\n\n{law.text}\n\nSpans (the segmentation of its nodes):\n{seg}\n"
+               + operator_block(law, defs),
+        "definitions": "## Definitions that apply\n\n" + corpus.render_definitions(defs)
                        + definitions_mod.render_sources(definitions_mod.cited_sources(run, [law], [Node(r) for r in nodes.values()]),
                                                         definitions_mod.CITED_HEADING),
         "node": "## The nodes of the law (every one yours to revise)\n\n" + "\n".join(

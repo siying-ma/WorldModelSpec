@@ -19,11 +19,14 @@ as history the rules read.
   verifier judges at test. `--no-focus` keeps traces whole. Test samples are never opened.
 - `exclude_<delivery>.json`: the samples of a delivery's training split left out of its dataset, each
   with its reason. These are traces or labels the data producer must correct, decided by the operator.
+- `labels_<delivery>.json`: the operator's label corrections of a delivery's training split, each with
+  its reason, applied by the reader (`--labels`); each recording's metadata keeps the ground truth's label.
 
 ## Building a dataset
 
 ```
-python3 -I pipeline/evaluation/nurec/make_delivery.py <nurec delivery> <delivery out>
+python3 -I pipeline/evaluation/nurec/make_delivery.py <nurec delivery> <delivery out> \
+    --labels pipeline/evaluation/nurec/labels_<delivery name>.json
 cd pipeline/traffic-spec-agent
 python -m recorded.dataset build <delivery out> ../datasets/<delivery name>-train \
     --exclude ../evaluation/nurec/exclude_<delivery name>.json

@@ -1,6 +1,6 @@
 """The NuRec reader: one NuRec delivery's training split written as a delivery the dataset builder reads.
 
-    python3 -I make_delivery.py <nurec delivery> <out> [--package DIR] [--library DIR] [--no-focus]
+    python3 -I make_delivery.py <nurec delivery> <out> [--package DIR] [--library DIR] [--no-focus] [--labels FILE]
     cd pipeline/traffic-spec-agent && python -m recorded.dataset build <out> <dataset> [--exclude FILE]
 
 A NuRec delivery (extracted) holds `<case>/<branch>/trace.json` and `manifest.json` for each sample,
@@ -24,7 +24,12 @@ Each training sample becomes one recording of the builder's layout (`recorded.da
 - its metadata states the window contract (`label_contract` `window-v1`) and the window its label judges,
   `label_window_ms` = [action_start_ms, action_end_ms] of the index, in trace milliseconds;
 - its label is the ground truth's: bad is `violation` (the target law was violated in the window), good is
-  `not violated` (it was not: compliant or not applicable alike).
+  `not violated` (it was not: compliant or not applicable alike); where the operator's label corrections
+  (`--labels`) name the sample, their label instead, the metadata keeping the ground truth's label and the
+  correction's reason (`label_correction`).
+The corrections file is {sample id: {"label": good or bad, "reason": text}}. It is refused when it names a
+sample that is not in the training split, a label other than good or bad, a label equal to the ground
+truth's, or a reason that is empty.
 The delivery's shared manifest is the taken-in manifest most samples share. `NUREC_DELIVERY.json`
 records the source delivery, the digest of each file read, the split counts, whether the traces were
 focused, and each sample's intake and focus record. The output is written once, into a new folder.
@@ -67,6 +72,7 @@ def main(argv: list[str]) -> int:
     p.add_argument("--package", default=str(PACKAGE), help="a verifier package: its intake code and ontology data")
     p.add_argument("--library", default=str(LIBRARY), help="the pipeline library whose full split names the atoms kept")
     p.add_argument("--no-focus", action="store_true", help="keep each trace whole instead of focusing it on the subject")
+    p.add_argument("--labels", help="the operator's label corrections: {sample id: {label, reason}}")
     a = p.parse_args(argv)
     src, out, pkg = Path(a.delivery).resolve(), Path(a.out), Path(a.package).resolve()
     if out.exists():
@@ -94,6 +100,24 @@ def main(argv: list[str]) -> int:
     if bad:
         raise SystemExit(f"split.csv names splits {bad}; only train and test are known")
     train = sorted(s for s, v in split.items() if v == "train")
+    corrections = {}
+    if a.labels:
+        lpath = Path(a.labels).resolve()
+        corrections = json.loads(lpath.read_text(encoding="utf-8"))
+        if not isinstance(corrections, dict):
+            raise SystemExit(f"{lpath}: expected {{sample id: {{label, reason}}}}")
+        for sid, c in corrections.items():
+            if sid not in train:
+                raise SystemExit(f"{lpath}: {sid} is not a sample of the training split")
+            if not isinstance(c, dict) or set(c) != {"label", "reason"}:
+                raise SystemExit(f"{lpath}: {sid}: a correction has exactly a label and a reason")
+            if c["label"] not in LABELS:
+                raise SystemExit(f"{lpath}: {sid}: label {c['label']!r} is neither good nor bad")
+            if c["label"] == truth[sid]["label"]:
+                raise SystemExit(f"{lpath}: {sid}: the ground truth's label is already {c['label']}")
+            if not str(c["reason"]).strip():
+                raise SystemExit(f"{lpath}: {sid}: the correction gives no reason")
+        read[str(lpath)] = sha(lpath.read_bytes())
     ids = json.loads((pkg / "data" / "atom_ids.json").read_text())
     kinds = pkg / "data" / "kinds.json"
 
@@ -142,12 +166,16 @@ def main(argv: list[str]) -> int:
             man = (json.dumps(taken.manifest, indent=1) + "\n").encode("utf-8")
             (d / "manifest.json").write_bytes(man)
             man_count[man] += 1
-            meta = {"recording_id": rid, "case_id": sid, "law_id": ix["target_law"], "expected_label": LABELS[gt["label"]],
+            fix = corrections.get(sid)
+            label = fix["label"] if fix else gt["label"]
+            meta = {"recording_id": rid, "case_id": sid, "law_id": ix["target_law"], "expected_label": LABELS[label],
                     "label_contract": "window-v1",
                     "label_window_ms": [float(ix["action_start_ms"]), float(ix["action_end_ms"])],
                     "trace_sha256": sha(trace), "manifest_sha256": sha(man), "status": "accepted",
                     "source_delivery": {"branch": str(branch), "clip": ix["clip_id"], "made_as": gt.get("made_as"),
                                         "review_note": gt.get("review_note")}}
+            if fix:
+                meta["label_correction"] = {"ground_truth": gt["label"], "label": label, "reason": fix["reason"]}
             (d / "metadata.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
             rows.append({"recording_id": rid, "case_id": sid, "cell_id": ix["clip_id"], "law_id": ix["target_law"],
                          "video": str(rel / "video.webm"), "trace": str(rel / "trace.json"), "metadata": str(rel / "metadata.json")})
@@ -168,7 +196,8 @@ def main(argv: list[str]) -> int:
         (s / "selection.json").write_text(json.dumps({"set_id": SET, "members": members}, indent=1) + "\n")
         record = {"reader": "nurec-v1", "source_delivery": str(src), "package": str(pkg), "focus": not a.no_focus,
                   "split": {"train": len(train), "test_left_out": sum(v == "test" for v in split.values())},
-                  "labels": dict(collections.Counter(truth[s]["label"] for s in train)),
+                  "labels": dict(collections.Counter(corrections.get(s, truth[s])["label"] for s in train)),
+                  "label_corrections": corrections,
                   "dropped_absent_atoms": dict(dropped),
                   "files_read": dict(sorted(read.items())), "intake": intake}
         (tmp / "NUREC_DELIVERY.json").write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
