@@ -779,18 +779,46 @@ def presentAt (c : SemCtx) (i : Nat) : Val → Bool
   | .region r => (c.scenes[i]!.structure? r).isSome
   | .device d => (c.scenes[i]!.device d).isSome
 
-/-- The comparisons that decide `φ`'s value at `i`: a conjunction or disjunction into the operands
-    that carry its value, an implication into its condition where that is false and into its
-    consequent otherwise, a negation into its operand, a quantifier into the members present whose
-    clause and body carry its value, a temporal operator into its operands at the observation that
-    decides it (`winOf`, else `i`). -/
-partial def decisive (c : SemCtx) (i : Nat) (φ : Formula) (path : String) : WM (List Decisive) := do
+/-- What the decisive walk finds under a node: its decisive comparisons, and whether a part of the
+    node that carries its value lies beyond the walk (`beyond`: an unexpanded concept call, a rule
+    reference, a count, a duration, a quantifier over a kind that is not a literal). A node with no
+    comparison and no such part is decided by atoms alone. -/
+structure Found where
+  ds : List Decisive := []
+  beyond : Bool := false
+deriving Inhabited
+
+/-- Decided by atoms alone: no decisive comparison and nothing beyond the walk. -/
+def Found.structural (f : Found) : Bool := f.ds.isEmpty && !f.beyond
+
+/-- A node every one of whose value-carrying operands is needed: all their comparisons. -/
+def Found.all (fs : List Found) : Found := { ds := fs.flatMap (·.ds), beyond := fs.any (·.beyond) }
+
+/-- A node any one of whose value-carrying operands decides it alone: nothing when one of them is
+    decided by atoms alone, else all their comparisons. -/
+def Found.anyOne (fs : List Found) : Found := if fs.any Found.structural then {} else Found.all fs
+
+/-- The comparisons that decide `φ`'s value at `i`. A conjunction or disjunction goes into the
+    operands that carry its value, a quantifier into the members present whose clause and body carry
+    its value; where that value is one any single operand or member decides alone (a false
+    conjunction, a true disjunction, a true existential, a false universal), and one of them is
+    decided by atoms alone, no comparison is decisive; otherwise the comparisons of all of them are.
+    A member whose clause its kind alone decides (a region or device not of the kind there)
+    contributes none. An implication goes into its condition where that is false and into its
+    consequent otherwise, a negation into its operand, a temporal operator into its operands at the
+    observation that decides it (`winOf`, else `i`). A comparison is decisive; an atom, a constant,
+    a declaration and an identity are decided without one; any other node is beyond the walk and
+    never stands for a decision by atoms alone. -/
+partial def decisive (c : SemCtx) (i : Nat) (φ : Formula) (path : String) : WM Found := do
   let v ← valP c i φ path
-  let same (ψ : Formula) (p : String) : WM (List Decisive) := do
-    if (← valP c i ψ p).v == v.v then decisive c i ψ p else pure []
   match φ with
-  | .cmp l op r => pure [{ site := path, ctx := c, i, l, op, r, value := v }]
-  | .and a b | .or a b => pure ((← same a s!"{path}.0") ++ (← same b s!"{path}.1"))
+  | .cmp l op r => pure { ds := [{ site := path, ctx := c, i, l, op, r, value := v }] }
+  | .tt | .ff | .atom .. | .asm .. | .intent .. | .fact .. | .same .. => pure {}
+  | .and a b | .or a b =>
+    let alone : Bool := match φ with | .and .. => v.v == .f | _ => v.v == .t
+    let fs ← [(a, s!"{path}.0"), (b, s!"{path}.1")].filterMapM fun (ψ, p) => do
+      if (← valP c i ψ p).v == v.v then pure (some (← decisive c i ψ p)) else pure none
+    pure (if alone then Found.anyOne fs else Found.all fs)
   | .implies a b =>
     if (← valP c i a s!"{path}.0").v == .f then decisive c i a s!"{path}.0" else decisive c i b s!"{path}.1"
   | .not a => decisive c i a s!"{path}.0"
@@ -804,22 +832,27 @@ partial def decisive (c : SemCtx) (i : Nat) (φ : Formula) (path : String) : WM 
     match dom, body φ, qVar φ with
     | some dom, some b, some var =>
       let isE := match φ with | .existsUser .. | .existsRegion .. | .existsDevice .. => true | _ => false
+      let alone : Bool := if isE then v.v == .t else v.v == .f
       let p := s!"{path}[{var}]"
-      let xs ← (dom.filter fun (x, _) => presentAt c i x).mapM fun (x, kind?) => do
+      let fs ← (dom.filter fun (x, _) => presentAt c i x).filterMapM fun (x, kind?) => do
         let cx := c.bindVar var x
         let bv ← valP cx i b p
-        let clause := match kind? with
+        let kd := kind?.map fun K => K[i]?.getD (R.u .outOfRange)
+        let clause := match kd with
           | none => bv
-          | some K => let kd := K[i]?.getD (R.u .outOfRange); if isE then R.and kd bv else R.implies kd bv
-        if clause.v == v.v && bv.v == v.v then decisive cx i b p else pure []
-      pure xs.flatten
-    | _, _, _ => pure []
+          | some k => if isE then R.and k bv else R.implies k bv
+        if clause.v != v.v then pure none
+        else if (kd.map (·.v == .f)).getD false then pure (some {})
+        else if bv.v == v.v then pure (some (← decisive cx i b p))
+        else pure none
+      pure (if alone then Found.anyOne fs else Found.all fs)
+    | _, _, _ => pure { beyond := true }
   | .since .. | .until .. | .rises .. | .holdsFor .. | .within .. | .onceWithin .. | .countWithin ..
   | .always .. | .eventually .. | .atLast .. | .untilWithin .. | .definedWhen .. =>
     let j := ((← winOf c i φ).bind (·.2)).getD i
-    let xs ← (fkids φ).zipIdx.mapM fun (ψ, k) => decisive c j ψ s!"{path}.{k}"
-    pure xs.flatten
-  | _ => pure []
+    let fs ← (fkids φ).zipIdx.mapM fun (ψ, k) => decisive c j ψ s!"{path}.{k}"
+    pure (Found.all fs)
+  | _ => pure { beyond := true }
 
 /-- A decisive comparison with both sides known at an observation: its sides, the difference left
     minus right, and the relative margin |x − y| / max(|x|, |y|, 1e-9); with the comparison and its
@@ -882,8 +915,8 @@ def marginsOf (kind : String) (ds : List Decisive) : List Margin := Id.run do
     site the one whose relative margin is best by `better`, ordered best first. -/
 def siteMargins (c : SemCtx) (obligation : Formula) (obs : List Nat) (want : Tri) (kind : String)
     (better : Float → Float → Bool) : EM (List Margin) := do
-  let ds ← ((obs.mapM fun i => decisive c i obligation "obligation") : WM _).run' {}
-  let ms := marginsOf kind (ds.flatten.filter (·.value.v == want))
+  let fs ← ((obs.mapM fun i => decisive c i obligation "obligation") : WM _).run' {}
+  let ms := marginsOf kind ((fs.flatMap (·.ds)).filter (·.value.v == want))
   let best : Std.HashMap String Margin := ms.foldl (fun acc m => match acc[m.site]? with
     | some b => if better m.rel b.rel then acc.insert m.site m else acc
     | none => acc.insert m.site m) {}
