@@ -804,8 +804,8 @@ def Found.anyOne (fs : List Found) : Found := if fs.any Found.structural then {}
     conjunction, a true disjunction, a true existential, a false universal), and one of them is
     decided by atoms alone, no comparison is decisive; otherwise the comparisons of all of them are.
     A member whose clause its kind alone decides (a region or device not of the kind there)
-    contributes none. An implication goes into its condition where that is false and into its
-    consequent otherwise, a negation into its operand, a temporal operator into its operands at the
+    contributes none. An implication goes into its condition where that is false, into its condition
+    and its consequent where it is false (both are needed), and into its consequent otherwise, a negation into its operand, a temporal operator into its operands at the
     observation that decides it (`winOf`, else `i`). A comparison is decisive; an atom, a constant,
     a declaration and an identity are decided without one; any other node is beyond the walk and
     never stands for a decision by atoms alone. -/
@@ -820,7 +820,10 @@ partial def decisive (c : SemCtx) (i : Nat) (φ : Formula) (path : String) : WM 
       if (← valP c i ψ p).v == v.v then pure (some (← decisive c i ψ p)) else pure none
     pure (if alone then Found.anyOne fs else Found.all fs)
   | .implies a b =>
-    if (← valP c i a s!"{path}.0").v == .f then decisive c i a s!"{path}.0" else decisive c i b s!"{path}.1"
+    let va ← valP c i a s!"{path}.0"
+    if va.v == .f then decisive c i a s!"{path}.0"
+    else if v.v == .f then pure (Found.all [← decisive c i a s!"{path}.0", ← decisive c i b s!"{path}.1"])
+    else decisive c i b s!"{path}.1"
   | .not a => decisive c i a s!"{path}.0"
   | .existsUser .. | .forallUser .. | .existsRegion .. | .forallRegion .. | .existsDevice .. | .forallDevice .. =>
     let dom ← match (← get)[path]? with
