@@ -192,11 +192,15 @@ feature is not better for being there, and one whose use cannot be stated is rem
   classified by what its evidence shows: a reason the rule can remove sends the law to a coverage
   repair (more recordings decided, none undone); a repair is kept only when its goal progressed (a
   mismatch now matches, or more recordings are decided) and no law it reaches regressed (a changed
-  parameter value reaches every law whose rules read it); a reason
+  parameter value reaches every law whose rules read it); a mismatch the candidate leaves unknown
+  only on reasons the data must remove (a reason handled as the data's, or a missing value of an
+  atom the source declares observed that the recording's source report finds missing) is no
+  regression, and for a semantic repair it is progress, never a match; a reason
   only the data or the
   harness can remove, or one whose cause the tag does not show, is reported and repairs nothing. A
   report-only check of each recording's source declarations against its trace is computed once with
-  the fixed set; it changes no status, and a label repair sees it only as diagnostics, which prove
+  the fixed set; it changes no status, the non-regression check reads its findings only for the
+  excuse above, and a label repair sees it only as diagnostics, which prove
   no adapter defect and oblige no rule change. A judgment-call label (one whose verdict turns on a
   parameter the pipeline chooses) names no verdict and is not compared: such a recording is labelled
   by an independent human study, outside the simulation and formalization pipelines, and its label

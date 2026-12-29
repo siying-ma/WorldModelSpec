@@ -6,8 +6,11 @@ Reason: a recording whose data contradicts its manifest makes a rule unknown or 
 applicable, and the label check cannot tell that from a rule defect; this report states, before any
 repair is paid for, which recordings carry such contradictions.
 
-It is a report and nothing else: no recording is rejected, no status, outcome, route or evidence
-changes because of it, and a recording with no finding is not certified correct.
+It is a report: no recording is rejected, no status, outcome, route or evidence changes because of
+it, and a recording with no finding is not certified correct. It is read for one excuse only: the
+label non-regression check of a repair reads a recording's case `iii` findings to excuse a recording
+committed as a mismatch that a candidate leaves unknown, when each of its `value_missing` blockers
+names an atom with such a finding and every other blocker is the data's.
 
 A recording's manifest is its source's (one per scene-graph generator or adapter version, shared by
 every recording of that source), so a declaration finding speaks of the source, seen on one trace.

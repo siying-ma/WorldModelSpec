@@ -1922,7 +1922,7 @@ def repair_law(run, ledger, training, law: corpus.Law, defs: list[dict], onto, g
                                                  adopt=tuple([first] + [f"{first}:r{j}" for j in range(1, k)] if k else ())),)
 
         def keeps(txn) -> tuple[bool, str]:
-            cmp = (label_check.compare(prior.get(law.id), txn.label_checks[law.id], lgoal)
+            cmp = (label_check.compare(prior.get(law.id), txn.label_checks[law.id], lgoal, training.data_side)
                    if line == "joint" and lgoal and law.id in txn.label_checks else None)
             return review_repair.keep(line, record, cmp)
         return SimpleNamespace(hooks=hooks, keeps=None if line == "label" else keeps, plans=plans, record=record)

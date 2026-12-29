@@ -38,6 +38,15 @@ reported as full statutory alignment. Any other law's scope is `full`: complete 
 task scope (scope readings are disclosed in the rule's reading); not a word-by-word verification of
 every qualifier of the statute.
 
+A repair's candidate is checked against each law's last committed check over the same fixed set
+(`compare`): no match may be lost and no decided recording may become undecided, with one excuse. A
+recording committed as a mismatch that the candidate leaves unknown with every blocker data-side
+(`data_side_blocker`: its handling is `data`, or it is a `value_missing` blocker whose atom has a case
+`iii` finding in that recording's own source report, `recorded.source_check`: the source declares the
+atom observed and the entity or relation is missing) is excused: the rule no longer gives a wrong
+verdict there, and what stays unknown is the data's. The source report is read for this excuse only;
+no status, outcome or route reads it.
+
 A label judges the whole recording (`recorded.labels`). The monitor runs on the whole trace with
 each grounding's reason-carrying segments (`--segments`), recorded with the groundings the label
 judges.
@@ -67,6 +76,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
+from typing import Callable, Iterable
 
 from recorded import dataset as dataset_mod
 from recorded import labels, scoring, source_check
@@ -725,7 +735,11 @@ def render_evidence(chk: LawCheck) -> str:
             "violated at least once within the window; not_violated = it was not (compliant or not applicable alike, "
             "either verdict agrees). The verdicts below are judged on the window."),
            f"Fixed comparison set: {len(eligible)} labelled recording(s) of this law (data version {chk.data_version[:12]}); "
-           f"{chk.coverage['matched']} match. Every match must stay a match and no decided recording may become undecided.", ""]
+           f"{chk.coverage['matched']} match. Every match must stay a match and no decided recording may become undecided, "
+           "with one exception: a mismatch may become unknown when every reason it is then unknown is the data's (a reason "
+           "whose handling is `data`, or a `value_missing` reason whose atom the source declares observed while the "
+           "recording's own source report finds the entity or relation missing); that recording is then no longer wrong, "
+           "and it is not a match.", ""]
     counts = {k: sum(s.status == k for s in eligible) for k in scoring.STATUSES if any(s.status == k for s in eligible)}
     out.append("Statuses: " + ", ".join(f"{k} {v}" for k, v in counts.items()))
     out += parameters_block(chk.parameters)
@@ -877,11 +891,18 @@ class Training:
     fixed: dict
     limits: Limits = field(default_factory=Limits)
     seen: dict = field(default_factory=dict)
-    sources: dict = field(default_factory=dict)     # recording id → its source report, bound to the fixed set's files
+    # recording id → its source report, bound to the fixed set's files: reported, and read by the label
+    # non-regression check for its one excuse only (`data_side`)
+    sources: dict = field(default_factory=dict)
 
     def source_summary(self, law: str) -> dict:
         """The source report of the law's recordings in the fixed set (`recorded.source_check.summary`)."""
         return source_check.summary({r: self.sources.get(r) for r in self.fixed["laws"].get(law, {}).get("recordings", [])})
+
+    def data_side(self, rid: str, blocker: dict) -> bool:
+        """Whether a blocker of recording `rid` is data-side (`data_side_blocker`), read against that
+        recording's own source report."""
+        return data_side_blocker(blocker, self.sources.get(rid))
 
     def versions(self) -> dict:
         """The label versions a candidate is bound to."""
@@ -919,7 +940,8 @@ def training_context(run_dir: Path, law_ids: list[str], dataset_path) -> Trainin
     The concurrency of the monitor and Explain is set from the memory available (`jobs_for`).
     Each recording of the set gets its source report once (`source_check.json` in the run's
     directory, bound to the trace and manifest digests the set fixes): a report, which no status,
-    outcome or route reads."""
+    outcome or route reads; the label non-regression check reads its case `iii` findings for its one
+    excuse only (`Training.data_side`)."""
     refuse_if_deferred("the training context")
     from ..store import jsonl
     import dataclasses
@@ -1023,39 +1045,75 @@ def write_check(chk: LawCheck, out: Path) -> dict[str, str]:
     return {k: str(v) for k, v in paths_.items()}
 
 
+def eligible_rows(chk) -> dict[str, dict]:
+    """Recording id → scored row (as a record) over the plain labels of a check (a `LawCheck` or its record)."""
+    rows = chk.to_dict()["scored"] if isinstance(chk, LawCheck) else chk.get("scored", [])
+    return {s["recording_id"]: s for s in rows if s.get("label") is not None}
+
+
 def eligible_statuses(chk) -> dict[str, str]:
     """Recording id → status over the plain labels of a check (a `LawCheck` or its record)."""
-    rows = chk.to_dict()["scored"] if isinstance(chk, LawCheck) else chk.get("scored", [])
-    return {s["recording_id"]: s["status"] for s in rows if s.get("label") is not None}
+    return {r: s["status"] for r, s in eligible_rows(chk).items()}
 
 
-def compare(prev, new, goal: str | None = None) -> dict:
+def data_side_blocker(blocker: dict, report: dict | None) -> bool:
+    """Whether a blocker (`scoring.blockers_of`) is the data's to remove, read against its recording's
+    own source report (`recorded.source_check`): its handling is `data` (the source declares the atom
+    absent or for the subject only, a declaration, sampling or identity gap, an unsupported rule), or
+    it is a `value_missing` blocker (`absent_atom:<accessor>`) whose atom, the longest atom of the
+    report's findings the accessor spells (`scoring.atom_of`), has a case `iii` finding there: the
+    source declares the atom observed and the entity or relation is missing. A report with no
+    findings (none, or unreadable) excuses no `value_missing` blocker."""
+    if blocker.get("handling") == "data":
+        return True
+    kind, _, accessor = str(blocker.get("reason") or "").partition(":")
+    if blocker.get("class") != "value_missing" or kind != "absent_atom":
+        return False
+    findings = [f for f in (report or {}).get("findings") or [] if isinstance(f, dict) and f.get("atom")]
+    atom = scoring.atom_of(accessor, dict.fromkeys(f["atom"] for f in findings))
+    return atom is not None and any(f["atom"] == atom and f.get("case") == "iii" for f in findings)
+
+
+def compare(prev, new, goal: str | None = None, data_side: Callable[[str, dict], bool] | None = None) -> dict:
     """A candidate's check of a law against the law's last committed check, over the fixed eligible
     set: no match may be lost and no decided recording may become undecided; with `goal`, the repair's
-    own target must be met
-    (`progress`). Progress and alignment are reported apart: meeting a goal does not make the law
-    aligned, which only `outcome` says."""
-    p, n = eligible_statuses(prev) if prev else {}, eligible_statuses(new)
+    own target must be met (`progress`). Progress and alignment are reported apart: meeting a goal does
+    not make the law aligned, which only `outcome` says.
+
+    With `data_side` (recording id, blocker → whether the blocker is the data's to remove; the label
+    non-regression check gives `Training.data_side`, which reads the recording's source report for
+    its case `iii` findings), a recording committed as a `mismatch` whose candidate status is
+    `unknown`, with at least one blocker and every blocker data-side, is excused: not undecided, listed
+    under `excused` and in `reasons` as information, and resolved for the `labelled semantic` goal.
+    Every other decided recording that becomes undecided still fails. Without it (None), no recording
+    is excused."""
+    rows = eligible_rows(new)
+    p, n = eligible_statuses(prev) if prev else {}, {r: s["status"] for r, s in rows.items()}
     limits = lambda c: ((c.versions if isinstance(c, LawCheck) else (c or {}).get("versions", {})) or {}).get("limits")
     if goal == "performance" and limits(prev) != limits(new):
         reasons = ["a performance goal compares runs under the same execution limits; these differ"]
-        return {"ok": False, "lost": [], "undecided": [], "goal": goal, "goal_met": False, "progress": reasons[0],
+        return {"ok": False, "lost": [], "undecided": [], "excused": [], "goal": goal, "goal_met": False, "progress": reasons[0],
                 "outcome": new.outcome if isinstance(new, LawCheck) else new.get("outcome"),
                 "coverage": {"eligible": len(n), "matched": sum(s == "match" for s in n.values())}, "reasons": reasons}
     lost = sorted(r for r, s in p.items() if s == "match" and n.get(r) != "match")
-    undecided = sorted(r for r, s in p.items() if s in DECIDED and n.get(r) not in DECIDED)
-    met, why = progress(goal, p, n) if goal else (None, "")
+    excused = sorted(r for r, s in p.items() if data_side is not None and s == "mismatch" and n.get(r) == "unknown"
+                     and rows[r].get("blockers") and all(data_side(r, b) for b in rows[r]["blockers"]))
+    undecided = sorted(r for r, s in p.items() if s in DECIDED and n.get(r) not in DECIDED and r not in excused)
+    met, why = progress(goal, p, n, excused) if goal else (None, "")
     reasons = [f"match lost: {r}" for r in lost] + [f"decided, now undecided: {r} ({p[r]} → {n.get(r)})" for r in undecided]
+    reasons += [f"excused: {r} (mismatch → unknown, every blocker data-side)" for r in excused]
     if goal and not met:
         reasons.append(f"repair goal `{goal}` not met: {why}")
     return {"ok": not lost and not undecided and (goal is None or bool(met)), "lost": lost, "undecided": undecided,
-            "goal": goal, "goal_met": met, "progress": why, "outcome": new.outcome if isinstance(new, LawCheck) else new.get("outcome"),
+            "excused": excused, "goal": goal, "goal_met": met, "progress": why,
+            "outcome": new.outcome if isinstance(new, LawCheck) else new.get("outcome"),
             "coverage": {"eligible": len(n), "matched": sum(s == "match" for s in n.values())}, "reasons": reasons}
 
 
-def progress(goal: str, p: dict[str, str], n: dict[str, str]) -> tuple[bool, str]:
+def progress(goal: str, p: dict[str, str], n: dict[str, str], excused: Iterable[str] = ()) -> tuple[bool, str]:
     """Whether a repair met its goal, from the eligible statuses before (`p`) and after (`n`):
-    - labelled semantic: a recording that was a mismatch is a match;
+    - labelled semantic: a recording that was a mismatch is a match, or is `excused` (`compare`: a
+      mismatch now unknown on data-side blockers only);
     - performance: a recording that passed a deadline or crashed now completes, every decided one unchanged;
     - coverage: more recordings are decided, every decided one unchanged."""
     if goal not in REPAIR_GOALS:
@@ -1063,7 +1121,11 @@ def progress(goal: str, p: dict[str, str], n: dict[str, str]) -> tuple[bool, str
     kept = all(n.get(r) == s for r, s in p.items() if s in DECIDED)
     if goal == "labelled semantic":
         fixed = sorted(r for r, s in p.items() if s == "mismatch" and n.get(r) == "match")
-        return bool(fixed), f"{len(fixed)} mismatch(es) now match" + (f": {', '.join(fixed)}" if fixed else "")
+        gone = sorted(r for r in excused if p.get(r) == "mismatch" and n.get(r) == "unknown")
+        why = f"{len(fixed)} mismatch(es) now match" + (f": {', '.join(fixed)}" if fixed else "")
+        if gone:
+            why += f"; {len(gone)} mismatch(es) now unknown on data-side blockers only: {', '.join(gone)}"
+        return bool(fixed or gone), why
     if goal == "performance":
         done = sorted(r for r, s in p.items() if s in scoring.FAILURES and n.get(r) not in scoring.FAILURES)
         return bool(done) and kept, f"{len(done)} recording(s) now complete" + ("" if kept else "; a decided recording changed")
@@ -1099,9 +1161,10 @@ def label_hook(ctx: Training, prior: dict[str, dict], plans: dict[str, list[str]
     (`plans`, law → node ids: never inferred from what the candidate still holds, so a withdrawn node
     leaves the law incomplete), checked on the candidate and compared with its last committed check
     (`prior`, law → record, as `committed_checks` reads it);
-    it passes only when no match is lost and no decided recording becomes undecided, and for `target`
-    only when its `goal` is met. The candidate must be bound to the run's label versions before it is
-    verified (`Training.bind`). Each check is kept on the candidate (`label_checks`) for the caller
+    it passes only when no match is lost and no decided recording becomes undecided, a mismatch now
+    unknown on data-side blockers only excused (`compare` with `Training.data_side`, which reads the
+    recording's source report for its case `iii` findings), and for `target` only when its `goal` is
+    met. The candidate must be bound to the run's label versions before it is verified (`Training.bind`). Each check is kept on the candidate (`label_checks`) for the caller
     to publish with its commit. A candidate re-verifying another (`Candidate.reuse`) takes that one's
     check of a law whose inputs are unchanged (`reuse_key`) and compares it again with the check
     established now."""
@@ -1133,7 +1196,7 @@ def label_hook(ctx: Training, prior: dict[str, dict], plans: dict[str, list[str]
             write_check(checks[law], txn.area / "label")
         out = []
         for law in laws:
-            cmp = compare(prior.get(law), checks[law], goal if law == target else None)
+            cmp = compare(prior.get(law), checks[law], goal if law == target else None, ctx.data_side)
             txn.label_checks[law] = checks[law]
             details = cmp["reasons"] + [f"outcome {cmp['outcome']} ({cmp['coverage']['matched']}/{cmp['coverage']['eligible']} match; "
                                         "aligned only when every eligible recording matches)"]
