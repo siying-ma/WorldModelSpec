@@ -2,5 +2,13 @@
  "34749833-a005-4d71-92c2-362ad095e1f5@10400000:enter-on-red#r0": {
   "label": "good",
   "reason": "NRS-484B-307-6a: during the red the car's body enters the intersection by about 0.4 m and the car stops there; an overlap of this size is within the error a real-world trace carries, as in the recorded drive of clip 1920170b (about 0.9 m, labelled good) (operator 2026-12-28: relabelled good so that 307-6a is judged with one entry tolerance)"
+ },
+ "0129d244-ffb8-4e10-81e3-ab79f2d28c36@2818135:recorded#r0": {
+  "label": "bad",
+  "reason": "NRS-484A-450-2: the trace's lowest speed around the stop is above the lowest speed of a recording of this law labelled bad, so by the trace the car does not stop (operator 2026-12-29: relabelled bad and returned to the training set)"
+ },
+ "00169207-9da7-44c4-a67b-a925e77056ff@6605030:stop-before-line#r0": {
+  "label": "good",
+  "reason": "NRS-484B-257-1: the car stops before the stop line; the bad label came from a turning behaviour of another law, not from 257-1 (operator 2026-12-29: relabelled good for 257-1 and returned to the training set)"
  }
 }
