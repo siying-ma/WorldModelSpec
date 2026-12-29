@@ -57,6 +57,13 @@ other reversed), the middle of the edge joining the two sides that lies further 
 for any other boundary, the centre of its points within 0.5 m of the farthest along it. A key the scene
 states is never changed.
 
+A profile may also complete the ways a structure lies on (`ways_through`): a parser that names, in a
+structure's `ways`, a region that is not a highway (a lane naming the roadway it lies on), where
+`st.on_way` is the highway a structure lies on. In every scene, such a structure also names every
+highway that region lies on, read through that region's own `ways` (and on, through any region that
+is not a highway); what it named stays, and nothing is read from geometry or nearness. The record
+lists the structures completed.
+
 The CARLA profile implements the operator's ruling of 2026-11-24 for the CARLA data and the operator's
 decisions of 2026-12-01: a CARLA road user never gives a hand signal (`sig.hand_signal`, given
 `no_signal`, "no arm signal given" in ATOMS.md), sounds a horn or a siren, applies a compression
@@ -83,7 +90,9 @@ The NuRec profile implements the operator's decision of 2026-12-15 for real-worl
 from recorded drives (NuRec ClipGT): its manifest declares a class, kind or state absent where the
 source did not check it, and declares `exact` what a review found absent, so no membership atom is
 converted, no state is given, and no lane is marked as leaving the map; it takes the CARLA profile's
-assumption, intention and fact aliases, which state what the ids mean whatever the source.
+assumption, intention and fact aliases, which state what the ids mean whatever the source; and,
+by the operator's decision of 2026-12-28, a structure that lies on a roadway lies on the highway that
+roadway lies on (`ways_through`).
 
 A profile may also state the values of reading parameters that are properties of its source, such as
 the step bound of `headingSince`, the largest gap between consecutive scenes it integrates across,
@@ -115,8 +124,9 @@ class Profile:
     (distance from every intersection, distance to the map's edge, in m) by which a lane leaving the map
     enters none, if it marks such lanes, whether a membership atom its manifests declare absent is
     one the parser does not produce (`absent_membership`), converted to exact, or one it did not check,
-    the reading values that are properties of its source (name, value, unit), and the attributes a device
-    kind never gives (the kind's atom, the field, the value given)."""
+    the reading values that are properties of its source (name, value, unit), the attributes a device
+    kind never gives (the kind's atom, the field, the value given), and whether a structure whose `ways`
+    names a region that is not a highway takes the highways that region lies on (`ways_through`)."""
     name: str
     version: str
     value_attributes: tuple[str, ...]
@@ -130,6 +140,7 @@ class Profile:
     absent_membership: bool = True
     parameters: tuple[tuple[str, object, str], ...] = ()
     attributes_not_given: tuple[tuple[str, str, object], ...] = ()
+    ways_through: bool = False
 
 
 #: the operator's value attributes (2026-11-24): a number, a time, a count, posture fields or a per-user reading
@@ -183,15 +194,17 @@ CARLA = Profile(
     not_given=NOT_GIVEN, assumption_aliases=ASSUMPTION_ALIASES, intent_aliases=INTENT_ALIASES,
     fact_aliases=FACT_ALIASES, offmap_exits=OFFMAP_EXITS, attributes_not_given=ATTRIBUTES_NOT_GIVEN)
 NUREC = Profile(
-    name="nurec", version="nurec-intake-v1", value_attributes=VALUE_ATTRIBUTES, unlisted_absent=(),
+    name="nurec", version="nurec-intake-v2", value_attributes=VALUE_ATTRIBUTES, unlisted_absent=(),
     ruling="operator 2026-12-15: in NuRec ClipGT data reconstructed from recorded drives, an atom the manifest "
            "declares absent is one the source did not check, and one a review found absent is declared exact: "
            "every road-user class, structure kind, device kind and state declared absent stays absent; the "
            "assumption, intention and fact aliases are the CARLA profile's; "
            "operator 2026-12-15: its scenes come every 100 ms (some 101 ms), so the step bound of headingSince is "
-           "110 ms",
+           "110 ms; "
+           "operator 2026-12-28: a structure that lies on a roadway lies on the highway that roadway lies on: a "
+           "structure whose ways name a region that is not a highway also names the highways that region lies on",
     not_given=(), assumption_aliases=ASSUMPTION_ALIASES, intent_aliases=INTENT_ALIASES,
-    fact_aliases=FACT_ALIASES, absent_membership=False,
+    fact_aliases=FACT_ALIASES, absent_membership=False, ways_through=True,
     parameters=(("p.heading_since_step_carla_scene_graph", 110, "ms"),))
 PROFILES = {p.name: p for p in (CARLA, NUREC)}
 
@@ -270,6 +283,36 @@ def mark_offmap_exits(scene: dict, d_int: float = 20.0, d_edge: float = 2.0, *, 
             x["lane"]["enters_intersection"] = None
             marked.append(x.get("id"))
     return marked
+
+
+def ways_through(scene: dict) -> list:
+    """In place: a structure whose `ways` names a region that is not a highway (a lane naming its
+    roadway) also names every highway that region lies on, read through that region's own `ways`
+    (transitively); what the structure named stays. The trace's own relations only: nothing from
+    geometry or nearness. Returns the ids of the structures that took a highway."""
+    st = {x.get("id"): x for x in scene.get("structures") or []}
+    highway = {i for i, x in st.items() if x.get("kind") == "highway"}
+
+    def highways(r, seen) -> set:
+        out = set()
+        for w in (st.get(r) or {}).get("ways") or []:
+            if w in highway:
+                out.add(w)
+            elif w not in seen:
+                seen.add(w)
+                out |= highways(w, seen)
+        return out
+
+    hit = []
+    for i, x in st.items():
+        ways = x.get("ways") or []
+        if not ways or all(w in highway for w in ways):
+            continue
+        add = sorted(highways(i, {i}) - set(ways), key=lambda v: (str(type(v)), v))
+        if add:
+            x["ways"] = list(ways) + add
+            hit.append(i)
+    return hit
 
 
 def reading(name: str, src: Path, out: Path) -> tuple[Path, dict]:
@@ -354,6 +397,7 @@ class Intake:
         if p.offmap_exits and not self.lanes:
             raise IntakeError(f"profile {p.name}: the package's kinds.json names no lane_kinds")
         self.exits, self.exit_scenes = Counter(), 0
+        self.through, self.through_scenes = Counter(), 0
         self.intent_aliases, self.fact_aliases = dict(p.intent_aliases), dict(p.fact_aliases)
 
     def scene(self, scene: dict) -> None:
@@ -431,6 +475,10 @@ class Intake:
             hit = mark_offmap_exits(scene, *self.profile.offmap_exits, lanes=self.lanes)
             self.exits.update(hit)
             self.exit_scenes += bool(hit)
+        if self.profile.ways_through:
+            hit = ways_through(scene)
+            self.through.update(hit)
+            self.through_scenes += bool(hit)
 
     def record(self) -> dict:
         return {"profile": self.profile.name, "version": self.profile.version, "ruling": self.profile.ruling,
@@ -443,4 +491,6 @@ class Intake:
                               for a in [a for a, *_ in self.states]
                               + [f"{a}.{f}" for a, f, _v in self.profile.attributes_not_given]},
                 "offmap_exits": {"lanes": sorted(self.exits, key=lambda i: (str(type(i)), i)), "scenes": self.exit_scenes,
-                                 "entries": sum(self.exits.values())}}
+                                 "entries": sum(self.exits.values())},
+                "ways_through": {"structures": sorted(self.through, key=lambda i: (str(type(i)), i)),
+                                 "scenes": self.through_scenes, "entries": sum(self.through.values())}}

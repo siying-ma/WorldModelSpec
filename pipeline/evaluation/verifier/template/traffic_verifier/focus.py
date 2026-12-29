@@ -6,8 +6,12 @@ Kept, every structure of another kind, every road user and every device. Of the 
 the subject occupies at some observation or enters by a carrier it occupies (the carrier's
 `lane.enters_intersection`). Of the carriers: every carrier some road user occupies at some
 observation; every lane entering a kept intersection; every carrier such a lane leads to
-(`lane.leads_to`: the paths through the intersection, turns included); and the left and right
-neighbours (`lane.left`, `lane.right`) of every carrier kept so far. A lane's place among its lanes
+(`lane.leads_to`: the paths through the intersection, turns included); the left and right
+neighbours (`lane.left`, `lane.right`) of every carrier kept so far; and every carrier that lies on a
+highway the subject is on (operator, 2026-12-28): the whole cross-section of the subject's way, both
+roadways of a divided highway included, whether or not anyone occupies them. The subject is on a
+highway it occupies or that a carrier it occupies lies on; a carrier lies on a highway its `ways`
+names, or names through a region that is not a highway (a lane naming its roadway). A lane's place among its lanes
 (`lane.ordinal`, `lane.count`) is its own, so a kept lane keeps it. A structure a declared fact
 names is kept whatever its kind: the target of an intent record and a region of a fact record, which
 the trace's admission requires to be structures of the scene.
@@ -40,7 +44,7 @@ def _observed(s: dict) -> bool:
 
 def plan(trace: Path) -> dict:
     """What the focus keeps of a trace: {"applied": bool, "reason"?, "drop": set of region ids, counts}."""
-    ego, kind, masked, enters, leads, sides = None, {}, set(), {}, {}, {}
+    ego, kind, masked, enters, leads, sides, ways = None, {}, set(), {}, {}, {}, {}
     occupied, ego_occupied, named = set(), set(), set()
     for s in _scenes(trace):
         subj = s.get("subject")
@@ -53,6 +57,7 @@ def plan(trace: Path) -> dict:
         for x in s.get("structures") or []:
             r = x.get("id")
             kind[r] = x.get("kind")
+            ways.setdefault(r, set()).update(x.get("ways") or [])
             if x.get("unobserved_kinds"):
                 masked.add(r)
             ln = x.get("lane") or {}
@@ -74,6 +79,19 @@ def plan(trace: Path) -> dict:
     entering = {r for r, i in enters.items() if i in keep_inter}
     keep = (occupied | entering | set().union(*(leads.get(r, set()) for r in entering))) & carriers
     keep |= set().union(*(sides.get(r, set()) for r in keep)) & carriers
+
+    def highways(r, seen) -> set:
+        out = set()
+        for w in ways.get(r, ()):
+            if kind.get(w) == "highway":
+                out.add(w)
+            elif w not in seen:
+                seen.add(w)
+                out |= highways(w, seen)
+        return out
+    on = {r: highways(r, {r}) for r in carriers}
+    ego_ways = {r for r in ego_occupied if kind.get(r) == "highway"} | set().union(*(on[r] for r in ego_occupied & carriers))
+    keep |= {r for r in carriers if on[r] & ego_ways}
     drop = ((inter - keep_inter) | (carriers - keep)) - named
     return {"applied": True, "drop": drop, "dropped_with_unobserved_kinds": len(drop & masked),
             "intersections": {"kept": len(inter) - len(drop & inter), "of": len(inter)},
